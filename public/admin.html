@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Entrusted Companion · Admin</title>
+<link rel="icon" href="logo.svg">
+<style>
+:root{--bg:#F6F5EE;--surf:#fff;--ol50:#EEF0E3;--ol100:#E2E7D0;--ol600:#5F6E3B;--ol800:#3D4826;--ink:#2F4F4B;--muted:#5B6150;--line:#E2E4D6;--red:#8A3B2E;--gold:#7A5D24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:14px 24px;background:var(--surf);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+header h1{margin:0;font:500 22px/1.2 "EB Garamond",Georgia,serif}header .sp{flex:1}
+a{color:var(--ol600)}button{font:inherit;cursor:pointer}
+.btn{padding:8px 12px;border-radius:10px;border:1.5px solid #C9D1B4;background:var(--surf);color:var(--ol800);font-weight:600}
+.btn.pri{background:var(--ol800);border-color:var(--ol800);color:#fff}.btn.dng{color:var(--red);border-color:#E2C5BE}
+main{display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.4fr);gap:20px;padding:20px 24px;max-width:1500px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat b{display:block;font-size:26px;font-weight:600;color:var(--ol800)}.stat span{color:var(--muted);font-size:13px}
+.kick{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:var(--gold)}
+input[type=search]{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #C9D1B4;font:inherit;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{cursor:pointer}tr.u:hover{background:var(--ol50)}tr.sel{background:var(--ol100)}
+.muted{color:var(--muted)}.small{font-size:12px}.tag{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--ol50);font-size:12px;margin-right:4px}
+.tag.off{background:#F5E3DF;color:var(--red)}.tag.adm{background:#F3EBD8;color:var(--gold)}
+.entry{border-top:1px solid var(--line);padding:14px 0}.entry h3{margin:0 0 2px;font-size:16px}
+.txt{white-space:pre-wrap;margin:8px 0;background:var(--bg);border-radius:10px;padding:10px 12px}
+.msg{margin:6px 0 6px 0;padding:8px 12px;border-radius:10px;white-space:pre-wrap}.msg.user{background:var(--ol50)}.msg.assistant{background:#fff;border:1px solid var(--line)}
+.msg .who{display:block;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#detail{min-height:300px}.empty{padding:40px;text-align:center;color:var(--muted)}
+#gate{max-width:420px;margin:15vh auto;text-align:center}
+</style>
+</head>
+<body>
+<header><img src="logo.svg" alt="" width="32" height="32"><h1>Entrusted Companion · Admin</h1><span class="sp"></span><span id="who" class="muted small"></span><a class="btn" href="/">Open app</a></header>
+<div id="root"><p class="empty">Loading…</p></div>
+<script src="config.js"></script>
+<script>
+(() => {
+  const CFG = window.APP_CONFIG || {};
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const when = t => t ? new Date(t).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "—";
+  const n = x => Number(x || 0).toLocaleString();
+  let users = [], current = null;
+
+  async function headers() {
+    const h = { "content-type": "application/json" };
+    if (window.Clerk && Clerk.session) { const t = await Clerk.session.getToken(); if (t) h.authorization = "Bearer " + t; }
+    else if (CFG.devAuth) { try { const d = localStorage.getItem("entrusted-dev-user"); if (d) h["x-dev-user"] = d; } catch (e) {} }
+    return h;
+  }
+  async function api(method, url, body) {
+    const r = await fetch(url, { method, headers: await headers(), body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(j.message || j.error || r.status); e.status = r.status; throw e; }
+    return j;
+  }
+  function gate(msg) { $("#root").innerHTML = `<div id="gate" class="card"><p>${msg}</p><div class="row" style="justify-content:center"><a class="btn pri" href="/">Go to the app to sign in</a></div></div>`; }
+
+  async function start() {
+    if (CFG.clerkPublishableKey) {
+      const fapi = atob(CFG.clerkPublishableKey.split("_")[2] || "").replace(/\$$/, "");
+      await new Promise((res, rej) => { const s = document.createElement("script"); s.crossOrigin = "anonymous"; s.dataset.clerkPublishableKey = CFG.clerkPublishableKey; s.src = `https://${fapi}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`; s.onload = res; s.onerror = rej; document.head.append(s); });
+      await Clerk.load();
+      if (!Clerk.user) return gate("Sign in with an admin account to open the console.");
+    }
+    try { const me = await api("GET", "/api/me"); $("#who").textContent = me.email || me.id; if (!me.isAdmin) return gate("This account isn't an admin. Add its email to ADMIN_EMAILS in Replit Secrets, then reload."); }
+    catch (e) { return gate(e.status === 401 ? "Sign in first." : "Couldn't reach the server."); }
+    $("#root").innerHTML = `<main><section class="stats" id="stats"></section>
+      <section class="card"><p class="kick">People</p><input type="search" id="q" placeholder="Search by name or email" aria-label="Search people"><div id="list"></div></section>
+      <section class="card" id="detail"><p class="empty">Choose a person to see their journal and conversations.</p></section></main>`;
+    let t; $("#q").oninput = () => { clearTimeout(t); t = setTimeout(loadUsers, 250); };
+    loadStats(); loadUsers();
+  }
+  async function loadStats() {
+    const s = await api("GET", "/api/admin/stats");
+    $("#stats").innerHTML = [["People", s.users], ["Active in the last 7 days", s.active7], ["Journal entries", s.entries], ["Chat messages", s.messages], ["Companion calls today", s.ai_today], ["Tokens, last 30 days", n(+s.in30 + +s.out30)]]
+      .map(([k, v]) => `<div class="card stat"><b>${typeof v === "string" && v.includes(",") ? v : n(v)}</b><span>${k}</span></div>`).join("");
+  }
+  async function loadUsers() {
+    const j = await api("GET", "/api/admin/users?q=" + encodeURIComponent($("#q").value || ""));
+    users = j.users;
+    $("#list").innerHTML = users.length ? `<table><thead><tr><th>Person</th><th>Signed in with</th><th>Entries</th><th>Messages</th><th>Last seen</th></tr></thead><tbody>
+      ${users.map(u => `<tr class="u ${current === u.id ? "sel" : ""}" data-id="${esc(u.id)}"><td><b>${esc(u.name || "—")}</b><br><span class="muted small">${esc(u.email || u.id)}</span><br>${u.disabled ? `<span class="tag off">Paused</span>` : ""}${u.isAdmin ? `<span class="tag adm">Admin</span>` : ""}</td>
+        <td>${(u.providers || []).map(p => `<span class="tag">${esc(p)}</span>`).join("") || "—"}</td><td>${n(u.entries)}</td><td>${n(u.messages)}</td><td class="small">${when(u.last_seen)}</td></tr>`).join("")}</tbody></table>`
+      : `<p class="empty">No one yet.</p>`;
+    document.querySelectorAll("tr.u").forEach(r => r.onclick = () => openUser(r.dataset.id));
+  }
+  async function openUser(id) {
+    current = id; document.querySelectorAll("tr.u").forEach(r => r.classList.toggle("sel", r.dataset.id === id));
+    $("#detail").innerHTML = `<p class="empty">Loading…</p>`;
+    const d = await api("GET", "/api/admin/users/" + encodeURIComponent(id));
+    const u = d.user;
+    $("#detail").innerHTML = `<div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div><p class="kick">Person</p><h2 style="margin:0">${esc(u.name || "—")}</h2><p class="muted" style="margin:2px 0">${esc(u.email || "")}</p>
+        <p class="small muted" style="margin:0">Joined ${when(u.created_at)} · Last seen ${when(u.last_seen)} · ${esc((u.providers || []).join(", ") || "—")}</p>
+        <p class="small muted" style="margin:0">ID ${esc(u.id)}</p></div>
+        <div class="row">${u.disabled ? `<span class="tag off">Paused</span>` : ""}${u.isAdmin ? `<span class="tag adm">Admin</span>` : ""}</div></div>
+      <div class="row" style="margin:14px 0">
+        <button class="btn" data-a="export">Export JSON</button>
+        <button class="btn" data-a="pause">${u.disabled ? "Restore access" : "Pause access"}</button>
+        <button class="btn" data-a="role">${u.role === "admin" ? "Remove admin" : "Make admin"}</button>
+        <button class="btn dng" data-a="wipe">Delete journal data</button>
+        <button class="btn dng" data-a="del">Delete account</button></div>
+      <p class="kick" style="margin-top:18px">Companion use, last 30 days</p>
+      <p class="small">${d.usage.length ? d.usage.map(x => `${esc(String(x.day).slice(0, 10))}: ${n(x.calls)} calls`).join(" · ") : "None yet."}</p>
+      <p class="kick" style="margin-top:18px">Progress</p>
+      <p class="small">Reading days opened: ${n(Object.keys(d.profile.seen || {}).length)} · Virtues opened: ${n(Object.keys(d.profile.vseen || {}).length)} · Declaration ${d.profile.signed ? "signed " + when(d.profile.signed) : "not signed"}</p>
+      <p class="kick" style="margin-top:18px">Intentions (${d.intentions.length})</p>
+      ${d.intentions.length ? `<ul>${d.intentions.map(i => `<li>${esc(i.text || JSON.stringify(i))} <span class="muted small">${esc(i.kind || "")} · due ${esc(i.due || "—")} · ${esc(i.status || "")}</span></li>`).join("")}</ul>` : `<p class="muted small">None.</p>`}
+      <p class="kick" style="margin-top:18px">Journal and conversations (${d.entries.length})</p>
+      ${d.entries.map(e => `<div class="entry"><h3>${esc(e.title || "Untitled")}</h3>
+        <p class="small muted" style="margin:0">${when(e.created)} · ${esc(e.kind || "")}${(e.themes || []).length ? " · " + esc(e.themes.join(", ")) : ""}${e.chamber ? " · pull: " + esc(e.chamber) : ""}${e.hidden ? " · hidden from memory" : ""}</p>
+        <div class="txt">${esc(e.text)}</div>
+        ${e.reflection ? `<details><summary class="small">Reflection the Companion offered</summary><div class="txt small">${esc(JSON.stringify(e.reflection, null, 2))}</div></details>` : ""}
+        ${(e.thread || []).map(m => `<div class="msg ${m.role === "assistant" ? "assistant" : "user"}"><span class="who">${m.role === "assistant" ? "Companion" : "Them"} · ${when(m.t)}</span>${esc(m.content)}</div>`).join("")}</div>`).join("") || `<p class="muted small">No entries yet.</p>`}`;
+    $("#detail").querySelectorAll("[data-a]").forEach(b => b.onclick = () => act(b.dataset.a, u, d));
+  }
+  async function act(a, u, d) {
+    const label = u.email || u.name || u.id;
+    try {
+      if (a === "export") { const blob = new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }); const l = document.createElement("a"); l.href = URL.createObjectURL(blob); l.download = `entrusted-${(u.email || u.id).replace(/[^a-z0-9]+/gi, "-")}.json`; l.click(); return; }
+      if (a === "pause") await api("POST", `/api/admin/users/${encodeURIComponent(u.id)}/disabled`, { disabled: !u.disabled });
+      if (a === "role") await api("POST", `/api/admin/users/${encodeURIComponent(u.id)}/role`, { role: u.role === "admin" ? "member" : "admin" });
+      if (a === "wipe") { if (!confirm(`Delete every journal entry, conversation, intention and memory for ${label}? This can't be undone.`)) return; await api("DELETE", `/api/admin/users/${encodeURIComponent(u.id)}/data`); }
+      if (a === "del") { if (!confirm(`Delete ${label}'s account and all of their data? They will be removed from sign-in too. This can't be undone.`)) return; await api("DELETE", `/api/admin/users/${encodeURIComponent(u.id)}`); current = null; $("#detail").innerHTML = `<p class="empty">Account deleted.</p>`; loadUsers(); loadStats(); return; }
+      await loadUsers(); loadStats(); openUser(u.id);
+    } catch (e) { alert(e.message === "self" ? "You can't change your own account here." : "That didn't work: " + e.message); }
+  }
+  start().catch(e => gate("Couldn't start the console: " + esc(e.message)));
+})();
+</script>
+</body>
+</html>

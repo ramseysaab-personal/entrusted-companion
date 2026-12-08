@@ -1,0 +1,36 @@
+# Builds public/index.html from src/template.html + src/views.js + the content files.
+# Run from the repo root:  python3 src/build.py
+import json, re, os
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+K = os.path.join(HERE, "content") + "/"
+def js(o): return json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+days = json.load(open(K + "reading_days.json"))["days"]
+truths = json.load(open(K + "truths.json"))["truths"]
+care = json.load(open(K + "care.json"))
+verses = [{"ref": v["ref"], "text": v["text"].replace("\\!", "!").replace("\\", "")} for v in json.load(open(K + "verses.json"))]
+hadith = json.load(open(K + "hadith_v2.json"))
+appendix = open(os.path.join(HERE, "appendix.txt")).read()
+book = json.load(open(os.path.join(ROOT, "public/data/book.json")))
+ch = [c for c in book if c["c"].startswith("Chapter 25")]
+chambers = "\n".join((f"[{c['s']}] " if c["s"] else "") + c["t"] for c in ch).replace("\\[image\\]", "")[:9000]
+meds = [
+ {"title": "Return", "arabic": "أَسْتَغْفِرُ اللّٰهَ وَأَتُوبُ إِلَيْهِ", "translit": "Astaghfirullāh wa atūbu ilayh", "meaning": "I seek God’s forgiveness and turn back to Him",
+  "script": "Sit comfortably and let your shoulders drop. Breathe in slowly, and let the breath go. Bring to mind one place today where your heart drifted. You don’t need to fix it right now; simply turn back. With each breath out, say quietly: Astaghfirullāh wa atūbu ilayh. The door has not closed. Return is the practice."},
+ {"title": "Gratitude", "arabic": "الْحَمْدُ لِلّٰهِ", "translit": "Al-ḥamdu lillāh", "meaning": "All praise and thanks belong to God",
+  "script": "Breathe in, and notice one thing in this day that you did not earn: a breath, a kindness, a meal, a person. Hold it for a moment. Look past the gift to the Giver. As you breathe out, say: Al-ḥamdu lillāh. Let a second gift come to mind, and a third. Gratitude before the result, not only after it turns out well."},
+ {"title": "Enough", "arabic": "حَسْبُنَا اللّٰهُ وَنِعْمَ الْوَكِيلُ", "translit": "Ḥasbunallāhu wa niʿmal wakīl", "meaning": "God is sufficient for us, and He is the best Disposer of affairs",
+  "script": "Name the outcome you are carrying: the result, the decision, the person’s response. Place it in your open hands. The effort is yours. The outcome is God’s. Breathe in, and as you breathe out say: Ḥasbunallāhu wa niʿmal wakīl. Do the next faithful thing, and release the rest."},
+ {"title": "Center", "arabic": "لَا إِلٰهَ إِلَّا اللّٰهُ", "translit": "Lā ilāha illā Allāh", "meaning": "There is no god but God",
+  "script": "Notice what has been pulling at your heart today: wanting, securing, controlling, or performing. Each pull asks to sit at the center. Breathe in. As you breathe out, say: Lā ilāha illā Allāh. Nothing created can carry the weight of God. Let each pull return to its place, before Him."},
+ {"title": "Wonder", "arabic": "سُبْحَانَ اللّٰهِ", "translit": "SubḥānAllāh", "meaning": "Glory be to God",
+  "script": "Look at something near you: light on a wall, your own hand, the sky outside. It was made on purpose and not in vain. Breathe in slowly. As you breathe out, say: SubḥānAllāh. His wisdom is larger than my understanding, and I don’t need to understand everything to trust Him."},
+ {"title": "Bismillāh pause", "arabic": "بِسْمِ اللّٰهِ", "translit": "Bismillāh", "meaning": "In the name of God",
+  "script": "Before the meeting, the workout, the hard conversation, or the result you may not want, stop for one breath. Remember whom you serve. Say: Bismillāh. I begin in His name, not mine. Then ask: what would please God here? Step forward with that."},
+]
+data = "\n".join(f'<script type="application/json" id="{i}">{js(o)}</script>' for i, o in
+                 [("d-days", days), ("d-truths", truths), ("d-hadith", hadith), ("d-verses", verses), ("d-care", care), ("d-chambers", chambers), ("d-meds", meds), ("d-appendix", appendix)])
+t = open(os.path.join(HERE, "template.html")).read().replace("<!--__DATA__-->", data).replace("/*__VIEWS__*/", open(os.path.join(HERE, "views.js")).read())
+# The Replit build loads its server config and platform layer before the app script.
+i = t.rindex("<script>"); t = t[:i] + '<script src="config.js"></script>\n<script src="platform.js"></script>\n' + t[i:]
+open(os.path.join(ROOT, "public/index.html"), "w").write(t)
+print(len(t), "bytes;", len(hadith), "hadith;", len(verses), "verses;", "14:7" in {v["ref"] for v in verses})

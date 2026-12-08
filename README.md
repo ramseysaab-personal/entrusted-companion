@@ -1,0 +1,51 @@
+# Entrusted Companion — Replit build
+
+The full app (Book, Virtues, Chat, Remember, Truths, journal, search, Qur'an) with:
+
+- **Accounts.** Sign-in with Google, Apple, or email and password, through Clerk (Replit's built-in "Clerk Auth").
+- **A real database.** Each person's journal entries, Companion conversations, intentions and progress are kept in Replit's PostgreSQL database. Every request is checked against the signed-in person, so no one can read another person's journal.
+- **The Companion on the server.** AI calls go through this server to Anthropic, so the API key never reaches the browser. There's a daily limit per person, and usage is counted per person.
+- **An admin console** at `/admin`: everyone who has signed up, their entries and full Companion conversations, intentions, reading progress and AI use. You can pause access, make someone an admin, export one person's data as JSON, delete their journal data, or delete their account (which also removes them from Clerk).
+
+## Files
+
+| File | What it is |
+|---|---|
+| `server.js` | The server: database tables (created on first run), sign-in checks, journal storage, Companion relay, admin API |
+| `public/index.html` | The app itself (same as the Claude version) |
+| `public/platform.js` | Connects the app to this server: sign-in screen, storage, Companion, dictation, read-aloud |
+| `public/admin.html` | The admin console |
+| `public/data/` | The book, the 40 virtues, and the Qur'an (Arabic + Saheeh International) |
+
+## Set it up on Replit
+
+1. **Import.** Create a new Replit App and upload this folder (or the zip), or push it to a private GitHub repo and import that. Keep the repo private: it contains the unpublished manuscript.
+2. **Database.** Open **Tools → Database** and add a PostgreSQL database. Replit sets `DATABASE_URL` for you. The tables are created the first time the server starts.
+3. **Sign-in.** Ask Replit Agent:
+   > Add Clerk Auth to this app. Enable Google, Apple and email/password sign-in. Make the publishable key available as the environment variable `CLERK_PUBLISHABLE_KEY` and the secret key as `CLERK_SECRET_KEY`. Don't change the app code; server.js and public/platform.js already use Clerk.
+
+   Then check **Tools → Users & Auth → Configure**: Google, Apple and Email should show as enabled. Until you add your own Google and Apple credentials (Production only), the consent screens show Replit's branding. That's fine for testing. Your own Apple sign-in later needs an Apple Developer account.
+4. **Secrets** (Tools → Secrets):
+   - `ANTHROPIC_API_KEY`: your key from console.anthropic.com
+   - `ADMIN_EMAILS`: your email, comma-separated if more than one (for example `you@gmail.com`). These accounts can open `/admin`.
+   - Optional: `DAILY_AI_LIMIT` (Companion calls per person per day, default 300), `MODEL_QUICK`, `MODEL_DEFAULT`, `MODEL_COMPLEX` (defaults: `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`).
+5. **Run.** Press Run (`npm start`). Sign in, then open `/admin`.
+6. **Publish.** Use an Autoscale deployment. Replit creates a separate production database when you publish, so test accounts and entries made in the workspace don't carry over.
+
+**Trying it before sign-in is set up:** run `npm run dev` (sets `DEV_AUTH=1`). The app then shows a test sign-in that asks only for an email. The server refuses `DEV_AUTH` on a published app.
+
+## Good to know
+
+- **Privacy.** The sign-in screen tells testers the Entrusted team can see what they save. Keep that notice until there's a real privacy policy. Before opening the app to the public, decide whether admins should read journals at all.
+- **Cost.** Each Companion reply sends the book's rules and core content (about 40,000 tokens) with the question. The server marks that part for Anthropic's prompt caching, which makes repeats much cheaper. Watch "Tokens, last 30 days" in the admin console.
+- **Qur'an translation.** Saheeh International is copyrighted. It's included with credit for free, non-commercial use. Before any paid or app-store release, get the publisher's permission or switch to a public-domain translation.
+- **Dictation and read-aloud** use the browser's built-in speech features: they work in Chrome, Edge and Safari, and the mic button is hidden where they aren't available.
+- **What lives where:** tables `app_users`, `app_docs` (one row per entry, intention or profile, stored as JSON) and `app_ai_usage`. You can browse them in Replit's Database tool.
+
+## Making changes
+
+- The app's screens and logic live in `src/template.html` (styles, shell, Companion logic) and `src/views.js` (screens and buttons). The reading guide, truths, verses, hadith and appendix are in `src/content/` and `src/appendix.txt`.
+- `public/index.html` is **generated**. Don't edit it by hand: run `python3 src/build.py` from the repo root to rebuild it.
+- `src/watch.py` regenerates the "Watch for it in the book" passages in `public/data/virtues.json`.
+- Server code is `server.js`; the sign-in screen and the bridge to the server are `public/platform.js`; the admin console is `public/admin.html`.
+- Replit's own files (`.replit`, `replit.md`, `package-lock.json`) are not tracked, so Replit and GitHub don't fight over them.

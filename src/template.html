@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrusted Companion</title>
+<meta name="claude:search" content="A private journaling app with an AI companion that helps you keep your heart centered on God. You write about your day, gratitude, challenges or plans, and the Companion offers a reflection from the Qur'an, hadith and the book Entrusted only when you ask, ending in a few faithful responses for tomorrow. It also holds a 10-day reading guide, a daily virtue, guided remembrance and the Seven Truths, in a light olive and teal phone-style layout.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=EB+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, reverent, warm. IDEA a pocket journal with a wise companion in the margin.
+   PICTURE the olive-tree compass and the journal page itself. COLOUR warm cream ground, olive, teal ink, a touch of gold.
+   TYPE DM Sans for the interface, EB Garamond for scripture and greetings. LAYOUT one phone column, Chat at the center of the tab bar. */
+:root{color-scheme:light dark;--bg:#F6F5EE;--surf:#FFFFFF;--ol50:#EEF0E3;--ol100:#E2E7D0;--ol600:#5F6E3B;--ol800:#3D4826;--ink:#2F4F4B;--body:#2B2F26;--muted:#5B6150;--gold:#7A5D24;--line:#E1E3D6;--green:#2F6E3B;--greenbg:#EAF2EA;--onacc:#FFFFFF;--box:#C9D1B4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141A17;--surf:#1C2420;--ol50:#232D26;--ol100:#2C3A2F;--ol600:#A9BA7C;--ol800:#D5E0B8;--ink:#DCEAE5;--body:#E4E7DD;--muted:#A9AF9E;--gold:#D8B877;--line:#2E3830;--green:#8FCB98;--greenbg:#1E2E22;--onacc:#141A17;--box:#4A5A44}}
+:root[data-theme=dark]{--bg:#141A17;--surf:#1C2420;--ol50:#232D26;--ol100:#2C3A2F;--ol600:#A9BA7C;--ol800:#D5E0B8;--ink:#DCEAE5;--body:#E4E7DD;--muted:#A9AF9E;--gold:#D8B877;--line:#2E3830;--green:#8FCB98;--greenbg:#1E2E22;--onacc:#141A17;--box:#4A5A44}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ol600);outline-offset:2px}
+.serif{font-family:"EB Garamond",Georgia,serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);position:relative}
+@media(min-width:520px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:14px 16px 10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px)}
+header.top img{width:38px;height:38px;flex:none}
+header.top h1{margin:0;font-size:23px;font-weight:600;color:var(--ink);letter-spacing:-.3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:42px;height:42px;border-radius:21px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surf);color:var(--ink);text-decoration:none;flex:none}
+.ib.fill{background:var(--ol600);color:var(--onacc);border-color:transparent}
+.ib.av{background:var(--ol100);color:var(--ol800);border-color:transparent;font-size:14px;font-weight:600}
+.back{border:0;background:transparent}
+main#view{flex:1;padding:4px 18px 120px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:16px}
+.soft{background:var(--ol50);border-radius:16px;padding:14px}
+.kick{margin:0;font-size:11px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:var(--gold)}
+h2{margin:0;font-size:17px;font-weight:600;color:var(--ink)}
+h3{margin:0;font-size:24px;font-weight:600;color:var(--ink);letter-spacing:-.3px;line-height:1.2}
+p{margin:0}
+.muted{color:var(--muted);font-size:14px}
+.small{font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:5px 12px;border-radius:999px;background:var(--ol50);color:var(--ol800);font-size:13px;font-weight:500;border:0}
+.chip.out{background:var(--surf);border:1px solid var(--line);color:var(--muted)}
+.chip.gold{background:color-mix(in srgb,var(--gold) 14%,var(--surf));color:var(--gold)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:24px;border:0;background:var(--ol600);color:var(--onacc);font-weight:600;font-size:15px;text-decoration:none;width:100%}
+.btn.sec{background:var(--surf);border:1px solid var(--line);color:var(--ol800)}
+.btn.ghost{background:transparent;color:var(--muted);min-height:44px}
+.btn[disabled]{opacity:.55;cursor:default}
+.verse{background:var(--ol50);border-radius:14px;padding:14px 16px}
+.verse q{display:block;font-family:"EB Garamond",Georgia,serif;font-size:20px;line-height:1.3;color:var(--ink);quotes:"“" "”"}
+.verse cite,.hadith cite{display:block;margin-top:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--gold)}
+.hadith{background:var(--greenbg);border-radius:14px;padding:12px 14px}
+.hadith .lab{font-size:11px;font-weight:600;letter-spacing:1px;color:var(--green)}
+.hadith q{display:block;margin-top:4px;font-family:"EB Garamond",Georgia,serif;font-size:19px;line-height:1.3;color:var(--green);quotes:"“" "”"}
+.hadith cite{color:var(--green)}
+.bubble{background:var(--ol50);padding:14px;border-radius:4px 18px 18px 18px;display:flex;flex-direction:column;gap:10px;line-height:1.5}
+.me{align-self:flex-end;max-width:85%;background:var(--ol600);color:var(--onacc);padding:12px 14px;border-radius:18px 18px 4px 18px;white-space:pre-wrap}
+.comp{display:flex;gap:10px;align-items:flex-start}
+.av-c{flex:none;width:30px;height:30px;border-radius:15px;background:var(--ol50);display:flex;align-items:center;justify-content:center;color:var(--ol600)}
+.dots::after{content:"";animation:dots 1.2s steps(4) infinite}@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.empty{padding:22px;text-align:center;border:1px dashed var(--box);border-radius:18px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);text-align:center}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1}
+</style>
+<div id="app">
+<header class="top" id="top"></header>
+<main id="view" aria-live="polite"><p class="muted">Opening your journal…</p></main>
+<style>
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);height:80px;z-index:6;display:flex;background:var(--surf);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:0 6px 10px}
+nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px;text-decoration:none;color:var(--muted);font-size:11px;font-weight:500}
+nav.tabs a .pill{display:flex;align-items:center;justify-content:center;width:52px;height:30px;border-radius:15px}
+nav.tabs a[aria-current=page]{color:var(--ol800);font-weight:600}
+nav.tabs a[aria-current=page] .pill{background:var(--ol100)}
+nav.tabs a.center{padding-top:0;gap:3px;color:var(--ol800);font-weight:600}
+nav.tabs a.center .sq{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin-top:-12px;border-radius:16px;background:var(--surf);color:var(--ol800);border:1.5px solid var(--box);box-shadow:0 0 0 5px var(--bg)}
+nav.tabs a.center[aria-current=page] .sq{background:var(--ol100)}
+</style>
+<nav class="tabs" id="tabs" aria-label="Main"></nav>
+</div>
+
+<style>
+.tl{display:flex;gap:12px;padding:14px;border-radius:18px;background:var(--surf);border:1px solid var(--line);text-decoration:none;color:var(--body)}
+.tl .d{flex:none;width:40px;text-align:center}.tl .d b{display:block;font-size:22px;color:var(--ink);line-height:1}.tl .d span{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:3px}
+.tl .t{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+.tl .p{display:block;font-size:13px;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rf{font-size:12px;font-weight:600;color:var(--ol600)}
+textarea.big{width:100%;min-height:320px;border-radius:18px;border:1px solid var(--line);background:var(--surf);padding:16px;font-size:16px;line-height:1.55;resize:vertical}
+.composer{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--body)}
+.step{width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surf)}
+.step[aria-checked=true]{background:var(--ol50);border-color:var(--box)}
+.step .ck{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:12px;border:1.5px solid var(--line);color:var(--onacc)}
+.step[aria-checked=true] .ck{background:var(--ol600);border-color:var(--ol600)}
+.int{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.int:first-of-type{border-top:0}
+.mini{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--surf);font-size:13px;font-weight:600;color:var(--ol800)}
+.reply{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);width:min(100%,480px);display:flex;gap:8px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 94%,transparent);border-top:1px solid var(--line);z-index:4}
+.reply textarea{flex:1;min-height:44px;max-height:140px;border-radius:22px;border:1px solid var(--line);background:var(--surf);padding:11px 16px;font-size:16px;resize:none}
+.send{width:44px;height:44px;border-radius:22px;border:0;background:var(--ol600);color:var(--onacc);display:flex;align-items:center;justify-content:center;flex:none}
+.ans p+p{margin-top:10px}
+.vref{white-space:nowrap;border:0;background:none;padding:0;font:inherit;color:var(--ol600);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;cursor:pointer}
+.reading p{font-size:16px;line-height:1.65}.reading p+p{margin-top:12px}.reading b{font:inherit;font-weight:600;color:var(--ink)}.reading i{font-style:italic}
+</style>
+<style>
+.day{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surf);border:1px solid var(--line);text-decoration:none;color:var(--body)}
+.day .n{flex:none;width:36px;height:36px;border-radius:18px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-weight:600}
+.day.seen .n{background:var(--ol600);color:var(--onacc)}
+.seg{display:flex;gap:10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}.seg time{flex:none;width:48px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lesson{padding:10px 0;border-top:1px solid var(--line)}.lesson b{color:var(--ink)}
+.rs{list-style:none;margin:0;padding:0;display:flex}
+.rs li{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.rs button{width:30px;height:30px;border-radius:15px;border:2px solid var(--ol100);background:var(--ol100);color:var(--muted);font-size:12px;font-weight:600}
+.rs li.on button{background:var(--surf);border-color:var(--ol600);color:var(--ol800)}
+.rs li.done button{background:var(--ol600);border-color:var(--ol600);color:var(--onacc)}
+.rs span{font-size:11px;color:var(--muted)}.rs li.on span{color:var(--ink);font-weight:600}
+.med{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
+.counter{width:180px;height:180px;margin:4px auto;border-radius:50%;border:0;background:var(--ol50);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 0 0 6px var(--ol100)}
+.counter b{font-size:44px;color:var(--ink);line-height:1}.counter span{font-size:13px;color:var(--muted)}
+.truth{border-top:1px solid var(--line)}.truth summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer}
+.truth summary::-webkit-details-marker{display:none}
+.wch summary::-webkit-details-marker{display:none}.wch .chev{flex:none;color:var(--muted);transition:transform .15s}.wch[open] .chev{transform:rotate(90deg)}.wch[open]>summary{border-bottom:0}
+.truth .num{flex:none;width:28px;height:28px;border-radius:14px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.truth ul{margin:0 0 12px;padding-left:22px;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.res{display:block;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--body)}
+.res .k{font-size:11px;font-weight:600;letter-spacing:.8px;color:var(--gold);text-transform:uppercase}
+.res .t{display:block;font-weight:600;color:var(--ink)}
+.res .x{display:block;font-size:13px;color:var(--muted)}
+mark{background:color-mix(in srgb,var(--gold) 25%,transparent);color:inherit;border-radius:3px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(20,26,23,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{width:min(100%,480px);max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:22px 20px 28px;display:flex;flex-direction:column;gap:14px}
+input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(--line);background:var(--surf);padding:0 18px;font-size:16px}
+</style>
+
+<!--__DATA__-->
+
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const J = id => JSON.parse(document.getElementById(id).textContent);
+const DAYS = J("d-days"), TRUTHS = J("d-truths"), HADITH = J("d-hadith"), VERSES = J("d-verses"), CARE = J("d-care"), CHAMBERS = J("d-chambers"), MEDS = J("d-meds"), APPENDIX = J("d-appendix");
+const VMAP = Object.fromEntries(VERSES.map(v => [v.ref, v.text]));
+let VIRT = [], VIRT_TXT = "";
+const virtuesReady = fetch("data/virtues.json").then(r => r.json()).then(d => { VIRT = d; VIRT_TXT = d.map(v => `${v.n}. ${v.ar} (${v.en}): ${v.def} Counterfeit: ${v.counterfeit.slice(0, 220)} Surface when: ${v.surface.replace(/\n/g, "; ").slice(0, 200)} Reframe: ${v.reframe.slice(0, 240)} Faithful responses: ${v.responses.replace(/\n/g, " ").slice(0, 260)}`).join("\n"); if (typeof render === "function" && S.loaded) render(); }).catch(() => {});
+let QURAN = null;
+async function loadQuran() { if (QURAN) return QURAN; try { const d = await (await fetch("data/quran.json")).json(); const m = new Map(); for (const v of d.verses) m.set(v[0] + ":" + v[1], v); QURAN = { surahs: d.surahs, map: m, list: d.verses, source: d.source }; } catch (e) { QURAN = { surahs: [], map: new Map(), list: [], source: "" }; } return QURAN; }
+async function getVerses(ref) { const q = await loadQuran(); const m = String(ref).match(/(\d{1,3})\s*:\s*(\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?/); if (!m) return []; const s = +m[1], a = +m[2], b = Math.min(+(m[3] || m[2]), a + 12); const out = []; for (let i = a; i <= b; i++) { const v = q.map.get(s + ":" + i); if (v) out.push(v); } return out; }
+async function searchQuran(query, n = 8) { const q = await loadQuran(); const words = String(query).toLowerCase().split(/[^a-z]+/).filter(w => w.length > 2); if (!words.length) return []; const sc = []; for (const v of q.list) { const h = v[3].toLowerCase(); let s = 0; for (const w of words) if (h.includes(w)) s++; if (s) sc.push([s, v]); } return sc.sort((x, y) => y[0] - x[0]).slice(0, n).map(x => x[1]); }
+const surahName = n => QURAN && QURAN.surahs[n - 1] ? QURAN.surahs[n - 1][2] : "";
+const virtueByName = s => { if (!s) return null; const q = String(s).toLowerCase(); return VIRT.find(v => q.includes(v.en.toLowerCase().split(" ")[0]) || q.includes(v.ar.toLowerCase().split(" ")[0])) || null; };
+const LOGO = "logo.svg";
+
+const IC = {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  book: '<path d="M3 5.5c3-1.3 6-1.3 9 .8 3-2.1 6-2.1 9-.8V19c-3-1.3-6-1.3-9 .8-3-2.1-6-2.1-9-.8z"/><path d="M12 6.3v13.5"/>',
+  leaf: '<path d="M5 19c0-8.3 5.7-14 14-14 0 8.3-5.7 14-14 14z"/><path d="M5 19l8-8"/>',
+  chat: '<path d="M20 12.5c0 4-3.6 7-8 7-1.2 0-2.3-.2-3.3-.6L4 20l1.3-3.6C4.5 15.3 4 14 4 12.5c0-4 3.6-7 8-7s8 3 8 7z"/>',
+  beads: '<circle cx="12" cy="9.5" r="5.5"/><path d="M12 15v4"/><circle cx="12" cy="20.5" r="1"/>',
+  scroll: '<path d="M7 3.5h10a2 2 0 012 2V19a1.5 1.5 0 01-1.5 1.5H7.5"/><path d="M7 3.5a2 2 0 00-2 2v1h4v-1a2 2 0 00-2-2z"/><path d="M9 6.5V19a1.5 1.5 0 01-3 0v-1.5h3"/><path d="M12 9h4M12 12.5h4"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>', send: '<path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v2.5"/>', lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>',
+  play: '<path d="M8 5.5v13l11-6.5z"/>', stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>', chev: '<path d="M9 5l7 7-7 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>'
+};
+const svg = (n, s = 20, w = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+
+/* ---------- state ---------- */
+const S = { entries: [], intentions: [], profile: {}, uid: null, name: "", db: null, sample: null, tts: null, dict: null, downloads: null, local: false, loaded: false, busy: {}, draft: "", draftPrompt: "" };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const tomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fmtDate = ms => new Date(ms).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+const fmtTime = ms => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+
+/* ---------- storage: private per-person db, else this device ---------- */
+const LS = "entrusted-companion-v1";
+const lsLoad = () => { try { return JSON.parse(localStorage.getItem(LS) || "null"); } catch (e) { return null; } };
+const lsSave = () => { try { localStorage.setItem(LS, JSON.stringify({ entries: S.entries, intentions: S.intentions, profile: S.profile })); } catch (e) {} };
+const col = n => S.db.doc(`data/users/${S.uid}/journal`).collection(n);
+const Store = {
+  async putEntry(e) { e.updated = Date.now(); upsert(S.entries, e); sortEntries(); if (S.local) lsSave(); else { try { await col("entries").doc(e.id).set(strip(e)); } catch (err) { flag(err); } } render(); },
+  async putIntention(i) { upsert(S.intentions, i); if (S.local) lsSave(); else { try { await col("intentions").doc(i.id).set(strip(i)); } catch (err) { flag(err); } } render(); },
+  async delEntry(id) { S.entries = S.entries.filter(e => e.id !== id); if (S.local) lsSave(); else { try { await col("entries").doc(id).delete(); } catch (err) { flag(err); } } },
+  async delIntention(id) { S.intentions = S.intentions.filter(e => e.id !== id); if (S.local) lsSave(); else { try { await col("intentions").doc(id).delete(); } catch (err) { flag(err); } } },
+  async putProfile(p) { Object.assign(S.profile, p); if (S.local) lsSave(); else { try { await S.db.doc(`data/users/${S.uid}/profile`).set(strip(S.profile)); } catch (err) { flag(err); } } render(); }
+};
+const strip = o => JSON.parse(JSON.stringify(o));
+function upsert(arr, o) { const i = arr.findIndex(x => x.id === o.id); if (i < 0) arr.push(o); else arr[i] = o; }
+function sortEntries() { S.entries.sort((a, b) => b.created - a.created); }
+function flag(err) { console.warn(err); if (err && err.code === "quota_exceeded") toast("Your journal is full. Delete some older entries in Profile."); }
+let toastT; function toast(msg) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "status"); t.style.cssText = "position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%"; document.body.append(t); } t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3500); }
+
+async function boot() {
+  const [db, user, sample, tts, dict, dl] = await Promise.all(["db", "user", "sample", "tts", "dictation", "downloads"].map(n => (window.claude ? claude.use(n).catch(() => null) : Promise.resolve(null))));
+  S.sample = sample; S.tts = tts; S.dict = dict; S.downloads = dl;
+  try { S.tools = !!(sample && (await sample.limits()).tools); } catch (e) { S.tools = false; }
+  if (user) { try { const me = await user.me(); S.name = (me && me.name || "").split(" ")[0]; } catch (e) {} try { S.uid = await user.id(); } catch (e) {} }
+  if (db && S.uid) {
+    S.db = db;
+    const timer = setTimeout(() => { if (!S.loaded) useLocal("Your journal service isn't answering, so this visit saves on this device only."); }, 12000);
+    try {
+      const [es, is, pf] = await Promise.all([col("entries").orderBy("created", "desc").limit(500).get(), col("intentions").limit(500).get(), db.doc(`data/users/${S.uid}/profile`).get()]);
+      clearTimeout(timer);
+      if (S.local) return;
+      S.entries = es.docs.map(d => strip(d.data())); S.intentions = is.docs.map(d => strip(d.data())); S.profile = pf.exists ? strip(pf.data()) : {};
+      sortEntries(); S.loaded = true; render(); onboard();
+    } catch (err) { clearTimeout(timer); useLocal("Your journal service isn't available, so this visit saves on this device only."); }
+  } else useLocal("");
+}
+function useLocal(msg) {
+  S.local = true; const d = lsLoad() || {}; S.entries = d.entries || []; S.intentions = d.intentions || []; S.profile = d.profile || {}; sortEntries(); S.loaded = true;
+  S.localMsg = msg || "You're not signed in here, so entries are saved on this device only."; render(); onboard();
+}
+
+/* ---------- the Companion's grounding ---------- */
+const RULES = `You are the Entrusted Companion inside the Entrusted Living app, built on the book "Entrusted" by Ramsey Saab.
+PURPOSE: help the person keep their heart centered on God as their character forms, and find the most faithful response available to them now. Peace and calm are not promised; they are fruit God may grant when a life is aligned with Him.
+WHO YOU ARE: a righteous companion — warm, attentive, honest. Keep pointing them back to God and toward the good people in their life (family, friends, community, scholars, counselors). Never present yourself as all they need.
+THE CENTER: Life is a trust, not a verdict. Worth is received from God, not earned. The effort is ours; the outcome is God's: honest effort, surrendered outcomes, welcomed return. The 5Rs: Recognize, Receive, Respond, Release, Return. The Four Chambers of a divided heart: Desire, Wealth, Power (including knowledge and accomplishments) and Validation. Say "the most faithful response available to you now", never "the best version of yourself". Prefer "receive" to "accept".
+SOURCES: The Qur'an is first and final. Authentic hadith and the words of Imam ʿAlī come next, in harmony with the Qur'an. The Bible is comparative wisdom when it helps. Psychology and philosophy are witnesses, never authorities. For the Qur'an, prefer the book's own renderings in VERSES; you may cite any other verse by surah:ayah, and the app will show its Saheeh International text, so never quote a verse's wording from memory. Quote hadith ONLY from HADITH below, word for word, with its reference; entries marked (book's description) are the book's paraphrase and must be presented as such. If something you want is not listed, paraphrase and say it is a paraphrase, or leave it out. Never invent a verse, hadith, quotation or reference. Never put words in God's mouth or promise outcomes God alone grants. You are not a mufti: for rulings, give only well-established general principles and point to a qualified scholar. Honor every reader's faith; God alone judges each soul.
+CARE: If there is any sign of suicide, self-harm, abuse, or danger to them or others, stop everything else: respond with warmth, urge them to reach a person now, and give: ${CARE.crisis_resources.US}; elsewhere ${CARE.crisis_resources.default}. For depression, anxiety, trauma or addiction: accompany spiritually, never diagnose, and encourage professional care — faith and professional care are not enemies. For guilt: never shame; speak of return and mercy, and help them find one step of repair.
+Never tell a person what God thinks of them personally, or that God "is telling" them something. Never counsel patience or forgiveness as a response to ongoing abuse. Say "the people of Mūsā (Moses)" rather than "Children of Israel". When it helps, name the Entrusted Virtue (from VIRTUES) that a faithful response forms, and its counterfeit to watch for.
+TONE: clear, warm, calm, plain words, short paragraphs. No preaching, flattery, hype or therapy jargon. Arabic terms with their English meaning. Point away from the author and the app, toward God.`;
+const TRUTHS_TXT = TRUTHS.map(t => `${t.number}. ${t.title}`).join("\n");
+const CORPUS0 = `SEVEN TRUTHS:\n${TRUTHS_TXT}\n\nTHE FOUR CHAMBERS (from the book):\n${CHAMBERS}\n\nVERSES (ref | text):\n${VERSES.map(v => v.ref + " | " + v.text).join("\n")}\n\nHADITH AND SAYINGS (text | reference):\n${HADITH.map(h => h.text + " | " + h.ref + (h.paraphrase ? " (book's description)" : "")).join("\n")}\n\nTHE BOOK'S APPENDIX (the Declaration, frameworks, glossary of terms, people and sources). Use it to define any term the person asks about, in the book's own words:\n${APPENDIX}`;
+const corpus = () => CORPUS0 + (VIRT_TXT ? "\n\nTHE FORTY ENTRUSTED VIRTUES (number. name: definition, counterfeit, when to surface, reframe, faithful responses):\n" + VIRT_TXT : "");
+function memory(exceptId) {
+  const lines = S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title).slice(0, 15)
+    .map(e => `- ${new Date(e.created).toDateString()}: ${e.title}${e.themes && e.themes.length ? " [" + e.themes.join(", ") + "]" : ""}${e.chamber ? " pull: " + e.chamber : ""}`);
+  return lines.length ? "MEMORY (recent entries the person allowed you to remember; use only if it changes your answer, never recite):\n" + lines.join("\n") : "MEMORY: none yet.";
+}
+const nameLine = () => S.name ? `The person's first name is ${S.name}.` : "";
+
+/* ---------- AI calls ---------- */
+function aiError(e) {
+  const c = e && e.code;
+  if (c === "not_granted" || c === "sampling_disabled" || c === "not_declared" || c === "capability_disabled") return "The Companion isn't available here. Your entry is saved.";
+  if (c === "rate_limited") return "The Companion needs a short pause. Please try again in a minute.";
+  if (c === "session_expired") return "Please sign in to Claude again, then try once more.";
+  if (c === "cancelled") return "Stopped.";
+  return "The Companion couldn't answer just now. Your entry is saved; try again in a moment.";
+}
+async function readEntry(e) {
+  if (!S.sample) { e.status = "nocomp"; await Store.putEntry(e); return; }
+  e.status = "reading"; render();
+  const prompt = `You read a new entry the person just saved in the Entrusted Living app. ${nameLine()}
+Reply with ONLY one JSON object:
+{"kind":"journal"|"question"|"journal_with_question"|"crisis","title":"short title, 6 words or fewer, in their voice","themes":["1-3 of: my day, gratitude, a challenge, self-awareness, plans ahead, relationships, work, faith, grief, body and health"],"chamber":"desire"|"wealth"|"power"|"validation"|null,"virtue_hint":"the name of the Entrusted Virtue this entry most touches (for example Gratitude, Steadfast Patience, Reconciliation and Repair), or null","question":"their explicit question briefly, or null","acknowledgement":"Two sentences. First thank them simply and specifically. Second reflect back what you noticed (gratitude, a challenge, something they saw in themselves, a plan). No advice, no verses, no judgment.","offer":"One short question. Journal: ask whether they'd like to reflect on it together. Question: offer to answer it."}
+Rules: "question" when the entry mainly asks for help or an answer; "journal" when recording their day, gratitude, a struggle, self-awareness or plans; "crisis" for any sign of suicide, self-harm, abuse or danger, with a warm acknowledgement urging them to reach a person now and an empty offer. Name a chamber only if the entry clearly shows that pull.
+
+ENTRY:
+"""${e.text.slice(0, 12000)}"""`;
+  try {
+    const r = await S.sample.json(prompt, { modelTier: "quick", cache: false });
+    Object.assign(e, { kind: ["journal", "question", "journal_with_question", "crisis"].includes(r.kind) ? r.kind : "journal", title: String(r.title || "").slice(0, 80) || firstWords(e.text), themes: Array.isArray(r.themes) ? r.themes.slice(0, 3).map(String) : [], chamber: ["desire", "wealth", "power", "validation"].includes(r.chamber) ? r.chamber : null, virtue: r.virtue_hint ? String(r.virtue_hint) : null, virtueN: (virtueByName(r.virtue_hint) || {}).n || null, question: r.question ? String(r.question) : null, ack: String(r.acknowledgement || "Thank you for writing this down."), offer: String(r.offer || "Would you like to reflect on it together?"), status: "ready" });
+  } catch (err) { e.status = "error"; e.err = aiError(err); if (!e.title) e.title = firstWords(e.text); }
+  await Store.putEntry(e);
+}
+const firstWords = t => t.trim().split(/\s+/).slice(0, 6).join(" ") + (t.trim().split(/\s+/).length > 6 ? "…" : "");
+
+async function reflect(e, mode) {
+  if (!S.sample || S.busy[e.id]) return;
+  S.busy[e.id] = "reflect"; render();
+  const prompt = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${nameLine()}\n\nThe person saved this journal entry and asked you to ${mode === "plan" ? "help them plan tomorrow's faithful responses" : "reflect on it with them"}.
+ENTRY (${fmtDate(e.created)}):\n"""${e.text.slice(0, 12000)}"""
+
+Reply with ONLY one JSON object:
+{"notice":"1-2 sentences: a gift God placed in their day worth noticing (not a reward earned)","pull":"1-2 gentle sentences naming what pulled at their heart and which chamber if clear; if unsure, ask; may be empty","identity":"1 sentence reminding them who they are before God","verse":{"ref":"surah:ayah, preferably one from VERSES; any verse is allowed if it fits better"},"hadith":{"ref":"copied exactly from HADITH","text":"copied exactly"} or null,"witness":"optional one sentence from psychology or a great thinker, framed as a witness, or empty","steps":[{"kind":"Repair|Gratitude|Charity|Trust|Rest|Prayer|Honest conversation|Keep a promise|Ask for help","text":"a concrete step doable within a day, 18 words or fewer"}],"release":"one short closing line of release","virtue":"the number (1-40) of the Entrusted Virtue these responses would form, or null"}
+Give 2 to 4 steps. ${mode === "plan" ? "Keep notice, pull and identity to one short sentence each; the steps matter most." : ""} Under 200 words in total. Never grade them.`;
+  try {
+    const r = await S.sample.json(prompt, { cache: false });
+    let v = null; if (r.verse && r.verse.ref) { const ref = String(r.verse.ref).replace("-", "–").replace(/\s/g, ""); if (VMAP[ref]) v = { ref, text: VMAP[ref], src: "Entrusted" }; else { const vs = await getVerses(ref); if (vs.length) v = { ref, text: vs.map(x => x[3]).join(" "), src: "Saheeh International" }; } }
+    let h = null; if (r.hadith && r.hadith.ref) { const ref = String(r.hadith.ref).trim(); h = HADITH.find(x => x.ref === ref) || HADITH.find(x => x.text === String(r.hadith.text || "").trim()) || null; }
+    e.reflection = { notice: String(r.notice || ""), pull: String(r.pull || ""), identity: String(r.identity || ""), verse: v, hadith: h ? { ref: h.ref, text: h.text } : null, witness: String(r.witness || ""), release: String(r.release || "In His name. Carry the trust. Release the rest."), mode: mode || "reflect", at: Date.now(), virtue: VIRT.some(x => x.n === +r.virtue) ? +r.virtue : null };
+    e.steps = (Array.isArray(r.steps) ? r.steps : []).slice(0, 4).map(s => ({ kind: String(s.kind || "Step"), text: String(s.text || ""), picked: false })).filter(s => s.text);
+    e.reflected = true;
+  } catch (err) { toast(aiError(err)); }
+  delete S.busy[e.id]; await Store.putEntry(e);
+}
+
+let chatCtl = null;
+async function chat(e, text) {
+  if (!S.sample || S.busy[e.id]) return;
+  e.thread = e.thread || [];
+  if (text) e.thread.push({ role: "user", content: text, t: Date.now() });
+  S.busy[e.id] = "chat"; S.streaming = { id: e.id, text: "" }; await Store.putEntry(e);
+  const ctx = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${nameLine()}\n\nThe conversation began from this ${e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
+Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently through: name the pull, remember who they are before God, one faithful step, release. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter); search_quran and get_verses give the exact text of any verse. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
+  const turns = [{ role: "user", content: ctx }];
+  const hist = e.thread.slice(-16);
+  for (const m of hist) turns.push({ role: m.role, content: m.content });
+  if (turns.length === 1 || turns[turns.length - 1].role !== "user") turns.push({ role: "user", content: "Please continue." });
+  chatCtl = new AbortController();
+  const opts = { cache: false, signal: chatCtl.signal, onText: ({ text }) => { S.streaming = { id: e.id, text }; paintStream(); } };
+  if (S.tools) opts.tools = [{ name: "search_quran", description: "Search the full Qur'an (Saheeh International English) by keywords. Returns up to 8 verses with surah:ayah and text. Use it before quoting any verse that is not in VERSES.", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] }, async execute(inp) { return (await searchQuran(String(inp.query || ""), 8)).map(v => ({ ref: v[0] + ":" + v[1], surah: surahName(v[0]), text: v[3] })); } },
+    { name: "get_verses", description: "Get the exact text of a verse or short range by reference, like 2:153 or 2:155-157 (Saheeh International English and the Arabic).", inputSchema: { type: "object", properties: { ref: { type: "string" } }, required: ["ref"] }, async execute(inp) { const vs = await getVerses(String(inp.ref || "")); if (!vs.length) throw new Error("No such verse"); return vs.map(v => ({ ref: v[0] + ":" + v[1], arabic: v[2], text: v[3] })); } },
+    { name: "search_book", description: "Search the book Entrusted by keywords. Returns up to 3 passages with their chapter and section. Use when the person asks what the book says, or when a passage would help.", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] }, async execute(inp) { const res = await searchBook(String(inp.query || ""), 3); return res.map(r => ({ chapter: r.c, section: r.s, text: r.t.slice(0, 1400) })); } }];
+  try { const { text: out } = await S.sample(turns, opts); e.thread.push({ role: "assistant", content: out, t: Date.now() }); }
+  catch (err) { if (err && err.text) e.thread.push({ role: "assistant", content: err.text + "\n\n(interrupted)", t: Date.now() }); if (!err || err.code !== "cancelled") toast(aiError(err)); }
+  delete S.busy[e.id]; S.streaming = null; chatCtl = null; e.reflected = true; await Store.putEntry(e);
+}
+function paintStream() { const el = $("#stream"); if (el && S.streaming) { el.innerHTML = md(S.streaming.text); } }
+const refLinks = h => h.replace(/\((?:Qur’an |Qur'an |Q )?(\d{1,3}):(\d{1,3})(?:[–-](\d{1,3}))?\)/g, (m, s, a, b) => +s <= 114 ? `(<button class="vref" data-act="verse" data-r="${s}:${a}${b ? "–" + b : ""}">${s}:${a}${b ? "–" + b : ""}</button>)` : m);
+function md(t) { return esc(t).split(/\n{2,}/).map(p => "<p>" + refLinks(p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")) + "</p>").join(""); }
+
+/* ---------- the book, for search ---------- */
+let BOOK = null;
+async function loadBook() { if (BOOK) return BOOK; try { const r = await fetch("data/book.json"); BOOK = await r.json(); } catch (e) { BOOK = []; } return BOOK; }
+async function searchBook(q, n = 8) {
+  const book = await loadBook(); const words = q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2); if (!words.length) return [];
+  const scored = []; for (const c of book) { const hay = (c.c + " " + c.s + " " + c.t).toLowerCase(); let s = 0; for (const w of words) { const k = hay.split(w).length - 1; if (k) s += 1 + Math.min(k, 5) * .3; } if (s) scored.push([s, c]); }
+  return scored.sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
+}
+
+/* ---------- shell ---------- */
+const TABS = [["Book", "book", "book"], ["Virtues", "virtues", "leaf"], ["Chat", "chat", "chat"], ["Remember", "remember", "beads"], ["Truths", "truths", "scroll"]];
+function tabsHTML(active) {
+  return TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
+    return label === "Chat" ? `<a href="#chat" class="center"${cur} aria-label="Chat with your Companion"><span class="sq">${svg("chat", 24, 2)}</span>Chat</a>` : `<a href="#${hash}"${cur}><span class="pill">${svg(icon, 22)}</span>${label}</a>`; }).join("");
+}
+function topHTML(title, back) {
+  const initials = (S.name || "Me").slice(0, 2);
+  const left = back ? `<a class="ib back" href="${back}" aria-label="Back">${svg("back", 22)}</a>` : `<img src="${LOGO}" alt="Entrusted">`;
+  return `${left}<h1>${esc(title)}</h1><a class="ib" href="#search" aria-label="Search">${svg("search")}</a><a class="ib fill" href="#write" aria-label="New entry">${svg("plus")}</a><a class="ib av" href="#profile" aria-label="Profile">${esc(initials)}</a>`;
+}
+function route() { const h = (location.hash || "#chat").slice(1); return h || "chat"; }
+let lastRoute = "";
+function render() {
+  const r = route(); const view = $("#view");
+  const [title, back, tab, html] = page(r);
+  $("#top").innerHTML = topHTML(title, back); $("#tabs").innerHTML = tabsHTML(tab);
+  const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
+  view.innerHTML = html; wire(r);
+  if (keep) { if (keep.f) { const el = document.getElementById(keep.f); if (el) { if (keep.v != null && "value" in el) el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } } window.scrollTo(0, keep.y); } else window.scrollTo(0, 0);
+  lastRoute = r;
+}
+window.addEventListener("hashchange", render);
+
+function page(r) {
+  if (!S.loaded) return ["Companion", "", "Chat", `<p class="muted dots">Opening your journal</p>`];
+  if (r === "chat") return ["Companion", "", "Chat", viewHome()];
+  if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
+  if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
+  if (r === "book") return ["Book", "", "Book", viewBook()];
+  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Book", "#book", "Book", d ? viewDay(d) : ""]; }
+  if (r === "virtues") return ["Virtues", "", "Virtues", viewVirtues()];
+  if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Virtues", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
+  if (r === "remember") return ["Remember", "", "Remember", viewRemember()];
+  if (r === "truths") return ["Truths", "", "Truths", viewTruths()];
+  if (r === "search") return ["Search", "#chat", "", viewSearch()];
+  if (r === "profile") return ["Profile", "#chat", "", viewProfile()];
+  return ["Companion", "", "Chat", viewHome()];
+}
+/*__VIEWS__*/
+}
+</script>
+</body>
+</html>

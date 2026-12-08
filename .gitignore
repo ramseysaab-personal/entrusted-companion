@@ -1,0 +1,10 @@
+node_modules/
+.env
+.replit
+replit.nix
+replit.md
+.local/
+.cache/
+.config/
+package-lock.json
+__pycache__/

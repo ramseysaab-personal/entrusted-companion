@@ -1,0 +1,315 @@
+// Entrusted Companion — server for Replit (Node 20+).
+// Serves the app, keeps each person's journal in Postgres, signs people in with Clerk
+// (Google, Apple, or email + password), relays AI calls to Anthropic with the key kept
+// on the server, and runs the /admin console.
+import express from "express";
+import pg from "pg";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const env = process.env;
+const PORT = +(env.PORT || 3000);
+const IS_DEPLOYED = env.REPLIT_DEPLOYMENT === "1" || env.NODE_ENV === "production";
+const CLERK_PK = env.CLERK_PUBLISHABLE_KEY || env.VITE_CLERK_PUBLISHABLE_KEY || env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || "";
+const CLERK_SK = env.CLERK_SECRET_KEY || "";
+// DEV_AUTH lets you try the app without Clerk while building. It is refused on a published app.
+const DEV_AUTH = env.DEV_AUTH === "1" && !IS_DEPLOYED;
+const ADMIN_EMAILS = (env.ADMIN_EMAILS || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+const AI_URL = (env.ANTHROPIC_BASE_URL || "https://api.anthropic.com").replace(/\/$/, "") + "/v1/messages";
+const MODELS = {
+  quick: env.MODEL_QUICK || "claude-haiku-5-5",
+  default: env.MODEL_DEFAULT || "claude-sonnet-5-5",
+  complex: env.MODEL_COMPLEX || "claude-opus-5-5",
+};
+const DAILY_AI_LIMIT = +(env.DAILY_AI_LIMIT || 300);
+const COLLS = new Set(["entries", "intentions", "profile"]);
+
+if (!env.DATABASE_URL) { console.error("DATABASE_URL is not set. Add a PostgreSQL database in Replit (Tools → Database)."); process.exit(1); }
+if (!CLERK_SK && !DEV_AUTH) console.warn("Clerk is not configured: sign-in will not work until CLERK_SECRET_KEY and CLERK_PUBLISHABLE_KEY are set.");
+if (!env.ANTHROPIC_API_KEY) console.warn("ANTHROPIC_API_KEY is not set: the Companion's replies will be off.");
+
+/* ---------------- database ---------------- */
+const pool = new pg.Pool({
+  connectionString: env.DATABASE_URL,
+  ssl: /sslmode=require|neon\.tech/.test(env.DATABASE_URL) ? { rejectUnauthorized: false } : undefined,
+  max: 10,
+});
+const q = (text, params) => pool.query(text, params);
+await q(`
+  CREATE TABLE IF NOT EXISTS app_users (
+    id          text PRIMARY KEY,
+    email       text,
+    name        text,
+    image_url   text,
+    providers   text[] DEFAULT '{}',
+    role        text NOT NULL DEFAULT 'member',
+    disabled    boolean NOT NULL DEFAULT false,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    last_seen   timestamptz NOT NULL DEFAULT now()
+  );
+  CREATE TABLE IF NOT EXISTS app_docs (
+    user_id     text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+    coll        text NOT NULL,
+    id          text NOT NULL,
+    data        jsonb NOT NULL,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    updated_at  timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, coll, id)
+  );
+  CREATE TABLE IF NOT EXISTS app_ai_usage (
+    user_id     text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+    day         date NOT NULL DEFAULT current_date,
+    calls       integer NOT NULL DEFAULT 0,
+    input_tokens  bigint NOT NULL DEFAULT 0,
+    output_tokens bigint NOT NULL DEFAULT 0,
+    PRIMARY KEY (user_id, day)
+  );
+  CREATE INDEX IF NOT EXISTS app_docs_user_coll ON app_docs (user_id, coll, updated_at DESC);
+`);
+
+/* ---------------- sign-in ---------------- */
+let clerk = null;
+if (CLERK_SK) {
+  const mod = await import("@clerk/express");
+  clerk = { middleware: mod.clerkMiddleware({ secretKey: CLERK_SK, publishableKey: CLERK_PK }), getAuth: mod.getAuth, client: mod.clerkClient };
+}
+
+const userCache = new Map(); // id → { row, at }
+async function loadUser(id, devEmail) {
+  const hit = userCache.get(id);
+  if (hit && Date.now() - hit.at < 5 * 60 * 1000) { q("UPDATE app_users SET last_seen = now() WHERE id = $1", [id]).catch(() => {}); return hit.row; }
+  let email = devEmail || null, name = null, image = null, providers = devEmail ? ["dev"] : [];
+  if (clerk && !devEmail) {
+    try {
+      const u = await clerk.client.users.getUser(id);
+      email = u.primaryEmailAddress?.emailAddress || u.emailAddresses?.[0]?.emailAddress || null;
+      name = [u.firstName, u.lastName].filter(Boolean).join(" ") || u.username || null;
+      image = u.imageUrl || null;
+      providers = (u.externalAccounts || []).map(a => String(a.provider || "").replace(/^oauth_/, ""));
+      if (u.passwordEnabled) providers.push("email");
+    } catch (e) { console.warn("Clerk lookup failed", e.message); }
+  }
+  const { rows } = await q(
+    `INSERT INTO app_users (id, email, name, image_url, providers) VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (id) DO UPDATE SET email = COALESCE(EXCLUDED.email, app_users.email), name = COALESCE(EXCLUDED.name, app_users.name),
+       image_url = COALESCE(EXCLUDED.image_url, app_users.image_url), providers = CASE WHEN cardinality(EXCLUDED.providers) > 0 THEN EXCLUDED.providers ELSE app_users.providers END,
+       last_seen = now()
+     RETURNING *`, [id, email, name, image, providers]);
+  userCache.set(id, { row: rows[0], at: Date.now() });
+  return rows[0];
+}
+const isAdmin = u => u.role === "admin" || (u.email && ADMIN_EMAILS.includes(u.email.toLowerCase()));
+
+async function requireUser(req, res, next) {
+  try {
+    let id = null, devEmail = null;
+    if (clerk) { const a = clerk.getAuth(req); id = a && a.userId; }
+    if (!id && DEV_AUTH && req.get("x-dev-user")) { devEmail = String(req.get("x-dev-user")).toLowerCase().slice(0, 120); id = "dev_" + devEmail.replace(/[^a-z0-9]/g, "_"); }
+    if (!id) return res.status(401).json({ error: "signed_out" });
+    const u = await loadUser(id, devEmail);
+    if (u.disabled) return res.status(403).json({ error: "disabled", message: "This account has been paused. Contact the Entrusted team." });
+    req.user = u; next();
+  } catch (e) { next(e); }
+}
+const requireAdmin = (req, res, next) => (isAdmin(req.user) ? next() : res.status(403).json({ error: "not_admin" }));
+
+/* ---------------- app ---------------- */
+const app = express();
+app.disable("x-powered-by");
+app.set("trust proxy", true);
+app.use((req, res, next) => { res.set({ "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin", "X-Frame-Options": "SAMEORIGIN" }); next(); });
+if (clerk) app.use(clerk.middleware);
+app.use("/api", express.json({ limit: "3mb" }));
+
+app.get("/config.js", (req, res) => {
+  res.type("application/javascript").set("Cache-Control", "no-store")
+    .send(`window.APP_CONFIG = ${JSON.stringify({ clerkPublishableKey: CLERK_PK, devAuth: DEV_AUTH })};`);
+});
+app.get("/healthz", (req, res) => res.json({ ok: true }));
+
+/* --- the signed-in person --- */
+app.get("/api/me", requireUser, (req, res) => {
+  const u = req.user;
+  res.json({ id: u.id, email: u.email, name: u.name, imageUrl: u.image_url, isAdmin: isAdmin(u) });
+});
+
+/* --- the person's own journal: entries, intentions, profile --- */
+function checkColl(req, res) { if (!COLLS.has(req.params.coll)) { res.status(404).json({ error: "unknown_collection" }); return false; } return true; }
+app.get("/api/docs/:coll", requireUser, async (req, res, next) => {
+  if (!checkColl(req, res)) return;
+  try {
+    const limit = Math.min(+req.query.limit || 500, 2000);
+    const { rows } = await q(`SELECT id, data FROM app_docs WHERE user_id = $1 AND coll = $2
+      ORDER BY (data->>'created')::bigint DESC NULLS LAST, updated_at DESC LIMIT $3`, [req.user.id, req.params.coll, limit]);
+    res.json({ docs: rows });
+  } catch (e) { next(e); }
+});
+app.get("/api/docs/:coll/:id", requireUser, async (req, res, next) => {
+  if (!checkColl(req, res)) return;
+  try {
+    const { rows } = await q("SELECT data FROM app_docs WHERE user_id = $1 AND coll = $2 AND id = $3", [req.user.id, req.params.coll, req.params.id]);
+    rows.length ? res.json({ exists: true, data: rows[0].data }) : res.json({ exists: false });
+  } catch (e) { next(e); }
+});
+app.put("/api/docs/:coll/:id", requireUser, async (req, res, next) => {
+  if (!checkColl(req, res)) return;
+  const data = req.body && req.body.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) return res.status(400).json({ error: "bad_data" });
+  if (req.params.id.length > 100) return res.status(400).json({ error: "bad_id" });
+  try {
+    await q(`INSERT INTO app_docs (user_id, coll, id, data) VALUES ($1, $2, $3, $4)
+      ON CONFLICT (user_id, coll, id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [req.user.id, req.params.coll, req.params.id, data]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+app.delete("/api/docs/:coll/:id", requireUser, async (req, res, next) => {
+  if (!checkColl(req, res)) return;
+  try { await q("DELETE FROM app_docs WHERE user_id = $1 AND coll = $2 AND id = $3", [req.user.id, req.params.coll, req.params.id]); res.json({ ok: true }); }
+  catch (e) { next(e); }
+});
+
+/* --- the Companion: relays to Anthropic, key stays here --- */
+async function countUsage(userId, inTok, outTok) {
+  await q(`INSERT INTO app_ai_usage (user_id, calls, input_tokens, output_tokens) VALUES ($1, 1, $2, $3)
+    ON CONFLICT (user_id, day) DO UPDATE SET calls = app_ai_usage.calls + 1, input_tokens = app_ai_usage.input_tokens + $2, output_tokens = app_ai_usage.output_tokens + $3`,
+    [userId, inTok || 0, outTok || 0]).catch(e => console.warn("usage", e.message));
+}
+app.post("/api/ai", requireUser, async (req, res, next) => {
+  try {
+    if (!env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "ai_off", message: "The Companion isn't connected yet." });
+    const { rows } = await q("SELECT calls FROM app_ai_usage WHERE user_id = $1 AND day = current_date", [req.user.id]);
+    if (rows[0] && rows[0].calls >= DAILY_AI_LIMIT) return res.status(429).json({ error: "daily_limit", message: "You've reached today's limit for the Companion. It resets tomorrow." });
+    const b = req.body || {};
+    if (!Array.isArray(b.messages) || !b.messages.length || b.messages.length > 60) return res.status(400).json({ error: "bad_messages" });
+    const messages = b.messages.map(m => ({ role: m.role === "assistant" ? "assistant" : "user", content: m.content }));
+    // The first message carries the book and rules (~40k tokens). Mark it for prompt caching.
+    const first = messages[0];
+    if (typeof first.content === "string" && first.content.length > 4000) first.content = [{ type: "text", text: first.content, cache_control: { type: "ephemeral" } }];
+    const body = {
+      model: MODELS[b.tier] || MODELS.default,
+      max_tokens: Math.min(+b.max_tokens || 2048, 8192),
+      messages,
+      stream: !!b.stream,
+    };
+    if (typeof b.system === "string" && b.system) body.system = b.system;
+    if (Array.isArray(b.tools) && b.tools.length) body.tools = b.tools.slice(0, 8).map(t => ({ name: String(t.name), description: String(t.description || ""), input_schema: t.input_schema || { type: "object" } }));
+    const ctl = new AbortController();
+    req.on("close", () => { if (!res.writableEnded) ctl.abort(); });
+    const r = await fetch(AI_URL, {
+      method: "POST", signal: ctl.signal,
+      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) {
+      const t = await r.text();
+      console.warn("Anthropic error", r.status, t.slice(0, 400));
+      return res.status(r.status === 429 || r.status === 529 ? 503 : 502).json({ error: "ai_error", message: r.status === 429 || r.status === 529 ? "The Companion is busy. Try again in a moment." : "The Companion couldn't answer just now." });
+    }
+    if (!body.stream) {
+      const j = await r.json();
+      countUsage(req.user.id, j.usage && (j.usage.input_tokens + (j.usage.cache_read_input_tokens || 0)), j.usage && j.usage.output_tokens);
+      return res.json(j);
+    }
+    res.set({ "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-Accel-Buffering": "no" });
+    res.flushHeaders();
+    let inTok = 0, outTok = 0, tail = "";
+    const dec = new TextDecoder();
+    for await (const chunk of r.body) {
+      res.write(chunk);
+      const s = tail + dec.decode(chunk, { stream: true });
+      for (const m of s.matchAll(/"input_tokens":(\d+)/g)) inTok = Math.max(inTok, +m[1]);
+      for (const m of s.matchAll(/"output_tokens":(\d+)/g)) outTok = Math.max(outTok, +m[1]);
+      tail = s.slice(-60);
+    }
+    res.end();
+    countUsage(req.user.id, inTok, outTok);
+  } catch (e) {
+    if (e.name === "AbortError") return;
+    if (res.headersSent) { try { res.end(); } catch (x) {} return; }
+    next(e);
+  }
+});
+
+/* ---------------- admin ---------------- */
+const admin = express.Router();
+admin.use(requireUser, requireAdmin);
+admin.get("/stats", async (req, res, next) => {
+  try {
+    const { rows } = await q(`SELECT
+      (SELECT count(*) FROM app_users) AS users,
+      (SELECT count(*) FROM app_users WHERE last_seen > now() - interval '7 days') AS active7,
+      (SELECT count(*) FROM app_docs WHERE coll = 'entries') AS entries,
+      (SELECT coalesce(sum(jsonb_array_length(coalesce(data->'thread', '[]'::jsonb))), 0) FROM app_docs WHERE coll = 'entries') AS messages,
+      (SELECT coalesce(sum(calls), 0) FROM app_ai_usage WHERE day = current_date) AS ai_today,
+      (SELECT coalesce(sum(input_tokens), 0) FROM app_ai_usage WHERE day > current_date - 30) AS in30,
+      (SELECT coalesce(sum(output_tokens), 0) FROM app_ai_usage WHERE day > current_date - 30) AS out30`);
+    res.json(rows[0]);
+  } catch (e) { next(e); }
+});
+admin.get("/users", async (req, res, next) => {
+  try {
+    const s = String(req.query.q || "").trim();
+    const { rows } = await q(`SELECT u.id, u.email, u.name, u.image_url, u.providers, u.role, u.disabled, u.created_at, u.last_seen,
+        coalesce(d.entries, 0) AS entries, coalesce(d.messages, 0) AS messages, d.last_entry, coalesce(a.calls, 0) AS ai_calls_30d
+      FROM app_users u
+      LEFT JOIN (SELECT user_id, count(*) FILTER (WHERE coll = 'entries') AS entries,
+          sum(jsonb_array_length(coalesce(data->'thread', '[]'::jsonb))) FILTER (WHERE coll = 'entries') AS messages,
+          max(updated_at) FILTER (WHERE coll = 'entries') AS last_entry
+        FROM app_docs GROUP BY user_id) d ON d.user_id = u.id
+      LEFT JOIN (SELECT user_id, sum(calls) AS calls FROM app_ai_usage WHERE day > current_date - 30 GROUP BY user_id) a ON a.user_id = u.id
+      WHERE ($1 = '' OR u.email ILIKE '%' || $1 || '%' OR u.name ILIKE '%' || $1 || '%')
+      ORDER BY u.last_seen DESC LIMIT 500`, [s]);
+    res.json({ users: rows.map(r => ({ ...r, isAdmin: isAdmin(r) })) });
+  } catch (e) { next(e); }
+});
+admin.get("/users/:id", async (req, res, next) => {
+  try {
+    const u = (await q("SELECT * FROM app_users WHERE id = $1", [req.params.id])).rows[0];
+    if (!u) return res.status(404).json({ error: "not_found" });
+    const docs = (await q("SELECT coll, id, data, updated_at FROM app_docs WHERE user_id = $1 ORDER BY (data->>'created')::bigint DESC NULLS LAST", [u.id])).rows;
+    const usage = (await q("SELECT day, calls, input_tokens, output_tokens FROM app_ai_usage WHERE user_id = $1 ORDER BY day DESC LIMIT 30", [u.id])).rows;
+    res.json({
+      user: { ...u, isAdmin: isAdmin(u) },
+      entries: docs.filter(d => d.coll === "entries").map(d => d.data),
+      intentions: docs.filter(d => d.coll === "intentions").map(d => d.data),
+      profile: (docs.find(d => d.coll === "profile") || {}).data || {},
+      usage,
+    });
+  } catch (e) { next(e); }
+});
+admin.post("/users/:id/disabled", async (req, res, next) => {
+  try {
+    if (req.params.id === req.user.id) return res.status(400).json({ error: "self" });
+    await q("UPDATE app_users SET disabled = $2 WHERE id = $1", [req.params.id, !!(req.body && req.body.disabled)]);
+    userCache.delete(req.params.id); res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+admin.post("/users/:id/role", async (req, res, next) => {
+  try {
+    if (req.params.id === req.user.id) return res.status(400).json({ error: "self" });
+    await q("UPDATE app_users SET role = $2 WHERE id = $1", [req.params.id, req.body && req.body.role === "admin" ? "admin" : "member"]);
+    userCache.delete(req.params.id); res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+admin.delete("/users/:id/data", async (req, res, next) => {
+  try { await q("DELETE FROM app_docs WHERE user_id = $1", [req.params.id]); res.json({ ok: true }); } catch (e) { next(e); }
+});
+admin.delete("/users/:id", async (req, res, next) => {
+  try {
+    if (req.params.id === req.user.id) return res.status(400).json({ error: "self" });
+    if (clerk && !req.params.id.startsWith("dev_")) { try { await clerk.client.users.deleteUser(req.params.id); } catch (e) { console.warn("Clerk delete failed", e.message); } }
+    await q("DELETE FROM app_users WHERE id = $1", [req.params.id]);
+    userCache.delete(req.params.id); res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+app.use("/api/admin", admin);
+
+/* ---------------- pages ---------------- */
+const pub = path.join(__dirname, "public");
+app.get("/admin", (req, res) => res.sendFile(path.join(pub, "admin.html")));
+app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (p.endsWith(".html")) res.set("Cache-Control", "no-cache"); } }));
+app.use("/api", (req, res) => res.status(404).json({ error: "not_found" }));
+
+app.use((err, req, res, next) => { console.error(err); if (!res.headersSent) res.status(500).json({ error: "server_error" }); });
+app.listen(PORT, "0.0.0.0", () => console.log(`Entrusted Companion on port ${PORT}${DEV_AUTH ? " (DEV_AUTH on)" : ""}`));
