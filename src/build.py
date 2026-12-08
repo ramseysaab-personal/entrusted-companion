@@ -30,7 +30,13 @@ meds = [
 data = "\n".join(f'<script type="application/json" id="{i}">{js(o)}</script>' for i, o in
                  [("d-days", days), ("d-truths", truths), ("d-hadith", hadith), ("d-verses", verses), ("d-care", care), ("d-chambers", chambers), ("d-meds", meds), ("d-appendix", appendix)])
 t = open(os.path.join(HERE, "template.html")).read().replace("<!--__DATA__-->", data).replace("/*__VIEWS__*/", open(os.path.join(HERE, "views.js")).read())
-# The Replit build loads its server config and platform layer before the app script.
-i = t.rindex("<script>"); t = t[:i] + '<script src="config.js"></script>\n<script src="platform.js"></script>\n' + t[i:]
-open(os.path.join(ROOT, "public/index.html"), "w").write(t)
+import sys
+if "--preview" in sys.argv:
+    # Preview build for the Claude-hosted copy: no server layer (the host supplies storage, sign-in and AI).
+    out = sys.argv[sys.argv.index("--preview") + 1]
+    open(out, "w").write(t)
+else:
+    # The Replit build loads its server config and platform layer before the app script.
+    i = t.rindex("<script>"); t = t[:i] + '<script src="config.js"></script>\n<script src="platform.js"></script>\n' + t[i:]
+    open(os.path.join(ROOT, "public/index.html"), "w").write(t)
 print(len(t), "bytes;", len(hadith), "hadith;", len(verses), "verses;", "14:7" in {v["ref"] for v in verses})
