@@ -127,7 +127,7 @@ textarea.big{width:100%;min-height:320px;border-radius:18px;border:1px solid var
 .counter b{font-size:44px;color:var(--ink);line-height:1}.counter span{font-size:13px;color:var(--muted)}
 .truth{border-top:1px solid var(--line)}.truth summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer}
 .truth summary::-webkit-details-marker{display:none}
-.wch summary::-webkit-details-marker{display:none}.wch .chev{flex:none;color:var(--muted);transition:transform .15s}.wch[open] .chev{transform:rotate(90deg)}.wch[open]>summary{border-bottom:0}
+.wch summary::-webkit-details-marker{display:none}.gl summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}.gl summary::-webkit-details-marker{display:none}.gl[open] .t{color:var(--ol800)}.wch .chev{flex:none;color:var(--muted);transition:transform .15s}.wch[open] .chev{transform:rotate(90deg)}.wch[open]>summary{border-bottom:0}
 .truth .num{flex:none;width:28px;height:28px;border-radius:14px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
 .truth ul{margin:0 0 12px;padding-left:22px;font-size:15px;display:flex;flex-direction:column;gap:6px}
 .res{display:block;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--body)}
@@ -147,7 +147,9 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const J = id => JSON.parse(document.getElementById(id).textContent);
-const DAYS = J("d-days"), TRUTHS = J("d-truths"), HADITH = J("d-hadith"), VERSES = J("d-verses"), CARE = J("d-care"), CHAMBERS = J("d-chambers"), MEDS = J("d-meds"), APPENDIX = J("d-appendix");
+const DAYS = J("d-days"), TRUTHS = J("d-truths"), HADITH = J("d-hadith"), VERSES = J("d-verses"), CARE = J("d-care"), CHAMBERS = J("d-chambers"), MEDS = J("d-meds"), APPENDIX = J("d-appendix"), GLOSS = J("d-glossary");
+/* accent- and case-insensitive text for search: ṣabr = sabr, ʿAlī = Ali */
+const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[ʿʾ'’‘`]/g, "").toLowerCase();
 const VMAP = Object.fromEntries(VERSES.map(v => [v.ref, v.text]));
 let VIRT = [], VIRT_TXT = "";
 const virtuesReady = fetch("data/virtues.json").then(r => r.json()).then(d => { VIRT = d; VIRT_TXT = d.map(v => `${v.n}. ${v.ar} (${v.en}): ${v.def} Counterfeit: ${v.counterfeit.slice(0, 220)} Surface when: ${v.surface.replace(/\n/g, "; ").slice(0, 200)} Reframe: ${v.reframe.slice(0, 240)} Faithful responses: ${v.responses.replace(/\n/g, " ").slice(0, 260)}`).join("\n"); if (typeof render === "function" && S.loaded) render(); }).catch(() => {});
@@ -357,6 +359,7 @@ function page(r) {
   if (r === "remember") return ["Remember", "", "Remember", viewRemember()];
   if (r === "truths") return ["Truths", "", "Truths", viewTruths()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
+  if (r === "glossary") return ["Glossary", "#search", "", viewGlossary()];
   if (r === "profile") return ["Profile", "#chat", "", viewProfile()];
   return ["Companion", "", "Chat", viewHome()];
 }

@@ -10,6 +10,19 @@ care = json.load(open(K + "care.json"))
 verses = [{"ref": v["ref"], "text": v["text"].replace("\\!", "!").replace("\\", "")} for v in json.load(open(K + "verses.json"))]
 hadith = json.load(open(K + "hadith_v2.json"))
 appendix = open(os.path.join(HERE, "appendix.txt")).read()
+# Glossary entries ("Term — definition" lines between the Glossary heading and the Note on Sources)
+glossary = []; _sec = _sub = ""; _on = False
+for _ln in appendix.splitlines():
+    _l = _ln.strip()
+    if _l.startswith("## "): _on = "Glossary" in _l; continue
+    if not _on: continue
+    if _l.startswith("### "):
+        _h = _l[4:].strip()
+        if re.match(r"^[IVX]+\.", _h): _sec = re.sub(r"^[IVX]+\.\s*", "", _h).title().replace(" Of ", " of ").replace(" And ", " and "); _sub = ""
+        else: _sub = _h
+        continue
+    _m = re.match(r"^(.{1,90}?) — (.+)$", _l)
+    if _m: glossary.append({"t": _m.group(1).strip(), "d": _m.group(2).strip(), "g": _sec, "s": _sub})
 book = json.load(open(os.path.join(ROOT, "public/data/book.json")))
 ch = [c for c in book if c["c"].startswith("Chapter 25")]
 chambers = "\n".join((f"[{c['s']}] " if c["s"] else "") + c["t"] for c in ch).replace("\\[image\\]", "")[:9000]
@@ -28,7 +41,7 @@ meds = [
   "script": "Before the meeting, the workout, the hard conversation, or the result you may not want, stop for one breath. Remember whom you serve. Say: Bismillāh. I begin in His name, not mine. Then ask: what would please God here? Step forward with that."},
 ]
 data = "\n".join(f'<script type="application/json" id="{i}">{js(o)}</script>' for i, o in
-                 [("d-days", days), ("d-truths", truths), ("d-hadith", hadith), ("d-verses", verses), ("d-care", care), ("d-chambers", chambers), ("d-meds", meds), ("d-appendix", appendix)])
+                 [("d-days", days), ("d-truths", truths), ("d-hadith", hadith), ("d-verses", verses), ("d-care", care), ("d-chambers", chambers), ("d-meds", meds), ("d-appendix", appendix), ("d-glossary", glossary)])
 t = open(os.path.join(HERE, "template.html")).read().replace("<!--__DATA__-->", data).replace("/*__VIEWS__*/", open(os.path.join(HERE, "views.js")).read())
 import sys
 if "--preview" in sys.argv:

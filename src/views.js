@@ -263,7 +263,8 @@ function viewSearch() {
   const q = (S.q || "").trim(); const ql = q.toLowerCase();
   let res = "";
   if (q.length > 1) {
-    const hit = s => String(s || "").toLowerCase().includes(ql);
+    const fq = fold(q); const hit = s => fold(s).includes(fq);
+    const wb = new RegExp("(^|[^a-z0-9])" + fq.replace(/[^a-z0-9 ]/g, "")); const gl = GLOSS.map(g => { const ft = fold(g.t); return [ft === fq ? 4 : wb.test(ft) ? 3 : ft.includes(fq) ? 2 : hit(g.d) ? 1 : 0, g]; }).filter(x => x[0]).sort((x, y) => y[0] - x[0]).map(x => x[1]);
     const ents = S.entries.filter(e => hit(e.text) || hit(e.title) || (e.thread || []).some(m => hit(m.content))).slice(0, 20);
     const days = DAYS.filter(d => hit(d.title) || d.lessons.some(l => hit(l.title) || hit(l.text)) || d.questions.some(hit));
     const tr = TRUTHS.filter(t => hit(t.title) || hit(t.subtitle) || t.intentions.some(hit));
@@ -271,7 +272,8 @@ function viewSearch() {
     const vs = VERSES.filter(v => hit(v.text) || v.ref === q).slice(0, 12);
     const hs = HADITH.filter(h => hit(h.text) || hit(h.ref)).slice(0, 8);
     const grp = (label, n, items) => n ? `<section><h2 class="kick" style="color:var(--muted)">${label} · ${n}</h2>${items}</section>` : "";
-    res = grp("Your journal and chats", ents.length, ents.map(e => `<a class="res" href="#entry-${e.id}"><span class="k">${esc(KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${snip(e.text, ql)}</span></a>`).join(""))
+    res = grp("Glossary", gl.length, gl.slice(0, 40).map((g, i) => glossItem(g, i < 3 && fold(g.t).includes(fq))).join(""))
+      + grp("Your journal and chats", ents.length, ents.map(e => `<a class="res" href="#entry-${e.id}"><span class="k">${esc(KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${snip(e.text, ql)}</span></a>`).join(""))
       + grp("Reading guide", days.length, days.map(d => `<a class="res" href="#day-${d.day}"><span class="k">Day ${d.day}</span><span class="t">${esc(d.title)}</span></a>`).join(""))
       + grp("Virtues", vir.length, vir.map(v => `<a class="res" href="#virtue-${v.n}"><span class="k">Virtue ${v.n}</span><span class="t">${esc(v.ar)} · ${esc(v.en)}</span><span class="x">${esc(v.def)}</span></a>`).join(""))
       + grp("Truths", tr.length, tr.map(t => `<a class="res" href="#truths"><span class="k">Truth ${t.number}</span><span class="t">${esc(t.title)}</span></a>`).join(""))
@@ -280,15 +282,26 @@ function viewSearch() {
       + `<section id="s-book"><p class="muted dots">Searching the book</p></section>`;
   }
   return `<label for="s-q" style="position:absolute;left:-9999px">Search</label>
-  <input id="s-q" class="search" type="search" placeholder="Search your journal, the book, verses…" value="${esc(S.q || "")}" autocomplete="off">
-  ${q.length > 1 ? res : `<p class="muted">Search everything you’ve written and talked through, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Seven Truths, and the verses and hadith the book cites.</p>`}`;
+  <input id="s-q" class="search" type="search" placeholder="Search your journal, the glossary, the book, verses…" value="${esc(S.q || "")}" autocomplete="off">
+  ${q.length > 1 ? res : `<p class="muted">Search everything you’ve written and talked through, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Seven Truths, the glossary, and the verses and hadith the book cites.</p>
+  <a class="card" href="#glossary" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span class="sp"><span class="kick">Glossary</span><br><b style="color:var(--ink);font-size:17px">Every term in the book</b><br><span class="muted small">${GLOSS.length} entries: the book’s language, Arabic words, people and sources</span></span>${svg("chev", 18)}</a>`}`;
+}
+function glossItem(g, open) {
+  return `<details class="res gl"${open ? " open" : ""}><summary><span class="k">${esc(g.s || g.g)}</span><span class="t">${esc(g.t)}</span></summary>
+  <p style="font-size:16px;line-height:1.6;margin-top:6px">${esc(g.d)}</p>
+  <button class="chip" style="margin-top:8px" data-act="writeprompt" data-p="${esc("What does the book mean by “" + g.t + "”? ")}">Ask your Companion about this</button></details>`;
+}
+function viewGlossary() {
+  const groups = []; for (const g of GLOSS) { const k = g.g + (g.s ? " · " + g.s : ""); let x = groups.find(y => y[0] === k); if (!x) groups.push(x = [k, []]); x[1].push(g); }
+  return `<p class="muted">The book’s key terms, Arabic words, and the people and sources it names. Tap a term to read it. You can also search for any term.</p>
+  ${groups.map(([k, items]) => `<section><h2 class="kick" style="color:var(--muted)">${esc(k)} · ${items.length}</h2>${items.map(g => glossItem(g, false)).join("")}</section>`).join("")}`;
 }
 function snip(t, ql) { const s = String(t); const i = s.toLowerCase().indexOf(ql); if (i < 0) return esc(s.slice(0, 120)); const a = Math.max(0, i - 50); return (a ? "…" : "") + esc(s.slice(a, i)) + "<mark>" + esc(s.slice(i, i + ql.length)) + "</mark>" + esc(s.slice(i + ql.length, i + ql.length + 70)) + "…"; }
 
 function viewProfile() {
   const rem = S.entries.filter(e => e.title);
   return `<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
-  <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
+  <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
   <section class="card"><h2>What the Companion remembers</h2>
   <p class="muted" style="margin:6px 0 4px">Before it answers, your Companion sees the titles and themes of your 15 most recent entries. Forget any of them here; the entry itself stays in your journal.</p>
   ${rem.length ? rem.slice(0, 30).map(e => `<div class="int"><span class="sp" style="${e.hidden ? "opacity:.5;text-decoration:line-through" : ""}">${esc(e.title)}${e.chamber ? ` <span class="muted small">· ${esc(e.chamber)}</span>` : ""}</span><button class="mini" data-act="${e.hidden ? "remember" : "forget"}" data-id="${e.id}">${e.hidden ? "Remember" : "Forget"}</button></div>`).join("") : `<p class="muted">Nothing yet.</p>`}</section>
