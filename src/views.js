@@ -10,10 +10,8 @@ function viewHome() {
   return `${S.local ? `<p class="note">${esc(S.localMsg)}</p>` : ""}
 <p class="serif" style="font-size:24px;line-height:1.2;color:var(--ink)">${esc(greeting())}</p>
 <div class="card composer">
-  <a href="#write" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px">
-    <span style="font-size:17px;font-weight:600;color:var(--ink)">What’s on your heart today?</span>
-    <span class="muted">Your day, a gratitude, a challenge, something you noticed, what’s ahead. Or ask anything.</span>
-  </a>
+  <span style="font-size:17px;font-weight:600;color:var(--ink)">What’s on your heart today?</span>
+  <a href="#write" class="fakein" aria-label="Start a new entry"><span class="sp">Your day, a gratitude, a challenge, something you noticed, what’s ahead. Or ask anything.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
   <div class="chips">${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
 </div>
 ${ints.length ? `<section class="card" aria-label="Today’s intentions"><p class="kick">Today’s intentions</p>
@@ -41,7 +39,7 @@ function entryRow(e) {
 function viewWrite() {
   return `<p class="note" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p>
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
-<label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">What’s on your heart today?</label>
+<div class="row" style="align-items:center"><label for="w-text" class="serif sp" style="font-size:23px;color:var(--ink)">What’s on your heart today?</label><button class="savetop" data-act="save" aria-label="Save entry">${svg("check", 18, 2.4)} Save</button></div>
 <textarea id="w-text" class="big" placeholder="Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion.">${esc(S.draft)}</textarea>
 <p id="mic-partial" class="muted" aria-live="polite"></p>
 <div><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
