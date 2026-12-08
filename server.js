@@ -15,6 +15,9 @@ const CLERK_PK = env.CLERK_PUBLISHABLE_KEY || env.VITE_CLERK_PUBLISHABLE_KEY || 
 const CLERK_SK = env.CLERK_SECRET_KEY || "";
 // DEV_AUTH lets you try the app without Clerk while building. It is refused on a published app.
 const DEV_AUTH = env.DEV_AUTH === "1" && !IS_DEPLOYED;
+// On the published app, Clerk's sign-in traffic goes through this server at /__clerk (Replit's Clerk setup expects it).
+// CLERK_PROXY=1 or 0 overrides the default.
+const CLERK_PROXY = env.CLERK_PROXY ? env.CLERK_PROXY === "1" : IS_DEPLOYED;
 const ADMIN_EMAILS = (env.ADMIN_EMAILS || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
 const AI_URL = (env.ANTHROPIC_BASE_URL || "https://api.anthropic.com").replace(/\/$/, "") + "/v1/messages";
 const MODELS = {
@@ -72,7 +75,7 @@ await q(`
 let clerk = null;
 if (CLERK_SK) {
   const mod = await import("@clerk/express");
-  clerk = { middleware: mod.clerkMiddleware({ secretKey: CLERK_SK, publishableKey: CLERK_PK }), getAuth: mod.getAuth, client: mod.clerkClient };
+  clerk = { middleware: mod.clerkMiddleware({ secretKey: CLERK_SK, publishableKey: CLERK_PK, frontendApiProxy: { enabled: CLERK_PROXY } }), getAuth: mod.getAuth, client: mod.clerkClient };
 }
 
 const userCache = new Map(); // id → { row, at }
@@ -124,7 +127,7 @@ app.use("/api", express.json({ limit: "3mb" }));
 
 app.get("/config.js", (req, res) => {
   res.type("application/javascript").set("Cache-Control", "no-store")
-    .send(`window.APP_CONFIG = ${JSON.stringify({ clerkPublishableKey: CLERK_PK, devAuth: DEV_AUTH })};`);
+    .send(`window.APP_CONFIG = ${JSON.stringify({ clerkPublishableKey: CLERK_PK, clerkProxy: CLERK_PROXY ? "/__clerk" : "", devAuth: DEV_AUTH })};`);
 });
 app.get("/healthz", (req, res) => res.json({ ok: true }));
 

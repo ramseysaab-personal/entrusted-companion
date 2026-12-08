@@ -58,12 +58,20 @@
       g.innerHTML = gateHTML(`<p role="alert" style="margin:0;color:#8A3B2E">Sign-in isn’t set up yet. Add Clerk Auth in Replit (Tools → Users &amp; Auth), then reload.</p>`);
     }
   }
+/* Loads Clerk (v6 + its separate UI package), through this server's /__clerk proxy when the server says so. */
+  async function loadClerk(cfg, appearance) {
+    const pk = cfg.clerkPublishableKey;
+    const proxy = cfg.clerkProxy ? location.origin + cfg.clerkProxy : "";
+    const base = proxy || "https://" + atob(pk.split("_")[2] || "").replace(/\$$/, "");
+    const add = (src, extra) => new Promise((res, rej) => { const s = document.createElement("script"); s.async = true; s.crossOrigin = "anonymous"; s.src = src; Object.assign(s.dataset, extra || {}); s.onload = res; s.onerror = () => rej(new Error("Couldn't load sign-in")); document.head.append(s); });
+    const attrs = { clerkPublishableKey: pk }; if (proxy) attrs.clerkProxyUrl = proxy;
+    await Promise.all([add(`${base}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`, attrs), add(`${base}/npm/@clerk/ui@1/dist/ui.browser.js`)]);
+    await window.Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor }, appearance });
+  }
   async function start() {
     try {
       if (CFG.clerkPublishableKey) {
-        const fapi = atob(CFG.clerkPublishableKey.split("_")[2] || "").replace(/\$$/, "");
-        await new Promise((res, rej) => { const s = document.createElement("script"); s.async = true; s.crossOrigin = "anonymous"; s.dataset.clerkPublishableKey = CFG.clerkPublishableKey; s.src = `https://${fapi}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`; s.onload = res; s.onerror = () => rej(new Error("Couldn't load sign-in")); document.head.append(s); });
-        await Clerk.load({ appearance: { variables: { colorPrimary: "#3D4826", colorText: "#2F4F4B", borderRadius: "12px" } } });
+        await loadClerk(CFG, { variables: { colorPrimary: "#3D4826", colorText: "#2F4F4B", borderRadius: "12px" } });
         let had = !!Clerk.user;
         Clerk.addListener(({ user }) => { const has = !!user; if (has !== had) { had = has; location.reload(); } });
         if (!Clerk.user) return showGate();

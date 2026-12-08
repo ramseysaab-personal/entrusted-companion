@@ -61,11 +61,19 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
   }
   function gate(msg) { $("#root").innerHTML = `<div id="gate" class="card"><p>${msg}</p><div class="row" style="justify-content:center"><a class="btn pri" href="/">Go to the app to sign in</a></div></div>`; }
 
+/* Loads Clerk (v6 + its separate UI package), through this server's /__clerk proxy when the server says so. */
+  async function loadClerk(cfg, appearance) {
+    const pk = cfg.clerkPublishableKey;
+    const proxy = cfg.clerkProxy ? location.origin + cfg.clerkProxy : "";
+    const base = proxy || "https://" + atob(pk.split("_")[2] || "").replace(/\$$/, "");
+    const add = (src, extra) => new Promise((res, rej) => { const s = document.createElement("script"); s.async = true; s.crossOrigin = "anonymous"; s.src = src; Object.assign(s.dataset, extra || {}); s.onload = res; s.onerror = () => rej(new Error("Couldn't load sign-in")); document.head.append(s); });
+    const attrs = { clerkPublishableKey: pk }; if (proxy) attrs.clerkProxyUrl = proxy;
+    await Promise.all([add(`${base}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`, attrs), add(`${base}/npm/@clerk/ui@1/dist/ui.browser.js`)]);
+    await window.Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor }, appearance });
+  }
   async function start() {
     if (CFG.clerkPublishableKey) {
-      const fapi = atob(CFG.clerkPublishableKey.split("_")[2] || "").replace(/\$$/, "");
-      await new Promise((res, rej) => { const s = document.createElement("script"); s.crossOrigin = "anonymous"; s.dataset.clerkPublishableKey = CFG.clerkPublishableKey; s.src = `https://${fapi}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`; s.onload = res; s.onerror = rej; document.head.append(s); });
-      await Clerk.load();
+      await loadClerk(CFG);
       if (!Clerk.user) return gate("Sign in with an admin account to open the console.");
     }
     try { const me = await api("GET", "/api/me"); $("#who").textContent = me.email || me.id; if (!me.isAdmin) return gate("This account isn't an admin. Add its email to ADMIN_EMAILS in Replit Secrets, then reload."); }

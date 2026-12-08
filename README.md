@@ -47,5 +47,6 @@ The full app (Book, Virtues, Chat, Remember, Truths, journal, search, Qur'an) wi
 - The app's screens and logic live in `src/template.html` (styles, shell, Companion logic) and `src/views.js` (screens and buttons). The reading guide, truths, verses, hadith and appendix are in `src/content/` and `src/appendix.txt`.
 - `public/index.html` is **generated**. Don't edit it by hand: run `python3 src/build.py` from the repo root to rebuild it.
 - `src/watch.py` regenerates the "Watch for it in the book" passages in `public/data/virtues.json`.
+- Sign-in loads Clerk v6 and its separate UI package (`@clerk/ui`) in `public/platform.js` and `public/admin.html`. On the published app, Clerk's traffic goes through this server at `/__clerk` (set `CLERK_PROXY=1` or `0` to override).
 - Server code is `server.js`; the sign-in screen and the bridge to the server are `public/platform.js`; the admin console is `public/admin.html`.
 - Replit's own files (`.replit`, `replit.md`, `package-lock.json`) are not tracked, so Replit and GitHub don't fight over them.
