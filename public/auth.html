@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in · Entrusted Companion</title>
+<link rel="icon" href="/logo.svg">
+<style>
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px;box-sizing:border-box;background:#F6F5EE;color:#2F4F4B;font-family:system-ui,-apple-system,sans-serif}
+  .brand{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:inherit}
+  .brand img{width:56px;height:56px}
+  .brand span{font-family:Garamond,"EB Garamond",Georgia,serif;font-size:24px}
+  #msg{margin:0;font-size:15px;text-align:center}
+  #msg a{color:#3D4826}
+</style>
+</head>
+<body>
+<a class="brand" href="/"><img src="/logo.svg" alt=""><span>Entrusted Companion</span></a>
+<div id="clerk"></div>
+<p id="msg" role="status">Opening sign-in…</p>
+<script src="/config.js"></script>
+<script>
+/* Clerk's own sign-in and create-account pages for the published app (/sign-in, /sign-up and the steps under them,
+   such as returning from Google or Apple and checking an email code). Addresses start with / so they work at any depth. */
+(async () => {
+  const msg = document.getElementById("msg");
+  try {
+    const cfg = window.APP_CONFIG || {}, pk = cfg.clerkPublishableKey;
+    if (!pk) throw new Error("Sign-in isn't set up.");
+    const proxy = cfg.clerkProxy ? location.origin + cfg.clerkProxy : "";
+    const base = proxy || "https://" + atob(pk.split("_")[2] || "").replace(/\$$/, "");
+    const add = (src, extra) => new Promise((res, rej) => { const s = document.createElement("script"); s.async = true; s.crossOrigin = "anonymous"; s.src = src; Object.assign(s.dataset, extra || {}); s.onload = res; s.onerror = () => rej(new Error("Couldn't load sign-in.")); document.head.append(s); });
+    const attrs = { clerkPublishableKey: pk }; if (proxy) attrs.clerkProxyUrl = proxy;
+    await Promise.all([add(`${base}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`, attrs), add(`${base}/npm/@clerk/ui@1/dist/ui.browser.js`)]);
+    await Clerk.load({
+      ui: { ClerkUI: window.__internal_ClerkUICtor },
+      signInUrl: "/sign-in", signUpUrl: "/sign-up",
+      signInFallbackRedirectUrl: "/", signUpFallbackRedirectUrl: "/",
+      appearance: { variables: { colorPrimary: "#3D4826", colorText: "#2F4F4B", borderRadius: "12px" } },
+    });
+    if (Clerk.user) return location.replace("/");
+    msg.style.display = "none";
+    const up = location.pathname.startsWith("/sign-up"), el = document.getElementById("clerk");
+    const opts = { routing: "path", path: up ? "/sign-up" : "/sign-in", signInUrl: "/sign-in", signUpUrl: "/sign-up", fallbackRedirectUrl: "/" };
+    up ? Clerk.mountSignUp(el, opts) : Clerk.mountSignIn(el, opts);
+    Clerk.addListener(({ user }) => { if (user) location.replace("/"); });
+  } catch (e) {
+    console.error(e);
+    msg.innerHTML = 'Sign-in couldn’t load. <a href="/">Go back</a> and try again.';
+  }
+})();
+</script>
+</body>
+</html>

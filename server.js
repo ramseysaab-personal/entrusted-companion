@@ -395,6 +395,9 @@ app.use("/api/admin", admin);
 
 /* ---------------- pages ---------------- */
 const pub = path.join(__dirname, "public");
+// Clerk's sign-in and create-account pages on the published app (Replit's production setup sends people here,
+// for example when they return from Google or Apple or check an email code).
+app.get(["/sign-in", "/sign-in/*rest", "/sign-up", "/sign-up/*rest"], (req, res) => res.set("Cache-Control", "no-cache").sendFile(path.join(pub, "auth.html")));
 app.get("/admin", (req, res) => res.sendFile(path.join(pub, "admin.html")));
 app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (p.endsWith(".html")) res.set("Cache-Control", "no-cache"); } }));
 app.use("/api", (req, res) => res.status(404).json({ error: "not_found" }));
