@@ -7,7 +7,7 @@ function ytApi() {
     if (window.YT && window.YT.Player) return res(true);
     const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if (prev) prev(); res(true); };
     const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => res(false); document.head.append(s);
-    setTimeout(() => res(!!(window.YT && window.YT.Player)), 9000);
+    setTimeout(() => res(!!(window.YT && window.YT.Player)), 12000);
   });
   return YT_READY;
 }
@@ -50,16 +50,16 @@ async function mountPlayer(n) {
   const x = studyBySurah(n); if (!x) return;
   let wrap = $("#ytwrap");
   if (!wrap) { wrap = document.createElement("div"); wrap.id = "ytwrap"; wrap.innerHTML = `<div id="ytp"></div>`; document.body.append(wrap); }
-  wrap.classList.toggle("mini", W().mode === "note");
+  wrap.classList.toggle("mini", W().mode === "note" || !!S.ytFail);
   placePlayer();
-  if (YTP && W().vid === x.yt) return;
+  if (S.ytFail || (YTP && W().vid === x.yt)) return;
   if (typeof QA !== "undefined" && QA) { try { QA.pause(); } catch (e) {} }
   const ok = await ytApi();
-  if (!ok || !(window.YT && window.YT.Player)) { S.ytFail = true; if (route() === "watch-" + n) render(); return; }
+  if (!ok || !(window.YT && window.YT.Player)) { if (!S.ytFail) { S.ytFail = true; if (route() === "watch-" + n) render(); } return; }
   if (route() !== "watch-" + n) return;
   if (YTP) { try { YTP.destroy(); } catch (e) {} YTP = null; $("#ytwrap").innerHTML = `<div id="ytp"></div>`; }
   W().vid = x.yt;
-  YTP = new window.YT.Player("ytp", { videoId: x.yt, playerVars: { start: x.t || 0, playsinline: 1, rel: 0, modestbranding: 1 }, events: { onError: () => { S.ytFail = true; render(); } } });
+  YTP = new window.YT.Player("ytp", { videoId: x.yt, playerVars: { start: x.t || 0, playsinline: 1, rel: 0, modestbranding: 1 }, events: { onError: () => { if (!S.ytFail) { S.ytFail = true; render(); } } } });
 }
 function placePlayer() {
   const wrap = $("#ytwrap"); if (!wrap) return;
