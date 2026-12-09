@@ -49,10 +49,10 @@ function paintRec() {
     <div class="row"><p class="kick sp">${esc(r.coll)} · ${esc(r.time)}</p><button class="ib" data-act="rec-close" aria-label="Close">${svg("x")}</button></div>
     <h2 class="serif" style="font-size:26px;font-weight:500;line-height:1.2">${esc(r.name)}</h2>
     <p class="muted">${esc(r.sit)} · ${esc(r.when)}</p>
+    ${S.tts ? `<button class="btn" data-act="rec-listen">${svg(S.recPlaying ? "stop" : "play", 16)} ${S.recPlaying ? "Stop" : "Listen"}</button>` : ""}
     <div class="soft"><p class="kick" style="color:var(--ol800)">Remembrance</p><p style="margin-top:4px">${esc(r.dhikr)}</p></div>
     <div class="reading" style="display:flex;flex-direction:column;gap:12px">${r.lines.map((l, i) => { const p = []; const t = l.replace(PAUSE_RE, (m, n) => { p.push(n); return ""; }).trim();
       return `<p class="${S.recLine === i ? "now" : ""}" id="rl-${i}">${esc(t)}${p.length ? ` <span class="pause" aria-label="pause ${p[0]} seconds">· pause ·</span>` : ""}</p>`; }).join("")}</div>
-    ${S.tts ? `<button class="btn" data-act="rec-listen">${svg(S.recPlaying ? "stop" : "play", 16)} ${S.recPlaying ? "Stop" : "Listen"}</button>` : ""}
     ${r.body ? `<p class="muted small">${esc(r.body)}</p>` : ""}
     <div class="chips">${vn ? `<a class="chip" href="#virtue-${vn.n}" data-act="rec-close">${svg("leaf", 13)} ${esc(vn.en)}</a>` : r.virtue ? `<span class="chip">${esc(r.virtue)}</span>` : ""}${r.ch ? `<span class="chip out">${esc(r.ch)}</span>` : ""}</div>
     <p class="note">Read aloud by your device’s voice until the recorded version is ready.</p></div>`;
