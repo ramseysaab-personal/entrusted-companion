@@ -194,7 +194,7 @@ function onboard() {
 function renderWelcome() {
   const d = $("#onb"); if (!d) return; const st = S.ws || 0; const p = S.pd;
   const dots = st && st < WSTEPS - 1 ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 2}">${[1, 2, 3, 4, 5].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
-  const nav = (next = "Continue", skip) => `<div class="row" style="margin-top:4px">${st ? `<button class="btn sec" data-act="w-back" style="flex:0 0 auto">Back</button>` : ""}<button class="btn sp" data-act="w-next">${next}</button></div>${skip ? `<button class="btn ghost" data-act="w-next">${skip}</button>` : ""}`;
+  const nav = (next = "Continue", skip) => `<div class="row" style="margin-top:4px">${st ? `<button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button>` : ""}<button class="btn sp" data-act="w-next">${next}</button></div>${skip ? `<button class="btn ghost" data-act="w-next">${skip}</button>` : ""}`;
   let h = "";
   if (st === 0) h = `<img src="${LOGO}" alt="" style="width:76px;height:76px;align-self:center">
     <h2 class="serif" style="font-size:28px;font-weight:500;text-align:center;line-height:1.2">Welcome. We’re glad you’re here.</h2>
