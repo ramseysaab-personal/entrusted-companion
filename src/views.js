@@ -77,7 +77,7 @@ function viewEntry(e) {
   }
   if (busy === "reflect") comp += bubble(`<p class="dots">Reflecting with you</p>`);
   const r = e.reflection;
-  return `<article class="card" style="display:flex;flex-direction:column;gap:8px">
+  return `${sessionNotes(e)}<article class="card" style="display:flex;flex-direction:column;gap:8px">
   <p class="note" style="text-align:left">${esc(fmtDate(e.created))} · ${esc(fmtTime(e.created))}</p>
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   <p style="white-space:pre-wrap">${esc(e.text)}</p>
@@ -302,7 +302,7 @@ function viewProfile() {
 
 /* ---------- events ---------- */
 function wire(r) {
-  wireProfile(r); wireKB(r); wireQuran(r);
+  wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r);
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
   const rt = $("#r-text"); if (rt) { rt.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("[data-act=send]") && $("[data-act=send]").click(); } }); rt.addEventListener("input", () => { rt.style.height = "auto"; rt.style.height = Math.min(rt.scrollHeight, 140) + "px"; }); }
   const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; clearTimeout(S.qt); S.qt = setTimeout(render, 250); }); if (!S.q) sq.focus();

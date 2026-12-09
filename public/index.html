@@ -115,6 +115,17 @@ textarea.big{width:100%;min-height:320px;border-radius:18px;border:1px solid var
 .day .n{flex:none;width:36px;height:36px;border-radius:18px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-weight:600}
 .day.seen .n{background:var(--ol600);color:var(--onacc)}
 .pv{margin:0;padding:2px 0 2px 14px;border-left:3px solid var(--ol100);display:flex;flex-direction:column;gap:4px}.pv p{font-size:16px;line-height:1.6;color:var(--ink)}
+#ytwrap{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,100%);z-index:25;background:#000;aspect-ratio:16/9;transition:height .2s}
+#ytwrap iframe,#ytwrap #ytp{width:100%;height:100%;display:block;border:0}
+#ytwrap.mini{height:0;aspect-ratio:auto;overflow:hidden}
+.ytspace{flex:none}
+.wbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));z-index:20;display:flex}
+.wbar .fakein{box-shadow:0 6px 24px rgba(0,0,0,.12);background:var(--surf)}
+button.wv{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;font:inherit;color:inherit;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surf);cursor:pointer}
+button.wv.on{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 60%,var(--surf))}
+.wnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;border-top:1px solid var(--line)}.wnote:first-child{border-top:0;padding-top:0}.wnote p{flex-basis:100%;margin:0}
+.tchip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;border:0;background:var(--ol50);color:var(--ol800);font:600 12px/1.4 inherit;cursor:pointer;font-variant-numeric:tabular-nums}
+.wpad{padding-top:4px}
 .seg{display:flex;gap:10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}.seg time{flex:none;width:48px;color:var(--muted);font-variant-numeric:tabular-nums}
 .lesson{padding:10px 0;border-top:1px solid var(--line)}.lesson b{color:var(--ink)}
 .rs{list-style:none;margin:0;padding:0;display:flex}
@@ -699,6 +710,7 @@ function page(r) {
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
   if (r === "book") return ["Entrusted Book", "", "Entrusted", viewBook()];
+  if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
   if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
@@ -797,7 +809,7 @@ function viewEntry(e) {
   }
   if (busy === "reflect") comp += bubble(`<p class="dots">Reflecting with you</p>`);
   const r = e.reflection;
-  return `<article class="card" style="display:flex;flex-direction:column;gap:8px">
+  return `${sessionNotes(e)}<article class="card" style="display:flex;flex-direction:column;gap:8px">
   <p class="note" style="text-align:left">${esc(fmtDate(e.created))} · ${esc(fmtTime(e.created))}</p>
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   <p style="white-space:pre-wrap">${esc(e.text)}</p>
@@ -1022,7 +1034,7 @@ function viewProfile() {
 
 /* ---------- events ---------- */
 function wire(r) {
-  wireProfile(r); wireKB(r); wireQuran(r);
+  wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r);
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
   const rt = $("#r-text"); if (rt) { rt.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("[data-act=send]") && $("[data-act=send]").click(); } }); rt.addEventListener("input", () => { rt.style.height = "auto"; rt.style.height = Math.min(rt.scrollHeight, 140) + "px"; }); }
   const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; clearTimeout(S.qt); S.qt = setTimeout(render, 250); }); if (!S.q) sq.focus();
@@ -1547,14 +1559,14 @@ function wireKB(r) { if (r.startsWith("truth-")) fillTruth(); }
 
 /* ================= The Qur'an module: study guide, reading, recitation; Book tabs; smart Chat ================= */
 
-const seg = (items, cur) => `<nav class="seg" aria-label="Sections">${items.map(([h, l]) => `<a href="#${h}"${h === cur ? ' aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</nav>`;
-const BOOK_SEG = cur => seg([["book", "Study Guide"], ["truths", "Seven Truths"]], cur);
-const QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read the Qur’an"]], cur);
-const studyBySurah = n => KB && KB.study.find(x => x.surah === n);
-const firstSentences = (t, n = 2) => (String(t || "").match(/[^.!?]+[.!?]+["”’)]*\s*/g) || [t]).slice(0, n).join("").trim();
-const ytUrl = (id, t) => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}${t ? "&t=" + t + "s" : ""}`;
-const sName = n => (QURAN && QURAN.surahs[n - 1]) || null; /* [id, arabic, transliteration, translation, count] */
-const SURAH_EN = n => { const s = sName(n); return s ? `${s[2]} · ${s[3]}` : `Surah ${n}`; };
+var seg = (items, cur) => `<nav class="seg" aria-label="Sections">${items.map(([h, l]) => `<a href="#${h}"${h === cur ? ' aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</nav>`;
+var BOOK_SEG = cur => seg([["book", "Study Guide"], ["truths", "Seven Truths"]], cur);
+var QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read the Qur’an"]], cur);
+var studyBySurah = n => KB && KB.study.find(x => x.surah === n);
+var firstSentences = (t, n = 2) => (String(t || "").match(/[^.!?]+[.!?]+["”’)]*\s*/g) || [t]).slice(0, n).join("").trim();
+var ytUrl = (id, t) => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}${t ? "&t=" + t + "s" : ""}`;
+var sName = n => (QURAN && QURAN.surahs[n - 1]) || null; /* [id, arabic, transliteration, translation, count] */
+var SURAH_EN = n => { const s = sName(n); return s ? `${s[2]} · ${s[3]}` : `Surah ${n}`; };
 
 /* ---------- Study Guide ---------- */
 function viewQuranStudy() {
@@ -1579,7 +1591,8 @@ function viewStudy(n) {
   return `<div class="studyp fcol" style="gap:14px">${arrows}
   <article class="card fcol"><p class="kick">Surah ${x.surah} · ${x.ayahs} āyāt</p>
     <div class="row" style="align-items:baseline"><h2 class="sp" style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(x.name)}</h2><span lang="ar" class="arn" style="font-size:28px">${esc(x.ar)}</span></div>
-    <div class="row"><a class="btn sp" href="${ytUrl(x.yt, x.t)}" target="_blank" rel="noopener">${svg("play", 16)} Listen${x.listen && /\d/.test(x.listen) ? " from " + esc(x.listen) : ""}</a><a class="btn sec sp" href="#surah-${x.surah}">Read along</a></div></article>
+    <div class="row"><a class="btn sp" href="${ytUrl(x.yt, x.t)}" target="_blank" rel="noopener">${svg("play", 16)} Listen${x.listen && /\d/.test(x.listen) ? " from " + esc(x.listen) : ""}</a><a class="btn sec sp" href="#surah-${x.surah}">Read along</a></div>
+    ${WATCH_TEST.includes(x.surah) ? `<button class="btn" data-act="w-open" data-n="${x.surah}" style="background:var(--ink)">${svg("chat", 16)} Watch and reflect · new</button>` : ""}</article>
   <section class="card fcol"><p class="kick">Key topics</p><p>${esc(x.summary)}</p></section>
   <section class="card fcol"><p class="kick">Lessons for your life</p><p>${esc(x.lessons)}</p></section>
   <section class="card fcol"><p class="kick">Focus verses · ${esc(x.focus)}</p><blockquote class="pv" id="sf" data-r="${esc(x.focus)}"><p class="dots"></p></blockquote><button class="vref" data-act="goverse" data-r="${esc(x.focus)}" style="align-self:flex-start">Read ${esc(x.focus)} in the surah</button></section>
@@ -1604,7 +1617,7 @@ function viewStudy(n) {
     <button class="btn" data-act="ctx-write" data-kind="study" data-n="${x.surah}" data-p="">Write a reflection</button></section>
   ${arrows}</div>`;
 }
-const studyPrompts = x => [`What ${x.name.split(" (")[0]} is asking of me right now: `, "A question I have about this surah: ", "Where I see this in my life: "];
+var studyPrompts = x => [`What ${x.name.split(" (")[0]} is asking of me right now: `, "A question I have about this surah: ", "Where I see this in my life: "];
 async function fillStudy() {
   const f = $("#sf"); if (f) { const vs = await getVerses(f.dataset.r); const p = f.querySelector("p"); if (p) { p.className = ""; p.textContent = vs.map(v => v[3]).join(" "); } }
   const b = $("#sb"); if (b) { const x = await getBible(b.dataset.r); const p = b.querySelector("p"); if (p) { p.className = ""; p.textContent = x ? x.text : ""; } }
@@ -1621,8 +1634,8 @@ function viewQuranRead() {
   <div class="card" style="padding:4px 16px">${list.map(s => `<a class="sl" href="#surah-${s[0]}"><span class="n">${s[0]}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(s[2])}</span><span class="muted small">${esc(s[3])} · ${s[4]} āyāt</span></span><span lang="ar" class="arn">${esc(s[1])}</span></a>`).join("")}</div>
   <p class="note">Arabic: Uthmani text. English: Saheeh International. Recitation audio from EveryAyah.</p>`;
 }
-const RECITERS = [["Alafasy_128kbps", "Mishary Alafasy"], ["Abdul_Basit_Murattal_192kbps", "Abdul Basit (Murattal)"], ["Husary_128kbps", "Mahmoud Khalil Al-Husary"], ["Minshawy_Murattal_128kbps", "Muhammad Siddiq Al-Minshawi"], ["Abdurrahmaan_As-Sudais_192kbps", "Abdurrahman As-Sudais"], ["MaherAlMuaiqly128kbps", "Maher Al-Muaiqly"], ["Yasser_Ad-Dussary_128kbps", "Yasser Al-Dosari"]];
-const reciter = () => (S.profile.reciter && RECITERS.find(r => r[0] === S.profile.reciter) ? S.profile.reciter : RECITERS[0][0]);
+var RECITERS = [["Alafasy_128kbps", "Mishary Alafasy"], ["Abdul_Basit_Murattal_192kbps", "Abdul Basit (Murattal)"], ["Husary_128kbps", "Mahmoud Khalil Al-Husary"], ["Minshawy_Murattal_128kbps", "Muhammad Siddiq Al-Minshawi"], ["Abdurrahmaan_As-Sudais_192kbps", "Abdurrahman As-Sudais"], ["MaherAlMuaiqly128kbps", "Maher Al-Muaiqly"], ["Yasser_Ad-Dussary_128kbps", "Yasser Al-Dosari"]];
+var reciter = () => (S.profile.reciter && RECITERS.find(r => r[0] === S.profile.reciter) ? S.profile.reciter : RECITERS[0][0]);
 function verseLinks(s, a) {
   const ix = KB && KB.vindex[s + ":" + a]; if (!ix) return "";
   const out = [];
@@ -1666,8 +1679,8 @@ function showNote(i, ref) {
 }
 
 /* ---------- recitation player (one audio element for the whole app) ---------- */
-const QA = typeof Audio === "function" ? new Audio() : null;
-const pad3 = x => String(x).padStart(3, "0");
+var QA = typeof Audio === "function" ? new Audio() : null;
+var pad3 = x => String(x).padStart(3, "0");
 function qPlay(s, a) {
   if (!QA) return; S.qa = { s, a, on: true, bism: a === 1 && s !== 1 && s !== 9 };
   qLoad(); qBar(); render();
@@ -1717,6 +1730,7 @@ function ctxLine(e) {
   if (c.kind === "verse") s += " Connect their words to this verse: what it asks of them, the virtue it forms, and one faithful response within Entrusted Living. Use get_verses for neighboring verses if context helps.";
   if (c.note && c.note.length) s += "\nREAD IN CONTEXT (the Entrusted team's summary of scholarly readings for this verse; explain honestly, never use the verse to justify harm): " + c.note.map(n => `${n.title}: ${n.note} Guidance: ${n.guide}`).join(" ");
   if (c.kind === "study" || c.kind === "surah") s += " Ground your reply in this surah.";
+  if (e.notes && e.notes.length) s += "\nThey are listening to a recitation and keeping a notepad. Their notes so far (time in the recording, verse if marked): " + e.notes.slice(-12).map(m => `[${mmss(m.t)}${m.a ? ", " + e.session + ":" + m.a : ""}] ${m.text}`).join(" | ") + "\nIf they mark a verse, use get_verses for its exact text. Keep replies short; they want to return to listening.";
   return s;
 }
 
@@ -1779,6 +1793,118 @@ function wireQuran(r) {
   if (r.startsWith("study-")) fillStudy();
   if (r.startsWith("surah-")) setTimeout(scrollVerse, 30);
   if (r === "search") { const q = (S.q || "").trim(); if (q.length > 1) fillQuranSearch(q); }
+}
+
+/* ================= Watch and reflect (test): YouTube recitation with a running notepad ================= */
+var YTP = null, YT_READY = null;
+var WATCH_TEST = [67]; /* study pages that show the button while we test */
+function ytApi() {
+  if (YT_READY) return YT_READY;
+  YT_READY = new Promise(res => {
+    if (window.YT && window.YT.Player) return res(true);
+    const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { if (prev) prev(); res(true); };
+    const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; s.onerror = () => res(false); document.head.append(s);
+    setTimeout(() => res(!!(window.YT && window.YT.Player)), 9000);
+  });
+  return YT_READY;
+}
+var mmss = t => { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); };
+var W = () => S.watch || (S.watch = {});
+var sessionEntry = n => S.entries.find(e => e.session === n && Date.now() - e.created < 12 * 3600e3);
+function ensureSession(n) {
+  let e = sessionEntry(n); if (e) return e;
+  const x = studyBySurah(n); const name = x ? x.name.split(" (")[0] : (sName(n) || [])[2] || "the Qur’an";
+  e = { id: uid(), created: Date.now(), session: n, title: `Notes · ${name}`, text: `Notes while listening to ${name}.`, kind: "journal", themes: ["Qur’an"], status: "ready", auto: true, notes: [], thread: [],
+    ctx: { kind: "study", n, label: `Listening to ${x ? x.name : name}`, text: x ? firstSentences(x.summary, 2) : "", note: [] } };
+  S.entries.unshift(e); return e;
+}
+function playerTime() { try { return YTP && YTP.getCurrentTime ? YTP.getCurrentTime() : 0; } catch (e) { return 0; } }
+
+function viewWatch(n) {
+  const x = studyBySurah(n); const w = W(); if (w.n !== n) { S.watch = { n, mode: "watch", a: null }; }
+  if (!x || !QURAN) { Promise.all([loadQuran(), kbReady]).then(() => { if (route() === "watch-" + n) render(); }); return `<p class="muted dots">Opening</p>`; }
+  const e = sessionEntry(n); const notes = (e && e.notes) || []; const thread = (e && e.thread || []).filter(m => !m.syn);
+  const verses = QURAN.list.filter(v => v[0] === n); const noting = S.watch.mode === "note";
+  const notesHTML = `${notes.length ? notes.slice().reverse().map(m => `<div class="wnote"><button class="tchip" data-act="w-seek" data-t="${m.t}">${svg("play", 12)} ${mmss(m.t)}</button>${m.a ? `<button class="tchip" data-act="w-verse" data-a="${m.a}">${n}:${m.a}</button>` : ""}<p>${esc(m.text)}</p></div>`).join("") : `<p class="muted small">Your notes will collect here, each marked with the moment in the recitation.</p>`}
+    ${thread.length || (S.streaming && e && S.streaming.id === e.id) ? `<div class="fcol" style="gap:8px;margin-top:6px"><p class="kick">With your Companion</p>${thread.map(m => m.role === "user" ? `<div class="me">${esc(m.content)}</div>` : (y => bubble(`<div class="ans">${md(y.body)}</div>${tagChips(y.tags)}`))(splitTags(m.content))).join("")}${S.streaming && e && S.streaming.id === e.id ? bubble(`<div class="ans" id="stream">${md(splitTags(S.streaming.text).body) || '<p class="dots">Thinking</p>'}</div>`) : ""}</div>` : ""}`;
+  if (noting) return `<div class="wpad fcol">
+    <div class="row" style="align-items:center"><span class="sp"><span class="kick">${esc(x.name.split(" (")[0])} · paused at ${mmss(w.t)}</span></span><button class="btn" data-act="w-resume" style="width:auto;padding:0 18px;min-height:40px">${svg("play", 14)} Resume</button></div>
+    <div class="row" style="align-items:center;gap:8px"><label class="small muted" for="w-ayah">Verse</label><input id="w-ayah" class="fi" inputmode="numeric" style="width:84px;min-height:38px;padding:6px 10px" placeholder="—" value="${w.a || ""}"><span class="muted small sp">${w.a && QURAN.map.get(n + ":" + w.a) ? esc(QURAN.map.get(n + ":" + w.a)[3].slice(0, 90)) + "…" : "Optional: which verse caught you?"}</span></div>
+    <textarea id="wn-text" class="fi" rows="5" placeholder="Write what caught your heart, or ask your Companion a question about this moment.">${esc(w.draft || "")}</textarea>
+    <div class="row"><button class="btn sec sp" data-act="w-save">Save note</button><button class="btn sp" data-act="w-ask" ${e && S.busy[e.id] ? "disabled" : ""}>Ask your Companion</button></div>
+    <p class="muted small">Notes save as you go. Resume hides this pad and plays from where you paused.</p>
+    <div class="card fcol" style="gap:10px"><p class="kick">Your notepad</p>${notesHTML}</div></div>`;
+  return `<div class="ytspace" aria-hidden="true"></div>
+  ${S.ytFail ? `<div class="card fcol"><p>The player couldn’t open here.</p><a class="btn" href="${ytUrl(x.yt, x.t)}" target="_blank" rel="noopener">Open on YouTube</a></div>` : ""}
+  <div class="card fcol"><p class="kick">Read along · ${esc(x.name)}</p><p class="muted small">Tap a verse to mark it. Tap the note button any time to pause and write.</p></div>
+  <div class="fcol" style="gap:8px">${verses.map(v => `<button class="wv${w.a === v[1] ? " on" : ""}" data-act="w-pick" data-a="${v[1]}"><span class="vnum">${n}:${v[1]}</span><span lang="ar" dir="rtl" class="arv" style="font-size:22px;line-height:1.9">${esc(v[2])}</span><span class="ven">${esc(v[3])}</span></button>`).join("")}</div>
+  ${notes.length || thread.length ? `<div class="card fcol" style="gap:10px"><p class="kick">Your notepad · ${notes.length}</p>${notesHTML}${e ? `<a class="btn ghost" href="#entry-${e.id}">Open in your journal</a>` : ""}</div>` : ""}
+  <div style="height:90px"></div>
+  <div class="wbar"><button class="fakein sp" data-act="w-note" style="border:1.5px solid var(--ol100);text-align:left;font:inherit;cursor:pointer"><span class="sp">Take a note or ask about this moment</span><span class="go" aria-hidden="true">${svg("chat", 20, 2)}</span></button></div>`;
+}
+
+async function mountPlayer(n) {
+  const x = studyBySurah(n); if (!x) return;
+  let wrap = $("#ytwrap");
+  if (!wrap) { wrap = document.createElement("div"); wrap.id = "ytwrap"; wrap.innerHTML = `<div id="ytp"></div>`; document.body.append(wrap); }
+  wrap.classList.toggle("mini", W().mode === "note");
+  placePlayer();
+  if (YTP && W().vid === x.yt) return;
+  if (typeof QA !== "undefined" && QA) { try { QA.pause(); } catch (e) {} }
+  const ok = await ytApi();
+  if (!ok || !(window.YT && window.YT.Player)) { S.ytFail = true; if (route() === "watch-" + n) render(); return; }
+  if (route() !== "watch-" + n) return;
+  if (YTP) { try { YTP.destroy(); } catch (e) {} YTP = null; $("#ytwrap").innerHTML = `<div id="ytp"></div>`; }
+  W().vid = x.yt;
+  YTP = new window.YT.Player("ytp", { videoId: x.yt, playerVars: { start: x.t || 0, playsinline: 1, rel: 0, modestbranding: 1 }, events: { onError: () => { S.ytFail = true; render(); } } });
+}
+function placePlayer() {
+  const wrap = $("#ytwrap"); if (!wrap) return;
+  const top = ($("#top") || { offsetHeight: 64 }).getBoundingClientRect ? $("#top").getBoundingClientRect().bottom : 64;
+  wrap.style.top = Math.max(0, top) + "px";
+  const sp = $(".ytspace"); if (sp) sp.style.height = wrap.offsetHeight + "px";
+}
+function teardownPlayer() { if (YTP) { try { YTP.destroy(); } catch (e) {} YTP = null; } const w = $("#ytwrap"); if (w) w.remove(); if (S.watch) S.watch.vid = null; S.ytFail = false; }
+function noteMode(on) {
+  const w = W();
+  if (on) { w.t = playerTime(); try { YTP && YTP.pauseVideo(); } catch (e) {} w.mode = "note"; }
+  else { w.mode = "watch"; }
+  const wrap = $("#ytwrap"); if (wrap) wrap.classList.toggle("mini", on);
+  render(); window.scrollTo(0, 0);
+  if (on) setTimeout(() => { const t = $("#wn-text"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 60);
+  else setTimeout(() => { placePlayer(); try { YTP && YTP.playVideo(); } catch (e) {} const el = $(".wv.on"); el && el.scrollIntoView({ block: "center" }); }, 80);
+}
+async function saveNote(ask) {
+  const w = W(); const n = w.n; const text = (w.draft || "").trim(); if (!text) { toast("Write a few words first."); return; }
+  const a = parseInt(($("#w-ayah") || {}).value, 10) || w.a || null; const e = ensureSession(n);
+  e.notes = e.notes || []; e.notes.push({ t: Math.floor(w.t || 0), a, text, at: Date.now() });
+  w.draft = ""; w.a = a;
+  if (ask) { const q = `${a ? `(Verse ${n}:${a}` : "(At " + mmss(w.t)}${a ? ", at " + mmss(w.t) + ")" : ")"} ${text}`; chat(e, q); }
+  else { await Store.putEntry(e); toast("Saved to your notepad."); }
+  render();
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act; const w = W();
+  if (a === "w-note") noteMode(true);
+  if (a === "w-resume") noteMode(false);
+  if (a === "w-save") saveNote(false);
+  if (a === "w-ask") saveNote(true);
+  if (a === "w-pick") { w.a = +b.dataset.a; document.querySelectorAll(".wv.on").forEach(x => x.classList.remove("on")); b.classList.add("on"); }
+  if (a === "w-seek") { const t = +b.dataset.t; if (route().startsWith("watch-")) { if (w.mode === "note") noteMode(false); setTimeout(() => { try { YTP.seekTo(t, true); YTP.playVideo(); } catch (e) {} }, 120); } }
+  if (a === "w-verse") { w.a = +b.dataset.a; if (w.mode === "note") render(); }
+  if (a === "w-open") { S.watch = { n: +b.dataset.n, mode: "watch" }; S.watchSeek = b.dataset.t ? +b.dataset.t : null; location.hash = "#watch-" + b.dataset.n; }
+});
+document.addEventListener("input", ev => { if (ev.target.id === "wn-text") W().draft = ev.target.value; if (ev.target.id === "w-ayah") W().a = parseInt(ev.target.value, 10) || null; });
+window.addEventListener("resize", () => { if (route().startsWith("watch-")) placePlayer(); });
+function wireWatch(r) {
+  if (r.startsWith("watch-")) { const n = +r.slice(6); mountPlayer(n).then(() => { if (S.watchSeek != null && YTP && YTP.seekTo) { const t = S.watchSeek; S.watchSeek = null; setTimeout(() => { try { YTP.seekTo(t, true); } catch (e) {} }, 1500); } }); setTimeout(placePlayer, 50); }
+  else teardownPlayer();
+}
+/* the journal entry made by a listening session shows its notes */
+function sessionNotes(e) {
+  if (!e.notes || !e.notes.length) return "";
+  return `<section class="card fcol" style="gap:10px"><div class="row"><p class="kick sp">Notepad · ${e.notes.length}</p><button class="mini" data-act="w-open" data-n="${e.session}">${svg("play", 12)} Keep listening</button></div>
+    ${e.notes.map(m => `<div class="wnote"><button class="tchip" data-act="w-open" data-n="${e.session}" data-t="${m.t}">${svg("play", 12)} ${mmss(m.t)}</button>${m.a ? `<button class="tchip" data-act="goverse" data-r="${e.session}:${m.a}">${e.session}:${m.a}</button>` : ""}<p>${esc(m.text)}</p></div>`).join("")}</section>`;
 }
 
 }

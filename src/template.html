@@ -115,6 +115,17 @@ textarea.big{width:100%;min-height:320px;border-radius:18px;border:1px solid var
 .day .n{flex:none;width:36px;height:36px;border-radius:18px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-weight:600}
 .day.seen .n{background:var(--ol600);color:var(--onacc)}
 .pv{margin:0;padding:2px 0 2px 14px;border-left:3px solid var(--ol100);display:flex;flex-direction:column;gap:4px}.pv p{font-size:16px;line-height:1.6;color:var(--ink)}
+#ytwrap{position:fixed;left:50%;transform:translateX(-50%);width:min(560px,100%);z-index:25;background:#000;aspect-ratio:16/9;transition:height .2s}
+#ytwrap iframe,#ytwrap #ytp{width:100%;height:100%;display:block;border:0}
+#ytwrap.mini{height:0;aspect-ratio:auto;overflow:hidden}
+.ytspace{flex:none}
+.wbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));z-index:20;display:flex}
+.wbar .fakein{box-shadow:0 6px 24px rgba(0,0,0,.12);background:var(--surf)}
+button.wv{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;font:inherit;color:inherit;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surf);cursor:pointer}
+button.wv.on{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 60%,var(--surf))}
+.wnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;border-top:1px solid var(--line)}.wnote:first-child{border-top:0;padding-top:0}.wnote p{flex-basis:100%;margin:0}
+.tchip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;border:0;background:var(--ol50);color:var(--ol800);font:600 12px/1.4 inherit;cursor:pointer;font-variant-numeric:tabular-nums}
+.wpad{padding-top:4px}
 .seg{display:flex;gap:10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}.seg time{flex:none;width:48px;color:var(--muted);font-variant-numeric:tabular-nums}
 .lesson{padding:10px 0;border-top:1px solid var(--line)}.lesson b{color:var(--ink)}
 .rs{list-style:none;margin:0;padding:0;display:flex}
@@ -426,6 +437,7 @@ function page(r) {
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
   if (r === "book") return ["Entrusted Book", "", "Entrusted", viewBook()];
+  if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
   if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
