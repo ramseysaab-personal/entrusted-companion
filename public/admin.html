@@ -61,7 +61,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
   }
   function gate(msg) { $("#root").innerHTML = `<div id="gate" class="card"><p>${msg}</p><div class="row" style="justify-content:center"><a class="btn pri" href="/">Go to the app to sign in</a></div></div>`; }
 
-/* Loads Clerk (v6 + its separate UI package), through this server's /__clerk proxy when the server says so. */
+/* Loads Clerk (v6 + its separate UI package), through this server's Clerk proxy (/api/__clerk) when the server says so. */
   async function loadClerk(cfg, appearance) {
     const pk = cfg.clerkPublishableKey;
     const proxy = cfg.clerkProxy ? location.origin + cfg.clerkProxy : "";

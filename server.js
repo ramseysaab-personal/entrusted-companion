@@ -15,9 +15,11 @@ const CLERK_PK = env.CLERK_PUBLISHABLE_KEY || env.VITE_CLERK_PUBLISHABLE_KEY || 
 const CLERK_SK = env.CLERK_SECRET_KEY || "";
 // DEV_AUTH lets you try the app without Clerk while building. It is refused on a published app.
 const DEV_AUTH = env.DEV_AUTH === "1" && !IS_DEPLOYED;
-// On the published app, Clerk's sign-in traffic goes through this server at /__clerk (Replit's Clerk setup expects it).
+// On the published app, Clerk's sign-in traffic goes through this server (see CLERK_PROXY_PATH).
 // CLERK_PROXY=1 or 0 overrides the default.
 const CLERK_PROXY = env.CLERK_PROXY ? env.CLERK_PROXY === "1" : IS_DEPLOYED;
+// Replit's published Clerk setup registers the proxy at /api/__clerk. CLERK_PROXY_PATH overrides it.
+const CLERK_PROXY_PATH = ("/" + (env.CLERK_PROXY_PATH || "/api/__clerk").replace(/^\/+|\/+$/g, ""));
 const ADMIN_EMAILS = (env.ADMIN_EMAILS || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
 const AI_URL = (env.ANTHROPIC_BASE_URL || "https://api.anthropic.com").replace(/\/$/, "") + "/v1/messages";
 const MODELS = {
@@ -75,7 +77,7 @@ await q(`
 let clerk = null;
 if (CLERK_SK) {
   const mod = await import("@clerk/express");
-  clerk = { middleware: mod.clerkMiddleware({ secretKey: CLERK_SK, publishableKey: CLERK_PK, frontendApiProxy: { enabled: CLERK_PROXY } }), getAuth: mod.getAuth, client: mod.clerkClient };
+  clerk = { middleware: mod.clerkMiddleware({ secretKey: CLERK_SK, publishableKey: CLERK_PK, frontendApiProxy: { enabled: CLERK_PROXY, path: CLERK_PROXY_PATH } }), getAuth: mod.getAuth, client: mod.clerkClient };
 }
 
 const userCache = new Map(); // id → { row, at }
@@ -131,7 +133,7 @@ const publicOrigin = req => {
   const host = String(req.headers["x-forwarded-host"] || "").split(",")[0].trim() || req.headers.host;
   return `${proto}://${host}`;
 };
-if (CLERK_PROXY) app.use("/__clerk", (req, res, next) => {
+if (CLERK_PROXY) app.use(CLERK_PROXY_PATH, (req, res, next) => {
   const u = new URL(publicOrigin(req));
   req.headers["x-forwarded-proto"] = u.protocol.replace(":", "");
   req.headers["x-forwarded-host"] = u.host;
@@ -142,7 +144,7 @@ app.use("/api", express.json({ limit: "3mb" }));
 
 app.get("/config.js", (req, res) => {
   res.type("application/javascript").set("Cache-Control", "no-store")
-    .send(`window.APP_CONFIG = ${JSON.stringify({ clerkPublishableKey: CLERK_PK, clerkProxy: CLERK_PROXY ? "/__clerk" : "", devAuth: DEV_AUTH })};`);
+    .send(`window.APP_CONFIG = ${JSON.stringify({ clerkPublishableKey: CLERK_PK, clerkProxy: CLERK_PROXY ? CLERK_PROXY_PATH : "", devAuth: DEV_AUTH })};`);
 });
 app.get("/healthz", (req, res) => res.json({ ok: true }));
 // Sign-in check for the published app: key modes, the proxy address sent to Clerk, and the domains Clerk has on file.
@@ -154,7 +156,7 @@ app.get("/healthz/auth", async (req, res) => {
   const out = {
     deployed: IS_DEPLOYED, proxyOn: CLERK_PROXY,
     publishableKey: mode(CLERK_PK), secretKey: mode(CLERK_SK), frontendApi,
-    proxyUrlSent: CLERK_PROXY ? publicOrigin(req) + "/__clerk" : "",
+    proxyUrlSent: CLERK_PROXY ? publicOrigin(req) + CLERK_PROXY_PATH : "",
     seen: { host: req.headers.host || "", forwardedHost: req.headers["x-forwarded-host"] || "", forwardedProto: req.headers["x-forwarded-proto"] || "" },
   };
   if (CLERK_SK) {

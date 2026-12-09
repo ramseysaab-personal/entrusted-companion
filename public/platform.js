@@ -58,7 +58,7 @@
       g.innerHTML = gateHTML(`<p role="alert" style="margin:0;color:#8A3B2E">Sign-in isn’t set up yet. Add Clerk Auth in Replit (Tools → Users &amp; Auth), then reload.</p>`);
     }
   }
-/* Loads Clerk (v6 + its separate UI package), through this server's /__clerk proxy when the server says so. */
+/* Loads Clerk (v6 + its separate UI package), through this server's Clerk proxy (/api/__clerk) when the server says so. */
   async function loadClerk(cfg, appearance) {
     const pk = cfg.clerkPublishableKey;
     const proxy = cfg.clerkProxy ? location.origin + cfg.clerkProxy : "";
