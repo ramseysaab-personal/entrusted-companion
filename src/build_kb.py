@@ -87,6 +87,9 @@ for r in rows("Qur’an Study"):
         "quote": clean(r["Quote ID"]), "chat": clean(r["Chat ID"]), "r5": clean(r["5R movement"]), "yt": clean(r["YouTube video ID"]), "t": num(r["Start seconds"]) or 0, "listen": clean(r["Listen"]).replace("▶", "").strip()}
     (study if sid.startswith("S") else duas).append(item)
 
+PSY = json.load(open(os.path.join(HERE, "content/psych_lens.json")))
+for x in study + duas:
+    if x["id"] in PSY: x["pdef"], x["pq"], x["pconn"] = PSY[x["id"]]
 # --- verse index: what in the app connects to each verse ---
 def refs_in(text):
     out = []
@@ -120,6 +123,31 @@ notes = json.load(open(os.path.join(HERE, "content/context_notes.json")))
 for i, n in enumerate(notes):
     for r in n["refs"]:
         for ref in refs_in(r if "-" in r or "–" in r else r): add(ref, "c", i, 2)
+fold_ = lambda s: re.sub(r"[^a-z ]", "", str(s or "").lower().replace("&", "and")).strip()
+# --- the virtues each surah forms: the study virtue first, then virtues anchored in its verses ---
+from collections import Counter
+for x in study:
+    c = Counter()
+    for ref, e in vix.items():
+        if int(ref.split(":")[0]) != x["surah"]: continue
+        for n in e.get("v", []): c[n] += 2
+        for sid in e.get("s", []):
+            s_ = next((y for y in sit if y["id"] == sid), None)
+            if s_ and s_["v"]: c[s_["v"]] += 1
+    if x["virtue"]: c[x["virtue"]] += 100
+    byname = {fold_(v["en"]): v["n"] for v in virtues}
+    pn = byname.get(fold_(x["practice"]))
+    if pn: c[pn] += 8                                   # "practice in context" names a virtue
+    s_ = next((y for y in sit if y["id"] == x["chat"]), None)
+    if s_: c[s_["v"]] += 6; c[s_["v2"]] += 3             # its real-life moment
+    q_ = next((y for y in quotes if y["id"] == x["quote"]), None)
+    if q_ and q_["v"]: c[q_["v"]] += 4                  # its quotation
+    r_ = next((y for y in recs if y["id"] == x["rec"]), None)
+    if r_ and fold_(r_["virtue"].split("•")[0]) in byname: c[byname[fold_(r_["virtue"].split("•")[0])]] += 3
+    t_ = truths.get(x["truthId"])
+    if t_ and t_["virtue"]: c[t_["virtue"]] += 2         # the truth's core virtue
+    c.pop(None, None)
+    x["virtues"] = [n for n, _ in c.most_common(5)]
 kb = {"situations": sit, "quotes": quotes, "words": words, "truths": [truths[k] for k in sorted(truths)], "recordings": recs, "study": study, "duas": duas, "vindex": vix, "notes": notes}
 json.dump(kb, open(OUT + "kb.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(f"{len(study)} surah studies, {len(duas)} duas, {len(vix)} indexed verses, {len(virtues)} virtues, {len(sit)} situations, {len(quotes)} quotes, {len(words)} words, {len(truths)} truths, {len(recs)} recordings ({sum(len(r['lines']) for r in recs)} passages), kb.json {os.path.getsize(OUT + 'kb.json'):,} bytes")

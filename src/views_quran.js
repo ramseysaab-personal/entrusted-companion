@@ -25,37 +25,42 @@ function viewQuranStudy() {
 }
 function viewStudy(n) {
   const x = studyBySurah(n); if (!x) return `<p class="muted dots">Opening the study</p>`;
-  const v = VIRT.find(y => y.n === x.virtue); const t = TRUTHS.find(y => +y.number === x.truthId); const rec = recById(x.rec); const q = quoteById(x.quote); const sit = sitById(x.chat);
+  const t = TRUTHS.find(y => +y.number === x.truthId); const rec = recById(x.rec); const q = quoteById(x.quote); const sit = sitById(x.chat);
+  const vs = (x.virtues && x.virtues.length ? x.virtues : [x.virtue]).map(k => VIRT.find(y => y.n === k)).filter(Boolean);
   const chm = String(x.theme).match(/Ch\.\s*(\d+)/); const ch = chm && CHAP[+chm[1]];
-  return `<article class="card fcol"><p class="kick">Surah ${x.surah} · ${x.ayahs} āyāt</p>
-    <div class="row" style="align-items:baseline"><h2 class="serif sp" style="font-size:28px;font-weight:500;line-height:1.15">${esc(x.name)}</h2><span lang="ar" class="arn" style="font-size:30px">${esc(x.ar)}</span></div>
+  const arrows = `<div class="row">${n > 1 ? `<a class="btn ghost sp" href="#study-${n - 1}">← ${esc((studyBySurah(n - 1) || {}).name ? studyBySurah(n - 1).name.split(" (")[0] : n - 1)}</a>` : `<span class="sp"></span>`}${n < 114 ? `<a class="btn ghost sp" href="#study-${n + 1}">${esc((studyBySurah(n + 1) || {}).name ? studyBySurah(n + 1).name.split(" (")[0] : n + 1)} →</a>` : `<span class="sp"></span>`}</div>`;
+  return `<div class="studyp fcol" style="gap:14px">${arrows}
+  <article class="card fcol"><p class="kick">Surah ${x.surah} · ${x.ayahs} āyāt</p>
+    <div class="row" style="align-items:baseline"><h2 class="sp" style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(x.name)}</h2><span lang="ar" class="arn" style="font-size:28px">${esc(x.ar)}</span></div>
     <div class="row"><a class="btn sp" href="${ytUrl(x.yt, x.t)}" target="_blank" rel="noopener">${svg("play", 16)} Listen${x.listen && /\d/.test(x.listen) ? " from " + esc(x.listen) : ""}</a><a class="btn sec sp" href="#surah-${x.surah}">Read along</a></div></article>
-  <section class="card fcol"><h2>Focus verses · ${esc(x.focus)}</h2><blockquote class="verse" style="margin:0" id="sf" data-r="${esc(x.focus)}"><q class="dots"></q><cite><button class="vref" data-act="goverse" data-r="${esc(x.focus)}">Read ${esc(x.focus)} in the surah</button></cite></blockquote></section>
-  <section class="card fcol"><p class="kick">Key topics</p><p class="reading">${esc(x.summary)}</p></section>
+  <section class="card fcol"><p class="kick">Key topics</p><p>${esc(x.summary)}</p></section>
   <section class="card fcol"><p class="kick">Lessons for your life</p><p>${esc(x.lessons)}</p></section>
-  <section class="card fcol"><p class="kick">Great thinkers and Entrusted Living</p><p>${esc(x.thinkers)}</p>
-    ${x.q ? `<blockquote style="margin:0;padding-left:12px;border-left:2px solid var(--ol100)"><p class="serif" style="font-size:19px;color:var(--ink)">“${esc(x.q)}”</p><p class="muted small">${esc(x.by)}${q && q.work ? " · " + esc(q.work) : ""}</p></blockquote>` : ""}
+  <section class="card fcol"><p class="kick">Focus verses · ${esc(x.focus)}</p><blockquote class="pv" id="sf" data-r="${esc(x.focus)}"><p class="dots"></p></blockquote><button class="vref" data-act="goverse" data-r="${esc(x.focus)}" style="align-self:flex-start">Read ${esc(x.focus)} in the surah</button></section>
+  <section class="card fcol"><p class="kick">Great thinkers and the book</p><p>${esc(x.thinkers)}</p>
+    ${x.q ? `<blockquote class="pv"><p>“${esc(x.q)}”</p><p class="muted small">${esc(x.by)}${q && q.work ? " · " + esc(q.work) : ""}</p></blockquote>` : ""}
     ${ch ? `<a class="pcard" href="${ytLink(ch.day, ch.start)}" target="_blank" rel="noopener" style="border-top:1px solid var(--line);padding-top:10px"><span style="color:var(--ol600)">${svg("play", 18)}</span><span class="sp"><span class="kick">In the book</span><span class="pl">Chapter ${ch.n} · ${esc(ch.t)}</span><span class="muted small">Listen from Day ${ch.day}, ${esc(ch.start)}</span></span></a>` : x.theme ? `<p class="muted small">In the book: ${esc(x.theme)}</p>` : ""}</section>
-  ${x.psych ? `<section class="card fcol"><p class="kick">Psychology lens</p><p><b style="color:var(--ink)">${esc(x.psych)}.</b> ${esc(x.shared || "")}</p></section>` : ""}
-  ${x.bible ? `<section class="card fcol"><p class="kick">In earlier scripture · ${esc(x.bible)}</p><blockquote class="verse" style="margin:0" id="sb" data-r="${esc(x.bible)}"><q class="dots"></q><cite>${esc(x.bible)} · World English Bible</cite></blockquote>${x.shared ? `<p class="muted">${esc(x.shared)}</p>` : ""}</section>` : ""}
+  ${x.psych ? `<section class="card fcol"><p class="kick">Psychology lens</p><p class="pl" style="font-weight:600;color:var(--ink)">${esc(x.psych)}</p>
+    ${x.pdef ? `<p><span class="muted">What it means:</span> ${esc(x.pdef)}</p>` : ""}${x.pconn ? `<p><span class="muted">In this surah:</span> ${esc(x.pconn)}</p>` : ""}
+    ${x.pq ? `<a class="vref" href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(x.pq)}" target="_blank" rel="noopener" style="align-self:flex-start">Learn more about ${esc(x.pq.toLowerCase())}</a>` : ""}</section>` : ""}
+  ${x.bible && wantsBible() ? `<section class="card fcol"><p class="kick">In earlier scripture · ${esc(x.bible)}</p><blockquote class="pv" id="sb" data-r="${esc(x.bible)}"><p class="dots"></p><p class="muted small">${esc(x.bible)} · World English Bible</p></blockquote>${x.shared ? `<p class="muted">${esc(x.shared)}</p>` : ""}</section>` : ""}
   <section class="card fcol"><p class="kick">Live it</p>
     <div class="fcol" style="gap:8px">
       ${t ? `<a class="pcard" href="#truth-${t.number}"><span class="num">${t.number}</span><span class="sp"><span class="muted small">The truth it holds</span><span class="pl">${esc(t.title)}</span></span>${svg("chev", 16)}</a>` : ""}
-      ${v ? `<a class="pcard" href="#virtue-${v.n}"><span style="color:var(--ol600)">${svg("leaf", 20)}</span><span class="sp"><span class="muted small">The virtue it forms</span><span class="pl">${esc(v.ar)} · ${esc(v.en)}</span></span>${svg("chev", 16)}</a>` : ""}
+      ${vs.length ? `<p class="muted small" style="margin-top:4px">The virtues it forms</p>${vs.map((v, i) => `<a class="pcard" href="#virtue-${v.n}"><span style="color:var(--ol600)">${svg("leaf", 20)}</span><span class="sp"><span class="pl">${esc(v.en)}</span><span class="muted small">${esc(v.ar)}${i === 0 ? " · the study virtue" : ""}</span></span>${svg("chev", 16)}</a>`).join("")}` : ""}
       ${x.practice ? `<p class="small"><b style="color:var(--ol800)">Practice:</b> ${esc(x.practice)} · ${esc(x.r5)}</p>` : ""}
       ${x.rem ? `<p class="small"><b style="color:var(--ol800)">Words to carry:</b> ${esc(x.rem)}</p>` : ""}
       ${rec ? `<button class="pcard" data-act="rec-open" data-id="${rec.id}" style="border:0;background:none;text-align:left;font:inherit;width:100%;cursor:pointer"><span style="color:var(--ol600)">${svg("beads", 20)}</span><span class="sp"><span class="muted small">Guided remembrance</span><span class="pl">${esc(rec.name)}</span></span>${svg("play", 16)}</button>` : ""}
-      ${sit ? `<div class="soft fcol" style="gap:6px"><p class="kick" style="color:var(--ol800)">In a real moment</p><p class="serif" style="font-size:18px;color:var(--ink)">“${esc(sit.w)}”</p><p>${esc(sit.reply)}</p></div>` : ""}
+      ${sit ? `<div class="soft fcol" style="gap:6px"><p class="kick" style="color:var(--ol800)">In a real moment</p><p style="font-weight:500;color:var(--ink)">“${esc(sit.w)}”</p><p>${esc(sit.reply)}</p></div>` : ""}
     </div></section>
   <section class="card fcol"><h2>Reflect on ${esc(x.name.split(" (")[0])}</h2><p class="muted">Write what this surah stirs in you, or ask your Companion about it.</p>
     <div class="chips">${studyPrompts(x).map(p => `<button class="chip" data-act="ctx-write" data-kind="study" data-n="${x.surah}" data-p="${esc(p)}">${esc(p.replace(/[:…]?\s*$/, "…"))}</button>`).join("")}</div>
     <button class="btn" data-act="ctx-write" data-kind="study" data-n="${x.surah}" data-p="">Write a reflection</button></section>
-  <div class="row">${n > 1 ? `<a class="btn ghost sp" href="#study-${n - 1}">← ${n - 1}</a>` : `<span class="sp"></span>`}${n < 114 ? `<a class="btn ghost sp" href="#study-${n + 1}">${n + 1} →</a>` : `<span class="sp"></span>`}</div>`;
+  ${arrows}</div>`;
 }
 const studyPrompts = x => [`What ${x.name.split(" (")[0]} is asking of me right now: `, "A question I have about this surah: ", "Where I see this in my life: "];
 async function fillStudy() {
-  const f = $("#sf"); if (f) { const vs = await getVerses(f.dataset.r); const qq = f.querySelector("q"); if (qq) { qq.className = ""; qq.textContent = vs.map(v => v[3]).join(" "); } }
-  const b = $("#sb"); if (b) { const x = await getBible(b.dataset.r); const qq = b.querySelector("q"); if (qq) { qq.className = ""; qq.textContent = x ? x.text : ""; } }
+  const f = $("#sf"); if (f) { const vs = await getVerses(f.dataset.r); const p = f.querySelector("p"); if (p) { p.className = ""; p.textContent = vs.map(v => v[3]).join(" "); } }
+  const b = $("#sb"); if (b) { const x = await getBible(b.dataset.r); const p = b.querySelector("p"); if (p) { p.className = ""; p.textContent = x ? x.text : ""; } }
 }
 
 /* ---------- Read the Qur'an ---------- */

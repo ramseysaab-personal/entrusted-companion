@@ -202,7 +202,7 @@ function viewVirtue(v) {
      <p class="serif" style="font-size:20px;color:var(--ink)">${esc(v.question)}</p>
      <button class="btn" data-act="writeprompt" data-p="${esc(v.ar + " · " + v.en + ": " + v.question)}">Write tonight’s line</button>`
   ][st];
-  const deeper = [["Shared prophetic stories", v.stories], ["Torah, Psalms and Gospel", v.bible], ["Harvard Classics and Western thinkers", [v.classics, v.franklin].filter(Boolean).join("\n\n")], ["Christian voices", v.christian], ["Modern psychology", v.psych], ["Islamic psychology", v.ipsych], ["The Seven Truths", v.truths]].filter(x => x[1]);
+  const deeper = [["Shared prophetic stories", v.stories], ["Torah, Psalms and Gospel", wantsBible() ? v.bible : ""], ["Harvard Classics and Western thinkers", [v.classics, v.franklin].filter(Boolean).join("\n\n")], ["Christian voices", v.christian && wantsBible() ? v.christian : ""], ["Modern psychology", v.psych], ["Islamic psychology", v.ipsych], ["The Seven Truths", v.truths]].filter(x => x[1]);
   return `<article class="card" style="display:flex;flex-direction:column;gap:12px">
     <div><p class="kick">Virtue ${v.n} of 40 · ${esc(v.fam)}</p><h3 style="margin-top:4px">${esc(v.ar)}</h3><p class="muted" style="font-size:16px">${esc(v.en)}</p></div>
     <ol class="rs">${VSTEPS.map((s, i) => `<li class="${i < st ? "done" : i === st ? "on" : ""}"><button data-act="vstep" data-n="${v.n}" data-i="${i}" aria-label="${s}" ${i === st ? 'aria-current="step"' : ""}>${i < st ? svg("check", 14, 2.6) : i + 1}</button><span>${s}</span></li>`).join("")}</ol>
