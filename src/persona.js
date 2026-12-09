@@ -21,16 +21,13 @@ const LEADS = [
   ["torah", "The Hebrew Bible first, then the book and the Qur’an", "Opens with the Torah, Psalms, or Prophets."],
   ["wisdom", "Practical wisdom first, then the book and the Qur’an", "Opens with psychology or a great thinker’s insight."],
 ];
-const INCLUDES = [["bible", "The Bible (Old and New Testament)"], ["torah", "The Hebrew Bible (Torah, Psalms, Prophets)"], ["psych", "Modern psychology"], ["thinkers", "Philosophy and great thinkers"], ["quotes", "Famous quotes and poetry"], ["virtue", "Name the virtue at work"]];
+const INCLUDES = [["bible", "The Bible (Old and New Testament)", "Passages from the World English Bible alongside the Qur’an."], ["torah", "The Hebrew Bible (Torah, Psalms, Prophets)", "Passages from the Hebrew scriptures alongside the Qur’an."], ["wisdom", "Non-religious wisdom", "Modern psychology, philosophy and the great thinkers, and famous quotes and poetry, as witnesses that confirm what the Qur’an teaches."]];
 const persona = () => S.profile.persona || {};
 const faithLabel = p => { const f = FAITHS.find(x => x[0] === p.faith); if (!f) return ""; const b = (f[2].find(x => x[0] === p.branch) || [])[1]; return p.faith === "other" && p.faithOther ? p.faithOther : b && p.branch !== "muslim" ? `${f[1]} · ${b}` : f[1]; };
 const isMuslim = () => persona().faith === "muslim";
 /* sensible defaults from faith; the person can change every one */
 function faithDefaults(faith) {
-  const inc = { bible: false, torah: false, psych: false, thinkers: false, quotes: false, virtue: true };
-  if (faith === "christian") inc.bible = true;
-  if (faith === "jewish") inc.torah = true;
-  if (faith === "god" || faith === "exploring" || faith === "none" || faith === "other") { inc.psych = true; inc.thinkers = true; inc.quotes = true; }
+  const inc = { bible: faith === "christian", torah: faith === "jewish", wisdom: true };
   return { include: inc, lead: "book" };
 }
 
@@ -141,7 +138,10 @@ function personaBlock() {
   if (lead === "torah") out.push("Lead with a short passage from the Hebrew Bible, then let the book and the Qur’an carry the main response.");
   if (lead === "wisdom") out.push("Lead with a practical insight from psychology or a great thinker, then let the book and the Qur’an carry the main response.");
   const inc = p.include || {}; const adds = [];
-  if (inc.bible) adds.push("a related Bible passage where it fits"); if (inc.torah) adds.push("a related passage from the Torah, Psalms, Proverbs or Prophets"); if (inc.quotes) adds.push("one famous quote or line of poetry when it illuminates the choice (use find_quote)"); if (inc.psych) adds.push("what modern psychology observes"); if (inc.thinkers) adds.push("a great thinker or well-known quote as a witness"); if (inc.virtue) adds.push("the Entrusted Virtue at work, by name");
+  const wisdom = inc.wisdom != null ? inc.wisdom : !!(inc.psych || inc.thinkers || inc.quotes);
+  if (inc.bible) adds.push("a related Bible passage where it fits"); if (inc.torah) adds.push("a related passage from the Torah, Psalms, Proverbs or Prophets");
+  if (wisdom) adds.push("non-religious wisdom as a witness: what modern psychology observes, a philosopher or great thinker, or one famous quote or line of poetry (use find_quote)");
+  adds.push("the Entrusted Virtue at work, by name");
   if (adds.length) out.push(`When it helps, include ${adds.join(", ")}. These are witnesses to the book and the Qur’an, never replacements.`);
   if (inc.bible || inc.torah || lead === "bible" || lead === "torah") out.push("BIBLE: quote only wording returned by get_bible or search_bible (World English Bible) and name the reference; without the tools, give the reference and paraphrase.");
   if (f && f !== "muslim" && f !== "private") out.push("They are not Muslim. Keep the Qur’an as the first criterion and a Qur’anic root in every response, introduced simply (\"The Qur’an puts it this way…\"). Offer words of remembrance by their English meaning as a prayer they can say, with the Arabic as an option, never a requirement.");

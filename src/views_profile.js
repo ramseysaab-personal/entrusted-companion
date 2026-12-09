@@ -37,7 +37,7 @@ function secPrefs() {
   return `<p class="fl">What should responses open with?</p>
   <div role="radiogroup" style="display:flex;flex-direction:column;gap:8px">${LEADS.map(([k, l, sub]) => optBtn("pd-lead", k, l, (p.lead || "book") === k, sub)).join("")}</div>
   <p class="fl">Shape my character with</p><p class="muted small" style="margin-top:-4px">The Qur’an and the book are always the first criterion, and every response keeps its Qur’anic roots. Add the sources you want alongside.</p>
-  <div class="card" style="padding:4px 14px">${INCLUDES.map(([k, l]) => sw("pd-inc", k, l, !!inc[k])).join("")}</div>
+  <div class="card" style="padding:4px 14px">${INCLUDES.map(([k, l, sub]) => sw("pd-inc", k, l, k === "wisdom" ? (inc.wisdom != null ? inc.wisdom : !!(inc.psych || inc.thinkers || inc.quotes)) : !!inc[k], sub)).join("")}</div>
   <p class="fl">Length</p><div class="chips">${[["brief", "Brief"], ["balanced", "Balanced"], ["deep", "In depth"]].map(([k, l]) => tglChip("pd-length", k, l, (p.length || "balanced") === k)).join("")}</div>
   <p class="fl">Tone</p><div class="chips">${[["gentle", "Gentle"], ["warm", "Warm and honest"], ["direct", "Direct"]].map(([k, l]) => tglChip("pd-tone", k, l, (p.tone || "warm") === k)).join("")}</div>`;
 }
@@ -184,7 +184,7 @@ async function ppDraft() {
 }
 
 /* ---------- Welcome (first sign-in, and once for existing members) ---------- */
-const WSTEPS = 7;
+const WSTEPS = 5;
 function welcomeNeeded() { const p = persona(); return !(p.done || p.skipped); }
 function onboard() {
   if (!welcomeNeeded() || $("#onb")) return;
@@ -193,7 +193,7 @@ function onboard() {
 }
 function renderWelcome() {
   const d = $("#onb"); if (!d) return; const st = S.ws || 0; const p = S.pd;
-  const dots = st && st < WSTEPS - 1 ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 2}">${[1, 2, 3, 4, 5].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
+  const dots = st ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 1}">${[1, 2, 3, 4].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
   const nav = (next = "Continue", skip) => `<div class="row" style="margin-top:4px">${st ? `<button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button>` : ""}<button class="btn sp" data-act="w-next">${next}</button></div>${skip ? `<button class="btn ghost" data-act="w-next">${skip}</button>` : ""}`;
   let h = "";
   if (st === 0) h = `<img src="${LOGO}" alt="" style="width:76px;height:76px;align-self:center">
@@ -211,13 +211,8 @@ function renderWelcome() {
   if (st === 1) h = `${dots}<h2 class="serif wt">Let’s get to know you</h2>${secName()}${nav()}`;
   if (st === 2) h = `${dots}<h2 class="serif wt">What brings you here?</h2><p class="muted">Choose any that fit. It shapes what your Companion pays attention to.</p>${secGoals()}${nav()}`;
   if (st === 3) h = `${dots}<h2 class="serif wt">Where are you in your faith?</h2><p class="muted">Entrusted is rooted in the Qur’an and written for everyone who seeks God. Your answer helps your Companion speak your language. Everyone is welcome here.</p>${secFaith()}${nav()}`;
-  if (st === 4) h = `${dots}<h2 class="serif wt">How would you like your Companion to respond?</h2><p class="muted">Every response is grounded in the book and the Qur’an. You choose what comes alongside.</p>${secPrefs()}${nav()}`;
-  if (st === 5) h = `${dots}<h2 class="serif wt">Where are you?</h2><p class="muted">Your location sets prayer times and the Qibla direction, and lets your Companion know your time of day.</p>${secPlace()}${nav("Continue", S.profile.loc ? "" : "Skip this for now")}`;
-  if (st === 6) h = `<img src="${LOGO}" alt="" style="width:64px;height:64px;align-self:center">
-    <h2 class="serif" style="font-size:28px;font-weight:500;text-align:center">Bismillāh${p.name ? ", " + esc(String(p.name).split(/\s+/)[0]) : ""}.</h2>
-    <p style="text-align:center">Your Companion is ready. Start with what’s on your heart today — a gratitude, a worry, a question. There’s no wrong way to begin.</p>
-    <div class="soft"><p class="kick" style="color:var(--ol800)">A Word of Care</p><p style="margin-top:6px">${esc(CARE.text)}</p></div>
-    <button class="btn" data-act="w-done" data-go="#write">Write my first entry</button><button class="btn ghost" data-act="w-done">Look around first</button>`;
+  if (st === 4) h = `${dots}<h2 class="serif wt">Where are you?</h2><p class="muted">Your location sets prayer times and the Qibla direction, and lets your Companion know your time of day.</p>${secPlace()}
+    <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-done">${S.profile.loc ? "Finish" : "Finish without location"}</button></div>`;
   d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Welcome to Entrusted Companion">${h}</div>`;
   const box = d.firstElementChild; box.scrollTop = 0;
 }
@@ -268,10 +263,10 @@ document.addEventListener("click", async ev => {
     case "pd-faith": { const changed = S.pd.faith !== v; S.pd.faith = v; if (changed) { S.pd.branch = ""; Object.assign(S.pd, faithDefaults(v)); } re(); break; }
     case "pd-branch": S.pd.branch = v; re(); break;
     case "pd-lead": S.pd.lead = v; re(); break;
-    case "pd-inc": { S.pd.include = { ...(S.pd.include || {}), [v]: !(S.pd.include || {})[v] }; re(); break; }
+    case "pd-inc": { const inc = { ...(S.pd.include || {}) }; if (v === "wisdom" && inc.wisdom == null) inc.wisdom = !!(inc.psych || inc.thinkers || inc.quotes); inc[v] = !inc[v]; S.pd.include = inc; re(); break; }
     case "pd-length": S.pd.length = v; re(); break;
     case "pd-tone": S.pd.tone = v; re(); break;
-    case "pd-save": await savePersona({ done: persona().done || Date.now() }); S.pd = null; toast("Saved. Your Companion will respond with this in mind."); location.hash = "#profile"; break;
+    case "pd-save": await savePersona({ done: persona().done || Date.now(), personalized: Date.now() }); S.pd = null; toast("Saved. Your Companion will respond with this in mind."); location.hash = "#profile"; break;
     case "loc-here": locHere(false); break;
     case "loc-search": {
       const q = (S.locQ || "").trim(); if (q.length < 2) { S.locMsg = "Type a city name first."; re(); return; }
@@ -297,10 +292,11 @@ document.addEventListener("click", async ev => {
       await Store.putProfile({ purpose: { identity: pp.identity, practice: pp.practice, season: pp.season, mission: pp.mission, vision: pp.vision, roles: pp.roles, shape: pp.shape, statement, at: Date.now() } });
       S.pp = null; S.pedit = false; toast("Saved. Revisit it whenever your season changes."); render(); window.scrollTo(0, 0); break;
     }
-    case "w-next": if (S.ws >= 1 && S.ws <= 5) await savePersona(); S.ws = Math.min(WSTEPS - 1, (S.ws || 0) + 1); renderWelcome(); break;
+    case "w-next": if (S.ws >= 1) await savePersona(); S.ws = Math.min(WSTEPS - 1, (S.ws || 0) + 1); renderWelcome(); break;
     case "w-back": S.ws = Math.max(0, (S.ws || 0) - 1); renderWelcome(); break;
     case "w-skip": await savePersona({ skipped: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; render(); break;
-    case "w-done": await savePersona({ done: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; if (b.dataset.go) location.hash = b.dataset.go; else render(); break;
+    case "w-done": await savePersona({ done: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; S.welcomed = true; if (location.hash !== "#chat" && location.hash) location.hash = "#chat"; else render(); window.scrollTo(0, 0); break;
+    case "nudge-off": await savePersona({ ...persona(), nudgeOff: Date.now() }); render(); break;
   }
 });
 function wireProfile(r) {
@@ -311,4 +307,18 @@ function wireProfile(r) {
     const el = $("#pnext-in"); if (!el) return; const at = +el.dataset.at;
     if (at <= Date.now()) { if (!$(".sheet")) render(); } else el.textContent = untilText(at - Date.now());
   }, 30000);
+}
+
+/* ---------- home: welcome line and a reminder to personalize ---------- */
+function homeWelcome() {
+  if (!S.welcomed) return "";
+  return `<div class="soft fcol" style="gap:4px"><p class="serif" style="font-size:22px;color:var(--ink)">As-salāmu ʿalaykum${S.name ? ", " + esc(S.name) : ""}.</p><p class="muted">Peace be with you. Welcome to your Companion. Start with what’s on your heart today, and come back often.</p></div>`;
+}
+function personalizeNudge() {
+  const p = persona(); if (!p.faith || p.faith === "muslim" || p.faith === "private" || p.personalized || p.nudgeOff) return "";
+  const what = p.faith === "christian" ? "You told us you’re Christian. Choose whether responses open with the Bible and draw on it alongside the Qur’an and the book."
+    : p.faith === "jewish" ? "You told us you’re Jewish. Choose whether responses open with the Hebrew Bible and draw on it alongside the Qur’an and the book."
+    : "Choose whether responses draw on psychology, philosophy and the great thinkers alongside the Qur’an and the book.";
+  return `<div class="card fcol" style="border-color:var(--box)"><p class="kick">Make your Companion yours</p><p>${esc(what)}</p>
+    <div class="row"><a class="btn sp" href="#about">Personalize</a><button class="btn ghost" data-act="nudge-off" style="width:auto">Not now</button></div></div>`;
 }
