@@ -6,7 +6,7 @@
 <title>Entrusted Companion</title>
 <meta name="claude:search" content="A private journaling app with an AI companion that helps you keep your heart centered on God. You write about your day, gratitude, challenges or plans, and the Companion offers a reflection from the Qur'an, hadith and the book Entrusted only when you ask, ending in a few faithful responses for tomorrow. It also holds a 10-day reading guide, a daily virtue, guided remembrance and the Seven Truths, in a light olive and teal phone-style layout.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=EB+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=EB+Garamond:ital,wght@0,500;1,500&family=Amiri+Quran&display=swap" rel="stylesheet">
 <style>
 /* VOICE calm, reverent, warm. IDEA a pocket journal with a wise companion in the margin.
    PICTURE the olive-tree compass and the journal page itself. COLOUR warm cream ground, olive, teal ink, a touch of gold.
@@ -138,6 +138,20 @@ mark{background:color-mix(in srgb,var(--gold) 25%,transparent);color:inherit;bor
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(20,26,23,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{width:min(100%,480px);max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:22px 20px 28px;display:flex;flex-direction:column;gap:14px}
 .fcol{display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--ol50);border:1px solid var(--line)}
+.seg a{flex:1;text-align:center;padding:10px 8px;border-radius:12px;text-decoration:none;font-weight:600;font-size:14px;color:var(--muted)}
+.seg a[aria-current]{background:var(--surf);color:var(--ol800);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.arn{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;color:var(--ink);font-size:22px;line-height:1.4}
+.arv{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:28px;line-height:2.1;color:var(--ink);text-align:right;direction:rtl}
+.ven{font-size:16px;line-height:1.6}
+.vnum{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:28px;padding:0 8px;border-radius:14px;background:var(--ol50);color:var(--ol800);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.vcard{display:flex;flex-direction:column;gap:10px;transition:background .3s}.vcard.now{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 60%,var(--surf))}.vcard.hl{box-shadow:0 0 0 3px var(--ol100)}
+.ib.sm{width:36px;height:36px}.chips.vl .chip{font-size:12px}.chip.ctxn{background:#F3EBD8;color:var(--gold)}
+details.qs{padding:12px 14px}details.qs summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer}details.qs summary::-webkit-details-marker{display:none}
+.qs .n,.sl .n,.pcard .num{flex:none;width:34px;height:34px;border-radius:17px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+a.sl{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--body)}a.sl:first-child{border-top:0}
+#qbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:6px;padding:8px 10px 8px 12px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.12);z-index:30}
+.tabs a.center.ctx .sq{box-shadow:0 0 0 5px var(--bg),0 0 0 7px var(--ol100)}
 .row>.btn{min-width:0}.sheet>div{overflow-x:hidden}.sheet>div>*{max-width:100%}
 a.tl2{display:flex;align-items:center;gap:12px;padding:12px 2px;text-decoration:none;color:var(--body)}
 .pause{color:var(--muted);font-size:12px;letter-spacing:1px;white-space:nowrap}
@@ -183,6 +197,9 @@ const virtueByName = s => { if (!s) return null; const q = String(s).toLowerCase
 const LOGO = "logo.svg";
 
 const IC = {
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  pause: '<path d="M9 5v14M15 5v14"/>',
+  quran: '<path d="M12 6.5C10.3 5.2 8 4.6 5 4.6v13c3 0 5.3.6 7 1.9 1.7-1.3 4-1.9 7-1.9v-13c-3 0-5.3.6-7 1.9z"/><path d="M12 6.5v13"/><path d="M8.5 9.5c.9-.2 1.7-.1 2 .1M13.5 9.6c.3-.2 1.1-.3 2-.1"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   spark: '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', plus: '<path d="M12 5v14M5 12h14"/>',
@@ -261,6 +278,8 @@ CONVERSATION: Talk like a wise, warm friend in a real conversation, not an assis
 5. Release: offer one fitting phrase from WORDS OF REMEMBRANCE (Arabic, then its meaning), or a short original prayer labeled as a suggestion, and hand the outcome to God.
 6. Return: later, invite them back. Where did the virtue show up? What needs repair?
 QUESTIONS: when they ask a direct question, answer it directly and well first. Never ask permission to answer.
+HARD VERSES: when a verse is often taken out of context (for example 4:34, the people of Lūṭ, verses about fighting, legal penalties, inheritance, witnesses, covering), explain its historical setting, the range of classical and contemporary scholarly readings, the Prophet's own practice, and the Qur'an's guardrails around it, plainly and without misrepresenting what scholars hold. Never use a verse to justify harm, contempt or abuse. Point to a qualified scholar for questions of practice. If READ IN CONTEXT notes are given, follow them.
+VERSES IN LIFE: when they reflect on a verse, help them hear what it asks of them today, name the virtue it forms, and find one faithful response.
 QUOTES: at most one famous quote in a reply, only when it illuminates a real choice and another voice would be welcome. Use find_quote results or lines you are certain of; name the speaker and the work. The Qur'an stays primary.
 SITUATION MAP: when SITUATION MAP MATCHES are given, they are the Entrusted team's guidance for similar moments. Follow their priority first, then their virtue, remembrance and follow-up, in your own words.
 LINKS IN THE APP: when it would help, end with at most two tags on their own last line: [[virtue:N]] for an Entrusted Virtue, [[truth:N]] for one of the Seven Truths, [[remember:RNN]] for a guided remembrance from GUIDED REMEMBRANCES. The app turns them into buttons; never mention or explain the tags.
@@ -291,7 +310,7 @@ function aiError(e) {
 async function readEntry(e) {
   if (!S.sample) { e.status = "nocomp"; await Store.putEntry(e); return; }
   e.status = "reading"; render();
-  const prompt = `You read a new entry the person just saved in the Entrusted Living app. ${nameLine()}
+  const prompt = `You read a new entry the person just saved in the Entrusted Living app. ${nameLine()}${e.ctx ? " They wrote it while on " + e.ctx.label + " in the app; a question about it is a question." : ""}
 Reply with ONLY one JSON object:
 {"kind":"journal"|"question"|"journal_with_question"|"crisis","title":"short title, 6 words or fewer, in their voice","themes":["1-3 of: my day, gratitude, a challenge, self-awareness, plans ahead, relationships, work, faith, grief, body and health"],"chamber":"desire"|"wealth"|"power"|"validation"|null,"virtue_hint":"the name of the Entrusted Virtue this entry most touches (for example Gratitude, Steadfast Patience, Reconciliation and Repair), or null","question":"their explicit question briefly, or null","acknowledgement":"Two sentences. First thank them simply and specifically. Second reflect back what you noticed (gratitude, a challenge, something they saw in themselves, a plan). No advice, no verses, no judgment.","offer":"One short question. Journal: ask whether they'd like to reflect on it together. Question: offer to answer it."}
 Rules: "question" when the entry mainly asks for help or an answer; "journal" when recording their day, gratitude, a struggle, self-awareness or plans; "crisis" for any sign of suicide, self-harm, abuse or danger, with a warm acknowledgement urging them to reach a person now and an empty offer. Name a chamber only if the entry clearly shows that pull.
@@ -313,6 +332,7 @@ async function reflect(e, mode) {
   const prompt = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe person saved this journal entry and asked you to ${mode === "plan" ? "help them plan tomorrow's faithful responses" : "reflect on it with them"}.
 ENTRY (${fmtDate(e.created)}):\n"""${e.text.slice(0, 12000)}"""
 ${sitBlock(e.text)}
+${ctxLine(e)}
 
 Reply with ONLY one JSON object:
 {"notice":"1-2 sentences: a gift God placed in their day worth noticing (not a reward earned)","pull":"1-2 gentle sentences naming what pulled at their heart and which chamber if clear; if unsure, ask; may be empty","identity":"1 sentence reminding them who they are before God","verse":{"ref":"surah:ayah, preferably one from VERSES; any verse is allowed if it fits better"},"hadith":{"ref":"copied exactly from HADITH","text":"copied exactly"} or null,"witness":"optional one sentence from psychology or a great thinker, framed as a witness, or empty",${wantsBible() ? '"bible":{"ref":"book chapter:verse, a short passage that speaks to it"} or null,' : ""}"remember":"one fitting phrase from WORDS OF REMEMBRANCE with its meaning, or a short suggested prayer, or empty","steps":[{"kind":"Repair|Gratitude|Charity|Trust|Rest|Prayer|Honest conversation|Keep a promise|Ask for help","text":"a concrete step doable within a day, 18 words or fewer"}],"release":"one short closing line of release","virtue":"the number (1-40) of the Entrusted Virtue these responses would form, or null"}
@@ -340,6 +360,7 @@ async function chat(e, text) {
   S.busy[e.id] = "chat"; S.streaming = { id: e.id, text: "" }; await Store.putEntry(e);
   const ctx = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe conversation began from this ${e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
 ${sitBlock(lastUser(e))}
+${ctxLine(e)}
 ${e.auto && (e.thread || []).filter(m => m.role === "assistant").length === 0 ? "This entry is a question. Answer it directly and fully now, in a warm, conversational voice. Then, on its own line, ask if they would like to reflect on it together." : ""}
 Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently through: name the pull, remember who they are before God, one faithful step, release. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter); search_quran and get_verses give the exact text of any verse; find_situation and find_quote search the Entrusted knowledge base; get_bible and search_bible give exact Bible wording. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
   const turns = [{ role: "user", content: ctx }];
@@ -373,11 +394,11 @@ async function searchBook(q, n = 8) {
 }
 
 /* ---------- shell ---------- */
-const TABS = [["Book", "book", "book"], ["Virtues", "virtues", "leaf"], ["Chat", "chat", "chat"], ["Remember", "remember", "beads"], ["Truths", "truths", "scroll"]];
+const TABS = [["Entrusted", "book", "book"], ["Virtues", "virtues", "leaf"], ["Chat", "chat", "chat"], ["Remember", "remember", "beads"], ["Qur’an", "quran", "quran"]];
 function tabsHTML(active) {
   return TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
-    const onHome = label === "Chat" && route() === "chat";
-    return label === "Chat" ? `<a href="${onHome ? "#write" : "#chat"}" class="center"${cur} aria-label="${onHome ? "New entry" : "Chat with your Companion"}"><span class="sq">${svg("chat", 24, 2)}</span>Chat</a>` : `<a href="#${hash}"${cur}><span class="pill">${svg(icon, 22)}</span>${label}</a>`; }).join("");
+    const onHome = label === "Chat" && route() === "chat"; const cx = label === "Chat" && !onHome && typeof ctxFor === "function" ? ctxFor(route()) : null;
+    return label === "Chat" ? `<a href="${onHome || cx ? "#write" : "#chat"}" class="center${cx ? " ctx" : ""}"${cur}${cx ? ' data-act="chat-ctx"' : ""} aria-label="${onHome ? "New entry" : cx ? "Reflect on this with your Companion" : "Chat with your Companion"}"><span class="sq">${svg("chat", 24, 2)}</span>Chat</a>` : `<a href="#${hash}"${cur}><span class="pill">${svg(icon, 22)}</span>${label}</a>`; }).join("");
 }
 function topHTML(title, back) {
   const initials = (S.name || "Me").slice(0, 2);
@@ -402,16 +423,20 @@ function page(r) {
   if (r === "chat") return ["Companion", "", "Chat", viewHome()];
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
-  if (r === "book") return ["Book", "", "Book", viewBook()];
-  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Book", "#book", "Book", d ? viewDay(d) : ""]; }
+  if (r === "book") return ["Entrusted Book", "", "Entrusted", viewBook()];
+  if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
+  if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
+  if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
+  if (r.startsWith("surah-")) { const n = +r.slice(6); return [QURAN && sName(n) ? sName(n)[2] : "The Qur’an", "#quran-read", "Qur’an", viewSurah(n)]; }
+  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Entrusted Book", "#book", "Entrusted", d ? viewDay(d) : ""]; }
   if (r === "virtues") return ["Virtues", "", "Virtues", viewVirtues()];
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Virtues", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
   if (r === "remember") return ["Remember", "", "Remember", viewRemember()];
-  if (r === "truths") return ["Truths", "", "Truths", viewTruths()];
+  if (r === "truths") return ["Entrusted Book", "", "Entrusted", viewTruths()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "glossary") return ["Glossary", "#search", "", viewGlossary()];
   if (r === "profile") return ["Profile", "#chat", "", viewProfile()];
-  if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Truths", viewTruth(+r.slice(6))];
+  if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Entrusted", viewTruth(+r.slice(6))];
   if (r === "about") return ["About you", "#profile", "", viewAbout()];
   if (r === "place") return ["Location and prayer", "#profile", "", viewPlace()];
   if (r === "prayer") return ["Prayer times", "#remember", "Remember", viewPrayer()];

@@ -6,7 +6,7 @@
 <title>Entrusted Companion</title>
 <meta name="claude:search" content="A private journaling app with an AI companion that helps you keep your heart centered on God. You write about your day, gratitude, challenges or plans, and the Companion offers a reflection from the Qur'an, hadith and the book Entrusted only when you ask, ending in a few faithful responses for tomorrow. It also holds a 10-day reading guide, a daily virtue, guided remembrance and the Seven Truths, in a light olive and teal phone-style layout.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=EB+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=EB+Garamond:ital,wght@0,500;1,500&family=Amiri+Quran&display=swap" rel="stylesheet">
 <style>
 /* VOICE calm, reverent, warm. IDEA a pocket journal with a wise companion in the margin.
    PICTURE the olive-tree compass and the journal page itself. COLOUR warm cream ground, olive, teal ink, a touch of gold.
@@ -138,6 +138,20 @@ mark{background:color-mix(in srgb,var(--gold) 25%,transparent);color:inherit;bor
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(20,26,23,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{width:min(100%,480px);max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:22px 20px 28px;display:flex;flex-direction:column;gap:14px}
 .fcol{display:flex;flex-direction:column;gap:10px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--ol50);border:1px solid var(--line)}
+.seg a{flex:1;text-align:center;padding:10px 8px;border-radius:12px;text-decoration:none;font-weight:600;font-size:14px;color:var(--muted)}
+.seg a[aria-current]{background:var(--surf);color:var(--ol800);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.arn{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;color:var(--ink);font-size:22px;line-height:1.4}
+.arv{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:28px;line-height:2.1;color:var(--ink);text-align:right;direction:rtl}
+.ven{font-size:16px;line-height:1.6}
+.vnum{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:28px;padding:0 8px;border-radius:14px;background:var(--ol50);color:var(--ol800);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.vcard{display:flex;flex-direction:column;gap:10px;transition:background .3s}.vcard.now{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 60%,var(--surf))}.vcard.hl{box-shadow:0 0 0 3px var(--ol100)}
+.ib.sm{width:36px;height:36px}.chips.vl .chip{font-size:12px}.chip.ctxn{background:#F3EBD8;color:var(--gold)}
+details.qs{padding:12px 14px}details.qs summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer}details.qs summary::-webkit-details-marker{display:none}
+.qs .n,.sl .n,.pcard .num{flex:none;width:34px;height:34px;border-radius:17px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+a.sl{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--body)}a.sl:first-child{border-top:0}
+#qbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:6px;padding:8px 10px 8px 12px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.12);z-index:30}
+.tabs a.center.ctx .sq{box-shadow:0 0 0 5px var(--bg),0 0 0 7px var(--ol100)}
 .row>.btn{min-width:0}.sheet>div{overflow-x:hidden}.sheet>div>*{max-width:100%}
 a.tl2{display:flex;align-items:center;gap:12px;padding:12px 2px;text-decoration:none;color:var(--body)}
 .pause{color:var(--muted);font-size:12px;letter-spacing:1px;white-space:nowrap}
@@ -198,6 +212,9 @@ const virtueByName = s => { if (!s) return null; const q = String(s).toLowerCase
 const LOGO = "logo.svg";
 
 const IC = {
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  pause: '<path d="M9 5v14M15 5v14"/>',
+  quran: '<path d="M12 6.5C10.3 5.2 8 4.6 5 4.6v13c3 0 5.3.6 7 1.9 1.7-1.3 4-1.9 7-1.9v-13c-3 0-5.3.6-7 1.9z"/><path d="M12 6.5v13"/><path d="M8.5 9.5c.9-.2 1.7-.1 2 .1M13.5 9.6c.3-.2 1.1-.3 2-.1"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   spark: '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', plus: '<path d="M12 5v14M5 12h14"/>',
@@ -276,6 +293,8 @@ CONVERSATION: Talk like a wise, warm friend in a real conversation, not an assis
 5. Release: offer one fitting phrase from WORDS OF REMEMBRANCE (Arabic, then its meaning), or a short original prayer labeled as a suggestion, and hand the outcome to God.
 6. Return: later, invite them back. Where did the virtue show up? What needs repair?
 QUESTIONS: when they ask a direct question, answer it directly and well first. Never ask permission to answer.
+HARD VERSES: when a verse is often taken out of context (for example 4:34, the people of Lūṭ, verses about fighting, legal penalties, inheritance, witnesses, covering), explain its historical setting, the range of classical and contemporary scholarly readings, the Prophet's own practice, and the Qur'an's guardrails around it, plainly and without misrepresenting what scholars hold. Never use a verse to justify harm, contempt or abuse. Point to a qualified scholar for questions of practice. If READ IN CONTEXT notes are given, follow them.
+VERSES IN LIFE: when they reflect on a verse, help them hear what it asks of them today, name the virtue it forms, and find one faithful response.
 QUOTES: at most one famous quote in a reply, only when it illuminates a real choice and another voice would be welcome. Use find_quote results or lines you are certain of; name the speaker and the work. The Qur'an stays primary.
 SITUATION MAP: when SITUATION MAP MATCHES are given, they are the Entrusted team's guidance for similar moments. Follow their priority first, then their virtue, remembrance and follow-up, in your own words.
 LINKS IN THE APP: when it would help, end with at most two tags on their own last line: [[virtue:N]] for an Entrusted Virtue, [[truth:N]] for one of the Seven Truths, [[remember:RNN]] for a guided remembrance from GUIDED REMEMBRANCES. The app turns them into buttons; never mention or explain the tags.
@@ -564,7 +583,7 @@ function aiError(e) {
 async function readEntry(e) {
   if (!S.sample) { e.status = "nocomp"; await Store.putEntry(e); return; }
   e.status = "reading"; render();
-  const prompt = `You read a new entry the person just saved in the Entrusted Living app. ${nameLine()}
+  const prompt = `You read a new entry the person just saved in the Entrusted Living app. ${nameLine()}${e.ctx ? " They wrote it while on " + e.ctx.label + " in the app; a question about it is a question." : ""}
 Reply with ONLY one JSON object:
 {"kind":"journal"|"question"|"journal_with_question"|"crisis","title":"short title, 6 words or fewer, in their voice","themes":["1-3 of: my day, gratitude, a challenge, self-awareness, plans ahead, relationships, work, faith, grief, body and health"],"chamber":"desire"|"wealth"|"power"|"validation"|null,"virtue_hint":"the name of the Entrusted Virtue this entry most touches (for example Gratitude, Steadfast Patience, Reconciliation and Repair), or null","question":"their explicit question briefly, or null","acknowledgement":"Two sentences. First thank them simply and specifically. Second reflect back what you noticed (gratitude, a challenge, something they saw in themselves, a plan). No advice, no verses, no judgment.","offer":"One short question. Journal: ask whether they'd like to reflect on it together. Question: offer to answer it."}
 Rules: "question" when the entry mainly asks for help or an answer; "journal" when recording their day, gratitude, a struggle, self-awareness or plans; "crisis" for any sign of suicide, self-harm, abuse or danger, with a warm acknowledgement urging them to reach a person now and an empty offer. Name a chamber only if the entry clearly shows that pull.
@@ -586,6 +605,7 @@ async function reflect(e, mode) {
   const prompt = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe person saved this journal entry and asked you to ${mode === "plan" ? "help them plan tomorrow's faithful responses" : "reflect on it with them"}.
 ENTRY (${fmtDate(e.created)}):\n"""${e.text.slice(0, 12000)}"""
 ${sitBlock(e.text)}
+${ctxLine(e)}
 
 Reply with ONLY one JSON object:
 {"notice":"1-2 sentences: a gift God placed in their day worth noticing (not a reward earned)","pull":"1-2 gentle sentences naming what pulled at their heart and which chamber if clear; if unsure, ask; may be empty","identity":"1 sentence reminding them who they are before God","verse":{"ref":"surah:ayah, preferably one from VERSES; any verse is allowed if it fits better"},"hadith":{"ref":"copied exactly from HADITH","text":"copied exactly"} or null,"witness":"optional one sentence from psychology or a great thinker, framed as a witness, or empty",${wantsBible() ? '"bible":{"ref":"book chapter:verse, a short passage that speaks to it"} or null,' : ""}"remember":"one fitting phrase from WORDS OF REMEMBRANCE with its meaning, or a short suggested prayer, or empty","steps":[{"kind":"Repair|Gratitude|Charity|Trust|Rest|Prayer|Honest conversation|Keep a promise|Ask for help","text":"a concrete step doable within a day, 18 words or fewer"}],"release":"one short closing line of release","virtue":"the number (1-40) of the Entrusted Virtue these responses would form, or null"}
@@ -613,6 +633,7 @@ async function chat(e, text) {
   S.busy[e.id] = "chat"; S.streaming = { id: e.id, text: "" }; await Store.putEntry(e);
   const ctx = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe conversation began from this ${e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
 ${sitBlock(lastUser(e))}
+${ctxLine(e)}
 ${e.auto && (e.thread || []).filter(m => m.role === "assistant").length === 0 ? "This entry is a question. Answer it directly and fully now, in a warm, conversational voice. Then, on its own line, ask if they would like to reflect on it together." : ""}
 Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently through: name the pull, remember who they are before God, one faithful step, release. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter); search_quran and get_verses give the exact text of any verse; find_situation and find_quote search the Entrusted knowledge base; get_bible and search_bible give exact Bible wording. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
   const turns = [{ role: "user", content: ctx }];
@@ -646,11 +667,11 @@ async function searchBook(q, n = 8) {
 }
 
 /* ---------- shell ---------- */
-const TABS = [["Book", "book", "book"], ["Virtues", "virtues", "leaf"], ["Chat", "chat", "chat"], ["Remember", "remember", "beads"], ["Truths", "truths", "scroll"]];
+const TABS = [["Entrusted", "book", "book"], ["Virtues", "virtues", "leaf"], ["Chat", "chat", "chat"], ["Remember", "remember", "beads"], ["Qur’an", "quran", "quran"]];
 function tabsHTML(active) {
   return TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
-    const onHome = label === "Chat" && route() === "chat";
-    return label === "Chat" ? `<a href="${onHome ? "#write" : "#chat"}" class="center"${cur} aria-label="${onHome ? "New entry" : "Chat with your Companion"}"><span class="sq">${svg("chat", 24, 2)}</span>Chat</a>` : `<a href="#${hash}"${cur}><span class="pill">${svg(icon, 22)}</span>${label}</a>`; }).join("");
+    const onHome = label === "Chat" && route() === "chat"; const cx = label === "Chat" && !onHome && typeof ctxFor === "function" ? ctxFor(route()) : null;
+    return label === "Chat" ? `<a href="${onHome || cx ? "#write" : "#chat"}" class="center${cx ? " ctx" : ""}"${cur}${cx ? ' data-act="chat-ctx"' : ""} aria-label="${onHome ? "New entry" : cx ? "Reflect on this with your Companion" : "Chat with your Companion"}"><span class="sq">${svg("chat", 24, 2)}</span>Chat</a>` : `<a href="#${hash}"${cur}><span class="pill">${svg(icon, 22)}</span>${label}</a>`; }).join("");
 }
 function topHTML(title, back) {
   const initials = (S.name || "Me").slice(0, 2);
@@ -675,16 +696,20 @@ function page(r) {
   if (r === "chat") return ["Companion", "", "Chat", viewHome()];
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
-  if (r === "book") return ["Book", "", "Book", viewBook()];
-  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Book", "#book", "Book", d ? viewDay(d) : ""]; }
+  if (r === "book") return ["Entrusted Book", "", "Entrusted", viewBook()];
+  if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
+  if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
+  if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
+  if (r.startsWith("surah-")) { const n = +r.slice(6); return [QURAN && sName(n) ? sName(n)[2] : "The Qur’an", "#quran-read", "Qur’an", viewSurah(n)]; }
+  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Entrusted Book", "#book", "Entrusted", d ? viewDay(d) : ""]; }
   if (r === "virtues") return ["Virtues", "", "Virtues", viewVirtues()];
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Virtues", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
   if (r === "remember") return ["Remember", "", "Remember", viewRemember()];
-  if (r === "truths") return ["Truths", "", "Truths", viewTruths()];
+  if (r === "truths") return ["Entrusted Book", "", "Entrusted", viewTruths()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "glossary") return ["Glossary", "#search", "", viewGlossary()];
   if (r === "profile") return ["Profile", "#chat", "", viewProfile()];
-  if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Truths", viewTruth(+r.slice(6))];
+  if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Entrusted", viewTruth(+r.slice(6))];
   if (r === "about") return ["About you", "#profile", "", viewAbout()];
   if (r === "place") return ["Location and prayer", "#profile", "", viewPlace()];
   if (r === "prayer") return ["Prayer times", "#remember", "Remember", viewPrayer()];
@@ -692,7 +717,7 @@ function page(r) {
   return ["Companion", "", "Chat", viewHome()];
 }
 /* ---------- views ---------- */
-const STARTERS = [["My day", "Today "], ["Grateful for…", "I’m grateful for "], ["A challenge", "I’m struggling with "], ["I noticed…", "I noticed in myself "], ["Tomorrow", "Tomorrow I want to "], ["Define a term", "What does the book mean by "]];
+const STARTERS = [["My day", "Today "], ["Grateful for…", "I’m grateful for "], ["A challenge", "I’m struggling with "], ["I noticed…", "I noticed in myself "], ["Tomorrow", "Tomorrow I want to "], ["Ask the Qur’an", "What does the Qur’an say about "], ["Ask the book", "What does Entrusted say about "], ["Define a term", "What does the book mean by "]];
 const KIND = { journal: "Journal", question: "Asked", journal_with_question: "Journal", crisis: "Care" };
 function greeting() { const h = new Date().getHours(); return (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + (S.name ? `, ${S.name}.` : "."); }
 const due = () => S.intentions.filter(i => i.status === "open" && i.due <= today()).sort((a, b) => a.created - b.created);
@@ -705,7 +730,7 @@ ${S.welcomed ? homeWelcome() : `<p class="serif" style="font-size:24px;line-heig
 ${personalizeNudge()}
 <div class="card composer">
   <span style="font-size:17px;font-weight:600;color:var(--ink)">What’s on your heart today?</span>
-  <a href="#write" class="fakein" aria-label="Start a new entry"><span class="sp">Your day, a gratitude, a challenge, something you noticed, what’s ahead. Or ask anything.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
+  <a href="#write" class="fakein" aria-label="Start a new entry"><span class="sp">Your day, a gratitude, a challenge, what’s ahead. Or ask anything of the Qur’an or the book.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
   <div class="chips">${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
 </div>
 ${ints.length ? `<section class="card" aria-label="Today’s intentions"><p class="kick">Today’s intentions</p>
@@ -732,12 +757,14 @@ function entryRow(e) {
 
 function viewWrite() {
   return `<p class="note" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p>
+${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
 <div class="row" style="align-items:center"><label for="w-text" class="serif sp" style="font-size:23px;color:var(--ink)">What’s on your heart today?</label><button class="savetop" data-act="save" aria-label="Save entry">${svg("check", 18, 2.4)} Save</button></div>
 <textarea id="w-text" class="big" placeholder="Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion.">${esc(S.draft)}</textarea>
 <p id="mic-partial" class="muted" aria-live="polite"></p>
 <div><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
-<div class="chips">${[["What happened today", "Today "], ["I’m grateful for…", "I’m grateful for "], ["I’m struggling with…", "I’m struggling with "], ["I noticed in myself…", "I noticed in myself "], ["Tomorrow I want to…", "Tomorrow I want to "], ["A question for my Companion", "My question is: "], ["Define a term", "What does the book mean by "]].map(([l, p]) => `<button class="chip" data-act="insert" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div></div>
+${S.wctx && S.wctx.prompts ? `<div class="chips" style="margin-bottom:8px">${S.wctx.prompts.map(p => `<button class="chip gold" data-act="wctx-prompt" data-p="${esc(p)}">${esc(p.replace(/[:\s]+$/, ""))}</button>`).join("")}</div>` : ""}
+<div class="chips">${[["What happened today", "Today "], ["I’m grateful for…", "I’m grateful for "], ["I’m struggling with…", "I’m struggling with "], ["I noticed in myself…", "I noticed in myself "], ["Tomorrow I want to…", "Tomorrow I want to "], ["A question for my Companion", "My question is: "], ["Ask the Qur’an", "What does the Qur’an say about "], ["Ask the book", "What does Entrusted say about "], ["Define a term", "What does the book mean by "]].map(([l, p]) => `<button class="chip" data-act="insert" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div></div>
 <div class="row">
   ${S.dict ? `<button class="ib" id="mic" data-act="mic" aria-label="${S.listening ? "Stop dictation" : "Dictate"}" aria-pressed="${S.listening ? "true" : "false"}" style="${S.listening ? "background:var(--ol100)" : ""}">${svg(S.listening ? "stop" : "mic")}</button>` : ""}
   <span class="sp note" style="text-align:left;display:flex;align-items:center;gap:6px">${svg("lock", 14)} Private to you</span>
@@ -816,7 +843,7 @@ ${steps.length ? `<section style="display:flex;flex-direction:column;gap:8px"><h
 
 function viewBook() {
   const seen = S.profile.seen || {};
-  return `<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
+  return `${BOOK_SEG("book")}<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
   <p style="margin-top:6px">Read or listen to <i>Entrusted</i> in eleven sittings, none over an hour. Each day ends with a verse to hold, a few honest questions, and one small practice.</p></div>
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
   <span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.title)}</span><span class="muted small">Day ${d.day} · Listen ${esc(d.listen || "")}</span></span>${svg("chev", 18)}</a>`).join("")}
@@ -922,7 +949,7 @@ const DECL_CLOSE = ["I keep prayer close. As long as I’m still able to pray, I
 function viewTruths() {
   const start = new Date(new Date().getFullYear(), 0, 0); const doy = Math.floor((Date.now() - start) / 864e5); const t = TRUTHS[doy % 7];
   const signed = S.profile.signed;
-  return `<article class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Today’s truth · ${t.number} of 7</p>
+  return `${BOOK_SEG("truths")}<article class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Today’s truth · ${t.number} of 7</p>
   <p class="serif" style="font-size:28px;line-height:1.15;color:var(--ink)">${esc(t.title)}.</p><p class="muted">${esc(t.subtitle)}</p>
   <div class="row"><a class="btn sec sp" href="#truth-${t.number}">Learn this truth</a><button class="btn sec sp" data-act="writeprompt" data-p="${esc(t.title)}: where did I live this today, and where did I drift?">Reflect on it</button></div></article>
   <section class="card"><h2 style="margin-bottom:4px">The Seven Truths of Entrusted Living</h2>
@@ -953,14 +980,14 @@ function viewSearch() {
       + grp("Your journal and chats", ents.length, ents.map(e => `<a class="res" href="#entry-${e.id}"><span class="k">${esc(KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${snip(e.text, ql)}</span></a>`).join(""))
       + grp("Reading guide", days.length, days.map(d => `<a class="res" href="#day-${d.day}"><span class="k">Day ${d.day}</span><span class="t">${esc(d.title)}</span></a>`).join(""))
       + grp("Virtues", vir.length, vir.map(v => `<a class="res" href="#virtue-${v.n}"><span class="k">Virtue ${v.n}</span><span class="t">${esc(v.ar)} · ${esc(v.en)}</span><span class="x">${esc(v.def)}</span></a>`).join(""))
-      + grp("Truths", tr.length, tr.map(t => `<a class="res" href="#truths"><span class="k">Truth ${t.number}</span><span class="t">${esc(t.title)}</span></a>`).join(""))
-      + grp("Verses", vs.length, vs.map(v => `<div class="res"><span class="k">Qur’an ${esc(v.ref)}</span><span class="t serif" style="font-weight:500;font-size:17px">${esc(v.text)}</span></div>`).join(""))
+      + grp("Truths", tr.length, tr.map(t => `<a class="res" href="#truth-${t.number}"><span class="k">Truth ${t.number}</span><span class="t">${esc(t.title)}</span></a>`).join(""))
+      + `<section id="s-quran"><p class="muted dots">Searching the Qur’an</p></section>` + grp("Verses in the book", vs.length, vs.map(v => `<div class="res"><span class="k">Qur’an ${esc(v.ref)}</span><span class="t serif" style="font-weight:500;font-size:17px">${esc(v.text)}</span></div>`).join(""))
       + grp("Hadith and sayings", hs.length, hs.map(h => `<div class="res"><span class="k">${esc(h.ref)}</span><span class="t" style="font-weight:500">${esc(h.text)}</span></div>`).join(""))
       + `<section id="s-book"><p class="muted dots">Searching the book</p></section>`;
   }
   return `<label for="s-q" style="position:absolute;left:-9999px">Search</label>
-  <input id="s-q" class="search" type="search" placeholder="Search your journal, the glossary, the book, verses…" value="${esc(S.q || "")}" autocomplete="off">
-  ${q.length > 1 ? res : `<p class="muted">Search everything you’ve written and talked through, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Seven Truths, the glossary, and the verses and hadith the book cites.</p>
+  <input id="s-q" class="search" type="search" placeholder="Search your journal, the Qur’an, the book, the glossary…" value="${esc(S.q || "")}" autocomplete="off">
+  ${q.length > 1 ? res : `<p class="muted">Search everything you’ve written and talked through, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Seven Truths, the glossary, the whole Qur’an, and the hadith the book cites.</p>
   <a class="card" href="#glossary" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span class="sp"><span class="kick">Glossary</span><br><b style="color:var(--ink);font-size:17px">Every term in the book</b><br><span class="muted small">${GLOSS.length} entries: the book’s language, Arabic words, people and sources</span></span>${svg("chev", 18)}</a>`}`;
 }
 function glossItem(g, open) {
@@ -993,7 +1020,7 @@ function viewProfile() {
 
 /* ---------- events ---------- */
 function wire(r) {
-  wireProfile(r); wireKB(r);
+  wireProfile(r); wireKB(r); wireQuran(r);
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
   const rt = $("#r-text"); if (rt) { rt.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("[data-act=send]") && $("[data-act=send]").click(); } }); rt.addEventListener("input", () => { rt.style.height = "auto"; rt.style.height = Math.min(rt.scrollHeight, 140) + "px"; }); }
   const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; clearTimeout(S.qt); S.qt = setTimeout(render, 250); }); if (!S.q) sq.focus();
@@ -1013,7 +1040,8 @@ document.addEventListener("click", async ev => {
     case "save": {
       const text = ($("#w-text").value || "").trim(); if (!text) { toast("Write a few words first."); return; }
       if (S.listening && S.dict) { try { await S.dict.stop(); } catch (x) {} }
-      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [] };
+      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [] } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [] };
+      S.wctx = null;
       S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (S.sample) readEntry(en); break;
     }
     case "mic": {
@@ -1411,6 +1439,7 @@ function viewRemember() {
   <section class="card"><h2>Guided remembrance</h2><p class="muted small" style="margin:4px 0 6px">Short pauses with God for the moments of a real day. Choose the one that fits where you are.</p>
   ${groups.length ? groups.map(([g, rs]) => `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink)">${esc(g)}</span><span class="muted small">${rs.length}</span>${svg("chev", 16)}</summary>
     ${rs.map(r => `<button class="med" data-act="rec-open" data-id="${r.id}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(r.name)}</span><span class="muted small">${esc(r.sit)} · ${esc(r.when)} · ${esc(r.time)}</span></span>${svg("play", 16)}</button>`).join("")}</details>`).join("") : `<p class="muted dots">Loading</p>`}</section>
+  ${duasSection()}
   ${KB && KB.words.length ? `<section class="card"><h2>Words to carry</h2><p class="muted small" style="margin:4px 0 6px">Short words of remembrance from the Qur’an, and when they fit.</p>
     ${KB.words.filter(w => w.ar).map(w => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(w.w)}</span><span class="muted small">${esc(w.en)}</span></span>${svg("chev", 16)}</summary>
       <p lang="ar" dir="rtl" class="serif" style="font-size:28px;color:var(--ink);text-align:center">${esc(w.ar)}</p><p style="margin:6px 0">${esc(w.use)}</p>${w.ref ? `<p class="small">Qur’an <button class="vref" data-act="verse" data-r="${esc(w.ref)}">${esc(w.ref)}</button></p>` : ""}<div style="height:8px"></div></details>`).join("")}</section>` : ""}
@@ -1513,6 +1542,237 @@ document.addEventListener("click", ev => {
   if (a === "rec-close" || a === "rec-close-bg") { S.recPlaying = false; S.recRun = null; try { S.tts && S.tts.stop && S.tts.stop(); } catch (e) {} const d = $("#recsheet"); d && d.remove(); }
 });
 function wireKB(r) { if (r.startsWith("truth-")) fillTruth(); }
+
+/* ================= The Qur'an module: study guide, reading, recitation; Book tabs; smart Chat ================= */
+
+const seg = (items, cur) => `<nav class="seg" aria-label="Sections">${items.map(([h, l]) => `<a href="#${h}"${h === cur ? ' aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</nav>`;
+const BOOK_SEG = cur => seg([["book", "Study Guide"], ["truths", "Seven Truths"]], cur);
+const QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read the Qur’an"]], cur);
+const studyBySurah = n => KB && KB.study.find(x => x.surah === n);
+const firstSentences = (t, n = 2) => (String(t || "").match(/[^.!?]+[.!?]+["”’)]*\s*/g) || [t]).slice(0, n).join("").trim();
+const ytUrl = (id, t) => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}${t ? "&t=" + t + "s" : ""}`;
+const sName = n => (QURAN && QURAN.surahs[n - 1]) || null; /* [id, arabic, transliteration, translation, count] */
+const SURAH_EN = n => { const s = sName(n); return s ? `${s[2]} · ${s[3]}` : `Surah ${n}`; };
+
+/* ---------- Study Guide ---------- */
+function viewQuranStudy() {
+  if (!KB) return QURAN_SEG("quran") + `<p class="muted dots">Opening the study guide</p>`;
+  const f = fold(S.qf || "");
+  const list = KB.study.filter(x => !f || fold(x.name + " " + x.ar + " " + x.surah + " " + x.summary).includes(f));
+  return `${QURAN_SEG("quran")}
+  <div class="card"><p class="kick">Qur’an Study and Reflection</p>
+    <p style="margin-top:6px">Listen to a surah, read along, and bring it into your life: what it teaches, the virtue it forms, and the truth it holds. Tap a surah to see what it carries.</p></div>
+  <input id="q-filter" class="search" type="search" placeholder="Find a surah by name or number" value="${esc(S.qf || "")}" autocomplete="off" aria-label="Find a surah">
+  <div class="fcol" style="gap:8px">${list.map(x => `<details class="card qs"${S.qopen === x.surah ? " open" : ""} data-n="${x.surah}">
+    <summary><span class="n">${x.surah}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.name)}</span><span class="muted small">${x.ayahs} āyāt${x.listen && /\d/.test(x.listen) ? " · listen from " + esc(x.listen) : ""}</span></span><span lang="ar" class="arn">${esc(x.ar)}</span></summary>
+    <div class="fcol" style="gap:10px;padding-top:10px"><p>${esc(firstSentences(x.summary, 2))}</p>
+      <div class="row"><a class="btn sp" href="#study-${x.surah}">Study this surah</a><a class="btn sec sp" href="#surah-${x.surah}">Read it</a></div></div></details>`).join("") || `<p class="empty">No surah matches that.</p>`}</div>`;
+}
+function viewStudy(n) {
+  const x = studyBySurah(n); if (!x) return `<p class="muted dots">Opening the study</p>`;
+  const v = VIRT.find(y => y.n === x.virtue); const t = TRUTHS.find(y => +y.number === x.truthId); const rec = recById(x.rec); const q = quoteById(x.quote); const sit = sitById(x.chat);
+  const chm = String(x.theme).match(/Ch\.\s*(\d+)/); const ch = chm && CHAP[+chm[1]];
+  return `<article class="card fcol"><p class="kick">Surah ${x.surah} · ${x.ayahs} āyāt</p>
+    <div class="row" style="align-items:baseline"><h2 class="serif sp" style="font-size:28px;font-weight:500;line-height:1.15">${esc(x.name)}</h2><span lang="ar" class="arn" style="font-size:30px">${esc(x.ar)}</span></div>
+    <div class="row"><a class="btn sp" href="${ytUrl(x.yt, x.t)}" target="_blank" rel="noopener">${svg("play", 16)} Listen${x.listen && /\d/.test(x.listen) ? " from " + esc(x.listen) : ""}</a><a class="btn sec sp" href="#surah-${x.surah}">Read along</a></div></article>
+  <section class="card fcol"><h2>Focus verses · ${esc(x.focus)}</h2><blockquote class="verse" style="margin:0" id="sf" data-r="${esc(x.focus)}"><q class="dots"></q><cite><button class="vref" data-act="goverse" data-r="${esc(x.focus)}">Read ${esc(x.focus)} in the surah</button></cite></blockquote></section>
+  <section class="card fcol"><p class="kick">Key topics</p><p class="reading">${esc(x.summary)}</p></section>
+  <section class="card fcol"><p class="kick">Lessons for your life</p><p>${esc(x.lessons)}</p></section>
+  <section class="card fcol"><p class="kick">Great thinkers and Entrusted Living</p><p>${esc(x.thinkers)}</p>
+    ${x.q ? `<blockquote style="margin:0;padding-left:12px;border-left:2px solid var(--ol100)"><p class="serif" style="font-size:19px;color:var(--ink)">“${esc(x.q)}”</p><p class="muted small">${esc(x.by)}${q && q.work ? " · " + esc(q.work) : ""}</p></blockquote>` : ""}
+    ${ch ? `<a class="pcard" href="${ytLink(ch.day, ch.start)}" target="_blank" rel="noopener" style="border-top:1px solid var(--line);padding-top:10px"><span style="color:var(--ol600)">${svg("play", 18)}</span><span class="sp"><span class="kick">In the book</span><span class="pl">Chapter ${ch.n} · ${esc(ch.t)}</span><span class="muted small">Listen from Day ${ch.day}, ${esc(ch.start)}</span></span></a>` : x.theme ? `<p class="muted small">In the book: ${esc(x.theme)}</p>` : ""}</section>
+  ${x.psych ? `<section class="card fcol"><p class="kick">Psychology lens</p><p><b style="color:var(--ink)">${esc(x.psych)}.</b> ${esc(x.shared || "")}</p></section>` : ""}
+  ${x.bible ? `<section class="card fcol"><p class="kick">In earlier scripture · ${esc(x.bible)}</p><blockquote class="verse" style="margin:0" id="sb" data-r="${esc(x.bible)}"><q class="dots"></q><cite>${esc(x.bible)} · World English Bible</cite></blockquote>${x.shared ? `<p class="muted">${esc(x.shared)}</p>` : ""}</section>` : ""}
+  <section class="card fcol"><p class="kick">Live it</p>
+    <div class="fcol" style="gap:8px">
+      ${t ? `<a class="pcard" href="#truth-${t.number}"><span class="num">${t.number}</span><span class="sp"><span class="muted small">The truth it holds</span><span class="pl">${esc(t.title)}</span></span>${svg("chev", 16)}</a>` : ""}
+      ${v ? `<a class="pcard" href="#virtue-${v.n}"><span style="color:var(--ol600)">${svg("leaf", 20)}</span><span class="sp"><span class="muted small">The virtue it forms</span><span class="pl">${esc(v.ar)} · ${esc(v.en)}</span></span>${svg("chev", 16)}</a>` : ""}
+      ${x.practice ? `<p class="small"><b style="color:var(--ol800)">Practice:</b> ${esc(x.practice)} · ${esc(x.r5)}</p>` : ""}
+      ${x.rem ? `<p class="small"><b style="color:var(--ol800)">Words to carry:</b> ${esc(x.rem)}</p>` : ""}
+      ${rec ? `<button class="pcard" data-act="rec-open" data-id="${rec.id}" style="border:0;background:none;text-align:left;font:inherit;width:100%;cursor:pointer"><span style="color:var(--ol600)">${svg("beads", 20)}</span><span class="sp"><span class="muted small">Guided remembrance</span><span class="pl">${esc(rec.name)}</span></span>${svg("play", 16)}</button>` : ""}
+      ${sit ? `<div class="soft fcol" style="gap:6px"><p class="kick" style="color:var(--ol800)">In a real moment</p><p class="serif" style="font-size:18px;color:var(--ink)">“${esc(sit.w)}”</p><p>${esc(sit.reply)}</p></div>` : ""}
+    </div></section>
+  <section class="card fcol"><h2>Reflect on ${esc(x.name.split(" (")[0])}</h2><p class="muted">Write what this surah stirs in you, or ask your Companion about it.</p>
+    <div class="chips">${studyPrompts(x).map(p => `<button class="chip" data-act="ctx-write" data-kind="study" data-n="${x.surah}" data-p="${esc(p)}">${esc(p.replace(/[:…]?\s*$/, "…"))}</button>`).join("")}</div>
+    <button class="btn" data-act="ctx-write" data-kind="study" data-n="${x.surah}" data-p="">Write a reflection</button></section>
+  <div class="row">${n > 1 ? `<a class="btn ghost sp" href="#study-${n - 1}">← ${n - 1}</a>` : `<span class="sp"></span>`}${n < 114 ? `<a class="btn ghost sp" href="#study-${n + 1}">${n + 1} →</a>` : `<span class="sp"></span>`}</div>`;
+}
+const studyPrompts = x => [`What ${x.name.split(" (")[0]} is asking of me right now: `, "A question I have about this surah: ", "Where I see this in my life: "];
+async function fillStudy() {
+  const f = $("#sf"); if (f) { const vs = await getVerses(f.dataset.r); const qq = f.querySelector("q"); if (qq) { qq.className = ""; qq.textContent = vs.map(v => v[3]).join(" "); } }
+  const b = $("#sb"); if (b) { const x = await getBible(b.dataset.r); const qq = b.querySelector("q"); if (qq) { qq.className = ""; qq.textContent = x ? x.text : ""; } }
+}
+
+/* ---------- Read the Qur'an ---------- */
+function viewQuranRead() {
+  if (!QURAN) { loadQuran().then(() => { if (route() === "quran-read") render(); }); return QURAN_SEG("quran-read") + `<p class="muted dots">Opening the Qur’an</p>`; }
+  const f = fold(S.qf2 || "");
+  const list = QURAN.surahs.filter(s => !f || fold(s.join(" ")).includes(f));
+  return `${QURAN_SEG("quran-read")}
+  ${S.qlast ? `<a class="card pcard" href="#surah-${S.qlast.s}" data-act="goverse" data-r="${S.qlast.s}:${S.qlast.a}"><span style="color:var(--ol600)">${svg("book", 20)}</span><span class="sp"><span class="kick">Continue reading</span><span class="pl">${esc(SURAH_EN(S.qlast.s))} · āyah ${S.qlast.a}</span></span>${svg("chev", 18)}</a>` : ""}
+  <input id="q-filter2" class="search" type="search" placeholder="Find a surah by name or number" value="${esc(S.qf2 || "")}" autocomplete="off" aria-label="Find a surah">
+  <div class="card" style="padding:4px 16px">${list.map(s => `<a class="sl" href="#surah-${s[0]}"><span class="n">${s[0]}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(s[2])}</span><span class="muted small">${esc(s[3])} · ${s[4]} āyāt</span></span><span lang="ar" class="arn">${esc(s[1])}</span></a>`).join("")}</div>
+  <p class="note">Arabic: Uthmani text. English: Saheeh International. Recitation audio from EveryAyah.</p>`;
+}
+const RECITERS = [["Alafasy_128kbps", "Mishary Alafasy"], ["Abdul_Basit_Murattal_192kbps", "Abdul Basit (Murattal)"], ["Husary_128kbps", "Mahmoud Khalil Al-Husary"], ["Minshawy_Murattal_128kbps", "Muhammad Siddiq Al-Minshawi"], ["Abdurrahmaan_As-Sudais_192kbps", "Abdurrahman As-Sudais"], ["MaherAlMuaiqly128kbps", "Maher Al-Muaiqly"], ["Yasser_Ad-Dussary_128kbps", "Yasser Al-Dosari"]];
+const reciter = () => (S.profile.reciter && RECITERS.find(r => r[0] === S.profile.reciter) ? S.profile.reciter : RECITERS[0][0]);
+function verseLinks(s, a) {
+  const ix = KB && KB.vindex[s + ":" + a]; if (!ix) return "";
+  const out = [];
+  (ix.c || []).forEach(i => { const n = KB.notes[i]; if (n) out.push(`<button class="chip ctxn" data-act="vnote" data-i="${i}" data-r="${s}:${a}">${svg("info", 13)} Read in context</button>`); });
+  (ix.b || []).forEach(c => { const ch = CHAP[c]; if (ch) out.push(`<a class="chip" href="${ytLink(ch.day, ch.start)}" target="_blank" rel="noopener">${svg("book", 13)} In Entrusted · Ch. ${c}</a>`); });
+  (ix.v || []).forEach(n => { const v = VIRT.find(y => y.n === n); if (v) out.push(`<a class="chip" href="#virtue-${n}">${svg("leaf", 13)} ${esc(v.en)}</a>`); });
+  (ix.t || []).forEach(n => { const t = TRUTHS.find(y => +y.number === n); if (t) out.push(`<a class="chip" href="#truth-${n}">${svg("scroll", 13)} Truth ${n}</a>`); });
+  (ix.r || []).slice(0, 2).forEach(id => { const r = recById(id); if (r) out.push(`<button class="chip" data-act="rec-open" data-id="${id}">${svg("beads", 13)} ${esc(r.name)}</button>`); });
+  (ix.q || []).forEach(id => { const x = KB.study.find(y => y.id === id) || KB.duas.find(y => y.id === id); if (x && x.surah && x.surah !== s) out.push(`<a class="chip" href="#study-${x.surah}">Study · ${esc(x.name.split(" (")[0])}</a>`); });
+  return out.length ? `<div class="chips vl">${out.join("")}</div>` : "";
+}
+function viewSurah(n) {
+  if (!QURAN || !KB) { Promise.all([loadQuran(), kbReady]).then(() => { if (route() === "surah-" + n) render(); }); return `<p class="muted dots">Opening the surah</p>`; }
+  const s = sName(n); if (!s) return `<p class="empty">There are 114 surahs.</p>`;
+  const vs = QURAN.list.filter(v => v[0] === n); const st = studyBySurah(n);
+  const playing = S.qa && S.qa.s === n;
+  return `<article class="card fcol" style="text-align:center;align-items:center"><p class="kick">Surah ${n} · ${s[4]} āyāt</p>
+    <p lang="ar" class="arn" style="font-size:40px;line-height:1.3">${esc(s[1])}</p><h2 class="serif" style="font-size:24px;font-weight:500">${esc(s[2])} · ${esc(s[3])}</h2>
+    <div class="row" style="width:100%"><button class="btn sp" data-act="qplay" data-s="${n}" data-a="1">${svg(playing && S.qa.on ? "stop" : "play", 16)} ${playing && S.qa.on ? "Stop" : "Play the surah"}</button>${st ? `<a class="btn sec sp" href="#study-${n}">Study it</a>` : ""}</div>
+    <label class="small muted" for="q-reciter" style="display:flex;gap:8px;align-items:center">Reciter <select id="q-reciter" class="fi" style="min-height:36px;padding:4px 10px;width:auto;font-size:14px">${RECITERS.map(([k, l]) => `<option value="${k}"${reciter() === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label></article>
+  ${n !== 1 && n !== 9 ? `<p lang="ar" class="arv" style="text-align:center">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>` : ""}
+  <div class="fcol" style="gap:10px">${vs.map(v => `<article class="card vcard${playing && S.qa.a === v[1] ? " now" : ""}" id="v-${n}-${v[1]}">
+    <div class="row" style="align-items:center"><span class="vnum">${n}:${v[1]}</span><span class="sp"></span>
+      <button class="ib sm" data-act="qplay" data-s="${n}" data-a="${v[1]}" aria-label="Play from verse ${v[1]}">${svg("play", 16)}</button>
+      <button class="ib sm" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="" aria-label="Reflect on verse ${v[1]}">${svg("chat", 16)}</button></div>
+    <p lang="ar" dir="rtl" class="arv">${esc(v[2])}</p>
+    <p class="ven">${esc(v[3])}</p>
+    ${verseLinks(n, v[1])}
+    <div class="chips"><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="What this verse asks of me today: ">Reflect</button><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="My question about this verse: ">Ask</button><a class="chip out" href="https://quran.com/${n}/${v[1]}" target="_blank" rel="noopener">Tafsir</a></div></article>`).join("")}</div>
+  <div class="row">${n > 1 ? `<a class="btn ghost sp" href="#surah-${n - 1}">← ${esc(sName(n - 1)[2])}</a>` : `<span class="sp"></span>`}${n < 114 ? `<a class="btn ghost sp" href="#surah-${n + 1}">${esc(sName(n + 1)[2])} →</a>` : `<span class="sp"></span>`}</div>
+  <p class="note">Recitation: ${esc((RECITERS.find(r => r[0] === reciter()) || [])[1])}, via EveryAyah. English: Saheeh International.</p>`;
+}
+function showNote(i, ref) {
+  const n = KB.notes[i]; if (!n) return; const old = $("#vsheet"); if (old) old.remove();
+  const d = document.createElement("div"); d.className = "sheet"; d.id = "vsheet"; d.dataset.act = "vclose-bg";
+  d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(n.title)}"><div class="row"><p class="kick sp">Read in context · ${esc(ref)}</p><button class="ib" data-act="vclose" aria-label="Close">${svg("x")}</button></div>
+    <h2 class="serif" style="font-size:24px;font-weight:500">${esc(n.title)}</h2><p style="line-height:1.65">${esc(n.note)}</p>
+    <p class="muted small">A summary of how scholars have read this passage. For a question of practice, speak with a qualified, trusted scholar.</p>
+    <button class="btn" data-act="ctx-write" data-kind="verse" data-r="${esc(ref)}" data-p="Help me understand this verse in context: ">Talk it through with your Companion</button></div>`;
+  document.body.append(d);
+}
+
+/* ---------- recitation player (one audio element for the whole app) ---------- */
+const QA = typeof Audio === "function" ? new Audio() : null;
+const pad3 = x => String(x).padStart(3, "0");
+function qPlay(s, a) {
+  if (!QA) return; S.qa = { s, a, on: true, bism: a === 1 && s !== 1 && s !== 9 };
+  qLoad(); qBar(); render();
+}
+function qLoad() {
+  const q = S.qa; const src = q.bism ? `https://everyayah.com/data/${reciter()}/001001.mp3` : `https://everyayah.com/data/${reciter()}/${pad3(q.s)}${pad3(q.a)}.mp3`;
+  QA.src = src; QA.play().catch(() => { toast("Recitation couldn’t play here. Check your connection."); q.on = false; qBar(); });
+  if (!q.bism) { S.qlast = { s: q.s, a: q.a }; document.querySelectorAll(".vcard.now").forEach(e => e.classList.remove("now")); const el = $(`#v-${q.s}-${q.a}`); if (el) { el.classList.add("now"); el.scrollIntoView({ block: "center", behavior: "smooth" }); } }
+  qBar();
+}
+if (QA) {
+  QA.addEventListener("ended", () => { const q = S.qa; if (!q || !q.on) return; if (q.bism) { q.bism = false; return qLoad(); } const total = (sName(q.s) || [])[4] || 0; if (q.a < total) { q.a++; qLoad(); } else { q.on = false; qBar(); toast("Ṣadaqa Allāhu al-ʿAẓīm."); } });
+  QA.addEventListener("error", () => { if (S.qa && S.qa.on) { S.qa.on = false; qBar(); toast("Recitation couldn’t load. Try another reciter."); } });
+}
+function qStop() { if (QA) QA.pause(); if (S.qa) S.qa.on = false; qBar(); }
+function qBar() {
+  let b = $("#qbar"); const q = S.qa;
+  if (!q || !q.on) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("div"); b.id = "qbar"; document.body.append(b); }
+  b.innerHTML = `<button class="ib sm" data-act="qprev" aria-label="Previous verse">${svg("back", 16)}</button>
+    <a href="#surah-${q.s}" data-act="goverse" data-r="${q.s}:${q.a}" class="sp" style="text-decoration:none;color:inherit;min-width:0"><b style="display:block;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc((sName(q.s) || [])[2] || "")} · ${q.bism ? "Bismillāh" : "āyah " + q.a}</b><span class="muted small">${esc((RECITERS.find(r => r[0] === reciter()) || [])[1])}</span></a>
+    <button class="ib sm" data-act="qtoggle" aria-label="${QA.paused ? "Play" : "Pause"}">${svg(QA.paused ? "play" : "pause", 16)}</button>
+    <button class="ib sm" data-act="qnext" aria-label="Next verse">${svg("chev", 16)}</button>
+    <button class="ib sm" data-act="qstop" aria-label="Stop recitation">${svg("x", 16)}</button>`;
+}
+
+/* ---------- smart Chat: the center button knows where you are ---------- */
+function ctxFor(r) {
+  if (r.startsWith("virtue-")) { const v = VIRT.find(x => x.n === +r.slice(7)); if (v) return { kind: "virtue", n: v.n, label: `Virtue ${v.n} · ${v.ar} · ${v.en}`, text: v.def, prompts: [`Where ${v.en.toLowerCase()} showed up in my day: `, `Where I’m struggling to live ${v.en.toLowerCase()}: `, `A question about ${v.en.toLowerCase()}: `] }; }
+  if (r.startsWith("truth-")) { const t = TRUTHS.find(x => +x.number === +r.slice(6)); if (t) return { kind: "truth", n: +t.number, label: `Truth ${t.number} · ${t.title}`, text: t.subtitle, prompts: [`Where I lived “${t.title}” today: `, "Where I drifted from it: ", "Help me understand this truth: "] }; }
+  if (r.startsWith("study-")) { const x = studyBySurah(+r.slice(6)); if (x) return { kind: "study", n: x.surah, label: `Studying ${x.name}`, text: firstSentences(x.summary, 2), prompts: studyPrompts(x) }; }
+  if (r.startsWith("surah-")) { const n = +r.slice(6); const a = S.qa && S.qa.s === n ? S.qa.a : S.vsel && S.vsel.s === n ? S.vsel.a : null; if (a) return verseCtx(n, a); const s = sName(n); if (s) return { kind: "surah", n, label: `Reading ${s[2]}`, text: s[3], prompts: [`What ${s[2]} is stirring in me: `, "A question about this surah: "] }; }
+  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); if (d) return { kind: "day", n: d.day, label: `Reading guide · Day ${d.day} · ${d.title}`, text: "", prompts: [`What stayed with me from Day ${d.day}: `, "A question from today’s reading: ", "One thing I want to practice: "] }; }
+  if (r === "quran" || r === "quran-read") return { kind: "quran", label: "The Qur’an", text: "", prompts: ["What does the Qur’an say about ", "A verse I keep thinking about: "] };
+  if (r === "book" || r === "truths") return { kind: "book", label: "The book Entrusted", text: "", prompts: ["What does the book say about ", "A part of the book that stayed with me: "] };
+  return null;
+}
+function verseCtx(s, a) {
+  const v = QURAN && QURAN.map.get(s + ":" + a); const ix = KB && KB.vindex[s + ":" + a];
+  return { kind: "verse", ref: `${s}:${a}`, label: `Qur’an ${s}:${a} · ${(sName(s) || [])[2] || ""}`, text: v ? v[3] : "", note: ix && ix.c ? ix.c.map(i => KB.notes[i]).filter(Boolean) : [], prompts: ["What this verse asks of me today: ", "My question about this verse: ", "Where I see this verse in my life: ", "Help me understand this verse in context: "] };
+}
+/* what the Companion is told about the context of an entry */
+function ctxLine(e) {
+  const c = e && e.ctx; if (!c) return "";
+  let s = `CONTEXT: The person wrote this from the app while on ${c.label}.`;
+  if (c.text) s += ` Text: """${String(c.text).slice(0, 1200)}"""`;
+  if (c.kind === "verse") s += " Connect their words to this verse: what it asks of them, the virtue it forms, and one faithful response within Entrusted Living. Use get_verses for neighboring verses if context helps.";
+  if (c.note && c.note.length) s += "\nREAD IN CONTEXT (the Entrusted team's summary of scholarly readings for this verse; explain honestly, never use the verse to justify harm): " + c.note.map(n => `${n.title}: ${n.note} Guidance: ${n.guide}`).join(" ");
+  if (c.kind === "study" || c.kind === "surah") s += " Ground your reply in this surah.";
+  return s;
+}
+
+/* ---------- Remember: duʿāʾ and adhkār with videos ---------- */
+function duasSection() {
+  if (!KB || !KB.duas.length) return "";
+  return `<section class="card"><h2>Duʿāʾ and daily adhkār</h2><p class="muted small" style="margin:4px 0 6px">Listen, read along, and carry the words into your day.</p>
+  ${KB.duas.map(d => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.name)}</span><span lang="ar" class="muted" style="font-size:16px">${esc(d.ar)}</span></span>${svg("chev", 16)}</summary>
+    <div class="fcol" style="gap:10px;padding-bottom:14px">
+      <p>${esc(d.summary)}</p>
+      <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(d.lessons)}</p></div>
+      <p class="muted small">${esc(d.thinkers)}</p>
+      <div class="row"><a class="btn sp" href="${ytUrl(d.yt, d.t)}" target="_blank" rel="noopener">${svg("play", 16)} Watch and listen</a>${d.focus ? `<button class="btn sec sp" data-act="goverse" data-r="${esc(d.focus)}">Read ${esc(d.focus)}</button>` : ""}</div>
+      <div class="chips">${VIRT.find(v => v.n === d.virtue) ? `<a class="chip" href="#virtue-${d.virtue}">${svg("leaf", 13)} ${esc(VIRT.find(v => v.n === d.virtue).en)}</a>` : ""}${d.truthId ? `<a class="chip" href="#truth-${d.truthId}">${svg("scroll", 13)} Truth ${d.truthId}</a>` : ""}${recById(d.rec) ? `<button class="chip" data-act="rec-open" data-id="${d.rec}">${svg("beads", 13)} ${esc(recById(d.rec).name)}</button>` : ""}
+        <button class="chip" data-act="writeprompt" data-p="${esc("Reflecting after " + d.name + ": ")}">Reflect on it</button></div></div></details>`).join("")}</section>`;
+}
+
+/* ---------- search: the whole Qur'an ---------- */
+async function fillQuranSearch(q) {
+  const box = $("#s-quran"); if (!box) return; await loadQuran();
+  const m = String(q).match(/^\s*(\d{1,3})\s*:\s*(\d{1,3})\s*$/); let hits = [];
+  if (m && QURAN.map.get(+m[1] + ":" + +m[2])) hits = [QURAN.map.get(+m[1] + ":" + +m[2])];
+  const sur = QURAN.surahs.filter(s => fold(s[2] + " " + s[3]).includes(fold(q))).slice(0, 5);
+  hits = hits.concat(await searchQuran(q, 12));
+  if ($("#s-q") && $("#s-q").value.trim() !== q) return;
+  box.innerHTML = sur.length + hits.length ? `<h2 class="kick" style="margin:10px 0 4px">The Qur’an · ${sur.length + hits.length}</h2>
+    ${sur.map(s => `<a class="res" href="#surah-${s[0]}"><span class="k">Surah ${s[0]}</span><span class="t">${esc(s[2])} · ${esc(s[3])}</span></a>`).join("")}
+    ${hits.map(v => `<button class="res" data-act="goverse" data-r="${v[0]}:${v[1]}" style="text-align:left;width:100%;border:0;background:none;font:inherit;cursor:pointer"><span class="k">Qur’an ${v[0]}:${v[1]} · ${esc((sName(v[0]) || [])[2] || "")}</span><span class="t" style="font-weight:500">${esc(v[3])}</span></button>`).join("")}` : "";
+}
+
+/* ---------- events and wiring ---------- */
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+  if (a === "qplay") { const s = +b.dataset.s, n = +b.dataset.a; if (S.qa && S.qa.on && S.qa.s === s && b.closest("article") && !b.closest(".vcard")) { qStop(); render(); } else qPlay(s, n); }
+  if (a === "qstop") { qStop(); render(); }
+  if (a === "qtoggle") { if (QA.paused) QA.play().catch(() => {}); else QA.pause(); setTimeout(qBar, 50); }
+  if (a === "qnext" && S.qa) { const total = (sName(S.qa.s) || [])[4] || 0; S.qa.bism = false; if (S.qa.a < total) { S.qa.a++; qLoad(); } }
+  if (a === "qprev" && S.qa) { S.qa.bism = false; if (S.qa.a > 1) { S.qa.a--; qLoad(); } }
+  if (a === "goverse") { ev.preventDefault(); const m = String(b.dataset.r).match(/(\d+):(\d+)/); if (!m) return; S.vsel = { s: +m[1], a: +m[2] }; const h = "#surah-" + m[1]; if (location.hash === h) scrollVerse(); else location.hash = h; const vs = $("#vsheet"); vs && vs.remove(); }
+  if (a === "vnote") showNote(+b.dataset.i, b.dataset.r);
+  if (a === "ctx-write") {
+    const k = b.dataset.kind;
+    if (k === "verse") { const m = String(b.dataset.r).match(/(\d+):(\d+)/); S.vsel = { s: +m[1], a: +m[2] }; S.wctx = verseCtx(+m[1], +m[2]); }
+    else if (k === "study") S.wctx = ctxFor("study-" + b.dataset.n);
+    S.draft = b.dataset.p || ""; S.draftPrompt = ""; const vs = $("#vsheet"); vs && vs.remove(); location.hash = "#write";
+  }
+  if (a === "chat-ctx") { const c = ctxFor(route()); if (c) { ev.preventDefault(); S.wctx = c; S.draft = ""; S.draftPrompt = ""; location.hash = "#write"; } }
+  if (a === "wctx-clear") { S.wctx = null; render(); }
+  if (a === "wctx-prompt") { S.draft = b.dataset.p; render(); const t = $("#w-text"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
+});
+document.addEventListener("input", ev => {
+  if (ev.target.id === "q-filter") { S.qf = ev.target.value; const pos = ev.target.selectionStart; render(); const el = $("#q-filter"); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+  if (ev.target.id === "q-filter2") { S.qf2 = ev.target.value; const pos = ev.target.selectionStart; render(); const el = $("#q-filter2"); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+});
+document.addEventListener("change", async ev => { if (ev.target.id === "q-reciter") { await Store.putProfile({ reciter: ev.target.value }); if (S.qa && S.qa.on) qLoad(); qBar(); } });
+document.addEventListener("toggle", ev => { const d = ev.target; if (d.classList && d.classList.contains("qs") && d.open) S.qopen = +d.dataset.n; }, true);
+function scrollVerse() { const v = S.vsel; if (!v) return; const el = $(`#v-${v.s}-${v.a}`); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("hl"); setTimeout(() => el.classList.remove("hl"), 1800); } }
+function wireQuran(r) {
+  if (r !== "write") S.wctx = null;
+  if (r.startsWith("study-")) fillStudy();
+  if (r.startsWith("surah-")) setTimeout(scrollVerse, 30);
+  if (r === "search") { const q = (S.q || "").trim(); if (q.length > 1) fillQuranSearch(q); }
+}
 
 }
 </script>

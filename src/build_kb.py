@@ -71,6 +71,55 @@ for r in plan:
     recs.append({"id": r[0], "name": clean(r[1]), "sit": clean(r[2]), "when": clean(r[3]), "time": clean(r[4]), "dhikr": clean(r[5]), "virtue": clean(virtue),
         "ch": clean(chapter), "conn": clean(conn), "body": clean(body), "coll": clean(r[10]), "pri": clean(r[12]), "lines": passages})
 
-kb = {"situations": sit, "quotes": quotes, "words": words, "truths": [truths[k] for k in sorted(truths)], "recordings": recs}
+# --- Qur'an study (114 surahs) and duʿāʾ / remembrance practices ---
+study = []; duas = []
+for r in rows("Qur’an Study"):
+    sid = r["Study ID"]
+    if not re.match(r"[SD]\d{3}", sid): continue
+    nm = [x.strip() for x in str(r["Surah or practice"]).split("\n") if x.strip()]
+    num = lambda x: int(x) if str(x).strip().isdigit() else None
+    item = {"id": sid, "name": nm[0] if nm else "", "ar": nm[1] if len(nm) > 1 else "", "type": clean(r["Type"]), "surah": num(r["Surah # "] if "Surah # " in r else r["Surah #"]), "ayahs": num(r["Ayah count"]),
+        "focus": clean(r["Focus verses"]), "read": clean(r["Read along"]), "summary": clean(r["Key Topics & Summary"]), "lessons": clean(r["Key Lessons & Learnings"]),
+        "thinkers": clean(r["Connection to Western Thinkers & Entrusted Living"]), "truth": clean(r["Seven Truths"]), "truthId": int(r["Truth ID"][1:]) if re.match(r"T\d+", r["Truth ID"] or "") else None,
+        "virtue": num(r["Virtue #"]), "vname": clean(r["Study virtue"]).replace("\n", " · "), "practice": clean(r["Practice in context"]), "rem": clean(r["Optional remembrance"]),
+        "rec": (ids(r["Recording ID"]) or [""])[0], "recName": clean(r["Guided meditation"]), "theme": clean(r["Entrusted Living • theme"]), "cites": clean(r["Book citations in this passage"]),
+        "psych": clean(r["Psychology lens"]), "bible": clean(r["Bible • comparison"]), "shared": clean(r["Shared theme"]), "by": clean(r["Thinker or speaker"]), "q": clean(r["Quotation or excerpt"]),
+        "quote": clean(r["Quote ID"]), "chat": clean(r["Chat ID"]), "r5": clean(r["5R movement"]), "yt": clean(r["YouTube video ID"]), "t": num(r["Start seconds"]) or 0, "listen": clean(r["Listen"]).replace("▶", "").strip()}
+    (study if sid.startswith("S") else duas).append(item)
+
+# --- verse index: what in the app connects to each verse ---
+def refs_in(text):
+    out = []
+    for m in re.finditer(r"\b(\d{1,3}):(\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?", str(text or "")):
+        s_, a_, b_ = int(m.group(1)), int(m.group(2)), int(m.group(3) or m.group(2))
+        if 1 <= s_ <= 114 and a_ >= 1 and b_ >= a_ and b_ - a_ <= 20: out += [f"{s_}:{i}" for i in range(a_, b_ + 1)]
+    return out
+vix = {}
+def add(ref, k, v, cap=4):
+    e = vix.setdefault(ref, {}); l = e.setdefault(k, [])
+    if v not in l and len(l) < cap: l.append(v)
+book = json.load(open(OUT + "book.json"))
+for ch in book:
+    m = re.match(r"Chapter (\d+):\s*(.*)", ch["c"])
+    if not m: continue
+    for ref in refs_in(ch["t"]): add(ref, "b", int(m.group(1)), 3)
+for v in virtues:
+    for ref in refs_in(v.get("quran", "") + " " + v.get("verses", "")): add(ref, "v", v["n"])
+for x in sit:
+    for ref in refs_in(x["anchor"]): add(ref, "s", x["id"], 3)
+for t in truths.values():
+    for ref in refs_in(t["verse"] + " " + t["further"]): add(ref, "t", t["n"])
+for w in words:
+    for ref in refs_in(w["ref"]): add(ref, "w", w["w"])
+for r in recs:
+    for ref in refs_in(r["dhikr"]): add(ref, "r", r["id"])
+for x in study + duas:
+    for ref in refs_in(x["focus"]): add(ref, "q", x["id"])
+
+notes = json.load(open(os.path.join(HERE, "content/context_notes.json")))
+for i, n in enumerate(notes):
+    for r in n["refs"]:
+        for ref in refs_in(r if "-" in r or "–" in r else r): add(ref, "c", i, 2)
+kb = {"situations": sit, "quotes": quotes, "words": words, "truths": [truths[k] for k in sorted(truths)], "recordings": recs, "study": study, "duas": duas, "vindex": vix, "notes": notes}
 json.dump(kb, open(OUT + "kb.json", "w"), ensure_ascii=False, separators=(",", ":"))
-print(f"{len(virtues)} virtues, {len(sit)} situations, {len(quotes)} quotes, {len(words)} words, {len(truths)} truths, {len(recs)} recordings ({sum(len(r['lines']) for r in recs)} passages), kb.json {os.path.getsize(OUT + 'kb.json'):,} bytes")
+print(f"{len(study)} surah studies, {len(duas)} duas, {len(vix)} indexed verses, {len(virtues)} virtues, {len(sit)} situations, {len(quotes)} quotes, {len(words)} words, {len(truths)} truths, {len(recs)} recordings ({sum(len(r['lines']) for r in recs)} passages), kb.json {os.path.getsize(OUT + 'kb.json'):,} bytes")
