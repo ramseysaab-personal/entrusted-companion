@@ -21,15 +21,16 @@ const LEADS = [
   ["torah", "The Hebrew Bible first, then the book and the Qur’an", "Opens with the Torah, Psalms, or Prophets."],
   ["wisdom", "Practical wisdom first, then the book and the Qur’an", "Opens with psychology or a great thinker’s insight."],
 ];
-const INCLUDES = [["bible", "Bible passages alongside the Qur’an"], ["psych", "Modern psychology"], ["thinkers", "Great thinkers and well-known quotes"], ["virtue", "Name the virtue at work"]];
+const INCLUDES = [["bible", "The Bible (Old and New Testament)"], ["torah", "The Hebrew Bible (Torah, Psalms, Prophets)"], ["psych", "Modern psychology"], ["thinkers", "Philosophy and great thinkers"], ["quotes", "Famous quotes and poetry"], ["virtue", "Name the virtue at work"]];
 const persona = () => S.profile.persona || {};
 const faithLabel = p => { const f = FAITHS.find(x => x[0] === p.faith); if (!f) return ""; const b = (f[2].find(x => x[0] === p.branch) || [])[1]; return p.faith === "other" && p.faithOther ? p.faithOther : b && p.branch !== "muslim" ? `${f[1]} · ${b}` : f[1]; };
 const isMuslim = () => persona().faith === "muslim";
 /* sensible defaults from faith; the person can change every one */
 function faithDefaults(faith) {
-  const inc = { bible: false, psych: false, thinkers: false, virtue: true };
-  if (faith === "christian" || faith === "jewish") inc.bible = true;
-  if (faith === "god" || faith === "exploring" || faith === "none" || faith === "other") { inc.psych = true; inc.thinkers = true; }
+  const inc = { bible: false, torah: false, psych: false, thinkers: false, quotes: false, virtue: true };
+  if (faith === "christian") inc.bible = true;
+  if (faith === "jewish") inc.torah = true;
+  if (faith === "god" || faith === "exploring" || faith === "none" || faith === "other") { inc.psych = true; inc.thinkers = true; inc.quotes = true; }
   return { include: inc, lead: "book" };
 }
 
@@ -140,9 +141,10 @@ function personaBlock() {
   if (lead === "torah") out.push("Lead with a short passage from the Hebrew Bible, then let the book and the Qur’an carry the main response.");
   if (lead === "wisdom") out.push("Lead with a practical insight from psychology or a great thinker, then let the book and the Qur’an carry the main response.");
   const inc = p.include || {}; const adds = [];
-  if (inc.bible) adds.push("a related Bible passage where it fits"); if (inc.psych) adds.push("what modern psychology observes"); if (inc.thinkers) adds.push("a great thinker or well-known quote as a witness"); if (inc.virtue) adds.push("the Entrusted Virtue at work, by name");
+  if (inc.bible) adds.push("a related Bible passage where it fits"); if (inc.torah) adds.push("a related passage from the Torah, Psalms, Proverbs or Prophets"); if (inc.quotes) adds.push("one famous quote or line of poetry when it illuminates the choice (use find_quote)"); if (inc.psych) adds.push("what modern psychology observes"); if (inc.thinkers) adds.push("a great thinker or well-known quote as a witness"); if (inc.virtue) adds.push("the Entrusted Virtue at work, by name");
   if (adds.length) out.push(`When it helps, include ${adds.join(", ")}. These are witnesses to the book and the Qur’an, never replacements.`);
-  if (inc.bible || lead === "bible" || lead === "torah") out.push("BIBLE CITATIONS: give book chapter:verse. Quote only short, well-known verses whose wording you are certain of; otherwise paraphrase and give the reference.");
+  if (inc.bible || inc.torah || lead === "bible" || lead === "torah") out.push("BIBLE: quote only wording returned by get_bible or search_bible (World English Bible) and name the reference; without the tools, give the reference and paraphrase.");
+  if (f && f !== "muslim" && f !== "private") out.push("They are not Muslim. Keep the Qur’an as the first criterion and a Qur’anic root in every response, introduced simply (\"The Qur’an puts it this way…\"). Offer words of remembrance by their English meaning as a prayer they can say, with the Arabic as an option, never a requirement.");
   if (p.length === "brief") out.push("They prefer brief responses: about 80–120 words unless they ask for more.");
   if (p.length === "deep") out.push("They welcome fuller, in-depth responses.");
   if (p.tone === "direct") out.push("They prefer a direct, plain-spoken tone."); if (p.tone === "gentle") out.push("They prefer an especially gentle tone.");

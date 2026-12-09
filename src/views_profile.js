@@ -36,7 +36,7 @@ function secPrefs() {
   const p = S.pd; const inc = p.include || {};
   return `<p class="fl">What should responses open with?</p>
   <div role="radiogroup" style="display:flex;flex-direction:column;gap:8px">${LEADS.map(([k, l, sub]) => optBtn("pd-lead", k, l, (p.lead || "book") === k, sub)).join("")}</div>
-  <p class="fl">Also include, when it helps</p>
+  <p class="fl">Shape my character with</p><p class="muted small" style="margin-top:-4px">The Qur’an and the book are always the first criterion, and every response keeps its Qur’anic roots. Add the sources you want alongside.</p>
   <div class="card" style="padding:4px 14px">${INCLUDES.map(([k, l]) => sw("pd-inc", k, l, !!inc[k])).join("")}</div>
   <p class="fl">Length</p><div class="chips">${[["brief", "Brief"], ["balanced", "Balanced"], ["deep", "In depth"]].map(([k, l]) => tglChip("pd-length", k, l, (p.length || "balanced") === k)).join("")}</div>
   <p class="fl">Tone</p><div class="chips">${[["gentle", "Gentle"], ["warm", "Warm and honest"], ["direct", "Direct"]].map(([k, l]) => tglChip("pd-tone", k, l, (p.tone || "warm") === k)).join("")}</div>`;

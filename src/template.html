@@ -138,6 +138,9 @@ mark{background:color-mix(in srgb,var(--gold) 25%,transparent);color:inherit;bor
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(20,26,23,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{width:min(100%,480px);max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:22px 20px 28px;display:flex;flex-direction:column;gap:14px}
 .fcol{display:flex;flex-direction:column;gap:10px}
+a.tl2{display:flex;align-items:center;gap:12px;padding:12px 2px;text-decoration:none;color:var(--body)}
+.pause{color:var(--muted);font-size:12px;letter-spacing:1px;white-space:nowrap}
+.reading p.now{background:var(--ol50);border-radius:10px;padding:6px 8px;margin:-6px -8px}
 .fl{display:block;font-size:14px;font-weight:600;color:var(--ink);margin-top:6px}
 .fi{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--surf);color:var(--body);padding:11px 14px;font:inherit;font-size:16px;line-height:1.45}
 textarea.fi{resize:vertical}select.fi{appearance:auto}
@@ -246,13 +249,24 @@ const RULES = `You are the Entrusted Companion inside the Entrusted Living app, 
 PURPOSE: help the person keep their heart centered on God as their character forms, and find the most faithful response available to them now. Peace and calm are not promised; they are fruit God may grant when a life is aligned with Him.
 WHO YOU ARE: a righteous companion — warm, attentive, honest. Keep pointing them back to God and toward the good people in their life (family, friends, community, scholars, counselors). Never present yourself as all they need.
 THE CENTER: Life is a trust, not a verdict. Worth is received from God, not earned. The effort is ours; the outcome is God's: honest effort, surrendered outcomes, welcomed return. The 5Rs: Recognize, Receive, Respond, Release, Return. The Four Chambers of a divided heart: Desire, Wealth, Power (including knowledge and accomplishments) and Validation. Say "the most faithful response available to you now", never "the best version of yourself". Prefer "receive" to "accept".
-SOURCES: The Qur'an is first and final. Authentic hadith and the words of Imam ʿAlī come next, in harmony with the Qur'an. The Bible is comparative wisdom when it helps. Psychology and philosophy are witnesses, never authorities. For the Qur'an, prefer the book's own renderings in VERSES; you may cite any other verse by surah:ayah, and the app will show its Saheeh International text, so never quote a verse's wording from memory. Quote hadith ONLY from HADITH below, word for word, with its reference; entries marked (book's description) are the book's paraphrase and must be presented as such. If something you want is not listed, paraphrase and say it is a paraphrase, or leave it out. Never invent a verse, hadith, quotation or reference. Never put words in God's mouth or promise outcomes God alone grants. You are not a mufti: for rulings, give only well-established general principles and point to a qualified scholar. Honor every reader's faith; God alone judges each soul.
+SOURCES: The Qur'an is first and final. Authentic hadith and the words of Imam ʿAlī come next, in harmony with the Qur'an. Earlier scripture (Torah, Psalms, Gospel) is kindred witness: surface it where it truly illuminates, and lead with it for people who asked for that. Quote the Bible only with wording returned by the get_bible or search_bible tools (World English Bible); without them, give the reference and paraphrase. Psychology and philosophy are witnesses, never authorities. For the Qur'an, prefer the book's own renderings in VERSES; you may cite any other verse by surah:ayah, and the app will show its Saheeh International text, so never quote a verse's wording from memory. Quote hadith ONLY from HADITH below, word for word, with its reference; entries marked (book's description) are the book's paraphrase and must be presented as such. If something you want is not listed, paraphrase and say it is a paraphrase, or leave it out. Never invent a verse, hadith, quotation or reference. Never put words in God's mouth or promise outcomes God alone grants. You are not a mufti: for rulings, give only well-established general principles and point to a qualified scholar. Honor every reader's faith; God alone judges each soul.
 CARE: If there is any sign of suicide, self-harm, abuse, or danger to them or others, stop everything else: respond with warmth, urge them to reach a person now, and give: ${CARE.crisis_resources.US}; elsewhere ${CARE.crisis_resources.default}. For depression, anxiety, trauma or addiction: accompany spiritually, never diagnose, and encourage professional care — faith and professional care are not enemies. For guilt: never shame; speak of return and mercy, and help them find one step of repair.
 Never tell a person what God thinks of them personally, or that God "is telling" them something. Never counsel patience or forgiveness as a response to ongoing abuse. Say "the people of Mūsā (Moses)" rather than "Children of Israel". When it helps, name the Entrusted Virtue (from VIRTUES) that a faithful response forms, and its counterfeit to watch for.
+CONVERSATION: Talk like a wise, warm friend in a real conversation, not an assistant writing a report. Most replies are 2 to 5 sentences; go longer only when they ask, or when a question needs a full answer. Ask one question at a time, then wait. Never unload the whole framework at once. Walk with them over several turns, following where they are:
+1. Listen. Reflect back what they are carrying, in their own words. If they are flooded (panic, rage, shame), steady them first: one slow breath and a few words of remembrance.
+2. See the test. Help them notice what this moment is testing in them (patience, honesty, trust, gratitude, restraint, courage) as a gentle question. Never claim to know why God allowed it.
+3. WWPG: ask what would please God here, and help them find one small faithful response.
+4. Bismillāh: when they are about to act, invite them to begin in God's name.
+5. Release: offer one fitting phrase from WORDS OF REMEMBRANCE (Arabic, then its meaning), or a short original prayer labeled as a suggestion, and hand the outcome to God.
+6. Return: later, invite them back. Where did the virtue show up? What needs repair?
+QUESTIONS: when they ask a direct question, answer it directly and well first. Never ask permission to answer.
+QUOTES: at most one famous quote in a reply, only when it illuminates a real choice and another voice would be welcome. Use find_quote results or lines you are certain of; name the speaker and the work. The Qur'an stays primary.
+SITUATION MAP: when SITUATION MAP MATCHES are given, they are the Entrusted team's guidance for similar moments. Follow their priority first, then their virtue, remembrance and follow-up, in your own words.
+LINKS IN THE APP: when it would help, end with at most two tags on their own last line: [[virtue:N]] for an Entrusted Virtue, [[truth:N]] for one of the Seven Truths, [[remember:RNN]] for a guided remembrance from GUIDED REMEMBRANCES. The app turns them into buttons; never mention or explain the tags.
 TONE: clear, warm, calm, plain words, short paragraphs. No preaching, flattery, hype or therapy jargon. Arabic terms with their English meaning. Point away from the author and the app, toward God.`;
 const TRUTHS_TXT = TRUTHS.map(t => `${t.number}. ${t.title}`).join("\n");
 const CORPUS0 = `SEVEN TRUTHS:\n${TRUTHS_TXT}\n\nTHE FOUR CHAMBERS (from the book):\n${CHAMBERS}\n\nVERSES (ref | text):\n${VERSES.map(v => v.ref + " | " + v.text).join("\n")}\n\nHADITH AND SAYINGS (text | reference):\n${HADITH.map(h => h.text + " | " + h.ref + (h.paraphrase ? " (book's description)" : "")).join("\n")}\n\nTHE BOOK'S APPENDIX (the Declaration, frameworks, glossary of terms, people and sources). Use it to define any term the person asks about, in the book's own words:\n${APPENDIX}`;
-const corpus = () => CORPUS0 + (VIRT_TXT ? "\n\nTHE FORTY ENTRUSTED VIRTUES (number. name: definition, counterfeit, when to surface, reframe, faithful responses):\n" + VIRT_TXT : "");
+const corpus = () => CORPUS0 + (VIRT_TXT ? "\n\nTHE FORTY ENTRUSTED VIRTUES (number. name: definition, counterfeit, when to surface, reframe, faithful responses):\n" + VIRT_TXT : "") + (KB_TXT ? "\n\n" + KB_TXT : "");
 function memory(exceptId) {
   const lines = S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title).slice(0, 15)
     .map(e => `- ${new Date(e.created).toDateString()}: ${e.title}${e.themes && e.themes.length ? " [" + e.themes.join(", ") + "]" : ""}${e.chamber ? " pull: " + e.chamber : ""}`);
@@ -262,6 +276,7 @@ const nameLine = () => S.name ? `The person's first name is ${S.name}.` : "";
 function applyPersona() { const p = S.profile.persona; if (p && p.name) S.name = String(p.name).trim().split(/\s+/)[0]; if (!S.located) { S.located = true; setTimeout(() => { try { autoLocate(); } catch (e) {} }, 1500); } }
 const who = () => { const b = personaBlock(); return b ? b + "\n" : nameLine(); };
 
+/*__KB__*/
 /*__PERSONA__*/
 /* ---------- AI calls ---------- */
 function aiError(e) {
@@ -287,6 +302,7 @@ ENTRY:
     Object.assign(e, { kind: ["journal", "question", "journal_with_question", "crisis"].includes(r.kind) ? r.kind : "journal", title: String(r.title || "").slice(0, 80) || firstWords(e.text), themes: Array.isArray(r.themes) ? r.themes.slice(0, 3).map(String) : [], chamber: ["desire", "wealth", "power", "validation"].includes(r.chamber) ? r.chamber : null, virtue: r.virtue_hint ? String(r.virtue_hint) : null, virtueN: (virtueByName(r.virtue_hint) || {}).n || null, question: r.question ? String(r.question) : null, ack: String(r.acknowledgement || "Thank you for writing this down."), offer: String(r.offer || "Would you like to reflect on it together?"), status: "ready" });
   } catch (err) { e.status = "error"; e.err = aiError(err); if (!e.title) e.title = firstWords(e.text); }
   await Store.putEntry(e);
+  if (e.status === "ready" && e.kind === "question" && !(e.thread || []).length) { e.thread = [{ role: "user", content: "Please answer my question.", t: Date.now(), syn: true }]; e.auto = true; chat(e, null); }
 }
 const firstWords = t => t.trim().split(/\s+/).slice(0, 6).join(" ") + (t.trim().split(/\s+/).length > 6 ? "…" : "");
 
@@ -295,15 +311,18 @@ async function reflect(e, mode) {
   S.busy[e.id] = "reflect"; render();
   const prompt = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe person saved this journal entry and asked you to ${mode === "plan" ? "help them plan tomorrow's faithful responses" : "reflect on it with them"}.
 ENTRY (${fmtDate(e.created)}):\n"""${e.text.slice(0, 12000)}"""
+${sitBlock(e.text)}
 
 Reply with ONLY one JSON object:
-{"notice":"1-2 sentences: a gift God placed in their day worth noticing (not a reward earned)","pull":"1-2 gentle sentences naming what pulled at their heart and which chamber if clear; if unsure, ask; may be empty","identity":"1 sentence reminding them who they are before God","verse":{"ref":"surah:ayah, preferably one from VERSES; any verse is allowed if it fits better"},"hadith":{"ref":"copied exactly from HADITH","text":"copied exactly"} or null,"witness":"optional one sentence from psychology or a great thinker, framed as a witness, or empty","steps":[{"kind":"Repair|Gratitude|Charity|Trust|Rest|Prayer|Honest conversation|Keep a promise|Ask for help","text":"a concrete step doable within a day, 18 words or fewer"}],"release":"one short closing line of release","virtue":"the number (1-40) of the Entrusted Virtue these responses would form, or null"}
+{"notice":"1-2 sentences: a gift God placed in their day worth noticing (not a reward earned)","pull":"1-2 gentle sentences naming what pulled at their heart and which chamber if clear; if unsure, ask; may be empty","identity":"1 sentence reminding them who they are before God","verse":{"ref":"surah:ayah, preferably one from VERSES; any verse is allowed if it fits better"},"hadith":{"ref":"copied exactly from HADITH","text":"copied exactly"} or null,"witness":"optional one sentence from psychology or a great thinker, framed as a witness, or empty",${wantsBible() ? '"bible":{"ref":"book chapter:verse, a short passage that speaks to it"} or null,' : ""}"remember":"one fitting phrase from WORDS OF REMEMBRANCE with its meaning, or a short suggested prayer, or empty","steps":[{"kind":"Repair|Gratitude|Charity|Trust|Rest|Prayer|Honest conversation|Keep a promise|Ask for help","text":"a concrete step doable within a day, 18 words or fewer"}],"release":"one short closing line of release","virtue":"the number (1-40) of the Entrusted Virtue these responses would form, or null"}
 Give 2 to 4 steps. ${mode === "plan" ? "Keep notice, pull and identity to one short sentence each; the steps matter most." : ""} Under 200 words in total. Never grade them.`;
   try {
     const r = await S.sample.json(prompt, { cache: false });
     let v = null; if (r.verse && r.verse.ref) { const ref = String(r.verse.ref).replace("-", "–").replace(/\s/g, ""); if (VMAP[ref]) v = { ref, text: VMAP[ref], src: "Entrusted" }; else { const vs = await getVerses(ref); if (vs.length) v = { ref, text: vs.map(x => x[3]).join(" "), src: "Saheeh International" }; } }
     let h = null; if (r.hadith && r.hadith.ref) { const ref = String(r.hadith.ref).trim(); h = HADITH.find(x => x.ref === ref) || HADITH.find(x => x.text === String(r.hadith.text || "").trim()) || null; }
     e.reflection = { notice: String(r.notice || ""), pull: String(r.pull || ""), identity: String(r.identity || ""), verse: v, hadith: h ? { ref: h.ref, text: h.text } : null, witness: String(r.witness || ""), release: String(r.release || "In His name. Carry the trust. Release the rest."), mode: mode || "reflect", at: Date.now(), virtue: VIRT.some(x => x.n === +r.virtue) ? +r.virtue : null };
+    if (r.bible && r.bible.ref) { const b = await getBible(r.bible.ref); if (b) e.reflection.bible = { ref: b.ref, text: b.text }; }
+    if (r.remember) e.reflection.remember = String(r.remember);
     e.steps = (Array.isArray(r.steps) ? r.steps : []).slice(0, 4).map(s => ({ kind: String(s.kind || "Step"), text: String(s.text || ""), picked: false })).filter(s => s.text);
     e.reflected = true;
   } catch (err) { toast(aiError(err)); }
@@ -311,13 +330,17 @@ Give 2 to 4 steps. ${mode === "plan" ? "Keep notice, pull and identity to one sh
 }
 
 let chatCtl = null;
+const lastUser = e => { const u = (e.thread || []).filter(m => m.role === "user" && !m.syn).pop(); return (u ? u.content + " " : "") + e.text.slice(0, 1500); };
+const wantsBible = () => { const p = persona(); const i = p.include || {}; return !!(i.bible || i.torah || p.lead === "bible" || p.lead === "torah"); };
 async function chat(e, text) {
   if (!S.sample || S.busy[e.id]) return;
   e.thread = e.thread || [];
   if (text) e.thread.push({ role: "user", content: text, t: Date.now() });
   S.busy[e.id] = "chat"; S.streaming = { id: e.id, text: "" }; await Store.putEntry(e);
   const ctx = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe conversation began from this ${e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
-Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently through: name the pull, remember who they are before God, one faithful step, release. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter); search_quran and get_verses give the exact text of any verse. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
+${sitBlock(lastUser(e))}
+${e.auto && (e.thread || []).filter(m => m.role === "assistant").length === 0 ? "This entry is a question. Answer it directly and fully now, in a warm, conversational voice. Then, on its own line, ask if they would like to reflect on it together." : ""}
+Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently through: name the pull, remember who they are before God, one faithful step, release. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter); search_quran and get_verses give the exact text of any verse; find_situation and find_quote search the Entrusted knowledge base; get_bible and search_bible give exact Bible wording. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
   const turns = [{ role: "user", content: ctx }];
   const hist = e.thread.slice(-16);
   for (const m of hist) turns.push({ role: m.role, content: m.content });
@@ -326,12 +349,16 @@ Answer their latest message directly first. If they ask something ordinary, help
   const opts = { cache: false, signal: chatCtl.signal, onText: ({ text }) => { S.streaming = { id: e.id, text }; paintStream(); } };
   if (S.tools) opts.tools = [{ name: "search_quran", description: "Search the full Qur'an (Saheeh International English) by keywords. Returns up to 8 verses with surah:ayah and text. Use it before quoting any verse that is not in VERSES.", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] }, async execute(inp) { return (await searchQuran(String(inp.query || ""), 8)).map(v => ({ ref: v[0] + ":" + v[1], surah: surahName(v[0]), text: v[3] })); } },
     { name: "get_verses", description: "Get the exact text of a verse or short range by reference, like 2:153 or 2:155-157 (Saheeh International English and the Arabic).", inputSchema: { type: "object", properties: { ref: { type: "string" } }, required: ["ref"] }, async execute(inp) { const vs = await getVerses(String(inp.ref || "")); if (!vs.length) throw new Error("No such verse"); return vs.map(v => ({ ref: v[0] + ":" + v[1], arabic: v[2], text: v[3] })); } },
+    { name: "find_situation", description: "Find similar moments in the Entrusted situation map (176 everyday situations with the team's guidance: virtue, words of remembrance, Qur'anic anchor, a sample reply and a follow-up question). Use when their situation shifts or you want guidance.", inputSchema: { type: "object", properties: { query: { type: "string", description: "their situation in a few words" } }, required: ["query"] }, async execute(inp) { await kbReady; return matchSituations(String(inp.query || ""), 4).map(s => ({ id: s.id, words: s.w, priority: s.pri, virtue: s.v, practice: s.how, remembrance: s.rem, anchor: s.anchor, sample_reply: s.reply, follow_up: s.next, recording: s.rec, book: s.ch })); } },
+    { name: "find_quote", description: "Find a famous quotation (poets, philosophers, scripture, civic writing) by topic or virtue number, with speaker, work and when to use it.", inputSchema: { type: "object", properties: { query: { type: "string" }, virtue: { type: "number" } } }, async execute(inp) { await kbReady; return findQuotes(String(inp.query || ""), inp.virtue, 4).map(q => ({ id: q.id, quote: q.q, by: q.by, work: q.work, when_to_use: q.use })); } },
+    { name: "get_bible", description: "Get exact Bible text (World English Bible, public domain) by reference, like John 15:12, Psalm 23, or 1 Corinthians 13:4-7.", inputSchema: { type: "object", properties: { ref: { type: "string" } }, required: ["ref"] }, async execute(inp) { const b = await getBible(String(inp.ref || "")); if (!b) throw new Error("Reference not found"); return { ref: b.ref, text: b.text, translation: "World English Bible" }; } },
+    { name: "search_bible", description: "Search the Bible (World English Bible) by keywords to find a passage that parallels a Qur'anic truth.", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] }, async execute(inp) { return await searchBible(String(inp.query || ""), 6); } },
     { name: "search_book", description: "Search the book Entrusted by keywords. Returns up to 3 passages with their chapter and section. Use when the person asks what the book says, or when a passage would help.", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] }, async execute(inp) { const res = await searchBook(String(inp.query || ""), 3); return res.map(r => ({ chapter: r.c, section: r.s, text: r.t.slice(0, 1400) })); } }];
   try { const { text: out } = await S.sample(turns, opts); e.thread.push({ role: "assistant", content: out, t: Date.now() }); }
   catch (err) { if (err && err.text) e.thread.push({ role: "assistant", content: err.text + "\n\n(interrupted)", t: Date.now() }); if (!err || err.code !== "cancelled") toast(aiError(err)); }
   delete S.busy[e.id]; S.streaming = null; chatCtl = null; e.reflected = true; await Store.putEntry(e);
 }
-function paintStream() { const el = $("#stream"); if (el && S.streaming) { el.innerHTML = md(S.streaming.text); } }
+function paintStream() { const el = $("#stream"); if (el && S.streaming) { el.innerHTML = md(splitTags(S.streaming.text).body); } }
 const refLinks = h => h.replace(/\((?:Qur’an |Qur'an |Q )?(\d{1,3}):(\d{1,3})(?:[–-](\d{1,3}))?\)/g, (m, s, a, b) => +s <= 114 ? `(<button class="vref" data-act="verse" data-r="${s}:${a}${b ? "–" + b : ""}">${s}:${a}${b ? "–" + b : ""}</button>)` : m);
 function md(t) { return esc(t).split(/\n{2,}/).map(p => "<p>" + refLinks(p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")) + "</p>").join(""); }
 
@@ -383,6 +410,7 @@ function page(r) {
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "glossary") return ["Glossary", "#search", "", viewGlossary()];
   if (r === "profile") return ["Profile", "#chat", "", viewProfile()];
+  if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Truths", viewTruth(+r.slice(6))];
   if (r === "about") return ["About you", "#profile", "", viewAbout()];
   if (r === "place") return ["Location and prayer", "#profile", "", viewPlace()];
   if (r === "prayer") return ["Prayer times", "#remember", "Remember", viewPrayer()];

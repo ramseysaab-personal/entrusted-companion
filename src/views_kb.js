@@ -1,0 +1,123 @@
+/* ================= Knowledge-base screens: Remember library, Seven Truths, virtue extras ================= */
+
+/* ---------- Remember ---------- */
+function suggestedRec() {
+  if (!KB || !KB.recordings.length) return null;
+  const h = new Date().getHours(); const g = persona().goals || []; const id =
+    h >= 22 || h < 4 ? (g.includes("sleep") ? "R14" : "R10") : h < 10 ? "R02" : h >= 19 ? "R10" : h >= 16 ? "R29"
+    : g.includes("anxiety") ? "R21" : g.includes("stress") ? "R01" : g.includes("gratitude") ? "R34" : g.includes("worth") ? "R13" : g.includes("perform") ? "R26" : "R09";
+  return recById(id) || KB.recordings[0];
+}
+function viewRemember() {
+  const m = S.med != null ? MEDS[S.med] : null; const sug = suggestedRec();
+  const groups = []; for (const r of (KB ? KB.recordings : [])) { let g = groups.find(x => x[0] === r.coll); if (!g) groups.push(g = [r.coll, []]); g[1].push(r); }
+  return `${prayerCard()}
+  ${sug ? `<article class="card" style="background:var(--ink);color:var(--bg);border:0;display:flex;flex-direction:column;gap:10px">
+    <p class="kick" style="color:color-mix(in srgb,var(--gold) 60%,var(--bg))">Suggested now · ${esc(sug.when)}</p>
+    <h3 style="color:var(--bg);font-size:22px" class="serif">${esc(sug.name)}</h3><p>${esc(sug.sit)}. ${esc(sug.dhikr)}.</p>
+    <button class="btn" style="background:var(--bg);color:var(--ink);width:auto;align-self:flex-start" data-act="rec-open" data-id="${sug.id}">${svg("play", 16)} Begin · ${esc(sug.time)}</button></article>` : ""}
+  <section class="card"><h2>Guided remembrance</h2><p class="muted small" style="margin:4px 0 6px">Short pauses with God for the moments of a real day. Choose the one that fits where you are.</p>
+  ${groups.length ? groups.map(([g, rs]) => `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink)">${esc(g)}</span><span class="muted small">${rs.length}</span>${svg("chev", 16)}</summary>
+    ${rs.map(r => `<button class="med" data-act="rec-open" data-id="${r.id}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(r.name)}</span><span class="muted small">${esc(r.sit)} · ${esc(r.when)} · ${esc(r.time)}</span></span>${svg("play", 16)}</button>`).join("")}</details>`).join("") : `<p class="muted dots">Loading</p>`}</section>
+  ${KB && KB.words.length ? `<section class="card"><h2>Words to carry</h2><p class="muted small" style="margin:4px 0 6px">Short words of remembrance from the Qur’an, and when they fit.</p>
+    ${KB.words.filter(w => w.ar).map(w => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(w.w)}</span><span class="muted small">${esc(w.en)}</span></span>${svg("chev", 16)}</summary>
+      <p lang="ar" dir="rtl" class="serif" style="font-size:28px;color:var(--ink);text-align:center">${esc(w.ar)}</p><p style="margin:6px 0">${esc(w.use)}</p>${w.ref ? `<p class="small">Qur’an <button class="vref" data-act="verse" data-r="${esc(w.ref)}">${esc(w.ref)}</button></p>` : ""}<div style="height:8px"></div></details>`).join("")}</section>` : ""}
+  <section class="card"><h2>Remembrance with a counter</h2>
+  ${MEDS.map((x, i) => `<button class="med" data-act="med-open" data-i="${i}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title)} · <span class="serif" style="font-weight:500">${esc(x.translit)}</span></span><span class="muted small">${esc(x.meaning)}</span></span>${svg("chev", 18)}</button>`).join("")}</section>
+  <p class="note">These support your daily prayers. They never replace them.</p>
+  ${m ? `<div class="sheet" data-act="med-close-bg"><div role="dialog" aria-modal="true" aria-label="${esc(m.title)}">
+    <div class="row"><p class="kick sp">${esc(m.title)}</p><button class="ib" data-act="med-close" aria-label="Close">${svg("x")}</button></div>
+    <p lang="ar" class="serif" style="font-size:38px;text-align:center;color:var(--ink)">${esc(m.arabic)}</p>
+    <p class="serif" style="font-size:21px;text-align:center;color:var(--ol800)">${esc(m.translit)}</p><p class="muted" style="text-align:center">${esc(m.meaning)}</p>
+    <p style="line-height:1.6">${esc(m.script)}</p>
+    ${S.tts ? `<button class="btn sec" data-act="med-listen" data-i="${S.med}">${svg(S.speaking ? "stop" : "play", 16)} ${S.speaking ? "Stop" : "Listen"}</button>` : ""}
+    <button class="counter" data-act="med-count" aria-label="Count one remembrance"><b>${S.count || 0}</b><span>of 33 · tap to count</span></button>
+    <button class="btn ghost" data-act="med-reset">Reset count</button></div></div>` : ""}`;
+}
+
+/* a guided remembrance opens over any screen, so the Companion can offer one in chat */
+const PAUSE_RE = /\[\s*Pause\s+(\d+)\s*seconds?\.?\s*\]/gi;
+function openRec(id) {
+  const r = recById(id); if (!r) return; S.recId = id; S.recLine = -1;
+  let d = $("#recsheet"); if (!d) { d = document.createElement("div"); d.className = "sheet"; d.id = "recsheet"; d.dataset.act = "rec-close-bg"; document.body.append(d); }
+  paintRec();
+}
+function paintRec() {
+  const d = $("#recsheet"); const r = recById(S.recId); if (!d || !r) return;
+  const vn = VIRT.find(v => fold(v.en) === fold(r.virtue));
+  d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(r.name)}">
+    <div class="row"><p class="kick sp">${esc(r.coll)} · ${esc(r.time)}</p><button class="ib" data-act="rec-close" aria-label="Close">${svg("x")}</button></div>
+    <h2 class="serif" style="font-size:26px;font-weight:500;line-height:1.2">${esc(r.name)}</h2>
+    <p class="muted">${esc(r.sit)} · ${esc(r.when)}</p>
+    <div class="soft"><p class="kick" style="color:var(--ol800)">Remembrance</p><p style="margin-top:4px">${esc(r.dhikr)}</p></div>
+    <div class="reading" style="display:flex;flex-direction:column;gap:12px">${r.lines.map((l, i) => { const p = []; const t = l.replace(PAUSE_RE, (m, n) => { p.push(n); return ""; }).trim();
+      return `<p class="${S.recLine === i ? "now" : ""}" id="rl-${i}">${esc(t)}${p.length ? ` <span class="pause" aria-label="pause ${p[0]} seconds">· pause ·</span>` : ""}</p>`; }).join("")}</div>
+    ${S.tts ? `<button class="btn" data-act="rec-listen">${svg(S.recPlaying ? "stop" : "play", 16)} ${S.recPlaying ? "Stop" : "Listen"}</button>` : ""}
+    ${r.body ? `<p class="muted small">${esc(r.body)}</p>` : ""}
+    <div class="chips">${vn ? `<a class="chip" href="#virtue-${vn.n}" data-act="rec-close">${svg("leaf", 13)} ${esc(vn.en)}</a>` : r.virtue ? `<span class="chip">${esc(r.virtue)}</span>` : ""}${r.ch ? `<span class="chip out">${esc(r.ch)}</span>` : ""}</div>
+    <p class="note">Read aloud by your device’s voice until the recorded version is ready.</p></div>`;
+}
+async function playRec() {
+  const r = recById(S.recId); if (!r || !S.tts) return;
+  if (S.recPlaying) { S.recPlaying = false; try { S.tts.stop && S.tts.stop(); } catch (e) {} paintRec(); return; }
+  S.recPlaying = true; const run = Symbol(); S.recRun = run;
+  for (let i = 0; i < r.lines.length && S.recPlaying && S.recRun === run; i++) {
+    S.recLine = i; paintRec(); const el = $("#rl-" + i); el && el.scrollIntoView && el.scrollIntoView({ block: "center", behavior: "smooth" });
+    const pauses = []; const text = r.lines[i].replace(PAUSE_RE, (m, n) => { pauses.push(+n); return ""; }).replace(/[[\]]/g, "").trim();
+    try { if (text) await S.tts.speak(text, { rate: 0.92 }); } catch (e) { break; }
+    const wait = (pauses[0] || 1.2) * 1000; await new Promise(res => setTimeout(res, wait));
+  }
+  if (S.recRun === run) { S.recPlaying = false; S.recLine = -1; paintRec(); }
+}
+
+/* ---------- a Seven Truths lesson ---------- */
+function viewTruth(n) {
+  const t = TRUTHS.find(x => +x.number === n); if (!t) return `<p class="empty">That truth isn’t here.</p>`;
+  const k = KB && KB.truths.find(x => x.n === n); const cv = k && VIRT.find(v => v.n === k.virtue);
+  const prev = n > 1 ? n - 1 : null, next = n < 7 ? n + 1 : null;
+  return `<article class="card fcol"><p class="kick">Truth ${n} of 7</p>
+    <h2 class="serif" style="font-size:30px;font-weight:500;line-height:1.15">${esc(t.title)}.</h2>
+    <p class="serif" style="font-size:19px;color:var(--ol800)">${esc(t.subtitle)}</p>
+    ${k ? `<p class="muted">${esc(k.intention)}</p>` : ""}</article>
+  ${k ? `<section class="card fcol"><h2>What God makes clear</h2>
+    <blockquote class="verse" style="margin:0" id="tv-main" data-r="${esc(k.verse)}"><q class="dots"></q><cite><button class="vref" data-act="verse" data-r="${esc(k.verse)}">Qur’an ${esc(k.verse)}</button></cite></blockquote>
+    ${k.further ? `<blockquote class="verse" style="margin:0" id="tv-more" data-r="${esc(k.further)}"><q class="dots"></q><cite><button class="vref" data-act="verse" data-r="${esc(k.further)}">Qur’an ${esc(k.further)}</button></cite></blockquote>` : ""}
+    <p>${esc(k.ground)}</p></section>` : ""}
+  <section class="card fcol"><h2>Live it</h2><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px">${t.intentions.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+    ${cv ? `<a class="pcard" href="#virtue-${cv.n}" style="border-top:1px solid var(--line);padding-top:10px"><span class="sp"><span class="kick">The virtue it forms</span><span class="pl">${esc(cv.ar)} · ${esc(cv.en)}</span><span class="muted small">${esc(cv.def.slice(0, 120))}${cv.def.length > 120 ? "…" : ""}</span></span>${svg("chev", 18)}</a>` : ""}
+    ${k && k.vlist.length > 1 ? `<div class="chips">${k.vlist.filter(x => +x !== k.virtue).map(x => VIRT.find(v => v.n === +x)).filter(Boolean).map(v => `<a class="chip" href="#virtue-${v.n}">${esc(v.en)}</a>`).join("")}</div>` : ""}</section>
+  ${k && k.cases.length ? `<section class="card fcol"><h2>In real life</h2>${k.cases.map(c => `<div class="soft fcol" style="gap:6px"><p class="serif" style="font-size:18px;color:var(--ink)">“${esc(c.w)}”</p><p>${esc(c.reply)}</p><p class="small"><b style="color:var(--ol800)">One faithful action:</b> ${esc(c.act)}</p></div>`).join("")}</section>` : ""}
+  ${k ? `<section class="card fcol"><h2>Words to carry</h2><p><b style="color:var(--ink)">${esc(k.rem)}</b> · ${esc(k.remen)}</p>
+    ${k.q ? `<div style="border-top:1px solid var(--line);padding-top:10px"><p class="kick">Another voice</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">“${esc(k.q)}”</p><p class="muted small">${esc(k.by)}${(quoteById(k.quote) || {}).work ? ", " + esc(quoteById(k.quote).work) : ""}</p><p class="small" style="margin-top:4px">${esc(k.qhelp)}</p></div>` : ""}</section>
+  ${k.bible ? `<section class="card fcol"><h2>In earlier scripture</h2><blockquote class="verse" style="margin:0" id="tb-main" data-r="${esc(k.bible)}"><q class="dots"></q><cite>${esc(k.bible)} · World English Bible</cite></blockquote><p class="muted">${esc(k.bnote)}</p></section>` : ""}` : ""}
+  <div class="fcol"><button class="btn" data-act="writeprompt" data-p="${esc(t.title)}: where did I live this today, and where did I drift?">Reflect on this truth</button>
+  <button class="btn sec" data-act="writeprompt" data-p="${esc("Help me understand the truth “" + t.title + "” in my life right now: ")}">Talk it through with your Companion</button></div>
+  <div class="row">${prev ? `<a class="btn ghost sp" href="#truth-${prev}">← Truth ${prev}</a>` : `<span class="sp"></span>`}${next ? `<a class="btn ghost sp" href="#truth-${next}">Truth ${next} →</a>` : `<span class="sp"></span>`}</div>`;
+}
+async function fillTruth() {
+  for (const id of ["tv-main", "tv-more"]) { const el = $("#" + id); if (!el) continue; const ref = el.dataset.r; const book = VMAP[ref.replace("-", "–")];
+    const txt = book || (await getVerses(ref)).map(v => v[3]).join(" "); const q = el.querySelector("q"); if (q) { q.className = ""; q.textContent = txt || ""; } }
+  const b = $("#tb-main"); if (b) { const x = await getBible(b.dataset.r); const q = b.querySelector("q"); if (q) { q.className = ""; q.textContent = x ? x.text : ""; } }
+}
+
+/* ---------- virtue page: other voices and real moments ---------- */
+function virtueExtras(v) {
+  if (!KB) return "";
+  const qs = (v.quotes || []).map(quoteById).filter(Boolean);
+  const cs = (v.chats || []).map(sitById).filter(Boolean).slice(0, 5);
+  return `${qs.length ? `<article class="card fcol"><p class="kick">Words from others</p>${qs.map(q => `<div style="border-top:1px solid var(--line);padding-top:10px"><p class="serif" style="font-size:19px;line-height:1.4;color:var(--ink)">“${esc(q.q)}”</p><p class="muted small" style="margin-top:4px">${esc(q.by)}${q.work ? " · " + esc(q.work) : ""}</p></div>`).join("")}</article>` : ""}
+  ${cs.length ? `<article class="card fcol"><p class="kick">In real moments</p><p class="muted small">What this virtue can sound like when someone brings their day to the Companion.</p>
+    ${cs.map(c => `<details class="truth"><summary><span class="sp serif" style="font-size:17px;color:var(--ink)">“${esc(c.w)}”</span>${svg("chev", 16)}</summary>
+      <div class="fcol" style="gap:8px;padding-bottom:12px"><p>${esc(c.reply)}</p>${c.next ? `<p class="muted small">If you want to keep going: ${esc(c.next)}</p>` : ""}
+      <div class="chips">${c.rec && recById(c.rec) ? `<button class="chip" data-act="rec-open" data-id="${c.rec}">${svg("play", 13)} ${esc(recById(c.rec).name)}</button>` : ""}<button class="chip" data-act="writeprompt" data-p="${esc(c.w + " ")}">This is me today</button></div></div></details>`).join("")}</article>` : ""}`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+  if (a === "rec-close-bg" && ev.target !== b) return;
+  if (a === "rec-open") { openRec(b.dataset.id); }
+  if (a === "rec-listen") playRec();
+  if (a === "rec-close" || a === "rec-close-bg") { S.recPlaying = false; S.recRun = null; try { S.tts && S.tts.stop && S.tts.stop(); } catch (e) {} const d = $("#recsheet"); d && d.remove(); }
+});
+function wireKB(r) { if (r.startsWith("truth-")) fillTruth(); }
