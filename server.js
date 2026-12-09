@@ -137,6 +137,14 @@ if (CLERK_PROXY) app.use(CLERK_PROXY_PATH, (req, res, next) => {
   const u = new URL(publicOrigin(req));
   req.headers["x-forwarded-proto"] = u.protocol.replace(":", "");
   req.headers["x-forwarded-host"] = u.host;
+  // @clerk/express copies Clerk's Set-Cookie headers one at a time with setHeader, so each replaces the last and the
+  // sign-in cookie is lost (Google sign-in then loops back to /sign-in). Keep every cookie.
+  const set = res.setHeader.bind(res);
+  res.setHeader = (k, v) => {
+    if (String(k).toLowerCase() !== "set-cookie") return set(k, v);
+    const prev = res.getHeader("set-cookie");
+    return set(k, [].concat(prev == null ? [] : prev, v));
+  };
   next();
 });
 if (clerk) app.use(clerk.middleware);
