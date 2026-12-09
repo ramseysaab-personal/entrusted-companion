@@ -220,7 +220,8 @@ function viewVirtue(v) {
 
 function viewRemember() {
   const m = S.med != null ? MEDS[S.med] : null;
-  return `<article class="card" style="background:var(--ink);color:var(--bg);border:0;display:flex;flex-direction:column;gap:10px">
+  return `${prayerCard()}
+  <article class="card" style="background:var(--ink);color:var(--bg);border:0;display:flex;flex-direction:column;gap:10px">
     <p class="kick" style="color:color-mix(in srgb,var(--gold) 60%,var(--bg))">Suggested now</p>
     <h3 style="color:var(--bg)">Return</h3><p>Bring back what drifted today. Breathe with <i>Astaghfirullāh</i>, then rest in <i>Lā ilāha illā Allāh</i>.</p>
     <button class="btn" style="background:var(--bg);color:var(--ink);width:auto;align-self:flex-start" data-act="med-open" data-i="0">${svg("play", 16)} Begin</button></article>
@@ -302,6 +303,7 @@ function viewProfile() {
   const rem = S.entries.filter(e => e.title);
   return `<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
+  ${profileCards()}
   <section class="card"><h2>What the Companion remembers</h2>
   <p class="muted" style="margin:6px 0 4px">Before it answers, your Companion sees the titles and themes of your 15 most recent entries. Forget any of them here; the entry itself stays in your journal.</p>
   ${rem.length ? rem.slice(0, 30).map(e => `<div class="int"><span class="sp" style="${e.hidden ? "opacity:.5;text-decoration:line-through" : ""}">${esc(e.title)}${e.chamber ? ` <span class="muted small">· ${esc(e.chamber)}</span>` : ""}</span><button class="mini" data-act="${e.hidden ? "remember" : "forget"}" data-id="${e.id}">${e.hidden ? "Remember" : "Forget"}</button></div>`).join("") : `<p class="muted">Nothing yet.</p>`}</section>
@@ -310,22 +312,12 @@ function viewProfile() {
   ${window.APP_PLATFORM ? `<div style="display:flex;flex-direction:column;gap:8px">${(window.APP_PLATFORM.me() || {}).email ? `<p class="muted small">Signed in as ${esc(window.APP_PLATFORM.me().email)}</p>` : ""}<button class="btn sec" data-act="account">Manage account</button>${(window.APP_PLATFORM.me() || {}).isAdmin ? `<a class="btn sec" href="/admin">Admin console</a>` : ""}<button class="btn sec" data-act="signout">Sign out</button></div>` : ""}
   <button class="btn ghost" data-act="${S.confirmAll ? "delall-confirm" : "delall"}" style="color:var(--gold)">${S.confirmAll ? "Tap again to delete every entry and intention" : "Delete everything"}</button></section>
   <section class="soft"><p class="kick" style="color:var(--ol800)">A Word of Care</p><p style="margin-top:6px">${esc(CARE.text)}</p></section>
-  <p class="note">The Entrusted Companion is a prototype built on the book <i>Entrusted</i>. It quotes only the verses and hadith the book cites, and it can still make mistakes.</p>`;
-}
-
-function onboard() {
-  if (S.profile.onboarded || $("#onb")) return;
-  const d = document.createElement("div"); d.className = "sheet"; d.id = "onb";
-  d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Welcome"><img src="${LOGO}" alt="" style="width:84px;height:84px;align-self:center">
-  <p class="serif" style="font-size:26px;text-align:center;color:var(--ink);line-height:1.2">Life is a trust, not a verdict.</p>
-  <p>This is a place to write about your day, what you’re grateful for, what you’re carrying, and what’s ahead. When you save an entry, your Companion reads it, thanks you, and asks whether you’d like to reflect together. It only offers guidance when you ask.</p>
-  <div class="soft"><p class="kick" style="color:var(--ol800)">A Word of Care</p><p style="margin-top:6px">${esc(CARE.text)}</p></div>
-  <button class="btn" data-act="begin">Bismillāh. Begin</button></div>`;
-  document.body.append(d);
+  <p class="note">The Entrusted Companion is a prototype built on the book <i>Entrusted</i>. It quotes the Qur’an and the hadith the book cites, and it can still make mistakes.</p>`;
 }
 
 /* ---------- events ---------- */
 function wire(r) {
+  wireProfile(r);
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
   const rt = $("#r-text"); if (rt) { rt.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("[data-act=send]") && $("[data-act=send]").click(); } }); rt.addEventListener("input", () => { rt.style.height = "auto"; rt.style.height = Math.min(rt.scrollHeight, 140) + "px"; }); }
   const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; clearTimeout(S.qt); S.qt = setTimeout(render, 250); }); if (!S.q) sq.focus();
@@ -381,7 +373,7 @@ document.addEventListener("click", async ev => {
     case "vclose": case "vclose-bg": { const v = $("#vsheet"); if (v) v.remove(); break; }
     case "signout": if (window.APP_PLATFORM) window.APP_PLATFORM.signOut(); break;
     case "account": if (window.APP_PLATFORM) window.APP_PLATFORM.manageAccount(); break;
-    case "begin": await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); break;
+
   }
 });
 

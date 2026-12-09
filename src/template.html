@@ -137,6 +137,23 @@ textarea.big{width:100%;min-height:320px;border-radius:18px;border:1px solid var
 mark{background:color-mix(in srgb,var(--gold) 25%,transparent);color:inherit;border-radius:3px}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(20,26,23,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{width:min(100%,480px);max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:22px 20px 28px;display:flex;flex-direction:column;gap:14px}
+.fcol{display:flex;flex-direction:column;gap:10px}
+.fl{display:block;font-size:14px;font-weight:600;color:var(--ink);margin-top:6px}
+.fi{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--surf);color:var(--body);padding:11px 14px;font:inherit;font-size:16px;line-height:1.45}
+textarea.fi{resize:vertical}select.fi{appearance:auto}
+.chip.pk{border:1px solid transparent;cursor:pointer}.chip.pk[aria-pressed=true]{background:var(--ol600);color:var(--onacc)}
+.pcard{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--body)}.pcard .pl{display:block;font-weight:600;color:var(--ink);margin:2px 0}
+.swrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}.swrow:first-child{border-top:0}
+.sw{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .15s}.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+.swrow[aria-checked=true] .sw{background:var(--ol600)}.swrow[aria-checked=true] .sw i{left:21px}
+.ptimes{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--body)}
+.prow{display:flex;gap:4px}.prow span{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.prow b{font-size:11px;font-weight:600}
+.prow span.on{background:var(--ol100);color:var(--ol800)}.prow span.past{opacity:.55}
+table.pt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}table.pt th,table.pt td{padding:9px 4px;border-top:1px solid var(--line);text-align:left;font-weight:500}table.pt td{text-align:right;color:var(--ink)}
+table.pt tr.on th,table.pt tr.on td{color:var(--ol800);font-weight:700}table.pt tr.past th,table.pt tr.past td{color:var(--muted)}
+table.wk{font-size:13px;min-width:420px}table.wk th,table.wk td{text-align:center;padding:7px 3px}table.wk tbody th{text-align:left;white-space:nowrap}table.wk thead th{color:var(--muted);font-weight:600;border-top:0}
+.dotsrow{display:flex;gap:6px;justify-content:center}.dotsrow span{width:8px;height:8px;border-radius:4px;background:var(--line)}.dotsrow span.done{background:var(--ol100)}.dotsrow span.on{width:22px;background:var(--ol600)}
+.wt{font-size:26px;font-weight:500;line-height:1.2;color:var(--ink)}
 input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(--line);background:var(--surf);padding:0 18px;font-size:16px}
 </style>
 
@@ -162,6 +179,8 @@ const virtueByName = s => { if (!s) return null; const q = String(s).toLowerCase
 const LOGO = "logo.svg";
 
 const IC = {
+  pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  spark: '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   book: '<path d="M3 5.5c3-1.3 6-1.3 9 .8 3-2.1 6-2.1 9-.8V19c-3-1.3-6-1.3-9 .8-3-2.1-6-2.1-9-.8z"/><path d="M12 6.3v13.5"/>',
   leaf: '<path d="M5 19c0-8.3 5.7-14 14-14 0 8.3-5.7 14-14 14z"/><path d="M5 19l8-8"/>',
@@ -213,12 +232,12 @@ async function boot() {
       clearTimeout(timer);
       if (S.local) return;
       S.entries = es.docs.map(d => strip(d.data())); S.intentions = is.docs.map(d => strip(d.data())); S.profile = pf.exists ? strip(pf.data()) : {};
-      sortEntries(); S.loaded = true; render(); onboard();
+      applyPersona(); sortEntries(); S.loaded = true; render(); onboard();
     } catch (err) { clearTimeout(timer); useLocal("Your journal service isn't available, so this visit saves on this device only."); }
   } else useLocal("");
 }
 function useLocal(msg) {
-  S.local = true; const d = lsLoad() || {}; S.entries = d.entries || []; S.intentions = d.intentions || []; S.profile = d.profile || {}; sortEntries(); S.loaded = true;
+  S.local = true; const d = lsLoad() || {}; S.entries = d.entries || []; S.intentions = d.intentions || []; S.profile = d.profile || {}; applyPersona(); sortEntries(); S.loaded = true;
   S.localMsg = msg || "You're not signed in here, so entries are saved on this device only."; render(); onboard();
 }
 
@@ -240,7 +259,10 @@ function memory(exceptId) {
   return lines.length ? "MEMORY (recent entries the person allowed you to remember; use only if it changes your answer, never recite):\n" + lines.join("\n") : "MEMORY: none yet.";
 }
 const nameLine = () => S.name ? `The person's first name is ${S.name}.` : "";
+function applyPersona() { const p = S.profile.persona; if (p && p.name) S.name = String(p.name).trim().split(/\s+/)[0]; if (!S.located) { S.located = true; setTimeout(() => { try { autoLocate(); } catch (e) {} }, 1500); } }
+const who = () => { const b = personaBlock(); return b ? b + "\n" : nameLine(); };
 
+/*__PERSONA__*/
 /* ---------- AI calls ---------- */
 function aiError(e) {
   const c = e && e.code;
@@ -271,7 +293,7 @@ const firstWords = t => t.trim().split(/\s+/).slice(0, 6).join(" ") + (t.trim().
 async function reflect(e, mode) {
   if (!S.sample || S.busy[e.id]) return;
   S.busy[e.id] = "reflect"; render();
-  const prompt = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${nameLine()}\n\nThe person saved this journal entry and asked you to ${mode === "plan" ? "help them plan tomorrow's faithful responses" : "reflect on it with them"}.
+  const prompt = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe person saved this journal entry and asked you to ${mode === "plan" ? "help them plan tomorrow's faithful responses" : "reflect on it with them"}.
 ENTRY (${fmtDate(e.created)}):\n"""${e.text.slice(0, 12000)}"""
 
 Reply with ONLY one JSON object:
@@ -294,7 +316,7 @@ async function chat(e, text) {
   e.thread = e.thread || [];
   if (text) e.thread.push({ role: "user", content: text, t: Date.now() });
   S.busy[e.id] = "chat"; S.streaming = { id: e.id, text: "" }; await Store.putEntry(e);
-  const ctx = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${nameLine()}\n\nThe conversation began from this ${e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
+  const ctx = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe conversation began from this ${e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
 Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently through: name the pull, remember who they are before God, one faithful step, release. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter); search_quran and get_verses give the exact text of any verse. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
   const turns = [{ role: "user", content: ctx }];
   const hist = e.thread.slice(-16);
@@ -361,6 +383,10 @@ function page(r) {
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "glossary") return ["Glossary", "#search", "", viewGlossary()];
   if (r === "profile") return ["Profile", "#chat", "", viewProfile()];
+  if (r === "about") return ["About you", "#profile", "", viewAbout()];
+  if (r === "place") return ["Location and prayer", "#profile", "", viewPlace()];
+  if (r === "prayer") return ["Prayer times", "#remember", "Remember", viewPrayer()];
+  if (r === "purpose") return ["Your Entrusted purpose", "#profile", "", viewPurpose()];
   return ["Companion", "", "Chat", viewHome()];
 }
 /*__VIEWS__*/

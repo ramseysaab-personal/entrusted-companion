@@ -234,6 +234,52 @@ app.post("/api/ai", requireUser, async (req, res, next) => {
   }
 });
 
+/* --- places: city search (Open-Meteo, GeoNames data) and reverse lookup (OpenStreetMap Nominatim) --- */
+const geoCache = new Map();
+async function cached(key, fn) {
+  const hit = geoCache.get(key); if (hit && Date.now() - hit.at < 24 * 3600e3) return hit.v;
+  const v = await fn(); geoCache.set(key, { v, at: Date.now() }); if (geoCache.size > 5000) geoCache.delete(geoCache.keys().next().value); return v;
+}
+const UA = `EntrustedCompanion/0.1 (${env.CONTACT_EMAIL || ADMIN_EMAILS[0] || "entrustedliving.org"})`;
+async function getJSON(url) {
+  const r = await fetch(url, { headers: { "user-agent": UA, accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error("upstream " + r.status); return r.json();
+}
+const omSearch = async name => ((await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=8&language=en&format=json`)).results || []);
+app.get("/api/geo/search", requireUser, async (req, res) => {
+  const q = String(req.query.q || "").trim().slice(0, 100);
+  if (q.length < 2) return res.json({ results: [] });
+  try {
+    const results = await cached("s:" + q.toLowerCase(), async () => {
+      let rs = await omSearch(q);
+      // "Canton MI" or a qualifier that doesn't match exactly: search the first part and rank by the rest
+      if (!rs.length) {
+        const parts = q.split(/[,]+|\s{2,}/).map(x => x.trim()).filter(Boolean);
+        const head = parts[0].split(/\s+/); let base = parts[0], rest = parts.slice(1).join(" ");
+        if (parts.length === 1 && head.length > 1) { base = head.slice(0, -1).join(" "); rest = head[head.length - 1]; }
+        const qual = rest.toLowerCase();
+        rs = (await omSearch(base)).map(r => ({ r, s: qual && [r.admin1, r.country, r.country_code, r.admin2].some(x => x && (String(x).toLowerCase().startsWith(qual) || (qual.length === 2 && STATE_ABBR[qual.toUpperCase()] === x))) ? 1 : 0 }))
+          .sort((a, b) => b.s - a.s || (b.r.population || 0) - (a.r.population || 0)).map(x => x.r);
+      }
+      return rs.slice(0, 6).map(r => ({ name: r.name, admin1: r.admin1 || "", country: r.country || "", cc: r.country_code || "", lat: r.latitude, lng: r.longitude, tz: r.timezone || "" }));
+    });
+    res.json({ results });
+  } catch (e) { console.warn("geo search", e.message); res.status(502).json({ error: "geo_unavailable", message: "City search isn't available right now. Try again in a moment." }); }
+});
+app.get("/api/geo/reverse", requireUser, async (req, res) => {
+  const lat = Math.round(+req.query.lat * 100) / 100, lng = Math.round(+req.query.lng * 100) / 100;
+  if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return res.status(400).json({ error: "bad_coords" });
+  try {
+    const out = await cached(`r:${lat},${lng}`, async () => {
+      const j = await getJSON(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&addressdetails=1&accept-language=en`);
+      const a = j.address || {};
+      return { name: a.city || a.town || a.village || a.hamlet || a.municipality || a.county || "", admin1: a.state || a.region || "", country: a.country || "", cc: String(a.country_code || "").toUpperCase() };
+    });
+    res.json(out);
+  } catch (e) { console.warn("geo reverse", e.message); res.json({}); }
+});
+const STATE_ABBR = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming", DC: "District of Columbia" };
+
 /* ---------------- admin ---------------- */
 const admin = express.Router();
 admin.use(requireUser, requireAdmin);

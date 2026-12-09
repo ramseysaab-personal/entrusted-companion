@@ -42,7 +42,9 @@ meds = [
 ]
 data = "\n".join(f'<script type="application/json" id="{i}">{js(o)}</script>' for i, o in
                  [("d-days", days), ("d-truths", truths), ("d-hadith", hadith), ("d-verses", verses), ("d-care", care), ("d-chambers", chambers), ("d-meds", meds), ("d-appendix", appendix), ("d-glossary", glossary)])
-t = open(os.path.join(HERE, "template.html")).read().replace("<!--__DATA__-->", data).replace("/*__VIEWS__*/", open(os.path.join(HERE, "views.js")).read())
+_adhan = open(os.path.join(HERE, "vendor/adhan.umd.min.js")).read().replace("</script", "<\\/script")
+data = data + '\n<script>/* adhan 4.4.6, MIT License, github.com/batoulapps/adhan-js */\n' + _adhan + '\n</script>'
+t = open(os.path.join(HERE, "template.html")).read().replace("<!--__DATA__-->", data).replace("/*__VIEWS__*/", open(os.path.join(HERE, "views.js")).read() + "\n" + open(os.path.join(HERE, "views_profile.js")).read()).replace("/*__PERSONA__*/", open(os.path.join(HERE, "persona.js")).read())
 import sys
 if "--preview" in sys.argv:
     # Preview build for the Claude-hosted copy: no server layer (the host supplies storage, sign-in and AI).

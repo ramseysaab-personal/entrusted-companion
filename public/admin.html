@@ -116,6 +116,9 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
         <button class="btn dng" data-a="del">Delete account</button></div>
       <p class="kick" style="margin-top:18px">Companion use, last 30 days</p>
       <p class="small">${d.usage.length ? d.usage.map(x => `${esc(String(x.day).slice(0, 10))}: ${n(x.calls)} calls`).join(" · ") : "None yet."}</p>
+      ${(() => { const p = d.profile.persona || {}; const loc = d.profile.loc || {}; const pu = d.profile.purpose || {};
+        const rows = [["Faith", [p.faith, p.branch].filter(Boolean).join(" · ") + (p.faithOther ? " (" + p.faithOther + ")" : "")], ["Here for", (p.goals || []).join(", ") + (p.goalOther ? "; " + p.goalOther : "")], ["About", p.about], ["Responses", [p.lead && "lead: " + p.lead, p.include && "include: " + Object.keys(p.include).filter(k => p.include[k]).join(", "), p.length, p.tone].filter(Boolean).join(" · ")], ["Location", [loc.name, loc.admin1, loc.country].filter(Boolean).join(", ")], ["Purpose", pu.statement]].filter(r => r[1]);
+        return rows.length ? `<p class="kick" style="margin-top:18px">About them</p><table>${rows.map(r => `<tr><th style="width:110px">${r[0]}</th><td style="white-space:pre-wrap">${esc(r[1])}</td></tr>`).join("")}</table>` : ""; })()}
       <p class="kick" style="margin-top:18px">Progress</p>
       <p class="small">Reading days opened: ${n(Object.keys(d.profile.seen || {}).length)} · Virtues opened: ${n(Object.keys(d.profile.vseen || {}).length)} · Declaration ${d.profile.signed ? "signed " + when(d.profile.signed) : "not signed"}</p>
       <p class="kick" style="margin-top:18px">Intentions (${d.intentions.length})</p>
