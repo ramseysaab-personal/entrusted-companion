@@ -269,10 +269,12 @@ function flag(err) { console.warn(err); if (err && err.code === "quota_exceeded"
 let toastT; function toast(msg) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "status"); t.style.cssText = "position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%"; document.body.append(t); } t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3500); }
 
 async function boot() {
-  const [db, user, sample, tts, dict, dl] = await Promise.all(["db", "user", "sample", "tts", "dictation", "downloads"].map(n => (window.claude ? claude.use(n).catch(() => null) : Promise.resolve(null))));
+  /* never wait forever on a capability: a host that doesn't answer gets null after a few seconds */
+  const within = (p, ms, fallback = null) => Promise.race([p.catch(() => fallback), new Promise(r => setTimeout(() => r(fallback), ms))]);
+  const [db, user, sample, tts, dict, dl] = await Promise.all(["db", "user", "sample", "tts", "dictation", "downloads"].map(n => (window.claude ? within(claude.use(n), n === "db" || n === "user" ? 15000 : 8000) : Promise.resolve(null))));
   S.sample = sample; S.tts = tts; S.dict = dict; S.downloads = dl;
-  try { S.tools = !!(sample && (await sample.limits()).tools); } catch (e) { S.tools = false; }
-  if (user) { try { const me = await user.me(); S.name = (me && me.name || "").split(" ")[0]; } catch (e) {} try { S.uid = await user.id(); } catch (e) {} }
+  try { S.tools = !!(sample && ((await within(sample.limits(), 6000, {})) || {}).tools); } catch (e) { S.tools = false; }
+  if (user) { try { const me = await within(user.me(), 6000); S.name = (me && me.name || "").split(" ")[0]; } catch (e) {} try { S.uid = await within(user.id(), 8000); } catch (e) {} }
   if (db && S.uid) {
     S.db = db;
     const timer = setTimeout(() => { if (!S.loaded) useLocal("Your journal service isn't answering, so this visit saves on this device only."); }, 12000);
@@ -680,7 +682,7 @@ async function searchBook(q, n = 8) {
 }
 
 /* ---------- shell ---------- */
-const TABS = [["Entrusted", "book", "book"], ["Virtues", "virtues", "leaf"], ["Chat", "chat", "chat"], ["Remember", "remember", "bulb"], ["Qur’an", "quran", "quran"]];
+const TABS = [["Entrusted", "book", "book"], ["Virtues", "virtues", "leaf"], ["Chat", "chat", "chat"], ["Prayers", "remember", "bulb"], ["Qur’an", "quran", "quran"]];
 function tabsHTML(active) {
   return TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
     const onHome = label === "Chat" && route() === "chat"; const cx = label === "Chat" && !onHome && typeof ctxFor === "function" ? ctxFor(route()) : null;
@@ -695,7 +697,9 @@ function route() { const h = (location.hash || "#chat").slice(1); return h || "c
 let lastRoute = "";
 function render() {
   const r = route(); const view = $("#view");
-  const [title, back, tab, html] = page(r);
+  let title, back, tab, html;
+  try { [title, back, tab, html] = page(r); }
+  catch (err) { console.error(err); [title, back, tab, html] = ["Companion", "#chat", "", `<div class="card fcol"><p>This screen couldn’t open.</p><p class="muted small">${esc(String(err && err.message || err))}</p><a class="btn" href="#chat">Go to your journal</a></div>`]; }
   $("#top").innerHTML = topHTML(title, back); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
   view.innerHTML = html; wire(r);
@@ -718,7 +722,7 @@ function page(r) {
   if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Entrusted Book", "#book", "Entrusted", d ? viewDay(d) : ""]; }
   if (r === "virtues") return ["Virtues", "", "Virtues", viewVirtues()];
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Virtues", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
-  if (r === "remember") return ["Remember", "", "Remember", viewRemember()];
+  if (r === "remember") return ["Prayers", "", "Prayers", viewRemember()];
   if (r === "truths") return ["Entrusted Book", "", "Entrusted", viewTruths()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "glossary") return ["Glossary", "#search", "", viewGlossary()];
@@ -726,7 +730,7 @@ function page(r) {
   if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Entrusted", viewTruth(+r.slice(6))];
   if (r === "about") return ["About you", "#profile", "", viewAbout()];
   if (r === "place") return ["Location and prayer", "#profile", "", viewPlace()];
-  if (r === "prayer") return ["Prayer times", "#remember", "Remember", viewPrayer()];
+  if (r === "prayer") return ["Prayer times", "#remember", "Prayers", viewPrayer()];
   if (r === "purpose") return ["Your Entrusted purpose", "#profile", "", viewPurpose()];
   return ["Companion", "", "Chat", viewHome()];
 }
@@ -1193,7 +1197,7 @@ function viewPlace() {
   return `<section class="card fcol"><h2>Your location</h2><p class="muted small">Sets prayer times and the Qibla, and lets your Companion know your time of day.</p>${secPlace()}
     ${has ? sw("loc-auto", "1", "Update automatically", loc.mode === "auto", "Use your device’s location each time you open the app, when you’ve allowed it") : ""}</section>
   <section class="card fcol"><h2>Prayer times</h2>
-    <div style="padding:0 2px">${sw("pr-show", "1", "Show prayer times in Remember", showPrayer())}</div>
+    <div style="padding:0 2px">${sw("pr-show", "1", "Show prayer times in Prayers", showPrayer())}</div>
     <label class="fl" for="pr-method">Calculation method</label>
     <select id="pr-method" class="fi">${METHODS.map(([k, l]) => `<option value="${k}"${(pr.method || "auto") === k ? " selected" : ""}>${esc(l)}${k === "auto" && has ? ` (${esc(methodName(autoMethod(loc)))})` : ""}</option>`).join("")}</select>
     <p class="fl">Asr time</p><div class="chips">${tglChip("pr-asr", "standard", "Standard (Shāfiʿī, Mālikī, Ḥanbalī)", pr.asr !== "hanafi")}${tglChip("pr-asr", "hanafi", "Hanafi (later Asr)", pr.asr === "hanafi")}</div>
@@ -1797,7 +1801,7 @@ function wireQuran(r) {
 
 /* ================= Watch and reflect (test): YouTube recitation with a running notepad ================= */
 var YTP = null, YT_READY = null;
-var WATCH_TEST = [67]; /* study pages that show the button while we test */
+var WATCH_TEST = []; /* watch-and-reflect is paused; add surah numbers here to show its button again */
 function ytApi() {
   if (YT_READY) return YT_READY;
   YT_READY = new Promise(res => {

@@ -84,7 +84,7 @@ function viewPlace() {
   return `<section class="card fcol"><h2>Your location</h2><p class="muted small">Sets prayer times and the Qibla, and lets your Companion know your time of day.</p>${secPlace()}
     ${has ? sw("loc-auto", "1", "Update automatically", loc.mode === "auto", "Use your device’s location each time you open the app, when you’ve allowed it") : ""}</section>
   <section class="card fcol"><h2>Prayer times</h2>
-    <div style="padding:0 2px">${sw("pr-show", "1", "Show prayer times in Remember", showPrayer())}</div>
+    <div style="padding:0 2px">${sw("pr-show", "1", "Show prayer times in Prayers", showPrayer())}</div>
     <label class="fl" for="pr-method">Calculation method</label>
     <select id="pr-method" class="fi">${METHODS.map(([k, l]) => `<option value="${k}"${(pr.method || "auto") === k ? " selected" : ""}>${esc(l)}${k === "auto" && has ? ` (${esc(methodName(autoMethod(loc)))})` : ""}</option>`).join("")}</select>
     <p class="fl">Asr time</p><div class="chips">${tglChip("pr-asr", "standard", "Standard (Shāfiʿī, Mālikī, Ḥanbalī)", pr.asr !== "hanafi")}${tglChip("pr-asr", "hanafi", "Hanafi (later Asr)", pr.asr === "hanafi")}</div>

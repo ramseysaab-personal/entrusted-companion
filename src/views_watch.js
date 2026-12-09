@@ -1,6 +1,6 @@
 /* ================= Watch and reflect (test): YouTube recitation with a running notepad ================= */
 var YTP = null, YT_READY = null;
-var WATCH_TEST = [67]; /* study pages that show the button while we test */
+var WATCH_TEST = []; /* watch-and-reflect is paused; add surah numbers here to show its button again */
 function ytApi() {
   if (YT_READY) return YT_READY;
   YT_READY = new Promise(res => {
