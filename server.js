@@ -122,6 +122,21 @@ const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", true);
 app.use((req, res, next) => { res.set({ "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin", "X-Frame-Options": "SAMEORIGIN" }); next(); });
+// Clerk's production check compares the proxy address this server reports with the one set for the app's domain.
+// Behind Replit's edge, fill in the public host and https when the edge leaves them out. PUBLIC_URL overrides both.
+const PUBLIC_URL = (env.PUBLIC_URL || "").replace(/\/$/, "");
+const publicOrigin = req => {
+  if (PUBLIC_URL) return PUBLIC_URL;
+  const proto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() || (IS_DEPLOYED ? "https" : req.protocol);
+  const host = String(req.headers["x-forwarded-host"] || "").split(",")[0].trim() || req.headers.host;
+  return `${proto}://${host}`;
+};
+if (CLERK_PROXY) app.use("/__clerk", (req, res, next) => {
+  const u = new URL(publicOrigin(req));
+  req.headers["x-forwarded-proto"] = u.protocol.replace(":", "");
+  req.headers["x-forwarded-host"] = u.host;
+  next();
+});
 if (clerk) app.use(clerk.middleware);
 app.use("/api", express.json({ limit: "3mb" }));
 
@@ -130,6 +145,28 @@ app.get("/config.js", (req, res) => {
     .send(`window.APP_CONFIG = ${JSON.stringify({ clerkPublishableKey: CLERK_PK, clerkProxy: CLERK_PROXY ? "/__clerk" : "", devAuth: DEV_AUTH })};`);
 });
 app.get("/healthz", (req, res) => res.json({ ok: true }));
+// Sign-in check for the published app: key modes, the proxy address sent to Clerk, and the domains Clerk has on file.
+// Shows no secrets.
+app.get("/healthz/auth", async (req, res) => {
+  const mode = k => (!k ? "missing" : /_live_/.test(k) ? "live" : /_test_/.test(k) ? "test" : "other");
+  let frontendApi = "";
+  try { frontendApi = Buffer.from(CLERK_PK.split("_")[2] || "", "base64").toString().replace(/\$$/, ""); } catch (e) {}
+  const out = {
+    deployed: IS_DEPLOYED, proxyOn: CLERK_PROXY,
+    publishableKey: mode(CLERK_PK), secretKey: mode(CLERK_SK), frontendApi,
+    proxyUrlSent: CLERK_PROXY ? publicOrigin(req) + "/__clerk" : "",
+    seen: { host: req.headers.host || "", forwardedHost: req.headers["x-forwarded-host"] || "", forwardedProto: req.headers["x-forwarded-proto"] || "" },
+  };
+  if (CLERK_SK) {
+    try {
+      const r = await fetch("https://api.clerk.com/v1/domains", { headers: { authorization: `Bearer ${CLERK_SK}` } });
+      const j = await r.json().catch(() => ({}));
+      out.clerkDomains = r.ok ? (j.data || []).map(d => ({ name: d.name, proxyUrl: d.proxy_url || "", satellite: !!d.is_satellite, frontendApi: d.frontend_api_url || "" }))
+        : { status: r.status, error: (j.errors && j.errors[0] && j.errors[0].code) || "" };
+    } catch (e) { out.clerkDomains = { error: String(e.message || e) }; }
+  }
+  res.set("Cache-Control", "no-store").json(out);
+});
 
 /* --- the signed-in person --- */
 app.get("/api/me", requireUser, (req, res) => {
