@@ -199,12 +199,13 @@ function renderWelcome() {
   if (st === 0) h = `<img src="${LOGO}" alt="" style="width:76px;height:76px;align-self:center">
     <h2 class="serif" style="font-size:28px;font-weight:500;text-align:center;line-height:1.2">Welcome. We’re glad you’re here.</h2>
     <p>Entrusted Companion is made for one purpose: to help you draw closer to God, and to let your character take shape in the real moments of your life — at work, at home, in what you carry and what you hope for.</p>
-    <p>It’s built on the book <i>Entrusted</i> and grounded in the Qur’an, alongside the wisdom of modern psychology and the great thinkers who saw the same truths. It’s for everyone who seeks God, wherever you are on the way.</p>
+    <p>It is a study guide for the book <i>Entrusted Living</i>, and a companion for reading, hearing and living the Qur’an. It is grounded in revelation, alongside the great thinkers and modern psychology. It’s for everyone who seeks God, wherever you are on the way.</p>
     <div class="soft fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">What you’ll find here</p>
-      <p><b style="color:var(--ink)">A journal that listens.</b> Write about your day. Your Companion reads it and reflects with you when you ask.</p>
-      <p><b style="color:var(--ink)">Guidance rooted in revelation,</b> with honest questions that help you know yourself.</p>
-      <p><b style="color:var(--ink)">The Forty Entrusted Virtues,</b> remembrance, and a ten-day reading and listening guide.</p>
-      <p><b style="color:var(--ink)">Prayer times and the Qibla</b> wherever you are.</p></div>
+      <p><b style="color:var(--ink)">A study guide for <i>Entrusted Living</i>.</b> The Seven Truths, the Forty Entrusted Virtues, and a ten-day reading and listening guide to the book.</p>
+      <p><b style="color:var(--ink)">The Qur’an, read and heard.</b> Every surah in Arabic and English, recited by the reciter you choose, with a study guide that connects each surah to your life.</p>
+      <p><b style="color:var(--ink)">Bring your life to the Qur’an.</b> Ask about a decision, a struggle or a question. Your Companion answers from the verses themselves, with the context to read them well, so their guidance can shape how you live.</p>
+      <p><b style="color:var(--ink)">Daily prayers.</b> Prayer times and the Qibla wherever you are, with duas and remembrance for the day.</p>
+      <p><b style="color:var(--ink)">A journal that listens.</b> Write about your day. Your Companion reads it and reflects with you when you ask.</p></div>
     <p>Come back often — after a hard conversation, before a decision, at the end of the day. Every return counts.</p>
     <p class="muted small">A few quick questions help your Companion know you. You can change any answer later in your profile.</p>
     ${nav("Let’s begin")}<button class="btn ghost" data-act="w-skip">Skip for now</button>`;
