@@ -53,5 +53,15 @@ if "--preview" in sys.argv:
 else:
     # The Replit build loads its server config and platform layer before the app script.
     i = t.rindex("<script>"); t = t[:i] + '<script src="config.js"></script>\n<script src="platform.js"></script>\n' + t[i:]
+    # Home-screen install: app name, icon and full-screen launch on iPhone and Android.
+    t = t.replace("<title>Entrusted Companion</title>", """<title>Entrusted Companion</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<meta name="theme-color" content="#F6F5EE">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Entrusted">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">""", 1)
     open(os.path.join(ROOT, "public/index.html"), "w").write(t)
 print(len(t), "bytes;", len(hadith), "hadith;", len(verses), "verses;", "14:7" in {v["ref"] for v in verses})

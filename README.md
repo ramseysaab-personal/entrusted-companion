@@ -54,3 +54,6 @@ The full app (Book, Virtues, Chat, Remember, Truths, journal, search, Qur'an) wi
 - **The Bible:** `public/data/bible.json` is the complete World English Bible (public domain, ebible.org), 31,103 verses. The Companion quotes the Bible only through its `get_bible` and `search_bible` tools.
 - Server code is `server.js`; the sign-in screen and the bridge to the server are `public/platform.js`; the admin console is `public/admin.html`.
 - Replit's own files (`.replit`, `replit.md`, `package-lock.json`) are not tracked, so Replit and GitHub don't fight over them.
+
+## Home-screen app
+`public/manifest.webmanifest` and the icons in `public/` (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `favicon-32.png`, made from `logo.svg` on the cream background) let people add the app to an iPhone or Android home screen, where it opens full-screen with the logo. `src/build.py` adds the tags to the Replit build only.
