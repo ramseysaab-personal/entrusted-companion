@@ -93,7 +93,8 @@ function viewSurah(n) {
   const s = sName(n); if (!s) return `<p class="empty">There are 114 surahs.</p>`;
   const vs = QURAN.list.filter(v => v[0] === n); const st = studyBySurah(n);
   const playing = S.qa && S.qa.s === n;
-  return `<article class="card fcol" style="text-align:center;align-items:center"><p class="kick">Surah ${n} · ${s[4]} āyāt</p>
+  const arrows = `<div class="row">${n > 1 ? `<a class="btn ghost sp" href="#surah-${n - 1}">← ${esc(sName(n - 1)[2])}</a>` : `<span class="sp"></span>`}${n < 114 ? `<a class="btn ghost sp" href="#surah-${n + 1}">${esc(sName(n + 1)[2])} →</a>` : `<span class="sp"></span>`}</div>`;
+  return `${arrows}<article class="card fcol" style="text-align:center;align-items:center"><p class="kick">Surah ${n} · ${s[4]} āyāt</p>
     <p lang="ar" class="arn" style="font-size:40px;line-height:1.3">${esc(s[1])}</p><h2 class="serif" style="font-size:24px;font-weight:500">${esc(s[2])} · ${esc(s[3])}</h2>
     <div class="row" style="width:100%"><button class="btn sp" data-act="qplay" data-s="${n}" data-a="1">${svg(playing && S.qa.on ? "stop" : "play", 16)} ${playing && S.qa.on ? "Stop" : "Play the surah"}</button>${st ? `<a class="btn sec sp" href="#study-${n}">Study it</a>` : ""}</div>
     <label class="small muted" for="q-reciter" style="display:flex;gap:8px;align-items:center">Reciter <select id="q-reciter" class="fi" style="min-height:36px;padding:4px 10px;width:auto;font-size:14px">${RECITERS.map(([k, l]) => `<option value="${k}"${reciter() === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label></article>
@@ -106,7 +107,7 @@ function viewSurah(n) {
     <p class="ven">${esc(v[3])}</p>
     ${verseLinks(n, v[1])}
     <div class="chips"><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="What this verse asks of me today: ">Reflect</button><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="My question about this verse: ">Ask</button><a class="chip out" href="https://quran.com/${n}/${v[1]}" target="_blank" rel="noopener">Tafsir</a></div></article>`).join("")}</div>
-  <div class="row">${n > 1 ? `<a class="btn ghost sp" href="#surah-${n - 1}">← ${esc(sName(n - 1)[2])}</a>` : `<span class="sp"></span>`}${n < 114 ? `<a class="btn ghost sp" href="#surah-${n + 1}">${esc(sName(n + 1)[2])} →</a>` : `<span class="sp"></span>`}</div>
+  ${arrows}
   <p class="note">Recitation: ${esc((RECITERS.find(r => r[0] === reciter()) || [])[1])}, via EveryAyah. English: Saheeh International.</p>`;
 }
 function showNote(i, ref) {

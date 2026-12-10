@@ -62,7 +62,7 @@ function profileCards() {
   <a class="card pcard" href="#place"><span class="sp"><span class="kick">Location and prayer</span>
     <span class="pl">${loc && loc.lat != null ? esc(placeName(loc) || "Your current location") : "Add your location"}</span>
     <span class="muted small">${n ? `Next: ${esc(n.label)} ${esc(ptime(loc, n.at))}` : "For prayer times, the Qibla, and your local time of day"}</span></span>${svg("chev", 18)}</a>
-  <a class="card pcard" href="#purpose"><span class="sp"><span class="kick">Your Entrusted purpose</span>
+  <a class="card pcard" href="#purpose"><span class="sp"><span class="kick">Your Entrusted identity and purpose</span>
     ${pu && pu.statement ? `<span class="pl serif" style="font-weight:500;font-size:18px">${esc(pu.identity || "I am an entrusted servant of God.")}</span><span class="muted small">Revisit it as your season changes</span>` : `<span class="pl">Write your purpose statement</span><span class="muted small">Who you answer to, how you’ll respond, and what’s in your hands now</span>`}</span>${svg("chev", 18)}</a>`;
 }
 
@@ -146,7 +146,8 @@ function viewPurpose() {
   const nav = (next = "Continue") => `<div class="row">${st ? `<button class="btn sec sp" data-act="pp-back">Back</button>` : ""}<button class="btn sp" data-act="${st === 4 ? "pp-save" : "pp-next"}">${next}</button></div>`;
   if (st === 0) return `${dots}<p class="kick">Who am I answering to?</p><h2 class="serif" style="font-size:26px;font-weight:500">Begin with whom you belong to</h2>
     <div class="soft reading"><p>There is one <i>I am</i> I want to keep, because no outcome gave it to me and no outcome can take it away: I am God’s honored and entrusted servant. Everything else, I carry. My roles and performance were never my core identity. They were expressions of it.</p><p class="muted small" style="margin-top:6px">Entrusted, Chapter 4</p></div>
-    <label class="fl" for="pp-identity">Your first line</label><textarea id="pp-identity" class="fi" rows="2" data-pp="identity">${esc(pp.identity)}</textarea>${nav()}`;
+    <label class="fl" for="pp-identity">Your first line</label><textarea id="pp-identity" class="fi" rows="2" data-pp="identity">${esc(pp.identity)}</textarea>
+    <button class="btn ghost" data-act="who" style="width:auto;align-self:flex-start">${svg("chat", 16)} Not sure yet? Talk it through in “Who am I?”</button>${nav()}`;
   if (st === 1) return `${dots}<p class="kick">How will I respond faithfully?</p><h2 class="serif" style="font-size:26px;font-weight:500">Name how you’ll carry it</h2>
     <p class="muted">Receive, respond, release, return. Keep the book’s line or put it in your own words.</p>
     <label class="fl" for="pp-practice">Your second line</label><textarea id="pp-practice" class="fi" rows="4" data-pp="practice">${esc(pp.practice)}</textarea>${nav()}`;
@@ -166,13 +167,13 @@ function viewPurpose() {
     <p class="note" style="text-align:left">Begin with what you understand and revise as life changes.</p>${nav("Save my statement")}`;
 }
 function purposeDone(pu) {
-  return `<article class="card fcol" style="gap:12px"><p class="kick">My Entrusted purpose</p>
+  return `<article class="card fcol" style="gap:12px"><p class="kick">My Entrusted identity and purpose</p>
     ${[pu.identity, pu.practice, pu.season].filter(Boolean).map((l, i) => `<p class="serif" style="font-size:${i ? 18 : 22}px;line-height:1.45;color:var(--ink)">${esc(l)}</p>`).join("")}
     ${pu.mission ? `<p><span class="kick" style="color:var(--ol800)">Mission</span><br>${esc(pu.mission)}</p>` : ""}${pu.vision ? `<p><span class="kick" style="color:var(--ol800)">Vision</span><br>${esc(pu.vision)}</p>` : ""}
     ${(pu.roles || []).length ? `<div class="chips">${pu.roles.map(r => `<span class="chip">${esc(r)}</span>`).join("")}</div>` : ""}
     <p class="note" style="text-align:left">Written ${esc(fmtDate(pu.at))}. Who am I answering to? How will I respond faithfully? What has been placed in my hands in this season?</p></article>
   <button class="btn sec" data-act="pp-edit">Revisit and revise</button>
-  <button class="btn ghost" data-act="writeprompt" data-p="Reflecting on my Entrusted purpose statement: ">Talk it through with your Companion</button>`;
+  <button class="btn ghost" data-act="who">${svg("chat", 16)} Talk it through in “Who am I?”</button>`;
 }
 async function ppDraft() {
   if (!S.sample || S.ppBusy) return; const pp = S.pp; S.ppBusy = true; render();

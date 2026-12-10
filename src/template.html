@@ -214,6 +214,7 @@ const IC = {
   quran: '<path d="M12 8.2C10.2 6.9 7.6 6.4 4.6 6.6v7.6c3-.2 5.6.3 7.4 1.6 1.8-1.3 4.4-1.8 7.4-1.6V6.6c-3-.2-5.6.3-7.4 1.6z"/><path d="M12 8.2v7.6"/><path d="M6.5 21l9-5.2M17.5 21l-9-5.2"/><path d="M13.4 1.9a1.9 1.9 0 1 0 1.6 3 1.5 1.5 0 1 1-1.6-3z" fill="currentColor" stroke="none"/>',
   bulb: '<path d="M9.2 16.6c0-1.9-2.6-3.1-2.6-6.1a5.4 5.4 0 0 1 10.8 0c0 3-2.6 4.2-2.6 6.1z"/><path d="M9.6 19h4.8M10.6 21.2h2.8"/><path d="M12 1.6v1.6M4.4 4.4l1.1 1.1M19.6 4.4l-1.1 1.1M2.4 10.5H4M20 10.5h1.6"/><path d="M10.2 11.2c.6-.9 1.2-.9 1.8 0s1.2.9 1.8 0"/>',
   share: '<path d="M12 3.5v11"/><path d="M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5v10h11v-10H16"/>',
+  tack: '<path d="M9 3.5h6l-1 5.5 3.5 3.5h-11L10 9z"/><path d="M12 12.5v8"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   spark: '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', plus: '<path d="M12 5v14M5 12h14"/>',
@@ -374,9 +375,9 @@ async function chat(e, text) {
   e.thread = e.thread || [];
   if (text) e.thread.push({ role: "user", content: text, t: Date.now() });
   S.busy[e.id] = "chat"; S.streaming = { id: e.id, text: "" }; await Store.putEntry(e);
-  const ctx = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe conversation began from this ${e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
+  const ctx = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe conversation began from this ${e.kind === "identity" ? "invitation" : e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
 ${sitBlock(lastUser(e))}
-${ctxLine(e)}
+${ctxLine(e)}${idCtx(e)}
 ${e.auto && (e.thread || []).filter(m => m.role === "assistant").length === 0 ? "This entry is a question. Answer it directly and fully now, in a warm, conversational voice. Then, on its own line, ask if they would like to reflect on it together." : ""}
 Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently through: name the pull, remember who they are before God, one faithful step, release. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter); search_quran and get_verses give the exact text of any verse; find_situation and find_quote search the Entrusted knowledge base; get_bible and search_bible give exact Bible wording. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
   const turns = [{ role: "user", content: ctx }];
@@ -396,7 +397,7 @@ Answer their latest message directly first. If they ask something ordinary, help
   catch (err) { if (err && err.text) e.thread.push({ role: "assistant", content: err.text + "\n\n(interrupted)", t: Date.now() }); if (!err || err.code !== "cancelled") toast(aiError(err)); }
   delete S.busy[e.id]; S.streaming = null; chatCtl = null; e.reflected = true; await Store.putEntry(e);
 }
-function paintStream() { const el = $("#stream"); if (el && S.streaming) { el.innerHTML = md(splitTags(S.streaming.text).body); } }
+function paintStream() { const el = $("#stream"); if (el && S.streaming) { el.innerHTML = ansHTML(splitTags(S.streaming.text).body); } }
 const refLinks = h => h.replace(/\((?:Qur’an |Qur'an |Q )?(\d{1,3}):(\d{1,3})(?:[–-](\d{1,3}))?\)/g, (m, s, a, b) => +s <= 114 ? `(<button class="vref" data-act="verse" data-r="${s}:${a}${b ? "–" + b : ""}">${s}:${a}${b ? "–" + b : ""}</button>)` : m);
 function md(t) { return esc(t).split(/\n{2,}/).map(p => "<p>" + refLinks(p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")) + "</p>").join(""); }
 

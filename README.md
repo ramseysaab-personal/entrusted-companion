@@ -60,3 +60,6 @@ The full app (Book, Virtues, Chat, Remember, Truths, journal, search, Qur'an) wi
 
 ## Sharing
 `src/views_share.js`: "Share this virtue / truth / study" buttons, "Invite someone" (Profile) and "Share Entrusted with someone" (home). Phones open their own share sheet; elsewhere a sheet offers text message, email and copy. Shared links open that page, including after sign-in and the first-time welcome. `src/build.py` adds link-preview tags (`og-image.png`) so a pasted link shows the logo and title; set `SITE_URL` when the app moves to its own domain.
+
+## Who am I?
+`src/views_identity.js`: a guided identity conversation (Profile → "Who am I?", or the gold chip on home) grounded in the book's Chapter 4 and Chapter 36. It is pinned to the top of the journal (any entry can be pinned), and when the Companion drafts the three-line Entrusted identity statement in an `[[identity]]…[[/identity]]` block, the person can save it to Profile with one tap.

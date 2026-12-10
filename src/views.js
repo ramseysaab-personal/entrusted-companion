@@ -1,11 +1,11 @@
 /* ---------- views ---------- */
 const STARTERS = [["My day", "Today "], ["Grateful for…", "I’m grateful for "], ["A challenge", "I’m struggling with "], ["I noticed…", "I noticed in myself "], ["Tomorrow", "Tomorrow I want to "], ["Ask the Qur’an", "What does the Qur’an say about "], ["Ask the book", "What does Entrusted say about "], ["Define a term", "What does the book mean by "]];
-const KIND = { journal: "Journal", question: "Asked", journal_with_question: "Journal", crisis: "Care" };
+const KIND = { journal: "Journal", question: "Asked", journal_with_question: "Journal", crisis: "Care", identity: "Who am I?" };
 function greeting() { const h = new Date().getHours(); return (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + (S.name ? `, ${S.name}.` : "."); }
 const due = () => S.intentions.filter(i => i.status === "open" && i.due <= today()).sort((a, b) => a.created - b.created);
 
 function viewHome() {
-  const ents = S.entries;
+  const ents = S.entries.filter(e => !e.pinned); const pins = S.entries.filter(e => e.pinned);
   const ints = due();
   return `${S.local ? `<p class="note">${esc(S.localMsg)}</p>` : ""}
 ${S.welcomed ? homeWelcome() : `<p class="serif" style="font-size:24px;line-height:1.2;color:var(--ink)">${esc(greeting())}</p>`}
@@ -14,25 +14,26 @@ ${installTip()}
 <div class="card composer">
   <span style="font-size:17px;font-weight:600;color:var(--ink)">What’s on your mind and heart today?</span>
   <a href="#write" class="fakein" aria-label="Start a new entry"><span class="sp">Tell me about your day, a gratitude, a challenge, what’s ahead. Ask anything about your life, the Qur’an or the Entrusted book.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
-  <div class="chips">${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
+  <div class="chips">${identityEntry() ? "" : `<button class="chip gold" data-act="who">Who am I?</button>`}${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
 </div>
+${pins.length ? `<section aria-label="Pinned"><p class="kick" style="margin:2px 0 6px;display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pins.map(entryRow).join("")}</section>` : ""}
 ${ints.length ? `<section class="card" aria-label="Today’s intentions"><p class="kick">Today’s intentions</p>
   ${ints.map(i => `<div class="int"><span class="sp" style="font-size:15px"><b style="color:var(--ink)">${esc(i.kind)}.</b> ${esc(i.text)}</span>
   <button class="mini" data-act="int-done" data-id="${i.id}" aria-label="Done: ${esc(i.text)}">${svg("check", 16, 2.2)}</button>
   <button class="mini" data-act="int-later" data-id="${i.id}">Not yet</button></div>`).join("")}
   <p class="note" style="text-align:left;margin-top:6px">No scores. If today didn’t allow it, return to it tomorrow.</p></section>` : ""}
 <div class="row" style="margin-top:4px"><h2 class="sp">Your reflections, chats, and intentions</h2></div>
-${ents.length ? ents.map(entryRow).join("") : `<p class="empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}
+${ents.length ? ents.map(entryRow).join("") : pins.length ? "" : `<p class="empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}
 <button class="btn ghost" data-act="share" data-r="invite" style="margin-top:8px">${svg("share", 16)} Share Entrusted with someone</button>`;
 }
 function entryRow(e) {
   const d = new Date(e.created);
   const kind = KIND[e.kind] || "Journal";
-  const kc = kind === "Asked" ? "gold" : "";
+  const kc = kind === "Asked" || e.kind === "identity" ? "gold" : "";
   return `<a class="tl" href="#entry-${e.id}">
   <span class="d"><b>${d.getDate()}</b><span>${d.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase()}</span></span>
   <span style="flex:1;display:flex;flex-direction:column;gap:5px">
-    <span class="chips"><span class="chip ${kc}" style="min-height:24px;padding:2px 10px;font-size:12px">${kind}</span>${(e.themes || []).slice(0, 2).map(t => `<span class="chip out" style="min-height:24px;padding:2px 10px;font-size:12px">${esc(t)}</span>`).join("")}</span>
+    <span class="chips"><span class="chip ${kc}" style="min-height:24px;padding:2px 10px;font-size:12px">${kind}</span>${e.pinned ? `<span class="chip out" style="min-height:24px;padding:2px 8px;font-size:12px" aria-label="Pinned">${svg("tack", 12)}</span>` : ""}${(e.themes || []).slice(0, 2).map(t => `<span class="chip out" style="min-height:24px;padding:2px 10px;font-size:12px">${esc(t)}</span>`).join("")}</span>
     <span class="t">${esc(e.title || firstWords(e.text))}</span>
     <span class="p">${esc(e.text)}</span>
     ${e.status === "reading" ? `<span class="rf dots">Your Companion is reading</span>` : e.reflected ? `<span class="rf">${svg("leaf", 13)} Reflected with your Companion</span>` : ""}
@@ -64,7 +65,7 @@ function viewEntry(e) {
   else if (e.status === "nocomp") comp = `<p class="note">The Companion isn’t available here. Your entry is saved.</p>`;
   else if (e.status === "error") comp = `${bubble(`<p>${esc(e.err || "The Companion couldn’t read this just now.")}</p>`)}<button class="btn sec" data-act="retry" data-id="${e.id}">Try again</button>`;
   else if (e.status === "ready") {
-    if (e.auto) comp = "";
+    if (e.auto || e.kind === "identity") comp = "";
     else if (e.kind === "crisis") comp = bubble(`<p>${esc(e.ack)}</p>`) + careCard();
     else comp = bubble(`<p>${esc(e.ack)}</p>${e.offer && !e.reflection && !thread.length ? `<p style="font-weight:600;color:var(--ink)">${esc(e.offer)}</p>` : ""}`);
     const fresh = !e.reflection && !thread.length && !busy && !e.dismissed && e.kind !== "crisis";
@@ -79,17 +80,18 @@ function viewEntry(e) {
   }
   if (busy === "reflect") comp += bubble(`<p class="dots">Reflecting with you</p>`);
   const r = e.reflection;
-  return `${sessionNotes(e)}<article class="card" style="display:flex;flex-direction:column;gap:8px">
-  <p class="note" style="text-align:left">${esc(fmtDate(e.created))} · ${esc(fmtTime(e.created))}</p>
+  return `${sessionNotes(e)}${e.kind === "identity" ? identityHeader(e) : `<article class="card" style="display:flex;flex-direction:column;gap:8px">
+  <div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(e.created))} · ${esc(fmtTime(e.created))}</p>${pinButton(e)}</div>
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   <p style="white-space:pre-wrap">${esc(e.text)}</p>
   ${(e.themes || []).length ? `<div class="chips">${e.themes.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
-</article>
+</article>`}
 ${comp}
 ${r ? reflectionHTML(e) : ""}
-${thread.map(m => m.role === "user" ? `<div class="me">${esc(m.content)}</div>` : (x => bubble(`<div class="ans">${md(x.body)}</div>${tagChips(x.tags)}`))(splitTags(m.content))).join("")}
+${thread.map(m => m.role === "user" ? `<div class="me">${esc(m.content)}</div>` : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`))(splitTags(m.content))).join("")}
 ${e.auto && !r && !busy && thread.some(m => m.role === "assistant") && thread.filter(m => m.role === "user").length === 0 ? `<div class="chips" style="margin-left:40px"><button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Yes, reflect with me</button><button class="chip" data-act="plan" data-id="${e.id}">Help me plan a faithful step</button></div>` : ""}
-${busy === "chat" ? bubble(`<div class="ans" id="stream">${S.streaming && S.streaming.text ? md(S.streaming.text) : `<p class="dots">Thinking</p>`}</div>`) : ""}
+${busy === "chat" ? bubble(`<div class="ans" id="stream">${S.streaming && S.streaming.text ? ansHTML(splitTags(S.streaming.text).body) : `<p class="dots">Thinking</p>`}</div>`) : ""}
+${e.kind === "identity" && !thread.some(m => m.role === "user") && !busy && S.sample ? `<div class="chips" style="margin-left:40px">${["I’d say my job or my title", "A father, a mother, a husband, a wife", "Honestly, I don’t know", "I’m not sure who I am anymore"].map(p => `<button class="chip" data-act="id-quick" data-id="${e.id}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""}
 ${e.status === "ready" && S.sample && (r || thread.length || e.dismissed || e.kind === "crisis") ? `<div style="height:70px"></div><form class="reply" data-id="${e.id}" onsubmit="return false">
   <label for="r-text" style="position:absolute;left:-9999px">Message your Companion</label>
   <textarea id="r-text" rows="1" placeholder="${thread.length || r ? "Keep talking…" : "Talk it through…"}"></textarea>
@@ -230,6 +232,12 @@ function viewVirtue(v) {
 
 const DECL_OPEN = ["Bismillāh al-Raḥmān al-Raḥīm. In the name of God — the Most Compassionate, the Most Merciful.", "I declare my intent to live entrusted to God, in His name. Bismillāh.", "Life is a trust from God, not a verdict. I do not need life to prove who I am. I need to faithfully respond to the life God has entrusted to me."];
 const DECL_CLOSE = ["I keep prayer close. As long as I’m still able to pray, I’m okay. I pray to return to Him with a sound heart.", "In God’s name, I accept this trust and release the rest to Him. I trust in God, and to Him I will return.", "Bismillāh. May God be pleased with my effort and guide me along the straight path.", "Today, I choose to live entrusted to God."];
+/* From the book's appendix: "What the Entrusted Living Declaration Means" and "Interfaith Invitation". */
+const DECL_MEANS = `<div class="soft fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">What signing means</p>
+  <p>This declaration is a personal letter of intention. It is not a religious vow, a new creed, a binding oath, or a contract through which you earn God’s favor. It asks for no promise of perfection and offers no guarantee of ease.</p>
+  <p class="serif" style="font-size:18px;color:var(--ink)"><i>This is not a contract to earn God’s reward. It is your intent to align with God’s reality.</i></p>
+  <p>The Seven Truths are offered to every reader, whatever your faith. Calling them universal does not mean all faiths teach identical doctrines, and signing does not ask you to leave or change yours. It says that you hold these truths and intend to live by them before God. Read them alongside your own scripture, and carry into prayer only what you can honestly affirm.</p>
+  <p>If you drift from these words, the answer is not shame. The answer is return.</p></div>`;
 function viewTruths() {
   const start = new Date(new Date().getFullYear(), 0, 0); const doy = Math.floor((Date.now() - start) / 864e5); const t = TRUTHS[doy % 7];
   const signed = S.profile.signed;
@@ -240,6 +248,7 @@ function viewTruths() {
   ${TRUTHS.map(x => `<a class="truth tl2" href="#truth-${x.number}"><span class="num">${x.number}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title)}</span><span class="muted small">${esc(x.subtitle)}</span></span>${svg("chev", 16)}</a>`).join("")}</section>
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>The Entrusted Living Declaration</h2>
   ${signed ? `<p>You signed the Declaration on <b>${esc(new Date(signed).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }))}</b>. Return to it whenever you need to remember.</p>` : `<p class="muted">Read it slowly. Sign it when you can honestly affirm it. It stays private to you.</p>`}
+  ${signed ? `<details><summary style="cursor:pointer;font-weight:600;color:var(--ol800)">What signing means</summary><div style="margin-top:10px">${DECL_MEANS}</div></details>` : DECL_MEANS}
   <details><summary style="cursor:pointer;font-weight:600;color:var(--ol800)">Read the Declaration</summary>
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">${DECL_OPEN.map(l => `<p class="serif" style="font-size:18px">${esc(l)}</p>`).join("")}
     ${TRUTHS.map(x => `<p><b style="color:var(--ink)">${x.number}. ${esc(x.title)}.</b> ${esc(x.subtitle)}</p>`).join("")}
@@ -290,6 +299,7 @@ function viewProfile() {
   const rem = S.entries.filter(e => e.title);
   return `<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
+  ${whoCard()}
   ${profileCards()}
   ${inviteCard()}
   <section class="card"><h2>What the Companion remembers</h2>

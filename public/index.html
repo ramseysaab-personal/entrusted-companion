@@ -248,6 +248,7 @@ const IC = {
   quran: '<path d="M12 8.2C10.2 6.9 7.6 6.4 4.6 6.6v7.6c3-.2 5.6.3 7.4 1.6 1.8-1.3 4.4-1.8 7.4-1.6V6.6c-3-.2-5.6.3-7.4 1.6z"/><path d="M12 8.2v7.6"/><path d="M6.5 21l9-5.2M17.5 21l-9-5.2"/><path d="M13.4 1.9a1.9 1.9 0 1 0 1.6 3 1.5 1.5 0 1 1-1.6-3z" fill="currentColor" stroke="none"/>',
   bulb: '<path d="M9.2 16.6c0-1.9-2.6-3.1-2.6-6.1a5.4 5.4 0 0 1 10.8 0c0 3-2.6 4.2-2.6 6.1z"/><path d="M9.6 19h4.8M10.6 21.2h2.8"/><path d="M12 1.6v1.6M4.4 4.4l1.1 1.1M19.6 4.4l-1.1 1.1M2.4 10.5H4M20 10.5h1.6"/><path d="M10.2 11.2c.6-.9 1.2-.9 1.8 0s1.2.9 1.8 0"/>',
   share: '<path d="M12 3.5v11"/><path d="M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5v10h11v-10H16"/>',
+  tack: '<path d="M9 3.5h6l-1 5.5 3.5 3.5h-11L10 9z"/><path d="M12 12.5v8"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   spark: '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', plus: '<path d="M12 5v14M5 12h14"/>',
@@ -666,9 +667,9 @@ async function chat(e, text) {
   e.thread = e.thread || [];
   if (text) e.thread.push({ role: "user", content: text, t: Date.now() });
   S.busy[e.id] = "chat"; S.streaming = { id: e.id, text: "" }; await Store.putEntry(e);
-  const ctx = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe conversation began from this ${e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
+  const ctx = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe conversation began from this ${e.kind === "identity" ? "invitation" : e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
 ${sitBlock(lastUser(e))}
-${ctxLine(e)}
+${ctxLine(e)}${idCtx(e)}
 ${e.auto && (e.thread || []).filter(m => m.role === "assistant").length === 0 ? "This entry is a question. Answer it directly and fully now, in a warm, conversational voice. Then, on its own line, ask if they would like to reflect on it together." : ""}
 Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently through: name the pull, remember who they are before God, one faithful step, release. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter); search_quran and get_verses give the exact text of any verse; find_situation and find_quote search the Entrusted knowledge base; get_bible and search_bible give exact Bible wording. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
   const turns = [{ role: "user", content: ctx }];
@@ -688,7 +689,7 @@ Answer their latest message directly first. If they ask something ordinary, help
   catch (err) { if (err && err.text) e.thread.push({ role: "assistant", content: err.text + "\n\n(interrupted)", t: Date.now() }); if (!err || err.code !== "cancelled") toast(aiError(err)); }
   delete S.busy[e.id]; S.streaming = null; chatCtl = null; e.reflected = true; await Store.putEntry(e);
 }
-function paintStream() { const el = $("#stream"); if (el && S.streaming) { el.innerHTML = md(splitTags(S.streaming.text).body); } }
+function paintStream() { const el = $("#stream"); if (el && S.streaming) { el.innerHTML = ansHTML(splitTags(S.streaming.text).body); } }
 const refLinks = h => h.replace(/\((?:Qur’an |Qur'an |Q )?(\d{1,3}):(\d{1,3})(?:[–-](\d{1,3}))?\)/g, (m, s, a, b) => +s <= 114 ? `(<button class="vref" data-act="verse" data-r="${s}:${a}${b ? "–" + b : ""}">${s}:${a}${b ? "–" + b : ""}</button>)` : m);
 function md(t) { return esc(t).split(/\n{2,}/).map(p => "<p>" + refLinks(p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")) + "</p>").join(""); }
 
@@ -757,12 +758,12 @@ function page(r) {
 }
 /* ---------- views ---------- */
 const STARTERS = [["My day", "Today "], ["Grateful for…", "I’m grateful for "], ["A challenge", "I’m struggling with "], ["I noticed…", "I noticed in myself "], ["Tomorrow", "Tomorrow I want to "], ["Ask the Qur’an", "What does the Qur’an say about "], ["Ask the book", "What does Entrusted say about "], ["Define a term", "What does the book mean by "]];
-const KIND = { journal: "Journal", question: "Asked", journal_with_question: "Journal", crisis: "Care" };
+const KIND = { journal: "Journal", question: "Asked", journal_with_question: "Journal", crisis: "Care", identity: "Who am I?" };
 function greeting() { const h = new Date().getHours(); return (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + (S.name ? `, ${S.name}.` : "."); }
 const due = () => S.intentions.filter(i => i.status === "open" && i.due <= today()).sort((a, b) => a.created - b.created);
 
 function viewHome() {
-  const ents = S.entries;
+  const ents = S.entries.filter(e => !e.pinned); const pins = S.entries.filter(e => e.pinned);
   const ints = due();
   return `${S.local ? `<p class="note">${esc(S.localMsg)}</p>` : ""}
 ${S.welcomed ? homeWelcome() : `<p class="serif" style="font-size:24px;line-height:1.2;color:var(--ink)">${esc(greeting())}</p>`}
@@ -771,25 +772,26 @@ ${installTip()}
 <div class="card composer">
   <span style="font-size:17px;font-weight:600;color:var(--ink)">What’s on your mind and heart today?</span>
   <a href="#write" class="fakein" aria-label="Start a new entry"><span class="sp">Tell me about your day, a gratitude, a challenge, what’s ahead. Ask anything about your life, the Qur’an or the Entrusted book.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
-  <div class="chips">${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
+  <div class="chips">${identityEntry() ? "" : `<button class="chip gold" data-act="who">Who am I?</button>`}${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
 </div>
+${pins.length ? `<section aria-label="Pinned"><p class="kick" style="margin:2px 0 6px;display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pins.map(entryRow).join("")}</section>` : ""}
 ${ints.length ? `<section class="card" aria-label="Today’s intentions"><p class="kick">Today’s intentions</p>
   ${ints.map(i => `<div class="int"><span class="sp" style="font-size:15px"><b style="color:var(--ink)">${esc(i.kind)}.</b> ${esc(i.text)}</span>
   <button class="mini" data-act="int-done" data-id="${i.id}" aria-label="Done: ${esc(i.text)}">${svg("check", 16, 2.2)}</button>
   <button class="mini" data-act="int-later" data-id="${i.id}">Not yet</button></div>`).join("")}
   <p class="note" style="text-align:left;margin-top:6px">No scores. If today didn’t allow it, return to it tomorrow.</p></section>` : ""}
 <div class="row" style="margin-top:4px"><h2 class="sp">Your reflections, chats, and intentions</h2></div>
-${ents.length ? ents.map(entryRow).join("") : `<p class="empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}
+${ents.length ? ents.map(entryRow).join("") : pins.length ? "" : `<p class="empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}
 <button class="btn ghost" data-act="share" data-r="invite" style="margin-top:8px">${svg("share", 16)} Share Entrusted with someone</button>`;
 }
 function entryRow(e) {
   const d = new Date(e.created);
   const kind = KIND[e.kind] || "Journal";
-  const kc = kind === "Asked" ? "gold" : "";
+  const kc = kind === "Asked" || e.kind === "identity" ? "gold" : "";
   return `<a class="tl" href="#entry-${e.id}">
   <span class="d"><b>${d.getDate()}</b><span>${d.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase()}</span></span>
   <span style="flex:1;display:flex;flex-direction:column;gap:5px">
-    <span class="chips"><span class="chip ${kc}" style="min-height:24px;padding:2px 10px;font-size:12px">${kind}</span>${(e.themes || []).slice(0, 2).map(t => `<span class="chip out" style="min-height:24px;padding:2px 10px;font-size:12px">${esc(t)}</span>`).join("")}</span>
+    <span class="chips"><span class="chip ${kc}" style="min-height:24px;padding:2px 10px;font-size:12px">${kind}</span>${e.pinned ? `<span class="chip out" style="min-height:24px;padding:2px 8px;font-size:12px" aria-label="Pinned">${svg("tack", 12)}</span>` : ""}${(e.themes || []).slice(0, 2).map(t => `<span class="chip out" style="min-height:24px;padding:2px 10px;font-size:12px">${esc(t)}</span>`).join("")}</span>
     <span class="t">${esc(e.title || firstWords(e.text))}</span>
     <span class="p">${esc(e.text)}</span>
     ${e.status === "reading" ? `<span class="rf dots">Your Companion is reading</span>` : e.reflected ? `<span class="rf">${svg("leaf", 13)} Reflected with your Companion</span>` : ""}
@@ -821,7 +823,7 @@ function viewEntry(e) {
   else if (e.status === "nocomp") comp = `<p class="note">The Companion isn’t available here. Your entry is saved.</p>`;
   else if (e.status === "error") comp = `${bubble(`<p>${esc(e.err || "The Companion couldn’t read this just now.")}</p>`)}<button class="btn sec" data-act="retry" data-id="${e.id}">Try again</button>`;
   else if (e.status === "ready") {
-    if (e.auto) comp = "";
+    if (e.auto || e.kind === "identity") comp = "";
     else if (e.kind === "crisis") comp = bubble(`<p>${esc(e.ack)}</p>`) + careCard();
     else comp = bubble(`<p>${esc(e.ack)}</p>${e.offer && !e.reflection && !thread.length ? `<p style="font-weight:600;color:var(--ink)">${esc(e.offer)}</p>` : ""}`);
     const fresh = !e.reflection && !thread.length && !busy && !e.dismissed && e.kind !== "crisis";
@@ -836,17 +838,18 @@ function viewEntry(e) {
   }
   if (busy === "reflect") comp += bubble(`<p class="dots">Reflecting with you</p>`);
   const r = e.reflection;
-  return `${sessionNotes(e)}<article class="card" style="display:flex;flex-direction:column;gap:8px">
-  <p class="note" style="text-align:left">${esc(fmtDate(e.created))} · ${esc(fmtTime(e.created))}</p>
+  return `${sessionNotes(e)}${e.kind === "identity" ? identityHeader(e) : `<article class="card" style="display:flex;flex-direction:column;gap:8px">
+  <div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(e.created))} · ${esc(fmtTime(e.created))}</p>${pinButton(e)}</div>
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   <p style="white-space:pre-wrap">${esc(e.text)}</p>
   ${(e.themes || []).length ? `<div class="chips">${e.themes.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
-</article>
+</article>`}
 ${comp}
 ${r ? reflectionHTML(e) : ""}
-${thread.map(m => m.role === "user" ? `<div class="me">${esc(m.content)}</div>` : (x => bubble(`<div class="ans">${md(x.body)}</div>${tagChips(x.tags)}`))(splitTags(m.content))).join("")}
+${thread.map(m => m.role === "user" ? `<div class="me">${esc(m.content)}</div>` : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`))(splitTags(m.content))).join("")}
 ${e.auto && !r && !busy && thread.some(m => m.role === "assistant") && thread.filter(m => m.role === "user").length === 0 ? `<div class="chips" style="margin-left:40px"><button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Yes, reflect with me</button><button class="chip" data-act="plan" data-id="${e.id}">Help me plan a faithful step</button></div>` : ""}
-${busy === "chat" ? bubble(`<div class="ans" id="stream">${S.streaming && S.streaming.text ? md(S.streaming.text) : `<p class="dots">Thinking</p>`}</div>`) : ""}
+${busy === "chat" ? bubble(`<div class="ans" id="stream">${S.streaming && S.streaming.text ? ansHTML(splitTags(S.streaming.text).body) : `<p class="dots">Thinking</p>`}</div>`) : ""}
+${e.kind === "identity" && !thread.some(m => m.role === "user") && !busy && S.sample ? `<div class="chips" style="margin-left:40px">${["I’d say my job or my title", "A father, a mother, a husband, a wife", "Honestly, I don’t know", "I’m not sure who I am anymore"].map(p => `<button class="chip" data-act="id-quick" data-id="${e.id}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""}
 ${e.status === "ready" && S.sample && (r || thread.length || e.dismissed || e.kind === "crisis") ? `<div style="height:70px"></div><form class="reply" data-id="${e.id}" onsubmit="return false">
   <label for="r-text" style="position:absolute;left:-9999px">Message your Companion</label>
   <textarea id="r-text" rows="1" placeholder="${thread.length || r ? "Keep talking…" : "Talk it through…"}"></textarea>
@@ -987,6 +990,12 @@ function viewVirtue(v) {
 
 const DECL_OPEN = ["Bismillāh al-Raḥmān al-Raḥīm. In the name of God — the Most Compassionate, the Most Merciful.", "I declare my intent to live entrusted to God, in His name. Bismillāh.", "Life is a trust from God, not a verdict. I do not need life to prove who I am. I need to faithfully respond to the life God has entrusted to me."];
 const DECL_CLOSE = ["I keep prayer close. As long as I’m still able to pray, I’m okay. I pray to return to Him with a sound heart.", "In God’s name, I accept this trust and release the rest to Him. I trust in God, and to Him I will return.", "Bismillāh. May God be pleased with my effort and guide me along the straight path.", "Today, I choose to live entrusted to God."];
+/* From the book's appendix: "What the Entrusted Living Declaration Means" and "Interfaith Invitation". */
+const DECL_MEANS = `<div class="soft fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">What signing means</p>
+  <p>This declaration is a personal letter of intention. It is not a religious vow, a new creed, a binding oath, or a contract through which you earn God’s favor. It asks for no promise of perfection and offers no guarantee of ease.</p>
+  <p class="serif" style="font-size:18px;color:var(--ink)"><i>This is not a contract to earn God’s reward. It is your intent to align with God’s reality.</i></p>
+  <p>The Seven Truths are offered to every reader, whatever your faith. Calling them universal does not mean all faiths teach identical doctrines, and signing does not ask you to leave or change yours. It says that you hold these truths and intend to live by them before God. Read them alongside your own scripture, and carry into prayer only what you can honestly affirm.</p>
+  <p>If you drift from these words, the answer is not shame. The answer is return.</p></div>`;
 function viewTruths() {
   const start = new Date(new Date().getFullYear(), 0, 0); const doy = Math.floor((Date.now() - start) / 864e5); const t = TRUTHS[doy % 7];
   const signed = S.profile.signed;
@@ -997,6 +1006,7 @@ function viewTruths() {
   ${TRUTHS.map(x => `<a class="truth tl2" href="#truth-${x.number}"><span class="num">${x.number}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title)}</span><span class="muted small">${esc(x.subtitle)}</span></span>${svg("chev", 16)}</a>`).join("")}</section>
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>The Entrusted Living Declaration</h2>
   ${signed ? `<p>You signed the Declaration on <b>${esc(new Date(signed).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }))}</b>. Return to it whenever you need to remember.</p>` : `<p class="muted">Read it slowly. Sign it when you can honestly affirm it. It stays private to you.</p>`}
+  ${signed ? `<details><summary style="cursor:pointer;font-weight:600;color:var(--ol800)">What signing means</summary><div style="margin-top:10px">${DECL_MEANS}</div></details>` : DECL_MEANS}
   <details><summary style="cursor:pointer;font-weight:600;color:var(--ol800)">Read the Declaration</summary>
     <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">${DECL_OPEN.map(l => `<p class="serif" style="font-size:18px">${esc(l)}</p>`).join("")}
     ${TRUTHS.map(x => `<p><b style="color:var(--ink)">${x.number}. ${esc(x.title)}.</b> ${esc(x.subtitle)}</p>`).join("")}
@@ -1047,6 +1057,7 @@ function viewProfile() {
   const rem = S.entries.filter(e => e.title);
   return `<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
+  ${whoCard()}
   ${profileCards()}
   ${inviteCard()}
   <section class="card"><h2>What the Companion remembers</h2>
@@ -1200,7 +1211,7 @@ function profileCards() {
   <a class="card pcard" href="#place"><span class="sp"><span class="kick">Location and prayer</span>
     <span class="pl">${loc && loc.lat != null ? esc(placeName(loc) || "Your current location") : "Add your location"}</span>
     <span class="muted small">${n ? `Next: ${esc(n.label)} ${esc(ptime(loc, n.at))}` : "For prayer times, the Qibla, and your local time of day"}</span></span>${svg("chev", 18)}</a>
-  <a class="card pcard" href="#purpose"><span class="sp"><span class="kick">Your Entrusted purpose</span>
+  <a class="card pcard" href="#purpose"><span class="sp"><span class="kick">Your Entrusted identity and purpose</span>
     ${pu && pu.statement ? `<span class="pl serif" style="font-weight:500;font-size:18px">${esc(pu.identity || "I am an entrusted servant of God.")}</span><span class="muted small">Revisit it as your season changes</span>` : `<span class="pl">Write your purpose statement</span><span class="muted small">Who you answer to, how you’ll respond, and what’s in your hands now</span>`}</span>${svg("chev", 18)}</a>`;
 }
 
@@ -1284,7 +1295,8 @@ function viewPurpose() {
   const nav = (next = "Continue") => `<div class="row">${st ? `<button class="btn sec sp" data-act="pp-back">Back</button>` : ""}<button class="btn sp" data-act="${st === 4 ? "pp-save" : "pp-next"}">${next}</button></div>`;
   if (st === 0) return `${dots}<p class="kick">Who am I answering to?</p><h2 class="serif" style="font-size:26px;font-weight:500">Begin with whom you belong to</h2>
     <div class="soft reading"><p>There is one <i>I am</i> I want to keep, because no outcome gave it to me and no outcome can take it away: I am God’s honored and entrusted servant. Everything else, I carry. My roles and performance were never my core identity. They were expressions of it.</p><p class="muted small" style="margin-top:6px">Entrusted, Chapter 4</p></div>
-    <label class="fl" for="pp-identity">Your first line</label><textarea id="pp-identity" class="fi" rows="2" data-pp="identity">${esc(pp.identity)}</textarea>${nav()}`;
+    <label class="fl" for="pp-identity">Your first line</label><textarea id="pp-identity" class="fi" rows="2" data-pp="identity">${esc(pp.identity)}</textarea>
+    <button class="btn ghost" data-act="who" style="width:auto;align-self:flex-start">${svg("chat", 16)} Not sure yet? Talk it through in “Who am I?”</button>${nav()}`;
   if (st === 1) return `${dots}<p class="kick">How will I respond faithfully?</p><h2 class="serif" style="font-size:26px;font-weight:500">Name how you’ll carry it</h2>
     <p class="muted">Receive, respond, release, return. Keep the book’s line or put it in your own words.</p>
     <label class="fl" for="pp-practice">Your second line</label><textarea id="pp-practice" class="fi" rows="4" data-pp="practice">${esc(pp.practice)}</textarea>${nav()}`;
@@ -1304,13 +1316,13 @@ function viewPurpose() {
     <p class="note" style="text-align:left">Begin with what you understand and revise as life changes.</p>${nav("Save my statement")}`;
 }
 function purposeDone(pu) {
-  return `<article class="card fcol" style="gap:12px"><p class="kick">My Entrusted purpose</p>
+  return `<article class="card fcol" style="gap:12px"><p class="kick">My Entrusted identity and purpose</p>
     ${[pu.identity, pu.practice, pu.season].filter(Boolean).map((l, i) => `<p class="serif" style="font-size:${i ? 18 : 22}px;line-height:1.45;color:var(--ink)">${esc(l)}</p>`).join("")}
     ${pu.mission ? `<p><span class="kick" style="color:var(--ol800)">Mission</span><br>${esc(pu.mission)}</p>` : ""}${pu.vision ? `<p><span class="kick" style="color:var(--ol800)">Vision</span><br>${esc(pu.vision)}</p>` : ""}
     ${(pu.roles || []).length ? `<div class="chips">${pu.roles.map(r => `<span class="chip">${esc(r)}</span>`).join("")}</div>` : ""}
     <p class="note" style="text-align:left">Written ${esc(fmtDate(pu.at))}. Who am I answering to? How will I respond faithfully? What has been placed in my hands in this season?</p></article>
   <button class="btn sec" data-act="pp-edit">Revisit and revise</button>
-  <button class="btn ghost" data-act="writeprompt" data-p="Reflecting on my Entrusted purpose statement: ">Talk it through with your Companion</button>`;
+  <button class="btn ghost" data-act="who">${svg("chat", 16)} Talk it through in “Who am I?”</button>`;
 }
 async function ppDraft() {
   if (!S.sample || S.ppBusy) return; const pp = S.pp; S.ppBusy = true; render();
@@ -1709,7 +1721,8 @@ function viewSurah(n) {
   const s = sName(n); if (!s) return `<p class="empty">There are 114 surahs.</p>`;
   const vs = QURAN.list.filter(v => v[0] === n); const st = studyBySurah(n);
   const playing = S.qa && S.qa.s === n;
-  return `<article class="card fcol" style="text-align:center;align-items:center"><p class="kick">Surah ${n} · ${s[4]} āyāt</p>
+  const arrows = `<div class="row">${n > 1 ? `<a class="btn ghost sp" href="#surah-${n - 1}">← ${esc(sName(n - 1)[2])}</a>` : `<span class="sp"></span>`}${n < 114 ? `<a class="btn ghost sp" href="#surah-${n + 1}">${esc(sName(n + 1)[2])} →</a>` : `<span class="sp"></span>`}</div>`;
+  return `${arrows}<article class="card fcol" style="text-align:center;align-items:center"><p class="kick">Surah ${n} · ${s[4]} āyāt</p>
     <p lang="ar" class="arn" style="font-size:40px;line-height:1.3">${esc(s[1])}</p><h2 class="serif" style="font-size:24px;font-weight:500">${esc(s[2])} · ${esc(s[3])}</h2>
     <div class="row" style="width:100%"><button class="btn sp" data-act="qplay" data-s="${n}" data-a="1">${svg(playing && S.qa.on ? "stop" : "play", 16)} ${playing && S.qa.on ? "Stop" : "Play the surah"}</button>${st ? `<a class="btn sec sp" href="#study-${n}">Study it</a>` : ""}</div>
     <label class="small muted" for="q-reciter" style="display:flex;gap:8px;align-items:center">Reciter <select id="q-reciter" class="fi" style="min-height:36px;padding:4px 10px;width:auto;font-size:14px">${RECITERS.map(([k, l]) => `<option value="${k}"${reciter() === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label></article>
@@ -1722,7 +1735,7 @@ function viewSurah(n) {
     <p class="ven">${esc(v[3])}</p>
     ${verseLinks(n, v[1])}
     <div class="chips"><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="What this verse asks of me today: ">Reflect</button><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="My question about this verse: ">Ask</button><a class="chip out" href="https://quran.com/${n}/${v[1]}" target="_blank" rel="noopener">Tafsir</a></div></article>`).join("")}</div>
-  <div class="row">${n > 1 ? `<a class="btn ghost sp" href="#surah-${n - 1}">← ${esc(sName(n - 1)[2])}</a>` : `<span class="sp"></span>`}${n < 114 ? `<a class="btn ghost sp" href="#surah-${n + 1}">${esc(sName(n + 1)[2])} →</a>` : `<span class="sp"></span>`}</div>
+  ${arrows}
   <p class="note">Recitation: ${esc((RECITERS.find(r => r[0] === reciter()) || [])[1])}, via EveryAyah. English: Saheeh International.</p>`;
 }
 function showNote(i, ref) {
@@ -2051,6 +2064,118 @@ document.addEventListener("click", async ev => {
   } catch (e) {}
 })();
 function clearSharedReturn() { try { localStorage.removeItem("entrusted-return"); } catch (e) {} }
+
+/* ================= "Who am I?": the guided identity conversation, pinned, feeding the Entrusted identity in Profile ================= */
+/* Teaching drawn from the book: Chapter 4 "I Am God's Entrusted Servant", Chapter 36 "Living as My True Self",
+   "Write Your Entrusted Purpose Statement", and the author's father in "My Father's Life of Meaning and Purpose". */
+
+var ID_OPEN = `Most of us answer “Who are you?” with a role or a result: a job, a title, a number, what people think of us. Roles matter. They’re real trusts we carry. But they were never meant to carry the weight of who we are.
+
+This conversation is a place to look beneath all of that, for the one identity no outcome gave you and no outcome can take away: who you are before God.
+
+There are no right answers and nothing to perform. Go at your own pace, stop anytime, and come back whenever you forget. It stays pinned at the top of your journal.
+
+Let’s begin simply. If someone asked you today, “Who are you?”, what would you say?`;
+
+var IDGUIDE = `WHO AM I? This is the person's ongoing identity conversation in the app, pinned at the top of their journal. They return to it over time.
+Your aim: help them discover, in their own words, who they are before God (an honored and entrusted servant of God) beneath their roles, results and self-made image, and help them live from that identity. You don't hand them an identity. You ask, listen, reflect their own words back, and offer the book's lens.
+
+THE TEACHING (from the book Entrusted):
+- Performance Living: performing a self-constructed identity before oneself or others, and depending on that verdict to feel worthy, lovable, safe and enough. "I was not merely performing tasks. I was performing a person to feel worthy."
+- Roles are real capacities and trusts (father, mother, doctor, lawyer, plumber, teacher, student, caregiver). They are expressions of who we are, never proof of it: "My roles and performance were never my core identity. They were expressions of it." They help us see what we carry in a season; they do not define us.
+- Results are not identities. Not "I am a failure" but "I am carrying a failure I need to learn from." Not "I am a millionaire" but "I am carrying wealth in this season to be grateful for and share." So that you do not despair over what escaped you, nor exult over what He gave you (57:23): freedom from being defined by what comes and goes.
+- The one "I am" worth keeping, because no outcome gave it and no outcome can take it away: "I am God's honored and entrusted servant. Everything else, I carry." Dignity is given (17:70); how faithfully I respond is still my responsibility.
+- Fitrah, the natural disposition God created in us (30:30): the true self is uncovered, not invented. "I did not have to invent an authentic self. I had to stop covering the one He made." This is not "be true to whatever you feel" but "be truthful about what you feel, and align who you become with God" (12:53, 91:9). God already knows all of us (17:25, 50:16), so the mask can come off. Do not be like those who forgot God, so He made them forget themselves (59:19): knowing God means knowing yourself.
+- Seasons change; whose we are never changes. Musa (Moses) was a child in Pharaoh's household, a fugitive, a shepherd, then a messenger, and through all of it God's servant (20:37-41). God does not burden a soul beyond its capacity (2:286).
+- If a role collapses (illness, a lost job, retirement, an empty home, a body that can no longer train) the person is still His entrusted servant. The author's father spent his life as the helper and provider; now, in cancer treatment, he receives care. He is still himself. Receiving care with gratitude is also a faithful response, and goodness still flows through him as others care for him. "Meaning is deeper than usefulness."
+- Living entrusted rather than performing the role: carry today's role well because it would please God (WWPG: what would please God?), not to prove worth. A bad day in a role does not make anyone less.
+- Gifts: Rick Warren's SHAPE (Spiritual gifts, Heart, Abilities, Personality, Experiences) can help name how someone serves. Gifts serve the trust; they never establish worth. Everything falls back under being God's servant.
+
+HOW TO GUIDE (one step at a time; follow their lead; they can stop anywhere and return later):
+1. Hear how they answer "Who are you?" Notice whether they reach for roles, results or reputation, and gently name it.
+2. Explore which role or result has been allowed to answer "Who am I?", and what happens inside when it is threatened (a bad quarter, a number on the scale, a child's struggle, someone's opinion).
+3. Help them restate any "I am [result]" as "I am carrying…".
+4. Offer the identity no outcome can give or take. Ask what changes if they stand before God as His honored servant first, before any role.
+5. Name the trusts in their hands this season as expressions. Ask what it would look like to carry one of them for God's pleasure rather than for proof, and what would remain if a role were taken away.
+6. If they want, explore their gifts (SHAPE) as ways to serve.
+7. When they are ready, or when they ask, offer a draft of their Entrusted identity statement in their own words, in the book's three lines: (1) who I am before God, (2) how I will respond faithfully (receive, respond, release, return), (3) what has been placed in my hands in this season. The book's model: "I am an entrusted servant of God." / "I am here to receive what is given, respond faithfully to what is asked, release and entrust what unfolds to Him, and return whenever I drift." / "In this season of my life, I am here to support my family, carry my work with integrity, care for my body as a trust from Him, and share what passes through my hands as love." Write the draft inside this exact block, one line each, so the app can save it to their Profile:
+[[identity]]
+first line
+second line
+third line
+[[/identity]]
+Then tell them they can save it to their Profile, revise it with you anytime, and come back here whenever they forget who they are.
+
+HERE: ask one question at a time. Keep replies under 120 words, except when drafting. Use their exact words back to them. Never diagnose, type or label their personality. Never treat a role or result as their identity. Never promise peace or success as a reward. Keep God at the center, and point away from the author toward God. If they already have a saved statement, build on it rather than starting over.`;
+
+var ID_RE = /\[\[identity\]\]([\s\S]*?)\[\[\/identity\]\]/;
+function identityEntry() { return S.entries.find(e => e.kind === "identity"); }
+function idLines(block) { return block.split("\n").map(l => l.replace(/^\s*(?:\d[.)]|[-*•]|first line:|second line:|third line:)\s*/i, "").trim()).filter(Boolean).slice(0, 3); }
+
+/* Context for the Companion in this conversation. */
+function idCtx(e) {
+  if (!e || e.kind !== "identity") return "";
+  const pu = S.profile.purpose;
+  return `\n${IDGUIDE}\n${pu && pu.statement ? `\nTheir saved Entrusted identity and purpose statement:\n"""${String(pu.statement).slice(0, 900)}"""` : "\nThey have not saved an identity statement yet."}`;
+}
+
+/* An answer, with any drafted statement shown as a card they can save. */
+function ansHTML(body, e, m) {
+  const mt = String(body || "").match(ID_RE);
+  if (!mt) return md(String(body || "").replace(/\[\[\/?identity\]\]/g, ""));
+  const [before, after] = [body.slice(0, mt.index), body.slice(mt.index + mt[0].length)];
+  const lines = idLines(mt[1]);
+  const saved = e && m && m.saved;
+  const card = `<div class="soft fcol" style="gap:8px;margin:6px 0"><p class="kick" style="color:var(--ol800)">Your Entrusted identity · draft</p>
+    ${lines.map((l, i) => `<p class="serif" style="font-size:${i ? 17 : 20}px;line-height:1.45;color:var(--ink)">${esc(l)}</p>`).join("")}
+    ${e && m ? (saved ? `<p class="small" style="color:var(--ol800);font-weight:600">${svg("check", 14, 2.4)} Saved to your Profile · <a href="#purpose">See it</a></p>` : `<button class="btn" data-act="id-save" data-id="${e.id}" data-t="${m.t}">Save to my Profile</button>`) : ""}</div>`;
+  return md(before) + card + md(after);
+}
+
+/* Profile and home entry points. */
+function whoCard() {
+  const e = identityEntry(); const pu = S.profile.purpose;
+  return `<section class="card fcol" style="gap:10px;border-color:var(--box)"><p class="kick">Who am I?</p>
+    <p class="serif" style="font-size:21px;line-height:1.3;color:var(--ink)">${pu && pu.identity ? esc(pu.identity) : "Find who you are beneath your roles, as God’s entrusted servant."}</p>
+    <p class="muted small">${e ? "Your conversation is pinned at the top of your journal. Return to it whenever you forget who you are." : "A guided conversation with your Companion. Talk through who you are before God, beneath your roles and results, and shape your Entrusted identity in your own words."}</p>
+    <button class="btn" data-act="who">${svg("chat", 16)} ${e ? "Continue “Who am I?”" : "Begin “Who am I?”"}</button></section>`;
+}
+function identityHeader(e) {
+  const pu = S.profile.purpose;
+  return `<article class="card fcol" style="gap:8px"><div class="row" style="align-items:center"><p class="kick sp">Who am I? · Pinned</p>${pinButton(e)}</div>
+    <p class="serif" style="font-size:24px;line-height:1.25;color:var(--ink)">Who am I before God?</p>
+    ${pu && pu.identity ? `<p class="small muted">Your saved identity: <a href="#purpose">${esc(pu.identity)}</a></p>` : `<p class="small muted">Started ${esc(fmtDate(e.created))}. Shape your Entrusted identity here, then save it to your Profile.</p>`}</article>`;
+}
+function pinButton(e) { return `<button class="mini" data-act="pin" data-id="${e.id}" aria-pressed="${e.pinned ? "true" : "false"}" style="min-height:32px">${svg("tack", 14)} ${e.pinned ? "Pinned" : "Pin to top"}</button>`; }
+
+async function openIdentity() {
+  let e = identityEntry();
+  if (!e) {
+    e = { id: uid(), created: Date.now(), text: "Who am I?", title: "Who am I?", kind: "identity", status: "ready", pinned: true, themes: ["self-awareness", "faith"], thread: [{ role: "assistant", content: (S.name ? `${S.name}, most` : "Most") + ID_OPEN.slice(4), t: Date.now() }] };
+    await Store.putEntry(e);
+  }
+  location.hash = "#entry-" + e.id;
+}
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+  if (a === "who") { ev.preventDefault(); await openIdentity(); }
+  else if (a === "id-quick") { const e = S.entries.find(x => x.id === b.dataset.id); if (e) chat(e, b.dataset.p); }
+  else if (a === "pin") {
+    const e = S.entries.find(x => x.id === b.dataset.id); if (!e) return;
+    e.pinned = !e.pinned; await Store.putEntry(e); toast(e.pinned ? "Pinned to the top of your journal." : "Unpinned.");
+  }
+  else if (a === "id-save") {
+    const e = S.entries.find(x => x.id === b.dataset.id); if (!e) return;
+    const m = (e.thread || []).find(x => String(x.t) === b.dataset.t); const mt = m && String(m.content).match(ID_RE); if (!mt) return;
+    const [identity, practice, season] = idLines(mt[1]);
+    const old = S.profile.purpose || {};
+    const pu = { ...old, identity: identity || old.identity || "", practice: practice || old.practice || "", season: season || old.season || "", at: Date.now(), from: "who" };
+    pu.statement = composePurpose(pu) + (pu.mission ? `\n\nMission: ${pu.mission}` : "") + (pu.vision ? `\n\nVision: ${pu.vision}` : "");
+    await Store.putProfile({ purpose: pu }); m.saved = true; await Store.putEntry(e);
+    toast("Saved to your Profile. Revise it here anytime.");
+  }
+});
 
 }
 </script>
