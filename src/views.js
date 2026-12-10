@@ -22,7 +22,8 @@ ${ints.length ? `<section class="card" aria-label="Today’s intentions"><p clas
   <button class="mini" data-act="int-later" data-id="${i.id}">Not yet</button></div>`).join("")}
   <p class="note" style="text-align:left;margin-top:6px">No scores. If today didn’t allow it, return to it tomorrow.</p></section>` : ""}
 <div class="row" style="margin-top:4px"><h2 class="sp">Your reflections, chats, and intentions</h2></div>
-${ents.length ? ents.map(entryRow).join("") : `<p class="empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}`;
+${ents.length ? ents.map(entryRow).join("") : `<p class="empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}
+<button class="btn ghost" data-act="share" data-r="invite" style="margin-top:8px">${svg("share", 16)} Share Entrusted with someone</button>`;
 }
 function entryRow(e) {
   const d = new Date(e.created);
@@ -290,6 +291,7 @@ function viewProfile() {
   return `<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
   ${profileCards()}
+  ${inviteCard()}
   <section class="card"><h2>What the Companion remembers</h2>
   <p class="muted" style="margin:6px 0 4px">Before it answers, your Companion sees the titles and themes of your 15 most recent entries. Forget any of them here; the entry itself stays in your journal.</p>
   ${rem.length ? rem.slice(0, 30).map(e => `<div class="int"><span class="sp" style="${e.hidden ? "opacity:.5;text-decoration:line-through" : ""}">${esc(e.title)}${e.chamber ? ` <span class="muted small">· ${esc(e.chamber)}</span>` : ""}</span><button class="mini" data-act="${e.hidden ? "remember" : "forget"}" data-id="${e.id}">${e.hidden ? "Remember" : "Forget"}</button></div>`).join("") : `<p class="muted">Nothing yet.</p>`}</section>
@@ -304,6 +306,7 @@ function viewProfile() {
 /* ---------- events ---------- */
 function wire(r) {
   wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r);
+  if (S.loaded && SHAREABLE.test(r) && !$("#onb")) clearSharedReturn();
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
   const rt = $("#r-text"); if (rt) { rt.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("[data-act=send]") && $("[data-act=send]").click(); } }); rt.addEventListener("input", () => { rt.style.height = "auto"; rt.style.height = Math.min(rt.scrollHeight, 140) + "px"; }); }
   const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; clearTimeout(S.qt); S.qt = setTimeout(render, 250); }); if (!S.q) sq.focus();
@@ -365,8 +368,8 @@ document.addEventListener("click", async ev => {
 });
 
 /* ---------- capability listeners, start ---------- */
-render();
-boot().then(() => {
+/* Start once the whole script has run, so pages that use the later views files can open straight from a link. */
+Promise.resolve().then(() => { render(); return boot(); }).then(() => {
   if (S.dict) {
     S.dict.onState(({ state }) => { S.listening = state === "listening"; if (route() === "write") { const b = $("#mic"); if (b) { b.setAttribute("aria-pressed", S.listening); b.innerHTML = svg(S.listening ? "stop" : "mic"); b.style.background = S.listening ? "var(--ol100)" : ""; } if (!S.listening) { const p = $("#mic-partial"); if (p) p.textContent = ""; } } });
     S.dict.onPartial(({ text }) => { const p = $("#mic-partial"); if (p) p.textContent = text; });

@@ -44,8 +44,10 @@ data = "\n".join(f'<script type="application/json" id="{i}">{js(o)}</script>' fo
                  [("d-days", days), ("d-truths", truths), ("d-hadith", hadith), ("d-verses", verses), ("d-care", care), ("d-chambers", chambers), ("d-meds", meds), ("d-appendix", appendix), ("d-glossary", glossary)])
 _adhan = open(os.path.join(HERE, "vendor/adhan.umd.min.js")).read().replace("</script", "<\\/script")
 data = data + '\n<script>/* adhan 4.4.6, MIT License, github.com/batoulapps/adhan-js */\n' + _adhan + '\n</script>'
-t = open(os.path.join(HERE, "template.html")).read().replace("<!--__DATA__-->", data).replace("/*__VIEWS__*/", open(os.path.join(HERE, "views.js")).read() + "\n" + open(os.path.join(HERE, "views_profile.js")).read() + "\n" + open(os.path.join(HERE, "views_kb.js")).read() + "\n" + open(os.path.join(HERE, "views_quran.js")).read() + "\n" + open(os.path.join(HERE, "views_watch.js")).read()).replace("/*__PERSONA__*/", open(os.path.join(HERE, "persona.js")).read()).replace("/*__KB__*/", open(os.path.join(HERE, "kb.js")).read())
+t = open(os.path.join(HERE, "template.html")).read().replace("<!--__DATA__-->", data).replace("/*__VIEWS__*/", open(os.path.join(HERE, "views.js")).read() + "\n" + open(os.path.join(HERE, "views_profile.js")).read() + "\n" + open(os.path.join(HERE, "views_kb.js")).read() + "\n" + open(os.path.join(HERE, "views_quran.js")).read() + "\n" + open(os.path.join(HERE, "views_watch.js")).read() + "\n" + open(os.path.join(HERE, "views_share.js")).read()).replace("/*__PERSONA__*/", open(os.path.join(HERE, "persona.js")).read()).replace("/*__KB__*/", open(os.path.join(HERE, "kb.js")).read())
 import sys
+# The published address, for link previews in texts and chats (set SITE_URL when the app moves to its own domain).
+SITE_URL = os.environ.get("SITE_URL", "https://entrustedliving.replit.app").rstrip("/")
 if "--preview" in sys.argv:
     # Preview build for the Claude-hosted copy: no server layer (the host supplies storage, sign-in and AI).
     out = sys.argv[sys.argv.index("--preview") + 1]
@@ -62,6 +64,17 @@ else:
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entrusted">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">""", 1)
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="A study guide for Entrusted Living and a companion for reading, hearing and living the Qur’an, with daily prayers and a journal that listens.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Entrusted Companion">
+<meta property="og:title" content="Entrusted Companion">
+<meta property="og:description" content="A study guide for Entrusted Living and a companion for reading, hearing and living the Qur’an, with daily prayers and a journal that listens.">
+<meta property="og:url" content="SITE_URL/">
+<meta property="og:image" content="SITE_URL/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Entrusted olive-tree compass beside the words Entrusted Companion">
+<meta name="twitter:card" content="summary_large_image">""".replace("SITE_URL", SITE_URL), 1)
     open(os.path.join(ROOT, "public/index.html"), "w").write(t)
 print(len(t), "bytes;", len(hadith), "hadith;", len(verses), "verses;", "14:7" in {v["ref"] for v in verses})

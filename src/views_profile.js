@@ -296,7 +296,7 @@ document.addEventListener("click", async ev => {
     case "w-next": if (S.ws >= 1) await savePersona(); S.ws = Math.min(WSTEPS - 1, (S.ws || 0) + 1); renderWelcome(); break;
     case "w-back": S.ws = Math.max(0, (S.ws || 0) - 1); renderWelcome(); break;
     case "w-skip": await savePersona({ skipped: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; render(); break;
-    case "w-done": await savePersona({ done: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; S.welcomed = true; if (location.hash !== "#chat" && location.hash) location.hash = "#chat"; else render(); window.scrollTo(0, 0); break;
+    case "w-done": await savePersona({ done: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; S.welcomed = true; if (SHAREABLE.test(location.hash.slice(1))) { clearSharedReturn(); render(); } else if (location.hash !== "#chat" && location.hash) location.hash = "#chat"; else render(); window.scrollTo(0, 0); break;
     case "nudge-off": await savePersona({ ...persona(), nudgeOff: Date.now() }); render(); break;
     case "a2hs-off": S.a2hsOff = true; try { localStorage.setItem(A2HS_KEY, "1"); } catch (e) {} render(); break;
     case "a2hs-install": if (a2hsPrompt) { const pr = a2hsPrompt; a2hsPrompt = null; try { pr.prompt(); const c = await pr.userChoice; if (c && c.outcome === "accepted") { S.a2hsOff = true; try { localStorage.setItem(A2HS_KEY, "1"); } catch (e) {} } } catch (e) {} render(); } break;

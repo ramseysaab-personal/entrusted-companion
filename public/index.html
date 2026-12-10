@@ -12,6 +12,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Entrusted">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="A study guide for Entrusted Living and a companion for reading, hearing and living the Qur’an, with daily prayers and a journal that listens.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Entrusted Companion">
+<meta property="og:title" content="Entrusted Companion">
+<meta property="og:description" content="A study guide for Entrusted Living and a companion for reading, hearing and living the Qur’an, with daily prayers and a journal that listens.">
+<meta property="og:url" content="https://entrustedliving.replit.app/">
+<meta property="og:image" content="https://entrustedliving.replit.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Entrusted olive-tree compass beside the words Entrusted Companion">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="A private journaling app with an AI companion that helps you keep your heart centered on God. You write about your day, gratitude, challenges or plans, and the Companion offers a reflection from the Qur'an, hadith and the book Entrusted only when you ask, ending in a few faithful responses for tomorrow. It also holds a 10-day reading guide, a daily virtue, guided remembrance and the Seven Truths, in a light olive and teal phone-style layout.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=EB+Garamond:ital,wght@0,500;1,500&family=Amiri+Quran&display=swap" rel="stylesheet">
@@ -236,6 +247,7 @@ const IC = {
   pause: '<path d="M9 5v14M15 5v14"/>',
   quran: '<path d="M12 8.2C10.2 6.9 7.6 6.4 4.6 6.6v7.6c3-.2 5.6.3 7.4 1.6 1.8-1.3 4.4-1.8 7.4-1.6V6.6c-3-.2-5.6.3-7.4 1.6z"/><path d="M12 8.2v7.6"/><path d="M6.5 21l9-5.2M17.5 21l-9-5.2"/><path d="M13.4 1.9a1.9 1.9 0 1 0 1.6 3 1.5 1.5 0 1 1-1.6-3z" fill="currentColor" stroke="none"/>',
   bulb: '<path d="M9.2 16.6c0-1.9-2.6-3.1-2.6-6.1a5.4 5.4 0 0 1 10.8 0c0 3-2.6 4.2-2.6 6.1z"/><path d="M9.6 19h4.8M10.6 21.2h2.8"/><path d="M12 1.6v1.6M4.4 4.4l1.1 1.1M19.6 4.4l-1.1 1.1M2.4 10.5H4M20 10.5h1.6"/><path d="M10.2 11.2c.6-.9 1.2-.9 1.8 0s1.2.9 1.8 0"/>',
+  share: '<path d="M12 3.5v11"/><path d="M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5v10h11v-10H16"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   spark: '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', plus: '<path d="M12 5v14M5 12h14"/>',
@@ -710,6 +722,7 @@ function render() {
   catch (err) { console.error(err); [title, back, tab, html] = ["Companion", "#chat", "", `<div class="card fcol"><p>This screen couldn’t open.</p><p class="muted small">${esc(String(err && err.message || err))}</p><a class="btn" href="#chat">Go to your journal</a></div>`]; }
   $("#top").innerHTML = topHTML(title, back); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
+  if (S.loaded && SHAREABLE.test(r) && shareFor(r)) html += `<div class="row" style="margin-top:6px">${shareButton(r, r.startsWith("virtue-") ? "Share this virtue" : r.startsWith("truth-") ? "Share this truth" : "Share this study")}</div>`;
   view.innerHTML = html; wire(r);
   if (keep) { if (keep.f) { const el = document.getElementById(keep.f); if (el) { if (keep.v != null && "value" in el) el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } } window.scrollTo(0, keep.y); } else window.scrollTo(0, 0);
   lastRoute = r;
@@ -766,7 +779,8 @@ ${ints.length ? `<section class="card" aria-label="Today’s intentions"><p clas
   <button class="mini" data-act="int-later" data-id="${i.id}">Not yet</button></div>`).join("")}
   <p class="note" style="text-align:left;margin-top:6px">No scores. If today didn’t allow it, return to it tomorrow.</p></section>` : ""}
 <div class="row" style="margin-top:4px"><h2 class="sp">Your reflections, chats, and intentions</h2></div>
-${ents.length ? ents.map(entryRow).join("") : `<p class="empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}`;
+${ents.length ? ents.map(entryRow).join("") : `<p class="empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}
+<button class="btn ghost" data-act="share" data-r="invite" style="margin-top:8px">${svg("share", 16)} Share Entrusted with someone</button>`;
 }
 function entryRow(e) {
   const d = new Date(e.created);
@@ -1034,6 +1048,7 @@ function viewProfile() {
   return `<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
   ${profileCards()}
+  ${inviteCard()}
   <section class="card"><h2>What the Companion remembers</h2>
   <p class="muted" style="margin:6px 0 4px">Before it answers, your Companion sees the titles and themes of your 15 most recent entries. Forget any of them here; the entry itself stays in your journal.</p>
   ${rem.length ? rem.slice(0, 30).map(e => `<div class="int"><span class="sp" style="${e.hidden ? "opacity:.5;text-decoration:line-through" : ""}">${esc(e.title)}${e.chamber ? ` <span class="muted small">· ${esc(e.chamber)}</span>` : ""}</span><button class="mini" data-act="${e.hidden ? "remember" : "forget"}" data-id="${e.id}">${e.hidden ? "Remember" : "Forget"}</button></div>`).join("") : `<p class="muted">Nothing yet.</p>`}</section>
@@ -1048,6 +1063,7 @@ function viewProfile() {
 /* ---------- events ---------- */
 function wire(r) {
   wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r);
+  if (S.loaded && SHAREABLE.test(r) && !$("#onb")) clearSharedReturn();
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
   const rt = $("#r-text"); if (rt) { rt.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("[data-act=send]") && $("[data-act=send]").click(); } }); rt.addEventListener("input", () => { rt.style.height = "auto"; rt.style.height = Math.min(rt.scrollHeight, 140) + "px"; }); }
   const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; clearTimeout(S.qt); S.qt = setTimeout(render, 250); }); if (!S.q) sq.focus();
@@ -1109,8 +1125,8 @@ document.addEventListener("click", async ev => {
 });
 
 /* ---------- capability listeners, start ---------- */
-render();
-boot().then(() => {
+/* Start once the whole script has run, so pages that use the later views files can open straight from a link. */
+Promise.resolve().then(() => { render(); return boot(); }).then(() => {
   if (S.dict) {
     S.dict.onState(({ state }) => { S.listening = state === "listening"; if (route() === "write") { const b = $("#mic"); if (b) { b.setAttribute("aria-pressed", S.listening); b.innerHTML = svg(S.listening ? "stop" : "mic"); b.style.background = S.listening ? "var(--ol100)" : ""; } if (!S.listening) { const p = $("#mic-partial"); if (p) p.textContent = ""; } } });
     S.dict.onPartial(({ text }) => { const p = $("#mic-partial"); if (p) p.textContent = text; });
@@ -1418,7 +1434,7 @@ document.addEventListener("click", async ev => {
     case "w-next": if (S.ws >= 1) await savePersona(); S.ws = Math.min(WSTEPS - 1, (S.ws || 0) + 1); renderWelcome(); break;
     case "w-back": S.ws = Math.max(0, (S.ws || 0) - 1); renderWelcome(); break;
     case "w-skip": await savePersona({ skipped: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; render(); break;
-    case "w-done": await savePersona({ done: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; S.welcomed = true; if (location.hash !== "#chat" && location.hash) location.hash = "#chat"; else render(); window.scrollTo(0, 0); break;
+    case "w-done": await savePersona({ done: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; S.welcomed = true; if (SHAREABLE.test(location.hash.slice(1))) { clearSharedReturn(); render(); } else if (location.hash !== "#chat" && location.hash) location.hash = "#chat"; else render(); window.scrollTo(0, 0); break;
     case "nudge-off": await savePersona({ ...persona(), nudgeOff: Date.now() }); render(); break;
     case "a2hs-off": S.a2hsOff = true; try { localStorage.setItem(A2HS_KEY, "1"); } catch (e) {} render(); break;
     case "a2hs-install": if (a2hsPrompt) { const pr = a2hsPrompt; a2hsPrompt = null; try { pr.prompt(); const c = await pr.userChoice; if (c && c.outcome === "accepted") { S.a2hsOff = true; try { localStorage.setItem(A2HS_KEY, "1"); } catch (e) {} } } catch (e) {} render(); } break;
@@ -1947,6 +1963,94 @@ function sessionNotes(e) {
   return `<section class="card fcol" style="gap:10px"><div class="row"><p class="kick sp">Notepad · ${e.notes.length}</p><button class="mini" data-act="w-open" data-n="${e.session}">${svg("play", 12)} Keep listening</button></div>
     ${e.notes.map(m => `<div class="wnote"><button class="tchip" data-act="w-open" data-n="${e.session}" data-t="${m.t}">${svg("play", 12)} ${mmss(m.t)}</button>${m.a ? `<button class="tchip" data-act="goverse" data-r="${e.session}:${m.a}">${e.session}:${m.a}</button>` : ""}<p>${esc(m.text)}</p></div>`).join("")}</section>`;
 }
+
+/* ================= Sharing: invite someone, or share a virtue, a truth or a surah's study ================= */
+/* Links always point at the published app, even from Claude's preview. */
+var APP_URL = window.APP_CONFIG ? location.origin : "https://entrustedliving.replit.app";
+var SHAREABLE = /^(virtue|truth|study)-\d+$/;
+function shareLink(hash) { return APP_URL + "/" + (hash ? "#" + hash : ""); }
+function clip(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; }
+
+/* What a shared page says. */
+function shareFor(r) {
+  if (r === "invite") return {
+    title: "Entrusted Companion",
+    text: "I’ve been using Entrusted Companion. It’s a study guide for the book Entrusted Living and a companion for reading and listening to the Qur’an, with daily prayers and a journal that helps you bring your day back to God. I think you’d find it meaningful.",
+    url: shareLink(""), label: "Entrusted Companion",
+  };
+  if (r.startsWith("virtue-")) {
+    const v = VIRT.find(x => x.n === +r.slice(7)); if (!v) return null;
+    return { title: `${v.en} · ${v.ar}`, text: `${v.en} (${v.ar}): ${clip(v.def, 220)}\n\nOne of the Forty Entrusted Virtues, from Entrusted Companion.`, url: shareLink(r), label: `Virtue: ${v.en}` };
+  }
+  if (r.startsWith("truth-")) {
+    const n = +r.slice(6), t = TRUTHS.find(x => +x.number === n); if (!t) return null;
+    return { title: `Truth ${n}: ${t.title}`, text: `${t.title}. ${t.subtitle}\n\nTruth ${n} of the Seven Truths of Entrusted Living, from Entrusted Companion.`, url: shareLink(r), label: `Truth ${n}: ${t.title}` };
+  }
+  if (r.startsWith("study-")) {
+    const x = typeof studyBySurah === "function" && studyBySurah(+r.slice(6)); if (!x) return null;
+    return { title: `${x.name.split(" (")[0]} · Qur’an Study`, text: `Surah ${x.name}: ${clip(x.summary, 220)}\n\nA Qur’an study guide from Entrusted Companion, where you can read and listen to the whole surah.`, url: shareLink(r), label: `Surah ${x.name}` };
+  }
+  return null;
+}
+
+/* The phone's own share sheet when there is one; otherwise our sheet with text, email and copy. */
+async function doShare(r) {
+  const s = shareFor(r); if (!s) return;
+  if (navigator.share) {
+    try { await navigator.share({ title: s.title, text: s.text, url: s.url }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; } /* cancelled, or blocked here: fall through to our sheet */
+  }
+  openShareSheet(s);
+}
+function openShareSheet(s) {
+  closeShareSheet();
+  const body = `${s.text}\n${s.url}`;
+  const d = document.createElement("div"); d.className = "sheet"; d.id = "share-sheet";
+  d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Share">
+    <div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">Share</h2><button class="ib sm" data-act="share-close" aria-label="Close">${svg("x", 18)}</button></div>
+    <p class="muted small">${esc(s.label)}</p>
+    <p class="soft small" style="white-space:pre-line">${esc(body)}</p>
+    <a class="btn" href="sms:?&body=${encodeURIComponent(body)}">${svg("chat", 16)} Text message</a>
+    <a class="btn sec" href="mailto:?subject=${encodeURIComponent(s.title)}&body=${encodeURIComponent(body)}">Email</a>
+    <button class="btn sec" data-act="share-copy" data-body="${esc(body)}">Copy message and link</button>
+    <p id="share-msg" class="note" role="status"></p></div>`;
+  d.addEventListener("click", ev => { if (ev.target === d) closeShareSheet(); });
+  document.body.append(d);
+}
+function closeShareSheet() { const d = $("#share-sheet"); if (d) d.remove(); }
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.append(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch (e) { return false; }
+}
+
+/* Buttons the views use. */
+function shareButton(r, label) { return `<button class="btn sec" data-act="share" data-r="${esc(r)}">${svg("share", 16)} ${esc(label)}</button>`; }
+function inviteCard() {
+  return `<section class="card fcol"><h2>Share Entrusted</h2>
+    <p class="muted">Know someone who would find peace in this? Send them the app by text, email or any app on your phone.</p>
+    ${shareButton("invite", "Invite someone")}</section>`;
+}
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+  if (a === "share") { ev.preventDefault(); await doShare(b.dataset.r || route()); }
+  else if (a === "share-close") closeShareSheet();
+  else if (a === "share-copy") { const ok = await copyText(b.dataset.body || ""); const m = $("#share-msg"); if (m) m.textContent = ok ? "Copied. Paste it into any message." : "Couldn’t copy here. Press and hold the text above to copy it."; }
+});
+
+/* A link shared into the app should still open its page after sign-in and the first-time welcome. */
+(function keepSharedPage() {
+  const KEY = "entrusted-return", h = (location.hash || "").slice(1);
+  try {
+    if (SHAREABLE.test(h)) localStorage.setItem(KEY, JSON.stringify({ h, at: Date.now() }));
+    else if (!h) {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (saved && Date.now() - saved.at < 30 * 60 * 1000 && SHAREABLE.test(saved.h)) location.hash = "#" + saved.h;
+      localStorage.removeItem(KEY);
+    }
+  } catch (e) {}
+})();
+function clearSharedReturn() { try { localStorage.removeItem("entrusted-return"); } catch (e) {} }
 
 }
 </script>

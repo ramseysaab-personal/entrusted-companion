@@ -57,3 +57,6 @@ The full app (Book, Virtues, Chat, Remember, Truths, journal, search, Qur'an) wi
 
 ## Home-screen app
 `public/manifest.webmanifest` and the icons in `public/` (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `favicon-32.png`, made from `logo.svg` on the cream background) let people add the app to an iPhone or Android home screen, where it opens full-screen with the logo. `src/build.py` adds the tags to the Replit build only.
+
+## Sharing
+`src/views_share.js`: "Share this virtue / truth / study" buttons, "Invite someone" (Profile) and "Share Entrusted with someone" (home). Phones open their own share sheet; elsewhere a sheet offers text message, email and copy. Shared links open that page, including after sign-in and the first-time welcome. `src/build.py` adds link-preview tags (`og-image.png`) so a pasted link shows the logo and title; set `SITE_URL` when the app moves to its own domain.
