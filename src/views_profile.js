@@ -298,6 +298,8 @@ document.addEventListener("click", async ev => {
     case "w-skip": await savePersona({ skipped: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; render(); break;
     case "w-done": await savePersona({ done: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; S.welcomed = true; if (location.hash !== "#chat" && location.hash) location.hash = "#chat"; else render(); window.scrollTo(0, 0); break;
     case "nudge-off": await savePersona({ ...persona(), nudgeOff: Date.now() }); render(); break;
+    case "a2hs-off": S.a2hsOff = true; try { localStorage.setItem(A2HS_KEY, "1"); } catch (e) {} render(); break;
+    case "a2hs-install": if (a2hsPrompt) { const pr = a2hsPrompt; a2hsPrompt = null; try { pr.prompt(); const c = await pr.userChoice; if (c && c.outcome === "accepted") { S.a2hsOff = true; try { localStorage.setItem(A2HS_KEY, "1"); } catch (e) {} } } catch (e) {} render(); } break;
   }
 });
 function wireProfile(r) {
@@ -310,6 +312,31 @@ function wireProfile(r) {
   }, 30000);
 }
 
+/* ---------- home: a one-time tip to add the app to the phone's home screen (published app only) ---------- */
+var A2HS_KEY = "entrusted-a2hs-off";
+var a2hsPrompt = null; /* Android Chrome's install prompt, when it offers one */
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); a2hsPrompt = e; if (location.hash === "" || location.hash === "#chat") render(); });
+window.addEventListener("appinstalled", () => { a2hsPrompt = null; try { localStorage.setItem(A2HS_KEY, "1"); } catch (e) {} render(); });
+function a2hsPlatform() {
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
+  if (/Android/.test(ua)) return "android";
+  return "";
+}
+function installTip() {
+  if (!window.APP_CONFIG) return ""; /* only on the published app, not inside Claude's preview */
+  try { if (localStorage.getItem(A2HS_KEY)) return ""; } catch (e) {}
+  if (S.a2hsOff) return "";
+  const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  const os = a2hsPlatform(); if (standalone || !os) return "";
+  const how = os === "ios"
+    ? `In Safari, tap the <b style="color:var(--ink)">Share</b> button (the square with an arrow), then <b style="color:var(--ink)">Add to Home Screen</b>.`
+    : a2hsPrompt ? `Tap <b style="color:var(--ink)">Add to home screen</b> below.`
+    : `In Chrome, tap the <b style="color:var(--ink)">⋮</b> menu, then <b style="color:var(--ink)">Add to Home screen</b> or <b style="color:var(--ink)">Install app</b>.`;
+  return `<div class="card fcol" style="border-color:var(--box)"><div class="row" style="align-items:center;gap:12px"><img src="/apple-touch-icon.png" alt="" style="width:44px;height:44px;border-radius:10px;flex:0 0 auto"><div class="sp"><p class="kick">Keep Entrusted on your home screen</p><p class="small" style="margin-top:2px">Open it with one tap, full-screen, like any app.</p></div></div>
+    <p>${how}</p>
+    <div class="row">${a2hsPrompt && os === "android" ? `<button class="btn sp" data-act="a2hs-install">Add to home screen</button>` : ""}<button class="btn ghost" data-act="a2hs-off" style="width:auto">${a2hsPrompt && os === "android" ? "Not now" : "Got it"}</button></div></div>`;
+}
 /* ---------- home: welcome line and a reminder to personalize ---------- */
 function homeWelcome() {
   if (!S.welcomed) return "";

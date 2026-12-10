@@ -10,6 +10,7 @@ function viewHome() {
   return `${S.local ? `<p class="note">${esc(S.localMsg)}</p>` : ""}
 ${S.welcomed ? homeWelcome() : `<p class="serif" style="font-size:24px;line-height:1.2;color:var(--ink)">${esc(greeting())}</p>`}
 ${personalizeNudge()}
+${installTip()}
 <div class="card composer">
   <span style="font-size:17px;font-weight:600;color:var(--ink)">What’s on your mind and heart today?</span>
   <a href="#write" class="fakein" aria-label="Start a new entry"><span class="sp">Tell me about your day, a gratitude, a challenge, what’s ahead. Ask anything about your life, the Qur’an or the Entrusted book.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
