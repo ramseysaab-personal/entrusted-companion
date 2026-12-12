@@ -131,7 +131,7 @@ ${steps.length ? `<section style="display:flex;flex-direction:column;gap:8px"><h
 function viewBook() {
   const seen = S.profile.seen || {};
   return `${BOOK_SEG("book")}<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
-  <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. You’re invited to take the Entrusted journey with the author over 10 days. Each sitting is less than an hour. Each day ends with a verse to hold, a few honest questions, and one small practice.</p></div>
+  <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. Reflect with us for 10 days. Each session is less than an hour, ending with a verse to hold, a few honest questions, and one small practice.</p></div>
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
   <span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.title)}</span><span class="muted small">Day ${d.day} · Listen ${esc(d.listen || "")}</span></span>${svg("chev", 18)}</a>`).join("")}
   <p class="note">Missed a day? Return is the practice. Pick up where you are.</p>`;
@@ -193,6 +193,7 @@ function viewVirtue(v) {
   const hadith = lines(v.hadith).map(h => { const ali = /Imam|Nahj|ʿAlī|al-Kāfī/.test(h); return `<blockquote class="hadith" style="margin:0"><span class="lab">${ali ? "IMAM ʿALĪ" : "THE PROPHET ﷺ"}</span><p style="margin-top:4px;color:var(--green);font-size:15px">${esc(h.replace(/^(Hadith|Imam ʿAlī, )\s*:?\s*/, ""))}</p></blockquote>`; }).join("");
   const body = [
     `<p class="serif" style="font-size:20px;line-height:1.3;color:var(--ink)">${esc(v.def)}</p>
+     ${v.shift ? `<div class="verse"><p class="kick" style="color:var(--gold)">From a monument to a trust</p>${v.shift.split(/\n\n+/).map(p => `<p style="margin-top:8px">${refLinks(esc(p))}</p>`).join("")}${v.shiftsrc ? `<p class="muted small" style="margin-top:8px">${esc(v.shiftsrc)}</p>` : ""}</div>` : ""}
      <div class="soft"><p class="kick" style="color:var(--ol800)">Watch for the counterfeit</p><p style="margin-top:4px">${esc(v.counterfeit)}</p></div>
      <p class="muted"><b style="color:var(--ink)">Its opposite.</b> ${esc(v.opposite)}</p>`,
     `<div class="verse"><p class="kick" style="color:var(--gold)">From the Qur’an · ${esc(v.verses)}</p><p class="serif" style="font-size:18px;line-height:1.35;color:var(--ink);margin-top:6px">${esc(v.quran)}</p></div>
@@ -338,10 +339,18 @@ document.addEventListener("click", async ev => {
     case "writeprompt": S.draftPrompt = b.dataset.p; S.draft = ""; location.hash = "#write"; break;
     case "save": {
       const text = ($("#w-text").value || "").trim(); if (!text) { toast("Write a few words first."); return; }
+      if (S.saving) return; /* a second tap while the first save is still on its way */
+      const same = S.entries.find(x => x.text === text && Date.now() - x.created < 10 * 60 * 1000);
+      if (same) { S.draft = ""; S.draftPrompt = ""; S.wctx = null; location.hash = "#entry-" + same.id; return; }
+      S.saving = true; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = true; b.setAttribute("aria-busy", "true"); });
+      try {
       if (S.listening && S.dict) { try { await S.dict.stop(); } catch (x) {} }
       const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [] } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [] };
       S.wctx = null;
-      S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (S.sample) readEntry(en); break;
+      S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (S.sample) readEntry(en);
+      } catch (err) { toast("Couldn’t save. Please try again."); }
+      finally { S.saving = false; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = false; b.removeAttribute("aria-busy"); }); }
+      break;
     }
     case "mic": {
       if (!S.dict) return;

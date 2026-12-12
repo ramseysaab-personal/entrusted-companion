@@ -742,6 +742,7 @@ function tabsHTML(active) {
 }
 function topHTML(title, back) {
   const initials = (S.name || "Me").slice(0, 2);
+  const prev = trail[trail.length - 1]; if (prev && prev !== route()) back = "#" + prev; /* go back to where you came from */
   const left = back ? `<a class="ib back" href="${back}" aria-label="Back">${svg("back", 22)}</a>` : `<img src="${LOGO}" alt="Entrusted">`;
   return `${left}<h1>${esc(title)}</h1><a class="ib" href="#search" aria-label="Search">${svg("search")}</a><a class="ib fill" href="#write" aria-label="New entry">${svg("plus")}</a><a class="ib av" href="#profile" aria-label="Profile">${esc(initials)}</a>`;
 }
@@ -756,27 +757,37 @@ function render() {
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
   if (S.loaded && SHAREABLE.test(r) && shareFor(r)) html += `<div class="row" style="margin-top:6px">${shareButton(r, r.startsWith("virtue-") ? "Share this virtue" : r.startsWith("truth-") ? "Share this truth" : "Share this study")}</div>`;
   view.innerHTML = html; wire(r);
-  if (keep) { if (keep.f) { const el = document.getElementById(keep.f); if (el) { if (keep.v != null && "value" in el) el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } } window.scrollTo(0, keep.y); } else window.scrollTo(0, 0);
+  if (keep) { if (keep.f) { const el = document.getElementById(keep.f); if (el) { if (keep.v != null && "value" in el) el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } } window.scrollTo(0, keep.y); } else window.scrollTo(0, S.restoreY || 0);
   lastRoute = r;
 }
-window.addEventListener("hashchange", render);
+/* Where you came from, so Back returns there (a chat, a verse, a prayer…). Tabs start a fresh trail. */
+let trail = [], navTab = false; const scrolls = {};
+document.addEventListener("click", ev => { if (ev.target.closest("#tabs a")) navTab = true; }, true);
+window.addEventListener("hashchange", () => {
+  const cur = route(), prev = lastRoute; S.restoreY = null;
+  if (prev) scrolls[prev] = window.scrollY;
+  if (navTab) trail = [];
+  else if (trail[trail.length - 1] === cur) { trail.pop(); S.restoreY = scrolls[cur]; }
+  else if (prev && prev !== cur && prev !== "write") { trail.push(prev); if (trail.length > 40) trail.shift(); }
+  navTab = false; render();
+});
 
 function page(r) {
   if (!S.loaded) return ["Companion", "", "Chat", `<p class="muted dots">Opening your journal</p>`];
   if (r === "chat") return ["Companion", "", "Chat", viewHome()];
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
-  if (r === "book") return ["Entrusted Living", "", "Entrusted", viewBook()];
+  if (r === "book") return ["Journey", "", "Entrusted", viewBook()];
   if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
   if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
   if (r.startsWith("surah-")) { const n = +r.slice(6); return [QURAN && sName(n) ? sName(n)[2] : "The Qur’an", "#quran-read", "Qur’an", viewSurah(n)]; }
-  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Entrusted Living", "#book", "Entrusted", d ? viewDay(d) : ""]; }
+  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Journey", "#book", "Entrusted", d ? viewDay(d) : ""]; }
   if (r === "virtues") return ["Virtues", "", "Virtues", viewVirtues()];
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Virtues", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
   if (r === "remember") return ["Prayers", "", "Prayers", viewRemember()];
-  if (r === "truths") return ["Entrusted Living", "", "Entrusted", viewTruths()];
+  if (r === "truths") return ["Journey", "", "Entrusted", viewTruths()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "glossary") return ["Glossary", "#search", "", viewGlossary()];
   if (r === "profile") return ["Profile", "#chat", "", viewProfile()];
@@ -922,7 +933,7 @@ ${steps.length ? `<section style="display:flex;flex-direction:column;gap:8px"><h
 function viewBook() {
   const seen = S.profile.seen || {};
   return `${BOOK_SEG("book")}<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
-  <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. You’re invited to take the Entrusted journey with the author over 10 days. Each sitting is less than an hour. Each day ends with a verse to hold, a few honest questions, and one small practice.</p></div>
+  <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. Reflect with us for 10 days. Each session is less than an hour, ending with a verse to hold, a few honest questions, and one small practice.</p></div>
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
   <span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.title)}</span><span class="muted small">Day ${d.day} · Listen ${esc(d.listen || "")}</span></span>${svg("chev", 18)}</a>`).join("")}
   <p class="note">Missed a day? Return is the practice. Pick up where you are.</p>`;
@@ -984,6 +995,7 @@ function viewVirtue(v) {
   const hadith = lines(v.hadith).map(h => { const ali = /Imam|Nahj|ʿAlī|al-Kāfī/.test(h); return `<blockquote class="hadith" style="margin:0"><span class="lab">${ali ? "IMAM ʿALĪ" : "THE PROPHET ﷺ"}</span><p style="margin-top:4px;color:var(--green);font-size:15px">${esc(h.replace(/^(Hadith|Imam ʿAlī, )\s*:?\s*/, ""))}</p></blockquote>`; }).join("");
   const body = [
     `<p class="serif" style="font-size:20px;line-height:1.3;color:var(--ink)">${esc(v.def)}</p>
+     ${v.shift ? `<div class="verse"><p class="kick" style="color:var(--gold)">From a monument to a trust</p>${v.shift.split(/\n\n+/).map(p => `<p style="margin-top:8px">${refLinks(esc(p))}</p>`).join("")}${v.shiftsrc ? `<p class="muted small" style="margin-top:8px">${esc(v.shiftsrc)}</p>` : ""}</div>` : ""}
      <div class="soft"><p class="kick" style="color:var(--ol800)">Watch for the counterfeit</p><p style="margin-top:4px">${esc(v.counterfeit)}</p></div>
      <p class="muted"><b style="color:var(--ink)">Its opposite.</b> ${esc(v.opposite)}</p>`,
     `<div class="verse"><p class="kick" style="color:var(--gold)">From the Qur’an · ${esc(v.verses)}</p><p class="serif" style="font-size:18px;line-height:1.35;color:var(--ink);margin-top:6px">${esc(v.quran)}</p></div>
@@ -1129,10 +1141,18 @@ document.addEventListener("click", async ev => {
     case "writeprompt": S.draftPrompt = b.dataset.p; S.draft = ""; location.hash = "#write"; break;
     case "save": {
       const text = ($("#w-text").value || "").trim(); if (!text) { toast("Write a few words first."); return; }
+      if (S.saving) return; /* a second tap while the first save is still on its way */
+      const same = S.entries.find(x => x.text === text && Date.now() - x.created < 10 * 60 * 1000);
+      if (same) { S.draft = ""; S.draftPrompt = ""; S.wctx = null; location.hash = "#entry-" + same.id; return; }
+      S.saving = true; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = true; b.setAttribute("aria-busy", "true"); });
+      try {
       if (S.listening && S.dict) { try { await S.dict.stop(); } catch (x) {} }
       const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [] } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [] };
       S.wctx = null;
-      S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (S.sample) readEntry(en); break;
+      S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (S.sample) readEntry(en);
+      } catch (err) { toast("Couldn’t save. Please try again."); }
+      finally { S.saving = false; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = false; b.removeAttribute("aria-busy"); }); }
+      break;
     }
     case "mic": {
       if (!S.dict) return;
@@ -1535,6 +1555,20 @@ function suggestedRec() {
     : g.includes("anxiety") ? "R21" : g.includes("stress") ? "R01" : g.includes("gratitude") ? "R34" : g.includes("worth") ? "R13" : g.includes("perform") ? "R26" : "R09";
   return recById(id) || KB.recordings[0];
 }
+var WORD_WHEN = {
+  "Ḥasbiyallāh": "When you feel alone, or people turn away. God is enough.",
+  "Al-ḥamdu lillāh": "When something good happens, or anytime, to say thank you to God.",
+  "Rabbi zidnī ʿilmā": "Before studying, learning, or a test.",
+  "Rabbi ishraḥ lī ṣadrī": "When you feel nervous or tight inside before something hard.",
+  "Rabbi innī limā anzalta ilayya min khayrin faqīr": "When you need help and want to ask God for any good.",
+  "Innā lillāhi wa innā ilayhi rājiʿūn": "When you lose something or someone, or hear sad news.",
+  "Astaghfirullāh": "When you’ve done something wrong and want to come back to God.",
+  "Bismillāh": "Before you begin anything: eating, studying, driving, working.",
+  "Innamā ashkū baththī wa-ḥuznī ilā Allāh": "When you feel deep sadness and want to tell God about it.",
+  "Subḥān Allāh": "When you see something amazing or beautiful.",
+  "Ḥasbunallāhu wa niʿma l-wakīl": "When you’re worried about something you can’t control.",
+  "Lā ilāha illā anta subḥānaka innī kuntu mina ẓ-ẓālimīn": "When you feel stuck or in a dark place and want to turn back to God.",
+};
 function viewRemember() {
   const m = S.med != null ? MEDS[S.med] : null; const sug = suggestedRec();
   const groups = []; for (const r of (KB ? KB.recordings : [])) { let g = groups.find(x => x[0] === r.coll); if (!g) groups.push(g = [r.coll, []]); g[1].push(r); }
@@ -1544,8 +1578,8 @@ function viewRemember() {
     <h3 style="color:var(--bg);font-size:22px" class="serif">${esc(sug.name)}</h3><p>${esc(sug.sit)}. ${esc(sug.dhikr)}.</p>
     <button class="btn" style="background:var(--bg);color:var(--ink);width:auto;align-self:flex-start" data-act="rec-open" data-id="${sug.id}">${svg("play", 16)} Begin · ${esc(sug.time)}</button></article>` : ""}
   ${duasSection()}
-  ${KB && KB.words.length ? `<section class="card"><h2>Words to carry</h2><p class="muted small" style="margin:4px 0 6px">Short words of remembrance from the Qur’an, and when they fit.</p>
-    ${KB.words.filter(w => w.ar).map(w => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(w.w)}</span><span class="muted small">${esc(w.en)}</span></span>${svg("chev", 16)}</summary>
+  ${KB && KB.words.length ? `<section class="card"><h2>Words to carry</h2><p class="muted small" style="margin:4px 0 6px">Short words to say to God through your day, and when to say them.</p>
+    ${KB.words.filter(w => w.ar).map(w => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(w.en)}</span>${WORD_WHEN[w.w] ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(WORD_WHEN[w.w])}</span>` : ""}<span class="muted small">${esc(w.w)}</span></span>${svg("chev", 16)}</summary>
       <p lang="ar" dir="rtl" class="serif" style="font-size:28px;color:var(--ink);text-align:center">${esc(w.ar)}</p><p style="margin:6px 0">${esc(w.use)}</p>${w.ref ? `<p class="small">Qur’an <button class="vref" data-act="verse" data-r="${esc(w.ref)}">${esc(w.ref)}</button></p>` : ""}<div style="height:8px"></div></details>`).join("")}</section>` : ""}
   <section class="card"><h2>Remembrance with a counter</h2>
   ${MEDS.map((x, i) => `<button class="med" data-act="med-open" data-i="${i}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title)} · <span class="serif" style="font-weight:500">${esc(x.translit)}</span></span><span class="muted small">${esc(x.meaning)}</span></span>${svg("chev", 18)}</button>`).join("")}</section>
@@ -1831,25 +1865,41 @@ function ctxLine(e) {
 /* ---------- Remember: duʿāʾ and adhkār with videos ---------- */
 /* Featured recitation on the Prayers page. */
 var RAHMAN = { yt: "sHDmxMrCfCw", surah: 55, virtue: 5, truth: 2,
-  name: "Sūrat ar-Raḥmān · Omar Hisham al-Arabi", ar: "سورة الرحمن",
+  name: "Sūrat ar-Raḥmān", ar: "سورة الرحمن",
   summary: "Sūrat ar-Raḥmān (55) opens with one of God’s own names, the Most Merciful, who taught the Qur’an, created the human being and taught him speech (55:1–4). It walks through His gifts: the sun and moon in their courses, the balance set in place, the two seas, the gardens prepared for those who stand in awe of Him. After each one it asks the same question, thirty-one times: So which of the favors of your Lord would you deny?",
   lessons: "Let the refrain become a practice of gratitude. Each time it returns, name one favor in your own day: your breath, your family, your work, this moment of quiet. Everything on earth will pass; what remains is the Face of your Lord, full of majesty and honor (55:26–27). Receive what He has given, and live in gratitude." };
 function rahmanItem() {
   const v = VIRT.find(x => x.n === RAHMAN.virtue);
-  return `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(RAHMAN.name)}</span><span lang="ar" class="muted" style="font-size:16px">${esc(RAHMAN.ar)}</span></span>${svg("chev", 16)}</summary>
+  return `<details class="truth"><summary>${plainSummary(RAHMAN.name, RAHMAN.ar)}</summary>
     <div class="fcol" style="gap:10px;padding-bottom:14px">
       <p>${esc(RAHMAN.summary)}</p>
       <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(RAHMAN.lessons)}</p></div>
-      <a class="btn" href="${ytUrl(RAHMAN.yt)}" target="_blank" rel="noopener">${svg("play", 16)} Watch and listen · Omar Hisham</a>
+      <a class="btn" href="${ytUrl(RAHMAN.yt)}" target="_blank" rel="noopener">${svg("play", 16)} Watch and listen</a>
       <div class="row"><a class="btn sec sp" href="#surah-55">Read along</a><a class="btn sec sp" href="#study-55">Study it</a></div>
       <div class="chips">${v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${esc(v.en)}</a>` : ""}<a class="chip" href="#truth-${RAHMAN.truth}">${svg("scroll", 13)} Truth ${RAHMAN.truth}</a>
         <button class="chip" data-act="writeprompt" data-p="${esc("After listening to Sūrat ar-Raḥmān, the favors I don’t want to deny: ")}">Reflect on it</button></div></div></details>`;
 }
+/* Plain words for what each one is for, so anyone (a child, a friend of another faith) can pick one. */
+var DUA_PLAIN = {
+  "Sūrat ar-Raḥmān": ["The Most Merciful", "A chapter of the Qur’an that names God’s gifts one by one and asks, again and again: which of them would you deny? Listen when you want a grateful heart."],
+  "Morning adhkār": ["Morning remembrance", "Short words of praise and protection to start your day with God."],
+  "Āyat al-Kursī ×100": ["The Verse of the Throne", "One of the greatest verses of the Qur’an: God never sleeps and holds everything in His care. Many say it for protection and calm. This recording repeats it 100 times."],
+  "The Verse of Light": ["The Verse of Light", "A beautiful picture of God’s light filling the world and the heart. Listen when life feels dark or confusing."],
+  "Evening adhkār": ["Evening remembrance", "Words of thanks and protection to close the day and rest in God’s care."],
+  "Ruqyah • healing recitation": ["Healing recitation", "Verses and prayers asking God for healing and protection when you, or someone you love, are unwell or afraid. It goes alongside medical care, never in place of it."],
+  "Al-Mulk before sleep": ["Before sleep: Sovereignty", "A chapter many read every night. Everything belongs to God, so you can rest in His hands."],
+  "Final two verses of Al-Baqarah": ["Before sleep: the last two verses of The Cow", "A short prayer of faith asking God to forgive us and not to give us more than we can carry. Many say it before bed."],
+  "Duʿāʾ Kumayl": ["The Prayer of Kumayl", "A long, heartfelt prayer taught by Imam ʿAlī, asking God for forgiveness and mercy. Many recite it on Thursday nights."],
+};
+function plainSummary(name, ar) {
+  const [title, why] = DUA_PLAIN[name] || [name, ""];
+  return `<span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(title)}</span>${why ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(why)}</span>` : ""}<span class="muted small">${esc(name.replace(/ ×100| •.*$/g, ""))}</span> <span lang="ar" class="muted" style="font-size:15px">${esc(ar)}</span></span>${svg("chev", 16)}`;
+}
 function duasSection() {
   if (!KB || !KB.duas.length) return "";
-  return `<section class="card"><h2>Duʿāʾ and daily adhkār</h2><p class="muted small" style="margin:4px 0 6px">Listen, read along, and carry the words into your day.</p>
+  return `<section class="card"><h2>Prayers and passages to listen to</h2><p class="muted small" style="margin:4px 0 6px">Each one says what it’s for, so you can pick the one that fits your day. Tap to listen, read along, and carry the words with you.</p>
   ${rahmanItem()}
-  ${KB.duas.map(d => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.name)}</span><span lang="ar" class="muted" style="font-size:16px">${esc(d.ar)}</span></span>${svg("chev", 16)}</summary>
+  ${KB.duas.map(d => `<details class="truth"><summary>${plainSummary(d.name, d.ar)}</summary>
     <div class="fcol" style="gap:10px;padding-bottom:14px">
       <p>${esc(d.summary)}</p>
       <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(d.lessons)}</p></div>

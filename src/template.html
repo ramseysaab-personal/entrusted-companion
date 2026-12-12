@@ -450,6 +450,7 @@ function tabsHTML(active) {
 }
 function topHTML(title, back) {
   const initials = (S.name || "Me").slice(0, 2);
+  const prev = trail[trail.length - 1]; if (prev && prev !== route()) back = "#" + prev; /* go back to where you came from */
   const left = back ? `<a class="ib back" href="${back}" aria-label="Back">${svg("back", 22)}</a>` : `<img src="${LOGO}" alt="Entrusted">`;
   return `${left}<h1>${esc(title)}</h1><a class="ib" href="#search" aria-label="Search">${svg("search")}</a><a class="ib fill" href="#write" aria-label="New entry">${svg("plus")}</a><a class="ib av" href="#profile" aria-label="Profile">${esc(initials)}</a>`;
 }
@@ -464,27 +465,37 @@ function render() {
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
   if (S.loaded && SHAREABLE.test(r) && shareFor(r)) html += `<div class="row" style="margin-top:6px">${shareButton(r, r.startsWith("virtue-") ? "Share this virtue" : r.startsWith("truth-") ? "Share this truth" : "Share this study")}</div>`;
   view.innerHTML = html; wire(r);
-  if (keep) { if (keep.f) { const el = document.getElementById(keep.f); if (el) { if (keep.v != null && "value" in el) el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } } window.scrollTo(0, keep.y); } else window.scrollTo(0, 0);
+  if (keep) { if (keep.f) { const el = document.getElementById(keep.f); if (el) { if (keep.v != null && "value" in el) el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } } window.scrollTo(0, keep.y); } else window.scrollTo(0, S.restoreY || 0);
   lastRoute = r;
 }
-window.addEventListener("hashchange", render);
+/* Where you came from, so Back returns there (a chat, a verse, a prayer…). Tabs start a fresh trail. */
+let trail = [], navTab = false; const scrolls = {};
+document.addEventListener("click", ev => { if (ev.target.closest("#tabs a")) navTab = true; }, true);
+window.addEventListener("hashchange", () => {
+  const cur = route(), prev = lastRoute; S.restoreY = null;
+  if (prev) scrolls[prev] = window.scrollY;
+  if (navTab) trail = [];
+  else if (trail[trail.length - 1] === cur) { trail.pop(); S.restoreY = scrolls[cur]; }
+  else if (prev && prev !== cur && prev !== "write") { trail.push(prev); if (trail.length > 40) trail.shift(); }
+  navTab = false; render();
+});
 
 function page(r) {
   if (!S.loaded) return ["Companion", "", "Chat", `<p class="muted dots">Opening your journal</p>`];
   if (r === "chat") return ["Companion", "", "Chat", viewHome()];
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
-  if (r === "book") return ["Entrusted Living", "", "Entrusted", viewBook()];
+  if (r === "book") return ["Journey", "", "Entrusted", viewBook()];
   if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
   if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
   if (r.startsWith("surah-")) { const n = +r.slice(6); return [QURAN && sName(n) ? sName(n)[2] : "The Qur’an", "#quran-read", "Qur’an", viewSurah(n)]; }
-  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Entrusted Living", "#book", "Entrusted", d ? viewDay(d) : ""]; }
+  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Journey", "#book", "Entrusted", d ? viewDay(d) : ""]; }
   if (r === "virtues") return ["Virtues", "", "Virtues", viewVirtues()];
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Virtues", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
   if (r === "remember") return ["Prayers", "", "Prayers", viewRemember()];
-  if (r === "truths") return ["Entrusted Living", "", "Entrusted", viewTruths()];
+  if (r === "truths") return ["Journey", "", "Entrusted", viewTruths()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "glossary") return ["Glossary", "#search", "", viewGlossary()];
   if (r === "profile") return ["Profile", "#chat", "", viewProfile()];

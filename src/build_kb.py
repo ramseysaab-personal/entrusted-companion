@@ -21,6 +21,10 @@ for r in T["Virtues"][1:]:
     for i, k in enumerate(KEYS): v[k] = n if k == "n" else clean(r[i]) if i < len(r) else ""
     v["chats"] = ids(r[28]) if len(r) > 28 else []; v["chats2"] = ids(r[29]) if len(r) > 29 else []; v["quotes"] = ids(r[30]) if len(r) > 30 else []
     virtues.append(v)
+# Ramsey's edits made in the app's own files win over the sheet snapshot.
+OV = json.load(open(os.path.join(os.path.dirname(__file__), "content", "virtue_overrides.json")))
+for v in virtues:
+    v.update(OV.get(str(v["n"]), {}))
 json.dump(virtues, open(OUT + "virtues.json", "w"), ensure_ascii=False, separators=(",", ":"))
 
 # --- situation map ---

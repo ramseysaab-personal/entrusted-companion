@@ -8,6 +8,20 @@ function suggestedRec() {
     : g.includes("anxiety") ? "R21" : g.includes("stress") ? "R01" : g.includes("gratitude") ? "R34" : g.includes("worth") ? "R13" : g.includes("perform") ? "R26" : "R09";
   return recById(id) || KB.recordings[0];
 }
+var WORD_WHEN = {
+  "Ḥasbiyallāh": "When you feel alone, or people turn away. God is enough.",
+  "Al-ḥamdu lillāh": "When something good happens, or anytime, to say thank you to God.",
+  "Rabbi zidnī ʿilmā": "Before studying, learning, or a test.",
+  "Rabbi ishraḥ lī ṣadrī": "When you feel nervous or tight inside before something hard.",
+  "Rabbi innī limā anzalta ilayya min khayrin faqīr": "When you need help and want to ask God for any good.",
+  "Innā lillāhi wa innā ilayhi rājiʿūn": "When you lose something or someone, or hear sad news.",
+  "Astaghfirullāh": "When you’ve done something wrong and want to come back to God.",
+  "Bismillāh": "Before you begin anything: eating, studying, driving, working.",
+  "Innamā ashkū baththī wa-ḥuznī ilā Allāh": "When you feel deep sadness and want to tell God about it.",
+  "Subḥān Allāh": "When you see something amazing or beautiful.",
+  "Ḥasbunallāhu wa niʿma l-wakīl": "When you’re worried about something you can’t control.",
+  "Lā ilāha illā anta subḥānaka innī kuntu mina ẓ-ẓālimīn": "When you feel stuck or in a dark place and want to turn back to God.",
+};
 function viewRemember() {
   const m = S.med != null ? MEDS[S.med] : null; const sug = suggestedRec();
   const groups = []; for (const r of (KB ? KB.recordings : [])) { let g = groups.find(x => x[0] === r.coll); if (!g) groups.push(g = [r.coll, []]); g[1].push(r); }
@@ -17,8 +31,8 @@ function viewRemember() {
     <h3 style="color:var(--bg);font-size:22px" class="serif">${esc(sug.name)}</h3><p>${esc(sug.sit)}. ${esc(sug.dhikr)}.</p>
     <button class="btn" style="background:var(--bg);color:var(--ink);width:auto;align-self:flex-start" data-act="rec-open" data-id="${sug.id}">${svg("play", 16)} Begin · ${esc(sug.time)}</button></article>` : ""}
   ${duasSection()}
-  ${KB && KB.words.length ? `<section class="card"><h2>Words to carry</h2><p class="muted small" style="margin:4px 0 6px">Short words of remembrance from the Qur’an, and when they fit.</p>
-    ${KB.words.filter(w => w.ar).map(w => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(w.w)}</span><span class="muted small">${esc(w.en)}</span></span>${svg("chev", 16)}</summary>
+  ${KB && KB.words.length ? `<section class="card"><h2>Words to carry</h2><p class="muted small" style="margin:4px 0 6px">Short words to say to God through your day, and when to say them.</p>
+    ${KB.words.filter(w => w.ar).map(w => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(w.en)}</span>${WORD_WHEN[w.w] ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(WORD_WHEN[w.w])}</span>` : ""}<span class="muted small">${esc(w.w)}</span></span>${svg("chev", 16)}</summary>
       <p lang="ar" dir="rtl" class="serif" style="font-size:28px;color:var(--ink);text-align:center">${esc(w.ar)}</p><p style="margin:6px 0">${esc(w.use)}</p>${w.ref ? `<p class="small">Qur’an <button class="vref" data-act="verse" data-r="${esc(w.ref)}">${esc(w.ref)}</button></p>` : ""}<div style="height:8px"></div></details>`).join("")}</section>` : ""}
   <section class="card"><h2>Remembrance with a counter</h2>
   ${MEDS.map((x, i) => `<button class="med" data-act="med-open" data-i="${i}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title)} · <span class="serif" style="font-weight:500">${esc(x.translit)}</span></span><span class="muted small">${esc(x.meaning)}</span></span>${svg("chev", 18)}</button>`).join("")}</section>
