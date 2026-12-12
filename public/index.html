@@ -2385,6 +2385,16 @@ function chatText(e) {
   out.push("", "From Entrusted Companion. Its replies are for reflection and can be mistaken.");
   return out.join("\n");
 }
+/* A reply together with what it answered, ready to paste or send. */
+function pairText(e, m) {
+  const th = e.thread || []; const i = th.indexOf(m);
+  const q = th.slice(0, i).reverse().find(x => x.role === "user" && !x.syn);
+  const entry = e.kind === "identity" ? "" : plain(e.text);
+  const asked = q ? plain(q.content) : entry;
+  /* a short follow-up ("Yes", "Tell me more") needs the entry it grew from */
+  const opening = q && entry && asked !== entry && asked.length < 60 ? `My entry: ${entry}` : "";
+  return [opening, asked ? `Me: ${asked}` : "", `Companion: ${plain(m.content)}`, "From Entrusted Companion. Its replies are for reflection and can be mistaken."].filter(Boolean).join("\n\n");
+}
 function chatMessages(e) {
   const th = (e.thread || []).filter(m => !m.syn).map(m => ({ role: m.role, content: plain(m.content) }));
   const head = e.kind === "identity" ? [] : [{ role: "user", content: e.text }].concat(e.ack ? [{ role: "assistant", content: e.ack }] : []);
@@ -2394,7 +2404,7 @@ function chatMessages(e) {
 /* The row of small buttons under each reply. */
 function msgBar(e, m) {
   const b = (act, icon, label, extra = "") => `<button class="ib xs" data-act="${act}" data-id="${e.id}" data-t="${m.t}" aria-label="${label}" title="${label}"${extra}>${svg(icon, 15)}</button>`;
-  return `<div class="mbar">${b("m-copy", "copy", "Copy this reply")}${S.tts ? b("m-read", S.speakT === m.t ? "stop" : "vol", S.speakT === m.t ? "Stop reading" : "Read aloud") : ""}
+  return `<div class="mbar">${b("m-copy", "copy", "Copy the question and this reply")}${S.tts ? b("m-read", S.speakT === m.t ? "stop" : "vol", S.speakT === m.t ? "Stop reading" : "Read aloud") : ""}
     ${b("m-up", "tup", "This was helpful", m.fb === "up" ? ' aria-pressed="true" style="color:var(--ol800);background:var(--ol100)"' : "")}${b("m-down", "tdown", "Report a problem or give feedback", m.fb === "down" ? ' aria-pressed="true" style="color:var(--gold);background:var(--ol100)"' : "")}
     ${b("c-share", "share", "Share this conversation")}${b("c-more", "dots", "More")}</div>`;
 }
@@ -2454,7 +2464,7 @@ document.addEventListener("click", async ev => {
   const m = e && b.dataset.t ? (e.thread || []).find(x => String(x.t) === b.dataset.t) : null;
   if (a === "sheet-close") { const d = $("#" + b.dataset.s); if (d) d.remove(); return; }
   if (a === "pin") { const d = $("#" + b.dataset.close); if (d) setTimeout(() => d.remove(), 0); return; } /* the pin itself is handled in views_identity.js */
-  if (a === "m-copy" && m) { toast((await copyText(plain(m.content))) ? "Copied." : "Couldn’t copy here."); }
+  if (a === "m-copy" && m) { toast((await copyText(pairText(e, m))) ? "Copied your question and the reply." : "Couldn’t copy here."); }
   else if (a === "m-read" && m && S.tts) {
     if (S.speakT === m.t) { S.speakT = null; try { S.tts.stop(); } catch (x) {} render(); return; }
     try { S.tts.stop(); } catch (x) {}
