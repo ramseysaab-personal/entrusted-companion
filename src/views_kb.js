@@ -22,14 +22,30 @@ var WORD_WHEN = {
   "Ḥasbunallāhu wa niʿma l-wakīl": "When you’re worried about something you can’t control.",
   "Lā ilāha illā anta subḥānaka innī kuntu mina ẓ-ẓālimīn": "When you feel stuck or in a dark place and want to turn back to God.",
 };
+/* The highlight at the top of Prayers: a prayer or passage that fits the time of day. */
+function suggestedPrayer() {
+  if (!KB || !KB.duas.length) return null;
+  const h = new Date().getHours(); const d = n => KB.duas.find(x => x.name === n);
+  const pick = h >= 4 && h < 10 ? [d("Morning adhkār"), "Morning"] : h < 13 && h >= 10 ? [d("Āyat al-Kursī ×100"), "Midday"]
+    : h >= 13 && h < 16 ? [OPENING, "Afternoon"] : h >= 16 && h < 19 ? [d("Evening adhkār"), "Before sunset"]
+    : h >= 19 && h < 22 ? [RAHMAN, "Evening"] : [d("Al-Mulk before sleep"), "Before sleep"];
+  return pick[0] ? { item: pick[0], when: pick[1] } : null;
+}
+function sugPrayerCard() {
+  const sg = suggestedPrayer(); if (!sg) return "";
+  const x = sg.item; const [title, why] = DUA_PLAIN[x.name] || [x.name, x.summary || ""];
+  return `<article class="card" style="background:var(--ink);color:var(--bg);border:0;display:flex;flex-direction:column;gap:10px">
+    <p class="kick" style="color:color-mix(in srgb,var(--gold) 60%,var(--bg))">Suggested now · ${esc(sg.when)}</p>
+    <h3 style="color:var(--bg);font-size:22px" class="serif">${esc(title)}</h3><p>${esc(why)}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">${x.yt ? `<a class="btn" style="background:var(--bg);color:var(--ink);width:auto" href="${ytUrl(x.yt, x.t && +x.t ? x.t : 0)}" target="_blank" rel="noopener">${svg("play", 16)} Listen</a>` : ""}
+      <button class="btn" style="background:transparent;color:var(--bg);border:1px solid color-mix(in srgb,var(--bg) 45%,transparent);width:auto" data-act="sug-open" data-n="${esc(x.name)}">Read about it</button></div></article>`;
+}
 function viewRemember() {
-  const m = S.med != null ? MEDS[S.med] : null; const sug = suggestedRec();
+  const m = S.med != null ? MEDS[S.med] : null;
   const groups = []; for (const r of (KB ? KB.recordings : [])) { let g = groups.find(x => x[0] === r.coll); if (!g) groups.push(g = [r.coll, []]); g[1].push(r); }
   return `${prayerCard()}
-  ${sug ? `<article class="card" style="background:var(--ink);color:var(--bg);border:0;display:flex;flex-direction:column;gap:10px">
-    <p class="kick" style="color:color-mix(in srgb,var(--gold) 60%,var(--bg))">Suggested now · ${esc(sug.when)}</p>
-    <h3 style="color:var(--bg);font-size:22px" class="serif">${esc(sug.name)}</h3><p>${esc(sug.sit)}. ${esc(sug.dhikr)}.</p>
-    <button class="btn" style="background:var(--bg);color:var(--ink);width:auto;align-self:flex-start" data-act="rec-open" data-id="${sug.id}">${svg("play", 16)} Begin · ${esc(sug.time)}</button></article>` : ""}
+  ${sugPrayerCard()}
+  ${learnSection()}
   ${duasSection()}
   ${KB && KB.words.length ? `<section class="card"><p class="kick">Words to carry</p><p class="muted small" style="margin:4px 0 6px">Short words to say to God through your day, and when to say them.</p>
     ${KB.words.filter(w => w.ar).map(w => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(w.en)}</span>${WORD_WHEN[w.w] ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(WORD_WHEN[w.w])}</span>` : ""}<span class="muted small">${esc(w.w)}</span></span>${svg("chev", 16)}</summary>

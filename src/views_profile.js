@@ -30,6 +30,7 @@ function secFaith() {
   const p = S.pd; const f = FAITHS.find(x => x[0] === p.faith);
   return `<div role="radiogroup" aria-label="Your faith" style="display:flex;flex-direction:column;gap:8px">${FAITHS.map(([k, l]) => optBtn("pd-faith", k, l, p.faith === k)).join("")}</div>
   ${f && f[2].length ? `<p class="fl">Which tradition?</p><div class="chips" role="radiogroup">${f[2].map(([k, l]) => tglChip("pd-branch", k, l, p.branch === k)).join("")}</div>` : ""}
+  ${p.faith === "muslim" ? `<p class="fl">For questions about prayer and practice, which school do you follow?</p><div class="chips" role="radiogroup">${SCHOOLS.filter(([k]) => p.branch === "shia" ? /^jafari|unsure/.test(k) : p.branch === "sunni" ? !/^jafari/.test(k) : true).map(([k, l]) => tglChip("pd-school", k, l, p.school === k)).join("")}</div>` : ""}
   ${p.faith === "other" ? `<label class="fl" for="pd-faithother">Which faith?</label><input id="pd-faithother" class="fi" data-pd="faithOther" value="${esc(p.faithOther || "")}">` : ""}`;
 }
 function secPrefs() {
@@ -251,7 +252,8 @@ document.addEventListener("click", async ev => {
   switch (a) {
     case "pd-goal": { const g = S.pd.goals || (S.pd.goals = []); const i = g.indexOf(v); i < 0 ? g.push(v) : g.splice(i, 1); re(); break; }
     case "pd-faith": { const changed = S.pd.faith !== v; S.pd.faith = v; if (changed) { S.pd.branch = ""; Object.assign(S.pd, faithDefaults(v)); } re(); break; }
-    case "pd-branch": S.pd.branch = v; re(); break;
+    case "pd-branch": S.pd.branch = v; if (S.pd.school && (v === "shia") !== /^jafari/.test(S.pd.school) && S.pd.school !== "unsure") S.pd.school = ""; re(); break;
+    case "pd-school": S.pd.school = v; re(); break;
     case "pd-lead": S.pd.lead = v; re(); break;
     case "pd-inc": { const inc = { ...(S.pd.include || {}) }; if (v === "wisdom" && inc.wisdom == null) inc.wisdom = !!(inc.psych || inc.thinkers || inc.quotes); inc[v] = !inc[v]; S.pd.include = inc; re(); break; }
     case "pd-length": S.pd.length = v; re(); break;

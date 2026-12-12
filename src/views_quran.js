@@ -157,6 +157,7 @@ function ctxFor(r) {
   if (r.startsWith("surah-")) { const n = +r.slice(6); const a = S.qa && S.qa.s === n ? S.qa.a : S.vsel && S.vsel.s === n ? S.vsel.a : null; if (a) return verseCtx(n, a); const s = sName(n); if (s) return { kind: "surah", n, label: `Reading ${s[2]}`, text: s[3], prompts: [`What ${s[2]} is stirring in me: `, "A question about this surah: "] }; }
   if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); if (d) return { kind: "day", n: d.day, label: `Reading guide · Day ${d.day} · ${d.title}`, text: "", prompts: [`What stayed with me from Day ${d.day}: `, "A question from today’s reading: ", "One thing I want to practice: "] }; }
   if (r === "quran" || r === "quran-read") return { kind: "quran", label: "The Qur’an", text: "", prompts: ["What does the Qur’an say about ", "A verse I keep thinking about: "] };
+  if (/^(learn|pray)-/.test(r)) { const P = r.endsWith("-J") ? "J" : r.endsWith("-H") ? "H" : ""; return { kind: "prayer", label: P ? `Learning to pray · ${PATHS[P].name}` : "Learning to pray", text: "", prompts: ["A question about prayer: ", "Something I don’t understand about prayer: ", "After praying today, I noticed "] }; }
   if (r === "book" || r === "truths") return { kind: "book", label: "The book Entrusted", text: "", prompts: ["What does the book say about ", "A part of the book that stayed with me: "] };
   return null;
 }
@@ -190,7 +191,7 @@ var OPENING = { yt: "k6OeZUYOI_Q", virtue: 8, truth: 1,
   prompt: "After listening to al-Fātiḥah and the Quls, what I want to seek God’s guidance and protection for today: " };
 function featItem(x, readHTML) {
   const v = VIRT.find(y => y.n === x.virtue);
-  return `<details class="truth"><summary>${plainSummary(x.name, x.ar)}</summary>
+  return `<details class="truth" data-name="${esc(x.name)}"><summary>${plainSummary(x.name, x.ar)}</summary>
     <div class="fcol" style="gap:10px;padding-bottom:14px">
       <p>${refLinks(esc(x.summary))}</p>
       <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(x.lessons)}</p></div>
@@ -225,7 +226,7 @@ function plainSummary(name, ar) {
   return `<span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(title)}</span>${why ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(why)}</span>` : ""}<span lang="ar" class="muted" style="font-size:15px">${esc(ar)}</span></span>${svg("chev", 16)}`;
 }
 function duaItem(d) {
-  return `<details class="truth"><summary>${plainSummary(d.name, d.ar)}</summary>
+  return `<details class="truth" data-name="${esc(d.name)}"><summary>${plainSummary(d.name, d.ar)}</summary>
     <div class="fcol" style="gap:10px;padding-bottom:14px">
       <p>${esc(d.summary)}</p>
       <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(d.lessons)}</p></div>
