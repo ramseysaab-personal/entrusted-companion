@@ -197,15 +197,13 @@ function renderWelcome() {
   const dots = st ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 1}">${[1, 2, 3, 4].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
   const nav = (next = "Continue", skip) => `<div class="row" style="margin-top:4px">${st ? `<button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button>` : ""}<button class="btn sp" data-act="w-next">${next}</button></div>${skip ? `<button class="btn ghost" data-act="w-next">${skip}</button>` : ""}`;
   let h = "";
-  if (st === 0) h = `${welcomeLetter()}
-    <p class="muted small">Next, a few quick questions help your Companion know you. You can change them anytime in your profile.</p>
-    ${nav("Let’s begin")}<button class="btn ghost" data-act="w-skip">Skip the questions for now</button>`;
+  if (st === 0) h = welcomeLetter();
   if (st === 1) h = `${dots}<h2 class="serif wt">Let’s get to know you</h2>${secName()}${nav()}`;
   if (st === 2) h = `${dots}<h2 class="serif wt">What brings you here?</h2><p class="muted">Choose any that fit. It shapes what your Companion pays attention to.</p>${secGoals()}${nav()}`;
   if (st === 3) h = `${dots}<h2 class="serif wt">Where are you in your faith?</h2><p class="muted">Entrusted is rooted in the Qur’an and written for everyone who seeks God. Your answer helps your Companion speak your language. Everyone is welcome here.</p>${secFaith()}${nav()}`;
   if (st === 4) h = `${dots}<h2 class="serif wt">Where are you?</h2><p class="muted">Your location sets prayer times and the Qibla direction, and lets your Companion know your time of day.</p>${secPlace()}
     <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-done">${S.profile.loc ? "Finish" : "Finish without location"}</button></div>`;
-  d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Welcome to Entrusted Companion">${h}</div>`;
+  d.classList.toggle("s0", !st); d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Welcome to Entrusted Companion">${h}</div>`;
   const box = d.firstElementChild; box.scrollTop = 0;
 }
 

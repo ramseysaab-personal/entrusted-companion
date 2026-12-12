@@ -12,20 +12,23 @@ function crisisLine() { return `If you are in crisis or thinking of harming your
 
 /* Step 0 of the welcome: a short letter, then the safe space, then the limits to acknowledge. */
 function welcomeLetter() {
-  return `<img src="${LOGO}" alt="" style="width:76px;height:76px;align-self:center">
-  <p class="kick" style="text-align:center">Entrusted Companion</p>
-  <h2 class="serif" style="font-size:30px;font-weight:500;text-align:center;line-height:1.15">Bring your life to the Qur’an.</h2>
-  <p>A Qur’an-centered companion for spiritual reflection and faithful living, here to help you grow closer to God.</p>
-  <p>Bring it anything: your day, how you’re feeling, a decision you’re facing, a question about your faith. It responds from the Qur’an, with the support of psychology and the great thinkers, and helps you take your next step toward God, purify your heart, and strive from inner peace.</p>
-  <div class="soft fcol" style="gap:6px"><p class="kick" style="color:var(--ol800)">A safe space</p>
-    <p>This is a quiet place to be honest with God and with yourself. There are no right answers here and nothing to perform. Come back often. Every return counts.</p>
-    <p class="small">${esc(privacyText())}</p></div>
-  <p class="serif" style="text-align:center;font-size:19px;line-height:1.35;color:var(--ink)">Center your heart on God. Shape your character. Strive from inner peace.</p>
-  <p class="kick" style="text-align:center;color:var(--ol800)">Chat · Study · Reflect · Journal · Pray · Return</p>
-  <div class="soft fcol" style="gap:6px;border:1px solid var(--box)"><p class="kick" style="color:var(--ol800)">Please know</p>
-    <p>Entrusted Companion is for reflection and study. It is not an Islamic scholar, a therapist or a doctor. The Qur’an is the guidance; the Companion can be mistaken.</p><p class="small">${crisisLine()}</p>
-    <label style="display:flex;gap:10px;align-items:flex-start;margin-top:4px;cursor:pointer"><input type="checkbox" id="w-ack" style="width:22px;height:22px;margin-top:1px;flex:0 0 auto;accent-color:var(--ol600)"><span>I understand</span></label>
-    <details><summary class="small" style="cursor:pointer;color:var(--ol800);font-weight:600">Terms, privacy and care</summary><div class="fcol small" style="gap:8px;margin-top:8px">${termsBody()}</div></details></div>`;
+  return `<div class="w0">
+  <div class="w0top"><img src="${LOGO}" alt="" style="width:52px;height:52px">
+    <h2 class="serif" style="font-size:27px;font-weight:500;line-height:1.15">Bring your life to the Qur’an.</h2></div>
+  <p>A Qur’an-centered companion for reflection and faithful living. Bring it your day, how you’re feeling, or a question about your faith. It responds from the Qur’an, with psychology and the great thinkers, to help you grow closer to God.</p>
+  <p class="soft small" style="padding:10px 12px"><b style="color:var(--ink)">A safe space.</b> Be honest with God and with yourself; there’s nothing to perform here. ${esc(shortPrivacy())}</p>
+  <p class="serif" style="text-align:center;font-size:17px;line-height:1.35;color:var(--ink)">Center your heart on God. Shape your character. Strive from inner peace.</p>
+  <p class="kick w0tag" style="text-align:center;color:var(--ol800);font-size:11px">Chat · Study · Reflect · Journal · Pray · Return</p>
+  </div>
+  <div class="w0foot">
+    <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px;line-height:1.4"><input type="checkbox" id="w-ack" style="width:22px;height:22px;margin-top:0;flex:0 0 auto;accent-color:var(--ol600)"><span>I understand this is for reflection and study, not an Islamic scholar, therapist or doctor, and it can be mistaken. <a href="#" data-act="w-terms" style="color:var(--ol800);font-weight:600">Terms and care</a></span></label>
+    <p class="muted" style="font-size:12px;line-height:1.4">${crisisLine()}</p>
+    <button class="btn" data-act="w-next">Let’s begin</button>
+    <button class="btn ghost" data-act="w-skip" style="min-height:36px;font-size:14px">Skip the questions for now</button>
+  </div>`;
+}
+function shortPrivacy() {
+  return window.APP_PLATFORM ? "Your journal is never sold or published; during this early test, a small Entrusted team can view conversations to keep the app safe." : "Your journal is private to your account.";
 }
 function ackOK() { const c = $("#w-ack"); if (c && !c.checked) { toast("Please check “I understand” to continue."); c.focus(); return false; } if (c) Store.putProfile({ ack: { v: ACK_V, at: Date.now() } }).catch(() => {}); return true; }
 
@@ -95,6 +98,7 @@ function chatNote() { return `<p class="note" style="margin-top:2px">A companion
 
 document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
-  if (a === "ack-ok") { await Store.putProfile({ ack: { v: ACK_V, at: Date.now() } }); const d = $("#ack-sheet"); if (d) d.remove(); }
+  if (a === "w-terms") { ev.preventDefault(); sheet("terms-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">Terms, privacy and care</h2>${closeX("terms-sheet")}</div><div class="fcol small" style="gap:8px">${termsBody()}</div>`); }
+  else if (a === "ack-ok") { await Store.putProfile({ ack: { v: ACK_V, at: Date.now() } }); const d = $("#ack-sheet"); if (d) d.remove(); }
   else if (a === "ack-terms") { const d = $("#ack-sheet"); if (d) d.remove(); setTimeout(() => { if (route() === "terms") window.scrollTo(0, 0); }, 50); }
 });
