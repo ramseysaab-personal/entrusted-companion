@@ -198,7 +198,7 @@ function renderWelcome() {
   const nav = (next = "Continue", skip) => `<div class="row" style="margin-top:4px">${st ? `<button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button>` : ""}<button class="btn sp" data-act="w-next">${next}</button></div>${skip ? `<button class="btn ghost" data-act="w-next">${skip}</button>` : ""}`;
   let h = "";
   if (st === 0) h = `${welcomeLetter()}
-    <p class="muted small">Next, a few quick questions help your Companion know you. You can change any answer later in your profile.</p>
+    <p class="muted small">Next, a few quick questions help your Companion know you. You can change them anytime in your profile.</p>
     ${nav("Let’s begin")}<button class="btn ghost" data-act="w-skip">Skip the questions for now</button>`;
   if (st === 1) h = `${dots}<h2 class="serif wt">Let’s get to know you</h2>${secName()}${nav()}`;
   if (st === 2) h = `${dots}<h2 class="serif wt">What brings you here?</h2><p class="muted">Choose any that fit. It shapes what your Companion pays attention to.</p>${secGoals()}${nav()}`;

@@ -486,7 +486,7 @@ function page(r) {
   if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Entrusted", viewTruth(+r.slice(6))];
   if (r === "about") return ["About you", "#profile", "", viewAbout()];
   if (r === "terms") return ["Terms and care", "#profile", "", viewTerms()];
-  if (r === "letter") return ["A letter from Ramsey", "#profile", "", viewLetter()];
+  if (r === "letter") return ["About the App", "#profile", "", viewLetter()];
   if (r === "place") return ["Location and prayer", "#profile", "", viewPlace()];
   if (r === "prayer") return ["Prayer times", "#remember", "Prayers", viewPrayer()];
   if (r === "purpose") return ["Your Entrusted purpose", "#profile", "", viewPurpose()];

@@ -778,7 +778,7 @@ function page(r) {
   if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Entrusted", viewTruth(+r.slice(6))];
   if (r === "about") return ["About you", "#profile", "", viewAbout()];
   if (r === "terms") return ["Terms and care", "#profile", "", viewTerms()];
-  if (r === "letter") return ["A letter from Ramsey", "#profile", "", viewLetter()];
+  if (r === "letter") return ["About the App", "#profile", "", viewLetter()];
   if (r === "place") return ["Location and prayer", "#profile", "", viewPlace()];
   if (r === "prayer") return ["Prayer times", "#remember", "Prayers", viewPrayer()];
   if (r === "purpose") return ["Your Entrusted purpose", "#profile", "", viewPurpose()];
@@ -1378,7 +1378,7 @@ function renderWelcome() {
   const nav = (next = "Continue", skip) => `<div class="row" style="margin-top:4px">${st ? `<button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button>` : ""}<button class="btn sp" data-act="w-next">${next}</button></div>${skip ? `<button class="btn ghost" data-act="w-next">${skip}</button>` : ""}`;
   let h = "";
   if (st === 0) h = `${welcomeLetter()}
-    <p class="muted small">Next, a few quick questions help your Companion know you. You can change any answer later in your profile.</p>
+    <p class="muted small">Next, a few quick questions help your Companion know you. You can change them anytime in your profile.</p>
     ${nav("Let’s begin")}<button class="btn ghost" data-act="w-skip">Skip the questions for now</button>`;
   if (st === 1) h = `${dots}<h2 class="serif wt">Let’s get to know you</h2>${secName()}${nav()}`;
   if (st === 2) h = `${dots}<h2 class="serif wt">What brings you here?</h2><p class="muted">Choose any that fit. It shapes what your Companion pays attention to.</p>${secGoals()}${nav()}`;
@@ -2232,20 +2232,16 @@ function welcomeLetter() {
   return `<img src="${LOGO}" alt="" style="width:76px;height:76px;align-self:center">
   <p class="kick" style="text-align:center">Entrusted Companion</p>
   <h2 class="serif" style="font-size:30px;font-weight:500;text-align:center;line-height:1.15">Bring your life to the Qur’an.</h2>
-  <div class="reading fcol" style="gap:10px">
-    <p>Over the past year, I went through an awakening that changed my relationship with God, with myself, and with the way I understood life. It began with honest conversations, using AI to reflect on my experiences, my struggles and how I defined success. That journey brought me back to the Qur’an.</p>
-    <p>I began bringing my everyday life to it: my ambitions, my fears, my relationships, my disappointments, even the things I was afraid to admit to myself. Verses I had heard all my life began to speak to me. I recognized myself in the stories of the prophets and in the struggles of the human heart.</p>
-    <p>I built this companion to share that same path with you. Bring it your day, what weighs on your heart, a question about your faith, a decision you’re facing. It answers first from the Qur’an, with the support of Islamic wisdom, psychology and the great thinkers, to help you see what is shaping your heart and how you might respond faithfully to God.</p>
-    <p>Come back often: after a hard conversation, before a decision, at the end of the day. Every return counts.</p>
-    <p class="serif" style="font-size:18px;color:var(--ink)">— Ramsey Saab, author of <i>Entrusted</i></p>
-  </div>
+  <p>A Qur’an-centered companion for spiritual reflection and faithful living, here to help you grow closer to God.</p>
+  <p>Bring it anything: your day, how you’re feeling, a decision you’re facing, a question about your faith. It responds from the Qur’an, with the support of psychology and the great thinkers, and helps you take your next step toward God, purify your heart, and strive from inner peace.</p>
   <div class="soft fcol" style="gap:6px"><p class="kick" style="color:var(--ol800)">A safe space</p>
-    <p>This is a quiet place to be honest with God and with yourself. There are no right answers here and nothing to perform.</p>
+    <p>This is a quiet place to be honest with God and with yourself. There are no right answers here and nothing to perform. Come back often. Every return counts.</p>
     <p class="small">${esc(privacyText())}</p></div>
-  <p class="serif" style="text-align:center;font-size:18px;color:var(--ink)">Chat. Study. Reflect. Journal. Pray. Return.</p>
-  <p class="muted small" style="text-align:center">The Qur’an with recitation, daily prayers, your journal, and the Entrusted journey and virtues are all here when you need them.</p>
-  <div class="soft fcol" style="gap:6px;border:1px solid var(--box)"><p class="kick" style="color:var(--ol800)">Please know</p>${LIMITS_HTML}<p class="small">${crisisLine()}</p>
-    <label style="display:flex;gap:10px;align-items:flex-start;margin-top:4px;cursor:pointer"><input type="checkbox" id="w-ack" style="width:22px;height:22px;margin-top:1px;flex:0 0 auto;accent-color:var(--ol600)"><span>I understand that Entrusted Companion is for reflection and study, and its answers can be mistaken.</span></label>
+  <p class="serif" style="text-align:center;font-size:19px;line-height:1.35;color:var(--ink)">Center your heart on God. Shape your character. Strive from inner peace.</p>
+  <p class="kick" style="text-align:center;color:var(--ol800)">Chat · Study · Reflect · Journal · Pray · Return</p>
+  <div class="soft fcol" style="gap:6px;border:1px solid var(--box)"><p class="kick" style="color:var(--ol800)">Please know</p>
+    <p>Entrusted Companion is for reflection and study. It is not an Islamic scholar, a therapist or a doctor. The Qur’an is the guidance; the Companion can be mistaken.</p><p class="small">${crisisLine()}</p>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin-top:4px;cursor:pointer"><input type="checkbox" id="w-ack" style="width:22px;height:22px;margin-top:1px;flex:0 0 auto;accent-color:var(--ol600)"><span>I understand</span></label>
     <details><summary class="small" style="cursor:pointer;color:var(--ol800);font-weight:600">Terms, privacy and care</summary><div class="fcol small" style="gap:8px;margin-top:8px">${termsBody()}</div></details></div>`;
 }
 function ackOK() { const c = $("#w-ack"); if (c && !c.checked) { toast("Please check “I understand” to continue."); c.focus(); return false; } if (c) Store.putProfile({ ack: { v: ACK_V, at: Date.now() } }).catch(() => {}); return true; }
@@ -2278,7 +2274,7 @@ function viewTerms() {
 /* Ramsey's letter introducing the app. */
 var LETTER = [
   "Bring your life to the Qur’an and let it shape who you become.",
-  "Over the past year, I went through a deeply personal awakening that changed my relationship with God, with myself and with the way I understood life.",
+  "I recently went through a deeply personal awakening that changed my relationship with God, with myself and with the way I understood life.",
   "My journey to God began by using AI chats to reflect on my experiences, my emotions, my struggles and how I defined success in life. I explored modern psychology, philosophy and the wisdom of some of the world’s great thinkers.",
   "That journey ultimately brought me back to the Qur’an and closer to God. The Qur’an helped me understand who I am, why I’m here, and how to find peace in my heart in relationship with God.",
   "I began bringing the circumstances of my everyday life to the Qur’an. My ambitions. My fears. My relationships. My disappointments. My responsibilities. Even the things I was afraid to admit to myself.",
@@ -2297,7 +2293,7 @@ var LETTER = [
 ];
 function viewLetter() {
   const it = s => esc(s).replace(/\*(.+?)\*/g, "<i>$1</i>");
-  return `<article class="card fcol reading" style="gap:12px"><p class="kick">A letter from Ramsey</p>
+  return `<article class="card fcol reading" style="gap:12px"><p class="kick">About the App · A letter from Ramsey Saab</p>
     <h2 class="serif" style="font-size:28px;font-weight:500;line-height:1.2">Introducing Entrusted Companion</h2>
     <p class="serif" style="font-size:19px;color:var(--ink)"><i>${it(LETTER[0])}</i></p>
     ${LETTER.slice(1).map(p => `<p>${it(p)}</p>`).join("")}
@@ -2307,8 +2303,8 @@ function viewLetter() {
   <div class="row"><button class="btn sp" data-act="share" data-r="invite">${svg("share", 16)} Share the app</button><a class="btn sec sp" href="#chat">Bring your day</a></div>`;
 }
 function aboutAppCard() {
-  return `<section class="card fcol" style="gap:8px"><h2>About Entrusted Companion</h2>
-    <a class="pcard" href="#letter" style="padding:6px 0"><span class="sp"><span class="pl">A letter from Ramsey</span><span class="muted small">Why this app exists</span></span>${svg("chev", 18)}</a>
+  return `<section class="card fcol" style="gap:8px"><h2>About the App</h2>
+    <a class="pcard" href="#letter" style="padding:6px 0"><span class="sp"><span class="pl">Why Entrusted Companion exists</span><span class="muted small">A letter from Ramsey Saab, author of <i>Entrusted</i></span></span>${svg("chev", 18)}</a>
     <a class="pcard" href="#terms" style="padding:6px 0"><span class="sp"><span class="pl">Terms, privacy and care</span><span class="muted small">What the Companion is, and what it isn’t</span></span>${svg("chev", 18)}</a></section>`;
 }
 /* A quiet reminder under every conversation. */
