@@ -16,7 +16,7 @@ for part in re.split(r"^## Sheet name: ", text, flags=re.M)[1:]:
 
 # Checked Dec 12 2026 through YouTube's own lookup. Videos whose titles are in Russian are left out
 # until someone confirms they are in English.
-VIDEO_CHECK = {
+VIDEO_CHECK = {"kjtaHVfKfqU": "How to Pray in Islam: Step-by-Step Salah for New Muslims · 877-Why-Islam", 
     "s-wjVYxNxrw": "How to perform Wudhu (Ablution) according to Shia Islam · Imam Hussein TV 3",
     "lSmjLl9J0Mk": "How to Pray Fajr/Subh (Morning) Prayer · Noor Islamic Education",
     "ZRzuULyzKgM": "How to Pray Noon & Afternoon (Dhuhr/ʿAsr) Prayers · Noor Islamic Education",
@@ -34,6 +34,11 @@ PLAYLIST = "How to Pray Salat · Imam Hussein TV 3 (playlist)"
 def yt(url):
     m = re.search(r"[?&]v=([A-Za-z0-9_-]{11})", url or ""); return m.group(1) if m else ""
 
+# Add-ons chosen in the app beta, outside the master sheet. Move them into the sheet when it is next revised.
+sheets["Sources"].append({"Source ID": "HVN", "Source title": "How to Pray in Islam: Step-by-Step Salah for New Muslims · 877-Why-Islam", "URL": "https://www.youtube.com/watch?v=kjtaHVfKfqU", "Publisher domain": "youtube.com", "Source type": "Video"})
+sheets["Media"].append({"Media ID": "HVN", "Path": "H", "URL": "https://www.youtube.com/watch?v=kjtaHVfKfqU", "Title": "How to Pray in Islam: Step-by-Step Salah for New Muslims · 877-Why-Islam"})
+for mod, o in (("H01", 7), ("H15", 13)):
+    sheets["Cards"].append({"Module ID": mod, "Card ID": f"{mod}.N", "Order": str(o), "Type": "Resource", "Prompt": "For new Muslims  ·  every word on screen in Arabic and English", "Body": "https://www.youtube.com/watch?v=kjtaHVfKfqU", "Sources": "HVN"})
 sources = {s["Source ID"]: {"t": s["Source title"].replace(" - YouTube", ""), "u": s["URL"], "d": s["Publisher domain"], "k": s["Source type"]} for s in sheets["Sources"]}
 media = {}
 for m in sheets["Media"]:

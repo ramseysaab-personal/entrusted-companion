@@ -45,7 +45,6 @@ function viewRemember() {
   const groups = []; for (const r of (KB ? KB.recordings : [])) { let g = groups.find(x => x[0] === r.coll); if (!g) groups.push(g = [r.coll, []]); g[1].push(r); }
   return `${prayerCard()}
   ${sugPrayerCard()}
-  ${learnSection()}
   ${duasSection()}
   ${KB && KB.words.length ? `<section class="card"><p class="kick">Words to carry</p><p class="muted small" style="margin:4px 0 6px">Short words to say to God through your day, and when to say them.</p>
     ${KB.words.filter(w => w.ar).map(w => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(w.en)}</span>${WORD_WHEN[w.w] ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(WORD_WHEN[w.w])}</span>` : ""}<span class="muted small">${esc(w.w)}</span></span>${svg("chev", 16)}</summary>
@@ -55,6 +54,7 @@ function viewRemember() {
   <section class="card"><p class="kick">Guided remembrance</p><p class="muted small" style="margin:4px 0 6px">Short pauses with God for the moments of a real day. Choose the one that fits where you are.</p>
   ${groups.length ? groups.map(([g, rs]) => `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink)">${esc(g)}</span><span class="muted small">${rs.length}</span>${svg("chev", 16)}</summary>
     ${rs.map(r => `<button class="med" data-act="rec-open" data-id="${r.id}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(r.name)}</span><span class="muted small">${esc(r.sit)} · ${esc(r.when)} · ${esc(r.time)}</span></span>${svg("play", 16)}</button>`).join("")}</details>`).join("") : `<p class="muted dots">Loading</p>`}</section>
+  ${learnSection()}
   <p class="note">These support your daily prayers. They never replace them.</p>
   ${m ? `<div class="sheet" data-act="med-close-bg"><div role="dialog" aria-modal="true" aria-label="${esc(m.title)}">
     <div class="row"><p class="kick sp">${esc(m.title)}</p><button class="ib" data-act="med-close" aria-label="Close">${svg("x")}</button></div>

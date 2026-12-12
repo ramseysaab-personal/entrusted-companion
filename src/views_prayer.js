@@ -17,6 +17,10 @@ function myPath() {
   if (/^(hanafi|shafii|maliki|hanbali)/.test(s) || p.branch === "sunni") return "H";
   return "";
 }
+/* The tradition shown by default: the person's own, and Shia when they haven't said or aren't Muslim. Lists still put Sunni first. */
+function defPath() { return myPath() || "J"; }
+/* Order for lists of both traditions: their own first, otherwise Sunni first and Shia last. */
+function pathOrder() { return myPath() === "J" ? ["J", "H"] : ["H", "J"]; }
 var DAY7 = "4mxoj5svo1c"; /* Day 7 of the audiobook: Part Three, Calibration */
 var CH = { 23: [22, "Guardrails Are Mercy"], 24: [327, "The Heart Needs Alignment"], 25: [836, "Four Chambers, One Center"], 26: [1672, "Prayer and the Surrendered Heart"] };
 function chLink(n, label) { return `<a class="chip" href="${ytUrl(DAY7, CH[n][0])}" target="_blank" rel="noopener">${svg("play", 13)} ${esc(label || `Listen · Ch ${n} ${CH[n][1]}`)}</a>`; }
@@ -66,13 +70,13 @@ var LEARN = [
 ];
 function learnSection() {
   loadPrayer();
-  const mine = myPath(); const order = mine === "H" ? ["H", "J"] : ["J", "H"];
+  const mine = myPath(); const order = pathOrder();
   const row = (h, t, why, extra = "") => `<a class="pcard" href="#${h}" style="padding:10px 0;border-top:1px solid var(--line)"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(t)}</span><span style="display:block;font-size:14px;line-height:1.45;margin-top:2px">${esc(why)}</span>${extra}</span>${svg("chev", 16)}</a>`;
   return `<section class="card" id="learn"><p class="kick">Learn the 5 daily prayers</p>
     <p class="muted small" style="margin:4px 0 8px">Start here if you have never prayed, or if you want to rediscover what every movement means. Step by step, with pictures, videos and the words in Arabic, transliteration and English.</p>
     ${order.map(P => row("learn-" + P, `How to pray · ${PATHS[P].name}`, P === "J" ? "The Twelver Shia prayer, following Ayatollah al-Sistani, from washing to the final greeting." : "The Sunni prayer in the Hanafi school, from washing to the final greeting.", mine === P ? `<span class="chip gold" style="min-height:22px;padding:1px 8px;font-size:12px;margin-top:4px">Your tradition</span>` : "")).join("")}
     ${LEARN.map(([h, t, w]) => row(h, t, w)).join("")}
-    <div class="row" style="margin-top:10px"><a class="btn sec sp" href="#pray-${mine || "J"}">${svg("play", 16)} Pray along</a><button class="btn sec sp" data-act="writeprompt" data-p="A question about prayer: ">${svg("chat", 16)} Ask a question</button></div></section>`;
+    <div class="row" style="margin-top:10px"><a class="btn sec sp" href="#pray-${defPath()}">${svg("play", 16)} Pray along</a><button class="btn sec sp" data-act="writeprompt" data-p="A question about prayer: ">${svg("chat", 16)} Ask a question</button></div></section>`;
 }
 
 /* ---------- rendering the master content ---------- */
@@ -158,7 +162,7 @@ function viewLearnPath(P) {
   return `<article class="card fcol" style="gap:8px"><p class="kick">Learn the 5 daily prayers</p>
     <h2 class="serif" style="font-size:27px;font-weight:500;line-height:1.15">How to pray · ${esc(PATHS[P].name)}</h2>
     <p class="small">${esc(PATHS[P].long)}. ${P === "J" ? "If you follow another marjaʿ, follow his rulings where they differ." : "Shāfiʿī, Mālikī and Ḥanbalī Muslims share the same five prayers and differ in some details. Follow one teacher while you learn."}</p>
-    <nav class="seg" aria-label="Tradition"><a href="#learn-J"${P === "J" ? ' aria-current="page"' : ""}>Shia · Jaʿfari</a><a href="#learn-H"${P === "H" ? ' aria-current="page"' : ""}>Sunni · Hanafi</a></nav>
+    <nav class="seg" aria-label="Tradition">${pathOrder().map(Q => `<a href="#learn-${Q}"${P === Q ? ' aria-current="page"' : ""}>${PATHS[Q].name}</a>`).join("")}</nav>
     ${pick}
     <div class="row"><a class="btn sp" href="#pray-${P}">${svg("play", 16)} Pray along · Fajr</a><button class="btn sec sp" data-act="writeprompt" data-p="${esc(`A question about prayer (${PATHS[P].name}): `)}">${svg("chat", 16)} Ask a question</button></div>
     <p class="note" style="text-align:left">First edition. It is being reviewed by teachers of each tradition; a video or an app is a teacher, never your congregation’s imam. Confirm anything personal with a scholar you trust.</p></article>
@@ -223,11 +227,11 @@ function viewLearnTalk() {
     <div class="chips">${chLink(26)}<a class="chip" href="#remember">${svg("bulb", 13)} Words to carry</a><button class="chip" data-act="writeprompt" data-p="God, what I want to tell You today: ">${svg("chat", 13)} Write to God</button></div></section>
   <section class="card fcol" style="gap:8px"><p class="kick">Your own words during the ritual prayer</p>
     <p>Inside the ritual prayer, the prescribed words and the Qur’an are said in Arabic. Whether you may add a personal request in your own language depends on your tradition:</p>
-    <div class="soft"><p><b style="color:var(--ink)">Shia · Sistani.</b> Permitted, with a recommended precaution to prefer Arabic. Qunūt, with palms raised before the bow of the second round, is a natural place. (Islamic Laws, ruling 1121)</p></div>
     <div class="soft"><p><b style="color:var(--ink)">Sunni · Hanafi.</b> Keep requests inside the prayer in Arabic, from the Qur’an and Sunnah. Make personal requests in English after the closing greeting.</p></div>
     <div class="soft"><p><b style="color:var(--ink)">Sunni · Shāfiʿī.</b> Someone unable to say a transmitted prayer in Arabic may say its translation; improvised requests in another language are excluded.</p></div>
-    ${PR ? srcLinks(["JQ", "J", "HD", "HF"]) : ""}
-    <div class="row"><a class="btn sec sp" href="#learn-J">Shia guide · step 8</a><a class="btn sec sp" href="#learn-H">Sunni guide · step 8</a></div></section>`;
+    <div class="soft"><p><b style="color:var(--ink)">Shia · Sistani.</b> Permitted, with a recommended precaution to prefer Arabic. Qunūt, with palms raised before the bow of the second round, is a natural place. (Islamic Laws, ruling 1121)</p></div>
+    ${PR ? srcLinks(["HD", "HF", "JQ", "J"]) : ""}
+    <div class="row">${pathOrder().map(Q => `<a class="btn sec sp" href="#learn-${Q}">${Q === "H" ? "Sunni" : "Shia"} guide · step 8</a>`).join("")}</div></section>`;
 }
 var CALIBRATE = [
   ["takbir", "Wuḍūʾ", "I care for the body He entrusted to me as I prepare to stand before Him (5:6)."],
@@ -252,12 +256,12 @@ function viewLearnWhy() {
     <div class="chips"><a class="chip" href="#virtue-4">${svg("leaf", 13)} Remembrance · Dhikr</a><a class="chip" href="#virtue-18">${svg("leaf", 13)} Humility and Reverence</a><a class="chip" href="#truth-1">${svg("scroll", 13)} Truth 1</a></div></section>`;
 }
 function viewLearnNiyyah() {
-  loadPrayer(); const P = myPath() || "J";
+  loadPrayer(); const P = defPath();
   return `<article class="card fcol" style="gap:10px"><p class="kick">Setting your intention · niyyah</p>
     <h2 class="serif" style="font-size:27px;font-weight:500;line-height:1.15">Know which prayer you are offering, and for Whom.</h2>
     <p>Niyyah means intention. Before you begin, know in your heart which prayer you are about to pray and that you are offering it for God. No spoken script is required; the sentences below only show what to hold in your heart.</p>
     <p>Intention is the heart of Entrusted Living: the same act can be done to be seen, or done for God. Prayer trains the heart to ask, before anything else, whom it is for.</p></article>
-  <section class="card fcol" style="gap:10px"><nav class="seg" aria-label="Tradition"><a href="#" data-act="niy-path" data-p="J"${(S.niyP || P) === "J" ? ' aria-current="page"' : ""}>Shia · Jaʿfari</a><a href="#" data-act="niy-path" data-p="H"${(S.niyP || P) === "H" ? ' aria-current="page"' : ""}>Sunni · Hanafi</a></nav>
+  <section class="card fcol" style="gap:10px"><nav class="seg" aria-label="Tradition">${pathOrder().map(Q => `<a href="#" data-act="niy-path" data-p="${Q}"${(S.niyP || P) === Q ? ' aria-current="page"' : ""}>${PATHS[Q].name}</a>`).join("")}</nav>
     ${PR ? niyyahList(S.niyP || P) : `<p class="dots muted">Loading</p>`}
     ${(S.niyP || P) === "J" ? `<p class="small muted">“To draw near to Allah” is qurbatan ilallāh: the prayer is offered to come closer to God.</p>` : `<p class="small muted">After ʿIsha, Hanafis also pray three rounds of Witr, a separate required prayer. Ask a teacher to show you its extra takbīr and qunūt.</p>`}</section>
   <section class="card fcol" style="gap:8px"><p class="kick">Carry it into your day</p>
@@ -280,7 +284,7 @@ var WORDS = [
   ["Sajdah · sujūd", "sujud", "Prostration: forehead, palms, knees and toes on the ground. Where we are closest to God."],
   ["Jalsah", "sit", "Sitting upright between the two prostrations."],
   ["Tashahhud", "sit", "The seated testimony that there is no god but God and Muhammad is His messenger."],
-  ["Qunūt", "qunut", "Raising the palms to make duʿāʾ, before the bow of the second round in Shia practice, and in Witr for Hanafis."],
+  ["Qunūt", "qunut", "Raising the palms to make duʿāʾ: in Witr for Hanafis, and before the bow of the second round in Shia practice."],
   ["Salām", "salam", "The greeting of peace that ends the prayer."],
   ["Dhikr · tasbīḥ", "", "Remembering God, often by counting short praises on your fingers or beads."],
   ["Khushūʿ", "", "Humble, reverent attention before God. Coming back to the words when your mind wanders."],
@@ -293,11 +297,11 @@ function viewLearnWords() {
   return `<article class="card fcol" style="gap:6px"><p class="kick">Words you’ll hear</p><h2 class="serif" style="font-size:27px;font-weight:500;line-height:1.15">The language of prayer, simply.</h2>
     <p>Learn these and every guide, video and mosque will make more sense.</p></article>
   <section class="card fcol" style="gap:0">${WORDS.map(([w, p, d]) => `<div class="row" style="gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)">${p ? figure(p, 52, w) : `<span style="width:52px;flex:none"></span>`}<p class="sp"><b style="color:var(--ink)">${esc(w)}</b><br><span class="small">${esc(d)}</span></p></div>`).join("")}</section>
-  <div class="row"><a class="btn sec sp" href="#learn-J">Shia guide</a><a class="btn sec sp" href="#learn-H">Sunni guide</a></div>`;
+  <div class="row">${pathOrder().map(Q => `<a class="btn sec sp" href="#learn-${Q}">${Q === "H" ? "Sunni" : "Shia"} guide</a>`).join("")}</div>`;
 }
 
 /* ---------- school of thought, for answers about practice ---------- */
-var SCHOOLS = [["jafari-sistani", "Shia · following Sistani"], ["jafari-khamenei", "Shia · following Khamenei"], ["jafari-other", "Shia · another marjaʿ"], ["hanafi", "Sunni · Hanafi"], ["shafii", "Sunni · Shāfiʿī"], ["maliki", "Sunni · Mālikī"], ["hanbali", "Sunni · Ḥanbalī"], ["unsure", "Not sure yet"]];
+var SCHOOLS = [["hanafi", "Sunni · Hanafi"], ["shafii", "Sunni · Shāfiʿī"], ["maliki", "Sunni · Mālikī"], ["hanbali", "Sunni · Ḥanbalī"], ["jafari-sistani", "Shia · following Sistani"], ["jafari-khamenei", "Shia · following Khamenei"], ["jafari-other", "Shia · another marjaʿ"], ["unsure", "Not sure yet"]];
 function schoolLabel(k) { return (SCHOOLS.find(x => x[0] === k) || [, ""])[1]; }
 
 /* ---------- the Companion's prayer-guide tool ---------- */
