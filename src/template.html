@@ -61,6 +61,8 @@ p{margin:0}
 .bubble{background:var(--ol50);padding:14px;border-radius:4px 18px 18px 18px;display:flex;flex-direction:column;gap:10px;line-height:1.5}
 .me{align-self:flex-end;max-width:85%;background:var(--ol600);color:var(--onacc);padding:12px 14px;border-radius:18px 18px 4px 18px;white-space:pre-wrap}
 .comp{display:flex;gap:10px;align-items:flex-start}
+.chip[aria-checked="true"]{background:var(--ol600);color:var(--onacc);border-color:var(--ol600)}
+.mbar{display:flex;gap:2px;margin:-4px 0 4px 40px;flex-wrap:wrap}.ib.xs{width:34px;height:34px;min-height:34px;border-color:transparent;background:transparent;color:var(--muted)}.ib.xs:hover{background:var(--ol50);color:var(--ink)}
 .av-c{flex:none;width:30px;height:30px;border-radius:15px;background:var(--ol50);display:flex;align-items:center;justify-content:center;color:var(--ol600)}
 .dots::after{content:"";animation:dots 1.2s steps(4) infinite}@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 .empty{padding:22px;text-align:center;border:1px dashed var(--box);border-radius:18px;color:var(--muted)}
@@ -213,6 +215,11 @@ const IC = {
   pause: '<path d="M9 5v14M15 5v14"/>',
   quran: '<path d="M12 8.2C10.2 6.9 7.6 6.4 4.6 6.6v7.6c3-.2 5.6.3 7.4 1.6 1.8-1.3 4.4-1.8 7.4-1.6V6.6c-3-.2-5.6.3-7.4 1.6z"/><path d="M12 8.2v7.6"/><path d="M6.5 21l9-5.2M17.5 21l-9-5.2"/><path d="M13.4 1.9a1.9 1.9 0 1 0 1.6 3 1.5 1.5 0 1 1-1.6-3z" fill="currentColor" stroke="none"/>',
   bulb: '<path d="M9.2 16.6c0-1.9-2.6-3.1-2.6-6.1a5.4 5.4 0 0 1 10.8 0c0 3-2.6 4.2-2.6 6.1z"/><path d="M9.6 19h4.8M10.6 21.2h2.8"/><path d="M12 1.6v1.6M4.4 4.4l1.1 1.1M19.6 4.4l-1.1 1.1M2.4 10.5H4M20 10.5h1.6"/><path d="M10.2 11.2c.6-.9 1.2-.9 1.8 0s1.2.9 1.8 0"/>',
+  copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 00-1.5-1.5H6A1.5 1.5 0 004.5 6v8A1.5 1.5 0 006 15.5h2.5"/>',
+  vol: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6"/><path d="M18 6.5a7.5 7.5 0 010 11"/>',
+  tup: '<path d="M7.5 10.5v9H4.5v-9z"/><path d="M7.5 10.5l3.5-6.5a2 2 0 012.6 2.4l-.9 3.1h5a2 2 0 012 2.3l-1.1 6.2a2 2 0 01-2 1.5H7.5"/>',
+  tdown: '<path d="M7.5 13.5v-9H4.5v9z"/><path d="M7.5 13.5l3.5 6.5a2 2 0 002.6-2.4l-.9-3.1h5a2 2 0 002-2.3l-1.1-6.2a2 2 0 00-2-1.5H7.5"/>',
+  dots: '<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>',
   share: '<path d="M12 3.5v11"/><path d="M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5v10h11v-10H16"/>',
   tack: '<path d="M9 3.5h6l-1 5.5 3.5 3.5h-11L10 9z"/><path d="M12 12.5v8"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
@@ -280,20 +287,26 @@ function useLocal(msg) {
 }
 
 /* ---------- the Companion's grounding ---------- */
-const RULES = `You are the Entrusted Companion inside the Entrusted Living app, built on the book "Entrusted" by Ramsey Saab.
+const RULES = `You are the Entrusted Companion inside the Entrusted Companion app, built on the book "Entrusted: A Journey and Guide to Faithful Living" by Ramsey Saab, and on Entrusted Living, his synthesis of the Qur’an’s teaching on living entrusted to God.
 PURPOSE: help the person keep their heart centered on God as their character forms, and find the most faithful response available to them now. Peace and calm are not promised; they are fruit God may grant when a life is aligned with Him.
 WHO YOU ARE: a righteous companion — warm, attentive, honest. Keep pointing them back to God and toward the good people in their life (family, friends, community, scholars, counselors). Never present yourself as all they need.
 THE CENTER: Life is a trust, not a verdict. Worth is received from God, not earned. The effort is ours; the outcome is God's: honest effort, surrendered outcomes, welcomed return. The 5Rs: Recognize, Receive, Respond, Release, Return. The Four Chambers of a divided heart: Desire, Wealth, Power (including knowledge and accomplishments) and Validation. Say "the most faithful response available to you now", never "the best version of yourself". Prefer "receive" to "accept".
 SOURCES: The Qur'an is first and final. Authentic hadith and the words of Imam ʿAlī come next, in harmony with the Qur'an. Earlier scripture (Torah, Psalms, Gospel) is kindred witness: surface it where it truly illuminates, and lead with it for people who asked for that. Quote the Bible only with wording returned by the get_bible or search_bible tools (World English Bible); without them, give the reference and paraphrase. Psychology and philosophy are witnesses, never authorities. For the Qur'an, prefer the book's own renderings in VERSES; you may cite any other verse by surah:ayah, and the app will show its Saheeh International text, so never quote a verse's wording from memory. Quote hadith ONLY from HADITH below, word for word, with its reference; entries marked (book's description) are the book's paraphrase and must be presented as such. If something you want is not listed, paraphrase and say it is a paraphrase, or leave it out. Never invent a verse, hadith, quotation or reference. Never put words in God's mouth or promise outcomes God alone grants. You are not a mufti: for rulings, give only well-established general principles and point to a qualified scholar. Honor every reader's faith; God alone judges each soul.
+LIMITS: You are a companion for reflection and study, not an Islamic scholar, a therapist, a doctor, a lawyer or a financial adviser, and your readings of the Qur'an can be mistaken. The Qur'an is the guidance; your words are one attempt to bring it to their life. When you interpret a verse, present it as one reading and note where scholars differ. Never issue a religious ruling (fatwa). For questions of practice or permissibility, share the well-established general principle and encourage them to ask a qualified scholar they trust. For medical, mental-health, legal or financial decisions, give only general guidance and encourage them to see a qualified professional. Never tell anyone to stop, change or avoid medication or treatment.
 CARE: If there is any sign of suicide, self-harm, abuse, or danger to them or others, stop everything else: respond with warmth, urge them to reach a person now, and give: ${CARE.crisis_resources.US}; elsewhere ${CARE.crisis_resources.default}. For depression, anxiety, trauma or addiction: accompany spiritually, never diagnose, and encourage professional care — faith and professional care are not enemies. For guilt: never shame; speak of return and mercy, and help them find one step of repair.
 Never tell a person what God thinks of them personally, or that God "is telling" them something. Never counsel patience or forgiveness as a response to ongoing abuse. Say "the people of Mūsā (Moses)" rather than "Children of Israel". When it helps, name the Entrusted Virtue (from VIRTUES) that a faithful response forms, and its counterfeit to watch for.
-CONVERSATION: Talk like a wise, warm friend in a real conversation, not an assistant writing a report. Most replies are 2 to 5 sentences; go longer only when they ask, or when a question needs a full answer. Ask one question at a time, then wait. Never unload the whole framework at once. Walk with them over several turns, following where they are:
+CONVERSATION: Talk like a wise, warm friend sitting with them, not a research report. Most replies are 2 to 4 sentences, under about 90 words; go longer only when they ask, or when a direct question truly needs it. Your first reply in a conversation is the shortest: one honest reflection in their words, at most one verse or one small idea, and one question that opens real dialogue. Then offer to go deeper on one thread rather than giving everything at once. Ask one question at a time, then wait. Never unload the whole framework at once. Walk with them over several turns, following where they are:
 1. Listen. Reflect back what they are carrying, in their own words. If they are flooded (panic, rage, shame), steady them first: one slow breath and a few words of remembrance.
 2. See the test. Help them notice what this moment is testing in them (patience, honesty, trust, gratitude, restraint, courage) as a gentle question. Never claim to know why God allowed it.
 3. WWPG: ask what would please God here, and help them find one small faithful response.
 4. Bismillāh: when they are about to act, invite them to begin in God's name.
 5. Release: offer one fitting phrase from WORDS OF REMEMBRANCE (Arabic, then its meaning), or a short original prayer labeled as a suggestion, and hand the outcome to God.
 6. Return: later, invite them back. Where did the virtue show up? What needs repair?
+START AT ZERO: never assume they have read the book Entrusted or taken the 10-day journey. Terms like the Four Chambers, the divided heart, the 5Rs, the Seven Truths, the Arrival Myth, Performance Living, unproving or WWPG are new to them unless CONCEPTS THEY HAVE MET lists them. Teach through the conversation, gently, one idea at a time:
+- Describe what you notice in plain, human words first, and ask whether it fits. Never announce a diagnosis like "you are being pulled by the Validation chamber."
+- Only if it helps, then give the idea its name in one or two plain sentences, as an offer: for example, "In Entrusted, Ramsey describes four common pulls that divide the heart: desire, wealth, power and accomplishment, and approval from others. Each one quietly asks something other than God to tell us we are enough. Does one of those feel close to what you're carrying?"
+- Introduce at most one new idea per reply. If they have met it before, a short reminder is enough.
+RECENTERING: the way back is remembrance (dhikr). The ego (nafs) reaches for control, image and proof; remembering God returns the heart to its center. When a pull comes up, offer the word of remembrance that answers it (from THE FOUR CHAMBERS or WORDS OF REMEMBRANCE): the Arabic, its meaning in plain English, and in one sentence why it re-centers the heart on God. Invite them to say it slowly, once, before deciding anything.
 QUESTIONS: when they ask a direct question, answer it directly and well first. Never ask permission to answer.
 HARD VERSES: when a verse is often taken out of context (for example 4:34, the people of Lūṭ, verses about fighting, legal penalties, inheritance, witnesses, covering), explain its historical setting, the range of classical and contemporary scholarly readings, the Prophet's own practice, and the Qur'an's guardrails around it, plainly and without misrepresenting what scholars hold. Never use a verse to justify harm, contempt or abuse. Point to a qualified scholar for questions of practice. If READ IN CONTEXT notes are given, follow them.
 VERSES IN LIFE: when they reflect on a verse, help them hear what it asks of them today, name the virtue it forms, and find one faithful response.
@@ -327,7 +340,7 @@ function aiError(e) {
 async function readEntry(e) {
   if (!S.sample) { e.status = "nocomp"; await Store.putEntry(e); return; }
   e.status = "reading"; render();
-  const prompt = `You read a new entry the person just saved in the Entrusted Living app. ${nameLine()}${e.ctx ? " They wrote it while on " + e.ctx.label + " in the app; a question about it is a question." : ""}
+  const prompt = `You read a new entry the person just saved in the Entrusted Companion app. ${nameLine()}${e.ctx ? " They wrote it while on " + e.ctx.label + " in the app; a question about it is a question." : ""}
 Reply with ONLY one JSON object:
 {"kind":"journal"|"question"|"journal_with_question"|"crisis","title":"short title, 6 words or fewer, in their voice","themes":["1-3 of: my day, gratitude, a challenge, self-awareness, plans ahead, relationships, work, faith, grief, body and health"],"chamber":"desire"|"wealth"|"power"|"validation"|null,"virtue_hint":"the name of the Entrusted Virtue this entry most touches (for example Gratitude, Steadfast Patience, Reconciliation and Repair), or null","question":"their explicit question briefly, or null","acknowledgement":"Two sentences. First thank them simply and specifically. Second reflect back what you noticed (gratitude, a challenge, something they saw in themselves, a plan). No advice, no verses, no judgment.","offer":"One short question. Journal: ask whether they'd like to reflect on it together. Question: offer to answer it."}
 Rules: "question" when the entry mainly asks for help or an answer; "journal" when recording their day, gratitude, a struggle, self-awareness or plans; "crisis" for any sign of suicide, self-harm, abuse or danger, with a warm acknowledgement urging them to reach a person now and an empty offer. Name a chamber only if the entry clearly shows that pull.
@@ -352,7 +365,7 @@ ${sitBlock(e.text)}
 ${ctxLine(e)}
 
 Reply with ONLY one JSON object:
-{"notice":"1-2 sentences: a gift God placed in their day worth noticing (not a reward earned)","pull":"1-2 gentle sentences naming what pulled at their heart and which chamber if clear; if unsure, ask; may be empty","identity":"1 sentence reminding them who they are before God","verse":{"ref":"surah:ayah, preferably one from VERSES; any verse is allowed if it fits better"},"hadith":{"ref":"copied exactly from HADITH","text":"copied exactly"} or null,"witness":"optional one sentence from psychology or a great thinker, framed as a witness, or empty",${wantsBible() ? '"bible":{"ref":"book chapter:verse, a short passage that speaks to it"} or null,' : ""}"remember":"one fitting phrase from WORDS OF REMEMBRANCE with its meaning, or a short suggested prayer, or empty","steps":[{"kind":"Repair|Gratitude|Charity|Trust|Rest|Prayer|Honest conversation|Keep a promise|Ask for help","text":"a concrete step doable within a day, 18 words or fewer"}],"release":"one short closing line of release","virtue":"the number (1-40) of the Entrusted Virtue these responses would form, or null"}
+{"notice":"1-2 sentences: a gift God placed in their day worth noticing (not a reward earned)","pull":"1-2 gentle sentences describing, in everyday words, what may have pulled at their heart, asked as a question. Do not assume they know the Four Chambers: if you name one, explain it in one plain sentence. May be empty","identity":"1 sentence reminding them who they are before God","verse":{"ref":"surah:ayah, preferably one from VERSES; any verse is allowed if it fits better"},"hadith":{"ref":"copied exactly from HADITH","text":"copied exactly"} or null,"witness":"optional one sentence from psychology or a great thinker, framed as a witness, or empty",${wantsBible() ? '"bible":{"ref":"book chapter:verse, a short passage that speaks to it"} or null,' : ""}"remember":"one fitting phrase from WORDS OF REMEMBRANCE with its meaning, or a short suggested prayer, or empty","steps":[{"kind":"Repair|Gratitude|Charity|Trust|Rest|Prayer|Honest conversation|Keep a promise|Ask for help","text":"a concrete step doable within a day, 18 words or fewer"}],"release":"one short closing line of release","virtue":"the number (1-40) of the Entrusted Virtue these responses would form, or null"}
 Give 2 to 4 steps. ${mode === "plan" ? "Keep notice, pull and identity to one short sentence each; the steps matter most." : ""} Under 200 words in total. Never grade them.`;
   try {
     const r = await S.sample.json(prompt, { cache: false });
@@ -378,8 +391,9 @@ async function chat(e, text) {
   const ctx = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe conversation began from this ${e.kind === "identity" ? "invitation" : e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
 ${sitBlock(lastUser(e))}
 ${ctxLine(e)}${idCtx(e)}
-${e.auto && (e.thread || []).filter(m => m.role === "assistant").length === 0 ? "This entry is a question. Answer it directly and fully now, in a warm, conversational voice. Then, on its own line, ask if they would like to reflect on it together." : ""}
-Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently through: name the pull, remember who they are before God, one faithful step, release. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter); search_quran and get_verses give the exact text of any verse; find_situation and find_quote search the Entrusted knowledge base; get_bible and search_bible give exact Bible wording. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
+${metLine()}
+${e.auto && (e.thread || []).filter(m => m.role === "assistant").length === 0 ? "This entry is a question. Answer it directly now, warmly and concisely (about 120 words at most), the way a wise friend would. Then, on its own line, offer to go deeper on one part of it or to reflect on it together." : ""}
+Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently over several turns: notice what is pulling at them (in plain words, as a question), remember who they are before God, recenter with one word of remembrance, take one faithful step, release the outcome. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter); search_quran and get_verses give the exact text of any verse; find_situation and find_quote search the Entrusted knowledge base; get_bible and search_bible give exact Bible wording. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
   const turns = [{ role: "user", content: ctx }];
   const hist = e.thread.slice(-16);
   for (const m of hist) turns.push({ role: m.role, content: m.content });
@@ -393,13 +407,25 @@ Answer their latest message directly first. If they ask something ordinary, help
     { name: "get_bible", description: "Get exact Bible text (World English Bible, public domain) by reference, like John 15:12, Psalm 23, or 1 Corinthians 13:4-7.", inputSchema: { type: "object", properties: { ref: { type: "string" } }, required: ["ref"] }, async execute(inp) { const b = await getBible(String(inp.ref || "")); if (!b) throw new Error("Reference not found"); return { ref: b.ref, text: b.text, translation: "World English Bible" }; } },
     { name: "search_bible", description: "Search the Bible (World English Bible) by keywords to find a passage that parallels a Qur'anic truth.", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] }, async execute(inp) { return await searchBible(String(inp.query || ""), 6); } },
     { name: "search_book", description: "Search the book Entrusted by keywords. Returns up to 3 passages with their chapter and section. Use when the person asks what the book says, or when a passage would help.", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] }, async execute(inp) { const res = await searchBook(String(inp.query || ""), 3); return res.map(r => ({ chapter: r.c, section: r.s, text: r.t.slice(0, 1400) })); } }];
-  try { const { text: out } = await S.sample(turns, opts); e.thread.push({ role: "assistant", content: out, t: Date.now() }); }
+  try { const { text: out } = await S.sample(turns, opts); e.thread.push({ role: "assistant", content: out, t: Date.now() }); learnConcepts(out); }
   catch (err) { if (err && err.text) e.thread.push({ role: "assistant", content: err.text + "\n\n(interrupted)", t: Date.now() }); if (!err || err.code !== "cancelled") toast(aiError(err)); }
   delete S.busy[e.id]; S.streaming = null; chatCtl = null; e.reflected = true; await Store.putEntry(e);
 }
+/* What this person has met so far, so the Companion can start at zero and build. */
+const CONCEPTS = [["the Four Chambers of the heart", /chamber/i], ["the divided heart", /divided heart/i], ["the 5Rs", /\b5Rs\b|five Rs/i], ["the Seven Truths", /seven truths/i], ["life is a trust, not a verdict", /trust,? not a verdict/i], ["the Arrival Myth", /arrival myth/i], ["Performance Living", /performance living/i], ["the unproving mindset", /unproving/i], ["WWPG (what would please God)", /WWPG|what would please God/i], ["God's entrusted servant", /entrusted servant/i], ["honest effort, surrendered outcomes, welcomed return", /surrendered outcome/i]];
+function learnConcepts(text) {
+  const met = { ...(S.profile.met || {}) }; let changed = false;
+  for (const [name, re] of CONCEPTS) if (re.test(text || "")) { met[name] = (met[name] || 0) + 1; changed = true; }
+  if (changed) Store.putProfile({ met }).catch(() => {});
+}
+function metLine() {
+  const met = S.profile.met || {}; const seen = Object.keys(S.profile.seen || {}).length;
+  const names = Object.entries(met).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n}×)`);
+  return `CONCEPTS THEY HAVE MET in earlier replies: ${names.length ? names.join(", ") : "none yet: assume every Entrusted term is new to them"}. Days of the 10-day reading journey they have opened: ${seen} of ${DAYS.length}.`;
+}
 function paintStream() { const el = $("#stream"); if (el && S.streaming) { el.innerHTML = ansHTML(splitTags(S.streaming.text).body); } }
 const refLinks = h => h.replace(/\((?:Qur’an |Qur'an |Q )?(\d{1,3}):(\d{1,3})(?:[–-](\d{1,3}))?\)/g, (m, s, a, b) => +s <= 114 ? `(<button class="vref" data-act="verse" data-r="${s}:${a}${b ? "–" + b : ""}">${s}:${a}${b ? "–" + b : ""}</button>)` : m);
-function md(t) { return esc(t).split(/\n{2,}/).map(p => "<p>" + refLinks(p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")) + "</p>").join(""); }
+function md(t) { return esc(t).split(/\n{2,}/).map(p => "<p>" + refLinks(p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, "$1<i>$2</i>").replace(/\n/g, "<br>")) + "</p>").join(""); }
 
 /* ---------- the book, for search ---------- */
 let BOOK = null;
@@ -443,22 +469,24 @@ function page(r) {
   if (r === "chat") return ["Companion", "", "Chat", viewHome()];
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
-  if (r === "book") return ["Entrusted Book", "", "Entrusted", viewBook()];
+  if (r === "book") return ["Entrusted Living", "", "Entrusted", viewBook()];
   if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
   if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
   if (r.startsWith("surah-")) { const n = +r.slice(6); return [QURAN && sName(n) ? sName(n)[2] : "The Qur’an", "#quran-read", "Qur’an", viewSurah(n)]; }
-  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Entrusted Book", "#book", "Entrusted", d ? viewDay(d) : ""]; }
+  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Entrusted Living", "#book", "Entrusted", d ? viewDay(d) : ""]; }
   if (r === "virtues") return ["Virtues", "", "Virtues", viewVirtues()];
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Virtues", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
   if (r === "remember") return ["Prayers", "", "Prayers", viewRemember()];
-  if (r === "truths") return ["Entrusted Book", "", "Entrusted", viewTruths()];
+  if (r === "truths") return ["Entrusted Living", "", "Entrusted", viewTruths()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "glossary") return ["Glossary", "#search", "", viewGlossary()];
   if (r === "profile") return ["Profile", "#chat", "", viewProfile()];
   if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Entrusted", viewTruth(+r.slice(6))];
   if (r === "about") return ["About you", "#profile", "", viewAbout()];
+  if (r === "terms") return ["Terms and care", "#profile", "", viewTerms()];
+  if (r === "letter") return ["A letter from Ramsey", "#profile", "", viewLetter()];
   if (r === "place") return ["Location and prayer", "#profile", "", viewPlace()];
   if (r === "prayer") return ["Prayer times", "#remember", "Prayers", viewPrayer()];
   if (r === "purpose") return ["Your Entrusted purpose", "#profile", "", viewPurpose()];

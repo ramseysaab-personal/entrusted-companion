@@ -6,6 +6,7 @@ import express from "express";
 import pg from "pg";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import crypto from "node:crypto";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -71,6 +72,29 @@ await q(`
     PRIMARY KEY (user_id, day)
   );
   CREATE INDEX IF NOT EXISTS app_docs_user_coll ON app_docs (user_id, coll, updated_at DESC);
+  CREATE TABLE IF NOT EXISTS app_shares (
+    id          text PRIMARY KEY,
+    user_id     text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+    entry_id    text NOT NULL,
+    title       text,
+    data        jsonb NOT NULL,
+    views       integer NOT NULL DEFAULT 0,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (user_id, entry_id)
+  );
+  CREATE TABLE IF NOT EXISTS app_feedback (
+    id          bigserial PRIMARY KEY,
+    user_id     text REFERENCES app_users(id) ON DELETE SET NULL,
+    entry_id    text,
+    msg_t       bigint,
+    rating      text,
+    category    text,
+    note        text,
+    excerpt     text,
+    question    text,
+    status      text NOT NULL DEFAULT 'new',
+    created_at  timestamptz NOT NULL DEFAULT now()
+  );
 `);
 
 /* ---------------- sign-in ---------------- */
@@ -327,6 +351,64 @@ app.get("/api/geo/reverse", requireUser, async (req, res) => {
 });
 const STATE_ABBR = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming", DC: "District of Columbia" };
 
+/* --- sharing a conversation by link, and feedback on a reply --- */
+const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
+app.post("/api/share", requireUser, async (req, res, next) => {
+  const b = req.body || {}; const entryId = clip(b.entryId, 100);
+  const msgs = Array.isArray(b.messages) ? b.messages.slice(-80).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: clip(m.content, 20000) })).filter(m => m.content.trim()) : [];
+  if (!entryId || !msgs.length) return res.status(400).json({ error: "bad_share" });
+  try {
+    const old = (await q("SELECT id FROM app_shares WHERE user_id = $1 AND entry_id = $2", [req.user.id, entryId])).rows[0];
+    const id = old ? old.id : crypto.randomBytes(9).toString("base64url");
+    await q(`INSERT INTO app_shares (id, user_id, entry_id, title, data) VALUES ($1, $2, $3, $4, $5)
+      ON CONFLICT (user_id, entry_id) DO UPDATE SET title = EXCLUDED.title, data = EXCLUDED.data, created_at = now()`,
+      [id, req.user.id, entryId, clip(b.title, 120), { messages: msgs }]);
+    res.json({ id, url: "/s/" + id });
+  } catch (e) { next(e); }
+});
+app.get("/api/share/:entryId", requireUser, async (req, res, next) => {
+  try { const r = (await q("SELECT id, created_at, views FROM app_shares WHERE user_id = $1 AND entry_id = $2", [req.user.id, req.params.entryId])).rows[0]; res.json(r ? { id: r.id, url: "/s/" + r.id, at: r.created_at, views: r.views } : {}); }
+  catch (e) { next(e); }
+});
+app.delete("/api/share/:entryId", requireUser, async (req, res, next) => {
+  try { await q("DELETE FROM app_shares WHERE user_id = $1 AND entry_id = $2", [req.user.id, req.params.entryId]); res.json({ ok: true }); }
+  catch (e) { next(e); }
+});
+app.post("/api/feedback", requireUser, async (req, res, next) => {
+  const b = req.body || {};
+  try {
+    await q(`INSERT INTO app_feedback (user_id, entry_id, msg_t, rating, category, note, excerpt, question) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [req.user.id, clip(b.entryId, 100), Number.isFinite(+b.t) ? +b.t : null, b.rating === "up" ? "up" : "down", clip(b.category, 80), clip(b.note, 4000), clip(b.excerpt, 4000), clip(b.question, 2000)]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+/* The public page for a shared conversation. Everything is escaped; nothing from the account is shown but the messages. */
+const escH = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const mdH = t => escH(t).replace(/\[\[[^\]]*\]\]/g, "").split(/\n{2,}/).map(p => "<p>" + p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, "$1<i>$2</i>").replace(/\n/g, "<br>") + "</p>").join("");
+app.get("/s/:id", async (req, res, next) => {
+  try {
+    const r = (await q("UPDATE app_shares SET views = views + 1 WHERE id = $1 RETURNING title, data, created_at", [clip(req.params.id, 40)])).rows[0];
+    const site = (env.SITE_URL || `https://${req.headers["x-forwarded-host"] || req.headers.host}`).replace(/\/$/, "");
+    if (!r) return res.status(404).send(sharePage(site, "This conversation isn’t shared anymore.", "", `<p>The person who shared it may have stopped sharing it.</p>`));
+    const body = (r.data.messages || []).map(m => m.role === "user" ? `<div class="me">${mdH(m.content)}</div>` : `<div class="ans">${mdH(m.content)}</div>`).join("");
+    res.set("Cache-Control", "no-store").send(sharePage(site, r.title || "A conversation", new Date(r.created_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }), body));
+  } catch (e) { next(e); }
+});
+function sharePage(site, title, date, body) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escH(title)} · Entrusted Companion</title><meta name="robots" content="noindex">
+<meta property="og:title" content="${escH(title)} · Entrusted Companion"><meta property="og:description" content="A conversation shared from Entrusted Companion, a Qur’an-centered companion for reflection and faithful living.">
+<meta property="og:image" content="${site}/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/logo.svg">
+<style>body{margin:0;background:#F6F5EE;color:#2F4F4B;font:16px/1.6 system-ui,-apple-system,sans-serif}main{max-width:680px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:18px}header img{width:40px;height:40px}header b{font-family:Garamond,"EB Garamond",Georgia,serif;font-size:22px;font-weight:500}
+h1{font-family:Garamond,"EB Garamond",Georgia,serif;font-weight:500;font-size:28px;line-height:1.2;margin:0 0 4px}.d{color:#6b7060;font-size:14px;margin:0 0 18px}
+.me{background:#E9EADD;border-radius:18px 18px 4px 18px;padding:10px 14px;margin:12px 0 12px 15%}.ans{background:#fff;border:1px solid #E2E2D3;border-radius:18px 18px 18px 4px;padding:12px 16px;margin:12px 15% 12px 0}
+.me p,.ans p{margin:0 0 8px}.me p:last-child,.ans p:last-child{margin:0}.note{font-size:13px;color:#6b7060;margin-top:22px}a.cta{display:block;text-align:center;background:#3D4826;color:#fff;text-decoration:none;font-weight:600;padding:14px;border-radius:14px;margin-top:20px}</style></head>
+<body><main><header><img src="/logo.svg" alt=""><b>Entrusted Companion</b></header><h1>${escH(title)}</h1>${date ? `<p class="d">Shared ${escH(date)}</p>` : ""}${body}
+<p class="note">Shared by a member of Entrusted Companion, a companion for reflection and study built on the Qur’an. It is not an Islamic scholar, a therapist or a doctor, and its replies can be mistaken.</p>
+<a class="cta" href="${site}/">Try Entrusted Companion</a></main></body></html>`;
+}
+
 /* ---------------- admin ---------------- */
 const admin = express.Router();
 admin.use(requireUser, requireAdmin);
@@ -339,9 +421,19 @@ admin.get("/stats", async (req, res, next) => {
       (SELECT coalesce(sum(jsonb_array_length(coalesce(data->'thread', '[]'::jsonb))), 0) FROM app_docs WHERE coll = 'entries') AS messages,
       (SELECT coalesce(sum(calls), 0) FROM app_ai_usage WHERE day = current_date) AS ai_today,
       (SELECT coalesce(sum(input_tokens), 0) FROM app_ai_usage WHERE day > current_date - 30) AS in30,
-      (SELECT coalesce(sum(output_tokens), 0) FROM app_ai_usage WHERE day > current_date - 30) AS out30`);
+      (SELECT coalesce(sum(output_tokens), 0) FROM app_ai_usage WHERE day > current_date - 30) AS out30,
+      (SELECT count(*) FROM app_feedback WHERE status = 'new' AND rating = 'down') AS concerns`);
     res.json(rows[0]);
   } catch (e) { next(e); }
+});
+admin.get("/feedback", async (req, res, next) => {
+  try {
+    const { rows } = await q(`SELECT f.*, u.name, u.email FROM app_feedback f LEFT JOIN app_users u ON u.id = f.user_id ORDER BY f.created_at DESC LIMIT 200`);
+    res.json({ feedback: rows });
+  } catch (e) { next(e); }
+});
+admin.post("/feedback/:id/status", async (req, res, next) => {
+  try { await q("UPDATE app_feedback SET status = $2 WHERE id = $1", [req.params.id, req.body && req.body.status === "done" ? "done" : "new"]); res.json({ ok: true }); } catch (e) { next(e); }
 });
 admin.get("/users", async (req, res, next) => {
   try {
@@ -389,7 +481,7 @@ admin.post("/users/:id/role", async (req, res, next) => {
   } catch (e) { next(e); }
 });
 admin.delete("/users/:id/data", async (req, res, next) => {
-  try { await q("DELETE FROM app_docs WHERE user_id = $1", [req.params.id]); res.json({ ok: true }); } catch (e) { next(e); }
+  try { await q("DELETE FROM app_docs WHERE user_id = $1", [req.params.id]); await q("DELETE FROM app_shares WHERE user_id = $1", [req.params.id]); res.json({ ok: true }); } catch (e) { next(e); }
 });
 admin.delete("/users/:id", async (req, res, next) => {
   try {

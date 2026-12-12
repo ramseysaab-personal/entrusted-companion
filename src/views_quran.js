@@ -177,9 +177,26 @@ function ctxLine(e) {
 }
 
 /* ---------- Remember: duʿāʾ and adhkār with videos ---------- */
+/* Featured recitation on the Prayers page. */
+var RAHMAN = { yt: "sHDmxMrCfCw", surah: 55, virtue: 5, truth: 2,
+  name: "Sūrat ar-Raḥmān · Omar Hisham al-Arabi", ar: "سورة الرحمن",
+  summary: "Sūrat ar-Raḥmān (55) opens with one of God’s own names, the Most Merciful, who taught the Qur’an, created the human being and taught him speech (55:1–4). It walks through His gifts: the sun and moon in their courses, the balance set in place, the two seas, the gardens prepared for those who stand in awe of Him. After each one it asks the same question, thirty-one times: So which of the favors of your Lord would you deny?",
+  lessons: "Let the refrain become a practice of gratitude. Each time it returns, name one favor in your own day: your breath, your family, your work, this moment of quiet. Everything on earth will pass; what remains is the Face of your Lord, full of majesty and honor (55:26–27). Receive what He has given, and live in gratitude." };
+function rahmanItem() {
+  const v = VIRT.find(x => x.n === RAHMAN.virtue);
+  return `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(RAHMAN.name)}</span><span lang="ar" class="muted" style="font-size:16px">${esc(RAHMAN.ar)}</span></span>${svg("chev", 16)}</summary>
+    <div class="fcol" style="gap:10px;padding-bottom:14px">
+      <p>${esc(RAHMAN.summary)}</p>
+      <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(RAHMAN.lessons)}</p></div>
+      <a class="btn" href="${ytUrl(RAHMAN.yt)}" target="_blank" rel="noopener">${svg("play", 16)} Watch and listen · Omar Hisham</a>
+      <div class="row"><a class="btn sec sp" href="#surah-55">Read along</a><a class="btn sec sp" href="#study-55">Study it</a></div>
+      <div class="chips">${v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${esc(v.en)}</a>` : ""}<a class="chip" href="#truth-${RAHMAN.truth}">${svg("scroll", 13)} Truth ${RAHMAN.truth}</a>
+        <button class="chip" data-act="writeprompt" data-p="${esc("After listening to Sūrat ar-Raḥmān, the favors I don’t want to deny: ")}">Reflect on it</button></div></div></details>`;
+}
 function duasSection() {
   if (!KB || !KB.duas.length) return "";
   return `<section class="card"><h2>Duʿāʾ and daily adhkār</h2><p class="muted small" style="margin:4px 0 6px">Listen, read along, and carry the words into your day.</p>
+  ${rahmanItem()}
   ${KB.duas.map(d => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.name)}</span><span lang="ar" class="muted" style="font-size:16px">${esc(d.ar)}</span></span>${svg("chev", 16)}</summary>
     <div class="fcol" style="gap:10px;padding-bottom:14px">
       <p>${esc(d.summary)}</p>

@@ -197,19 +197,9 @@ function renderWelcome() {
   const dots = st ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 1}">${[1, 2, 3, 4].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
   const nav = (next = "Continue", skip) => `<div class="row" style="margin-top:4px">${st ? `<button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button>` : ""}<button class="btn sp" data-act="w-next">${next}</button></div>${skip ? `<button class="btn ghost" data-act="w-next">${skip}</button>` : ""}`;
   let h = "";
-  if (st === 0) h = `<img src="${LOGO}" alt="" style="width:76px;height:76px;align-self:center">
-    <h2 class="serif" style="font-size:28px;font-weight:500;text-align:center;line-height:1.2">Welcome. We’re glad you’re here.</h2>
-    <p>Entrusted Companion is made for one purpose: to help you draw closer to God, and to let your character take shape in the real moments of your life — at work, at home, in what you carry and what you hope for.</p>
-    <p>It is a study guide for the book <i>Entrusted Living</i>, and a companion for reading, hearing and living the Qur’an. It is grounded in revelation, alongside the great thinkers and modern psychology. It’s for everyone who seeks God, wherever you are on the way.</p>
-    <div class="soft fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">What you’ll find here</p>
-      <p><b style="color:var(--ink)">A study guide for <i>Entrusted Living</i>.</b> The Seven Truths, the Forty Entrusted Virtues, and a ten-day reading and listening guide to the book.</p>
-      <p><b style="color:var(--ink)">The Qur’an, read and heard.</b> Every surah in Arabic and English, recited by the reciter you choose, with a study guide that connects each surah to your life.</p>
-      <p><b style="color:var(--ink)">Bring your life to the Qur’an.</b> Ask about a decision, a struggle or a question. Your Companion answers from the verses themselves, with the context to read them well, so their guidance can shape how you live.</p>
-      <p><b style="color:var(--ink)">Daily prayers.</b> Prayer times and the Qibla wherever you are, with duas and remembrance for the day.</p>
-      <p><b style="color:var(--ink)">A journal that listens.</b> Write about your day. Your Companion reads it and reflects with you when you ask.</p></div>
-    <p>Come back often — after a hard conversation, before a decision, at the end of the day. Every return counts.</p>
-    <p class="muted small">A few quick questions help your Companion know you. You can change any answer later in your profile.</p>
-    ${nav("Let’s begin")}<button class="btn ghost" data-act="w-skip">Skip for now</button>`;
+  if (st === 0) h = `${welcomeLetter()}
+    <p class="muted small">Next, a few quick questions help your Companion know you. You can change any answer later in your profile.</p>
+    ${nav("Let’s begin")}<button class="btn ghost" data-act="w-skip">Skip the questions for now</button>`;
   if (st === 1) h = `${dots}<h2 class="serif wt">Let’s get to know you</h2>${secName()}${nav()}`;
   if (st === 2) h = `${dots}<h2 class="serif wt">What brings you here?</h2><p class="muted">Choose any that fit. It shapes what your Companion pays attention to.</p>${secGoals()}${nav()}`;
   if (st === 3) h = `${dots}<h2 class="serif wt">Where are you in your faith?</h2><p class="muted">Entrusted is rooted in the Qur’an and written for everyone who seeks God. Your answer helps your Companion speak your language. Everyone is welcome here.</p>${secFaith()}${nav()}`;
@@ -294,9 +284,9 @@ document.addEventListener("click", async ev => {
       await Store.putProfile({ purpose: { identity: pp.identity, practice: pp.practice, season: pp.season, mission: pp.mission, vision: pp.vision, roles: pp.roles, shape: pp.shape, statement, at: Date.now() } });
       S.pp = null; S.pedit = false; toast("Saved. Revisit it whenever your season changes."); render(); window.scrollTo(0, 0); break;
     }
-    case "w-next": if (S.ws >= 1) await savePersona(); S.ws = Math.min(WSTEPS - 1, (S.ws || 0) + 1); renderWelcome(); break;
+    case "w-next": if (!(S.ws >= 1) && !ackOK()) return; if (S.ws >= 1) await savePersona(); S.ws = Math.min(WSTEPS - 1, (S.ws || 0) + 1); renderWelcome(); break;
     case "w-back": S.ws = Math.max(0, (S.ws || 0) - 1); renderWelcome(); break;
-    case "w-skip": await savePersona({ skipped: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; render(); break;
+    case "w-skip": if (!ackOK()) return; await savePersona({ skipped: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; render(); break;
     case "w-done": await savePersona({ done: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; S.welcomed = true; if (SHAREABLE.test(location.hash.slice(1))) { clearSharedReturn(); render(); } else if (location.hash !== "#chat" && location.hash) location.hash = "#chat"; else render(); window.scrollTo(0, 0); break;
     case "nudge-off": await savePersona({ ...persona(), nudgeOff: Date.now() }); render(); break;
     case "a2hs-off": S.a2hsOff = true; try { localStorage.setItem(A2HS_KEY, "1"); } catch (e) {} render(); break;

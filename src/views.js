@@ -88,7 +88,7 @@ function viewEntry(e) {
 </article>`}
 ${comp}
 ${r ? reflectionHTML(e) : ""}
-${thread.map(m => m.role === "user" ? `<div class="me">${esc(m.content)}</div>` : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`))(splitTags(m.content))).join("")}
+${thread.map(m => m.role === "user" ? `<div class="me">${esc(m.content)}</div>` : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`) + msgBar(e, m))(splitTags(m.content))).join("")}
 ${e.auto && !r && !busy && thread.some(m => m.role === "assistant") && thread.filter(m => m.role === "user").length === 0 ? `<div class="chips" style="margin-left:40px"><button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Yes, reflect with me</button><button class="chip" data-act="plan" data-id="${e.id}">Help me plan a faithful step</button></div>` : ""}
 ${busy === "chat" ? bubble(`<div class="ans" id="stream">${S.streaming && S.streaming.text ? ansHTML(splitTags(S.streaming.text).body) : `<p class="dots">Thinking</p>`}</div>`) : ""}
 ${e.kind === "identity" && !thread.some(m => m.role === "user") && !busy && S.sample ? `<div class="chips" style="margin-left:40px">${["I’d say my job or my title", "A father, a mother, a husband, a wife", "Honestly, I don’t know", "I’m not sure who I am anymore"].map(p => `<button class="chip" data-act="id-quick" data-id="${e.id}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""}
@@ -97,6 +97,7 @@ ${e.status === "ready" && S.sample && (r || thread.length || e.dismissed || e.ki
   <textarea id="r-text" rows="1" placeholder="${thread.length || r ? "Keep talking…" : "Talk it through…"}"></textarea>
   ${busy === "chat" ? `<button class="send" type="button" data-act="stop" aria-label="Stop">${svg("stop")}</button>` : `<button class="send" type="button" data-act="send" data-id="${e.id}" aria-label="Send">${svg("send", 20, 2)}</button>`}
 </form>` : ""}
+${chatNote()}
 <button class="btn ghost small" data-act="delete-entry" data-id="${e.id}" style="margin-top:8px">${S.confirmDel === e.id ? "Tap again to delete this entry" : "Delete entry"}</button>`;
 }
 const bubble = inner => `<div class="comp"><span class="av-c" aria-hidden="true">${svg("leaf", 16)}</span><div class="bubble" style="flex:1">${inner}</div></div>`;
@@ -130,7 +131,7 @@ ${steps.length ? `<section style="display:flex;flex-direction:column;gap:8px"><h
 function viewBook() {
   const seen = S.profile.seen || {};
   return `${BOOK_SEG("book")}<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
-  <p style="margin-top:6px">Read or listen to <i>Entrusted</i> in eleven sittings, none over an hour. Each day ends with a verse to hold, a few honest questions, and one small practice.</p></div>
+  <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. You’re invited to take the Entrusted journey with the author over 10 days. Each sitting is less than an hour. Each day ends with a verse to hold, a few honest questions, and one small practice.</p></div>
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
   <span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.title)}</span><span class="muted small">Day ${d.day} · Listen ${esc(d.listen || "")}</span></span>${svg("chev", 18)}</a>`).join("")}
   <p class="note">Missed a day? Return is the practice. Pick up where you are.</p>`;
@@ -302,6 +303,7 @@ function viewProfile() {
   ${whoCard()}
   ${profileCards()}
   ${inviteCard()}
+  ${aboutAppCard()}
   <section class="card"><h2>What the Companion remembers</h2>
   <p class="muted" style="margin:6px 0 4px">Before it answers, your Companion sees the titles and themes of your 15 most recent entries. Forget any of them here; the entry itself stays in your journal.</p>
   ${rem.length ? rem.slice(0, 30).map(e => `<div class="int"><span class="sp" style="${e.hidden ? "opacity:.5;text-decoration:line-through" : ""}">${esc(e.title)}${e.chamber ? ` <span class="muted small">· ${esc(e.chamber)}</span>` : ""}</span><button class="mini" data-act="${e.hidden ? "remember" : "forget"}" data-id="${e.id}">${e.hidden ? "Remember" : "Forget"}</button></div>`).join("") : `<p class="muted">Nothing yet.</p>`}</section>
@@ -310,13 +312,14 @@ function viewProfile() {
   ${window.APP_PLATFORM ? `<div style="display:flex;flex-direction:column;gap:8px">${(window.APP_PLATFORM.me() || {}).email ? `<p class="muted small">Signed in as ${esc(window.APP_PLATFORM.me().email)}</p>` : ""}<button class="btn sec" data-act="account">Manage account</button>${(window.APP_PLATFORM.me() || {}).isAdmin ? `<a class="btn sec" href="/admin">Admin console</a>` : ""}<button class="btn sec" data-act="signout">Sign out</button></div>` : ""}
   <button class="btn ghost" data-act="${S.confirmAll ? "delall-confirm" : "delall"}" style="color:var(--gold)">${S.confirmAll ? "Tap again to delete every entry and intention" : "Delete everything"}</button></section>
   <section class="soft"><p class="kick" style="color:var(--ol800)">A Word of Care</p><p style="margin-top:6px">${esc(CARE.text)}</p></section>
-  <p class="note">The Entrusted Companion is a prototype built on the book <i>Entrusted</i>. It quotes the Qur’an and the hadith the book cites, and it can still make mistakes.</p>`;
+  <p class="note">Entrusted Companion is an early test version built on the Qur’an and the book <i>Entrusted</i>. It is for reflection and study, not a scholar, therapist or doctor, and it can make mistakes. <a href="#terms">Terms, privacy and care</a></p>`;
 }
 
 /* ---------- events ---------- */
 function wire(r) {
   wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r);
   if (S.loaded && SHAREABLE.test(r) && !$("#onb")) clearSharedReturn();
+  if (r !== "terms") ackSheet();
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
   const rt = $("#r-text"); if (rt) { rt.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("[data-act=send]") && $("[data-act=send]").click(); } }); rt.addEventListener("input", () => { rt.style.height = "auto"; rt.style.height = Math.min(rt.scrollHeight, 140) + "px"; }); }
   const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; clearTimeout(S.qt); S.qt = setTimeout(render, 250); }); if (!S.q) sq.focus();
@@ -355,7 +358,7 @@ document.addEventListener("click", async ev => {
     case "addsteps": if (e) { const due = tomorrow(); for (const s of e.steps.filter(s => s.picked)) await Store.putIntention({ id: uid(), created: Date.now(), entryId: e.id, kind: s.kind, text: s.text, due, status: "open" }); e.added = true; await Store.putEntry(e); toast("Added to tomorrow’s intentions."); } break;
     case "send": { const t = $("#r-text"); const v = (t && t.value || "").trim(); if (!v || !e) return; t.value = ""; chat(e, v); break; }
     case "stop": if (chatCtl) chatCtl.abort(); break;
-    case "delete-entry": if (S.confirmDel !== id) { S.confirmDel = id; render(); setTimeout(() => { if (S.confirmDel === id) { S.confirmDel = null; render(); } }, 4000); } else { S.confirmDel = null; await Store.delEntry(id); location.hash = "#chat"; toast("Entry deleted."); } break;
+    case "delete-entry": if (S.confirmDel !== id) { S.confirmDel = id; render(); setTimeout(() => { if (S.confirmDel === id) { S.confirmDel = null; render(); } }, 4000); } else { S.confirmDel = null; await deleteConversation(id); } break;
     case "int-done": { const i = S.intentions.find(x => x.id === id); if (i) { i.status = "done"; i.doneAt = Date.now(); await Store.putIntention(i); toast("Al-ḥamdu lillāh."); } break; }
     case "int-later": { const i = S.intentions.find(x => x.id === id); if (i) { i.due = tomorrow(); await Store.putIntention(i); toast("It will be here tomorrow."); } break; }
     case "vstep": S.vsteps = S.vsteps || {}; S.vsteps[b.dataset.n] = Math.max(0, Math.min(4, +b.dataset.i)); render(); break;
@@ -368,7 +371,7 @@ document.addEventListener("click", async ev => {
     case "forget": case "remember": if (e) { e.hidden = a === "forget"; await Store.putEntry(e); } break;
     case "export": if (S.downloads) { try { await S.downloads.save({ filename: "entrusted-journal-" + today() + ".json", data: JSON.stringify({ exported: new Date().toISOString(), entries: S.entries, intentions: S.intentions }, null, 2) }); } catch (x) { toast("The download didn’t start."); } } break;
     case "delall": S.confirmAll = true; render(); setTimeout(() => { S.confirmAll = false; render(); }, 5000); break;
-    case "delall-confirm": S.confirmAll = false; for (const x of [...S.entries]) await Store.delEntry(x.id); for (const x of [...S.intentions]) await Store.delIntention(x.id); render(); toast("Everything was deleted."); break;
+    case "delall-confirm": S.confirmAll = false; for (const x of [...S.entries]) { if (x.shared && window.APP_PLATFORM) { try { await APP_PLATFORM.api("DELETE", "/api/share/" + encodeURIComponent(x.id)); } catch (err) {} } await Store.delEntry(x.id); } for (const x of [...S.intentions]) await Store.delIntention(x.id); render(); toast("Everything was deleted."); break;
     case "verse": showVerse(b.dataset.r); break;
     case "vclose": case "vclose-bg": { const v = $("#vsheet"); if (v) v.remove(); break; }
     case "signout": if (window.APP_PLATFORM) window.APP_PLATFORM.signOut(); break;

@@ -9,7 +9,7 @@ function clip(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.
 function shareFor(r) {
   if (r === "invite") return {
     title: "Entrusted Companion",
-    text: "I’ve been using Entrusted Companion. It’s a study guide for the book Entrusted Living and a companion for reading and listening to the Qur’an, with daily prayers and a journal that helps you bring your day back to God. I think you’d find it meaningful.",
+    text: "Check out the Entrusted Companion App. It’s a Qur’an-centered AI companion for spiritual reflection and faithful living. It allows you to bring your life to the Qur’an so you can become closer to God. You can ask it anything about what’s going on in your life, how you’re feeling, and your faith. It responds based on the Qur’an, psychology, and great thinkers. It guides your actions to grow closer to God, purify your heart, and strive from inner peace.\n\nChat. Study. Reflect. Journal. Pray. Return.",
     url: shareLink(""), label: "Entrusted Companion",
   };
   if (r.startsWith("virtue-")) {
@@ -18,7 +18,7 @@ function shareFor(r) {
   }
   if (r.startsWith("truth-")) {
     const n = +r.slice(6), t = TRUTHS.find(x => +x.number === n); if (!t) return null;
-    return { title: `Truth ${n}: ${t.title}`, text: `${t.title}. ${t.subtitle}\n\nTruth ${n} of the Seven Truths of Entrusted Living, from Entrusted Companion.`, url: shareLink(r), label: `Truth ${n}: ${t.title}` };
+    return { title: `Truth ${n}: ${t.title}`, text: `${t.title}. ${t.subtitle}\n\nTruth ${n} of the Seven Truths of Entrusted Living, from the Entrusted Companion App.`, url: shareLink(r), label: `Truth ${n}: ${t.title}` };
   }
   if (r.startsWith("study-")) {
     const x = typeof studyBySurah === "function" && studyBySurah(+r.slice(6)); if (!x) return null;

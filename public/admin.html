@@ -79,14 +79,23 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
     try { const me = await api("GET", "/api/me"); $("#who").textContent = me.email || me.id; if (!me.isAdmin) return gate("This account isn't an admin. Add its email to ADMIN_EMAILS in Replit Secrets, then reload."); }
     catch (e) { return gate(e.status === 401 ? "Sign in first." : "Couldn't reach the server."); }
     $("#root").innerHTML = `<main><section class="stats" id="stats"></section>
+      <section class="card" id="fb" style="grid-column:1/-1"><p class="kick">Feedback from members</p><div id="fblist"><p class="empty">Loading…</p></div></section>
       <section class="card"><p class="kick">People</p><input type="search" id="q" placeholder="Search by name or email" aria-label="Search people"><div id="list"></div></section>
       <section class="card" id="detail"><p class="empty">Choose a person to see their journal and conversations.</p></section></main>`;
     let t; $("#q").oninput = () => { clearTimeout(t); t = setTimeout(loadUsers, 250); };
-    loadStats(); loadUsers();
+    loadStats(); loadUsers(); loadFeedback();
+  }
+  async function loadFeedback() {
+    const j = await api("GET", "/api/admin/feedback"); const f = j.feedback || [];
+    $("#fblist").innerHTML = f.length ? `<table><thead><tr><th>When</th><th>Person</th><th>Rating</th><th>About</th><th>Their note</th><th>The reply</th><th></th></tr></thead><tbody>
+      ${f.map(x => `<tr style="${x.status === "done" ? "opacity:.5" : ""}"><td class="small">${when(x.created_at)}</td><td>${x.user_id ? `<a href="#" data-u="${esc(x.user_id)}">${esc(x.name || x.email || "—")}</a>` : "—"}</td><td>${x.rating === "up" ? "👍" : "👎"}</td><td>${esc(x.category || "")}</td><td>${esc(x.note || "")}</td><td class="small" style="max-width:360px">${x.question ? `<b>Asked:</b> ${esc(x.question.slice(0, 200))}<br>` : ""}${esc((x.excerpt || "").slice(0, 400))}${(x.excerpt || "").length > 400 ? "…" : ""}</td><td><button class="btn" data-fb="${x.id}" data-st="${x.status === "done" ? "new" : "done"}">${x.status === "done" ? "Reopen" : "Mark done"}</button></td></tr>`).join("")}</tbody></table>`
+      : `<p class="empty">No feedback yet.</p>`;
+    document.querySelectorAll("[data-fb]").forEach(b => b.onclick = async () => { await api("POST", `/api/admin/feedback/${b.dataset.fb}/status`, { status: b.dataset.st }); loadFeedback(); loadStats(); });
+    document.querySelectorAll("#fblist [data-u]").forEach(a => a.onclick = ev => { ev.preventDefault(); openUser(a.dataset.u); document.getElementById("detail").scrollIntoView({ behavior: "smooth" }); });
   }
   async function loadStats() {
     const s = await api("GET", "/api/admin/stats");
-    $("#stats").innerHTML = [["People", s.users], ["Active in the last 7 days", s.active7], ["Journal entries", s.entries], ["Chat messages", s.messages], ["Companion calls today", s.ai_today], ["Tokens, last 30 days", n(+s.in30 + +s.out30)]]
+    $("#stats").innerHTML = [["People", s.users], ["Active in the last 7 days", s.active7], ["Journal entries", s.entries], ["Chat messages", s.messages], ["Companion calls today", s.ai_today], ["Tokens, last 30 days", n(+s.in30 + +s.out30)], ["Open concerns", s.concerns]]
       .map(([k, v]) => `<div class="card stat"><b>${typeof v === "string" && v.includes(",") ? v : n(v)}</b><span>${k}</span></div>`).join("");
   }
   async function loadUsers() {

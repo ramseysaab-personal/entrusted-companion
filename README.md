@@ -63,3 +63,6 @@ The full app (Book, Virtues, Chat, Remember, Truths, journal, search, Qur'an) wi
 
 ## Who am I?
 `src/views_identity.js`: a guided identity conversation (Profile → "Who am I?", or the gold chip on home) grounded in the book's Chapter 4 and Chapter 36. It is pinned to the top of the journal (any entry can be pinned), and when the Companion drafts the three-line Entrusted identity statement in an `[[identity]]…[[/identity]]` block, the person can save it to Profile with one tap.
+
+## Trust and care
+`src/views_trust.js`: the welcome letter (Qur'an first, privacy, limits, "I understand"), a one-time "Please know" sheet for earlier members, `#terms` and `#letter` pages. `src/views_actions.js`: under each reply, copy, read aloud (device voice on Replit), feedback with a category and note (stored in `app_feedback`, listed in the admin console), share by public link (`app_shares`, page at `/s/:id`, stop anytime), pin and delete. The Companion's rules start every person at zero and track which Entrusted concepts they have met (`profile.met`).

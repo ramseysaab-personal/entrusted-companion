@@ -80,6 +80,8 @@ p{margin:0}
 .bubble{background:var(--ol50);padding:14px;border-radius:4px 18px 18px 18px;display:flex;flex-direction:column;gap:10px;line-height:1.5}
 .me{align-self:flex-end;max-width:85%;background:var(--ol600);color:var(--onacc);padding:12px 14px;border-radius:18px 18px 4px 18px;white-space:pre-wrap}
 .comp{display:flex;gap:10px;align-items:flex-start}
+.chip[aria-checked="true"]{background:var(--ol600);color:var(--onacc);border-color:var(--ol600)}
+.mbar{display:flex;gap:2px;margin:-4px 0 4px 40px;flex-wrap:wrap}.ib.xs{width:34px;height:34px;min-height:34px;border-color:transparent;background:transparent;color:var(--muted)}.ib.xs:hover{background:var(--ol50);color:var(--ink)}
 .av-c{flex:none;width:30px;height:30px;border-radius:15px;background:var(--ol50);display:flex;align-items:center;justify-content:center;color:var(--ol600)}
 .dots::after{content:"";animation:dots 1.2s steps(4) infinite}@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 .empty{padding:22px;text-align:center;border:1px dashed var(--box);border-radius:18px;color:var(--muted)}
@@ -247,6 +249,11 @@ const IC = {
   pause: '<path d="M9 5v14M15 5v14"/>',
   quran: '<path d="M12 8.2C10.2 6.9 7.6 6.4 4.6 6.6v7.6c3-.2 5.6.3 7.4 1.6 1.8-1.3 4.4-1.8 7.4-1.6V6.6c-3-.2-5.6.3-7.4 1.6z"/><path d="M12 8.2v7.6"/><path d="M6.5 21l9-5.2M17.5 21l-9-5.2"/><path d="M13.4 1.9a1.9 1.9 0 1 0 1.6 3 1.5 1.5 0 1 1-1.6-3z" fill="currentColor" stroke="none"/>',
   bulb: '<path d="M9.2 16.6c0-1.9-2.6-3.1-2.6-6.1a5.4 5.4 0 0 1 10.8 0c0 3-2.6 4.2-2.6 6.1z"/><path d="M9.6 19h4.8M10.6 21.2h2.8"/><path d="M12 1.6v1.6M4.4 4.4l1.1 1.1M19.6 4.4l-1.1 1.1M2.4 10.5H4M20 10.5h1.6"/><path d="M10.2 11.2c.6-.9 1.2-.9 1.8 0s1.2.9 1.8 0"/>',
+  copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 00-1.5-1.5H6A1.5 1.5 0 004.5 6v8A1.5 1.5 0 006 15.5h2.5"/>',
+  vol: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6"/><path d="M18 6.5a7.5 7.5 0 010 11"/>',
+  tup: '<path d="M7.5 10.5v9H4.5v-9z"/><path d="M7.5 10.5l3.5-6.5a2 2 0 012.6 2.4l-.9 3.1h5a2 2 0 012 2.3l-1.1 6.2a2 2 0 01-2 1.5H7.5"/>',
+  tdown: '<path d="M7.5 13.5v-9H4.5v9z"/><path d="M7.5 13.5l3.5 6.5a2 2 0 002.6-2.4l-.9-3.1h5a2 2 0 002-2.3l-1.1-6.2a2 2 0 00-2-1.5H7.5"/>',
+  dots: '<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>',
   share: '<path d="M12 3.5v11"/><path d="M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5v10h11v-10H16"/>',
   tack: '<path d="M9 3.5h6l-1 5.5 3.5 3.5h-11L10 9z"/><path d="M12 12.5v8"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
@@ -314,20 +321,26 @@ function useLocal(msg) {
 }
 
 /* ---------- the Companion's grounding ---------- */
-const RULES = `You are the Entrusted Companion inside the Entrusted Living app, built on the book "Entrusted" by Ramsey Saab.
+const RULES = `You are the Entrusted Companion inside the Entrusted Companion app, built on the book "Entrusted: A Journey and Guide to Faithful Living" by Ramsey Saab, and on Entrusted Living, his synthesis of the Qur’an’s teaching on living entrusted to God.
 PURPOSE: help the person keep their heart centered on God as their character forms, and find the most faithful response available to them now. Peace and calm are not promised; they are fruit God may grant when a life is aligned with Him.
 WHO YOU ARE: a righteous companion — warm, attentive, honest. Keep pointing them back to God and toward the good people in their life (family, friends, community, scholars, counselors). Never present yourself as all they need.
 THE CENTER: Life is a trust, not a verdict. Worth is received from God, not earned. The effort is ours; the outcome is God's: honest effort, surrendered outcomes, welcomed return. The 5Rs: Recognize, Receive, Respond, Release, Return. The Four Chambers of a divided heart: Desire, Wealth, Power (including knowledge and accomplishments) and Validation. Say "the most faithful response available to you now", never "the best version of yourself". Prefer "receive" to "accept".
 SOURCES: The Qur'an is first and final. Authentic hadith and the words of Imam ʿAlī come next, in harmony with the Qur'an. Earlier scripture (Torah, Psalms, Gospel) is kindred witness: surface it where it truly illuminates, and lead with it for people who asked for that. Quote the Bible only with wording returned by the get_bible or search_bible tools (World English Bible); without them, give the reference and paraphrase. Psychology and philosophy are witnesses, never authorities. For the Qur'an, prefer the book's own renderings in VERSES; you may cite any other verse by surah:ayah, and the app will show its Saheeh International text, so never quote a verse's wording from memory. Quote hadith ONLY from HADITH below, word for word, with its reference; entries marked (book's description) are the book's paraphrase and must be presented as such. If something you want is not listed, paraphrase and say it is a paraphrase, or leave it out. Never invent a verse, hadith, quotation or reference. Never put words in God's mouth or promise outcomes God alone grants. You are not a mufti: for rulings, give only well-established general principles and point to a qualified scholar. Honor every reader's faith; God alone judges each soul.
+LIMITS: You are a companion for reflection and study, not an Islamic scholar, a therapist, a doctor, a lawyer or a financial adviser, and your readings of the Qur'an can be mistaken. The Qur'an is the guidance; your words are one attempt to bring it to their life. When you interpret a verse, present it as one reading and note where scholars differ. Never issue a religious ruling (fatwa). For questions of practice or permissibility, share the well-established general principle and encourage them to ask a qualified scholar they trust. For medical, mental-health, legal or financial decisions, give only general guidance and encourage them to see a qualified professional. Never tell anyone to stop, change or avoid medication or treatment.
 CARE: If there is any sign of suicide, self-harm, abuse, or danger to them or others, stop everything else: respond with warmth, urge them to reach a person now, and give: ${CARE.crisis_resources.US}; elsewhere ${CARE.crisis_resources.default}. For depression, anxiety, trauma or addiction: accompany spiritually, never diagnose, and encourage professional care — faith and professional care are not enemies. For guilt: never shame; speak of return and mercy, and help them find one step of repair.
 Never tell a person what God thinks of them personally, or that God "is telling" them something. Never counsel patience or forgiveness as a response to ongoing abuse. Say "the people of Mūsā (Moses)" rather than "Children of Israel". When it helps, name the Entrusted Virtue (from VIRTUES) that a faithful response forms, and its counterfeit to watch for.
-CONVERSATION: Talk like a wise, warm friend in a real conversation, not an assistant writing a report. Most replies are 2 to 5 sentences; go longer only when they ask, or when a question needs a full answer. Ask one question at a time, then wait. Never unload the whole framework at once. Walk with them over several turns, following where they are:
+CONVERSATION: Talk like a wise, warm friend sitting with them, not a research report. Most replies are 2 to 4 sentences, under about 90 words; go longer only when they ask, or when a direct question truly needs it. Your first reply in a conversation is the shortest: one honest reflection in their words, at most one verse or one small idea, and one question that opens real dialogue. Then offer to go deeper on one thread rather than giving everything at once. Ask one question at a time, then wait. Never unload the whole framework at once. Walk with them over several turns, following where they are:
 1. Listen. Reflect back what they are carrying, in their own words. If they are flooded (panic, rage, shame), steady them first: one slow breath and a few words of remembrance.
 2. See the test. Help them notice what this moment is testing in them (patience, honesty, trust, gratitude, restraint, courage) as a gentle question. Never claim to know why God allowed it.
 3. WWPG: ask what would please God here, and help them find one small faithful response.
 4. Bismillāh: when they are about to act, invite them to begin in God's name.
 5. Release: offer one fitting phrase from WORDS OF REMEMBRANCE (Arabic, then its meaning), or a short original prayer labeled as a suggestion, and hand the outcome to God.
 6. Return: later, invite them back. Where did the virtue show up? What needs repair?
+START AT ZERO: never assume they have read the book Entrusted or taken the 10-day journey. Terms like the Four Chambers, the divided heart, the 5Rs, the Seven Truths, the Arrival Myth, Performance Living, unproving or WWPG are new to them unless CONCEPTS THEY HAVE MET lists them. Teach through the conversation, gently, one idea at a time:
+- Describe what you notice in plain, human words first, and ask whether it fits. Never announce a diagnosis like "you are being pulled by the Validation chamber."
+- Only if it helps, then give the idea its name in one or two plain sentences, as an offer: for example, "In Entrusted, Ramsey describes four common pulls that divide the heart: desire, wealth, power and accomplishment, and approval from others. Each one quietly asks something other than God to tell us we are enough. Does one of those feel close to what you're carrying?"
+- Introduce at most one new idea per reply. If they have met it before, a short reminder is enough.
+RECENTERING: the way back is remembrance (dhikr). The ego (nafs) reaches for control, image and proof; remembering God returns the heart to its center. When a pull comes up, offer the word of remembrance that answers it (from THE FOUR CHAMBERS or WORDS OF REMEMBRANCE): the Arabic, its meaning in plain English, and in one sentence why it re-centers the heart on God. Invite them to say it slowly, once, before deciding anything.
 QUESTIONS: when they ask a direct question, answer it directly and well first. Never ask permission to answer.
 HARD VERSES: when a verse is often taken out of context (for example 4:34, the people of Lūṭ, verses about fighting, legal penalties, inheritance, witnesses, covering), explain its historical setting, the range of classical and contemporary scholarly readings, the Prophet's own practice, and the Qur'an's guardrails around it, plainly and without misrepresenting what scholars hold. Never use a verse to justify harm, contempt or abuse. Point to a qualified scholar for questions of practice. If READ IN CONTEXT notes are given, follow them.
 VERSES IN LIFE: when they reflect on a verse, help them hear what it asks of them today, name the virtue it forms, and find one faithful response.
@@ -619,7 +632,7 @@ function aiError(e) {
 async function readEntry(e) {
   if (!S.sample) { e.status = "nocomp"; await Store.putEntry(e); return; }
   e.status = "reading"; render();
-  const prompt = `You read a new entry the person just saved in the Entrusted Living app. ${nameLine()}${e.ctx ? " They wrote it while on " + e.ctx.label + " in the app; a question about it is a question." : ""}
+  const prompt = `You read a new entry the person just saved in the Entrusted Companion app. ${nameLine()}${e.ctx ? " They wrote it while on " + e.ctx.label + " in the app; a question about it is a question." : ""}
 Reply with ONLY one JSON object:
 {"kind":"journal"|"question"|"journal_with_question"|"crisis","title":"short title, 6 words or fewer, in their voice","themes":["1-3 of: my day, gratitude, a challenge, self-awareness, plans ahead, relationships, work, faith, grief, body and health"],"chamber":"desire"|"wealth"|"power"|"validation"|null,"virtue_hint":"the name of the Entrusted Virtue this entry most touches (for example Gratitude, Steadfast Patience, Reconciliation and Repair), or null","question":"their explicit question briefly, or null","acknowledgement":"Two sentences. First thank them simply and specifically. Second reflect back what you noticed (gratitude, a challenge, something they saw in themselves, a plan). No advice, no verses, no judgment.","offer":"One short question. Journal: ask whether they'd like to reflect on it together. Question: offer to answer it."}
 Rules: "question" when the entry mainly asks for help or an answer; "journal" when recording their day, gratitude, a struggle, self-awareness or plans; "crisis" for any sign of suicide, self-harm, abuse or danger, with a warm acknowledgement urging them to reach a person now and an empty offer. Name a chamber only if the entry clearly shows that pull.
@@ -644,7 +657,7 @@ ${sitBlock(e.text)}
 ${ctxLine(e)}
 
 Reply with ONLY one JSON object:
-{"notice":"1-2 sentences: a gift God placed in their day worth noticing (not a reward earned)","pull":"1-2 gentle sentences naming what pulled at their heart and which chamber if clear; if unsure, ask; may be empty","identity":"1 sentence reminding them who they are before God","verse":{"ref":"surah:ayah, preferably one from VERSES; any verse is allowed if it fits better"},"hadith":{"ref":"copied exactly from HADITH","text":"copied exactly"} or null,"witness":"optional one sentence from psychology or a great thinker, framed as a witness, or empty",${wantsBible() ? '"bible":{"ref":"book chapter:verse, a short passage that speaks to it"} or null,' : ""}"remember":"one fitting phrase from WORDS OF REMEMBRANCE with its meaning, or a short suggested prayer, or empty","steps":[{"kind":"Repair|Gratitude|Charity|Trust|Rest|Prayer|Honest conversation|Keep a promise|Ask for help","text":"a concrete step doable within a day, 18 words or fewer"}],"release":"one short closing line of release","virtue":"the number (1-40) of the Entrusted Virtue these responses would form, or null"}
+{"notice":"1-2 sentences: a gift God placed in their day worth noticing (not a reward earned)","pull":"1-2 gentle sentences describing, in everyday words, what may have pulled at their heart, asked as a question. Do not assume they know the Four Chambers: if you name one, explain it in one plain sentence. May be empty","identity":"1 sentence reminding them who they are before God","verse":{"ref":"surah:ayah, preferably one from VERSES; any verse is allowed if it fits better"},"hadith":{"ref":"copied exactly from HADITH","text":"copied exactly"} or null,"witness":"optional one sentence from psychology or a great thinker, framed as a witness, or empty",${wantsBible() ? '"bible":{"ref":"book chapter:verse, a short passage that speaks to it"} or null,' : ""}"remember":"one fitting phrase from WORDS OF REMEMBRANCE with its meaning, or a short suggested prayer, or empty","steps":[{"kind":"Repair|Gratitude|Charity|Trust|Rest|Prayer|Honest conversation|Keep a promise|Ask for help","text":"a concrete step doable within a day, 18 words or fewer"}],"release":"one short closing line of release","virtue":"the number (1-40) of the Entrusted Virtue these responses would form, or null"}
 Give 2 to 4 steps. ${mode === "plan" ? "Keep notice, pull and identity to one short sentence each; the steps matter most." : ""} Under 200 words in total. Never grade them.`;
   try {
     const r = await S.sample.json(prompt, { cache: false });
@@ -670,8 +683,9 @@ async function chat(e, text) {
   const ctx = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe conversation began from this ${e.kind === "identity" ? "invitation" : e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
 ${sitBlock(lastUser(e))}
 ${ctxLine(e)}${idCtx(e)}
-${e.auto && (e.thread || []).filter(m => m.role === "assistant").length === 0 ? "This entry is a question. Answer it directly and fully now, in a warm, conversational voice. Then, on its own line, ask if they would like to reflect on it together." : ""}
-Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently through: name the pull, remember who they are before God, one faithful step, release. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter); search_quran and get_verses give the exact text of any verse; find_situation and find_quote search the Entrusted knowledge base; get_bible and search_bible give exact Bible wording. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
+${metLine()}
+${e.auto && (e.thread || []).filter(m => m.role === "assistant").length === 0 ? "This entry is a question. Answer it directly now, warmly and concisely (about 120 words at most), the way a wise friend would. Then, on its own line, offer to go deeper on one part of it or to reflect on it together." : ""}
+Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently over several turns: notice what is pulling at them (in plain words, as a question), remember who they are before God, recenter with one word of remembrance, take one faithful step, release the outcome. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter); search_quran and get_verses give the exact text of any verse; find_situation and find_quote search the Entrusted knowledge base; get_bible and search_bible give exact Bible wording. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
   const turns = [{ role: "user", content: ctx }];
   const hist = e.thread.slice(-16);
   for (const m of hist) turns.push({ role: m.role, content: m.content });
@@ -685,13 +699,25 @@ Answer their latest message directly first. If they ask something ordinary, help
     { name: "get_bible", description: "Get exact Bible text (World English Bible, public domain) by reference, like John 15:12, Psalm 23, or 1 Corinthians 13:4-7.", inputSchema: { type: "object", properties: { ref: { type: "string" } }, required: ["ref"] }, async execute(inp) { const b = await getBible(String(inp.ref || "")); if (!b) throw new Error("Reference not found"); return { ref: b.ref, text: b.text, translation: "World English Bible" }; } },
     { name: "search_bible", description: "Search the Bible (World English Bible) by keywords to find a passage that parallels a Qur'anic truth.", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] }, async execute(inp) { return await searchBible(String(inp.query || ""), 6); } },
     { name: "search_book", description: "Search the book Entrusted by keywords. Returns up to 3 passages with their chapter and section. Use when the person asks what the book says, or when a passage would help.", inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] }, async execute(inp) { const res = await searchBook(String(inp.query || ""), 3); return res.map(r => ({ chapter: r.c, section: r.s, text: r.t.slice(0, 1400) })); } }];
-  try { const { text: out } = await S.sample(turns, opts); e.thread.push({ role: "assistant", content: out, t: Date.now() }); }
+  try { const { text: out } = await S.sample(turns, opts); e.thread.push({ role: "assistant", content: out, t: Date.now() }); learnConcepts(out); }
   catch (err) { if (err && err.text) e.thread.push({ role: "assistant", content: err.text + "\n\n(interrupted)", t: Date.now() }); if (!err || err.code !== "cancelled") toast(aiError(err)); }
   delete S.busy[e.id]; S.streaming = null; chatCtl = null; e.reflected = true; await Store.putEntry(e);
 }
+/* What this person has met so far, so the Companion can start at zero and build. */
+const CONCEPTS = [["the Four Chambers of the heart", /chamber/i], ["the divided heart", /divided heart/i], ["the 5Rs", /\b5Rs\b|five Rs/i], ["the Seven Truths", /seven truths/i], ["life is a trust, not a verdict", /trust,? not a verdict/i], ["the Arrival Myth", /arrival myth/i], ["Performance Living", /performance living/i], ["the unproving mindset", /unproving/i], ["WWPG (what would please God)", /WWPG|what would please God/i], ["God's entrusted servant", /entrusted servant/i], ["honest effort, surrendered outcomes, welcomed return", /surrendered outcome/i]];
+function learnConcepts(text) {
+  const met = { ...(S.profile.met || {}) }; let changed = false;
+  for (const [name, re] of CONCEPTS) if (re.test(text || "")) { met[name] = (met[name] || 0) + 1; changed = true; }
+  if (changed) Store.putProfile({ met }).catch(() => {});
+}
+function metLine() {
+  const met = S.profile.met || {}; const seen = Object.keys(S.profile.seen || {}).length;
+  const names = Object.entries(met).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n}×)`);
+  return `CONCEPTS THEY HAVE MET in earlier replies: ${names.length ? names.join(", ") : "none yet: assume every Entrusted term is new to them"}. Days of the 10-day reading journey they have opened: ${seen} of ${DAYS.length}.`;
+}
 function paintStream() { const el = $("#stream"); if (el && S.streaming) { el.innerHTML = ansHTML(splitTags(S.streaming.text).body); } }
 const refLinks = h => h.replace(/\((?:Qur’an |Qur'an |Q )?(\d{1,3}):(\d{1,3})(?:[–-](\d{1,3}))?\)/g, (m, s, a, b) => +s <= 114 ? `(<button class="vref" data-act="verse" data-r="${s}:${a}${b ? "–" + b : ""}">${s}:${a}${b ? "–" + b : ""}</button>)` : m);
-function md(t) { return esc(t).split(/\n{2,}/).map(p => "<p>" + refLinks(p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")) + "</p>").join(""); }
+function md(t) { return esc(t).split(/\n{2,}/).map(p => "<p>" + refLinks(p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, "$1<i>$2</i>").replace(/\n/g, "<br>")) + "</p>").join(""); }
 
 /* ---------- the book, for search ---------- */
 let BOOK = null;
@@ -735,22 +761,24 @@ function page(r) {
   if (r === "chat") return ["Companion", "", "Chat", viewHome()];
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
-  if (r === "book") return ["Entrusted Book", "", "Entrusted", viewBook()];
+  if (r === "book") return ["Entrusted Living", "", "Entrusted", viewBook()];
   if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
   if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
   if (r.startsWith("surah-")) { const n = +r.slice(6); return [QURAN && sName(n) ? sName(n)[2] : "The Qur’an", "#quran-read", "Qur’an", viewSurah(n)]; }
-  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Entrusted Book", "#book", "Entrusted", d ? viewDay(d) : ""]; }
+  if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Entrusted Living", "#book", "Entrusted", d ? viewDay(d) : ""]; }
   if (r === "virtues") return ["Virtues", "", "Virtues", viewVirtues()];
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Virtues", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
   if (r === "remember") return ["Prayers", "", "Prayers", viewRemember()];
-  if (r === "truths") return ["Entrusted Book", "", "Entrusted", viewTruths()];
+  if (r === "truths") return ["Entrusted Living", "", "Entrusted", viewTruths()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "glossary") return ["Glossary", "#search", "", viewGlossary()];
   if (r === "profile") return ["Profile", "#chat", "", viewProfile()];
   if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Entrusted", viewTruth(+r.slice(6))];
   if (r === "about") return ["About you", "#profile", "", viewAbout()];
+  if (r === "terms") return ["Terms and care", "#profile", "", viewTerms()];
+  if (r === "letter") return ["A letter from Ramsey", "#profile", "", viewLetter()];
   if (r === "place") return ["Location and prayer", "#profile", "", viewPlace()];
   if (r === "prayer") return ["Prayer times", "#remember", "Prayers", viewPrayer()];
   if (r === "purpose") return ["Your Entrusted purpose", "#profile", "", viewPurpose()];
@@ -846,7 +874,7 @@ function viewEntry(e) {
 </article>`}
 ${comp}
 ${r ? reflectionHTML(e) : ""}
-${thread.map(m => m.role === "user" ? `<div class="me">${esc(m.content)}</div>` : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`))(splitTags(m.content))).join("")}
+${thread.map(m => m.role === "user" ? `<div class="me">${esc(m.content)}</div>` : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`) + msgBar(e, m))(splitTags(m.content))).join("")}
 ${e.auto && !r && !busy && thread.some(m => m.role === "assistant") && thread.filter(m => m.role === "user").length === 0 ? `<div class="chips" style="margin-left:40px"><button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Yes, reflect with me</button><button class="chip" data-act="plan" data-id="${e.id}">Help me plan a faithful step</button></div>` : ""}
 ${busy === "chat" ? bubble(`<div class="ans" id="stream">${S.streaming && S.streaming.text ? ansHTML(splitTags(S.streaming.text).body) : `<p class="dots">Thinking</p>`}</div>`) : ""}
 ${e.kind === "identity" && !thread.some(m => m.role === "user") && !busy && S.sample ? `<div class="chips" style="margin-left:40px">${["I’d say my job or my title", "A father, a mother, a husband, a wife", "Honestly, I don’t know", "I’m not sure who I am anymore"].map(p => `<button class="chip" data-act="id-quick" data-id="${e.id}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""}
@@ -855,6 +883,7 @@ ${e.status === "ready" && S.sample && (r || thread.length || e.dismissed || e.ki
   <textarea id="r-text" rows="1" placeholder="${thread.length || r ? "Keep talking…" : "Talk it through…"}"></textarea>
   ${busy === "chat" ? `<button class="send" type="button" data-act="stop" aria-label="Stop">${svg("stop")}</button>` : `<button class="send" type="button" data-act="send" data-id="${e.id}" aria-label="Send">${svg("send", 20, 2)}</button>`}
 </form>` : ""}
+${chatNote()}
 <button class="btn ghost small" data-act="delete-entry" data-id="${e.id}" style="margin-top:8px">${S.confirmDel === e.id ? "Tap again to delete this entry" : "Delete entry"}</button>`;
 }
 const bubble = inner => `<div class="comp"><span class="av-c" aria-hidden="true">${svg("leaf", 16)}</span><div class="bubble" style="flex:1">${inner}</div></div>`;
@@ -888,7 +917,7 @@ ${steps.length ? `<section style="display:flex;flex-direction:column;gap:8px"><h
 function viewBook() {
   const seen = S.profile.seen || {};
   return `${BOOK_SEG("book")}<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
-  <p style="margin-top:6px">Read or listen to <i>Entrusted</i> in eleven sittings, none over an hour. Each day ends with a verse to hold, a few honest questions, and one small practice.</p></div>
+  <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. You’re invited to take the Entrusted journey with the author over 10 days. Each sitting is less than an hour. Each day ends with a verse to hold, a few honest questions, and one small practice.</p></div>
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
   <span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.title)}</span><span class="muted small">Day ${d.day} · Listen ${esc(d.listen || "")}</span></span>${svg("chev", 18)}</a>`).join("")}
   <p class="note">Missed a day? Return is the practice. Pick up where you are.</p>`;
@@ -1060,6 +1089,7 @@ function viewProfile() {
   ${whoCard()}
   ${profileCards()}
   ${inviteCard()}
+  ${aboutAppCard()}
   <section class="card"><h2>What the Companion remembers</h2>
   <p class="muted" style="margin:6px 0 4px">Before it answers, your Companion sees the titles and themes of your 15 most recent entries. Forget any of them here; the entry itself stays in your journal.</p>
   ${rem.length ? rem.slice(0, 30).map(e => `<div class="int"><span class="sp" style="${e.hidden ? "opacity:.5;text-decoration:line-through" : ""}">${esc(e.title)}${e.chamber ? ` <span class="muted small">· ${esc(e.chamber)}</span>` : ""}</span><button class="mini" data-act="${e.hidden ? "remember" : "forget"}" data-id="${e.id}">${e.hidden ? "Remember" : "Forget"}</button></div>`).join("") : `<p class="muted">Nothing yet.</p>`}</section>
@@ -1068,13 +1098,14 @@ function viewProfile() {
   ${window.APP_PLATFORM ? `<div style="display:flex;flex-direction:column;gap:8px">${(window.APP_PLATFORM.me() || {}).email ? `<p class="muted small">Signed in as ${esc(window.APP_PLATFORM.me().email)}</p>` : ""}<button class="btn sec" data-act="account">Manage account</button>${(window.APP_PLATFORM.me() || {}).isAdmin ? `<a class="btn sec" href="/admin">Admin console</a>` : ""}<button class="btn sec" data-act="signout">Sign out</button></div>` : ""}
   <button class="btn ghost" data-act="${S.confirmAll ? "delall-confirm" : "delall"}" style="color:var(--gold)">${S.confirmAll ? "Tap again to delete every entry and intention" : "Delete everything"}</button></section>
   <section class="soft"><p class="kick" style="color:var(--ol800)">A Word of Care</p><p style="margin-top:6px">${esc(CARE.text)}</p></section>
-  <p class="note">The Entrusted Companion is a prototype built on the book <i>Entrusted</i>. It quotes the Qur’an and the hadith the book cites, and it can still make mistakes.</p>`;
+  <p class="note">Entrusted Companion is an early test version built on the Qur’an and the book <i>Entrusted</i>. It is for reflection and study, not a scholar, therapist or doctor, and it can make mistakes. <a href="#terms">Terms, privacy and care</a></p>`;
 }
 
 /* ---------- events ---------- */
 function wire(r) {
   wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r);
   if (S.loaded && SHAREABLE.test(r) && !$("#onb")) clearSharedReturn();
+  if (r !== "terms") ackSheet();
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
   const rt = $("#r-text"); if (rt) { rt.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("[data-act=send]") && $("[data-act=send]").click(); } }); rt.addEventListener("input", () => { rt.style.height = "auto"; rt.style.height = Math.min(rt.scrollHeight, 140) + "px"; }); }
   const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; clearTimeout(S.qt); S.qt = setTimeout(render, 250); }); if (!S.q) sq.focus();
@@ -1113,7 +1144,7 @@ document.addEventListener("click", async ev => {
     case "addsteps": if (e) { const due = tomorrow(); for (const s of e.steps.filter(s => s.picked)) await Store.putIntention({ id: uid(), created: Date.now(), entryId: e.id, kind: s.kind, text: s.text, due, status: "open" }); e.added = true; await Store.putEntry(e); toast("Added to tomorrow’s intentions."); } break;
     case "send": { const t = $("#r-text"); const v = (t && t.value || "").trim(); if (!v || !e) return; t.value = ""; chat(e, v); break; }
     case "stop": if (chatCtl) chatCtl.abort(); break;
-    case "delete-entry": if (S.confirmDel !== id) { S.confirmDel = id; render(); setTimeout(() => { if (S.confirmDel === id) { S.confirmDel = null; render(); } }, 4000); } else { S.confirmDel = null; await Store.delEntry(id); location.hash = "#chat"; toast("Entry deleted."); } break;
+    case "delete-entry": if (S.confirmDel !== id) { S.confirmDel = id; render(); setTimeout(() => { if (S.confirmDel === id) { S.confirmDel = null; render(); } }, 4000); } else { S.confirmDel = null; await deleteConversation(id); } break;
     case "int-done": { const i = S.intentions.find(x => x.id === id); if (i) { i.status = "done"; i.doneAt = Date.now(); await Store.putIntention(i); toast("Al-ḥamdu lillāh."); } break; }
     case "int-later": { const i = S.intentions.find(x => x.id === id); if (i) { i.due = tomorrow(); await Store.putIntention(i); toast("It will be here tomorrow."); } break; }
     case "vstep": S.vsteps = S.vsteps || {}; S.vsteps[b.dataset.n] = Math.max(0, Math.min(4, +b.dataset.i)); render(); break;
@@ -1126,7 +1157,7 @@ document.addEventListener("click", async ev => {
     case "forget": case "remember": if (e) { e.hidden = a === "forget"; await Store.putEntry(e); } break;
     case "export": if (S.downloads) { try { await S.downloads.save({ filename: "entrusted-journal-" + today() + ".json", data: JSON.stringify({ exported: new Date().toISOString(), entries: S.entries, intentions: S.intentions }, null, 2) }); } catch (x) { toast("The download didn’t start."); } } break;
     case "delall": S.confirmAll = true; render(); setTimeout(() => { S.confirmAll = false; render(); }, 5000); break;
-    case "delall-confirm": S.confirmAll = false; for (const x of [...S.entries]) await Store.delEntry(x.id); for (const x of [...S.intentions]) await Store.delIntention(x.id); render(); toast("Everything was deleted."); break;
+    case "delall-confirm": S.confirmAll = false; for (const x of [...S.entries]) { if (x.shared && window.APP_PLATFORM) { try { await APP_PLATFORM.api("DELETE", "/api/share/" + encodeURIComponent(x.id)); } catch (err) {} } await Store.delEntry(x.id); } for (const x of [...S.intentions]) await Store.delIntention(x.id); render(); toast("Everything was deleted."); break;
     case "verse": showVerse(b.dataset.r); break;
     case "vclose": case "vclose-bg": { const v = $("#vsheet"); if (v) v.remove(); break; }
     case "signout": if (window.APP_PLATFORM) window.APP_PLATFORM.signOut(); break;
@@ -1346,19 +1377,9 @@ function renderWelcome() {
   const dots = st ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 1}">${[1, 2, 3, 4].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
   const nav = (next = "Continue", skip) => `<div class="row" style="margin-top:4px">${st ? `<button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button>` : ""}<button class="btn sp" data-act="w-next">${next}</button></div>${skip ? `<button class="btn ghost" data-act="w-next">${skip}</button>` : ""}`;
   let h = "";
-  if (st === 0) h = `<img src="${LOGO}" alt="" style="width:76px;height:76px;align-self:center">
-    <h2 class="serif" style="font-size:28px;font-weight:500;text-align:center;line-height:1.2">Welcome. We’re glad you’re here.</h2>
-    <p>Entrusted Companion is made for one purpose: to help you draw closer to God, and to let your character take shape in the real moments of your life — at work, at home, in what you carry and what you hope for.</p>
-    <p>It is a study guide for the book <i>Entrusted Living</i>, and a companion for reading, hearing and living the Qur’an. It is grounded in revelation, alongside the great thinkers and modern psychology. It’s for everyone who seeks God, wherever you are on the way.</p>
-    <div class="soft fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">What you’ll find here</p>
-      <p><b style="color:var(--ink)">A study guide for <i>Entrusted Living</i>.</b> The Seven Truths, the Forty Entrusted Virtues, and a ten-day reading and listening guide to the book.</p>
-      <p><b style="color:var(--ink)">The Qur’an, read and heard.</b> Every surah in Arabic and English, recited by the reciter you choose, with a study guide that connects each surah to your life.</p>
-      <p><b style="color:var(--ink)">Bring your life to the Qur’an.</b> Ask about a decision, a struggle or a question. Your Companion answers from the verses themselves, with the context to read them well, so their guidance can shape how you live.</p>
-      <p><b style="color:var(--ink)">Daily prayers.</b> Prayer times and the Qibla wherever you are, with duas and remembrance for the day.</p>
-      <p><b style="color:var(--ink)">A journal that listens.</b> Write about your day. Your Companion reads it and reflects with you when you ask.</p></div>
-    <p>Come back often — after a hard conversation, before a decision, at the end of the day. Every return counts.</p>
-    <p class="muted small">A few quick questions help your Companion know you. You can change any answer later in your profile.</p>
-    ${nav("Let’s begin")}<button class="btn ghost" data-act="w-skip">Skip for now</button>`;
+  if (st === 0) h = `${welcomeLetter()}
+    <p class="muted small">Next, a few quick questions help your Companion know you. You can change any answer later in your profile.</p>
+    ${nav("Let’s begin")}<button class="btn ghost" data-act="w-skip">Skip the questions for now</button>`;
   if (st === 1) h = `${dots}<h2 class="serif wt">Let’s get to know you</h2>${secName()}${nav()}`;
   if (st === 2) h = `${dots}<h2 class="serif wt">What brings you here?</h2><p class="muted">Choose any that fit. It shapes what your Companion pays attention to.</p>${secGoals()}${nav()}`;
   if (st === 3) h = `${dots}<h2 class="serif wt">Where are you in your faith?</h2><p class="muted">Entrusted is rooted in the Qur’an and written for everyone who seeks God. Your answer helps your Companion speak your language. Everyone is welcome here.</p>${secFaith()}${nav()}`;
@@ -1443,9 +1464,9 @@ document.addEventListener("click", async ev => {
       await Store.putProfile({ purpose: { identity: pp.identity, practice: pp.practice, season: pp.season, mission: pp.mission, vision: pp.vision, roles: pp.roles, shape: pp.shape, statement, at: Date.now() } });
       S.pp = null; S.pedit = false; toast("Saved. Revisit it whenever your season changes."); render(); window.scrollTo(0, 0); break;
     }
-    case "w-next": if (S.ws >= 1) await savePersona(); S.ws = Math.min(WSTEPS - 1, (S.ws || 0) + 1); renderWelcome(); break;
+    case "w-next": if (!(S.ws >= 1) && !ackOK()) return; if (S.ws >= 1) await savePersona(); S.ws = Math.min(WSTEPS - 1, (S.ws || 0) + 1); renderWelcome(); break;
     case "w-back": S.ws = Math.max(0, (S.ws || 0) - 1); renderWelcome(); break;
-    case "w-skip": await savePersona({ skipped: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; render(); break;
+    case "w-skip": if (!ackOK()) return; await savePersona({ skipped: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; render(); break;
     case "w-done": await savePersona({ done: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; S.welcomed = true; if (SHAREABLE.test(location.hash.slice(1))) { clearSharedReturn(); render(); } else if (location.hash !== "#chat" && location.hash) location.hash = "#chat"; else render(); window.scrollTo(0, 0); break;
     case "nudge-off": await savePersona({ ...persona(), nudgeOff: Date.now() }); render(); break;
     case "a2hs-off": S.a2hsOff = true; try { localStorage.setItem(A2HS_KEY, "1"); } catch (e) {} render(); break;
@@ -1805,9 +1826,26 @@ function ctxLine(e) {
 }
 
 /* ---------- Remember: duʿāʾ and adhkār with videos ---------- */
+/* Featured recitation on the Prayers page. */
+var RAHMAN = { yt: "sHDmxMrCfCw", surah: 55, virtue: 5, truth: 2,
+  name: "Sūrat ar-Raḥmān · Omar Hisham al-Arabi", ar: "سورة الرحمن",
+  summary: "Sūrat ar-Raḥmān (55) opens with one of God’s own names, the Most Merciful, who taught the Qur’an, created the human being and taught him speech (55:1–4). It walks through His gifts: the sun and moon in their courses, the balance set in place, the two seas, the gardens prepared for those who stand in awe of Him. After each one it asks the same question, thirty-one times: So which of the favors of your Lord would you deny?",
+  lessons: "Let the refrain become a practice of gratitude. Each time it returns, name one favor in your own day: your breath, your family, your work, this moment of quiet. Everything on earth will pass; what remains is the Face of your Lord, full of majesty and honor (55:26–27). Receive what He has given, and live in gratitude." };
+function rahmanItem() {
+  const v = VIRT.find(x => x.n === RAHMAN.virtue);
+  return `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(RAHMAN.name)}</span><span lang="ar" class="muted" style="font-size:16px">${esc(RAHMAN.ar)}</span></span>${svg("chev", 16)}</summary>
+    <div class="fcol" style="gap:10px;padding-bottom:14px">
+      <p>${esc(RAHMAN.summary)}</p>
+      <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(RAHMAN.lessons)}</p></div>
+      <a class="btn" href="${ytUrl(RAHMAN.yt)}" target="_blank" rel="noopener">${svg("play", 16)} Watch and listen · Omar Hisham</a>
+      <div class="row"><a class="btn sec sp" href="#surah-55">Read along</a><a class="btn sec sp" href="#study-55">Study it</a></div>
+      <div class="chips">${v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${esc(v.en)}</a>` : ""}<a class="chip" href="#truth-${RAHMAN.truth}">${svg("scroll", 13)} Truth ${RAHMAN.truth}</a>
+        <button class="chip" data-act="writeprompt" data-p="${esc("After listening to Sūrat ar-Raḥmān, the favors I don’t want to deny: ")}">Reflect on it</button></div></div></details>`;
+}
 function duasSection() {
   if (!KB || !KB.duas.length) return "";
   return `<section class="card"><h2>Duʿāʾ and daily adhkār</h2><p class="muted small" style="margin:4px 0 6px">Listen, read along, and carry the words into your day.</p>
+  ${rahmanItem()}
   ${KB.duas.map(d => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.name)}</span><span lang="ar" class="muted" style="font-size:16px">${esc(d.ar)}</span></span>${svg("chev", 16)}</summary>
     <div class="fcol" style="gap:10px;padding-bottom:14px">
       <p>${esc(d.summary)}</p>
@@ -1988,7 +2026,7 @@ function clip(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.
 function shareFor(r) {
   if (r === "invite") return {
     title: "Entrusted Companion",
-    text: "I’ve been using Entrusted Companion. It’s a study guide for the book Entrusted Living and a companion for reading and listening to the Qur’an, with daily prayers and a journal that helps you bring your day back to God. I think you’d find it meaningful.",
+    text: "Check out the Entrusted Companion App. It’s a Qur’an-centered AI companion for spiritual reflection and faithful living. It allows you to bring your life to the Qur’an so you can become closer to God. You can ask it anything about what’s going on in your life, how you’re feeling, and your faith. It responds based on the Qur’an, psychology, and great thinkers. It guides your actions to grow closer to God, purify your heart, and strive from inner peace.\n\nChat. Study. Reflect. Journal. Pray. Return.",
     url: shareLink(""), label: "Entrusted Companion",
   };
   if (r.startsWith("virtue-")) {
@@ -1997,7 +2035,7 @@ function shareFor(r) {
   }
   if (r.startsWith("truth-")) {
     const n = +r.slice(6), t = TRUTHS.find(x => +x.number === n); if (!t) return null;
-    return { title: `Truth ${n}: ${t.title}`, text: `${t.title}. ${t.subtitle}\n\nTruth ${n} of the Seven Truths of Entrusted Living, from Entrusted Companion.`, url: shareLink(r), label: `Truth ${n}: ${t.title}` };
+    return { title: `Truth ${n}: ${t.title}`, text: `${t.title}. ${t.subtitle}\n\nTruth ${n} of the Seven Truths of Entrusted Living, from the Entrusted Companion App.`, url: shareLink(r), label: `Truth ${n}: ${t.title}` };
   }
   if (r.startsWith("study-")) {
     const x = typeof studyBySurah === "function" && studyBySurah(+r.slice(6)); if (!x) return null;
@@ -2176,6 +2214,228 @@ document.addEventListener("click", async ev => {
     toast("Saved to your Profile. Revise it here anytime.");
   }
 });
+
+/* ================= Welcome letter, privacy, limits, terms, and Ramsey's letter ================= */
+var ACK_V = 1; /* raise when the limits text changes in a way people should acknowledge again */
+
+function privacyText() {
+  return window.APP_PLATFORM
+    ? "Your journal belongs to your account. It is never sold or published, and nothing you write leaves it unless you choose to share it. During this early test, a small Entrusted team can view saved conversations to keep the app safe and improve it."
+    : "Your journal is saved privately to your account. Nothing you write is shared unless you choose to share it.";
+}
+var LIMITS_HTML = `<p>Entrusted Companion is a tool for reflection and study. It is not an Islamic scholar, a therapist or a doctor, and it does not replace them.</p>
+  <p>The Qur’an is the guidance. The Companion’s interpretations can be mistaken, so weigh them alongside qualified Islamic scholarship and, when you need it, professional help.</p>`;
+function crisisLine() { return `If you are in crisis or thinking of harming yourself, please don’t wait: ${esc(CARE.crisis_resources.US)} in the US, or ${esc(CARE.crisis_resources.default.toLowerCase())}.`; }
+
+/* Step 0 of the welcome: a short letter, then the safe space, then the limits to acknowledge. */
+function welcomeLetter() {
+  return `<img src="${LOGO}" alt="" style="width:76px;height:76px;align-self:center">
+  <p class="kick" style="text-align:center">Entrusted Companion</p>
+  <h2 class="serif" style="font-size:30px;font-weight:500;text-align:center;line-height:1.15">Bring your life to the Qur’an.</h2>
+  <div class="reading fcol" style="gap:10px">
+    <p>Over the past year, I went through an awakening that changed my relationship with God, with myself, and with the way I understood life. It began with honest conversations, using AI to reflect on my experiences, my struggles and how I defined success. That journey brought me back to the Qur’an.</p>
+    <p>I began bringing my everyday life to it: my ambitions, my fears, my relationships, my disappointments, even the things I was afraid to admit to myself. Verses I had heard all my life began to speak to me. I recognized myself in the stories of the prophets and in the struggles of the human heart.</p>
+    <p>I built this companion to share that same path with you. Bring it your day, what weighs on your heart, a question about your faith, a decision you’re facing. It answers first from the Qur’an, with the support of Islamic wisdom, psychology and the great thinkers, to help you see what is shaping your heart and how you might respond faithfully to God.</p>
+    <p>Come back often: after a hard conversation, before a decision, at the end of the day. Every return counts.</p>
+    <p class="serif" style="font-size:18px;color:var(--ink)">— Ramsey Saab, author of <i>Entrusted</i></p>
+  </div>
+  <div class="soft fcol" style="gap:6px"><p class="kick" style="color:var(--ol800)">A safe space</p>
+    <p>This is a quiet place to be honest with God and with yourself. There are no right answers here and nothing to perform.</p>
+    <p class="small">${esc(privacyText())}</p></div>
+  <p class="serif" style="text-align:center;font-size:18px;color:var(--ink)">Chat. Study. Reflect. Journal. Pray. Return.</p>
+  <p class="muted small" style="text-align:center">The Qur’an with recitation, daily prayers, your journal, and the Entrusted journey and virtues are all here when you need them.</p>
+  <div class="soft fcol" style="gap:6px;border:1px solid var(--box)"><p class="kick" style="color:var(--ol800)">Please know</p>${LIMITS_HTML}<p class="small">${crisisLine()}</p>
+    <label style="display:flex;gap:10px;align-items:flex-start;margin-top:4px;cursor:pointer"><input type="checkbox" id="w-ack" style="width:22px;height:22px;margin-top:1px;flex:0 0 auto;accent-color:var(--ol600)"><span>I understand that Entrusted Companion is for reflection and study, and its answers can be mistaken.</span></label>
+    <details><summary class="small" style="cursor:pointer;color:var(--ol800);font-weight:600">Terms, privacy and care</summary><div class="fcol small" style="gap:8px;margin-top:8px">${termsBody()}</div></details></div>`;
+}
+function ackOK() { const c = $("#w-ack"); if (c && !c.checked) { toast("Please check “I understand” to continue."); c.focus(); return false; } if (c) Store.putProfile({ ack: { v: ACK_V, at: Date.now() } }).catch(() => {}); return true; }
+
+/* For members who joined before the limits were added: show them once. */
+function ackNeeded() { const a = S.profile.ack; return !welcomeNeeded() && !(a && a.v >= ACK_V); }
+function ackSheet() {
+  if (!S.loaded || !ackNeeded() || $("#ack-sheet") || $("#onb")) return;
+  const d = document.createElement("div"); d.className = "sheet"; d.id = "ack-sheet";
+  d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Please know"><p class="kick">Before you continue</p><h2 class="serif" style="font-size:24px;font-weight:500">Please know</h2>
+    ${LIMITS_HTML}<p class="small">${crisisLine()}</p><p class="small muted">${esc(privacyText())}</p>
+    <a class="btn ghost" href="#terms" data-act="ack-terms" style="width:auto;align-self:flex-start">Read the terms, privacy and care notes</a>
+    <button class="btn" data-act="ack-ok">I understand</button></div>`;
+  document.body.append(d);
+}
+
+function termsBody() {
+  return `<p><b style="color:var(--ink)">What this is.</b> Entrusted Companion is a companion for reflection and study, built on the Qur’an and the book <i>Entrusted: A Journey and Guide to Faithful Living</i>. It does not give religious rulings (fatwas), or medical, psychological, legal or financial advice.</p>
+  <p><b style="color:var(--ink)">The Qur’an is the guidance.</b> The Companion’s replies are written by AI. They can be wrong, incomplete, or apply a verse in a way scholars would not. Weigh them alongside qualified Islamic scholarship. For your health, your mind and your safety, see qualified professionals. Faith and professional care are not enemies.</p>
+  <p><b style="color:var(--ink)">In a crisis.</b> ${crisisLine()} The Companion cannot call for help or know where you are.</p>
+  <p><b style="color:var(--ink)">Privacy.</b> The app saves what you give it: your name and sign-in email, your profile answers, your journal entries and conversations, your intentions, and your location if you add it. It uses them only to run the app. To write a reply, the app sends the text it needs to an AI service (Anthropic’s Claude). Nothing is sold. ${window.APP_PLATFORM ? "During this early test, a small Entrusted team can view saved conversations and feedback to keep the app safe and improve it. " : ""}If you share a conversation by link, anyone with that link can read it until you stop sharing it. You can export or delete everything from your Profile.</p>
+  <p><b style="color:var(--ink)">Age.</b> Entrusted Companion is not intended for children under 13. Teenagers should use it with a parent’s or guardian’s knowledge.</p>
+  <p><b style="color:var(--ink)">Your choices.</b> You remain responsible for your own decisions. The app is offered as is during this early test, without guarantees of accuracy or availability.</p>
+  <p class="muted">Last updated December 2026.</p>`;
+}
+function viewTerms() {
+  return `<article class="card fcol" style="gap:10px"><p class="kick">Terms, privacy and care</p><h2 class="serif" style="font-size:26px;font-weight:500">Please read this with care</h2>${termsBody()}</article>`;
+}
+
+/* Ramsey's letter introducing the app. */
+var LETTER = [
+  "Bring your life to the Qur’an and let it shape who you become.",
+  "Over the past year, I went through a deeply personal awakening that changed my relationship with God, with myself and with the way I understood life.",
+  "My journey to God began by using AI chats to reflect on my experiences, my emotions, my struggles and how I defined success in life. I explored modern psychology, philosophy and the wisdom of some of the world’s great thinkers.",
+  "That journey ultimately brought me back to the Qur’an and closer to God. The Qur’an helped me understand who I am, why I’m here, and how to find peace in my heart in relationship with God.",
+  "I began bringing the circumstances of my everyday life to the Qur’an. My ambitions. My fears. My relationships. My disappointments. My responsibilities. Even the things I was afraid to admit to myself.",
+  "Verses I had heard throughout my life began to carry a meaning I had never fully appreciated. I began to recognize myself in the stories of the prophets, the struggles of the human heart and the guidance God had already given us.",
+  "I documented the lessons I learned about the reality of life taught in the Qur’an in a book called *Entrusted: A Journey and Guide to Faithful Living*.",
+  "And now, I have built an AI companion to share the same process that helped me. I hope it can help you too.",
+  "The Entrusted Companion app is designed to help you draw closer to God through the everyday experiences of your life.",
+  "You can write about your day, share what is weighing on your heart, ask a question about your faith or reflect on a decision you are facing.",
+  "Grounded first in the Qur’an, supported by Islamic wisdom, modern psychology, philosophy and the insights of great thinkers, your Entrusted Companion helps you examine what may be shaping your heart and consider how you might respond faithfully to God.",
+  "You can study the Qur’an, listen to its recitation verse by verse, explore its teachings in a study guide, and reflect on how they relate to your own circumstances. You can journal, practice remembrance and prayer, set daily intentions and develop the virtues that shape your character before God.",
+  "The app also includes the 10-day guided journey through *Entrusted*, the full audiobook, a study guide, and forty virtues to practice in everyday life.",
+  "My hope is that we become people who carry the guidance of the Qur’an into our homes, our workplaces, our relationships, our ambitions and the quiet moments of our lives.",
+  "That we recognize what is happening within our hearts, respond faithfully to what God has entrusted to us, release what belongs to Him and return whenever we drift.",
+  "Imagine what our families, communities and ultimately our world might look like if the technology we use every day helped us become more patient, more truthful, more compassionate, more grateful and more conscious of God.",
+  "That is why I built Entrusted Companion: to keep us grounded in reality and mindful of God in all we do.",
+];
+function viewLetter() {
+  const it = s => esc(s).replace(/\*(.+?)\*/g, "<i>$1</i>");
+  return `<article class="card fcol reading" style="gap:12px"><p class="kick">A letter from Ramsey</p>
+    <h2 class="serif" style="font-size:28px;font-weight:500;line-height:1.2">Introducing Entrusted Companion</h2>
+    <p class="serif" style="font-size:19px;color:var(--ink)"><i>${it(LETTER[0])}</i></p>
+    ${LETTER.slice(1).map(p => `<p>${it(p)}</p>`).join("")}
+    <p class="serif" style="font-size:19px;color:var(--ink)">Center your heart on God. Shape your character. Strive from inner peace.</p>
+    <p class="serif" style="font-size:19px;color:var(--ink)">Chat. Study. Reflect. Journal. Pray. Return.</p>
+    <p class="serif" style="font-size:18px">— Ramsey Saab</p></article>
+  <div class="row"><button class="btn sp" data-act="share" data-r="invite">${svg("share", 16)} Share the app</button><a class="btn sec sp" href="#chat">Bring your day</a></div>`;
+}
+function aboutAppCard() {
+  return `<section class="card fcol" style="gap:8px"><h2>About Entrusted Companion</h2>
+    <a class="pcard" href="#letter" style="padding:6px 0"><span class="sp"><span class="pl">A letter from Ramsey</span><span class="muted small">Why this app exists</span></span>${svg("chev", 18)}</a>
+    <a class="pcard" href="#terms" style="padding:6px 0"><span class="sp"><span class="pl">Terms, privacy and care</span><span class="muted small">What the Companion is, and what it isn’t</span></span>${svg("chev", 18)}</a></section>`;
+}
+/* A quiet reminder under every conversation. */
+function chatNote() { return `<p class="note" style="margin-top:2px">A companion for reflection, not a scholar, therapist or doctor. Its answers can be mistaken. <a href="#terms">Terms and care</a></p>`; }
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+  if (a === "ack-ok") { await Store.putProfile({ ack: { v: ACK_V, at: Date.now() } }); const d = $("#ack-sheet"); if (d) d.remove(); }
+  else if (a === "ack-terms") { const d = $("#ack-sheet"); if (d) d.remove(); setTimeout(() => { if (route() === "terms") window.scrollTo(0, 0); }, 50); }
+});
+
+/* ================= Actions on a conversation: copy, read aloud, feedback, share by link, pin, delete ================= */
+function plain(t) { return String(t || "").replace(TAG_RE, "").replace(/\[\[\/?identity\]\]/g, "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, "$1$2").replace(/\n{3,}/g, "\n\n").trim(); }
+function chatText(e) {
+  const th = (e.thread || []).filter(m => !m.syn);
+  const out = [`${e.title || "Conversation"} · ${fmtDate(e.created)}`, "", e.kind === "identity" ? "" : `Me: ${e.text}`, e.ack && e.kind !== "identity" ? `Companion: ${e.ack}` : ""].filter(x => x !== "");
+  for (const m of th) out.push("", `${m.role === "user" ? "Me" : "Companion"}: ${plain(m.content)}`);
+  out.push("", "From Entrusted Companion. Its replies are for reflection and can be mistaken.");
+  return out.join("\n");
+}
+function chatMessages(e) {
+  const th = (e.thread || []).filter(m => !m.syn).map(m => ({ role: m.role, content: plain(m.content) }));
+  const head = e.kind === "identity" ? [] : [{ role: "user", content: e.text }].concat(e.ack ? [{ role: "assistant", content: e.ack }] : []);
+  return head.concat(th);
+}
+
+/* The row of small buttons under each reply. */
+function msgBar(e, m) {
+  const b = (act, icon, label, extra = "") => `<button class="ib xs" data-act="${act}" data-id="${e.id}" data-t="${m.t}" aria-label="${label}" title="${label}"${extra}>${svg(icon, 15)}</button>`;
+  return `<div class="mbar">${b("m-copy", "copy", "Copy this reply")}${S.tts ? b("m-read", S.speakT === m.t ? "stop" : "vol", S.speakT === m.t ? "Stop reading" : "Read aloud") : ""}
+    ${b("m-up", "tup", "This was helpful", m.fb === "up" ? ' aria-pressed="true" style="color:var(--ol800);background:var(--ol100)"' : "")}${b("m-down", "tdown", "Report a problem or give feedback", m.fb === "down" ? ' aria-pressed="true" style="color:var(--gold);background:var(--ol100)"' : "")}
+    ${b("c-share", "share", "Share this conversation")}${b("c-more", "dots", "More")}</div>`;
+}
+
+/* Sheets */
+function sheet(id, inner) { const old = $("#" + id); if (old) old.remove(); const d = document.createElement("div"); d.className = "sheet"; d.id = id; d.innerHTML = `<div role="dialog" aria-modal="true">${inner}</div>`; d.addEventListener("click", ev => { if (ev.target === d) d.remove(); }); document.body.append(d); return d; }
+const closeX = id => `<button class="ib sm" data-act="sheet-close" data-s="${id}" aria-label="Close">${svg("x", 18)}</button>`;
+var FB_CATS = ["Not aligned with the Qur’an", "A verse or reference is wrong", "Harmful or unsafe", "Not helpful", "Too long or hard to follow", "Something else"];
+function openFeedback(e, m, rating) {
+  sheet("fb-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">${rating === "up" ? "What helped?" : "Tell us what went wrong"}</h2>${closeX("fb-sheet")}</div>
+    <p class="muted small">${rating === "up" ? "Optional. A few words help us know what to keep." : "Your note goes to the Entrusted team with this reply, so we can correct the Companion. Thank you for helping keep it faithful to the Qur’an."}</p>
+    ${rating === "down" ? `<div class="chips" role="radiogroup" aria-label="What kind of problem">${FB_CATS.map((c, i) => `<button class="chip" role="radio" aria-checked="${i === 0 ? "true" : "false"}" data-act="fb-cat" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
+    <label class="fl" for="fb-note">${rating === "up" ? "Your note (optional)" : "What should it have said? (optional)"}</label><textarea id="fb-note" class="fi" rows="4"></textarea>
+    <button class="btn" data-act="fb-send" data-id="${e.id}" data-t="${m.t}" data-r="${rating}">Send feedback</button>`);
+}
+async function sendFeedback(e, m, rating, category, note) {
+  const th = (e.thread || []); const i = th.indexOf(m); const prevUser = th.slice(0, i).reverse().find(x => x.role === "user" && !x.syn);
+  const payload = { entryId: e.id, t: m.t, rating, category: rating === "down" ? category : "", note, excerpt: plain(m.content).slice(0, 4000), question: (prevUser ? prevUser.content : e.text || "").slice(0, 2000) };
+  if (window.APP_PLATFORM) await APP_PLATFORM.api("POST", "/api/feedback", payload);
+  else { const list = (S.profile.feedback || []).slice(-49); list.push({ ...payload, at: Date.now() }); await Store.putProfile({ feedback: list }); }
+  m.fb = rating; await Store.putEntry(e);
+}
+async function openShare(e) {
+  const d = sheet("cs-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">Share this conversation</h2>${closeX("cs-sheet")}</div><div id="cs-body"><p class="dots muted">One moment</p></div>`);
+  let st = {};
+  if (window.APP_PLATFORM) { try { st = await APP_PLATFORM.api("GET", "/api/share/" + encodeURIComponent(e.id)); } catch (x) {} }
+  paintShare(e, st);
+}
+function paintShare(e, st) {
+  const box = $("#cs-body"); if (!box) return;
+  const link = st && st.url ? location.origin + st.url : "";
+  box.innerHTML = `<div class="fcol" style="gap:10px">
+    ${window.APP_PLATFORM ? (link ? `<div class="soft fcol" style="gap:6px"><p class="kick" style="color:var(--ol800)">Public link</p><p class="small" style="word-break:break-all"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>
+        <p class="muted small">Anyone with this link can read this conversation as it was when you shared it. ${st.views ? `Viewed ${st.views} time${st.views === 1 ? "" : "s"}.` : ""}</p></div>
+        <div class="row"><button class="btn sp" data-act="cs-copy" data-l="${esc(link)}">${svg("copy", 16)} Copy link</button>${navigator.share ? `<button class="btn sec sp" data-act="cs-send" data-l="${esc(link)}" data-id="${e.id}">${svg("share", 16)} Send</button>` : ""}</div>
+        <button class="btn sec" data-act="cs-make" data-id="${e.id}">Update with the latest messages</button>
+        <button class="btn ghost" data-act="cs-stop" data-id="${e.id}" style="color:var(--gold)">Stop sharing</button>`
+      : `<p>Create a public link to this conversation. Anyone with the link can read it, including what you wrote. Your name and the rest of your journal are never shown.</p>
+        <button class="btn" data-act="cs-make" data-id="${e.id}">${svg("share", 16)} Create public link</button>`)
+      : `<p class="muted small">Public links work in the published app. Here you can copy the conversation or send it as a message.</p>`}
+    <button class="btn sec" data-act="c-copy" data-id="${e.id}">${svg("copy", 16)} Copy the whole conversation</button>
+    <p id="cs-msg" class="note" role="status"></p></div>`;
+}
+function openMore(e) {
+  sheet("cm-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">${esc(e.title || "This conversation")}</h2>${closeX("cm-sheet")}</div>
+    <button class="btn sec" data-act="pin" data-id="${e.id}" data-close="cm-sheet">${svg("tack", 16)} ${e.pinned ? "Unpin from the top" : "Pin to the top of your journal"}</button>
+    <button class="btn sec" data-act="c-copy" data-id="${e.id}">${svg("copy", 16)} Copy the whole conversation</button>
+    <button class="btn sec" data-act="c-share-open" data-id="${e.id}">${svg("share", 16)} Share by link</button>
+    <button class="btn ghost" data-act="c-del" data-id="${e.id}" style="color:var(--gold)">${S.confirmDel === e.id ? "Tap again to delete this conversation" : "Delete this conversation"}</button>
+    <p id="cm-msg" class="note" role="status"></p>`);
+}
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+  if (!/^(m-|c-|cs-|fb-|sheet-close)/.test(a) && !(a === "pin" && b.dataset.close)) return;
+  const e = b.dataset.id ? S.entries.find(x => x.id === b.dataset.id) : null;
+  const m = e && b.dataset.t ? (e.thread || []).find(x => String(x.t) === b.dataset.t) : null;
+  if (a === "sheet-close") { const d = $("#" + b.dataset.s); if (d) d.remove(); return; }
+  if (a === "pin") { const d = $("#" + b.dataset.close); if (d) setTimeout(() => d.remove(), 0); return; } /* the pin itself is handled in views_identity.js */
+  if (a === "m-copy" && m) { toast((await copyText(plain(m.content))) ? "Copied." : "Couldn’t copy here."); }
+  else if (a === "m-read" && m && S.tts) {
+    if (S.speakT === m.t) { S.speakT = null; try { S.tts.stop(); } catch (x) {} render(); return; }
+    try { S.tts.stop(); } catch (x) {}
+    S.speakT = m.t; render(); try { await S.tts.speak(plain(m.content), { rate: 0.95 }); } catch (x) {} if (S.speakT === m.t) { S.speakT = null; render(); }
+  }
+  else if ((a === "m-up" || a === "m-down") && m) openFeedback(e, m, a === "m-up" ? "up" : "down");
+  else if (a === "fb-cat") { b.parentElement.querySelectorAll("[data-act=fb-cat]").forEach(x => x.setAttribute("aria-checked", x === b ? "true" : "false")); }
+  else if (a === "fb-send" && m) {
+    const cat = (document.querySelector("#fb-sheet [data-act=fb-cat][aria-checked=true]") || {}).dataset; const note = ($("#fb-note").value || "").trim();
+    b.disabled = true;
+    try { await sendFeedback(e, m, b.dataset.r, cat ? cat.c : "", note); const d = $("#fb-sheet"); if (d) d.remove(); toast(b.dataset.r === "up" ? "Thank you." : "Thank you. The Entrusted team will read this."); }
+    catch (x) { b.disabled = false; toast("Couldn’t send feedback. Please try again."); }
+  }
+  else if ((a === "c-share" || a === "c-share-open") && e) { const d = $("#cm-sheet"); if (d) d.remove(); openShare(e); }
+  else if (a === "c-more" && e) openMore(e);
+  else if (a === "c-copy" && e) { const ok = await copyText(chatText(e)); const msg = $("#cs-msg") || $("#cm-msg"); if (msg) msg.textContent = ok ? "Copied the whole conversation." : "Couldn’t copy here."; else toast(ok ? "Copied." : "Couldn’t copy here."); }
+  else if (a === "cs-make" && e && window.APP_PLATFORM) {
+    b.disabled = true;
+    try { const r = await APP_PLATFORM.api("POST", "/api/share", { entryId: e.id, title: e.title || "A conversation", messages: chatMessages(e) }); e.shared = r.id; await Store.putEntry(e); paintShare(e, r); const msg = $("#cs-msg"); if (msg) msg.textContent = "Your public link is ready."; }
+    catch (x) { b.disabled = false; toast("Couldn’t create the link. Please try again."); }
+  }
+  else if (a === "cs-stop" && e && window.APP_PLATFORM) {
+    try { await APP_PLATFORM.api("DELETE", "/api/share/" + encodeURIComponent(e.id)); delete e.shared; await Store.putEntry(e); paintShare(e, {}); const msg = $("#cs-msg"); if (msg) msg.textContent = "The link no longer works."; }
+    catch (x) { toast("Couldn’t stop sharing. Please try again."); }
+  }
+  else if (a === "cs-copy") { const ok = await copyText(b.dataset.l); const msg = $("#cs-msg"); if (msg) msg.textContent = ok ? "Link copied." : "Couldn’t copy here. Press and hold the link to copy it."; }
+  else if (a === "cs-send") { try { await navigator.share({ title: (e && e.title) || "A conversation", text: "A conversation from Entrusted Companion:", url: b.dataset.l }); } catch (x) {} }
+  else if (a === "c-del" && e) {
+    if (S.confirmDel !== e.id) { S.confirmDel = e.id; openMore(e); setTimeout(() => { if (S.confirmDel === e.id) { S.confirmDel = null; if ($("#cm-sheet")) openMore(e); } }, 4000); return; }
+    S.confirmDel = null; const d = $("#cm-sheet"); if (d) d.remove(); await deleteConversation(e.id);
+  }
+});
+async function deleteConversation(id) {
+  const e = S.entries.find(x => x.id === id);
+  if (e && e.shared && window.APP_PLATFORM) { try { await APP_PLATFORM.api("DELETE", "/api/share/" + encodeURIComponent(id)); } catch (x) {} }
+  await Store.delEntry(id); toast("Deleted."); location.hash = "#chat";
+}
 
 }
 </script>
