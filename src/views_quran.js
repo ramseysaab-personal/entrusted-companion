@@ -182,20 +182,35 @@ var RAHMAN = { yt: "sHDmxMrCfCw", surah: 55, virtue: 5, truth: 2,
   name: "Sūrat ar-Raḥmān", ar: "سورة الرحمن",
   summary: "Sūrat ar-Raḥmān (55) opens with one of God’s own names, the Most Merciful, who taught the Qur’an, created the human being and taught him speech (55:1–4). It walks through His gifts: the sun and moon in their courses, the balance set in place, the two seas, the gardens prepared for those who stand in awe of Him. After each one it asks the same question, thirty-one times: So which of the favors of your Lord would you deny?",
   lessons: "Let the refrain become a practice of gratitude. Each time it returns, name one favor in your own day: your breath, your family, your work, this moment of quiet. Everything on earth will pass; what remains is the Face of your Lord, full of majesty and honor (55:26–27). Receive what He has given, and live in gratitude." };
-function rahmanItem() {
-  const v = VIRT.find(x => x.n === RAHMAN.virtue);
-  return `<details class="truth"><summary>${plainSummary(RAHMAN.name, RAHMAN.ar)}</summary>
+var OPENING = { yt: "k6OeZUYOI_Q", virtue: 8, truth: 1,
+  name: "Al-Fātiḥah, Āyat al-Kursī and the Four Quls", ar: "الفاتحة · آية الكرسي · المعوذات",
+  summary: "Al-Fātiḥah (1), the Opening, is the prayer said in every unit of the daily prayer: praise for the Lord of all the worlds, the Most Merciful, and a request to be guided on the straight path. Āyat al-Kursī (2:255) follows. Then come the four short chapters that begin with Qul, “Say”: al-Kāfirūn (109), staying true to your faith while respecting others; al-Ikhlāṣ (112), God is One and nothing is like Him; and al-Falaq (113) and an-Nās (114), seeking refuge in God from every harm, from envy, and from the whispers that unsettle the heart.",
+  lessons: "Begin and end your day here. The Opening reminds you each time whom you serve and where you are asking to be guided. The last two chapters are a refuge: when fear, envy or anxious whispers come, you do not face them alone. You seek refuge in the Lord of the daybreak and the Lord of people, and you leave the outcome with Him.",
+  reads: [["Al-Fātiḥah", 1], ["Al-Kāfirūn", 109], ["Al-Ikhlāṣ", 112], ["Al-Falaq", 113], ["An-Nās", 114]],
+  prompt: "After listening to al-Fātiḥah and the Quls, what I want to seek God’s guidance and protection for today: " };
+function featItem(x, readHTML) {
+  const v = VIRT.find(y => y.n === x.virtue);
+  return `<details class="truth"><summary>${plainSummary(x.name, x.ar)}</summary>
     <div class="fcol" style="gap:10px;padding-bottom:14px">
-      <p>${esc(RAHMAN.summary)}</p>
-      <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(RAHMAN.lessons)}</p></div>
-      <a class="btn" href="${ytUrl(RAHMAN.yt)}" target="_blank" rel="noopener">${svg("play", 16)} Watch and listen</a>
-      <div class="row"><a class="btn sec sp" href="#surah-55">Read along</a><a class="btn sec sp" href="#study-55">Study it</a></div>
-      <div class="chips">${v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${esc(v.en)}</a>` : ""}<a class="chip" href="#truth-${RAHMAN.truth}">${svg("scroll", 13)} Truth ${RAHMAN.truth}</a>
-        <button class="chip" data-act="writeprompt" data-p="${esc("After listening to Sūrat ar-Raḥmān, the favors I don’t want to deny: ")}">Reflect on it</button></div></div></details>`;
+      <p>${refLinks(esc(x.summary))}</p>
+      <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(x.lessons)}</p></div>
+      <a class="btn" href="${ytUrl(x.yt)}" target="_blank" rel="noopener">${svg("play", 16)} Watch and listen</a>
+      ${readHTML}
+      <div class="chips">${v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${esc(v.en)}</a>` : ""}<a class="chip" href="#truth-${x.truth}">${svg("scroll", 13)} Truth ${x.truth}</a>
+        <button class="chip" data-act="writeprompt" data-p="${esc(x.prompt)}">Reflect on it</button></div></div></details>`;
+}
+function rahmanItem() {
+  return featItem({ ...RAHMAN, prompt: "After listening to Sūrat ar-Raḥmān, the favors I don’t want to deny: " },
+    `<div class="row"><a class="btn sec sp" href="#surah-55">Read along</a><a class="btn sec sp" href="#study-55">Study it</a></div>`);
+}
+function openingItem() {
+  return featItem(OPENING, `<p class="kick" style="color:var(--ol800);margin-bottom:-4px">Read along or study each one</p>
+      <div class="chips">${OPENING.reads.map(([n, s]) => `<a class="chip" href="#surah-${s}">${esc(n)}</a>`).join("")}<a class="chip" href="#study-1">${svg("quran", 13)} Study al-Fātiḥah</a></div>`);
 }
 /* Plain words for what each one is for, so anyone (a child, a friend of another faith) can pick one. */
 var DUA_PLAIN = {
   "Āyat al-Kursī ×100": ["Āyat al-Kursī · The Verse of the Throne", "One of the greatest verses of the Qur’an: God never sleeps and holds everything in His care. Many say it for protection and calm. This recording repeats it 100 times."],
+  "Al-Fātiḥah, Āyat al-Kursī and the Four Quls": ["Al-Fātiḥah and the Four Quls · The Opening and the chapters of protection", "The Opening, said in every prayer, with Āyat al-Kursī and the four short chapters that begin with “Say.” They speak of God’s oneness and ask Him for guidance and protection. Many recite them every morning, evening and before sleep."],
   "Sūrat ar-Raḥmān": ["Sūrat ar-Raḥmān · The Most Merciful", "A chapter of the Qur’an that names God’s gifts one by one and asks, again and again: which of them would you deny? Listen when you want a grateful heart."],
   "Morning adhkār": ["Morning adhkār · Morning remembrance", "Short words of praise and protection to start your day with God."],
   "The Verse of Light": ["Āyat an-Nūr · The Verse of Light", "A beautiful picture of God’s light filling the world and the heart. Listen when life feels dark or confusing."],
@@ -222,7 +237,7 @@ function duaItem(d) {
 function duasSection() {
   if (!KB || !KB.duas.length) return "";
   return `<section class="card"><p class="kick">Prayers and passages to listen to</p><p class="muted small" style="margin:4px 0 6px">Each one says what it’s for, so you can pick the one that fits your day. Tap to listen, read along, and carry the words with you.</p>
-  ${(() => { const first = KB.duas.filter(d => /Kurs/.test(d.name)), rest = KB.duas.filter(d => !/Kurs/.test(d.name)); return [...first.map(duaItem), rahmanItem(), ...rest.map(duaItem)].join(""); })()}
+  ${(() => { const first = KB.duas.filter(d => /Kurs/.test(d.name)), rest = KB.duas.filter(d => !/Kurs/.test(d.name)); return [...first.map(duaItem), openingItem(), rahmanItem(), ...rest.map(duaItem)].join(""); })()}
 </section>`;
 }
 
