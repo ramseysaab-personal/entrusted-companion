@@ -56,9 +56,11 @@ else:
     # The Replit build loads its server config and platform layer before the app script.
     # Each build carries an id; the app compares it with public/version.json to offer an update.
     import hashlib
-    build_id = hashlib.sha1(t.encode()).hexdigest()[:12]
+    plat = open(os.path.join(ROOT, "public/platform.js")).read()
+    plat_v = hashlib.sha1(plat.encode()).hexdigest()[:10]
+    build_id = hashlib.sha1((t + plat).encode()).hexdigest()[:12]
     json.dump({"id": build_id}, open(os.path.join(ROOT, "public/version.json"), "w"))
-    i = t.rindex("<script>"); t = t[:i] + f'<script>window.BUILD_ID="{build_id}";</script>\n<script src="config.js"></script>\n<script src="platform.js"></script>\n' + t[i:]
+    i = t.rindex("<script>"); t = t[:i] + f'<script>window.BUILD_ID="{build_id}";</script>\n<script src="config.js"></script>\n<script src="platform.js?v={plat_v}"></script>\n' + t[i:]
     # Home-screen install: app name, icon and full-screen launch on iPhone and Android.
     t = t.replace("<title>Entrusted Companion</title>", """<title>Entrusted Companion</title>
 <link rel="manifest" href="/manifest.webmanifest">

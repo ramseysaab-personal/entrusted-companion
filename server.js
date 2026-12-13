@@ -598,7 +598,7 @@ app.get("/data/quran.json", (req, res, next) => {
 // Open this to check the connection: it shows no keys or text, only the state.
 app.get("/api/quran/status", (req, res) => res.json({ provider: "Quran Foundation Content API", env: QF.prelive ? "prelive" : "production", configured: qfState.status !== "off", status: qfState.status, detail: qfState.detail, translation: qfState.translationName || QF.translation, verses: qfState.data ? qfState.data.verses.length : 0, builtAt: qfState.builtAt }));
 
-app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (p.endsWith(".html")) res.set("Cache-Control", "no-cache"); } }));
+app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (/\.html$|platform\.js$|version\.json$|manifest\.webmanifest$/.test(p)) res.set("Cache-Control", "no-cache"); } }));
 app.use("/api", (req, res) => res.status(404).json({ error: "not_found" }));
 
 app.use((err, req, res, next) => { console.error(err); if (!res.headersSent) res.status(500).json({ error: "server_error" }); });

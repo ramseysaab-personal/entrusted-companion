@@ -74,7 +74,8 @@
   function pendingCode() {
     const c = window.Clerk && Clerk.client; if (!c) return null;
     const su = c.signUp;
-    if (su && su.id && su.status === "missing_requirements" && (su.unverifiedFields || []).includes("email_address") && su.emailAddress) return { kind: "up", email: su.emailAddress, res: su };
+    const ev = su && su.verifications && su.verifications.emailAddress;
+    if (su && su.id && su.status !== "complete" && su.emailAddress && ((su.unverifiedFields || []).includes("email_address") || (ev && ev.status === "unverified" && ev.strategy === "email_code"))) return { kind: "up", email: su.emailAddress, res: su };
     const si = c.signIn;
     if (si && si.id) {
       const v1 = si.firstFactorVerification, v2 = si.secondFactorVerification;
