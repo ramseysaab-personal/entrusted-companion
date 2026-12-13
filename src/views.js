@@ -30,14 +30,14 @@ function entryRow(e) {
   const d = new Date(e.created);
   const kind = KIND[e.kind] || "Journal";
   const kc = kind === "Asked" || e.kind === "identity" ? "gold" : "";
-  return `<a class="tl" href="#entry-${e.id}">
+  return swipeRow(e.id, `<a class="tl" href="#entry-${e.id}">
   <span class="d"><b>${d.getDate()}</b><span>${d.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase()}</span></span>
   <span style="flex:1;display:flex;flex-direction:column;gap:5px">
     <span class="chips"><span class="chip ${kc}" style="min-height:24px;padding:2px 10px;font-size:12px">${kind}</span>${e.pinned ? `<span class="chip out" style="min-height:24px;padding:2px 8px;font-size:12px" aria-label="Pinned">${svg("tack", 12)}</span>` : ""}${(e.themes || []).slice(0, 2).map(t => `<span class="chip out" style="min-height:24px;padding:2px 10px;font-size:12px">${esc(t)}</span>`).join("")}</span>
     <span class="t">${esc(e.title || firstWords(e.text))}</span>
     <span class="p">${esc(e.text)}</span>
     ${e.status === "reading" ? `<span class="rf dots">Your Companion is reading</span>` : e.reflected ? `<span class="rf">${svg("leaf", 13)} Reflected with your Companion</span>` : ""}
-  </span></a>`;
+  </span></a>`);
 }
 
 function viewWrite() {
@@ -125,7 +125,8 @@ ${steps.length ? `<section style="display:flex;flex-direction:column;gap:8px"><h
     <span><span class="kick" style="display:block">${esc(s.kind)}</span><span style="display:block;margin-top:2px">${esc(s.text)}</span></span></button>`).join("")}
   ${e.added ? `<p class="note">Added to tomorrow’s intentions. They’ll be waiting on your Chat screen.</p>` : `<button class="btn" data-act="addsteps" data-id="${e.id}" ${picked ? "" : "disabled"}>${picked ? `Add ${picked} to tomorrow’s intentions` : "Choose one or more"}</button>`}
 </section>` : ""}
-<p class="serif" style="text-align:center;font-style:italic;font-size:19px;color:var(--ink)">${esc(r.release || "In His name. Carry the trust. Release the rest.")}</p>`;
+<p class="serif" style="text-align:center;font-style:italic;font-size:19px;color:var(--ink)">${esc(r.release || "In His name. Carry the trust. Release the rest.")}</p>
+${msgBar(e, reflMsg(e))}`;
 }
 
 function viewBook() {
@@ -272,7 +273,7 @@ function viewSearch() {
     const hs = HADITH.filter(h => hit(h.text) || hit(h.ref)).slice(0, 8);
     const grp = (label, n, items) => n ? `<section><h2 class="kick" style="color:var(--muted)">${label} · ${n}</h2>${items}</section>` : "";
     res = grp("Glossary", gl.length, gl.slice(0, 40).map((g, i) => glossItem(g, i < 3 && fold(g.t).includes(fq))).join(""))
-      + grp("Your journal and chats", ents.length, ents.map(e => `<a class="res" href="#entry-${e.id}"><span class="k">${esc(KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${snip(e.text, ql)}</span></a>`).join(""))
+      + grp("Your journal and chats", ents.length, ents.map(e => swipeRow(e.id, `<a class="res" href="#entry-${e.id}"><span class="k">${esc(KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${snip(e.text, ql)}</span></a>`)).join(""))
       + grp("Reading guide", days.length, days.map(d => `<a class="res" href="#day-${d.day}"><span class="k">Day ${d.day}</span><span class="t">${esc(d.title)}</span></a>`).join(""))
       + grp("Virtues", vir.length, vir.map(v => `<a class="res" href="#virtue-${v.n}"><span class="k">Virtue ${v.n}</span><span class="t">${esc(v.ar)} · ${esc(v.en)}</span><span class="x">${esc(v.def)}</span></a>`).join(""))
       + grp("Truths", tr.length, tr.map(t => `<a class="res" href="#truth-${t.number}"><span class="k">Truth ${t.number}</span><span class="t">${esc(t.title)}</span></a>`).join(""))

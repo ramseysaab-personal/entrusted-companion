@@ -163,6 +163,11 @@ button.wv.on{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 
 .wch summary::-webkit-details-marker{display:none}.gl summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}.gl summary::-webkit-details-marker{display:none}.gl[open] .t{color:var(--ol800)}.wch .chev{flex:none;color:var(--muted);transition:transform .15s}.wch[open] .chev{transform:rotate(90deg)}.wch[open]>summary{border-bottom:0}
 .truth .num{flex:none;width:28px;height:28px;border-radius:14px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
 .truth ul{margin:0 0 12px;padding-left:22px;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.swp{position:relative;overflow:hidden;border-radius:18px;touch-action:pan-y}
+.swp>a{position:relative;z-index:1;transition:transform .22s ease;will-change:transform}
+.swp>a.res{background:var(--bg)}
+.swp-del{position:absolute;top:0;right:0;bottom:0;width:104px;border:0;margin:0;border-radius:0 18px 18px 0;background:var(--gold);color:#fff;font:inherit;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.swp.conf .swp-del{background:#8a3b2a}
 .res{display:block;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--body)}
 .res .k{font-size:11px;font-weight:600;letter-spacing:.8px;color:var(--gold);text-transform:uppercase}
 .res .t{display:block;font-weight:600;color:var(--ink)}
@@ -263,6 +268,7 @@ const IC = {
   link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
   share: '<path d="M12 3.5v11"/><path d="M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5v10h11v-10H16"/>',
   tack: '<path d="M9 3.5h6l-1 5.5 3.5 3.5h-11L10 9z"/><path d="M12 12.5v8"/>',
+  trash: '<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   spark: '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', plus: '<path d="M12 5v14M5 12h14"/>',
@@ -843,14 +849,14 @@ function entryRow(e) {
   const d = new Date(e.created);
   const kind = KIND[e.kind] || "Journal";
   const kc = kind === "Asked" || e.kind === "identity" ? "gold" : "";
-  return `<a class="tl" href="#entry-${e.id}">
+  return swipeRow(e.id, `<a class="tl" href="#entry-${e.id}">
   <span class="d"><b>${d.getDate()}</b><span>${d.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase()}</span></span>
   <span style="flex:1;display:flex;flex-direction:column;gap:5px">
     <span class="chips"><span class="chip ${kc}" style="min-height:24px;padding:2px 10px;font-size:12px">${kind}</span>${e.pinned ? `<span class="chip out" style="min-height:24px;padding:2px 8px;font-size:12px" aria-label="Pinned">${svg("tack", 12)}</span>` : ""}${(e.themes || []).slice(0, 2).map(t => `<span class="chip out" style="min-height:24px;padding:2px 10px;font-size:12px">${esc(t)}</span>`).join("")}</span>
     <span class="t">${esc(e.title || firstWords(e.text))}</span>
     <span class="p">${esc(e.text)}</span>
     ${e.status === "reading" ? `<span class="rf dots">Your Companion is reading</span>` : e.reflected ? `<span class="rf">${svg("leaf", 13)} Reflected with your Companion</span>` : ""}
-  </span></a>`;
+  </span></a>`);
 }
 
 function viewWrite() {
@@ -938,7 +944,8 @@ ${steps.length ? `<section style="display:flex;flex-direction:column;gap:8px"><h
     <span><span class="kick" style="display:block">${esc(s.kind)}</span><span style="display:block;margin-top:2px">${esc(s.text)}</span></span></button>`).join("")}
   ${e.added ? `<p class="note">Added to tomorrow’s intentions. They’ll be waiting on your Chat screen.</p>` : `<button class="btn" data-act="addsteps" data-id="${e.id}" ${picked ? "" : "disabled"}>${picked ? `Add ${picked} to tomorrow’s intentions` : "Choose one or more"}</button>`}
 </section>` : ""}
-<p class="serif" style="text-align:center;font-style:italic;font-size:19px;color:var(--ink)">${esc(r.release || "In His name. Carry the trust. Release the rest.")}</p>`;
+<p class="serif" style="text-align:center;font-style:italic;font-size:19px;color:var(--ink)">${esc(r.release || "In His name. Carry the trust. Release the rest.")}</p>
+${msgBar(e, reflMsg(e))}`;
 }
 
 function viewBook() {
@@ -1085,7 +1092,7 @@ function viewSearch() {
     const hs = HADITH.filter(h => hit(h.text) || hit(h.ref)).slice(0, 8);
     const grp = (label, n, items) => n ? `<section><h2 class="kick" style="color:var(--muted)">${label} · ${n}</h2>${items}</section>` : "";
     res = grp("Glossary", gl.length, gl.slice(0, 40).map((g, i) => glossItem(g, i < 3 && fold(g.t).includes(fq))).join(""))
-      + grp("Your journal and chats", ents.length, ents.map(e => `<a class="res" href="#entry-${e.id}"><span class="k">${esc(KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${snip(e.text, ql)}</span></a>`).join(""))
+      + grp("Your journal and chats", ents.length, ents.map(e => swipeRow(e.id, `<a class="res" href="#entry-${e.id}"><span class="k">${esc(KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${snip(e.text, ql)}</span></a>`)).join(""))
       + grp("Reading guide", days.length, days.map(d => `<a class="res" href="#day-${d.day}"><span class="k">Day ${d.day}</span><span class="t">${esc(d.title)}</span></a>`).join(""))
       + grp("Virtues", vir.length, vir.map(v => `<a class="res" href="#virtue-${v.n}"><span class="k">Virtue ${v.n}</span><span class="t">${esc(v.ar)} · ${esc(v.en)}</span><span class="x">${esc(v.def)}</span></a>`).join(""))
       + grp("Truths", tr.length, tr.map(t => `<a class="res" href="#truth-${t.number}"><span class="k">Truth ${t.number}</span><span class="t">${esc(t.title)}</span></a>`).join(""))
@@ -2423,15 +2430,26 @@ document.addEventListener("click", async ev => {
 
 /* ================= Actions on a conversation: copy, read aloud, feedback, share by link, pin, delete ================= */
 function plain(t) { return String(t || "").replace(TAG_RE, "").replace(/\[\[\/?identity\]\]/g, "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, "$1$2").replace(/\n{3,}/g, "\n\n").trim(); }
+/* The structured reflection (verse, words to carry, faithful responses) read as one reply. */
+function reflText(e) {
+  const r = e.reflection; if (!r) return "";
+  const steps = (e.steps || []).map(s => `${s.kind}: ${s.text}`);
+  return [r.notice, r.pull, r.verse ? `“${r.verse.text}” (Qur’an ${r.verse.ref})` : "", r.bible ? `“${r.bible.text}” (${r.bible.ref})` : "", r.identity, r.hadith ? `“${r.hadith.text}” (${r.hadith.ref})` : "", r.witness, r.remember ? `Words to carry: ${r.remember}` : "", steps.length ? "Faithful responses:\n" + steps.map(s => "• " + s).join("\n") : "", r.release].filter(Boolean).join("\n\n");
+}
+function reflMsg(e) {
+  return { t: "r", role: "assistant", content: reflText(e), refl: true, get fb() { return e.reflFb; }, set fb(v) { e.reflFb = v; } };
+}
 function chatText(e) {
   const th = (e.thread || []).filter(m => !m.syn);
   const out = [`${e.title || "Conversation"} · ${fmtDate(e.created)}`, "", e.kind === "identity" ? "" : `Me: ${e.text}`, e.ack && e.kind !== "identity" ? `Companion: ${e.ack}` : ""].filter(x => x !== "");
+  if (e.reflection) out.push("", `Companion: ${reflText(e)}`);
   for (const m of th) out.push("", `${m.role === "user" ? "Me" : "Companion"}: ${plain(m.content)}`);
   out.push("", "From Entrusted Companion. Its replies are for reflection and can be mistaken.");
   return out.join("\n");
 }
 /* A reply together with what it answered, ready to paste or send. */
 function pairText(e, m) {
+  if (m.refl) return [e.kind === "identity" ? "" : `Me: ${plain(e.text)}`, `Companion: ${m.content}`, "From Entrusted Companion. Its replies are for reflection and can be mistaken."].filter(Boolean).join("\n\n");
   const th = e.thread || []; const i = th.indexOf(m);
   const q = th.slice(0, i).reverse().find(x => x.role === "user" && !x.syn);
   const entry = e.kind === "identity" ? "" : plain(e.text);
@@ -2443,7 +2461,7 @@ function pairText(e, m) {
 function chatMessages(e) {
   const th = (e.thread || []).filter(m => !m.syn).map(m => ({ role: m.role, content: plain(m.content) }));
   const head = e.kind === "identity" ? [] : [{ role: "user", content: e.text }].concat(e.ack ? [{ role: "assistant", content: e.ack }] : []);
-  return head.concat(th);
+  return head.concat(e.reflection ? [{ role: "assistant", content: reflText(e) }] : [], th);
 }
 
 /* The row of small buttons under each reply. */
@@ -2466,7 +2484,7 @@ function openFeedback(e, m, rating) {
     <button class="btn" data-act="fb-send" data-id="${e.id}" data-t="${m.t}" data-r="${rating}">Send feedback</button>`);
 }
 async function sendFeedback(e, m, rating, category, note) {
-  const th = (e.thread || []); const i = th.indexOf(m); const prevUser = th.slice(0, i).reverse().find(x => x.role === "user" && !x.syn);
+  const th = (e.thread || []); const i = th.indexOf(m); const prevUser = m.refl ? null : th.slice(0, i).reverse().find(x => x.role === "user" && !x.syn);
   const payload = { entryId: e.id, t: m.t, rating, category: rating === "down" ? category : "", note, excerpt: plain(m.content).slice(0, 4000), question: (prevUser ? prevUser.content : e.text || "").slice(0, 2000) };
   if (window.APP_PLATFORM) await APP_PLATFORM.api("POST", "/api/feedback", payload);
   else { const list = (S.profile.feedback || []).slice(-49); list.push({ ...payload, at: Date.now() }); await Store.putProfile({ feedback: list }); }
@@ -2506,14 +2524,14 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
   if (!/^(m-|c-|cs-|fb-|sheet-close)/.test(a) && !(a === "pin" && b.dataset.close)) return;
   const e = b.dataset.id ? S.entries.find(x => x.id === b.dataset.id) : null;
-  const m = e && b.dataset.t ? (e.thread || []).find(x => String(x.t) === b.dataset.t) : null;
+  const m = e && b.dataset.t ? (b.dataset.t === "r" ? (e.reflection ? reflMsg(e) : null) : (e.thread || []).find(x => String(x.t) === b.dataset.t)) : null;
   if (a === "sheet-close") { const d = $("#" + b.dataset.s); if (d) d.remove(); return; }
   if (a === "pin") { const d = $("#" + b.dataset.close); if (d) setTimeout(() => d.remove(), 0); return; } /* the pin itself is handled in views_identity.js */
   if (a === "m-copy" && m) { toast((await copyText(pairText(e, m))) ? "Copied your question and the reply." : "Couldn’t copy here."); }
   else if (a === "m-read" && m && S.tts) {
     if (S.speakT === m.t) { S.speakT = null; try { S.tts.stop(); } catch (x) {} render(); return; }
     try { S.tts.stop(); } catch (x) {}
-    S.speakT = m.t; render(); try { await S.tts.speak(plain(m.content), { rate: 0.95 }); } catch (x) {} if (S.speakT === m.t) { S.speakT = null; render(); }
+    S.speakT = m.t; render(); try { await S.tts.speak(m.refl ? m.content : plain(m.content), { rate: 0.95 }); } catch (x) {} if (S.speakT === m.t) { S.speakT = null; render(); }
   }
   else if ((a === "m-up" || a === "m-down") && m) openFeedback(e, m, a === "m-up" ? "up" : "down");
   else if (a === "fb-cat") { b.parentElement.querySelectorAll("[data-act=fb-cat]").forEach(x => x.setAttribute("aria-checked", x === b ? "true" : "false")); }
@@ -2547,6 +2565,46 @@ async function deleteConversation(id) {
   if (e && e.shared && window.APP_PLATFORM) { try { await APP_PLATFORM.api("DELETE", "/api/share/" + encodeURIComponent(id)); } catch (x) {} }
   await Store.delEntry(id); toast("Deleted."); location.hash = "#chat";
 }
+
+/* ---------- swipe left on a journal row to delete it (touch screens) ---------- */
+function swipeRow(id, inner) {
+  return `<div class="swp" data-id="${id}"><button class="swp-del" data-act="swp-del" data-id="${id}" tabindex="-1" aria-label="Delete this conversation">${svg("trash", 18)}<span>Delete</span></button>${inner}</div>`;
+}
+var SW = null;
+function swClose(except) { document.querySelectorAll(".swp.open").forEach(w => { if (w !== except) { w.classList.remove("open", "conf"); const a = w.lastElementChild; a.style.transform = ""; const d = w.querySelector(".swp-del span"); if (d) d.textContent = "Delete"; } }); }
+document.addEventListener("touchstart", ev => {
+  const row = ev.target.closest(".swp > a"); if (!row || ev.touches.length !== 1) { if (!ev.target.closest(".swp")) swClose(); return; }
+  const w = row.parentElement; swClose(w);
+  SW = { w, row, x: ev.touches[0].clientX, y: ev.touches[0].clientY, base: w.classList.contains("open") ? -104 : 0, dx: 0, lock: null };
+}, { passive: true });
+document.addEventListener("touchmove", ev => {
+  if (!SW) return; const t = ev.touches[0]; const dx = t.clientX - SW.x, dy = t.clientY - SW.y;
+  if (SW.lock === null && Math.abs(dx) + Math.abs(dy) > 8) SW.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+  if (SW.lock !== "x") return;
+  ev.preventDefault(); SW.dx = dx;
+  const x = Math.max(-140, Math.min(0, SW.base + dx)); SW.row.style.transition = "none"; SW.row.style.transform = `translateX(${x}px)`;
+}, { passive: false });
+document.addEventListener("touchend", () => {
+  if (!SW) return; const s = SW; SW = null; s.row.style.transition = "";
+  if (s.lock !== "x") return;
+  const open = s.base + s.dx < -52; s.w.classList.toggle("open", open); s.row.style.transform = open ? "translateX(-104px)" : "";
+  if (!open) s.w.classList.remove("conf");
+  s.w.dataset.swiped = String(Date.now());
+});
+/* a tap on an open row closes it instead of opening the conversation */
+document.addEventListener("click", ev => {
+  const row = ev.target.closest(".swp > a"); if (!row) return; const w = row.parentElement;
+  if (w.classList.contains("open") || Date.now() - (+w.dataset.swiped || 0) < 350) { ev.preventDefault(); ev.stopPropagation(); if (w.classList.contains("open")) swClose(); }
+}, true);
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-act=swp-del]"); if (!b) return; ev.preventDefault(); ev.stopPropagation();
+  const w = b.closest(".swp"); const id = b.dataset.id;
+  if (!w.classList.contains("conf")) { w.classList.add("conf"); b.querySelector("span").textContent = "Tap again"; return; }
+  const e = S.entries.find(x => x.id === id);
+  if (e && e.shared && window.APP_PLATFORM) { try { await APP_PLATFORM.api("DELETE", "/api/share/" + encodeURIComponent(id)); } catch (x) {} }
+  w.style.transition = "opacity .2s"; w.style.opacity = "0";
+  await Store.delEntry(id); toast("Deleted."); setTimeout(() => render(), 180);
+}, true);
 
 /* ================= Learn the 5 daily prayers =================
    Master content: Ramsey's "Entrusted Companion • Prayer Knowledge Base" sheet (src/content/prayer_kb.md → data/prayer.json).

@@ -1,14 +1,25 @@
 /* ================= Actions on a conversation: copy, read aloud, feedback, share by link, pin, delete ================= */
 function plain(t) { return String(t || "").replace(TAG_RE, "").replace(/\[\[\/?identity\]\]/g, "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, "$1$2").replace(/\n{3,}/g, "\n\n").trim(); }
+/* The structured reflection (verse, words to carry, faithful responses) read as one reply. */
+function reflText(e) {
+  const r = e.reflection; if (!r) return "";
+  const steps = (e.steps || []).map(s => `${s.kind}: ${s.text}`);
+  return [r.notice, r.pull, r.verse ? `“${r.verse.text}” (Qur’an ${r.verse.ref})` : "", r.bible ? `“${r.bible.text}” (${r.bible.ref})` : "", r.identity, r.hadith ? `“${r.hadith.text}” (${r.hadith.ref})` : "", r.witness, r.remember ? `Words to carry: ${r.remember}` : "", steps.length ? "Faithful responses:\n" + steps.map(s => "• " + s).join("\n") : "", r.release].filter(Boolean).join("\n\n");
+}
+function reflMsg(e) {
+  return { t: "r", role: "assistant", content: reflText(e), refl: true, get fb() { return e.reflFb; }, set fb(v) { e.reflFb = v; } };
+}
 function chatText(e) {
   const th = (e.thread || []).filter(m => !m.syn);
   const out = [`${e.title || "Conversation"} · ${fmtDate(e.created)}`, "", e.kind === "identity" ? "" : `Me: ${e.text}`, e.ack && e.kind !== "identity" ? `Companion: ${e.ack}` : ""].filter(x => x !== "");
+  if (e.reflection) out.push("", `Companion: ${reflText(e)}`);
   for (const m of th) out.push("", `${m.role === "user" ? "Me" : "Companion"}: ${plain(m.content)}`);
   out.push("", "From Entrusted Companion. Its replies are for reflection and can be mistaken.");
   return out.join("\n");
 }
 /* A reply together with what it answered, ready to paste or send. */
 function pairText(e, m) {
+  if (m.refl) return [e.kind === "identity" ? "" : `Me: ${plain(e.text)}`, `Companion: ${m.content}`, "From Entrusted Companion. Its replies are for reflection and can be mistaken."].filter(Boolean).join("\n\n");
   const th = e.thread || []; const i = th.indexOf(m);
   const q = th.slice(0, i).reverse().find(x => x.role === "user" && !x.syn);
   const entry = e.kind === "identity" ? "" : plain(e.text);
@@ -20,7 +31,7 @@ function pairText(e, m) {
 function chatMessages(e) {
   const th = (e.thread || []).filter(m => !m.syn).map(m => ({ role: m.role, content: plain(m.content) }));
   const head = e.kind === "identity" ? [] : [{ role: "user", content: e.text }].concat(e.ack ? [{ role: "assistant", content: e.ack }] : []);
-  return head.concat(th);
+  return head.concat(e.reflection ? [{ role: "assistant", content: reflText(e) }] : [], th);
 }
 
 /* The row of small buttons under each reply. */
@@ -43,7 +54,7 @@ function openFeedback(e, m, rating) {
     <button class="btn" data-act="fb-send" data-id="${e.id}" data-t="${m.t}" data-r="${rating}">Send feedback</button>`);
 }
 async function sendFeedback(e, m, rating, category, note) {
-  const th = (e.thread || []); const i = th.indexOf(m); const prevUser = th.slice(0, i).reverse().find(x => x.role === "user" && !x.syn);
+  const th = (e.thread || []); const i = th.indexOf(m); const prevUser = m.refl ? null : th.slice(0, i).reverse().find(x => x.role === "user" && !x.syn);
   const payload = { entryId: e.id, t: m.t, rating, category: rating === "down" ? category : "", note, excerpt: plain(m.content).slice(0, 4000), question: (prevUser ? prevUser.content : e.text || "").slice(0, 2000) };
   if (window.APP_PLATFORM) await APP_PLATFORM.api("POST", "/api/feedback", payload);
   else { const list = (S.profile.feedback || []).slice(-49); list.push({ ...payload, at: Date.now() }); await Store.putProfile({ feedback: list }); }
@@ -83,14 +94,14 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
   if (!/^(m-|c-|cs-|fb-|sheet-close)/.test(a) && !(a === "pin" && b.dataset.close)) return;
   const e = b.dataset.id ? S.entries.find(x => x.id === b.dataset.id) : null;
-  const m = e && b.dataset.t ? (e.thread || []).find(x => String(x.t) === b.dataset.t) : null;
+  const m = e && b.dataset.t ? (b.dataset.t === "r" ? (e.reflection ? reflMsg(e) : null) : (e.thread || []).find(x => String(x.t) === b.dataset.t)) : null;
   if (a === "sheet-close") { const d = $("#" + b.dataset.s); if (d) d.remove(); return; }
   if (a === "pin") { const d = $("#" + b.dataset.close); if (d) setTimeout(() => d.remove(), 0); return; } /* the pin itself is handled in views_identity.js */
   if (a === "m-copy" && m) { toast((await copyText(pairText(e, m))) ? "Copied your question and the reply." : "Couldn’t copy here."); }
   else if (a === "m-read" && m && S.tts) {
     if (S.speakT === m.t) { S.speakT = null; try { S.tts.stop(); } catch (x) {} render(); return; }
     try { S.tts.stop(); } catch (x) {}
-    S.speakT = m.t; render(); try { await S.tts.speak(plain(m.content), { rate: 0.95 }); } catch (x) {} if (S.speakT === m.t) { S.speakT = null; render(); }
+    S.speakT = m.t; render(); try { await S.tts.speak(m.refl ? m.content : plain(m.content), { rate: 0.95 }); } catch (x) {} if (S.speakT === m.t) { S.speakT = null; render(); }
   }
   else if ((a === "m-up" || a === "m-down") && m) openFeedback(e, m, a === "m-up" ? "up" : "down");
   else if (a === "fb-cat") { b.parentElement.querySelectorAll("[data-act=fb-cat]").forEach(x => x.setAttribute("aria-checked", x === b ? "true" : "false")); }
@@ -124,3 +135,43 @@ async function deleteConversation(id) {
   if (e && e.shared && window.APP_PLATFORM) { try { await APP_PLATFORM.api("DELETE", "/api/share/" + encodeURIComponent(id)); } catch (x) {} }
   await Store.delEntry(id); toast("Deleted."); location.hash = "#chat";
 }
+
+/* ---------- swipe left on a journal row to delete it (touch screens) ---------- */
+function swipeRow(id, inner) {
+  return `<div class="swp" data-id="${id}"><button class="swp-del" data-act="swp-del" data-id="${id}" tabindex="-1" aria-label="Delete this conversation">${svg("trash", 18)}<span>Delete</span></button>${inner}</div>`;
+}
+var SW = null;
+function swClose(except) { document.querySelectorAll(".swp.open").forEach(w => { if (w !== except) { w.classList.remove("open", "conf"); const a = w.lastElementChild; a.style.transform = ""; const d = w.querySelector(".swp-del span"); if (d) d.textContent = "Delete"; } }); }
+document.addEventListener("touchstart", ev => {
+  const row = ev.target.closest(".swp > a"); if (!row || ev.touches.length !== 1) { if (!ev.target.closest(".swp")) swClose(); return; }
+  const w = row.parentElement; swClose(w);
+  SW = { w, row, x: ev.touches[0].clientX, y: ev.touches[0].clientY, base: w.classList.contains("open") ? -104 : 0, dx: 0, lock: null };
+}, { passive: true });
+document.addEventListener("touchmove", ev => {
+  if (!SW) return; const t = ev.touches[0]; const dx = t.clientX - SW.x, dy = t.clientY - SW.y;
+  if (SW.lock === null && Math.abs(dx) + Math.abs(dy) > 8) SW.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+  if (SW.lock !== "x") return;
+  ev.preventDefault(); SW.dx = dx;
+  const x = Math.max(-140, Math.min(0, SW.base + dx)); SW.row.style.transition = "none"; SW.row.style.transform = `translateX(${x}px)`;
+}, { passive: false });
+document.addEventListener("touchend", () => {
+  if (!SW) return; const s = SW; SW = null; s.row.style.transition = "";
+  if (s.lock !== "x") return;
+  const open = s.base + s.dx < -52; s.w.classList.toggle("open", open); s.row.style.transform = open ? "translateX(-104px)" : "";
+  if (!open) s.w.classList.remove("conf");
+  s.w.dataset.swiped = String(Date.now());
+});
+/* a tap on an open row closes it instead of opening the conversation */
+document.addEventListener("click", ev => {
+  const row = ev.target.closest(".swp > a"); if (!row) return; const w = row.parentElement;
+  if (w.classList.contains("open") || Date.now() - (+w.dataset.swiped || 0) < 350) { ev.preventDefault(); ev.stopPropagation(); if (w.classList.contains("open")) swClose(); }
+}, true);
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-act=swp-del]"); if (!b) return; ev.preventDefault(); ev.stopPropagation();
+  const w = b.closest(".swp"); const id = b.dataset.id;
+  if (!w.classList.contains("conf")) { w.classList.add("conf"); b.querySelector("span").textContent = "Tap again"; return; }
+  const e = S.entries.find(x => x.id === id);
+  if (e && e.shared && window.APP_PLATFORM) { try { await APP_PLATFORM.api("DELETE", "/api/share/" + encodeURIComponent(id)); } catch (x) {} }
+  w.style.transition = "opacity .2s"; w.style.opacity = "0";
+  await Store.delEntry(id); toast("Deleted."); setTimeout(() => render(), 180);
+}, true);
