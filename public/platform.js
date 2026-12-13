@@ -50,6 +50,7 @@
   function showGate(msg) {
     let g = document.getElementById("gate");
     if (!g) { g = document.createElement("div"); g.id = "gate"; g.style.cssText = "position:fixed;inset:0;z-index:100;background:#F6F5EE;display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit"; document.body.append(g); }
+    if (window.Clerk && !msg && pendingCode()) return showCodeStep(g);
     if (window.Clerk) {
       g.innerHTML = gateHTML(`${msg ? `<p role="alert" style="margin:0;color:#8A3B2E">${msg}</p>` : ""}
         <button id="g-in" style="${btn}background:#3D4826;color:#fff;border:0">Sign in</button>
@@ -67,6 +68,66 @@
       g.innerHTML = gateHTML(`<p role="alert" style="margin:0;color:#8A3B2E">Sign-in isn’t set up yet. Add Clerk Auth in Replit (Tools → Users &amp; Auth), then reload.</p>`);
     }
   }
+/* ---------- finish a sign-up or sign-in after leaving the app to read the emailed code ----------
+     On an iPhone home-screen app, switching to Mail often reloads the app and closes Clerk's window.
+     Clerk still remembers the unfinished attempt, so we pick it up here and ask only for the code. */
+  function pendingCode() {
+    const c = window.Clerk && Clerk.client; if (!c) return null;
+    const su = c.signUp;
+    if (su && su.id && su.status === "missing_requirements" && (su.unverifiedFields || []).includes("email_address") && su.emailAddress) return { kind: "up", email: su.emailAddress, res: su };
+    const si = c.signIn;
+    if (si && si.id) {
+      const v1 = si.firstFactorVerification, v2 = si.secondFactorVerification;
+      if (si.status === "needs_first_factor" && v1 && v1.strategy === "email_code") return { kind: "in1", email: si.identifier || "", res: si };
+      if ((si.status === "needs_second_factor" || si.status === "needs_client_trust") && v2 && v2.strategy === "email_code") return { kind: "in2", email: si.identifier || "", res: si };
+    }
+    return null;
+  }
+  function showCodeStep(g, note) {
+    const p = pendingCode(); if (!p) return showGate();
+    const what = p.kind === "up" ? "Finish creating your account" : "Finish signing in";
+    g.innerHTML = gateHTML(`<form id="g-code" style="width:100%;display:flex;flex-direction:column;gap:10px;text-align:left">
+      <p style="margin:0;font-weight:600;color:#2F4F4B;font-size:18px;text-align:center">${what}</p>
+      <p style="margin:0;color:#5B6150;font-size:15px;line-height:1.5;text-align:center">We emailed a 6-digit code to <b>${(p.email || "your email").replace(/[<>&]/g, "")}</b>. Enter it here. On iPhone, the code from Mail may appear above the keyboard: tap it to fill it in.</p>
+      <input id="g-otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" required placeholder="000000" aria-label="6-digit code" style="padding:14px;border-radius:12px;border:1.5px solid #C9D1B4;font:600 24px/1 inherit;letter-spacing:8px;text-align:center">
+      <p id="g-err" role="alert" style="margin:0;color:#8A3B2E;font-size:14px;text-align:center">${note || ""}</p>
+      <button id="g-ok" style="${btn}background:#3D4826;color:#fff;border:0">Continue</button>
+      <div style="display:flex;justify-content:space-between;gap:10px">
+        <button type="button" id="g-resend" style="background:none;border:0;color:#3D4826;font:600 14px inherit;cursor:pointer;padding:8px 0">Send a new code</button>
+        <button type="button" id="g-over" style="background:none;border:0;color:#5B6150;font:14px inherit;cursor:pointer;padding:8px 0">Start over</button>
+      </div></form>`);
+    const otp = g.querySelector("#g-otp"), err = g.querySelector("#g-err"), ok = g.querySelector("#g-ok");
+    setTimeout(() => otp.focus(), 50);
+    otp.oninput = () => { otp.value = otp.value.replace(/\D/g, "").slice(0, 6); if (otp.value.length === 6) g.querySelector("#g-code").requestSubmit(); };
+    g.querySelector("#g-code").onsubmit = async ev => {
+      ev.preventDefault(); const code = otp.value.trim(); if (code.length < 6) return;
+      ok.disabled = true; ok.textContent = "Checking…"; err.textContent = "";
+      try {
+        let r;
+        if (p.kind === "up") r = await p.res.attemptEmailAddressVerification({ code });
+        else if (p.kind === "in1") r = await p.res.attemptFirstFactor({ strategy: "email_code", code });
+        else r = await p.res.attemptSecondFactor({ strategy: "email_code", code });
+        if (r.status === "complete" && r.createdSessionId) { await Clerk.setActive({ session: r.createdSessionId }); location.replace(location.origin + "/"); return; }
+        /* more is needed (a name, a password…): hand back to Clerk's own window, which continues from here */
+        if (p.kind === "up") Clerk.openSignUp({}); else Clerk.openSignIn({});
+        ok.disabled = false; ok.textContent = "Continue";
+      } catch (e) {
+        const m = (e && e.errors && e.errors[0] && (e.errors[0].longMessage || e.errors[0].message)) || "That code didn’t work. Check it and try again, or send a new code.";
+        err.textContent = m; ok.disabled = false; ok.textContent = "Continue"; otp.select();
+      }
+    };
+    g.querySelector("#g-resend").onclick = async () => {
+      err.textContent = "";
+      try {
+        if (p.kind === "up") await p.res.prepareEmailAddressVerification({ strategy: "email_code" });
+        else if (p.kind === "in1") { const f = (p.res.supportedFirstFactors || []).find(x => x.strategy === "email_code"); await p.res.prepareFirstFactor({ strategy: "email_code", emailAddressId: f && f.emailAddressId }); }
+        else { const f = (p.res.supportedSecondFactors || []).find(x => x.strategy === "email_code"); await p.res.prepareSecondFactor({ strategy: "email_code", emailAddressId: f && f.emailAddressId }); }
+        err.style.color = "#3D4826"; err.textContent = "A new code is on its way.";
+      } catch (e) { err.style.color = "#8A3B2E"; err.textContent = (e && e.errors && e.errors[0] && e.errors[0].longMessage) || "Couldn’t send a new code. Please try again in a minute."; }
+    };
+    g.querySelector("#g-over").onclick = () => { if (p.kind === "up") Clerk.openSignUp({}); else Clerk.openSignIn({}); };
+  }
+
 /* Loads Clerk (v6 + its separate UI package), through this server's Clerk proxy (/api/__clerk) when the server says so. */
   async function loadClerk(cfg, appearance) {
     const pk = cfg.clerkPublishableKey;
