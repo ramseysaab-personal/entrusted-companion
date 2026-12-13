@@ -44,7 +44,7 @@ data = "\n".join(f'<script type="application/json" id="{i}">{js(o)}</script>' fo
                  [("d-days", days), ("d-truths", truths), ("d-hadith", hadith), ("d-verses", verses), ("d-care", care), ("d-chambers", chambers), ("d-meds", meds), ("d-appendix", appendix), ("d-glossary", glossary)])
 _adhan = open(os.path.join(HERE, "vendor/adhan.umd.min.js")).read().replace("</script", "<\\/script")
 data = data + '\n<script>/* adhan 4.4.6, MIT License, github.com/batoulapps/adhan-js */\n' + _adhan + '\n</script>'
-t = open(os.path.join(HERE, "template.html")).read().replace("<!--__DATA__-->", data).replace("/*__VIEWS__*/", open(os.path.join(HERE, "views.js")).read() + "\n" + open(os.path.join(HERE, "views_profile.js")).read() + "\n" + open(os.path.join(HERE, "views_kb.js")).read() + "\n" + open(os.path.join(HERE, "views_quran.js")).read() + "\n" + open(os.path.join(HERE, "views_watch.js")).read() + "\n" + open(os.path.join(HERE, "views_share.js")).read() + "\n" + open(os.path.join(HERE, "views_identity.js")).read() + "\n" + open(os.path.join(HERE, "views_trust.js")).read() + "\n" + open(os.path.join(HERE, "views_actions.js")).read() + "\n" + open(os.path.join(HERE, "views_prayer.js")).read()).replace("/*__PERSONA__*/", open(os.path.join(HERE, "persona.js")).read()).replace("/*__KB__*/", open(os.path.join(HERE, "kb.js")).read())
+t = open(os.path.join(HERE, "template.html")).read().replace("<!--__DATA__-->", data).replace("/*__VIEWS__*/", open(os.path.join(HERE, "views.js")).read() + "\n" + open(os.path.join(HERE, "views_profile.js")).read() + "\n" + open(os.path.join(HERE, "views_kb.js")).read() + "\n" + open(os.path.join(HERE, "views_quran.js")).read() + "\n" + open(os.path.join(HERE, "views_watch.js")).read() + "\n" + open(os.path.join(HERE, "views_share.js")).read() + "\n" + open(os.path.join(HERE, "views_identity.js")).read() + "\n" + open(os.path.join(HERE, "views_trust.js")).read() + "\n" + open(os.path.join(HERE, "views_actions.js")).read() + "\n" + open(os.path.join(HERE, "views_prayer.js")).read() + "\n" + open(os.path.join(HERE, "views_refresh.js")).read()).replace("/*__PERSONA__*/", open(os.path.join(HERE, "persona.js")).read()).replace("/*__KB__*/", open(os.path.join(HERE, "kb.js")).read())
 import sys
 # The published address, for link previews in texts and chats (set SITE_URL when the app moves to its own domain).
 SITE_URL = os.environ.get("SITE_URL", "https://entrustedliving.replit.app").rstrip("/")
@@ -54,7 +54,11 @@ if "--preview" in sys.argv:
     open(out, "w").write(t)
 else:
     # The Replit build loads its server config and platform layer before the app script.
-    i = t.rindex("<script>"); t = t[:i] + '<script src="config.js"></script>\n<script src="platform.js"></script>\n' + t[i:]
+    # Each build carries an id; the app compares it with public/version.json to offer an update.
+    import hashlib
+    build_id = hashlib.sha1(t.encode()).hexdigest()[:12]
+    json.dump({"id": build_id}, open(os.path.join(ROOT, "public/version.json"), "w"))
+    i = t.rindex("<script>"); t = t[:i] + f'<script>window.BUILD_ID="{build_id}";</script>\n<script src="config.js"></script>\n<script src="platform.js"></script>\n' + t[i:]
     # Home-screen install: app name, icon and full-screen launch on iPhone and Android.
     t = t.replace("<title>Entrusted Companion</title>", """<title>Entrusted Companion</title>
 <link rel="manifest" href="/manifest.webmanifest">
