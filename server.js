@@ -499,6 +499,93 @@ const pub = path.join(__dirname, "public");
 // for example when they return from Google or Apple or check an email code).
 app.get(["/sign-in", "/sign-in/*rest", "/sign-up", "/sign-up/*rest"], (req, res) => res.set("Cache-Control", "no-cache").sendFile(path.join(pub, "auth.html")));
 app.get("/admin", (req, res) => res.sendFile(path.join(pub, "admin.html")));
+/* ---------------- Qur'an from Quran Foundation (Content API) ----------------
+   With QF_CLIENT_ID and QF_CLIENT_SECRET set, the server fetches the Uthmani text and the
+   Saheeh International translation for all 114 surahs from the Quran Foundation Content API,
+   keeps them in Postgres (app_cache), and serves them at /data/quran.json in the shape the
+   app already reads. Until the copy is ready, or without the keys, the bundled file is served. */
+const QF = {
+  id: env.QF_CLIENT_ID || "", secret: env.QF_CLIENT_SECRET || "",
+  prelive: env.QF_ENV === "prelive",
+  translation: +(env.QF_TRANSLATION_ID || 20), // 20 = Saheeh International
+};
+QF.auth = env.QF_AUTH_URL || (QF.prelive ? "https://prelive-oauth2.quran.foundation" : "https://oauth2.quran.foundation");
+QF.api = env.QF_API_URL || (QF.prelive ? "https://apis-prelive.quran.foundation" : "https://apis.quran.foundation");
+const qfState = { status: QF.id && QF.secret ? "starting" : "off", detail: "", data: null, builtAt: null, translationName: "" };
+let qfToken = null;
+async function qfAuth(force) {
+  if (!force && qfToken && qfToken.exp > Date.now() + 60_000) return qfToken.value;
+  const r = await fetch(QF.auth + "/oauth2/token", {
+    method: "POST",
+    headers: { Authorization: "Basic " + Buffer.from(QF.id + ":" + QF.secret).toString("base64"), "Content-Type": "application/x-www-form-urlencoded" },
+    body: "grant_type=client_credentials&scope=" + encodeURIComponent(env.QF_SCOPE || "content.quran.read content.translations.read"),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error(`token ${r.status} ${j.error || ""} ${j.error_description || ""}`.trim());
+  qfToken = { value: j.access_token, exp: Date.now() + (+j.expires_in || 3600) * 1000 };
+  return qfToken.value;
+}
+async function qfGet(p, tries = 4) {
+  for (let i = 0; ; i++) {
+    const r = await fetch(QF.api + "/content/api/v4" + p, { headers: { "x-auth-token": await qfAuth(), "x-client-id": QF.id, Accept: "application/json" } });
+    if (r.ok) return r.json();
+    if (r.status === 401 && i === 0) { qfToken = null; continue; }
+    if ((r.status === 429 || r.status >= 500) && i < tries) { await new Promise(res => setTimeout(res, 600 * 2 ** i + Math.random() * 400)); continue; }
+    throw new Error(`${p} → ${r.status} ${(await r.text()).slice(0, 160)}`);
+  }
+}
+const qfPlain = s => String(s || "").replace(/<sup[^>]*>.*?<\/sup>/g, "").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+async function qfBuild() {
+  const ch = (await qfGet("/chapters?language=en")).chapters || [];
+  if (!ch.length) throw new Error("no chapters returned");
+  const surahs = ch.sort((a, b) => a.id - b.id).map(c => [c.id, c.name_arabic, c.name_simple, (c.translated_name && c.translated_name.name) || "", c.verses_count]);
+  const verses = [];
+  for (const c of surahs) {
+    for (let page = 1; ; page++) {
+      const j = await qfGet(`/verses/by_chapter/${c[0]}?fields=text_uthmani&translations=${QF.translation}&per_page=50&page=${page}`);
+      for (const v of j.verses || []) {
+        const t = (v.translations || [])[0] || {};
+        if (t.resource_name && !qfState.translationName) qfState.translationName = t.resource_name;
+        verses.push([c[0], v.verse_number, v.text_uthmani || "", qfPlain(t.text)]);
+      }
+      if (!j.pagination || !j.pagination.next_page) break;
+    }
+    qfState.detail = `fetched through surah ${c[0]} of ${surahs.length}`;
+  }
+  const missing = verses.filter(v => !v[2] || !v[3]).length;
+  if (verses.length < 6000 && !QF.prelive) throw new Error(`only ${verses.length} verses returned`);
+  return { source: `Arabic (Uthmani) and English (${qfState.translationName || "Saheeh International"}) from the Quran Foundation Content API (api-docs.quran.foundation), fetched ${new Date().toISOString().slice(0, 10)}.`, provider: "quran.foundation", surahs, verses, missing };
+}
+async function qfStart() {
+  if (qfState.status === "off") return;
+  await q(`CREATE TABLE IF NOT EXISTS app_cache (key text PRIMARY KEY, value jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())`);
+  const key = `qf_quran_${QF.prelive ? "prelive" : "live"}_${QF.translation}`;
+  const { rows } = await q(`SELECT value, updated_at FROM app_cache WHERE key = $1`, [key]);
+  if (rows[0]) { qfState.data = rows[0].value; qfState.builtAt = rows[0].updated_at; qfState.status = "ready"; qfState.detail = "from cache"; }
+  const stale = !rows[0] || Date.now() - new Date(rows[0].updated_at).getTime() > 7 * 864e5;
+  if (!stale) return;
+  try {
+    qfState.status = qfState.data ? "ready" : "building";
+    const d = await qfBuild();
+    await q(`INSERT INTO app_cache (key, value, updated_at) VALUES ($1, $2, now()) ON CONFLICT (key) DO UPDATE SET value = $2, updated_at = now()`, [key, JSON.stringify(d)]);
+    qfState.data = d; qfState.builtAt = new Date(); qfState.status = "ready"; qfState.detail = `${d.verses.length} verses, ${d.missing} incomplete`;
+    console.log(`Quran Foundation: ${qfState.detail}`);
+  } catch (e) {
+    qfState.status = qfState.data ? "ready" : "error"; qfState.detail = String(e.message || e);
+    console.error("Quran Foundation:", qfState.detail);
+  }
+}
+qfStart().catch(e => { qfState.status = "error"; qfState.detail = String(e.message || e); console.error("Quran Foundation:", e); });
+setInterval(() => qfStart().catch(() => {}), 24 * 3600 * 1000).unref();
+let qfJSON = null, qfJSONFor = null;
+app.get("/data/quran.json", (req, res, next) => {
+  if (qfState.status !== "ready" || !qfState.data) return next();
+  if (qfJSONFor !== qfState.data) { qfJSON = JSON.stringify(qfState.data); qfJSONFor = qfState.data; }
+  res.set("Cache-Control", "public, max-age=3600").type("application/json").send(qfJSON);
+});
+// Open this to check the connection: it shows no keys or text, only the state.
+app.get("/api/quran/status", (req, res) => res.json({ provider: "Quran Foundation Content API", env: QF.prelive ? "prelive" : "production", configured: qfState.status !== "off", status: qfState.status, detail: qfState.detail, translation: qfState.translationName || QF.translation, verses: qfState.data ? qfState.data.verses.length : 0, builtAt: qfState.builtAt }));
+
 app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (p.endsWith(".html")) res.set("Cache-Control", "no-cache"); } }));
 app.use("/api", (req, res) => res.status(404).json({ error: "not_found" }));
 

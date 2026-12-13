@@ -108,7 +108,7 @@ function viewSurah(n) {
     ${verseLinks(n, v[1])}
     <div class="chips"><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="What this verse asks of me today: ">Reflect</button><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="My question about this verse: ">Ask</button><a class="chip out" href="https://quran.com/${n}/${v[1]}" target="_blank" rel="noopener">Tafsir</a></div></article>`).join("")}</div>
   ${arrows}
-  <p class="note">Recitation: ${esc((RECITERS.find(r => r[0] === reciter()) || [])[1])}, via EveryAyah. English: Saheeh International.</p>`;
+  <p class="note">Recitation: ${esc((RECITERS.find(r => r[0] === reciter()) || [])[1])}, via EveryAyah. ${QURAN && /Quran Foundation/.test(QURAN.source || "") ? "Qur’an text and Saheeh International translation from Quran Foundation." : "English: Saheeh International."}</p>`;
 }
 function showNote(i, ref) {
   const n = KB.notes[i]; if (!n) return; const old = $("#vsheet"); if (old) old.remove();
