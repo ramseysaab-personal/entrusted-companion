@@ -384,7 +384,7 @@ document.addEventListener("click", async ev => {
     case "delall-confirm": S.confirmAll = false; for (const x of [...S.entries]) { if (x.shared && window.APP_PLATFORM) { try { await APP_PLATFORM.api("DELETE", "/api/share/" + encodeURIComponent(x.id)); } catch (err) {} } await Store.delEntry(x.id); } for (const x of [...S.intentions]) await Store.delIntention(x.id); render(); toast("Everything was deleted."); break;
     case "verse": showVerse(b.dataset.r); break;
     case "vclose": case "vclose-bg": { const v = $("#vsheet"); if (v) v.remove(); break; }
-    case "signout": if (window.APP_PLATFORM) window.APP_PLATFORM.signOut(); break;
+    case "signout": if (window.APP_PLATFORM) { b.disabled = true; b.textContent = "Signing out…"; window.APP_PLATFORM.signOut(); } break;
     case "account": if (window.APP_PLATFORM) window.APP_PLATFORM.manageAccount(); break;
 
   }

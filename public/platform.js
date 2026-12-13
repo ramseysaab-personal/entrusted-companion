@@ -24,7 +24,16 @@
   }
   window.APP_PLATFORM = {
     api,
-    signOut: async () => { if (window.Clerk) await Clerk.signOut(); else { try { localStorage.removeItem("entrusted-dev-user"); } catch (e) {} } location.hash = ""; location.reload(); },
+    /* Ends the session on the server first, then asks Clerk, and never waits more than a few seconds for either. */
+    signOut: async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      if (window.Clerk) {
+        let h = {}; try { h = await Promise.race([authHeaders(), wait(2000).then(() => ({}))]); } catch (e) {}
+        try { await Promise.race([fetch("/api/signout", { method: "POST", headers: h, credentials: "same-origin" }), wait(5000)]); } catch (e) {}
+        try { await Promise.race([Clerk.signOut({ redirectUrl: location.origin + "/" }), wait(3000)]); } catch (e) {}
+      } else { try { localStorage.removeItem("entrusted-dev-user"); } catch (e) {} }
+      location.replace(location.origin + "/");
+    },
     manageAccount: () => { if (window.Clerk) Clerk.openUserProfile(); },
     me: () => me,
   };

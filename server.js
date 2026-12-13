@@ -179,6 +179,18 @@ app.get("/config.js", (req, res) => {
     .send(`window.APP_CONFIG = ${JSON.stringify({ clerkPublishableKey: CLERK_PK, clerkProxy: CLERK_PROXY ? CLERK_PROXY_PATH : "", devAuth: DEV_AUTH })};`);
 });
 app.get("/healthz", (req, res) => res.json({ ok: true }));
+// Sign-out that can't hang: ends the Clerk session on the server and clears Clerk's cookies,
+// so the browser is signed out even if Clerk's own sign-out call stalls.
+app.post("/api/signout", async (req, res) => {
+  let ended = false;
+  try {
+    const a = clerk ? clerk.getAuth(req) : null;
+    if (a && a.sessionId) { await clerk.client.sessions.revokeSession(a.sessionId); ended = true; }
+  } catch (e) { console.warn("signout: could not end the session:", e.message || e); }
+  const names = String(req.headers.cookie || "").split(";").map(c => c.split("=")[0].trim()).filter(n => /^__(session|client_uat|client|clerk_db_jwt|refresh)/.test(n));
+  for (const n of names) { res.clearCookie(n, { path: "/" }); res.clearCookie(n, { path: CLERK_PROXY_PATH }); }
+  res.set("Cache-Control", "no-store").json({ ok: true, ended, cleared: names.length });
+});
 // Sign-in check for the published app: key modes, the proxy address sent to Clerk, and the domains Clerk has on file.
 // Shows no secrets.
 app.get("/healthz/auth", async (req, res) => {
