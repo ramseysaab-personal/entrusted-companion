@@ -149,6 +149,7 @@ button.wv.on{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 
 .res .t{display:block;font-weight:600;color:var(--ink)}
 .res .x{display:block;font-size:13px;color:var(--muted)}
 mark{background:color-mix(in srgb,var(--gold) 25%,transparent);color:inherit;border-radius:3px}
+.gl{display:inline;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;line-height:inherit;text-decoration:underline dotted var(--ol600);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer;min-height:0}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(20,26,23,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{width:min(100%,480px);max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:22px 20px 28px;display:flex;flex-direction:column;gap:14px}
 .fcol{display:flex;flex-direction:column;gap:10px}
@@ -502,7 +503,7 @@ function page(r) {
   if (r === "pray-J" || r === "pray-H") return ["Pray along", "#learn-" + r.slice(5), "Prayers", viewPrayAlong(r.slice(5))];
   if (r === "learn-talk") return ["Talk to God", "#remember", "Prayers", viewLearnTalk()];
   if (r === "learn-why") return ["Why we pray", "#remember", "Prayers", viewLearnWhy()];
-  if (r === "learn-niyyah") return ["Intention", "#remember", "Prayers", viewLearnNiyyah()];
+  if (r === "learn-niyyah") return ["Intention", "#learn-" + defPath(), "How to pray", viewLearnNiyyah()];
   if (r === "learn-words") return ["Words of prayer", "#remember", "Prayers", viewLearnWords()];
   if (r === "truths") return ["Journey", "", "Entrusted", viewTruths()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
