@@ -144,6 +144,53 @@ button.wv.on{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 
 .wch summary::-webkit-details-marker{display:none}.gl summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}.gl summary::-webkit-details-marker{display:none}.gl[open] .t{color:var(--ol800)}.wch .chev{flex:none;color:var(--muted);transition:transform .15s}.wch[open] .chev{transform:rotate(90deg)}.wch[open]>summary{border-bottom:0}
 .truth .num{flex:none;width:28px;height:28px;border-radius:14px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
 .truth ul{margin:0 0 12px;padding-left:22px;font-size:15px;display:flex;flex-direction:column;gap:6px}
+nav.tabs .side-brand{display:none}
+.rd-grid,.rd-main,.rd-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.lplayer{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+#lp-host{position:absolute;z-index:3;border-radius:14px;overflow:hidden;background:#000}
+#lp-host iframe{width:100%;height:100%;border:0;display:block}
+button.lseg{width:100%;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;padding:8px 2px;border-radius:10px;display:flex;gap:10px;align-items:baseline}
+button.lseg:hover{background:var(--ol50)}
+button.lday{width:100%;font:inherit;cursor:pointer;text-align:left;background:transparent}
+button.lday.on{background:var(--ol50)}
+.cv{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--body)}
+.cv:hover{background:var(--ol50)}
+.cv.on{background:var(--ol100)}
+.cv-t{font-weight:600;color:var(--ink);font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cv-d{font-size:12px;color:var(--muted)}
+.cv-h{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--gold);padding:10px 12px 4px}
+@media (min-width:1024px){
+  :root{--side:236px}
+  #app{max-width:none;margin:0;padding-left:var(--side);border:0!important}
+  nav.tabs{top:0;bottom:0;left:0;transform:none;width:var(--side);height:auto;flex-direction:column;align-items:stretch;gap:2px;padding:18px 12px;border-top:0;border-right:1px solid var(--line);border-radius:0}
+  nav.tabs .side-brand{display:flex;flex-direction:row;align-items:center;gap:10px;padding:4px 10px 18px;font-family:"EB Garamond",Georgia,serif;font-size:22px;font-weight:500;color:var(--ink)}
+  nav.tabs .side-brand img{width:36px;height:36px}
+  nav.tabs a{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:6px 10px;font-size:15px;border-radius:12px}
+  nav.tabs a:not(.side-brand):hover{background:var(--ol50)}
+  nav.tabs a .pill{width:34px;height:34px;border-radius:10px}
+  nav.tabs a.center{order:-1;padding:6px 10px;gap:12px}
+  nav.tabs a.center .sq{width:34px;height:34px;margin-top:0;border-radius:10px;border:0;background:var(--ol50)}
+  nav.tabs .side-brand{order:-2}
+  nav.tabs a[aria-current=page]{background:var(--ol50)}
+  header.top{padding:18px 40px 12px}
+  main#view{width:100%;max-width:880px;margin:0 auto;padding:8px 40px 64px;box-sizing:border-box}
+  main#view.wide-split{max-width:1280px}
+  main#view.wide-read{max-width:1200px}
+  .split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
+  .convs{position:sticky;top:80px;max-height:calc(100vh - 96px);overflow:auto;padding:12px 8px;border:1px solid var(--line);border-radius:20px;background:var(--surf)}
+  .convmain{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .wide-split .home-list{display:none}
+  .reply{position:sticky;bottom:0;left:auto;transform:none;width:auto;border-radius:16px 16px 0 0;margin-top:8px}
+  .rd-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:28px;align-items:start}
+  .rd-main{grid-column:1;grid-row:1}
+  .rd-side{grid-column:2;grid-row:1;position:sticky;top:80px;max-height:calc(100vh - 96px);overflow:auto}
+  textarea.big{min-height:52vh;font-size:18px;line-height:1.6}
+  #ytwrap,.wbar,#qbar{left:calc(50% + var(--side) / 2)}
+  .sheet{align-items:center}
+  .sheet>div{border-radius:24px;width:min(560px,92vw);max-height:86vh}
+  #upd{left:auto;right:24px;bottom:24px;max-width:440px;margin:0}
+  .composer{padding:20px}
+}
 #ptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translate(-50%,-56px);opacity:0;z-index:90;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;background:var(--surf);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.08);font-size:13px;font-weight:600;color:var(--ol800);pointer-events:none}
 #ptr .ptr-dot{display:flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;background:var(--ol50)}
 #ptr.ready .ptr-dot{background:var(--ol100)}
@@ -466,7 +513,7 @@ async function searchBook(q, n = 8) {
 /* ---------- shell ---------- */
 const TABS = [["Entrusted", "book", "book"], ["Virtues", "virtues", "leaf"], ["Chat", "chat", "chat"], ["Prayers", "remember", "bulb"], ["Qur’an", "quran", "quran"]];
 function tabsHTML(active) {
-  return TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
+  return `<a class="side-brand" href="#chat" aria-label="Entrusted Companion"><img src="${LOGO}" alt=""><span>Entrusted</span></a>` + TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
     const onHome = label === "Chat" && route() === "chat"; const cx = label === "Chat" && !onHome && typeof ctxFor === "function" ? ctxFor(route()) : null;
     return label === "Chat" ? `<a href="${onHome || cx ? "#write" : "#chat"}" class="center${cx ? " ctx" : ""}"${cur}${cx ? ' data-act="chat-ctx"' : ""} aria-label="${onHome ? "New entry" : cx ? "Reflect on this with your Companion" : "Chat with your Companion"}"><span class="sq">${svg("chat", 24, 2)}</span>Chat</a>` : `<a href="#${hash}"${cur}><span class="pill">${svg(icon, 22)}</span>${label}</a>`; }).join("");
 }
@@ -486,7 +533,10 @@ function render() {
   $("#top").innerHTML = topHTML(title, back); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
   if (S.loaded && SHAREABLE.test(r) && shareFor(r)) html += `<div class="row" style="margin-top:6px">${shareButton(r, r.startsWith("virtue-") ? "Share this virtue" : r.startsWith("truth-") ? "Share this truth" : "Share this study")}</div>`;
-  view.innerHTML = html; wire(r);
+  const split = isWide() && (r === "chat" || r.startsWith("entry-"));
+  if (split) html = `<div class="split"><aside class="convs" aria-label="Your conversations">${convList(r)}</aside><div class="convmain">${html}</div></div>`;
+  view.classList.toggle("wide-split", split); view.classList.toggle("wide-read", /^(day-|virtue-\d|listen|study-|surah-)/.test(r));
+  view.innerHTML = html; wire(r); if (typeof syncPlayer === "function") syncPlayer();
   if (keep) { if (keep.f) { const el = document.getElementById(keep.f); if (el) { if (keep.v != null && "value" in el) el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } } window.scrollTo(0, keep.y); } else window.scrollTo(0, S.restoreY || 0);
   lastRoute = r;
 }
@@ -508,6 +558,8 @@ function page(r) {
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
   if (r === "book") return ["Journey", "", "Entrusted", viewBook()];
+  if (r === "listen") return ["Listen", "", "Entrusted", viewListen()];
+  if (r.startsWith("listen-")) return ["Listen", "", "Entrusted", viewListen(+r.slice(7))];
   if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];

@@ -434,7 +434,8 @@ admin.get("/stats", async (req, res, next) => {
       (SELECT coalesce(sum(calls), 0) FROM app_ai_usage WHERE day = current_date) AS ai_today,
       (SELECT coalesce(sum(input_tokens), 0) FROM app_ai_usage WHERE day > current_date - 30) AS in30,
       (SELECT coalesce(sum(output_tokens), 0) FROM app_ai_usage WHERE day > current_date - 30) AS out30,
-      (SELECT count(*) FROM app_feedback WHERE status = 'new' AND rating = 'down') AS concerns`);
+      (SELECT count(*) FROM app_feedback WHERE status = 'new' AND rating = 'down') AS concerns,
+      (SELECT count(*) FROM app_docs WHERE coll = 'profile' AND id = 'me' AND data ? 'listen') AS listeners`);
     res.json(rows[0]);
   } catch (e) { next(e); }
 });
@@ -451,7 +452,8 @@ admin.get("/users", async (req, res, next) => {
   try {
     const s = String(req.query.q || "").trim();
     const { rows } = await q(`SELECT u.id, u.email, u.name, u.image_url, u.providers, u.role, u.disabled, u.created_at, u.last_seen,
-        coalesce(d.entries, 0) AS entries, coalesce(d.messages, 0) AS messages, d.last_entry, coalesce(a.calls, 0) AS ai_calls_30d
+        coalesce(d.entries, 0) AS entries, coalesce(d.messages, 0) AS messages, d.last_entry, coalesce(a.calls, 0) AS ai_calls_30d,
+        (SELECT p.data->'listen' FROM app_docs p WHERE p.user_id = u.id AND p.coll = 'profile' AND p.id = 'me') AS listen
       FROM app_users u
       LEFT JOIN (SELECT user_id, count(*) FILTER (WHERE coll = 'entries') AS entries,
           sum(jsonb_array_length(coalesce(data->'thread', '[]'::jsonb))) FILTER (WHERE coll = 'entries') AS messages,

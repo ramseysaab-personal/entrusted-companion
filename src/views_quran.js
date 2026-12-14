@@ -1,7 +1,7 @@
 /* ================= The Qur'an module: study guide, reading, recitation; Book tabs; smart Chat ================= */
 
 var seg = (items, cur) => `<nav class="seg" aria-label="Sections">${items.map(([h, l]) => `<a href="#${h}"${h === cur ? ' aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</nav>`;
-var BOOK_SEG = cur => seg([["book", "Study Guide"], ["truths", "Seven Truths"]], cur);
+var BOOK_SEG = cur => seg([["book", "Study Guide"], ["listen", "Listen"], ["truths", "Seven Truths"]], cur);
 var QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read the Qur’an"]], cur);
 var studyBySurah = n => KB && KB.study.find(x => x.surah === n);
 var firstSentences = (t, n = 2) => (String(t || "").match(/[^.!?]+[.!?]+["”’)]*\s*/g) || [t]).slice(0, n).join("").trim();

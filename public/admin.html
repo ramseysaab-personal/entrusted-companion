@@ -95,15 +95,21 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
   }
   async function loadStats() {
     const s = await api("GET", "/api/admin/stats");
-    $("#stats").innerHTML = [["People", s.users], ["Active in the last 7 days", s.active7], ["Journal entries", s.entries], ["Chat messages", s.messages], ["Companion calls today", s.ai_today], ["Tokens, last 30 days", n(+s.in30 + +s.out30)], ["Open concerns", s.concerns]]
+    $("#stats").innerHTML = [["People", s.users], ["Active in the last 7 days", s.active7], ["Journal entries", s.entries], ["Chat messages", s.messages], ["Companion calls today", s.ai_today], ["Tokens, last 30 days", n(+s.in30 + +s.out30)], ["Open concerns", s.concerns], ["Listening to the audiobook", s.listeners]]
       .map(([k, v]) => `<div class="card stat"><b>${typeof v === "string" && v.includes(",") ? v : n(v)}</b><span>${k}</span></div>`).join("");
+  }
+  /* which audiobook days someone has started (from the app's Listen page) */
+  function listenCell(L) {
+    if (!L || !L.days) return "—";
+    const ds = Object.keys(L.days).map(Number).sort((a, b) => a - b);
+    return `${ds.length} of 11 days<br><span class="muted small">Day ${ds.join(", ")}${L.last ? " · " + when(new Date(L.last).toISOString()) : ""}</span>`;
   }
   async function loadUsers() {
     const j = await api("GET", "/api/admin/users?q=" + encodeURIComponent($("#q").value || ""));
     users = j.users;
-    $("#list").innerHTML = users.length ? `<table><thead><tr><th>Person</th><th>Signed in with</th><th>Entries</th><th>Messages</th><th>Last seen</th></tr></thead><tbody>
+    $("#list").innerHTML = users.length ? `<table><thead><tr><th>Person</th><th>Signed in with</th><th>Entries</th><th>Messages</th><th>Listening</th><th>Last seen</th></tr></thead><tbody>
       ${users.map(u => `<tr class="u ${current === u.id ? "sel" : ""}" data-id="${esc(u.id)}"><td><b>${esc(u.name || "—")}</b><br><span class="muted small">${esc(u.email || u.id)}</span><br>${u.disabled ? `<span class="tag off">Paused</span>` : ""}${u.isAdmin ? `<span class="tag adm">Admin</span>` : ""}</td>
-        <td>${(u.providers || []).map(p => `<span class="tag">${esc(p)}</span>`).join("") || "—"}</td><td>${n(u.entries)}</td><td>${n(u.messages)}</td><td class="small">${when(u.last_seen)}</td></tr>`).join("")}</tbody></table>`
+        <td>${(u.providers || []).map(p => `<span class="tag">${esc(p)}</span>`).join("") || "—"}</td><td>${n(u.entries)}</td><td>${n(u.messages)}</td><td class="small">${listenCell(u.listen)}</td><td class="small">${when(u.last_seen)}</td></tr>`).join("")}</tbody></table>`
       : `<p class="empty">No one yet.</p>`;
     document.querySelectorAll("tr.u").forEach(r => r.onclick = () => openUser(r.dataset.id));
   }

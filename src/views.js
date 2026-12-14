@@ -16,14 +16,15 @@ ${installTip()}
   <a href="#write" class="fakein" aria-label="Start a new entry"><span class="sp">Tell me about your day, a gratitude, a challenge, what’s ahead. Ask anything about your life, the Qur’an or the Entrusted book.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
   <div class="chips">${identityEntry() ? "" : `<button class="chip gold" data-act="who">Who am I?</button>`}${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
 </div>
-${pins.length ? `<section aria-label="Pinned"><p class="kick" style="margin:2px 0 6px;display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pins.map(entryRow).join("")}</section>` : ""}
+${pins.length ? `<section class="home-list" aria-label="Pinned"><p class="kick" style="margin:2px 0 6px;display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pins.map(entryRow).join("")}</section>` : ""}
 ${ints.length ? `<section class="card" aria-label="Today’s intentions"><p class="kick">Today’s intentions</p>
   ${ints.map(i => `<div class="int"><span class="sp" style="font-size:15px"><b style="color:var(--ink)">${esc(i.kind)}.</b> ${esc(i.text)}</span>
   <button class="mini" data-act="int-done" data-id="${i.id}" aria-label="Done: ${esc(i.text)}">${svg("check", 16, 2.2)}</button>
   <button class="mini" data-act="int-later" data-id="${i.id}">Not yet</button></div>`).join("")}
   <p class="note" style="text-align:left;margin-top:6px">No scores. If today didn’t allow it, return to it tomorrow.</p></section>` : ""}
-<div class="row" style="margin-top:4px"><h2 class="sp">Your reflections, chats, and intentions</h2></div>
+<div class="home-list fcol" style="gap:14px"><div class="row" style="margin-top:4px"><h2 class="sp">Your reflections, chats, and intentions</h2></div>
 ${ents.length ? ents.map(entryRow).join("") : pins.length ? "" : `<p class="empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}
+</div>
 <button class="btn ghost" data-act="share" data-r="invite" style="margin-top:8px">${svg("share", 16)} Share Entrusted with someone</button>`;
 }
 function entryRow(e) {
@@ -144,17 +145,17 @@ function chapterLinks(loc) { const seen = new Set(), out = []; for (const x of S
 function viewDay(d) {
   const next = DAYS.find(x => x.day === d.day + 1);
   const verse = d.verse_ref ? `<blockquote class="verse" style="margin:0"><q>${esc(d.verse_text.replace(/^“|”$/g, ""))}</q><cite>${esc(d.verse_ref)} · Hold this verse</cite></blockquote>` : `<p class="serif" style="font-size:20px;color:var(--ink)">${esc(d.verse_text)}</p>`;
-  return `<div class="card" style="display:flex;flex-direction:column;gap:10px">
+  return `<div class="rd-grid"><div class="rd-main"><div class="card" style="display:flex;flex-direction:column;gap:10px">
   <p class="kick">Day ${d.day}</p><h3>${esc(d.title)}</h3><p class="muted">Listen ${esc(d.listen || "")} · normal speed; discussion time is extra.</p>
-  <div>${d.segments.map(s => { const u = ytLink(d.day, s.start); return `<div class="seg"><time>${esc(s.start)}</time><span class="sp">${u ? `<a href="${u}" style="color:var(--ink);font-weight:500">${esc(s.title.replace(/\\/g, ""))}</a>` : esc(s.title.replace(/\\/g, ""))}</span><span class="muted">${esc(s.length)}</span></div>`; }).join("")}</div>
-  ${ytLink(d.day, "00:00") ? `<a class="btn" href="${ytLink(d.day, "00:00")}">${svg("play", 16)} Listen to Day ${d.day}</a>` : ""}</div>
+  <div>${d.segments.map(s => { const u = ytLink(d.day, s.start); return `<div class="seg"><time>${esc(s.start)}</time><span class="sp">${u ? `<a href="#listen" data-act="listen-at" data-d="${d.day}" data-t="${secs(s.start)}" style="color:var(--ink);font-weight:500">${esc(s.title.replace(/\\/g, ""))}</a>` : esc(s.title.replace(/\\/g, ""))}</span><span class="muted">${esc(s.length)}</span></div>`; }).join("")}</div>
+  ${YT[d.day] ? `<button class="btn" data-act="listen-day" data-d="${d.day}">${svg("play", 16)} Listen to Day ${d.day}</button>` : ""}</div>
   ${d.before_you_begin ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Before you begin</p><p style="margin-top:6px">${esc(d.before_you_begin)}</p></div>` : ""}
   <section class="card"><p class="kick">Carry these lessons</p>${d.lessons.map(l => `<div class="lesson"><b>${esc(l.title)}.</b> ${esc(l.text)}</div>`).join("")}</section>
-  ${verse}
+  ${verse}</div><div class="rd-side">
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Ask yourself</p>
   ${d.questions.map(q => `<div class="row" style="align-items:flex-start"><p class="sp">${esc(q)}</p><button class="mini" data-act="writeprompt" data-p="${esc(q)}">Write</button></div>`).join("")}</section>
   <div class="soft"><p class="kick" style="color:var(--ol800)">Practice today</p><p style="margin-top:6px">${esc(d.practice)}</p></div>
-  ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}`;
+  ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}</div></div>`;
 }
 
 const VSTEPS = ["Recognize", "Receive", "Respond", "Release", "Return"];
@@ -210,12 +211,12 @@ function viewVirtue(v) {
      <button class="btn" data-act="writeprompt" data-p="${esc(v.ar + " · " + v.en + ": " + v.question)}">Write tonight’s line</button>`
   ][st];
   const deeper = [["Shared prophetic stories", v.stories], ["Torah, Psalms and Gospel", wantsBible() ? v.bible : ""], ["Harvard Classics and Western thinkers", [v.classics, v.franklin].filter(Boolean).join("\n\n")], ["Christian voices", v.christian && wantsBible() ? v.christian : ""], ["Modern psychology", v.psych], ["Islamic psychology", v.ipsych], ["The Seven Truths", v.truths]].filter(x => x[1]);
-  return `<article class="card" style="display:flex;flex-direction:column;gap:12px">
+  return `<div class="rd-grid"><div class="rd-side"><article class="card" style="display:flex;flex-direction:column;gap:12px">
     <div><p class="kick">Virtue ${v.n} of 40 · ${esc(v.fam)}</p><h3 style="margin-top:4px">${esc(v.ar)}</h3><p class="muted" style="font-size:16px">${esc(v.en)}</p></div>
     <ol class="rs">${VSTEPS.map((s, i) => `<li class="${i < st ? "done" : i === st ? "on" : ""}"><button data-act="vstep" data-n="${v.n}" data-i="${i}" aria-label="${s}" ${i === st ? 'aria-current="step"' : ""}>${i < st ? svg("check", 14, 2.6) : i + 1}</button><span>${s}</span></li>`).join("")}</ol>
     <div style="display:flex;flex-direction:column;gap:10px">${body}</div>
     ${st < 4 ? `<button class="btn sec" data-act="vstep" data-n="${v.n}" data-i="${st + 1}">Next: ${VSTEPS[st + 1]}</button>` : ""}
-  </article>
+  </article></div><div class="rd-main">
   ${(v.exp || []).length ? `<article class="card reading" style="display:flex;flex-direction:column;gap:10px"><p class="kick">The reading</p>
     ${v.exp.map(x => `${x.title ? `<h2>${esc(x.title)}</h2>` : ""}
       ${x.god.length ? `<p class="kick" style="color:var(--ol800);margin-top:6px">What God makes clear</p>${x.god.map(p => `<p>${rich(p)}</p>`).join("")}` : ""}
@@ -230,7 +231,7 @@ function viewVirtue(v) {
   <button class="btn sec" data-act="writeprompt" data-p="${esc("Talking through " + v.en.toLowerCase() + " with my Companion: ")}">Talk it through with your Companion</button>
   <section class="card"><h2 style="margin-bottom:4px">Go deeper</h2>
   ${deeper.map(([h, x]) => `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink)">${esc(h)}</span>${svg("chev", 16)}</summary><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">${lines(x).map(l => `<p style="font-size:15px">${esc(l)}</p>`).join("")}</div></details>`).join("")}</section>
-  <div class="row">${prev ? `<a class="btn sec" style="flex:1" href="#virtue-${prev.n}">${svg("back", 16)} ${esc(prev.en)}</a>` : ""}${next ? `<a class="btn sec" style="flex:1" href="#virtue-${next.n}">${esc(next.en)} ${svg("chev", 16)}</a>` : ""}</div>`;
+  <div class="row">${prev ? `<a class="btn sec" style="flex:1" href="#virtue-${prev.n}">${svg("back", 16)} ${esc(prev.en)}</a>` : ""}${next ? `<a class="btn sec" style="flex:1" href="#virtue-${next.n}">${esc(next.en)} ${svg("chev", 16)}</a>` : ""}</div></div></div>`;
 }
 
 const DECL_OPEN = ["Bismillāh al-Raḥmān al-Raḥīm. In the name of God — the Most Compassionate, the Most Merciful.", "I declare my intent to live entrusted to God, in His name. Bismillāh.", "Life is a trust from God, not a verdict. I do not need life to prove who I am. I need to faithfully respond to the life God has entrusted to me."];

@@ -163,6 +163,53 @@ button.wv.on{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 
 .wch summary::-webkit-details-marker{display:none}.gl summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}.gl summary::-webkit-details-marker{display:none}.gl[open] .t{color:var(--ol800)}.wch .chev{flex:none;color:var(--muted);transition:transform .15s}.wch[open] .chev{transform:rotate(90deg)}.wch[open]>summary{border-bottom:0}
 .truth .num{flex:none;width:28px;height:28px;border-radius:14px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
 .truth ul{margin:0 0 12px;padding-left:22px;font-size:15px;display:flex;flex-direction:column;gap:6px}
+nav.tabs .side-brand{display:none}
+.rd-grid,.rd-main,.rd-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.lplayer{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+#lp-host{position:absolute;z-index:3;border-radius:14px;overflow:hidden;background:#000}
+#lp-host iframe{width:100%;height:100%;border:0;display:block}
+button.lseg{width:100%;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;padding:8px 2px;border-radius:10px;display:flex;gap:10px;align-items:baseline}
+button.lseg:hover{background:var(--ol50)}
+button.lday{width:100%;font:inherit;cursor:pointer;text-align:left;background:transparent}
+button.lday.on{background:var(--ol50)}
+.cv{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--body)}
+.cv:hover{background:var(--ol50)}
+.cv.on{background:var(--ol100)}
+.cv-t{font-weight:600;color:var(--ink);font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cv-d{font-size:12px;color:var(--muted)}
+.cv-h{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--gold);padding:10px 12px 4px}
+@media (min-width:1024px){
+  :root{--side:236px}
+  #app{max-width:none;margin:0;padding-left:var(--side);border:0!important}
+  nav.tabs{top:0;bottom:0;left:0;transform:none;width:var(--side);height:auto;flex-direction:column;align-items:stretch;gap:2px;padding:18px 12px;border-top:0;border-right:1px solid var(--line);border-radius:0}
+  nav.tabs .side-brand{display:flex;flex-direction:row;align-items:center;gap:10px;padding:4px 10px 18px;font-family:"EB Garamond",Georgia,serif;font-size:22px;font-weight:500;color:var(--ink)}
+  nav.tabs .side-brand img{width:36px;height:36px}
+  nav.tabs a{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:6px 10px;font-size:15px;border-radius:12px}
+  nav.tabs a:not(.side-brand):hover{background:var(--ol50)}
+  nav.tabs a .pill{width:34px;height:34px;border-radius:10px}
+  nav.tabs a.center{order:-1;padding:6px 10px;gap:12px}
+  nav.tabs a.center .sq{width:34px;height:34px;margin-top:0;border-radius:10px;border:0;background:var(--ol50)}
+  nav.tabs .side-brand{order:-2}
+  nav.tabs a[aria-current=page]{background:var(--ol50)}
+  header.top{padding:18px 40px 12px}
+  main#view{width:100%;max-width:880px;margin:0 auto;padding:8px 40px 64px;box-sizing:border-box}
+  main#view.wide-split{max-width:1280px}
+  main#view.wide-read{max-width:1200px}
+  .split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
+  .convs{position:sticky;top:80px;max-height:calc(100vh - 96px);overflow:auto;padding:12px 8px;border:1px solid var(--line);border-radius:20px;background:var(--surf)}
+  .convmain{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .wide-split .home-list{display:none}
+  .reply{position:sticky;bottom:0;left:auto;transform:none;width:auto;border-radius:16px 16px 0 0;margin-top:8px}
+  .rd-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:28px;align-items:start}
+  .rd-main{grid-column:1;grid-row:1}
+  .rd-side{grid-column:2;grid-row:1;position:sticky;top:80px;max-height:calc(100vh - 96px);overflow:auto}
+  textarea.big{min-height:52vh;font-size:18px;line-height:1.6}
+  #ytwrap,.wbar,#qbar{left:calc(50% + var(--side) / 2)}
+  .sheet{align-items:center}
+  .sheet>div{border-radius:24px;width:min(560px,92vw);max-height:86vh}
+  #upd{left:auto;right:24px;bottom:24px;max-width:440px;margin:0}
+  .composer{padding:20px}
+}
 #ptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translate(-50%,-56px);opacity:0;z-index:90;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:999px;background:var(--surf);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.08);font-size:13px;font-weight:600;color:var(--ol800);pointer-events:none}
 #ptr .ptr-dot{display:flex;width:28px;height:28px;border-radius:50%;align-items:center;justify-content:center;background:var(--ol50)}
 #ptr.ready .ptr-dot{background:var(--ol100)}
@@ -240,7 +287,7 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="f1bd3d2d60a9";</script>
+<script>window.BUILD_ID="b9c9b352a27e";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=3315120e84"></script>
 <script>
@@ -760,7 +807,7 @@ async function searchBook(q, n = 8) {
 /* ---------- shell ---------- */
 const TABS = [["Entrusted", "book", "book"], ["Virtues", "virtues", "leaf"], ["Chat", "chat", "chat"], ["Prayers", "remember", "bulb"], ["Qur’an", "quran", "quran"]];
 function tabsHTML(active) {
-  return TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
+  return `<a class="side-brand" href="#chat" aria-label="Entrusted Companion"><img src="${LOGO}" alt=""><span>Entrusted</span></a>` + TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
     const onHome = label === "Chat" && route() === "chat"; const cx = label === "Chat" && !onHome && typeof ctxFor === "function" ? ctxFor(route()) : null;
     return label === "Chat" ? `<a href="${onHome || cx ? "#write" : "#chat"}" class="center${cx ? " ctx" : ""}"${cur}${cx ? ' data-act="chat-ctx"' : ""} aria-label="${onHome ? "New entry" : cx ? "Reflect on this with your Companion" : "Chat with your Companion"}"><span class="sq">${svg("chat", 24, 2)}</span>Chat</a>` : `<a href="#${hash}"${cur}><span class="pill">${svg(icon, 22)}</span>${label}</a>`; }).join("");
 }
@@ -780,7 +827,10 @@ function render() {
   $("#top").innerHTML = topHTML(title, back); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
   if (S.loaded && SHAREABLE.test(r) && shareFor(r)) html += `<div class="row" style="margin-top:6px">${shareButton(r, r.startsWith("virtue-") ? "Share this virtue" : r.startsWith("truth-") ? "Share this truth" : "Share this study")}</div>`;
-  view.innerHTML = html; wire(r);
+  const split = isWide() && (r === "chat" || r.startsWith("entry-"));
+  if (split) html = `<div class="split"><aside class="convs" aria-label="Your conversations">${convList(r)}</aside><div class="convmain">${html}</div></div>`;
+  view.classList.toggle("wide-split", split); view.classList.toggle("wide-read", /^(day-|virtue-\d|listen|study-|surah-)/.test(r));
+  view.innerHTML = html; wire(r); if (typeof syncPlayer === "function") syncPlayer();
   if (keep) { if (keep.f) { const el = document.getElementById(keep.f); if (el) { if (keep.v != null && "value" in el) el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } } window.scrollTo(0, keep.y); } else window.scrollTo(0, S.restoreY || 0);
   lastRoute = r;
 }
@@ -802,6 +852,8 @@ function page(r) {
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
   if (r === "book") return ["Journey", "", "Entrusted", viewBook()];
+  if (r === "listen") return ["Listen", "", "Entrusted", viewListen()];
+  if (r.startsWith("listen-")) return ["Listen", "", "Entrusted", viewListen(+r.slice(7))];
   if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
@@ -848,14 +900,15 @@ ${installTip()}
   <a href="#write" class="fakein" aria-label="Start a new entry"><span class="sp">Tell me about your day, a gratitude, a challenge, what’s ahead. Ask anything about your life, the Qur’an or the Entrusted book.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
   <div class="chips">${identityEntry() ? "" : `<button class="chip gold" data-act="who">Who am I?</button>`}${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
 </div>
-${pins.length ? `<section aria-label="Pinned"><p class="kick" style="margin:2px 0 6px;display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pins.map(entryRow).join("")}</section>` : ""}
+${pins.length ? `<section class="home-list" aria-label="Pinned"><p class="kick" style="margin:2px 0 6px;display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pins.map(entryRow).join("")}</section>` : ""}
 ${ints.length ? `<section class="card" aria-label="Today’s intentions"><p class="kick">Today’s intentions</p>
   ${ints.map(i => `<div class="int"><span class="sp" style="font-size:15px"><b style="color:var(--ink)">${esc(i.kind)}.</b> ${esc(i.text)}</span>
   <button class="mini" data-act="int-done" data-id="${i.id}" aria-label="Done: ${esc(i.text)}">${svg("check", 16, 2.2)}</button>
   <button class="mini" data-act="int-later" data-id="${i.id}">Not yet</button></div>`).join("")}
   <p class="note" style="text-align:left;margin-top:6px">No scores. If today didn’t allow it, return to it tomorrow.</p></section>` : ""}
-<div class="row" style="margin-top:4px"><h2 class="sp">Your reflections, chats, and intentions</h2></div>
+<div class="home-list fcol" style="gap:14px"><div class="row" style="margin-top:4px"><h2 class="sp">Your reflections, chats, and intentions</h2></div>
 ${ents.length ? ents.map(entryRow).join("") : pins.length ? "" : `<p class="empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}
+</div>
 <button class="btn ghost" data-act="share" data-r="invite" style="margin-top:8px">${svg("share", 16)} Share Entrusted with someone</button>`;
 }
 function entryRow(e) {
@@ -976,17 +1029,17 @@ function chapterLinks(loc) { const seen = new Set(), out = []; for (const x of S
 function viewDay(d) {
   const next = DAYS.find(x => x.day === d.day + 1);
   const verse = d.verse_ref ? `<blockquote class="verse" style="margin:0"><q>${esc(d.verse_text.replace(/^“|”$/g, ""))}</q><cite>${esc(d.verse_ref)} · Hold this verse</cite></blockquote>` : `<p class="serif" style="font-size:20px;color:var(--ink)">${esc(d.verse_text)}</p>`;
-  return `<div class="card" style="display:flex;flex-direction:column;gap:10px">
+  return `<div class="rd-grid"><div class="rd-main"><div class="card" style="display:flex;flex-direction:column;gap:10px">
   <p class="kick">Day ${d.day}</p><h3>${esc(d.title)}</h3><p class="muted">Listen ${esc(d.listen || "")} · normal speed; discussion time is extra.</p>
-  <div>${d.segments.map(s => { const u = ytLink(d.day, s.start); return `<div class="seg"><time>${esc(s.start)}</time><span class="sp">${u ? `<a href="${u}" style="color:var(--ink);font-weight:500">${esc(s.title.replace(/\\/g, ""))}</a>` : esc(s.title.replace(/\\/g, ""))}</span><span class="muted">${esc(s.length)}</span></div>`; }).join("")}</div>
-  ${ytLink(d.day, "00:00") ? `<a class="btn" href="${ytLink(d.day, "00:00")}">${svg("play", 16)} Listen to Day ${d.day}</a>` : ""}</div>
+  <div>${d.segments.map(s => { const u = ytLink(d.day, s.start); return `<div class="seg"><time>${esc(s.start)}</time><span class="sp">${u ? `<a href="#listen" data-act="listen-at" data-d="${d.day}" data-t="${secs(s.start)}" style="color:var(--ink);font-weight:500">${esc(s.title.replace(/\\/g, ""))}</a>` : esc(s.title.replace(/\\/g, ""))}</span><span class="muted">${esc(s.length)}</span></div>`; }).join("")}</div>
+  ${YT[d.day] ? `<button class="btn" data-act="listen-day" data-d="${d.day}">${svg("play", 16)} Listen to Day ${d.day}</button>` : ""}</div>
   ${d.before_you_begin ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Before you begin</p><p style="margin-top:6px">${esc(d.before_you_begin)}</p></div>` : ""}
   <section class="card"><p class="kick">Carry these lessons</p>${d.lessons.map(l => `<div class="lesson"><b>${esc(l.title)}.</b> ${esc(l.text)}</div>`).join("")}</section>
-  ${verse}
+  ${verse}</div><div class="rd-side">
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Ask yourself</p>
   ${d.questions.map(q => `<div class="row" style="align-items:flex-start"><p class="sp">${esc(q)}</p><button class="mini" data-act="writeprompt" data-p="${esc(q)}">Write</button></div>`).join("")}</section>
   <div class="soft"><p class="kick" style="color:var(--ol800)">Practice today</p><p style="margin-top:6px">${esc(d.practice)}</p></div>
-  ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}`;
+  ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}</div></div>`;
 }
 
 const VSTEPS = ["Recognize", "Receive", "Respond", "Release", "Return"];
@@ -1042,12 +1095,12 @@ function viewVirtue(v) {
      <button class="btn" data-act="writeprompt" data-p="${esc(v.ar + " · " + v.en + ": " + v.question)}">Write tonight’s line</button>`
   ][st];
   const deeper = [["Shared prophetic stories", v.stories], ["Torah, Psalms and Gospel", wantsBible() ? v.bible : ""], ["Harvard Classics and Western thinkers", [v.classics, v.franklin].filter(Boolean).join("\n\n")], ["Christian voices", v.christian && wantsBible() ? v.christian : ""], ["Modern psychology", v.psych], ["Islamic psychology", v.ipsych], ["The Seven Truths", v.truths]].filter(x => x[1]);
-  return `<article class="card" style="display:flex;flex-direction:column;gap:12px">
+  return `<div class="rd-grid"><div class="rd-side"><article class="card" style="display:flex;flex-direction:column;gap:12px">
     <div><p class="kick">Virtue ${v.n} of 40 · ${esc(v.fam)}</p><h3 style="margin-top:4px">${esc(v.ar)}</h3><p class="muted" style="font-size:16px">${esc(v.en)}</p></div>
     <ol class="rs">${VSTEPS.map((s, i) => `<li class="${i < st ? "done" : i === st ? "on" : ""}"><button data-act="vstep" data-n="${v.n}" data-i="${i}" aria-label="${s}" ${i === st ? 'aria-current="step"' : ""}>${i < st ? svg("check", 14, 2.6) : i + 1}</button><span>${s}</span></li>`).join("")}</ol>
     <div style="display:flex;flex-direction:column;gap:10px">${body}</div>
     ${st < 4 ? `<button class="btn sec" data-act="vstep" data-n="${v.n}" data-i="${st + 1}">Next: ${VSTEPS[st + 1]}</button>` : ""}
-  </article>
+  </article></div><div class="rd-main">
   ${(v.exp || []).length ? `<article class="card reading" style="display:flex;flex-direction:column;gap:10px"><p class="kick">The reading</p>
     ${v.exp.map(x => `${x.title ? `<h2>${esc(x.title)}</h2>` : ""}
       ${x.god.length ? `<p class="kick" style="color:var(--ol800);margin-top:6px">What God makes clear</p>${x.god.map(p => `<p>${rich(p)}</p>`).join("")}` : ""}
@@ -1062,7 +1115,7 @@ function viewVirtue(v) {
   <button class="btn sec" data-act="writeprompt" data-p="${esc("Talking through " + v.en.toLowerCase() + " with my Companion: ")}">Talk it through with your Companion</button>
   <section class="card"><h2 style="margin-bottom:4px">Go deeper</h2>
   ${deeper.map(([h, x]) => `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink)">${esc(h)}</span>${svg("chev", 16)}</summary><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">${lines(x).map(l => `<p style="font-size:15px">${esc(l)}</p>`).join("")}</div></details>`).join("")}</section>
-  <div class="row">${prev ? `<a class="btn sec" style="flex:1" href="#virtue-${prev.n}">${svg("back", 16)} ${esc(prev.en)}</a>` : ""}${next ? `<a class="btn sec" style="flex:1" href="#virtue-${next.n}">${esc(next.en)} ${svg("chev", 16)}</a>` : ""}</div>`;
+  <div class="row">${prev ? `<a class="btn sec" style="flex:1" href="#virtue-${prev.n}">${svg("back", 16)} ${esc(prev.en)}</a>` : ""}${next ? `<a class="btn sec" style="flex:1" href="#virtue-${next.n}">${esc(next.en)} ${svg("chev", 16)}</a>` : ""}</div></div></div>`;
 }
 
 const DECL_OPEN = ["Bismillāh al-Raḥmān al-Raḥīm. In the name of God — the Most Compassionate, the Most Merciful.", "I declare my intent to live entrusted to God, in His name. Bismillāh.", "Life is a trust from God, not a verdict. I do not need life to prove who I am. I need to faithfully respond to the life God has entrusted to me."];
@@ -1736,7 +1789,7 @@ function wireKB(r) { if (r.startsWith("truth-")) fillTruth(); }
 /* ================= The Qur'an module: study guide, reading, recitation; Book tabs; smart Chat ================= */
 
 var seg = (items, cur) => `<nav class="seg" aria-label="Sections">${items.map(([h, l]) => `<a href="#${h}"${h === cur ? ' aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</nav>`;
-var BOOK_SEG = cur => seg([["book", "Study Guide"], ["truths", "Seven Truths"]], cur);
+var BOOK_SEG = cur => seg([["book", "Study Guide"], ["listen", "Listen"], ["truths", "Seven Truths"]], cur);
 var QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read the Qur’an"]], cur);
 var studyBySurah = n => KB && KB.study.find(x => x.surah === n);
 var firstSentences = (t, n = 2) => (String(t || "").match(/[^.!?]+[.!?]+["”’)]*\s*/g) || [t]).slice(0, n).join("").trim();
@@ -3060,6 +3113,92 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 window.addEventListener("pageshow", ev => { if (ev.persisted) checkForUpdate(true); });
 setInterval(() => { if (document.visibilityState === "visible") checkForUpdate(); }, 30 * 60 * 1000);
 setTimeout(() => checkForUpdate(true), 8000);
+
+/* ---------- Listen: the beta audiobook of Entrusted, one session per reading day ----------
+   Plays the unlisted YouTube videos (YT, one per day) inside the app. Pressing play on a day
+   records it in the person's profile (listen.days), which the admin page shows, so Ramsey can
+   see who is reading while the book is in beta. */
+var LSN = { day: null, at: 0 };
+function listenDefault() {
+  const heard = ((S.profile.listen || {}).days) || {};
+  const d = DAYS.find(x => YT[x.day] && !heard[x.day]);
+  return d ? d.day : DAYS[0].day;
+}
+function secs(t) { const p = String(t || "0").split(":").map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : (p[0] || 0) * 60 + (p[1] || 0); }
+/* The page only holds a placeholder. The real player lives outside the redrawn area (#lp-host)
+   and is laid over the placeholder, so saving progress or any other redraw never restarts the audio. */
+function listenEmbed(day, at) {
+  const id = YT[day]; if (!id) return "";
+  const rest = DAYS.filter(x => x.day > day && YT[x.day]).map(x => YT[x.day]).join(",");
+  const src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1${at ? "&start=" + at : ""}${rest ? "&playlist=" + rest : ""}`;
+  return `<div class="lplayer" data-src="${esc(src)}" data-key="${id}|${at || 0}|${LSN.seq || 0}" data-title="Entrusted audiobook, Day ${day}"></div>`;
+}
+function syncPlayer() {
+  const ph = document.querySelector("#view .lplayer"); let host = document.getElementById("lp-host");
+  if (!ph) { if (host) host.remove(); return; }
+  if (!host) { host = document.createElement("div"); host.id = "lp-host"; host.innerHTML = `<iframe allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; document.body.appendChild(host); }
+  const f = host.firstElementChild;
+  if (f.dataset.key !== ph.dataset.key) { f.dataset.key = ph.dataset.key; f.title = ph.dataset.title; f.src = ph.dataset.src + (LSN.go ? "&autoplay=1" : ""); LSN.go = false; }
+  const r = ph.getBoundingClientRect();
+  Object.assign(host.style, { top: r.top + window.scrollY + "px", left: r.left + window.scrollX + "px", width: r.width + "px", height: r.height + "px" });
+}
+function viewListen(pick) {
+  if (pick != null && DAYS.some(x => x.day === pick)) { if (LSN.day !== pick) { LSN.day = pick; LSN.at = 0; } }
+  if (LSN.day == null) LSN.day = listenDefault();
+  const d = DAYS.find(x => x.day === LSN.day) || DAYS[0];
+  const heard = ((S.profile.listen || {}).days) || {};
+  const chapters = (d.segments || []).map(s => ({ ...s, title: String(s.title).replace(/\\/g, "") }));
+  return `${BOOK_SEG("listen")}<div class="rd-grid"><div class="rd-main">
+  <div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, this audiobook and the app are still being formed. Thank you for reading early. Your reflections and feedback shape what comes next.</p></div>
+  <section class="card fcol" style="gap:12px">
+    <div><p class="kick">The audiobook · ${d.day ? `Day ${d.day} of 10` : "Before Day 1"}</p><h3 style="margin-top:4px">${esc(d.title)}</h3><p class="muted">About ${esc(d.listen || "")} · listen at your own pace</p></div>
+    ${listenEmbed(d.day, LSN.at)}
+    ${chapters.length ? `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink)">Chapters in this session</span>${svg("chev", 16)}</summary>
+      <div style="padding-bottom:8px">${chapters.map(s => `<button class="seg lseg" data-act="listen-at" data-d="${d.day}" data-t="${secs(s.start)}"><time>${esc(s.start)}</time><span class="sp" style="text-align:left">${esc(s.title)}</span><span class="muted">${esc(s.length)}</span></button>`).join("")}</div></details>` : ""}
+    <div class="row" style="flex-wrap:wrap"><a class="btn sec sp" href="#day-${d.day}">${svg("book", 16)} ${d.day ? `Study guide for Day ${d.day}` : "Study guide"}</a><button class="btn sec sp" data-act="writeprompt" data-p="${esc(`Listening to Day ${d.day} of Entrusted, ${d.title}: `)}">${svg("chat", 16)} Reflect on it</button></div>
+  </section></div><div class="rd-side">
+  <section class="card" aria-label="All sessions"><p class="kick" style="margin-bottom:6px">All sessions</p>
+    ${DAYS.filter(x => YT[x.day]).map(x => `<button class="day lday${x.day === d.day ? " on" : ""}${heard[x.day] ? " seen" : ""}" data-act="listen-day" data-d="${x.day}"${x.day === d.day ? ' aria-current="true"' : ""}>
+      <span class="n">${heard[x.day] ? svg("check", 16, 2.4) : x.day}</span>
+      <span class="sp" style="text-align:left"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title)}</span><span class="muted small">${x.day ? `Day ${x.day}` : "Introduction"} · ${esc(x.listen || "")}</span></span>
+      ${x.day === d.day ? `<span class="chip" style="min-height:26px">Playing</span>` : svg("play", 16)}</button>`).join("")}
+  </section>
+  <p class="note">The audio is for beta readers only. Please don’t share the videos outside the app.</p></div></div>`;
+}
+async function markListened(day) {
+  const L = S.profile.listen || {}; const days = { ...(L.days || {}) };
+  const now = Date.now(); if (!days[day]) days[day] = now;
+  try { await Store.putProfile({ listen: { first: L.first || now, last: now, days } }); } catch (e) {}
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act=listen-day],[data-act=listen-at]"); if (!b) return;
+  ev.preventDefault();
+  LSN.day = +b.dataset.d; LSN.at = b.dataset.t ? +b.dataset.t : 0; LSN.go = true; LSN.seq = (LSN.seq || 0) + 1;
+  markListened(LSN.day);
+  if (route() !== "listen") location.hash = "#listen"; else { render(); const p = document.querySelector(".lplayer"); if (p) p.scrollIntoView({ block: "center", behavior: "smooth" }); }
+});
+window.addEventListener("resize", () => syncPlayer());
+try { new ResizeObserver(() => syncPlayer()).observe(document.getElementById("view")); } catch (e) {}
+document.addEventListener("toggle", () => syncPlayer(), true);
+
+/* ---------- wide screens: one codebase that adapts ----------
+   At 1024px and wider the bottom tabs become a left sidebar (CSS), Chat shows past
+   conversations in a left column beside the conversation, and reading pages put the
+   reading beside the reflection. Crossing the breakpoint re-renders once. */
+var WIDE_Q = (() => { try { return matchMedia("(min-width: 1024px)"); } catch (e) { return { matches: false }; } })();
+function isWide() { return !!WIDE_Q.matches; }
+function convList(r) {
+  const cur = r.startsWith("entry-") ? r.slice(6) : "";
+  const es = S.entries.filter(e => !e.hidden);
+  const pins = es.filter(e => e.pinned), rest = es.filter(e => !e.pinned);
+  const when = t => { const d = new Date(t); const now = new Date(); return d.toDateString() === now.toDateString() ? fmtTime(t) : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" }); };
+  const row = e => `<a class="cv${e.id === cur ? " on" : ""}" href="#entry-${e.id}"${e.id === cur ? ' aria-current="page"' : ""}><span class="cv-t">${esc(e.title || firstWords(e.text || "") || "Untitled")}</span><span class="cv-d">${esc(when(e.created))}${e.thread && e.thread.length ? ` · ${e.thread.filter(m => !m.syn).length} messages` : ""}</span></a>`;
+  return `<div class="row" style="padding:2px 6px 8px"><p class="kick sp">Your conversations</p><a class="ib xs" href="#write" aria-label="New entry" title="New entry">${svg("plus", 16)}</a></div>
+  ${pins.length ? `<p class="cv-h">${svg("tack", 12)} Pinned</p>${pins.map(row).join("")}<p class="cv-h">Recent</p>` : ""}
+  ${rest.length ? rest.map(row).join("") : pins.length ? "" : `<p class="muted small" style="padding:8px 12px">Nothing here yet. Write your first entry and it will appear here.</p>`}`;
+}
+(() => { const go = () => { if (typeof render === "function" && S.loaded) render(); };
+  if (WIDE_Q.addEventListener) WIDE_Q.addEventListener("change", go); else if (WIDE_Q.addListener) WIDE_Q.addListener(go); })();
 
 }
 </script>
