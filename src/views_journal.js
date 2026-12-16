@@ -23,7 +23,8 @@ function journalBar(e) {
   const n = JSTEPS.filter(s => jDone(e, s.k)).length;
   return `<section class="card fcol" style="gap:10px" aria-label="Journal steps"><p class="kick">Your journal · ${n} of 5 steps</p>
     <div class="jsteps">${JSTEPS.map(s => { const d = jDone(e, s.k); return `<button class="jstep${d ? " done" : ""}" data-act="jstep" data-id="${e.id}" data-k="${s.k}"${s.k === "day" ? " disabled" : ""} aria-label="${esc(s.t)}${d ? ", written" : ""}"><span class="n">${d ? svg("check", 13, 2.6) : s.n}</span><span>${esc(s.t)}</span></button>`; }).join("")}</div>
-    <p class="muted small">${n < 5 ? "Take the next step when you’re ready, in any order. Or keep writing below." : "All five steps are written. Return to your tasks any time."}</p>
+    <p class="muted small">${e.jauto && n <= 1 ? "This reads like a journal entry, so the five steps are here if you want them. " : ""}${n < 5 ? "Take the next step when you’re ready, in any order. Or keep writing below." : "All five steps are written. Return to your tasks any time."}</p>
+    ${n <= 1 ? `<button class="chip out" style="align-self:flex-start" data-act="journal-off" data-id="${e.id}">Not a journal entry</button>` : ""}
     ${!e.reflection && S.sample ? `<div class="chips"><button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Reflect on it with the Qur’an</button></div>` : ""}</section>`;
 }
 function stepComposer(e, s) {
@@ -105,7 +106,8 @@ document.addEventListener("click", async ev => {
   const a = b.dataset.act, e = b.dataset.id && byId(b.dataset.id);
   const focus = sel => setTimeout(() => { const t = document.querySelector(sel); if (t) { t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (x) {} t.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 40);
   switch (a) {
-    case "journal-new": S.draftKind = "journal"; S.draftPrompt = ""; location.hash = "#write"; break;
+    case "journal-new": S.draftKind = "journal"; S.draftPrompt = ""; S.jfresh = location.hash !== "#write"; location.hash = "#write"; if (!S.jfresh) render(); break;
+    case "journal-off": if (e) { e.mode = null; e.jauto = false; e.offer = e.offer0 || "Would you like to reflect on it together?"; if (S.jstep && S.jstep.id === e.id) S.jstep = null; await Store.putEntry(e); } break;
     case "kind-journal": { const t = document.querySelector("#w-text"); if (t) S.draft = t.value; S.draftKind = S.draftKind === "journal" ? "" : "journal"; render(); break; }
     case "journal-mode": if (e) { e.mode = "journal"; e.j = e.j || {}; if (e.kind !== "crisis") e.kind = "journal"; await Store.putEntry(e); } break;
     case "jstep": if (e && b.dataset.k !== "day") { if (!isJournal(e)) { e.mode = "journal"; e.j = e.j || {}; } S.jstep = { id: e.id, k: b.dataset.k }; S.edit = null; render(); focus("#j-text"); } break;

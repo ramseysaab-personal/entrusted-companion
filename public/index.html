@@ -311,7 +311,7 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="9179e9994ee7";</script>
+<script>window.BUILD_ID="c77616f8310f";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=3315120e84"></script>
 <script>
@@ -736,16 +736,17 @@ async function readEntry(e) {
   e.status = "reading"; render();
   const prompt = `You read a new entry the person just saved in the Entrusted Companion app. ${nameLine()}${e.ctx ? " They wrote it while on " + e.ctx.label + " in the app; a question about it is a question." : ""}
 Reply with ONLY one JSON object:
-{"kind":"journal"|"question"|"journal_with_question"|"crisis","title":"short title, 6 words or fewer, in their voice","themes":["1-3 of: my day, gratitude, a challenge, self-awareness, plans ahead, relationships, work, faith, grief, body and health"],"chamber":"desire"|"wealth"|"power"|"validation"|null,"virtue_hint":"the name of the Entrusted Virtue this entry most touches (for example Gratitude, Steadfast Patience, Reconciliation and Repair), or null","question":"their explicit question briefly, or null","acknowledgement":"Two sentences. First thank them simply and specifically. Second reflect back what you noticed (gratitude, a challenge, something they saw in themselves, a plan). No advice, no verses, no judgment.","offer":"One short question. Journal: ask whether they'd like to reflect on it together. Question: offer to answer it."}
-Rules: "question" when the entry mainly asks for help or an answer; "journal" when recording their day, gratitude, a struggle, self-awareness or plans; "crisis" for any sign of suicide, self-harm, abuse or danger, with a warm acknowledgement urging them to reach a person now and an empty offer. Name a chamber only if the entry clearly shows that pull.
+{"kind":"journal"|"question"|"journal_with_question"|"crisis","title":"short title, 6 words or fewer, in their voice","themes":["1-3 of: my day, gratitude, a challenge, self-awareness, plans ahead, relationships, work, faith, grief, body and health"],"chamber":"desire"|"wealth"|"power"|"validation"|null,"virtue_hint":"the name of the Entrusted Virtue this entry most touches (for example Gratitude, Steadfast Patience, Reconciliation and Repair), or null","question":"their explicit question briefly, or null","journal_entry":true|false,"acknowledgement":"Two sentences. First thank them simply and specifically. Second reflect back what you noticed (gratitude, a challenge, something they saw in themselves, a plan). No advice, no verses, no judgment.","offer":"One short question. Journal: ask whether they'd like to reflect on it together. Question: offer to answer it."}
+Rules: "question" when the entry mainly asks for help or an answer; "journal" when recording their day, gratitude, a struggle, self-awareness or plans; "crisis" for any sign of suicide, self-harm, abuse or danger, with a warm acknowledgement urging them to reach a person now and an empty offer. Name a chamber only if the entry clearly shows that pull. "journal_entry" is true only for a diary-style account of their day or recent days (what happened and how it went), the kind of entry a person would go on to complete with gratitude, self-awareness, character and tasks. It is false for a question, a single thought or feeling, a reflection on a verse or passage, a short note of thanks, a prayer, or a plan on its own.
 
 ENTRY:
 """${e.text.slice(0, 12000)}"""`;
   try {
     const r = await S.sample.json(prompt, { modelTier: "quick", cache: false });
-    Object.assign(e, { kind: ["journal", "question", "journal_with_question", "crisis"].includes(r.kind) ? r.kind : "journal", title: String(r.title || "").slice(0, 80) || firstWords(e.text), themes: Array.isArray(r.themes) ? r.themes.slice(0, 3).map(String) : [], chamber: ["desire", "wealth", "power", "validation"].includes(r.chamber) ? r.chamber : null, virtue: r.virtue_hint ? String(r.virtue_hint) : null, virtueN: (virtueByName(r.virtue_hint) || {}).n || null, question: r.question ? String(r.question) : null, ack: String(r.acknowledgement || "Thank you for writing this down."), offer: String(r.offer || "Would you like to reflect on it together?"), status: "ready" });
+    Object.assign(e, { kind: ["journal", "question", "journal_with_question", "crisis"].includes(r.kind) ? r.kind : "journal", title: String(r.title || "").slice(0, 80) || firstWords(e.text), themes: Array.isArray(r.themes) ? r.themes.slice(0, 3).map(String) : [], chamber: ["desire", "wealth", "power", "validation"].includes(r.chamber) ? r.chamber : null, virtue: r.virtue_hint ? String(r.virtue_hint) : null, virtueN: (virtueByName(r.virtue_hint) || {}).n || null, question: r.question ? String(r.question) : null, ack: String(r.acknowledgement || "Thank you for writing this down."), offer: String(r.offer || "Would you like to reflect on it together?"), jsaw: r.journal_entry === true, status: "ready" });
   } catch (err) { e.status = "error"; e.err = aiError(err); if (!e.title) e.title = firstWords(e.text); }
-  if (isJournal(e) && e.status === "ready" && e.kind !== "crisis") { e.kind = "journal"; e.offer = ""; }
+  if (e.status === "ready" && e.kind === "journal" && e.jsaw === true && !e.ctx && !isJournal(e)) { e.mode = "journal"; e.j = {}; e.jauto = true; }
+  if (isJournal(e) && e.status === "ready" && e.kind !== "crisis") { e.kind = "journal"; e.offer0 = e.offer; e.offer = ""; }
   await Store.putEntry(e);
   if (e.status === "ready" && e.kind === "question" && !(e.thread || []).length) { e.thread = [{ role: "user", content: "Please answer my question.", t: Date.now(), syn: true }]; e.auto = true; chat(e, null); }
 }
@@ -867,6 +868,7 @@ function render() {
 let trail = [], navTab = false; const scrolls = {};
 document.addEventListener("click", ev => { if (ev.target.closest("#tabs a")) navTab = true; }, true);
 window.addEventListener("hashchange", () => {
+  if (location.hash === "#write") { if (!S.jfresh) S.draftKind = ""; S.jfresh = false; }
   const cur = route(), prev = lastRoute; S.restoreY = null;
   if (prev) scrolls[prev] = window.scrollY;
   if (navTab) trail = [];
@@ -3270,7 +3272,8 @@ function journalBar(e) {
   const n = JSTEPS.filter(s => jDone(e, s.k)).length;
   return `<section class="card fcol" style="gap:10px" aria-label="Journal steps"><p class="kick">Your journal · ${n} of 5 steps</p>
     <div class="jsteps">${JSTEPS.map(s => { const d = jDone(e, s.k); return `<button class="jstep${d ? " done" : ""}" data-act="jstep" data-id="${e.id}" data-k="${s.k}"${s.k === "day" ? " disabled" : ""} aria-label="${esc(s.t)}${d ? ", written" : ""}"><span class="n">${d ? svg("check", 13, 2.6) : s.n}</span><span>${esc(s.t)}</span></button>`; }).join("")}</div>
-    <p class="muted small">${n < 5 ? "Take the next step when you’re ready, in any order. Or keep writing below." : "All five steps are written. Return to your tasks any time."}</p>
+    <p class="muted small">${e.jauto && n <= 1 ? "This reads like a journal entry, so the five steps are here if you want them. " : ""}${n < 5 ? "Take the next step when you’re ready, in any order. Or keep writing below." : "All five steps are written. Return to your tasks any time."}</p>
+    ${n <= 1 ? `<button class="chip out" style="align-self:flex-start" data-act="journal-off" data-id="${e.id}">Not a journal entry</button>` : ""}
     ${!e.reflection && S.sample ? `<div class="chips"><button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Reflect on it with the Qur’an</button></div>` : ""}</section>`;
 }
 function stepComposer(e, s) {
@@ -3352,7 +3355,8 @@ document.addEventListener("click", async ev => {
   const a = b.dataset.act, e = b.dataset.id && byId(b.dataset.id);
   const focus = sel => setTimeout(() => { const t = document.querySelector(sel); if (t) { t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (x) {} t.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 40);
   switch (a) {
-    case "journal-new": S.draftKind = "journal"; S.draftPrompt = ""; location.hash = "#write"; break;
+    case "journal-new": S.draftKind = "journal"; S.draftPrompt = ""; S.jfresh = location.hash !== "#write"; location.hash = "#write"; if (!S.jfresh) render(); break;
+    case "journal-off": if (e) { e.mode = null; e.jauto = false; e.offer = e.offer0 || "Would you like to reflect on it together?"; if (S.jstep && S.jstep.id === e.id) S.jstep = null; await Store.putEntry(e); } break;
     case "kind-journal": { const t = document.querySelector("#w-text"); if (t) S.draft = t.value; S.draftKind = S.draftKind === "journal" ? "" : "journal"; render(); break; }
     case "journal-mode": if (e) { e.mode = "journal"; e.j = e.j || {}; if (e.kind !== "crisis") e.kind = "journal"; await Store.putEntry(e); } break;
     case "jstep": if (e && b.dataset.k !== "day") { if (!isJournal(e)) { e.mode = "journal"; e.j = e.j || {}; } S.jstep = { id: e.id, k: b.dataset.k }; S.edit = null; render(); focus("#j-text"); } break;
