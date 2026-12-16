@@ -239,7 +239,11 @@ button.lday.on{background:var(--ol50)}
 .jhelp{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:15px;color:var(--muted)}
 .jt{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid var(--line);cursor:pointer;font-size:16px}
 .jt input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--ol600)}
-.jt.done span{text-decoration:line-through;color:var(--muted)}
+.jt.done .tt{text-decoration:line-through;color:var(--muted)}.jt a.tt{color:inherit;text-decoration:none}.jt{cursor:default;align-items:center}.jt .jx{flex:none;width:30px;height:30px;border:0;background:none;color:var(--muted);border-radius:15px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.jt .jx:hover{background:var(--ol50);color:var(--ink)}
+.rstep{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}.rk{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--ol800)}.rn{width:24px;height:24px;border-radius:12px;background:var(--ol600);color:var(--onacc);display:inline-flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:0}
+.fmt{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}.fb{min-width:40px;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:600 15px/1 inherit;cursor:pointer}.fb:active{background:var(--ol50)}.fb-i{font-style:italic}.fb-check{font-size:18px}
+.nt{display:flex;flex-direction:column;gap:8px;white-space:normal}.nt p{margin:0}.nt ul,.nt ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px}.nt ul.chk{list-style:none;padding-left:0}.nt ul.chk li{display:flex;gap:10px;align-items:flex-start}.nt ul.chk input{flex:none;width:19px;height:19px;margin-top:3px;accent-color:var(--ol600)}.nt ul.chk li.on span{text-decoration:line-through;opacity:.65}.nt .nh1{font-size:1.25em;font-weight:700;color:var(--ink)}.nt .nh2{font-size:1.08em;font-weight:700;color:var(--ink)}.me .nt .nh1,.me .nt .nh2{color:inherit}.me .nt ul.chk input{accent-color:#fff}
+.srcl{display:flex;gap:8px;align-items:center;text-align:left;font:inherit;font-size:14px;color:var(--ol800);background:var(--ol50);border:0;border-radius:12px;padding:8px 12px;text-decoration:none;cursor:pointer}.srcl b{font-weight:600;color:var(--ink)}
 .swp{position:relative;overflow:hidden;border-radius:18px;touch-action:pan-y}
 .swp>a{position:relative;z-index:1;transition:transform .22s ease;will-change:transform}
 .swp>a.res{background:var(--bg)}
@@ -311,7 +315,7 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="c77616f8310f";</script>
+<script>window.BUILD_ID="bff984821196";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=3315120e84"></script>
 <script>
@@ -856,6 +860,7 @@ function render() {
   catch (err) { console.error(err); [title, back, tab, html] = ["Companion", "#chat", "", `<div class="card fcol"><p>This screen couldn’t open.</p><p class="muted small">${esc(String(err && err.message || err))}</p><a class="btn" href="#chat">Go to your journal</a></div>`]; }
   $("#top").innerHTML = topHTML(title, back); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
+  if (typeof myReflections === "function") html += myReflections(r);
   if (S.loaded && SHAREABLE.test(r) && shareFor(r)) html += `<div class="row" style="margin-top:6px">${shareButton(r, r.startsWith("virtue-") ? "Share this virtue" : r.startsWith("truth-") ? "Share this truth" : "Share this study")}</div>`;
   const split = isWide() && (r === "chat" || r.startsWith("entry-"));
   if (split) html = `<div class="split"><aside class="convs" aria-label="Your conversations">${convList(r)}</aside><div class="convmain">${html}</div></div>`;
@@ -962,6 +967,7 @@ ${S.draftKind === "journal" ? `<p class="muted small">Start with your day. Grati
 ${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
 <div class="row" style="align-items:center"><label for="w-text" class="serif sp" style="font-size:23px;color:var(--ink)">What’s on your mind and heart today?</label><button class="savetop" data-act="save" aria-label="Save entry">${svg("check", 18, 2.4)} Save</button></div>
+${fmtBar("w-text")}
 <textarea id="w-text" class="big" placeholder="Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion.">${esc(S.draft)}</textarea>
 <p id="mic-partial" class="muted" aria-live="polite"></p>
 <div><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
@@ -1000,6 +1006,7 @@ function viewEntry(e) {
   const r = e.reflection;
   return `${sessionNotes(e)}${e.kind === "identity" ? identityHeader(e) : `<article class="card" style="display:flex;flex-direction:column;gap:8px">
   <div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(e.created))} · ${esc(fmtTime(e.created))}</p>${pinButton(e)}</div>
+  ${ctxBack(e)}
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   ${entryBody(e)}
   ${(e.themes || []).length ? `<div class="chips">${e.themes.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
@@ -1038,7 +1045,7 @@ function reflectionHTML(e) {
   ${r.hadith ? `<blockquote class="hadith" style="margin:0"><span class="lab">${/Nahj|al-Kāfī/.test(r.hadith.ref) ? "IMAM ʿALĪ" : "THE PROPHET ﷺ"}</span><q>${esc(r.hadith.text)}</q><cite>${esc(r.hadith.ref)}</cite></blockquote>` : ""}
   ${r.witness ? `<p class="muted">${esc(r.witness)}</p>` : ""}
   ${r.remember ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Words to carry</p><p style="margin-top:4px">${esc(r.remember)}</p></div>` : ""}
-  ${r.virtue && VIRT.find(x => x.n === r.virtue) ? (vv => `<a class="chip gold" href="#virtue-${vv.n}" style="align-self:flex-start;text-decoration:none">The virtue this forms: ${esc(vv.ar)} · ${esc(vv.en)}</a>`)(VIRT.find(x => x.n === r.virtue)) : ""}`)}
+  ${r.virtue && VIRT.find(x => x.n === r.virtue) ? (vv => `<a class="chip gold" href="#virtue-${vv.n}" style="align-self:flex-start;text-decoration:none">The virtue this forms: ${esc(vv.en)} · ${esc(vv.ar)}</a>`)(VIRT.find(x => x.n === r.virtue)) : ""}`)}
 ${steps.length ? `<section style="display:flex;flex-direction:column;gap:8px"><h2>Choose a faithful response</h2>
   <p class="muted">None of these earn your worth. They express it.</p>
   ${steps.map((s, i) => `<button class="step" role="checkbox" aria-checked="${s.picked}" data-act="pick" data-id="${e.id}" data-i="${i}" ${e.added ? "disabled" : ""}>
@@ -1089,14 +1096,12 @@ function vseenNow() {
 }
 function lessonReading(v) {
   const l = v.lesson, m = l.mine, seen = vseenNow()[v.n];
-  const chs = m ? [...new Set(m.chs)].map(c => "Chapter " + c).join(", ") : "";
   return `<article class="card reading" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Virtue Reading and Reflections</p>
     <p class="muted small">A lesson to study and return to. Read it slowly, practice it, and come back whenever you need it.${seen && seen !== today() ? " You first opened it on " + esc(new Date(seen + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric" })) + "." : ""}</p>
     <p class="kick" style="color:var(--ol800);margin-top:6px">What God makes clear</p>${l.god.map(p => `<p>${rich(p)}</p>`).join("")}
     <p class="kick" style="color:var(--ol800);margin-top:10px">A life that shows it</p>
     <p class="muted small">From scripture and the lives of the prophets.</p>${l.life.map(p => `<p>${rich(p)}</p>`).join("")}
-    ${m ? `<aside class="mine" aria-label="A personal reflection from the author"><p class="kick">A personal reflection from the author</p>
-      <p class="muted small">${esc(m.ctx)}. Ramsey’s own experience, ${m.own === false ? "written with him for this lesson" : "in his own words"} from his book <i>Entrusted</i>${chs ? " (" + chs + ")" : ""}. It is not scripture.</p>
+    ${m ? `<aside class="mine" aria-label="A personal reflection from the book Entrusted"><p class="kick">A personal reflection from the book <i>Entrusted</i></p>
       ${m.text.map(p => `<p>${rich(p)}</p>`).join("")}
       ${l.line ? `<p class="serif" style="font-size:19px;font-style:italic;color:var(--ink);margin-top:10px">${rich(l.line)}</p>` : ""}</aside>`
     : l.line ? `<p class="serif" style="font-size:20px;font-style:italic;color:var(--ink);text-align:center;margin-top:12px">${rich(l.line)}</p>` : ""}
@@ -1125,16 +1130,15 @@ function viewVirtues() {
   return `<p class="muted">Forty lessons for forming character before God. Take one a day for forty days, or open any of them whenever life calls for it. They are meant to be studied, practiced and returned to, again and again.</p>
   <a class="card" href="#virtue-${next.n}" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
     <p class="kick">${count >= VIRT.length ? "Return to the beginning" : count ? "Your next virtue" : "Begin here"} · Virtue ${next.n} of 40</p>
-    <h3>${esc(next.ar)}</h3><p style="font-size:16px;color:var(--muted)">${esc(next.en)}</p>
+    <h3>${esc(next.en)}</h3><p style="font-size:16px;color:var(--muted)">${esc(next.ar)}</p>
     <p class="serif" style="font-size:19px;line-height:1.3;color:var(--ink)">${esc(next.def)}</p>
     <span class="btn" style="margin-top:6px">${count >= VIRT.length ? "Study it again" : "Open today’s virtue"}</span></a>
   ${fams.map((f, fi) => `<section class="card"><p class="kick">Family ${fi + 1}</p><h2 style="margin:2px 0 6px">${esc(f)}</h2>
     ${VIRT.filter(v => v.fam === f).map(v => `<a class="day${seen[v.n] ? " seen" : ""}" href="#virtue-${v.n}" style="border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px">
-      <span class="n">${seen[v.n] ? svg("check", 16, 2.4) : v.n}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(v.ar)}</span><span class="muted small">${esc(v.en)}</span></span>${svg("chev", 18)}</a>`).join("")}</section>`).join("")}
+      <span class="n">${seen[v.n] ? svg("check", 16, 2.4) : v.n}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(v.en)}</span><span class="muted small">${esc(v.ar)}</span></span>${svg("chev", 18)}</a>`).join("")}</section>`).join("")}
   <p class="note">Hadith and Nahj al-Balāgha numbers in this database are still being checked against their editions.</p>`;
 }
 function viewVirtue(v) {
-  const st = (S.vsteps || {})[v.n] || 0;
   const prev = VIRT.find(x => x.n === v.n - 1), next = VIRT.find(x => x.n === v.n + 1);
   const hadith = lines(v.hadith).map(h => { const ali = /Imam|Nahj|ʿAlī|al-Kāfī/.test(h); return `<blockquote class="hadith" style="margin:0"><span class="lab">${ali ? "IMAM ʿALĪ" : "THE PROPHET ﷺ"}</span><p style="margin-top:4px;color:var(--green);font-size:15px">${esc(h.replace(/^(Hadith|Imam ʿAlī, )\s*:?\s*/, ""))}</p></blockquote>`; }).join("");
   const body = [
@@ -1152,14 +1156,12 @@ function viewVirtue(v) {
      <p class="serif" style="font-size:18px;font-style:italic;color:var(--ol800)">In His name. Carry the trust. Release the rest.</p>`,
     `<p>Tonight, write one honest line: where did ${esc(v.en.toLowerCase())} appear, where did I resist, what needs repair?</p>
      <p class="serif" style="font-size:20px;color:var(--ink)">${esc(v.question)}</p>
-     <button class="btn" data-act="writeprompt" data-p="${esc(v.ar + " · " + v.en + ": " + v.question)}">Write tonight’s line</button>`
-  ][st];
+     <button class="btn" data-act="writeprompt" data-p="${esc(v.en + " (" + v.ar + "): " + v.question)}">Write tonight’s line</button>`
+  ];
   const deeper = [["Shared prophetic stories", v.stories], ["Torah, Psalms and Gospel", wantsBible() ? v.bible : ""], ["Harvard Classics and Western thinkers", [v.classics, v.franklin].filter(Boolean).join("\n\n")], ["Christian voices", v.christian && wantsBible() ? v.christian : ""], ["Modern psychology", v.psych], ["Islamic psychology", v.ipsych], ["The Seven Truths", v.truths]].filter(x => x[1]);
   return `<div class="rd-grid"><div class="rd-side"><article class="card" style="display:flex;flex-direction:column;gap:12px">
-    <div><p class="kick">Virtue ${v.n} of 40 · ${esc(v.fam)}</p><h3 style="margin-top:4px">${esc(v.ar)}</h3><p class="muted" style="font-size:16px">${esc(v.en)}</p></div>
-    <ol class="rs">${VSTEPS.map((s, i) => `<li class="${i < st ? "done" : i === st ? "on" : ""}"><button data-act="vstep" data-n="${v.n}" data-i="${i}" aria-label="${s}" ${i === st ? 'aria-current="step"' : ""}>${i < st ? svg("check", 14, 2.6) : i + 1}</button><span>${s}</span></li>`).join("")}</ol>
-    <div style="display:flex;flex-direction:column;gap:10px">${body}</div>
-    ${st < 4 ? `<button class="btn sec" data-act="vstep" data-n="${v.n}" data-i="${st + 1}">Next: ${VSTEPS[st + 1]}</button>` : ""}
+    <div><p class="kick">Virtue ${v.n} of 40 · ${esc(v.fam)}</p><h3 style="margin-top:4px">${esc(v.en)}</h3><p class="muted" style="font-size:16px">${esc(v.ar)}</p></div>
+    ${VSTEPS.map((s, i) => `<section class="rstep" aria-label="${s}"><p class="rk"><span class="rn">${i + 1}</span>${s}</p><div style="display:flex;flex-direction:column;gap:10px">${body[i]}</div></section>`).join("")}
   </article></div><div class="rd-main">
   ${v.lesson ? lessonReading(v) : (v.exp || []).length ? `<article class="card reading" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Virtue Reading and Reflections</p>
     ${v.exp.map(x => `${x.title ? `<h2>${esc(x.title)}</h2>` : ""}
@@ -1220,7 +1222,7 @@ function viewSearch() {
     res = grp("Glossary", gl.length, gl.slice(0, 40).map((g, i) => glossItem(g, i < 3 && fold(g.t).includes(fq))).join(""))
       + grp("Your journal and chats", ents.length, ents.map(e => swipeRow(e.id, `<a class="res" href="#entry-${e.id}"><span class="k">${esc(KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${snip(e.text, ql)}</span></a>`)).join(""))
       + grp("Reading guide", days.length, days.map(d => `<a class="res" href="#day-${d.day}"><span class="k">Day ${d.day}</span><span class="t">${esc(d.title)}</span></a>`).join(""))
-      + grp("Virtues", vir.length, vir.map(v => `<a class="res" href="#virtue-${v.n}"><span class="k">Virtue ${v.n}</span><span class="t">${esc(v.ar)} · ${esc(v.en)}</span><span class="x">${esc(v.def)}</span></a>`).join(""))
+      + grp("Virtues", vir.length, vir.map(v => `<a class="res" href="#virtue-${v.n}"><span class="k">Virtue ${v.n}</span><span class="t">${esc(v.en)} · ${esc(v.ar)}</span><span class="x">${esc(v.def)}</span></a>`).join(""))
       + grp("Truths", tr.length, tr.map(t => `<a class="res" href="#truth-${t.number}"><span class="k">Truth ${t.number}</span><span class="t">${esc(t.title)}</span></a>`).join(""))
       + `<section id="s-quran"><p class="muted dots">Searching the Qur’an</p></section>` + grp("Verses in the book", vs.length, vs.map(v => `<div class="res"><span class="k">Qur’an ${esc(v.ref)}</span><span class="t serif" style="font-weight:500;font-size:17px">${esc(v.text)}</span></div>`).join(""))
       + grp("Hadith and sayings", hs.length, hs.map(h => `<div class="res"><span class="k">${esc(h.ref)}</span><span class="t" style="font-weight:500">${esc(h.text)}</span></div>`).join(""))
@@ -1245,7 +1247,7 @@ function snip(t, ql) { const s = String(t); const i = s.toLowerCase().indexOf(ql
 
 function viewProfile() {
   const rem = S.entries.filter(e => e.title);
-  return `${nameCard()}<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
+  return `<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
   ${whoCard()}
   ${profileCards()}
@@ -1282,7 +1284,7 @@ document.addEventListener("click", async ev => {
   switch (a) {
     case "start": S.draft = (S.draft ? S.draft.trimEnd() + "\n\n" : "") + b.dataset.p; S.draftPrompt = ""; location.hash = "#write"; break;
     case "insert": { const t = $("#w-text"); t.value = (t.value ? t.value.trimEnd() + "\n\n" : "") + b.dataset.p; S.draft = t.value; t.focus(); t.setSelectionRange(t.value.length, t.value.length); break; }
-    case "writeprompt": S.draftPrompt = b.dataset.p; S.draft = ""; location.hash = "#write"; break;
+    case "writeprompt": S.draftPrompt = b.dataset.p; S.draft = ""; S.wctx = ctxFor(route()); location.hash = "#write"; break;
     case "save": {
       const text = ($("#w-text").value || "").trim(); if (!text) { toast("Write a few words first."); return; }
       if (S.saving) return; /* a second tap while the first save is still on its way */
@@ -1808,7 +1810,7 @@ function viewTruth(n) {
     ${k.further ? `<blockquote class="verse" style="margin:0" id="tv-more" data-r="${esc(k.further)}"><q class="dots"></q><cite><button class="vref" data-act="verse" data-r="${esc(k.further)}">Qur’an ${esc(k.further)}</button></cite></blockquote>` : ""}
     <p>${esc(k.ground)}</p></section>` : ""}
   <section class="card fcol"><h2>Live it</h2><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px">${t.intentions.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
-    ${cv ? `<a class="pcard" href="#virtue-${cv.n}" style="border-top:1px solid var(--line);padding-top:10px"><span class="sp"><span class="kick">The virtue it forms</span><span class="pl">${esc(cv.ar)} · ${esc(cv.en)}</span><span class="muted small">${esc(cv.def.slice(0, 120))}${cv.def.length > 120 ? "…" : ""}</span></span>${svg("chev", 18)}</a>` : ""}
+    ${cv ? `<a class="pcard" href="#virtue-${cv.n}" style="border-top:1px solid var(--line);padding-top:10px"><span class="sp"><span class="kick">The virtue it forms</span><span class="pl">${esc(cv.en)} · ${esc(cv.ar)}</span><span class="muted small">${esc(cv.def.slice(0, 120))}${cv.def.length > 120 ? "…" : ""}</span></span>${svg("chev", 18)}</a>` : ""}
     ${k && k.vlist.length > 1 ? `<div class="chips">${k.vlist.filter(x => +x !== k.virtue).map(x => VIRT.find(v => v.n === +x)).filter(Boolean).map(v => `<a class="chip" href="#virtue-${v.n}">${esc(v.en)}</a>`).join("")}</div>` : ""}</section>
   ${k && k.cases.length ? `<section class="card fcol"><h2>In real life</h2>${k.cases.map(c => `<div class="soft fcol" style="gap:6px"><p class="serif" style="font-size:18px;color:var(--ink)">“${esc(c.w)}”</p><p>${esc(c.reply)}</p><p class="small"><b style="color:var(--ol800)">One faithful action:</b> ${esc(c.act)}</p></div>`).join("")}</section>` : ""}
   ${k ? `<section class="card fcol"><h2>Words to carry</h2><p><b style="color:var(--ink)">${esc(k.rem)}</b> · ${esc(k.remen)}</p>
@@ -1999,7 +2001,7 @@ function qBar() {
 
 /* ---------- smart Chat: the center button knows where you are ---------- */
 function ctxFor(r) {
-  if (r.startsWith("virtue-")) { const v = VIRT.find(x => x.n === +r.slice(7)); if (v) return { kind: "virtue", n: v.n, label: `Virtue ${v.n} · ${v.ar} · ${v.en}`, text: v.def, prompts: [`Where ${v.en.toLowerCase()} showed up in my day: `, `Where I’m struggling to live ${v.en.toLowerCase()}: `, `A question about ${v.en.toLowerCase()}: `] }; }
+  if (r.startsWith("virtue-")) { const v = VIRT.find(x => x.n === +r.slice(7)); if (v) return { kind: "virtue", n: v.n, label: `Virtue ${v.n} · ${v.en} · ${v.ar}`, text: v.def, prompts: [`Where ${v.en.toLowerCase()} showed up in my day: `, `Where I’m struggling to live ${v.en.toLowerCase()}: `, `A question about ${v.en.toLowerCase()}: `] }; }
   if (r.startsWith("truth-")) { const t = TRUTHS.find(x => +x.number === +r.slice(6)); if (t) return { kind: "truth", n: +t.number, label: `Truth ${t.number} · ${t.title}`, text: t.subtitle, prompts: [`Where I lived “${t.title}” today: `, "Where I drifted from it: ", "Help me understand this truth: "] }; }
   if (r.startsWith("study-")) { const x = studyBySurah(+r.slice(6)); if (x) return { kind: "study", n: x.surah, label: `Studying ${x.name}`, text: firstSentences(x.summary, 2), prompts: studyPrompts(x) }; }
   if (r.startsWith("surah-")) { const n = +r.slice(6); const a = S.qa && S.qa.s === n ? S.qa.a : S.vsel && S.vsel.s === n ? S.vsel.a : null; if (a) return verseCtx(n, a); const s = sName(n); if (s) return { kind: "surah", n, label: `Reading ${s[2]}`, text: s[3], prompts: [`What ${s[2]} is stirring in me: `, "A question about this surah: "] }; }
@@ -3281,6 +3283,7 @@ function stepComposer(e, s) {
     <label for="j-text" class="serif" style="font-size:21px;line-height:1.25;color:var(--ink)">${esc(s.head)}</label>
     ${s.help.length > 1 ? `<ul class="jhelp">${s.help.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : `<p class="muted" style="font-size:15px">${esc(s.help[0])}</p>`}
     ${s.rule ? `<p class="small" style="color:var(--ol800)"><b>Rule:</b> ${esc(s.rule)}</p>` : ""}
+    ${fmtBar("j-text")}
     <textarea id="j-text" class="big" style="min-height:170px" placeholder="${esc(s.ph || "")}"></textarea>
     ${s.foot ? `<p class="serif" style="font-style:italic;color:var(--ol800)">${esc(s.foot)}</p>` : ""}
     <div class="row"><button class="btn sp" data-act="jstep-save" data-id="${e.id}" data-k="${s.k}">Save this step</button><button class="btn sec" data-act="jstep-cancel" style="width:auto">Cancel</button></div></section>`;
@@ -3293,15 +3296,16 @@ function tasksCard(e) {
     <p class="serif" style="font-style:italic;color:var(--ol800);margin-top:4px">If only half of this gets done, I am still aligned.</p>
     <button class="mini" data-act="jstep" data-id="${e.id}" data-k="tasks" style="align-self:flex-start">${svg("plus", 13)} Add tasks</button></section>`;
 }
-const taskRow = (e, t, i) => `<label class="jt${t.done ? " done" : ""}"><input type="checkbox" data-jtask="${i}" data-id="${e.id}"${t.done ? " checked" : ""}><span>${esc(t.text)}</span></label>`;
+const taskRow = (e, t, i, home) => `<div class="jt${t.done ? " done" : ""}"><input type="checkbox" data-jtask="${i}" data-id="${e.id}"${t.done ? " checked" : ""} aria-label="${esc(t.text)}">${home ? `<a class="sp tt" href="#entry-${e.id}">${esc(t.text)}</a>` : `<span class="sp tt">${esc(t.text)}</span>`}<button class="jx" data-act="jtask-del" data-id="${e.id}" data-i="${i}" aria-label="Delete this task">${svg("x", 14)}</button></div>`;
 /* Home: open tasks from recent journal entries */
 function homeTasks() {
-  const cut = Date.now() - 14 * 864e5;
-  const es = S.entries.filter(e => e.created > cut && (e.tasks || []).some(t => !t.done)).slice(0, 3);
-  if (!es.length) return "";
-  return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><p class="kick">My tasks</p>
-    ${es.map(e => `${es.length > 1 ? `<a class="muted small" href="#entry-${e.id}" style="margin-top:4px">${esc(e.title || "Journal entry")}</a>` : ""}${e.tasks.map((t, i) => t.done ? "" : taskRow(e, t, i)).join("")}`).join("")}
-    <p class="note" style="text-align:left;margin-top:4px">Expressions of who you already are. <a href="#entry-${es[0].id}">Open the journal entry</a></p></section>`;
+  /* Open tasks from every recent entry. A finished task stays, crossed off, until a new journal entry is started. */
+  const cut = Date.now() - 30 * 864e5, lastJ = Math.max(0, ...S.entries.filter(isJournal).map(e => e.created)), rows = []; let done = 0;
+  for (const e of S.entries) { if (e.created < cut) continue; (e.tasks || []).forEach((t, i) => { if (!t.done || (t.doneAt || 0) > lastJ) { rows.push(taskRow(e, t, i, true)); if (t.done) done++; } }); }
+  if (!rows.length) return "";
+  return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><div class="row" style="align-items:center"><p class="kick sp">My tasks</p>${done ? `<span class="muted small">${done} of ${rows.length} done</span>` : ""}</div>
+    ${rows.slice(0, 40).join("")}
+    <p class="note" style="text-align:left;margin-top:4px">Tap a task to open its journal entry. Finished tasks stay here, crossed off, until you start a new journal entry.</p></section>`;
 }
 function journalLine(e) {
   if (!isJournal(e)) return "";
@@ -3315,13 +3319,14 @@ const lastUserMsg = e => [...(e.thread || [])].reverse().find(m => m.role === "u
 const canEditEntry = e => e.kind !== "identity" && e.kind !== "crisis" && e.status !== "reading" && !S.busy[e.id] && !lastUserMsg(e);
 function editBox(e, val, what) {
   return `<div class="fcol" style="gap:8px;width:100%"><label class="kick" for="ed-text">Edit ${what}</label>
+    ${fmtBar("ed-text")}
     <textarea id="ed-text" class="big" style="min-height:150px">${esc(val)}</textarea>
     <div class="row"><button class="btn sp" data-act="edit-save" data-id="${e.id}">${S.sample ? "Save and ask again" : "Save"}</button><button class="btn sec" data-act="edit-cancel" style="width:auto">Cancel</button></div>
     ${S.sample ? `<p class="muted small">Your Companion will read the new version and respond again. Its earlier response to this is replaced.</p>` : ""}</div>`;
 }
 function entryBody(e) {
   if (S.edit && S.edit.id === e.id && S.edit.t === "entry") return editBox(e, e.text, "your entry");
-  return `<p style="white-space:pre-wrap">${esc(e.text)}</p>`;
+  return noteHtml(e.text, e.id, "entry");
 }
 function entryTools(e) {
   if (e.kind === "identity" || (S.edit && S.edit.id === e.id)) return "";
@@ -3330,7 +3335,7 @@ function entryTools(e) {
 function userBubble(e, m, last) {
   if (S.edit && S.edit.id === e.id && String(S.edit.t) === String(m.t)) return editBox(e, m.content, m.step && JSTEP[m.step] ? JSTEP[m.step].t.toLowerCase() : "your message");
   const st = m.step && JSTEP[m.step];
-  return `<div class="me">${st ? `<span class="me-k">${esc(st.t)}</span>` : ""}${esc(m.content)}</div>${last && !S.busy[e.id] && e.kind !== "crisis" ? `<div class="me-bar"><button class="mini" data-act="edit-msg" data-id="${e.id}" data-t="${m.t}">${svg("edit", 13)} Edit</button></div>` : ""}`;
+  return `<div class="me">${st ? `<span class="me-k">${esc(st.t)}</span>` : ""}${noteHtml(m.content, e.id, m.t)}</div>${last && !S.busy[e.id] && e.kind !== "crisis" ? `<div class="me-bar"><button class="mini" data-act="edit-msg" data-id="${e.id}" data-t="${m.t}">${svg("edit", 13)} Edit</button></div>` : ""}`;
 }
 function syncStep(e, m) { /* after a step message is written or edited, keep the checklist in step with it */
   if (m.step !== "tasks") return;
@@ -3356,6 +3361,7 @@ document.addEventListener("click", async ev => {
   const focus = sel => setTimeout(() => { const t = document.querySelector(sel); if (t) { t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (x) {} t.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 40);
   switch (a) {
     case "journal-new": S.draftKind = "journal"; S.draftPrompt = ""; S.jfresh = location.hash !== "#write"; location.hash = "#write"; if (!S.jfresh) render(); break;
+    case "jtask-del": if (e && e.tasks) { e.tasks.splice(+b.dataset.i, 1); await Store.putEntry(e); toast("Task removed."); render(); } break;
     case "journal-off": if (e) { e.mode = null; e.jauto = false; e.offer = e.offer0 || "Would you like to reflect on it together?"; if (S.jstep && S.jstep.id === e.id) S.jstep = null; await Store.putEntry(e); } break;
     case "kind-journal": { const t = document.querySelector("#w-text"); if (t) S.draft = t.value; S.draftKind = S.draftKind === "journal" ? "" : "journal"; render(); break; }
     case "journal-mode": if (e) { e.mode = "journal"; e.j = e.j || {}; if (e.kind !== "crisis") e.kind = "journal"; await Store.putEntry(e); } break;
@@ -3400,7 +3406,7 @@ document.addEventListener("click", async ev => {
 document.addEventListener("change", async ev => {
   const c = ev.target.closest("input[data-jtask]"); if (!c) return;
   const e = byId(c.dataset.id); const t = e && (e.tasks || [])[+c.dataset.jtask]; if (!t) return;
-  t.done = c.checked; t.doneAt = c.checked ? Date.now() : null; await Store.putEntry(e);
+  t.done = c.checked; t.doneAt = c.checked ? Date.now() : null; await Store.putEntry(e); render();
 });
 
 /* ---------- wide screens: one codebase that adapts ----------
@@ -3421,6 +3427,94 @@ function convList(r) {
 }
 (() => { const go = () => { if (typeof render === "function" && S.loaded) render(); };
   if (WIDE_Q.addEventListener) WIDE_Q.addEventListener("change", go); else if (WIDE_Q.addListener) WIDE_Q.addListener(go); })();
+
+/* ---------- Notes-style writing, tasks on the home screen, and returning to what you reflected on ----------
+   1. Notes-style writing. The text stays plain, exactly as typed (the Companion reads it as written):
+        - item      1. item      [ ] to do   [x] done      # Heading      **bold**   *italic*
+      The format bar types these marks; the entry shows them as lists, tick boxes and headings.
+   2. Every reflection remembers what it was written on (a verse, a virtue, a study, a day of the guide).
+      That page lists your reflections on it, and each reflection links back to it. */
+var NOTE_RX = { check: /^\s*(?:[-*•]\s+)?\[( |x|X)\]\s+(.*)$/, bullet: /^\s*[-*•]\s+(.*)$/, num: /^\s*(\d+)[.)]\s+(.*)$/, h1: /^#\s+(.*)$/, h2: /^##\s+(.*)$/ };
+var noteInline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*(?!\s)([^*]+?)\*(?=[\s).,;:!?]|$)/g, "$1<i>$2</i>");
+function noteHtml(text, id, key) {
+  const L = String(text || "").split("\n"); let out = "", kind = "", para = [];
+  const flush = () => { if (para.length) { out += `<p>${para.map(noteInline).join("<br>")}</p>`; para = []; } };
+  const to = k => { if (kind === k) return; flush(); if (kind) out += kind === "ol" ? "</ol>" : "</ul>"; if (k) out += k === "ol" ? "<ol>" : k === "chk" ? '<ul class="chk">' : "<ul>"; kind = k; };
+  L.forEach((l, i) => {
+    let m;
+    if ((m = l.match(NOTE_RX.check))) { to("chk"); const on = m[1] !== " "; out += `<li class="${on ? "on" : ""}"><input type="checkbox"${on ? " checked" : ""} ${id ? `data-nchk="${i}" data-id="${id}" data-k="${esc(String(key))}"` : "disabled"} aria-label="${esc(m[2])}"><span>${noteInline(m[2])}</span></li>`; }
+    else if ((m = l.match(NOTE_RX.h2))) { to(""); out += `<p class="nh2">${noteInline(m[1])}</p>`; }
+    else if ((m = l.match(NOTE_RX.h1))) { to(""); out += `<p class="nh1">${noteInline(m[1])}</p>`; }
+    else if ((m = l.match(NOTE_RX.num))) { to("ol"); out += `<li value="${+m[1]}">${noteInline(m[2])}</li>`; }
+    else if ((m = l.match(NOTE_RX.bullet))) { to("ul"); out += `<li>${noteInline(m[1])}</li>`; }
+    else if (!l.trim()) { to(""); flush(); }
+    else { if (kind) to(""); para.push(l); }
+  });
+  to(""); flush(); return `<div class="nt">${out}</div>`;
+}
+var FMT = [["h1", "Heading", "H"], ["bullet", "Bulleted list", "•"], ["num", "Numbered list", "1."], ["check", "Checklist", "☐"], ["b", "Bold", "B"], ["i", "Italic", "I"]];
+function fmtBar(target) {
+  return `<div class="fmt" role="toolbar" aria-label="Formatting">${FMT.map(([k, t, g]) => `<button type="button" class="fb fb-${k}" data-act="fmt" data-k="${k}" data-for="${target}" aria-label="${t}" title="${t}">${g}</button>`).join("")}</div>`;
+}
+function fmtApply(ta, k) {
+  const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+  if (k === "b" || k === "i") { const w = k === "b" ? "**" : "*"; const sel = v.slice(s, e) || (k === "b" ? "bold" : "italic"); ta.value = v.slice(0, s) + w + sel + w + v.slice(e); ta.setSelectionRange(s + w.length, s + w.length + sel.length); }
+  else {
+    const ls = v.lastIndexOf("\n", s - 1) + 1; let le = v.indexOf("\n", e); if (le < 0) le = v.length;
+    const strip = l => l.replace(/^\s*(?:#{1,2}\s+|(?:[-*•]\s+)?\[( |x|X)\]\s+|[-*•]\s+|\d+[.)]\s+)/, "");
+    const has = { h1: /^#\s+/, bullet: /^\s*[-*•]\s+(?!\[)/, num: /^\s*\d+[.)]\s+/, check: /^\s*(?:[-*•]\s+)?\[( |x|X)\]\s+/ }[k];
+    const block = v.slice(ls, le).split("\n"); const all = block.every(l => has.test(l));
+    const nb = block.map((l, i) => all ? strip(l) : ({ h1: "# ", bullet: "- ", num: (i + 1) + ". ", check: "[ ] " }[k]) + strip(l)).join("\n");
+    ta.value = v.slice(0, ls) + nb + v.slice(le); const pos = ls + nb.length; ta.setSelectionRange(pos, pos);
+  }
+  ta.dispatchEvent(new Event("input", { bubbles: true })); ta.focus();
+}
+document.addEventListener("pointerdown", ev => { if (ev.target.closest && ev.target.closest(".fb")) ev.preventDefault(); });
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-act="fmt"]'); if (!b) return; ev.preventDefault(); const ta = document.getElementById(b.dataset.for); if (ta) fmtApply(ta, b.dataset.k); });
+/* Enter continues a list; Enter on an empty item ends it. (The short reply box sends on Enter, so it is left alone.) */
+document.addEventListener("keydown", ev => {
+  if (ev.key !== "Enter" || ev.shiftKey || ev.isComposing) return; const ta = ev.target;
+  if (!ta || ta.tagName !== "TEXTAREA" || !/^(w-text|j-text|ed-text)$/.test(ta.id)) return;
+  const v = ta.value, s = ta.selectionStart; if (s !== ta.selectionEnd) return;
+  const ls = v.lastIndexOf("\n", s - 1) + 1; const m = v.slice(ls, s).match(/^(\s*)(?:((?:[-*•]\s+)?\[(?: |x|X)\]\s+)|([-*•]\s+)|(\d+)([.)])\s+)(.*)$/); if (!m) return;
+  ev.preventDefault();
+  if (!m[6].trim()) { ta.value = v.slice(0, ls) + v.slice(s); ta.setSelectionRange(ls, ls); }
+  else { const ins = "\n" + m[1] + (m[2] ? "[ ] " : m[3] ? m[3] : (+m[4] + 1) + m[5] + " "); ta.value = v.slice(0, s) + ins + v.slice(s); ta.setSelectionRange(s + ins.length, s + ins.length); }
+  ta.dispatchEvent(new Event("input", { bubbles: true }));
+});
+/* ticking a box inside a saved entry or message */
+document.addEventListener("change", async ev => {
+  const c = ev.target.closest && ev.target.closest("input[data-nchk]"); if (!c) return;
+  const e = byId(c.dataset.id); if (!e) return; const k = c.dataset.k, i = +c.dataset.nchk;
+  const flip = t => { const L = String(t).split("\n"); if (L[i] != null) L[i] = L[i].replace(/\[( |x|X)\]/, c.checked ? "[x]" : "[ ]"); return L.join("\n"); };
+  if (k === "entry") e.text = flip(e.text); else { const m = (e.thread || []).find(x => String(x.t) === k); if (m) m.content = flip(m.content); }
+  await Store.putEntry(e); render();
+});
+
+/* ---------- returning to what you reflected on ---------- */
+function ctxMatch(c, x) { if (!c || !x || c.kind !== x.kind) return false; if (c.kind === "verse") return c.ref === x.ref; if (c.n != null || x.n != null) return String(c.n) === String(x.n); return true; }
+function reflectionsOn(r) {
+  const m = /^(surah|study)-(\d+)$/.exec(r);
+  if (m) return S.entries.filter(e => e.ctx && ((/^(surah|study)$/.test(e.ctx.kind) && String(e.ctx.n) === m[2]) || (e.ctx.kind === "verse" && String(e.ctx.ref).split(":")[0] === m[2])));
+  const c = ctxFor(r); return c ? S.entries.filter(e => e.ctx && ctxMatch(c, e.ctx)) : [];
+}
+function myReflections(r) {
+  if (r === "write" || !S.loaded) return ""; const es = reflectionsOn(r); if (!es.length) return "";
+  const plain = t => String(t || "").replace(/^\s*(?:#{1,2}\s+|(?:[-*•]\s+)?\[( |x|X)\]\s+|[-*•]\s+|\d+[.)]\s+)/gm, "").replace(/\*\*/g, "");
+  const all = S.reflAll === r, snip = t => { t = plain(t).replace(/\s+/g, " ").trim(); return t.length > 140 ? t.slice(0, 139) + "…" : t; };
+  return `<section class="card fcol" style="gap:2px" aria-label="Your reflections here"><p class="kick">Your reflections here · ${es.length}</p>
+    <p class="muted small" style="margin-bottom:4px">Everything you have written or asked from this page. Open one to return to it.</p>
+    ${es.slice(0, all ? 200 : 5).map(e => `<a class="res" href="#entry-${e.id}"><span class="k">${esc(fmtDate(e.created))}${e.ctx.kind === "verse" ? " · Qur’an " + esc(e.ctx.ref) : ""}</span><span class="t">${esc(e.title || firstWords(plain(e.text)))}</span><span class="x">${esc(snip(e.text))}</span></a>`).join("")}
+    ${es.length > 5 && !all ? `<button class="mini" data-act="refl-all" style="align-self:flex-start;margin-top:6px">Show all ${es.length}</button>` : ""}</section>`;
+}
+function ctxBack(e) {
+  const c = e.ctx; if (!c || !c.label) return "";
+  const href = { virtue: "#virtue-" + c.n, truth: "#truth-" + c.n, study: "#study-" + c.n, surah: "#surah-" + c.n, day: "#day-" + c.n, quran: "#quran", book: "#book" }[c.kind] || "";
+  const n = S.entries.filter(x => x.id !== e.id && x.ctx && ctxMatch(c, x.ctx)).length;
+  const inner = `${svg("back", 13)}<span>Written on <b>${esc(c.label)}</b>${n ? ` · ${n} more of yours there` : ""}</span>`;
+  return c.kind === "verse" ? `<button class="srcl" data-act="goverse" data-r="${esc(c.ref)}">${inner}</button>` : href ? `<a class="srcl" href="${href}">${inner}</a>` : `<p class="srcl">${inner}</p>`;
+}
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-act="refl-all"]'); if (b) { S.reflAll = route(); render(); } });
 
 }
 </script>

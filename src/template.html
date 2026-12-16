@@ -220,7 +220,11 @@ button.lday.on{background:var(--ol50)}
 .jhelp{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:15px;color:var(--muted)}
 .jt{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid var(--line);cursor:pointer;font-size:16px}
 .jt input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--ol600)}
-.jt.done span{text-decoration:line-through;color:var(--muted)}
+.jt.done .tt{text-decoration:line-through;color:var(--muted)}.jt a.tt{color:inherit;text-decoration:none}.jt{cursor:default;align-items:center}.jt .jx{flex:none;width:30px;height:30px;border:0;background:none;color:var(--muted);border-radius:15px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.jt .jx:hover{background:var(--ol50);color:var(--ink)}
+.rstep{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:10px}.rk{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--ol800)}.rn{width:24px;height:24px;border-radius:12px;background:var(--ol600);color:var(--onacc);display:inline-flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:0}
+.fmt{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}.fb{min-width:40px;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:600 15px/1 inherit;cursor:pointer}.fb:active{background:var(--ol50)}.fb-i{font-style:italic}.fb-check{font-size:18px}
+.nt{display:flex;flex-direction:column;gap:8px;white-space:normal}.nt p{margin:0}.nt ul,.nt ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px}.nt ul.chk{list-style:none;padding-left:0}.nt ul.chk li{display:flex;gap:10px;align-items:flex-start}.nt ul.chk input{flex:none;width:19px;height:19px;margin-top:3px;accent-color:var(--ol600)}.nt ul.chk li.on span{text-decoration:line-through;opacity:.65}.nt .nh1{font-size:1.25em;font-weight:700;color:var(--ink)}.nt .nh2{font-size:1.08em;font-weight:700;color:var(--ink)}.me .nt .nh1,.me .nt .nh2{color:inherit}.me .nt ul.chk input{accent-color:#fff}
+.srcl{display:flex;gap:8px;align-items:center;text-align:left;font:inherit;font-size:14px;color:var(--ol800);background:var(--ol50);border:0;border-radius:12px;padding:8px 12px;text-decoration:none;cursor:pointer}.srcl b{font-weight:600;color:var(--ink)}
 .swp{position:relative;overflow:hidden;border-radius:18px;touch-action:pan-y}
 .swp>a{position:relative;z-index:1;transition:transform .22s ease;will-change:transform}
 .swp>a.res{background:var(--bg)}
@@ -562,6 +566,7 @@ function render() {
   catch (err) { console.error(err); [title, back, tab, html] = ["Companion", "#chat", "", `<div class="card fcol"><p>This screen couldn’t open.</p><p class="muted small">${esc(String(err && err.message || err))}</p><a class="btn" href="#chat">Go to your journal</a></div>`]; }
   $("#top").innerHTML = topHTML(title, back); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
+  if (typeof myReflections === "function") html += myReflections(r);
   if (S.loaded && SHAREABLE.test(r) && shareFor(r)) html += `<div class="row" style="margin-top:6px">${shareButton(r, r.startsWith("virtue-") ? "Share this virtue" : r.startsWith("truth-") ? "Share this truth" : "Share this study")}</div>`;
   const split = isWide() && (r === "chat" || r.startsWith("entry-"));
   if (split) html = `<div class="split"><aside class="convs" aria-label="Your conversations">${convList(r)}</aside><div class="convmain">${html}</div></div>`;

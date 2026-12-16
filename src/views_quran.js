@@ -151,7 +151,7 @@ function qBar() {
 
 /* ---------- smart Chat: the center button knows where you are ---------- */
 function ctxFor(r) {
-  if (r.startsWith("virtue-")) { const v = VIRT.find(x => x.n === +r.slice(7)); if (v) return { kind: "virtue", n: v.n, label: `Virtue ${v.n} · ${v.ar} · ${v.en}`, text: v.def, prompts: [`Where ${v.en.toLowerCase()} showed up in my day: `, `Where I’m struggling to live ${v.en.toLowerCase()}: `, `A question about ${v.en.toLowerCase()}: `] }; }
+  if (r.startsWith("virtue-")) { const v = VIRT.find(x => x.n === +r.slice(7)); if (v) return { kind: "virtue", n: v.n, label: `Virtue ${v.n} · ${v.en} · ${v.ar}`, text: v.def, prompts: [`Where ${v.en.toLowerCase()} showed up in my day: `, `Where I’m struggling to live ${v.en.toLowerCase()}: `, `A question about ${v.en.toLowerCase()}: `] }; }
   if (r.startsWith("truth-")) { const t = TRUTHS.find(x => +x.number === +r.slice(6)); if (t) return { kind: "truth", n: +t.number, label: `Truth ${t.number} · ${t.title}`, text: t.subtitle, prompts: [`Where I lived “${t.title}” today: `, "Where I drifted from it: ", "Help me understand this truth: "] }; }
   if (r.startsWith("study-")) { const x = studyBySurah(+r.slice(6)); if (x) return { kind: "study", n: x.surah, label: `Studying ${x.name}`, text: firstSentences(x.summary, 2), prompts: studyPrompts(x) }; }
   if (r.startsWith("surah-")) { const n = +r.slice(6); const a = S.qa && S.qa.s === n ? S.qa.a : S.vsel && S.vsel.s === n ? S.vsel.a : null; if (a) return verseCtx(n, a); const s = sName(n); if (s) return { kind: "surah", n, label: `Reading ${s[2]}`, text: s[3], prompts: [`What ${s[2]} is stirring in me: `, "A question about this surah: "] }; }

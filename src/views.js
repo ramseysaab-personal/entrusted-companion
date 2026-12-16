@@ -48,6 +48,7 @@ ${S.draftKind === "journal" ? `<p class="muted small">Start with your day. Grati
 ${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
 <div class="row" style="align-items:center"><label for="w-text" class="serif sp" style="font-size:23px;color:var(--ink)">What’s on your mind and heart today?</label><button class="savetop" data-act="save" aria-label="Save entry">${svg("check", 18, 2.4)} Save</button></div>
+${fmtBar("w-text")}
 <textarea id="w-text" class="big" placeholder="Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion.">${esc(S.draft)}</textarea>
 <p id="mic-partial" class="muted" aria-live="polite"></p>
 <div><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
@@ -86,6 +87,7 @@ function viewEntry(e) {
   const r = e.reflection;
   return `${sessionNotes(e)}${e.kind === "identity" ? identityHeader(e) : `<article class="card" style="display:flex;flex-direction:column;gap:8px">
   <div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(e.created))} · ${esc(fmtTime(e.created))}</p>${pinButton(e)}</div>
+  ${ctxBack(e)}
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   ${entryBody(e)}
   ${(e.themes || []).length ? `<div class="chips">${e.themes.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
@@ -124,7 +126,7 @@ function reflectionHTML(e) {
   ${r.hadith ? `<blockquote class="hadith" style="margin:0"><span class="lab">${/Nahj|al-Kāfī/.test(r.hadith.ref) ? "IMAM ʿALĪ" : "THE PROPHET ﷺ"}</span><q>${esc(r.hadith.text)}</q><cite>${esc(r.hadith.ref)}</cite></blockquote>` : ""}
   ${r.witness ? `<p class="muted">${esc(r.witness)}</p>` : ""}
   ${r.remember ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Words to carry</p><p style="margin-top:4px">${esc(r.remember)}</p></div>` : ""}
-  ${r.virtue && VIRT.find(x => x.n === r.virtue) ? (vv => `<a class="chip gold" href="#virtue-${vv.n}" style="align-self:flex-start;text-decoration:none">The virtue this forms: ${esc(vv.ar)} · ${esc(vv.en)}</a>`)(VIRT.find(x => x.n === r.virtue)) : ""}`)}
+  ${r.virtue && VIRT.find(x => x.n === r.virtue) ? (vv => `<a class="chip gold" href="#virtue-${vv.n}" style="align-self:flex-start;text-decoration:none">The virtue this forms: ${esc(vv.en)} · ${esc(vv.ar)}</a>`)(VIRT.find(x => x.n === r.virtue)) : ""}`)}
 ${steps.length ? `<section style="display:flex;flex-direction:column;gap:8px"><h2>Choose a faithful response</h2>
   <p class="muted">None of these earn your worth. They express it.</p>
   ${steps.map((s, i) => `<button class="step" role="checkbox" aria-checked="${s.picked}" data-act="pick" data-id="${e.id}" data-i="${i}" ${e.added ? "disabled" : ""}>
@@ -175,14 +177,12 @@ function vseenNow() {
 }
 function lessonReading(v) {
   const l = v.lesson, m = l.mine, seen = vseenNow()[v.n];
-  const chs = m ? [...new Set(m.chs)].map(c => "Chapter " + c).join(", ") : "";
   return `<article class="card reading" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Virtue Reading and Reflections</p>
     <p class="muted small">A lesson to study and return to. Read it slowly, practice it, and come back whenever you need it.${seen && seen !== today() ? " You first opened it on " + esc(new Date(seen + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric" })) + "." : ""}</p>
     <p class="kick" style="color:var(--ol800);margin-top:6px">What God makes clear</p>${l.god.map(p => `<p>${rich(p)}</p>`).join("")}
     <p class="kick" style="color:var(--ol800);margin-top:10px">A life that shows it</p>
     <p class="muted small">From scripture and the lives of the prophets.</p>${l.life.map(p => `<p>${rich(p)}</p>`).join("")}
-    ${m ? `<aside class="mine" aria-label="A personal reflection from the author"><p class="kick">A personal reflection from the author</p>
-      <p class="muted small">${esc(m.ctx)}. Ramsey’s own experience, ${m.own === false ? "written with him for this lesson" : "in his own words"} from his book <i>Entrusted</i>${chs ? " (" + chs + ")" : ""}. It is not scripture.</p>
+    ${m ? `<aside class="mine" aria-label="A personal reflection from the book Entrusted"><p class="kick">A personal reflection from the book <i>Entrusted</i></p>
       ${m.text.map(p => `<p>${rich(p)}</p>`).join("")}
       ${l.line ? `<p class="serif" style="font-size:19px;font-style:italic;color:var(--ink);margin-top:10px">${rich(l.line)}</p>` : ""}</aside>`
     : l.line ? `<p class="serif" style="font-size:20px;font-style:italic;color:var(--ink);text-align:center;margin-top:12px">${rich(l.line)}</p>` : ""}
@@ -211,16 +211,15 @@ function viewVirtues() {
   return `<p class="muted">Forty lessons for forming character before God. Take one a day for forty days, or open any of them whenever life calls for it. They are meant to be studied, practiced and returned to, again and again.</p>
   <a class="card" href="#virtue-${next.n}" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
     <p class="kick">${count >= VIRT.length ? "Return to the beginning" : count ? "Your next virtue" : "Begin here"} · Virtue ${next.n} of 40</p>
-    <h3>${esc(next.ar)}</h3><p style="font-size:16px;color:var(--muted)">${esc(next.en)}</p>
+    <h3>${esc(next.en)}</h3><p style="font-size:16px;color:var(--muted)">${esc(next.ar)}</p>
     <p class="serif" style="font-size:19px;line-height:1.3;color:var(--ink)">${esc(next.def)}</p>
     <span class="btn" style="margin-top:6px">${count >= VIRT.length ? "Study it again" : "Open today’s virtue"}</span></a>
   ${fams.map((f, fi) => `<section class="card"><p class="kick">Family ${fi + 1}</p><h2 style="margin:2px 0 6px">${esc(f)}</h2>
     ${VIRT.filter(v => v.fam === f).map(v => `<a class="day${seen[v.n] ? " seen" : ""}" href="#virtue-${v.n}" style="border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px">
-      <span class="n">${seen[v.n] ? svg("check", 16, 2.4) : v.n}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(v.ar)}</span><span class="muted small">${esc(v.en)}</span></span>${svg("chev", 18)}</a>`).join("")}</section>`).join("")}
+      <span class="n">${seen[v.n] ? svg("check", 16, 2.4) : v.n}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(v.en)}</span><span class="muted small">${esc(v.ar)}</span></span>${svg("chev", 18)}</a>`).join("")}</section>`).join("")}
   <p class="note">Hadith and Nahj al-Balāgha numbers in this database are still being checked against their editions.</p>`;
 }
 function viewVirtue(v) {
-  const st = (S.vsteps || {})[v.n] || 0;
   const prev = VIRT.find(x => x.n === v.n - 1), next = VIRT.find(x => x.n === v.n + 1);
   const hadith = lines(v.hadith).map(h => { const ali = /Imam|Nahj|ʿAlī|al-Kāfī/.test(h); return `<blockquote class="hadith" style="margin:0"><span class="lab">${ali ? "IMAM ʿALĪ" : "THE PROPHET ﷺ"}</span><p style="margin-top:4px;color:var(--green);font-size:15px">${esc(h.replace(/^(Hadith|Imam ʿAlī, )\s*:?\s*/, ""))}</p></blockquote>`; }).join("");
   const body = [
@@ -238,14 +237,12 @@ function viewVirtue(v) {
      <p class="serif" style="font-size:18px;font-style:italic;color:var(--ol800)">In His name. Carry the trust. Release the rest.</p>`,
     `<p>Tonight, write one honest line: where did ${esc(v.en.toLowerCase())} appear, where did I resist, what needs repair?</p>
      <p class="serif" style="font-size:20px;color:var(--ink)">${esc(v.question)}</p>
-     <button class="btn" data-act="writeprompt" data-p="${esc(v.ar + " · " + v.en + ": " + v.question)}">Write tonight’s line</button>`
-  ][st];
+     <button class="btn" data-act="writeprompt" data-p="${esc(v.en + " (" + v.ar + "): " + v.question)}">Write tonight’s line</button>`
+  ];
   const deeper = [["Shared prophetic stories", v.stories], ["Torah, Psalms and Gospel", wantsBible() ? v.bible : ""], ["Harvard Classics and Western thinkers", [v.classics, v.franklin].filter(Boolean).join("\n\n")], ["Christian voices", v.christian && wantsBible() ? v.christian : ""], ["Modern psychology", v.psych], ["Islamic psychology", v.ipsych], ["The Seven Truths", v.truths]].filter(x => x[1]);
   return `<div class="rd-grid"><div class="rd-side"><article class="card" style="display:flex;flex-direction:column;gap:12px">
-    <div><p class="kick">Virtue ${v.n} of 40 · ${esc(v.fam)}</p><h3 style="margin-top:4px">${esc(v.ar)}</h3><p class="muted" style="font-size:16px">${esc(v.en)}</p></div>
-    <ol class="rs">${VSTEPS.map((s, i) => `<li class="${i < st ? "done" : i === st ? "on" : ""}"><button data-act="vstep" data-n="${v.n}" data-i="${i}" aria-label="${s}" ${i === st ? 'aria-current="step"' : ""}>${i < st ? svg("check", 14, 2.6) : i + 1}</button><span>${s}</span></li>`).join("")}</ol>
-    <div style="display:flex;flex-direction:column;gap:10px">${body}</div>
-    ${st < 4 ? `<button class="btn sec" data-act="vstep" data-n="${v.n}" data-i="${st + 1}">Next: ${VSTEPS[st + 1]}</button>` : ""}
+    <div><p class="kick">Virtue ${v.n} of 40 · ${esc(v.fam)}</p><h3 style="margin-top:4px">${esc(v.en)}</h3><p class="muted" style="font-size:16px">${esc(v.ar)}</p></div>
+    ${VSTEPS.map((s, i) => `<section class="rstep" aria-label="${s}"><p class="rk"><span class="rn">${i + 1}</span>${s}</p><div style="display:flex;flex-direction:column;gap:10px">${body[i]}</div></section>`).join("")}
   </article></div><div class="rd-main">
   ${v.lesson ? lessonReading(v) : (v.exp || []).length ? `<article class="card reading" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Virtue Reading and Reflections</p>
     ${v.exp.map(x => `${x.title ? `<h2>${esc(x.title)}</h2>` : ""}
@@ -306,7 +303,7 @@ function viewSearch() {
     res = grp("Glossary", gl.length, gl.slice(0, 40).map((g, i) => glossItem(g, i < 3 && fold(g.t).includes(fq))).join(""))
       + grp("Your journal and chats", ents.length, ents.map(e => swipeRow(e.id, `<a class="res" href="#entry-${e.id}"><span class="k">${esc(KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${snip(e.text, ql)}</span></a>`)).join(""))
       + grp("Reading guide", days.length, days.map(d => `<a class="res" href="#day-${d.day}"><span class="k">Day ${d.day}</span><span class="t">${esc(d.title)}</span></a>`).join(""))
-      + grp("Virtues", vir.length, vir.map(v => `<a class="res" href="#virtue-${v.n}"><span class="k">Virtue ${v.n}</span><span class="t">${esc(v.ar)} · ${esc(v.en)}</span><span class="x">${esc(v.def)}</span></a>`).join(""))
+      + grp("Virtues", vir.length, vir.map(v => `<a class="res" href="#virtue-${v.n}"><span class="k">Virtue ${v.n}</span><span class="t">${esc(v.en)} · ${esc(v.ar)}</span><span class="x">${esc(v.def)}</span></a>`).join(""))
       + grp("Truths", tr.length, tr.map(t => `<a class="res" href="#truth-${t.number}"><span class="k">Truth ${t.number}</span><span class="t">${esc(t.title)}</span></a>`).join(""))
       + `<section id="s-quran"><p class="muted dots">Searching the Qur’an</p></section>` + grp("Verses in the book", vs.length, vs.map(v => `<div class="res"><span class="k">Qur’an ${esc(v.ref)}</span><span class="t serif" style="font-weight:500;font-size:17px">${esc(v.text)}</span></div>`).join(""))
       + grp("Hadith and sayings", hs.length, hs.map(h => `<div class="res"><span class="k">${esc(h.ref)}</span><span class="t" style="font-weight:500">${esc(h.text)}</span></div>`).join(""))
@@ -331,7 +328,7 @@ function snip(t, ql) { const s = String(t); const i = s.toLowerCase().indexOf(ql
 
 function viewProfile() {
   const rem = S.entries.filter(e => e.title);
-  return `${nameCard()}<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
+  return `<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
   ${whoCard()}
   ${profileCards()}
@@ -368,7 +365,7 @@ document.addEventListener("click", async ev => {
   switch (a) {
     case "start": S.draft = (S.draft ? S.draft.trimEnd() + "\n\n" : "") + b.dataset.p; S.draftPrompt = ""; location.hash = "#write"; break;
     case "insert": { const t = $("#w-text"); t.value = (t.value ? t.value.trimEnd() + "\n\n" : "") + b.dataset.p; S.draft = t.value; t.focus(); t.setSelectionRange(t.value.length, t.value.length); break; }
-    case "writeprompt": S.draftPrompt = b.dataset.p; S.draft = ""; location.hash = "#write"; break;
+    case "writeprompt": S.draftPrompt = b.dataset.p; S.draft = ""; S.wctx = ctxFor(route()); location.hash = "#write"; break;
     case "save": {
       const text = ($("#w-text").value || "").trim(); if (!text) { toast("Write a few words first."); return; }
       if (S.saving) return; /* a second tap while the first save is still on its way */

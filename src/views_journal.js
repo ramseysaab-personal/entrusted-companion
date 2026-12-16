@@ -32,6 +32,7 @@ function stepComposer(e, s) {
     <label for="j-text" class="serif" style="font-size:21px;line-height:1.25;color:var(--ink)">${esc(s.head)}</label>
     ${s.help.length > 1 ? `<ul class="jhelp">${s.help.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : `<p class="muted" style="font-size:15px">${esc(s.help[0])}</p>`}
     ${s.rule ? `<p class="small" style="color:var(--ol800)"><b>Rule:</b> ${esc(s.rule)}</p>` : ""}
+    ${fmtBar("j-text")}
     <textarea id="j-text" class="big" style="min-height:170px" placeholder="${esc(s.ph || "")}"></textarea>
     ${s.foot ? `<p class="serif" style="font-style:italic;color:var(--ol800)">${esc(s.foot)}</p>` : ""}
     <div class="row"><button class="btn sp" data-act="jstep-save" data-id="${e.id}" data-k="${s.k}">Save this step</button><button class="btn sec" data-act="jstep-cancel" style="width:auto">Cancel</button></div></section>`;
@@ -44,15 +45,16 @@ function tasksCard(e) {
     <p class="serif" style="font-style:italic;color:var(--ol800);margin-top:4px">If only half of this gets done, I am still aligned.</p>
     <button class="mini" data-act="jstep" data-id="${e.id}" data-k="tasks" style="align-self:flex-start">${svg("plus", 13)} Add tasks</button></section>`;
 }
-const taskRow = (e, t, i) => `<label class="jt${t.done ? " done" : ""}"><input type="checkbox" data-jtask="${i}" data-id="${e.id}"${t.done ? " checked" : ""}><span>${esc(t.text)}</span></label>`;
+const taskRow = (e, t, i, home) => `<div class="jt${t.done ? " done" : ""}"><input type="checkbox" data-jtask="${i}" data-id="${e.id}"${t.done ? " checked" : ""} aria-label="${esc(t.text)}">${home ? `<a class="sp tt" href="#entry-${e.id}">${esc(t.text)}</a>` : `<span class="sp tt">${esc(t.text)}</span>`}<button class="jx" data-act="jtask-del" data-id="${e.id}" data-i="${i}" aria-label="Delete this task">${svg("x", 14)}</button></div>`;
 /* Home: open tasks from recent journal entries */
 function homeTasks() {
-  const cut = Date.now() - 14 * 864e5;
-  const es = S.entries.filter(e => e.created > cut && (e.tasks || []).some(t => !t.done)).slice(0, 3);
-  if (!es.length) return "";
-  return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><p class="kick">My tasks</p>
-    ${es.map(e => `${es.length > 1 ? `<a class="muted small" href="#entry-${e.id}" style="margin-top:4px">${esc(e.title || "Journal entry")}</a>` : ""}${e.tasks.map((t, i) => t.done ? "" : taskRow(e, t, i)).join("")}`).join("")}
-    <p class="note" style="text-align:left;margin-top:4px">Expressions of who you already are. <a href="#entry-${es[0].id}">Open the journal entry</a></p></section>`;
+  /* Open tasks from every recent entry. A finished task stays, crossed off, until a new journal entry is started. */
+  const cut = Date.now() - 30 * 864e5, lastJ = Math.max(0, ...S.entries.filter(isJournal).map(e => e.created)), rows = []; let done = 0;
+  for (const e of S.entries) { if (e.created < cut) continue; (e.tasks || []).forEach((t, i) => { if (!t.done || (t.doneAt || 0) > lastJ) { rows.push(taskRow(e, t, i, true)); if (t.done) done++; } }); }
+  if (!rows.length) return "";
+  return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><div class="row" style="align-items:center"><p class="kick sp">My tasks</p>${done ? `<span class="muted small">${done} of ${rows.length} done</span>` : ""}</div>
+    ${rows.slice(0, 40).join("")}
+    <p class="note" style="text-align:left;margin-top:4px">Tap a task to open its journal entry. Finished tasks stay here, crossed off, until you start a new journal entry.</p></section>`;
 }
 function journalLine(e) {
   if (!isJournal(e)) return "";
@@ -66,13 +68,14 @@ const lastUserMsg = e => [...(e.thread || [])].reverse().find(m => m.role === "u
 const canEditEntry = e => e.kind !== "identity" && e.kind !== "crisis" && e.status !== "reading" && !S.busy[e.id] && !lastUserMsg(e);
 function editBox(e, val, what) {
   return `<div class="fcol" style="gap:8px;width:100%"><label class="kick" for="ed-text">Edit ${what}</label>
+    ${fmtBar("ed-text")}
     <textarea id="ed-text" class="big" style="min-height:150px">${esc(val)}</textarea>
     <div class="row"><button class="btn sp" data-act="edit-save" data-id="${e.id}">${S.sample ? "Save and ask again" : "Save"}</button><button class="btn sec" data-act="edit-cancel" style="width:auto">Cancel</button></div>
     ${S.sample ? `<p class="muted small">Your Companion will read the new version and respond again. Its earlier response to this is replaced.</p>` : ""}</div>`;
 }
 function entryBody(e) {
   if (S.edit && S.edit.id === e.id && S.edit.t === "entry") return editBox(e, e.text, "your entry");
-  return `<p style="white-space:pre-wrap">${esc(e.text)}</p>`;
+  return noteHtml(e.text, e.id, "entry");
 }
 function entryTools(e) {
   if (e.kind === "identity" || (S.edit && S.edit.id === e.id)) return "";
@@ -81,7 +84,7 @@ function entryTools(e) {
 function userBubble(e, m, last) {
   if (S.edit && S.edit.id === e.id && String(S.edit.t) === String(m.t)) return editBox(e, m.content, m.step && JSTEP[m.step] ? JSTEP[m.step].t.toLowerCase() : "your message");
   const st = m.step && JSTEP[m.step];
-  return `<div class="me">${st ? `<span class="me-k">${esc(st.t)}</span>` : ""}${esc(m.content)}</div>${last && !S.busy[e.id] && e.kind !== "crisis" ? `<div class="me-bar"><button class="mini" data-act="edit-msg" data-id="${e.id}" data-t="${m.t}">${svg("edit", 13)} Edit</button></div>` : ""}`;
+  return `<div class="me">${st ? `<span class="me-k">${esc(st.t)}</span>` : ""}${noteHtml(m.content, e.id, m.t)}</div>${last && !S.busy[e.id] && e.kind !== "crisis" ? `<div class="me-bar"><button class="mini" data-act="edit-msg" data-id="${e.id}" data-t="${m.t}">${svg("edit", 13)} Edit</button></div>` : ""}`;
 }
 function syncStep(e, m) { /* after a step message is written or edited, keep the checklist in step with it */
   if (m.step !== "tasks") return;
@@ -107,6 +110,7 @@ document.addEventListener("click", async ev => {
   const focus = sel => setTimeout(() => { const t = document.querySelector(sel); if (t) { t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (x) {} t.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 40);
   switch (a) {
     case "journal-new": S.draftKind = "journal"; S.draftPrompt = ""; S.jfresh = location.hash !== "#write"; location.hash = "#write"; if (!S.jfresh) render(); break;
+    case "jtask-del": if (e && e.tasks) { e.tasks.splice(+b.dataset.i, 1); await Store.putEntry(e); toast("Task removed."); render(); } break;
     case "journal-off": if (e) { e.mode = null; e.jauto = false; e.offer = e.offer0 || "Would you like to reflect on it together?"; if (S.jstep && S.jstep.id === e.id) S.jstep = null; await Store.putEntry(e); } break;
     case "kind-journal": { const t = document.querySelector("#w-text"); if (t) S.draft = t.value; S.draftKind = S.draftKind === "journal" ? "" : "journal"; render(); break; }
     case "journal-mode": if (e) { e.mode = "journal"; e.j = e.j || {}; if (e.kind !== "crisis") e.kind = "journal"; await Store.putEntry(e); } break;
@@ -151,5 +155,5 @@ document.addEventListener("click", async ev => {
 document.addEventListener("change", async ev => {
   const c = ev.target.closest("input[data-jtask]"); if (!c) return;
   const e = byId(c.dataset.id); const t = e && (e.tasks || [])[+c.dataset.jtask]; if (!t) return;
-  t.done = c.checked; t.doneAt = c.checked ? Date.now() : null; await Store.putEntry(e);
+  t.done = c.checked; t.doneAt = c.checked ? Date.now() : null; await Store.putEntry(e); render();
 });
