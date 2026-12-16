@@ -34,10 +34,12 @@ function suggestedPrayer() {
 function sugPrayerCard() {
   const sg = suggestedPrayer(); if (!sg) return "";
   const x = sg.item; const [title, why] = DUA_PLAIN[x.name] || [x.name, x.summary || ""];
+  const tk = x.id || "F:" + x.name, sk = "sug:" + tk, st = x.t && +x.t ? +x.t : 0; /* same video as in the list below, counted once */
   return `<article class="card" style="background:var(--ink);color:var(--bg);border:0;display:flex;flex-direction:column;gap:10px">
     <p class="kick" style="color:color-mix(in srgb,var(--gold) 60%,var(--bg))">Suggested now · ${esc(sg.when)}</p>
     <h3 style="color:var(--bg);font-size:22px" class="serif">${esc(title)}</h3><p>${esc(why)}</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap">${x.yt ? `<a class="btn" style="background:var(--bg);color:var(--ink);width:auto" href="${ytUrl(x.yt, x.t && +x.t ? x.t : 0)}" target="_blank" rel="noopener">${svg("play", 16)} Listen</a>` : ""}
+    ${VID.key === sk ? vidPlayer(sk, x.yt, st, title, true, tk) : ""}
+    <div class="row" style="gap:8px;flex-wrap:wrap">${vidButton(sk, x.yt, st, title, "Listen", { style: "background:var(--bg);color:var(--ink);width:auto", dark: 1, split: 1, track: tk })}
       <button class="btn" style="background:transparent;color:var(--bg);border:1px solid color-mix(in srgb,var(--bg) 45%,transparent);width:auto" data-act="sug-open" data-n="${esc(x.name)}">Read about it</button></div></article>`;
 }
 function viewRemember() {

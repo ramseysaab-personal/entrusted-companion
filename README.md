@@ -98,3 +98,14 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 ## Audiobook player
 
 `listenEmbed` in `src/views_listen.js` lists this day's own video first in `playlist=`. YouTube starts from the first id in that list, so listing only the later days made every day play the next one. The server sends `Referrer-Policy: strict-origin-when-cross-origin`; YouTube shows "error 153" when an embed sends no referrer.
+
+## Videos inside the app, and activity for the admin page (December 16)
+
+- **One player for everything.** The audiobook (`listenEmbed`) and every recitation or prayer video (`vidButton` / `vidPlayer` in `src/views_listen.js`) play in the same in-app player, with "Open YouTube" beside it. A Listen button turns into the player where it stands. Book-chapter links on the Qur'an and Prayers screens open that chapter on its day page.
+- **Day to day.** A day page has "← Day N" and "Day N →" at the top (`viewDay` in `src/views.js`).
+- **Activity.** `src/views_track.js` keeps small totals of which study screens are opened, what is played, and for how long, and sends them to `POST /api/activity` every 30 seconds. They are stored per person, per day, per item in the `app_activity` table (created on start). Journal and chat screens are never timed.
+  - Time on a page counts only while the app is in front and was touched in the last two minutes, or something is playing.
+  - Listening time counts only while YouTube reports the video as playing (the embed is opened with `enablejsapi=1`, and the page listens for its messages). Audiobook time is filed under the day and chapter being heard.
+  - Time spent after tapping "Open YouTube" cannot be seen; the tap counts as a play.
+- **Admin page** (`public/admin.html`): "What people open, play and listen to" for everyone (7, 30, 90 days or all time), the same tables for one person, and time totals in the People list. Queries are in `server.js` under `admin.get("/activity")`.
+- The app's privacy text (`termsBody` in `src/views_trust.js`) tells members these totals are kept.

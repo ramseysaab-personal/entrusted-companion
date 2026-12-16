@@ -23,7 +23,7 @@ function defPath() { return myPath() || "J"; }
 function pathOrder() { return myPath() === "J" ? ["J", "H"] : ["H", "J"]; }
 var DAY7 = "4mxoj5svo1c"; /* Day 7 of the audiobook: Part Three, Calibration */
 var CH = { 23: [22, "Guardrails Are Mercy"], 24: [327, "The Heart Needs Alignment"], 25: [836, "Four Chambers, One Center"], 26: [1672, "Prayer and the Surrendered Heart"] };
-function chLink(n, label) { return `<a class="chip" href="${ytUrl(DAY7, CH[n][0])}" target="_blank" rel="noopener">${svg("play", 13)} ${esc(label || `Listen · Ch ${n} ${CH[n][1]}`)}</a>`; }
+function chLink(n, label) { return `<a class="chip" href="#day-7" data-act="listen-at" data-d="7" data-t="${CH[n][0]}">${svg("play", 13)} ${esc(label || `Listen · Ch ${n} ${CH[n][1]}`)}</a>`; }
 function dayLink(d) { const x = DAYS.find(y => String(y.day) === String(d)); return x ? `<a class="chip" href="#day-${d}">${svg("book", 13)} Day ${d} · ${esc(x.title)}</a>` : ""; }
 
 /* ---------- figures: each position, side view, facing the qiblah ---------- */

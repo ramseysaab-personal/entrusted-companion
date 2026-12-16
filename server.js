@@ -421,6 +421,37 @@ h1{font-family:Garamond,"EB Garamond",Georgia,serif;font-weight:500;font-size:28
 <a class="cta" href="${site}/">Try Entrusted Companion</a></main></body></html>`;
 }
 
+/* ---------------- activity: what is opened and played, as small daily totals ---------------- */
+await q(`CREATE TABLE IF NOT EXISTS app_activity (
+  user_id  text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+  day      date NOT NULL DEFAULT current_date,
+  kind     text NOT NULL,
+  ref      text NOT NULL,
+  label    text NOT NULL DEFAULT '',
+  opens    integer NOT NULL DEFAULT 0,
+  plays    integer NOT NULL DEFAULT 0,
+  seconds  integer NOT NULL DEFAULT 0,
+  last_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, day, kind, ref))`);
+const ACT_KINDS = new Set(["book", "listen", "video", "virtue", "quran", "prayer", "truth", "screen"]);
+app.post("/api/activity", requireUser, async (req, res, next) => {
+  try {
+    const items = Array.isArray(req.body && req.body.items) ? req.body.items.slice(0, 80) : [];
+    const num = (x, max) => Math.max(0, Math.min(max, Math.round(+x || 0)));
+    for (const it of items) {
+      const kind = String((it && it.kind) || ""), ref = String((it && it.ref) || "").slice(0, 80);
+      if (!ACT_KINDS.has(kind) || !ref) continue;
+      const opens = num(it.opens, 300), plays = num(it.plays, 300), seconds = num(it.seconds, 3600);
+      if (!opens && !plays && !seconds) continue;
+      await q(`INSERT INTO app_activity (user_id, kind, ref, label, opens, plays, seconds) VALUES ($1, $2, $3, $4, $5, $6, $7)
+        ON CONFLICT (user_id, day, kind, ref) DO UPDATE SET opens = app_activity.opens + EXCLUDED.opens, plays = app_activity.plays + EXCLUDED.plays,
+          seconds = app_activity.seconds + EXCLUDED.seconds, label = CASE WHEN EXCLUDED.label <> '' THEN EXCLUDED.label ELSE app_activity.label END, last_at = now()`,
+        [req.user.id, kind, ref, String((it && it.label) || "").slice(0, 160), opens, plays, seconds]);
+    }
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
 /* ---------------- admin ---------------- */
 const admin = express.Router();
 admin.use(requireUser, requireAdmin);
@@ -435,8 +466,19 @@ admin.get("/stats", async (req, res, next) => {
       (SELECT coalesce(sum(input_tokens), 0) FROM app_ai_usage WHERE day > current_date - 30) AS in30,
       (SELECT coalesce(sum(output_tokens), 0) FROM app_ai_usage WHERE day > current_date - 30) AS out30,
       (SELECT count(*) FROM app_feedback WHERE status = 'new' AND rating = 'down') AS concerns,
-      (SELECT count(*) FROM app_docs WHERE coll = 'profile' AND id = 'me' AND data ? 'listen') AS listeners`);
+      (SELECT count(*) FROM app_docs WHERE coll = 'profile' AND id = 'me' AND data ? 'listen') AS listeners,
+      (SELECT coalesce(sum(seconds), 0) FROM app_activity WHERE kind IN ('listen', 'video') AND day > current_date - 30) AS listen30`);
     res.json(rows[0]);
+  } catch (e) { next(e); }
+});
+admin.get("/activity", async (req, res, next) => {
+  try {
+    const days = Math.max(1, Math.min(3650, +req.query.days || 30));
+    const { rows } = await q(`SELECT kind, ref, max(label) AS label, count(DISTINCT user_id)::int AS people, sum(opens)::int AS opens, sum(plays)::int AS plays, sum(seconds)::int AS seconds, max(last_at) AS last_at
+      FROM app_activity WHERE day > current_date - $1::int GROUP BY kind, ref ORDER BY kind, ref`, [days]);
+    const totals = (await q(`SELECT kind, count(DISTINCT user_id)::int AS people, sum(opens)::int AS opens, sum(plays)::int AS plays, sum(seconds)::int AS seconds
+      FROM app_activity WHERE day > current_date - $1::int GROUP BY kind`, [days])).rows;
+    res.json({ days, rows, totals });
   } catch (e) { next(e); }
 });
 admin.get("/feedback", async (req, res, next) => {
@@ -453,8 +495,11 @@ admin.get("/users", async (req, res, next) => {
     const s = String(req.query.q || "").trim();
     const { rows } = await q(`SELECT u.id, u.email, u.name, u.image_url, u.providers, u.role, u.disabled, u.created_at, u.last_seen,
         coalesce(d.entries, 0) AS entries, coalesce(d.messages, 0) AS messages, d.last_entry, coalesce(a.calls, 0) AS ai_calls_30d,
-        (SELECT p.data->'listen' FROM app_docs p WHERE p.user_id = u.id AND p.coll = 'profile' AND p.id = 'me') AS listen
+        (SELECT p.data->'listen' FROM app_docs p WHERE p.user_id = u.id AND p.coll = 'profile' AND p.id = 'me') AS listen,
+        coalesce(t.seconds, 0)::int AS act_seconds, coalesce(t.listen_seconds, 0)::int AS listen_seconds
       FROM app_users u
+      LEFT JOIN (SELECT user_id, sum(seconds) FILTER (WHERE kind NOT IN ('listen', 'video')) AS seconds, sum(seconds) FILTER (WHERE kind IN ('listen', 'video')) AS listen_seconds
+        FROM app_activity WHERE day > current_date - 30 GROUP BY user_id) t ON t.user_id = u.id
       LEFT JOIN (SELECT user_id, count(*) FILTER (WHERE coll = 'entries') AS entries,
           sum(jsonb_array_length(coalesce(data->'thread', '[]'::jsonb))) FILTER (WHERE coll = 'entries') AS messages,
           max(updated_at) FILTER (WHERE coll = 'entries') AS last_entry
@@ -471,12 +516,14 @@ admin.get("/users/:id", async (req, res, next) => {
     if (!u) return res.status(404).json({ error: "not_found" });
     const docs = (await q("SELECT coll, id, data, updated_at FROM app_docs WHERE user_id = $1 ORDER BY (data->>'created')::bigint DESC NULLS LAST", [u.id])).rows;
     const usage = (await q("SELECT day, calls, input_tokens, output_tokens FROM app_ai_usage WHERE user_id = $1 ORDER BY day DESC LIMIT 30", [u.id])).rows;
+    const activity = (await q(`SELECT kind, ref, max(label) AS label, sum(opens)::int AS opens, sum(plays)::int AS plays, sum(seconds)::int AS seconds, min(day) AS first_day, max(last_at) AS last_at
+      FROM app_activity WHERE user_id = $1 GROUP BY kind, ref ORDER BY kind, ref`, [u.id])).rows;
     res.json({
       user: { ...u, isAdmin: isAdmin(u) },
       entries: docs.filter(d => d.coll === "entries").map(d => d.data),
       intentions: docs.filter(d => d.coll === "intentions").map(d => d.data),
       profile: (docs.find(d => d.coll === "profile") || {}).data || {},
-      usage,
+      usage, activity,
     });
   } catch (e) { next(e); }
 });

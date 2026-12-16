@@ -1,0 +1,68 @@
+/* ================= Activity for the admin page =================
+   Which study screens are opened, what is played, and for how long. Kept as small daily totals
+   per person and screen (no click-by-click trail). Journal and chat screens are never timed here.
+   Time on a screen counts only while the app is in front and the person has touched it in the
+   last two minutes, or something is playing. Listening time counts only while YouTube reports
+   that the video is playing. */
+var TRK = { q: {}, cur: null, touch: Date.now(), n: 0, started: 0, yt: { state: -1, t: 0, vid: "", at: 0 } };
+function trk(kind, ref, label, add) {
+  if (!kind || !ref) return; const k = kind + "|" + ref;
+  const x = TRK.q[k] || (TRK.q[k] = { kind, ref: String(ref).slice(0, 80), label: "", opens: 0, plays: 0, seconds: 0 });
+  if (label) x.label = String(label).slice(0, 160);
+  for (const m of ["opens", "plays", "seconds"]) x[m] += (add && +add[m]) || 0;
+}
+function trkRoute(r) {
+  let m;
+  if ((m = r.match(/^day-(\d+)$/))) { const d = DAYS.find(x => x.day === +m[1]); return ["book", r, `Day ${m[1]}${d ? " · " + d.title : ""}`]; }
+  if (r === "book" || r === "listen" || r.startsWith("listen-")) return ["book", "journey", "Journey (the list of days)"];
+  if ((m = r.match(/^virtue-(\d+)$/))) { const v = VIRT.find(x => x.n === +m[1]); return ["virtue", r, `${m[1]} · ${v ? v.en : "Virtue"}`]; }
+  if (r === "virtues") return ["virtue", "virtues", "Virtues (the list)"];
+  if ((m = r.match(/^(study|surah|watch)-(\d+)$/))) { const st = typeof studyBySurah === "function" && typeof KB !== "undefined" && KB ? studyBySurah(+m[2]) : null; const nm = st && st.name ? st.name.split(" (")[0] : typeof sName === "function" && typeof QURAN !== "undefined" && QURAN && sName(+m[2]) ? sName(+m[2])[2] : ""; return ["quran", r, `${m[1] === "study" ? "Study" : m[1] === "surah" ? "Reading" : "Watch"} · ${m[2]}${nm ? " " + nm : ""}`]; }
+  if (r === "quran" || r === "quran-read") return ["quran", r, r === "quran" ? "Qur’an study (the list)" : "Qur’an reading (the list)"];
+  if (r === "remember" || r === "prayer" || /^(learn|pray)-/.test(r)) return ["prayer", r, { remember: "Prayers (home)", prayer: "Prayer times", "learn-J": "How to pray · Shia", "learn-H": "How to pray · Sunni", "pray-J": "Pray along · Shia", "pray-H": "Pray along · Sunni", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer" }[r] || r];
+  if ((m = r.match(/^truth-(\d+)$/))) return ["truth", r, "Truth " + m[1]];
+  if (r === "truths") return ["truth", "truths", "Seven Truths (the list)"];
+  if (r === "glossary" || r === "search") return ["screen", r, r === "glossary" ? "Glossary" : "Search"];
+  return null;
+}
+function trkOpen() { const t = trkRoute(route()); TRK.cur = t; if (t) trk(t[0], t[1], t[2], { opens: 1 }); }
+/* which part of the audiobook a moment belongs to: [ref, label] */
+function trkSeg(day, at) {
+  const d = DAYS.find(x => x.day === day); if (!d) return ["d" + day, "Day " + day];
+  let i = 0; (d.segments || []).forEach((s, j) => { if (secs(s.start) <= at + 1) i = j; });
+  const s = (d.segments || [])[i]; return [`d${String(day).padStart(2, "0")}-s${i}`, `Day ${day} · ${s ? String(s.title).replace(/\\/g, "") : d.title}`];
+}
+function trkListenTap(day, at) { const [ref, label] = trkSeg(day, at || 0); trk("listen", ref, label, { plays: 1 }); }
+function trkPlaying(sec) {
+  const f = document.querySelector("#lp-host iframe"); if (!f) return;
+  const vid = TRK.yt.vid || String(f.dataset.key || "").split("|")[0];
+  const day = Object.keys(YT).find(k => YT[k] === vid);
+  if (day != null) { const [ref, label] = trkSeg(+day, TRK.yt.t || 0); trk("listen", ref, label, { seconds: sec }); }
+  else if (f.dataset.track) trk("video", f.dataset.track, f.title || "", { seconds: sec });
+}
+function trkFlush(last) {
+  const items = Object.values(TRK.q).filter(x => x.opens || x.plays || x.seconds); TRK.q = {};
+  const P = window.APP_PLATFORM; if (!items.length || !P || !P.api) return;
+  P.api("POST", "/api/activity", { items }, { keepalive: !!last }).catch(() => { if (!last) for (const it of items) trk(it.kind, it.ref, it.label, it); });
+}
+window.addEventListener("message", ev => {
+  if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(ev.origin)) return;
+  let d; try { d = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data; } catch (e) { return; }
+  const i = d && d.info; if (!i || typeof i !== "object") return;
+  if (i.playerState != null) TRK.yt.state = i.playerState;
+  if (i.currentTime != null) TRK.yt.t = i.currentTime;
+  if (i.videoData && i.videoData.video_id) TRK.yt.vid = i.videoData.video_id;
+  TRK.yt.at = Date.now();
+});
+["pointerdown", "keydown", "scroll", "touchstart"].forEach(e => window.addEventListener(e, () => { TRK.touch = Date.now(); }, { passive: true, capture: true }));
+window.addEventListener("hashchange", () => { if (TRK.started) trkOpen(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") trkFlush(true); });
+window.addEventListener("pagehide", () => trkFlush(true));
+setInterval(() => {
+  if (!TRK.started) { if (S.loaded) { TRK.started = 1; trkOpen(); } return; }
+  const front = document.visibilityState === "visible";
+  const playing = TRK.yt.state === 1 && Date.now() - TRK.yt.at < 20000 && !!document.getElementById("lp-host");
+  if (front && TRK.cur && (Date.now() - TRK.touch < 120000 || playing)) trk(TRK.cur[0], TRK.cur[1], TRK.cur[2], { seconds: 5 });
+  if (playing) trkPlaying(5);
+  if (++TRK.n % 6 === 0) trkFlush();
+}, 5000);

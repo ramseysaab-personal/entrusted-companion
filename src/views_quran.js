@@ -32,14 +32,15 @@ function viewStudy(n) {
   return `<div class="studyp fcol" style="gap:14px">${arrows}
   <article class="card fcol"><p class="kick">Surah ${x.surah} · ${x.ayahs} āyāt</p>
     <div class="row" style="align-items:baseline"><h2 class="sp" style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(x.name)}</h2><span lang="ar" class="arn" style="font-size:28px">${esc(x.ar)}</span></div>
-    <div class="row"><a class="btn sp" href="${ytUrl(x.yt, x.t)}" target="_blank" rel="noopener">${svg("play", 16)} Listen${x.listen && /\d/.test(x.listen) ? " from " + esc(x.listen) : ""}</a><a class="btn sec sp" href="#surah-${x.surah}">Read along</a></div>
+    ${VID.key === x.id ? vidPlayer(x.id, x.yt, x.t, "Recitation · " + x.name) : ""}
+    <div class="row">${vidButton(x.id, x.yt, x.t, "Recitation · " + x.name, "Listen" + (x.listen && /\d/.test(x.listen) ? " from " + esc(x.listen) : ""), { cls: "btn sp", split: 1 })}<a class="btn sec sp" href="#surah-${x.surah}">Read along</a></div>
     ${WATCH_TEST.includes(x.surah) ? `<button class="btn" data-act="w-open" data-n="${x.surah}" style="background:var(--ink)">${svg("chat", 16)} Watch and reflect · new</button>` : ""}</article>
   <section class="card fcol"><p class="kick">Key topics</p><p>${esc(x.summary)}</p></section>
   <section class="card fcol"><p class="kick">Lessons for your life</p><p>${esc(x.lessons)}</p></section>
   <section class="card fcol"><p class="kick">Focus verses · ${esc(x.focus)}</p><blockquote class="pv" id="sf" data-r="${esc(x.focus)}"><p class="dots"></p></blockquote><button class="vref" data-act="goverse" data-r="${esc(x.focus)}" style="align-self:flex-start">Read ${esc(x.focus)} in the surah</button></section>
   <section class="card fcol"><p class="kick">Great thinkers and the book</p><p>${esc(x.thinkers)}</p>
     ${x.q ? `<blockquote class="pv"><p>“${esc(x.q)}”</p><p class="muted small">${esc(x.by)}${q && q.work ? " · " + esc(q.work) : ""}</p></blockquote>` : ""}
-    ${ch ? `<a class="pcard" href="${ytLink(ch.day, ch.start)}" target="_blank" rel="noopener" style="border-top:1px solid var(--line);padding-top:10px"><span style="color:var(--ol600)">${svg("play", 18)}</span><span class="sp"><span class="kick">In the book</span><span class="pl">Chapter ${ch.n} · ${esc(ch.t)}</span><span class="muted small">Listen from Day ${ch.day}, ${esc(ch.start)}</span></span></a>` : x.theme ? `<p class="muted small">In the book: ${esc(x.theme)}</p>` : ""}</section>
+    ${ch ? `<a class="pcard" href="#day-${ch.day}" data-act="listen-at" data-d="${ch.day}" data-t="${secs(ch.start)}" style="border-top:1px solid var(--line);padding-top:10px"><span style="color:var(--ol600)">${svg("play", 18)}</span><span class="sp"><span class="kick">In the book</span><span class="pl">Chapter ${ch.n} · ${esc(ch.t)}</span><span class="muted small">Listen from Day ${ch.day}, ${esc(ch.start)}</span></span></a>` : x.theme ? `<p class="muted small">In the book: ${esc(x.theme)}</p>` : ""}</section>
   ${x.psych ? `<section class="card fcol"><p class="kick">Psychology lens</p><p class="pl" style="font-weight:600;color:var(--ink)">${esc(x.psych)}</p>
     ${x.pdef ? `<p><span class="muted">What it means:</span> ${esc(x.pdef)}</p>` : ""}${x.pconn ? `<p><span class="muted">In this surah:</span> ${esc(x.pconn)}</p>` : ""}
     ${x.pq ? `<a class="vref" href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(x.pq)}" target="_blank" rel="noopener" style="align-self:flex-start">Learn more about ${esc(x.pq.toLowerCase())}</a>` : ""}</section>` : ""}
@@ -81,7 +82,7 @@ function verseLinks(s, a) {
   const ix = KB && KB.vindex[s + ":" + a]; if (!ix) return "";
   const out = [];
   (ix.c || []).forEach(i => { const n = KB.notes[i]; if (n) out.push(`<button class="chip ctxn" data-act="vnote" data-i="${i}" data-r="${s}:${a}">${svg("info", 13)} Read in context</button>`); });
-  (ix.b || []).forEach(c => { const ch = CHAP[c]; if (ch) out.push(`<a class="chip" href="${ytLink(ch.day, ch.start)}" target="_blank" rel="noopener">${svg("book", 13)} In Entrusted · Ch. ${c}</a>`); });
+  (ix.b || []).forEach(c => { const ch = CHAP[c]; if (ch) out.push(`<a class="chip" href="#day-${ch.day}" data-act="listen-at" data-d="${ch.day}" data-t="${secs(ch.start)}">${svg("book", 13)} In Entrusted · Ch. ${c}</a>`); });
   (ix.v || []).forEach(n => { const v = VIRT.find(y => y.n === n); if (v) out.push(`<a class="chip" href="#virtue-${n}">${svg("leaf", 13)} ${esc(v.en)}</a>`); });
   (ix.t || []).forEach(n => { const t = TRUTHS.find(y => +y.number === n); if (t) out.push(`<a class="chip" href="#truth-${n}">${svg("scroll", 13)} Truth ${n}</a>`); });
   (ix.r || []).slice(0, 2).forEach(id => { const r = recById(id); if (r) out.push(`<button class="chip" data-act="rec-open" data-id="${id}">${svg("beads", 13)} ${esc(r.name)}</button>`); });
@@ -191,11 +192,12 @@ var OPENING = { yt: "k6OeZUYOI_Q", virtue: 8, truth: 1,
   prompt: "After listening to al-Fātiḥah and the Quls, what I want to seek God’s guidance and protection for today: " };
 function featItem(x, readHTML) {
   const v = VIRT.find(y => y.n === x.virtue);
-  return `<details class="truth" data-name="${esc(x.name)}"><summary>${plainSummary(x.name, x.ar)}</summary>
+  const vk = "F:" + x.name;
+  return `<details class="truth" data-name="${esc(x.name)}"${VID.key === vk ? " open" : ""}><summary>${plainSummary(x.name, x.ar)}</summary>
     <div class="fcol" style="gap:10px;padding-bottom:14px">
       <p>${refLinks(esc(x.summary))}</p>
       <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(x.lessons)}</p></div>
-      <a class="btn" href="${ytUrl(x.yt)}" target="_blank" rel="noopener">${svg("play", 16)} Watch and listen</a>
+      ${vidButton(vk, x.yt, 0, x.name, "Watch and listen")}
       ${readHTML}
       <div class="chips">${v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${esc(v.en)}</a>` : ""}<a class="chip" href="#truth-${x.truth}">${svg("scroll", 13)} Truth ${x.truth}</a>
         <button class="chip" data-act="writeprompt" data-p="${esc(x.prompt)}">Reflect on it</button></div></div></details>`;
@@ -226,12 +228,13 @@ function plainSummary(name, ar) {
   return `<span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(title)}</span>${why ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(why)}</span>` : ""}<span lang="ar" class="muted" style="font-size:15px">${esc(ar)}</span></span>${svg("chev", 16)}`;
 }
 function duaItem(d) {
-  return `<details class="truth" data-name="${esc(d.name)}"><summary>${plainSummary(d.name, d.ar)}</summary>
+  return `<details class="truth" data-name="${esc(d.name)}"${VID.key === d.id ? " open" : ""}><summary>${plainSummary(d.name, d.ar)}</summary>
     <div class="fcol" style="gap:10px;padding-bottom:14px">
       <p>${esc(d.summary)}</p>
       <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(d.lessons)}</p></div>
       <p class="muted small">${esc(d.thinkers)}</p>
-      <div class="row"><a class="btn sp" href="${ytUrl(d.yt, d.t)}" target="_blank" rel="noopener">${svg("play", 16)} Watch and listen</a>${d.focus ? `<button class="btn sec sp" data-act="goverse" data-r="${esc(d.focus)}">Read ${esc(d.focus)}</button>` : ""}</div>
+      ${VID.key === d.id ? vidPlayer(d.id, d.yt, d.t, d.name) : ""}
+      <div class="row">${vidButton(d.id, d.yt, d.t, d.name, "Watch and listen", { cls: "btn sp", split: 1 })}${d.focus ? `<button class="btn sec sp" data-act="goverse" data-r="${esc(d.focus)}">Read ${esc(d.focus)}</button>` : ""}</div>
       <div class="chips">${VIRT.find(v => v.n === d.virtue) ? `<a class="chip" href="#virtue-${d.virtue}">${svg("leaf", 13)} ${esc(VIRT.find(v => v.n === d.virtue).en)}</a>` : ""}${d.truthId ? `<a class="chip" href="#truth-${d.truthId}">${svg("scroll", 13)} Truth ${d.truthId}</a>` : ""}${recById(d.rec) ? `<button class="chip" data-act="rec-open" data-id="${d.rec}">${svg("beads", 13)} ${esc(recById(d.rec).name)}</button>` : ""}
         <button class="chip" data-act="writeprompt" data-p="${esc("Reflecting after " + d.name + ": ")}">Reflect on it</button></div></div></details>`;
 }

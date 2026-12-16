@@ -156,7 +156,9 @@ function chapterLinks(loc) { const seen = new Set(), out = []; for (const x of S
 function viewDay(d) {
   const next = DAYS.find(x => x.day === d.day + 1);
   const verse = d.verse_ref ? `<blockquote class="verse" style="margin:0"><q>${esc(d.verse_text.replace(/^“|”$/g, ""))}</q><cite>${esc(d.verse_ref)} · Hold this verse</cite></blockquote>` : `<p class="serif" style="font-size:20px;color:var(--ink)">${esc(d.verse_text)}</p>`;
-  return `<div class="rd-grid"><div class="rd-main"><div class="card" style="display:flex;flex-direction:column;gap:10px">
+  const prev = DAYS.find(x => x.day === d.day - 1);
+  const arrows = `<div class="row daynav">${prev ? `<a class="btn ghost sp" href="#day-${prev.day}" aria-label="Go to Day ${prev.day}, ${esc(prev.title)}">← Day ${prev.day}</a>` : `<a class="btn ghost sp" href="#book">← Journey</a>`}${next ? `<a class="btn ghost sp" href="#day-${next.day}" aria-label="Go to Day ${next.day}, ${esc(next.title)}">Day ${next.day} →</a>` : `<span class="sp"></span>`}</div>`;
+  return `${arrows}<div class="rd-grid"><div class="rd-main"><div class="card" style="display:flex;flex-direction:column;gap:10px">
   <p class="kick">Day ${d.day}</p><h3>${esc(d.title)}</h3><p class="muted">Listen ${esc(d.listen || "")} · normal speed; discussion time is extra.</p>
   ${YT[d.day] ? dayAudio(d) : `<div>${d.segments.map(s => `<div class="seg"><time>${esc(s.start)}</time><span class="sp">${esc(s.title.replace(/\\/g, ""))}</span><span class="muted">${esc(s.length)}</span></div>`).join("")}</div>`}</div>
   ${d.before_you_begin ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Before you begin</p><p style="margin-top:6px">${esc(d.before_you_begin)}</p></div>` : ""}

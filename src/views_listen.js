@@ -14,15 +14,36 @@ function listenEmbed(day, at) {
   const id = YT[day]; if (!id) return "";
   /* The list must begin with this day's own video: YouTube starts from the first id in "playlist", so listing only the later days played the next day instead. */
   const list = DAYS.filter(x => x.day >= day && YT[x.day]).map(x => YT[x.day]);
-  const src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1${at ? "&start=" + at : ""}${list.length > 1 ? "&playlist=" + list.join(",") : ""}`;
+  const src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1${ytApiQ()}${at ? "&start=" + at : ""}${list.length > 1 ? "&playlist=" + list.join(",") : ""}`;
   return `<div class="lplayer" data-src="${esc(src)}" data-key="${id}|${at || 0}|${LSN.seq || 0}" data-title="Entrusted audiobook, Day ${day}"></div>`;
 }
+/* Lets the player report "playing" and its position back to this page, so listening time can be counted. */
+function ytApiQ() { return /^https?:/.test(location.protocol) && location.origin && location.origin !== "null" ? "&enablejsapi=1&origin=" + encodeURIComponent(location.origin) : ""; }
+
+/* ---------- Any other video (a recitation, a prayer): the same player, in place ----------
+   VID.key says which one is open. Its button becomes the player where it stands. */
+var VID = { key: null, id: "", t: 0, seq: 0, title: "" };
+function vidSrc(id, t) { return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1&playsinline=1${ytApiQ()}${t ? "&start=" + t : ""}`; }
+function vidPlayer(key, id, t, title, dark, track) {
+  const sec = dark ? ` style="background:transparent;color:var(--bg);border:1px solid color-mix(in srgb,var(--bg) 45%,transparent)"` : "";
+  return `<div class="vidbox fcol" style="gap:8px;width:100%"><div class="lplayer" data-src="${esc(vidSrc(id, t))}" data-key="${esc(id)}|${t || 0}|v${VID.seq || 0}" data-title="${esc(title)}" data-track="${esc(track || key)}"></div>
+    <div class="row"><a class="btn sec sp"${sec} href="${ytUrl(id, t)}" target="_blank" rel="noopener" data-act="vid-out" data-key="${esc(track || key)}" data-title="${esc(title)}">${svg("tv", 16)} Open YouTube</a><button class="btn sec sp"${sec} data-act="vid-close">Close</button></div></div>`;
+}
+/* The Listen button, or the player once it has been pressed. */
+function vidButton(key, id, t, title, label, o) {
+  if (!id) return ""; o = o || {};
+  if (VID.key === key) return o.split ? "" : vidPlayer(key, id, t, title, o.dark, o.track);
+  return `<button class="${o.cls || "btn"}"${o.style ? ` style="${o.style}"` : ""} data-act="vid-play" data-key="${esc(key)}" data-track="${esc(o.track || key)}" data-id="${esc(id)}" data-t="${t || 0}" data-title="${esc(title)}"${o.dark ? ' data-dark="1"' : ""}>${svg("play", 16)} ${label}</button>`;
+}
+function vidClose() { VID.key = null; VID.id = ""; }
 function syncPlayer() {
   const ph = document.querySelector("#view .lplayer"); let host = document.getElementById("lp-host");
   if (!ph) { if (host) host.remove(); return; }
+  if (ph.offsetParent === null) { if (host) host.remove(); if (ph.closest(".vidbox")) vidClose(); return; } /* its section was closed */
   if (!host) { host = document.createElement("div"); host.id = "lp-host"; host.innerHTML = `<iframe allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; document.body.appendChild(host); }
   const f = host.firstElementChild;
-  if (f.dataset.key !== ph.dataset.key) { f.dataset.key = ph.dataset.key; f.title = ph.dataset.title; f.src = ph.dataset.src + (LSN.go ? "&autoplay=1" : ""); LSN.go = false; }
+  if (f.dataset.key !== ph.dataset.key) { f.dataset.key = ph.dataset.key; f.dataset.track = ph.dataset.track || ""; f.title = ph.dataset.title; f.src = ph.dataset.src + (LSN.go ? "&autoplay=1" : ""); LSN.go = false;
+    f.onload = () => { const ping = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "lp", channel: "widget" }), "*"); } catch (e) {} }; ping(); setTimeout(ping, 900); setTimeout(ping, 2500); }; }
   const r = ph.getBoundingClientRect();
   Object.assign(host.style, { top: r.top + window.scrollY + "px", left: r.left + window.scrollX + "px", width: r.width + "px", height: r.height + "px" });
 }
@@ -59,9 +80,23 @@ async function markListened(day) {
 document.addEventListener("click", ev => {
   const out = ev.target.closest("[data-act=listen-out]");
   if (out) { if (out.dataset.d !== "") markListened(+out.dataset.d); return; } /* the link itself opens YouTube */
+  const vo = ev.target.closest("[data-act=vid-out]");
+  if (vo) { if (typeof trk === "function") trk("video", vo.dataset.key, vo.dataset.title, { plays: 1 }); return; }
+  if (ev.target.closest("[data-act=vid-close]")) { ev.preventDefault(); vidClose(); render(); return; }
+  const vp = ev.target.closest("[data-act=vid-play]");
+  if (vp) { ev.preventDefault();
+    VID = { key: vp.dataset.key, id: vp.dataset.id, t: +vp.dataset.t || 0, seq: (VID.seq || 0) + 1, title: vp.dataset.title || "", track: vp.dataset.track || vp.dataset.key }; LSN.day = null; LSN.go = true;
+    if (typeof trk === "function") trk("video", VID.track, VID.title, { plays: 1 });
+    /* swap the button for the player where it stands, so an open section stays open */
+    const box = document.createElement("div"); box.innerHTML = vidPlayer(VID.key, VID.id, VID.t, VID.title, !!vp.dataset.dark, VID.track); const el = box.firstElementChild;
+    document.querySelectorAll("#view .vidbox").forEach(x => x.remove());
+    const row = vp.parentNode.classList.contains("row") ? vp.parentNode : null; if (row) row.parentNode.insertBefore(el, row); else vp.parentNode.insertBefore(el, vp);
+    vp.style.display = "none"; syncPlayer();
+    setTimeout(() => el.scrollIntoView({ block: "center", behavior: "smooth" }), 60); return; }
   const b = ev.target.closest("[data-act=listen-day],[data-act=listen-at]"); if (!b) return;
-  ev.preventDefault();
+  ev.preventDefault(); vidClose();
   LSN.day = +b.dataset.d; LSN.at = b.dataset.t ? +b.dataset.t : 0; LSN.go = true; LSN.seq = (LSN.seq || 0) + 1;
+  if (typeof trkListenTap === "function") trkListenTap(LSN.day, LSN.at);
   markListened(LSN.day);
   const want = "day-" + LSN.day;
   if (route() !== want) location.hash = "#" + want; else render();

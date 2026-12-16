@@ -315,9 +315,9 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="f7ebc9e27139";</script>
+<script>window.BUILD_ID="ee18b09e33bc";</script>
 <script src="config.js"></script>
-<script src="platform.js?v=3315120e84"></script>
+<script src="platform.js?v=14bc24ac77"></script>
 <script>
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -1075,7 +1075,9 @@ function chapterLinks(loc) { const seen = new Set(), out = []; for (const x of S
 function viewDay(d) {
   const next = DAYS.find(x => x.day === d.day + 1);
   const verse = d.verse_ref ? `<blockquote class="verse" style="margin:0"><q>${esc(d.verse_text.replace(/^“|”$/g, ""))}</q><cite>${esc(d.verse_ref)} · Hold this verse</cite></blockquote>` : `<p class="serif" style="font-size:20px;color:var(--ink)">${esc(d.verse_text)}</p>`;
-  return `<div class="rd-grid"><div class="rd-main"><div class="card" style="display:flex;flex-direction:column;gap:10px">
+  const prev = DAYS.find(x => x.day === d.day - 1);
+  const arrows = `<div class="row daynav">${prev ? `<a class="btn ghost sp" href="#day-${prev.day}" aria-label="Go to Day ${prev.day}, ${esc(prev.title)}">← Day ${prev.day}</a>` : `<a class="btn ghost sp" href="#book">← Journey</a>`}${next ? `<a class="btn ghost sp" href="#day-${next.day}" aria-label="Go to Day ${next.day}, ${esc(next.title)}">Day ${next.day} →</a>` : `<span class="sp"></span>`}</div>`;
+  return `${arrows}<div class="rd-grid"><div class="rd-main"><div class="card" style="display:flex;flex-direction:column;gap:10px">
   <p class="kick">Day ${d.day}</p><h3>${esc(d.title)}</h3><p class="muted">Listen ${esc(d.listen || "")} · normal speed; discussion time is extra.</p>
   ${YT[d.day] ? dayAudio(d) : `<div>${d.segments.map(s => `<div class="seg"><time>${esc(s.start)}</time><span class="sp">${esc(s.title.replace(/\\/g, ""))}</span><span class="muted">${esc(s.length)}</span></div>`).join("")}</div>`}</div>
   ${d.before_you_begin ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Before you begin</p><p style="margin-top:6px">${esc(d.before_you_begin)}</p></div>` : ""}
@@ -1730,10 +1732,12 @@ function suggestedPrayer() {
 function sugPrayerCard() {
   const sg = suggestedPrayer(); if (!sg) return "";
   const x = sg.item; const [title, why] = DUA_PLAIN[x.name] || [x.name, x.summary || ""];
+  const tk = x.id || "F:" + x.name, sk = "sug:" + tk, st = x.t && +x.t ? +x.t : 0; /* same video as in the list below, counted once */
   return `<article class="card" style="background:var(--ink);color:var(--bg);border:0;display:flex;flex-direction:column;gap:10px">
     <p class="kick" style="color:color-mix(in srgb,var(--gold) 60%,var(--bg))">Suggested now · ${esc(sg.when)}</p>
     <h3 style="color:var(--bg);font-size:22px" class="serif">${esc(title)}</h3><p>${esc(why)}</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap">${x.yt ? `<a class="btn" style="background:var(--bg);color:var(--ink);width:auto" href="${ytUrl(x.yt, x.t && +x.t ? x.t : 0)}" target="_blank" rel="noopener">${svg("play", 16)} Listen</a>` : ""}
+    ${VID.key === sk ? vidPlayer(sk, x.yt, st, title, true, tk) : ""}
+    <div class="row" style="gap:8px;flex-wrap:wrap">${vidButton(sk, x.yt, st, title, "Listen", { style: "background:var(--bg);color:var(--ink);width:auto", dark: 1, split: 1, track: tk })}
       <button class="btn" style="background:transparent;color:var(--bg);border:1px solid color-mix(in srgb,var(--bg) 45%,transparent);width:auto" data-act="sug-open" data-n="${esc(x.name)}">Read about it</button></div></article>`;
 }
 function viewRemember() {
@@ -1912,14 +1916,15 @@ function viewStudy(n) {
   return `<div class="studyp fcol" style="gap:14px">${arrows}
   <article class="card fcol"><p class="kick">Surah ${x.surah} · ${x.ayahs} āyāt</p>
     <div class="row" style="align-items:baseline"><h2 class="sp" style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(x.name)}</h2><span lang="ar" class="arn" style="font-size:28px">${esc(x.ar)}</span></div>
-    <div class="row"><a class="btn sp" href="${ytUrl(x.yt, x.t)}" target="_blank" rel="noopener">${svg("play", 16)} Listen${x.listen && /\d/.test(x.listen) ? " from " + esc(x.listen) : ""}</a><a class="btn sec sp" href="#surah-${x.surah}">Read along</a></div>
+    ${VID.key === x.id ? vidPlayer(x.id, x.yt, x.t, "Recitation · " + x.name) : ""}
+    <div class="row">${vidButton(x.id, x.yt, x.t, "Recitation · " + x.name, "Listen" + (x.listen && /\d/.test(x.listen) ? " from " + esc(x.listen) : ""), { cls: "btn sp", split: 1 })}<a class="btn sec sp" href="#surah-${x.surah}">Read along</a></div>
     ${WATCH_TEST.includes(x.surah) ? `<button class="btn" data-act="w-open" data-n="${x.surah}" style="background:var(--ink)">${svg("chat", 16)} Watch and reflect · new</button>` : ""}</article>
   <section class="card fcol"><p class="kick">Key topics</p><p>${esc(x.summary)}</p></section>
   <section class="card fcol"><p class="kick">Lessons for your life</p><p>${esc(x.lessons)}</p></section>
   <section class="card fcol"><p class="kick">Focus verses · ${esc(x.focus)}</p><blockquote class="pv" id="sf" data-r="${esc(x.focus)}"><p class="dots"></p></blockquote><button class="vref" data-act="goverse" data-r="${esc(x.focus)}" style="align-self:flex-start">Read ${esc(x.focus)} in the surah</button></section>
   <section class="card fcol"><p class="kick">Great thinkers and the book</p><p>${esc(x.thinkers)}</p>
     ${x.q ? `<blockquote class="pv"><p>“${esc(x.q)}”</p><p class="muted small">${esc(x.by)}${q && q.work ? " · " + esc(q.work) : ""}</p></blockquote>` : ""}
-    ${ch ? `<a class="pcard" href="${ytLink(ch.day, ch.start)}" target="_blank" rel="noopener" style="border-top:1px solid var(--line);padding-top:10px"><span style="color:var(--ol600)">${svg("play", 18)}</span><span class="sp"><span class="kick">In the book</span><span class="pl">Chapter ${ch.n} · ${esc(ch.t)}</span><span class="muted small">Listen from Day ${ch.day}, ${esc(ch.start)}</span></span></a>` : x.theme ? `<p class="muted small">In the book: ${esc(x.theme)}</p>` : ""}</section>
+    ${ch ? `<a class="pcard" href="#day-${ch.day}" data-act="listen-at" data-d="${ch.day}" data-t="${secs(ch.start)}" style="border-top:1px solid var(--line);padding-top:10px"><span style="color:var(--ol600)">${svg("play", 18)}</span><span class="sp"><span class="kick">In the book</span><span class="pl">Chapter ${ch.n} · ${esc(ch.t)}</span><span class="muted small">Listen from Day ${ch.day}, ${esc(ch.start)}</span></span></a>` : x.theme ? `<p class="muted small">In the book: ${esc(x.theme)}</p>` : ""}</section>
   ${x.psych ? `<section class="card fcol"><p class="kick">Psychology lens</p><p class="pl" style="font-weight:600;color:var(--ink)">${esc(x.psych)}</p>
     ${x.pdef ? `<p><span class="muted">What it means:</span> ${esc(x.pdef)}</p>` : ""}${x.pconn ? `<p><span class="muted">In this surah:</span> ${esc(x.pconn)}</p>` : ""}
     ${x.pq ? `<a class="vref" href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(x.pq)}" target="_blank" rel="noopener" style="align-self:flex-start">Learn more about ${esc(x.pq.toLowerCase())}</a>` : ""}</section>` : ""}
@@ -1961,7 +1966,7 @@ function verseLinks(s, a) {
   const ix = KB && KB.vindex[s + ":" + a]; if (!ix) return "";
   const out = [];
   (ix.c || []).forEach(i => { const n = KB.notes[i]; if (n) out.push(`<button class="chip ctxn" data-act="vnote" data-i="${i}" data-r="${s}:${a}">${svg("info", 13)} Read in context</button>`); });
-  (ix.b || []).forEach(c => { const ch = CHAP[c]; if (ch) out.push(`<a class="chip" href="${ytLink(ch.day, ch.start)}" target="_blank" rel="noopener">${svg("book", 13)} In Entrusted · Ch. ${c}</a>`); });
+  (ix.b || []).forEach(c => { const ch = CHAP[c]; if (ch) out.push(`<a class="chip" href="#day-${ch.day}" data-act="listen-at" data-d="${ch.day}" data-t="${secs(ch.start)}">${svg("book", 13)} In Entrusted · Ch. ${c}</a>`); });
   (ix.v || []).forEach(n => { const v = VIRT.find(y => y.n === n); if (v) out.push(`<a class="chip" href="#virtue-${n}">${svg("leaf", 13)} ${esc(v.en)}</a>`); });
   (ix.t || []).forEach(n => { const t = TRUTHS.find(y => +y.number === n); if (t) out.push(`<a class="chip" href="#truth-${n}">${svg("scroll", 13)} Truth ${n}</a>`); });
   (ix.r || []).slice(0, 2).forEach(id => { const r = recById(id); if (r) out.push(`<button class="chip" data-act="rec-open" data-id="${id}">${svg("beads", 13)} ${esc(r.name)}</button>`); });
@@ -2071,11 +2076,12 @@ var OPENING = { yt: "k6OeZUYOI_Q", virtue: 8, truth: 1,
   prompt: "After listening to al-Fātiḥah and the Quls, what I want to seek God’s guidance and protection for today: " };
 function featItem(x, readHTML) {
   const v = VIRT.find(y => y.n === x.virtue);
-  return `<details class="truth" data-name="${esc(x.name)}"><summary>${plainSummary(x.name, x.ar)}</summary>
+  const vk = "F:" + x.name;
+  return `<details class="truth" data-name="${esc(x.name)}"${VID.key === vk ? " open" : ""}><summary>${plainSummary(x.name, x.ar)}</summary>
     <div class="fcol" style="gap:10px;padding-bottom:14px">
       <p>${refLinks(esc(x.summary))}</p>
       <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(x.lessons)}</p></div>
-      <a class="btn" href="${ytUrl(x.yt)}" target="_blank" rel="noopener">${svg("play", 16)} Watch and listen</a>
+      ${vidButton(vk, x.yt, 0, x.name, "Watch and listen")}
       ${readHTML}
       <div class="chips">${v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${esc(v.en)}</a>` : ""}<a class="chip" href="#truth-${x.truth}">${svg("scroll", 13)} Truth ${x.truth}</a>
         <button class="chip" data-act="writeprompt" data-p="${esc(x.prompt)}">Reflect on it</button></div></div></details>`;
@@ -2106,12 +2112,13 @@ function plainSummary(name, ar) {
   return `<span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(title)}</span>${why ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(why)}</span>` : ""}<span lang="ar" class="muted" style="font-size:15px">${esc(ar)}</span></span>${svg("chev", 16)}`;
 }
 function duaItem(d) {
-  return `<details class="truth" data-name="${esc(d.name)}"><summary>${plainSummary(d.name, d.ar)}</summary>
+  return `<details class="truth" data-name="${esc(d.name)}"${VID.key === d.id ? " open" : ""}><summary>${plainSummary(d.name, d.ar)}</summary>
     <div class="fcol" style="gap:10px;padding-bottom:14px">
       <p>${esc(d.summary)}</p>
       <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(d.lessons)}</p></div>
       <p class="muted small">${esc(d.thinkers)}</p>
-      <div class="row"><a class="btn sp" href="${ytUrl(d.yt, d.t)}" target="_blank" rel="noopener">${svg("play", 16)} Watch and listen</a>${d.focus ? `<button class="btn sec sp" data-act="goverse" data-r="${esc(d.focus)}">Read ${esc(d.focus)}</button>` : ""}</div>
+      ${VID.key === d.id ? vidPlayer(d.id, d.yt, d.t, d.name) : ""}
+      <div class="row">${vidButton(d.id, d.yt, d.t, d.name, "Watch and listen", { cls: "btn sp", split: 1 })}${d.focus ? `<button class="btn sec sp" data-act="goverse" data-r="${esc(d.focus)}">Read ${esc(d.focus)}</button>` : ""}</div>
       <div class="chips">${VIRT.find(v => v.n === d.virtue) ? `<a class="chip" href="#virtue-${d.virtue}">${svg("leaf", 13)} ${esc(VIRT.find(v => v.n === d.virtue).en)}</a>` : ""}${d.truthId ? `<a class="chip" href="#truth-${d.truthId}">${svg("scroll", 13)} Truth ${d.truthId}</a>` : ""}${recById(d.rec) ? `<button class="chip" data-act="rec-open" data-id="${d.rec}">${svg("beads", 13)} ${esc(recById(d.rec).name)}</button>` : ""}
         <button class="chip" data-act="writeprompt" data-p="${esc("Reflecting after " + d.name + ": ")}">Reflect on it</button></div></div></details>`;
 }
@@ -2531,7 +2538,7 @@ function termsBody() {
   return `<p><b style="color:var(--ink)">What this is.</b> Entrusted Companion is a companion for reflection and study, built on the Qur’an and the book <i>Entrusted: A Journey and Guide to Faithful Living</i>. It does not give religious rulings (fatwas), or medical, psychological, legal or financial advice.</p>
   <p><b style="color:var(--ink)">The Qur’an is the guidance.</b> The Companion’s replies are written by AI. They can be wrong, incomplete, or apply a verse in a way scholars would not. Weigh them alongside qualified Islamic scholarship. For your health, your mind and your safety, see qualified professionals. Faith and professional care are not enemies.</p>
   <p><b style="color:var(--ink)">In a crisis.</b> ${crisisLine()} The Companion cannot call for help or know where you are.</p>
-  <p><b style="color:var(--ink)">Privacy.</b> The app saves what you give it: your name and sign-in email, your profile answers, your journal entries and conversations, your intentions, and your location if you add it. It uses them only to run the app. To write a reply, the app sends the text it needs to an AI service (Anthropic’s Claude). Nothing is sold. ${window.APP_PLATFORM ? "During this early test, a small Entrusted team can view saved conversations and feedback to keep the app safe and improve it. " : ""}If you share a conversation by link, anyone with that link can read it until you stop sharing it. You can export or delete everything from your Profile.</p>
+  <p><b style="color:var(--ink)">Privacy.</b> The app saves what you give it: your name and sign-in email, your profile answers, your journal entries and conversations, your intentions, and your location if you add it. It also keeps simple totals of which study pages you open and how long you listen. It uses these only to run and improve the app. To write a reply, the app sends the text it needs to an AI service (Anthropic’s Claude). Nothing is sold. ${window.APP_PLATFORM ? "During this early test, a small Entrusted team can view saved conversations and feedback to keep the app safe and improve it. " : ""}If you share a conversation by link, anyone with that link can read it until you stop sharing it. You can export or delete everything from your Profile.</p>
   <p><b style="color:var(--ink)">Age.</b> Entrusted Companion is not intended for children under 13. Teenagers should use it with a parent’s or guardian’s knowledge.</p>
   <p><b style="color:var(--ink)">Your choices.</b> You remain responsible for your own decisions. The app is offered as is during this early test, without guarantees of accuracy or availability.</p>
   <p class="muted">Last updated December 2026.</p>`;
@@ -2790,7 +2797,7 @@ function defPath() { return myPath() || "J"; }
 function pathOrder() { return myPath() === "J" ? ["J", "H"] : ["H", "J"]; }
 var DAY7 = "4mxoj5svo1c"; /* Day 7 of the audiobook: Part Three, Calibration */
 var CH = { 23: [22, "Guardrails Are Mercy"], 24: [327, "The Heart Needs Alignment"], 25: [836, "Four Chambers, One Center"], 26: [1672, "Prayer and the Surrendered Heart"] };
-function chLink(n, label) { return `<a class="chip" href="${ytUrl(DAY7, CH[n][0])}" target="_blank" rel="noopener">${svg("play", 13)} ${esc(label || `Listen · Ch ${n} ${CH[n][1]}`)}</a>`; }
+function chLink(n, label) { return `<a class="chip" href="#day-7" data-act="listen-at" data-d="7" data-t="${CH[n][0]}">${svg("play", 13)} ${esc(label || `Listen · Ch ${n} ${CH[n][1]}`)}</a>`; }
 function dayLink(d) { const x = DAYS.find(y => String(y.day) === String(d)); return x ? `<a class="chip" href="#day-${d}">${svg("book", 13)} Day ${d} · ${esc(x.title)}</a>` : ""; }
 
 /* ---------- figures: each position, side view, facing the qiblah ---------- */
@@ -3223,15 +3230,36 @@ function listenEmbed(day, at) {
   const id = YT[day]; if (!id) return "";
   /* The list must begin with this day's own video: YouTube starts from the first id in "playlist", so listing only the later days played the next day instead. */
   const list = DAYS.filter(x => x.day >= day && YT[x.day]).map(x => YT[x.day]);
-  const src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1${at ? "&start=" + at : ""}${list.length > 1 ? "&playlist=" + list.join(",") : ""}`;
+  const src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1${ytApiQ()}${at ? "&start=" + at : ""}${list.length > 1 ? "&playlist=" + list.join(",") : ""}`;
   return `<div class="lplayer" data-src="${esc(src)}" data-key="${id}|${at || 0}|${LSN.seq || 0}" data-title="Entrusted audiobook, Day ${day}"></div>`;
 }
+/* Lets the player report "playing" and its position back to this page, so listening time can be counted. */
+function ytApiQ() { return /^https?:/.test(location.protocol) && location.origin && location.origin !== "null" ? "&enablejsapi=1&origin=" + encodeURIComponent(location.origin) : ""; }
+
+/* ---------- Any other video (a recitation, a prayer): the same player, in place ----------
+   VID.key says which one is open. Its button becomes the player where it stands. */
+var VID = { key: null, id: "", t: 0, seq: 0, title: "" };
+function vidSrc(id, t) { return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1&playsinline=1${ytApiQ()}${t ? "&start=" + t : ""}`; }
+function vidPlayer(key, id, t, title, dark, track) {
+  const sec = dark ? ` style="background:transparent;color:var(--bg);border:1px solid color-mix(in srgb,var(--bg) 45%,transparent)"` : "";
+  return `<div class="vidbox fcol" style="gap:8px;width:100%"><div class="lplayer" data-src="${esc(vidSrc(id, t))}" data-key="${esc(id)}|${t || 0}|v${VID.seq || 0}" data-title="${esc(title)}" data-track="${esc(track || key)}"></div>
+    <div class="row"><a class="btn sec sp"${sec} href="${ytUrl(id, t)}" target="_blank" rel="noopener" data-act="vid-out" data-key="${esc(track || key)}" data-title="${esc(title)}">${svg("tv", 16)} Open YouTube</a><button class="btn sec sp"${sec} data-act="vid-close">Close</button></div></div>`;
+}
+/* The Listen button, or the player once it has been pressed. */
+function vidButton(key, id, t, title, label, o) {
+  if (!id) return ""; o = o || {};
+  if (VID.key === key) return o.split ? "" : vidPlayer(key, id, t, title, o.dark, o.track);
+  return `<button class="${o.cls || "btn"}"${o.style ? ` style="${o.style}"` : ""} data-act="vid-play" data-key="${esc(key)}" data-track="${esc(o.track || key)}" data-id="${esc(id)}" data-t="${t || 0}" data-title="${esc(title)}"${o.dark ? ' data-dark="1"' : ""}>${svg("play", 16)} ${label}</button>`;
+}
+function vidClose() { VID.key = null; VID.id = ""; }
 function syncPlayer() {
   const ph = document.querySelector("#view .lplayer"); let host = document.getElementById("lp-host");
   if (!ph) { if (host) host.remove(); return; }
+  if (ph.offsetParent === null) { if (host) host.remove(); if (ph.closest(".vidbox")) vidClose(); return; } /* its section was closed */
   if (!host) { host = document.createElement("div"); host.id = "lp-host"; host.innerHTML = `<iframe allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`; document.body.appendChild(host); }
   const f = host.firstElementChild;
-  if (f.dataset.key !== ph.dataset.key) { f.dataset.key = ph.dataset.key; f.title = ph.dataset.title; f.src = ph.dataset.src + (LSN.go ? "&autoplay=1" : ""); LSN.go = false; }
+  if (f.dataset.key !== ph.dataset.key) { f.dataset.key = ph.dataset.key; f.dataset.track = ph.dataset.track || ""; f.title = ph.dataset.title; f.src = ph.dataset.src + (LSN.go ? "&autoplay=1" : ""); LSN.go = false;
+    f.onload = () => { const ping = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "lp", channel: "widget" }), "*"); } catch (e) {} }; ping(); setTimeout(ping, 900); setTimeout(ping, 2500); }; }
   const r = ph.getBoundingClientRect();
   Object.assign(host.style, { top: r.top + window.scrollY + "px", left: r.left + window.scrollX + "px", width: r.width + "px", height: r.height + "px" });
 }
@@ -3268,9 +3296,23 @@ async function markListened(day) {
 document.addEventListener("click", ev => {
   const out = ev.target.closest("[data-act=listen-out]");
   if (out) { if (out.dataset.d !== "") markListened(+out.dataset.d); return; } /* the link itself opens YouTube */
+  const vo = ev.target.closest("[data-act=vid-out]");
+  if (vo) { if (typeof trk === "function") trk("video", vo.dataset.key, vo.dataset.title, { plays: 1 }); return; }
+  if (ev.target.closest("[data-act=vid-close]")) { ev.preventDefault(); vidClose(); render(); return; }
+  const vp = ev.target.closest("[data-act=vid-play]");
+  if (vp) { ev.preventDefault();
+    VID = { key: vp.dataset.key, id: vp.dataset.id, t: +vp.dataset.t || 0, seq: (VID.seq || 0) + 1, title: vp.dataset.title || "", track: vp.dataset.track || vp.dataset.key }; LSN.day = null; LSN.go = true;
+    if (typeof trk === "function") trk("video", VID.track, VID.title, { plays: 1 });
+    /* swap the button for the player where it stands, so an open section stays open */
+    const box = document.createElement("div"); box.innerHTML = vidPlayer(VID.key, VID.id, VID.t, VID.title, !!vp.dataset.dark, VID.track); const el = box.firstElementChild;
+    document.querySelectorAll("#view .vidbox").forEach(x => x.remove());
+    const row = vp.parentNode.classList.contains("row") ? vp.parentNode : null; if (row) row.parentNode.insertBefore(el, row); else vp.parentNode.insertBefore(el, vp);
+    vp.style.display = "none"; syncPlayer();
+    setTimeout(() => el.scrollIntoView({ block: "center", behavior: "smooth" }), 60); return; }
   const b = ev.target.closest("[data-act=listen-day],[data-act=listen-at]"); if (!b) return;
-  ev.preventDefault();
+  ev.preventDefault(); vidClose();
   LSN.day = +b.dataset.d; LSN.at = b.dataset.t ? +b.dataset.t : 0; LSN.go = true; LSN.seq = (LSN.seq || 0) + 1;
+  if (typeof trkListenTap === "function") trkListenTap(LSN.day, LSN.at);
   markListened(LSN.day);
   const want = "day-" + LSN.day;
   if (route() !== want) location.hash = "#" + want; else render();
@@ -3567,6 +3609,75 @@ function ctxBack(e) {
   return c.kind === "verse" ? `<button class="srcl" data-act="goverse" data-r="${esc(c.ref)}">${inner}</button>` : href ? `<a class="srcl" href="${href}">${inner}</a>` : `<p class="srcl">${inner}</p>`;
 }
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-act="refl-all"]'); if (b) { S.reflAll = route(); render(); } });
+
+/* ================= Activity for the admin page =================
+   Which study screens are opened, what is played, and for how long. Kept as small daily totals
+   per person and screen (no click-by-click trail). Journal and chat screens are never timed here.
+   Time on a screen counts only while the app is in front and the person has touched it in the
+   last two minutes, or something is playing. Listening time counts only while YouTube reports
+   that the video is playing. */
+var TRK = { q: {}, cur: null, touch: Date.now(), n: 0, started: 0, yt: { state: -1, t: 0, vid: "", at: 0 } };
+function trk(kind, ref, label, add) {
+  if (!kind || !ref) return; const k = kind + "|" + ref;
+  const x = TRK.q[k] || (TRK.q[k] = { kind, ref: String(ref).slice(0, 80), label: "", opens: 0, plays: 0, seconds: 0 });
+  if (label) x.label = String(label).slice(0, 160);
+  for (const m of ["opens", "plays", "seconds"]) x[m] += (add && +add[m]) || 0;
+}
+function trkRoute(r) {
+  let m;
+  if ((m = r.match(/^day-(\d+)$/))) { const d = DAYS.find(x => x.day === +m[1]); return ["book", r, `Day ${m[1]}${d ? " · " + d.title : ""}`]; }
+  if (r === "book" || r === "listen" || r.startsWith("listen-")) return ["book", "journey", "Journey (the list of days)"];
+  if ((m = r.match(/^virtue-(\d+)$/))) { const v = VIRT.find(x => x.n === +m[1]); return ["virtue", r, `${m[1]} · ${v ? v.en : "Virtue"}`]; }
+  if (r === "virtues") return ["virtue", "virtues", "Virtues (the list)"];
+  if ((m = r.match(/^(study|surah|watch)-(\d+)$/))) { const st = typeof studyBySurah === "function" && typeof KB !== "undefined" && KB ? studyBySurah(+m[2]) : null; const nm = st && st.name ? st.name.split(" (")[0] : typeof sName === "function" && typeof QURAN !== "undefined" && QURAN && sName(+m[2]) ? sName(+m[2])[2] : ""; return ["quran", r, `${m[1] === "study" ? "Study" : m[1] === "surah" ? "Reading" : "Watch"} · ${m[2]}${nm ? " " + nm : ""}`]; }
+  if (r === "quran" || r === "quran-read") return ["quran", r, r === "quran" ? "Qur’an study (the list)" : "Qur’an reading (the list)"];
+  if (r === "remember" || r === "prayer" || /^(learn|pray)-/.test(r)) return ["prayer", r, { remember: "Prayers (home)", prayer: "Prayer times", "learn-J": "How to pray · Shia", "learn-H": "How to pray · Sunni", "pray-J": "Pray along · Shia", "pray-H": "Pray along · Sunni", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer" }[r] || r];
+  if ((m = r.match(/^truth-(\d+)$/))) return ["truth", r, "Truth " + m[1]];
+  if (r === "truths") return ["truth", "truths", "Seven Truths (the list)"];
+  if (r === "glossary" || r === "search") return ["screen", r, r === "glossary" ? "Glossary" : "Search"];
+  return null;
+}
+function trkOpen() { const t = trkRoute(route()); TRK.cur = t; if (t) trk(t[0], t[1], t[2], { opens: 1 }); }
+/* which part of the audiobook a moment belongs to: [ref, label] */
+function trkSeg(day, at) {
+  const d = DAYS.find(x => x.day === day); if (!d) return ["d" + day, "Day " + day];
+  let i = 0; (d.segments || []).forEach((s, j) => { if (secs(s.start) <= at + 1) i = j; });
+  const s = (d.segments || [])[i]; return [`d${String(day).padStart(2, "0")}-s${i}`, `Day ${day} · ${s ? String(s.title).replace(/\\/g, "") : d.title}`];
+}
+function trkListenTap(day, at) { const [ref, label] = trkSeg(day, at || 0); trk("listen", ref, label, { plays: 1 }); }
+function trkPlaying(sec) {
+  const f = document.querySelector("#lp-host iframe"); if (!f) return;
+  const vid = TRK.yt.vid || String(f.dataset.key || "").split("|")[0];
+  const day = Object.keys(YT).find(k => YT[k] === vid);
+  if (day != null) { const [ref, label] = trkSeg(+day, TRK.yt.t || 0); trk("listen", ref, label, { seconds: sec }); }
+  else if (f.dataset.track) trk("video", f.dataset.track, f.title || "", { seconds: sec });
+}
+function trkFlush(last) {
+  const items = Object.values(TRK.q).filter(x => x.opens || x.plays || x.seconds); TRK.q = {};
+  const P = window.APP_PLATFORM; if (!items.length || !P || !P.api) return;
+  P.api("POST", "/api/activity", { items }, { keepalive: !!last }).catch(() => { if (!last) for (const it of items) trk(it.kind, it.ref, it.label, it); });
+}
+window.addEventListener("message", ev => {
+  if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(ev.origin)) return;
+  let d; try { d = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data; } catch (e) { return; }
+  const i = d && d.info; if (!i || typeof i !== "object") return;
+  if (i.playerState != null) TRK.yt.state = i.playerState;
+  if (i.currentTime != null) TRK.yt.t = i.currentTime;
+  if (i.videoData && i.videoData.video_id) TRK.yt.vid = i.videoData.video_id;
+  TRK.yt.at = Date.now();
+});
+["pointerdown", "keydown", "scroll", "touchstart"].forEach(e => window.addEventListener(e, () => { TRK.touch = Date.now(); }, { passive: true, capture: true }));
+window.addEventListener("hashchange", () => { if (TRK.started) trkOpen(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") trkFlush(true); });
+window.addEventListener("pagehide", () => trkFlush(true));
+setInterval(() => {
+  if (!TRK.started) { if (S.loaded) { TRK.started = 1; trkOpen(); } return; }
+  const front = document.visibilityState === "visible";
+  const playing = TRK.yt.state === 1 && Date.now() - TRK.yt.at < 20000 && !!document.getElementById("lp-host");
+  if (front && TRK.cur && (Date.now() - TRK.touch < 120000 || playing)) trk(TRK.cur[0], TRK.cur[1], TRK.cur[2], { seconds: 5 });
+  if (playing) trkPlaying(5);
+  if (++TRK.n % 6 === 0) trkFlush();
+}, 5000);
 
 }
 </script>

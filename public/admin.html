@@ -80,10 +80,35 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
     catch (e) { return gate(e.status === 401 ? "Sign in first." : "Couldn't reach the server."); }
     $("#root").innerHTML = `<main><section class="stats" id="stats"></section>
       <section class="card" id="fb" style="grid-column:1/-1"><p class="kick">Feedback from members</p><div id="fblist"><p class="empty">Loading…</p></div></section>
+      <section class="card" id="act" style="grid-column:1/-1"><div class="row" style="justify-content:space-between"><p class="kick" style="margin:0">What people open, play and listen to</p>
+        <select id="actdays" aria-label="Period" style="font:inherit;padding:6px 8px;border-radius:10px;border:1.5px solid #C9D1B4"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="3650">All time</option></select></div>
+        <p class="muted small" style="margin:6px 0 10px">Time on a page counts only while the app is in front and being used. Listening time counts only while the video is actually playing inside the app. Taps on “Open YouTube” count as a play, but time spent in the YouTube app can’t be seen. Counting began when this version went live.</p>
+        <div id="actlist"><p class="empty">Loading…</p></div></section>
       <section class="card"><p class="kick">People</p><input type="search" id="q" placeholder="Search by name or email" aria-label="Search people"><div id="list"></div></section>
       <section class="card" id="detail"><p class="empty">Choose a person to see their journal and conversations.</p></section></main>`;
     let t; $("#q").oninput = () => { clearTimeout(t); t = setTimeout(loadUsers, 250); };
-    loadStats(); loadUsers(); loadFeedback();
+    $("#actdays").onchange = loadActivity;
+    loadStats(); loadUsers(); loadFeedback(); loadActivity();
+  }
+  /* ---------- activity ---------- */
+  const dur = s => { s = +s || 0; if (!s) return "—"; if (s < 60) return s + "s"; const m = Math.round(s / 60); return m < 60 ? m + "m" : Math.floor(m / 60) + "h " + (m % 60) + "m"; };
+  const GROUPS = [["listen", "The audiobook, part by part", "Plays", "Time listened"], ["book", "Reading days (the day’s page)", "Opens", "Time on the page"], ["video", "Recitations and prayers (videos)", "Plays", "Time listened"], ["virtue", "Virtues", "Opens", "Time on the page"], ["quran", "Qur’an study and reading", "Opens", "Time on the page"], ["prayer", "Prayers", "Opens", "Time on the page"], ["truth", "Seven Truths", "Opens", "Time on the page"], ["screen", "Other screens", "Opens", "Time on the page"]];
+  const natural = (x, y) => String(x.ref).localeCompare(String(y.ref), undefined, { numeric: true });
+  function actTables(rows, people) {
+    const out = GROUPS.map(([kind, title, countName, timeName]) => {
+      const rs = rows.filter(r => r.kind === kind); if (!rs.length) return "";
+      const count = r => kind === "listen" || kind === "video" ? r.plays : r.opens;
+      rs.sort(kind === "listen" || kind === "book" ? natural : (x, y) => y.seconds - x.seconds || count(y) - count(x));
+      const tot = rs.reduce((t, r) => ({ c: t.c + (+count(r) || 0), s: t.s + (+r.seconds || 0) }), { c: 0, s: 0 });
+      return `<details ${kind === "listen" || kind === "book" ? "open" : ""} style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>${title}</b> <span class="muted small">· ${n(tot.c)} ${countName.toLowerCase()} · ${dur(tot.s)}</span></summary>
+        <table style="margin-top:6px"><thead><tr><th>What</th>${people ? "<th>People</th>" : ""}<th>${countName}</th><th>${timeName}</th><th>Last</th></tr></thead><tbody>
+        ${rs.map(r => `<tr><td>${esc(r.label || r.ref)}</td>${people ? `<td>${n(r.people)}</td>` : ""}<td>${n(count(r))}</td><td>${dur(r.seconds)}</td><td class="small muted">${when(r.last_at)}</td></tr>`).join("")}</tbody></table></details>`;
+    }).join("");
+    return out || `<p class="muted small">Nothing recorded yet.</p>`;
+  }
+  async function loadActivity() {
+    try { const j = await api("GET", "/api/admin/activity?days=" + encodeURIComponent($("#actdays").value)); $("#actlist").innerHTML = actTables(j.rows || [], true); }
+    catch (e) { $("#actlist").innerHTML = `<p class="muted small">Couldn’t load activity.</p>`; }
   }
   async function loadFeedback() {
     const j = await api("GET", "/api/admin/feedback"); const f = j.feedback || [];
@@ -95,8 +120,8 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
   }
   async function loadStats() {
     const s = await api("GET", "/api/admin/stats");
-    $("#stats").innerHTML = [["People", s.users], ["Active in the last 7 days", s.active7], ["Journal entries", s.entries], ["Chat messages", s.messages], ["Companion calls today", s.ai_today], ["Tokens, last 30 days", n(+s.in30 + +s.out30)], ["Open concerns", s.concerns], ["Listening to the audiobook", s.listeners]]
-      .map(([k, v]) => `<div class="card stat"><b>${typeof v === "string" && v.includes(",") ? v : n(v)}</b><span>${k}</span></div>`).join("");
+    $("#stats").innerHTML = [["People", s.users], ["Active in the last 7 days", s.active7], ["Journal entries", s.entries], ["Chat messages", s.messages], ["Companion calls today", s.ai_today], ["Tokens, last 30 days", n(+s.in30 + +s.out30)], ["Open concerns", s.concerns], ["Listening to the audiobook", s.listeners], ["Listened in the app, last 30 days", dur(s.listen30)]]
+      .map(([k, v]) => `<div class="card stat"><b>${typeof v === "string" && /[a-z,—]/.test(v) ? v : n(v)}</b><span>${k}</span></div>`).join("");
   }
   /* which audiobook days someone has started (from the app's Listen page) */
   function listenCell(L) {
@@ -107,9 +132,9 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
   async function loadUsers() {
     const j = await api("GET", "/api/admin/users?q=" + encodeURIComponent($("#q").value || ""));
     users = j.users;
-    $("#list").innerHTML = users.length ? `<table><thead><tr><th>Person</th><th>Signed in with</th><th>Entries</th><th>Messages</th><th>Listening</th><th>Last seen</th></tr></thead><tbody>
+    $("#list").innerHTML = users.length ? `<table><thead><tr><th>Person</th><th>Signed in with</th><th>Entries</th><th>Messages</th><th>Listening</th><th>Time, 30 days</th><th>Last seen</th></tr></thead><tbody>
       ${users.map(u => `<tr class="u ${current === u.id ? "sel" : ""}" data-id="${esc(u.id)}"><td><b>${esc(u.name || "—")}</b><br><span class="muted small">${esc(u.email || u.id)}</span><br>${u.disabled ? `<span class="tag off">Paused</span>` : ""}${u.isAdmin ? `<span class="tag adm">Admin</span>` : ""}</td>
-        <td>${(u.providers || []).map(p => `<span class="tag">${esc(p)}</span>`).join("") || "—"}</td><td>${n(u.entries)}</td><td>${n(u.messages)}</td><td class="small">${listenCell(u.listen)}</td><td class="small">${when(u.last_seen)}</td></tr>`).join("")}</tbody></table>`
+        <td>${(u.providers || []).map(p => `<span class="tag">${esc(p)}</span>`).join("") || "—"}</td><td>${n(u.entries)}</td><td>${n(u.messages)}</td><td class="small">${listenCell(u.listen)}</td><td class="small">${dur(u.act_seconds)} on pages<br><span class="muted">${dur(u.listen_seconds)} listened</span></td><td class="small">${when(u.last_seen)}</td></tr>`).join("")}</tbody></table>`
       : `<p class="empty">No one yet.</p>`;
     document.querySelectorAll("tr.u").forEach(r => r.onclick = () => openUser(r.dataset.id));
   }
@@ -136,6 +161,8 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
         return rows.length ? `<p class="kick" style="margin-top:18px">About them</p><table>${rows.map(r => `<tr><th style="width:110px">${r[0]}</th><td style="white-space:pre-wrap">${esc(r[1])}</td></tr>`).join("")}</table>` : ""; })()}
       <p class="kick" style="margin-top:18px">Progress</p>
       <p class="small">Reading days opened: ${n(Object.keys(d.profile.seen || {}).length)} · Virtues opened: ${n(Object.keys(d.profile.vseen || {}).length)} · Declaration ${d.profile.signed ? "signed " + when(d.profile.signed) : "not signed"}</p>
+      <p class="kick" style="margin-top:18px">What they opened, played and listened to (all time)</p>
+      ${actTables(d.activity || [], false)}
       <p class="kick" style="margin-top:18px">Intentions (${d.intentions.length})</p>
       ${d.intentions.length ? `<ul>${d.intentions.map(i => `<li>${esc(i.text || JSON.stringify(i))} <span class="muted small">${esc(i.kind || "")} · due ${esc(i.due || "—")} · ${esc(i.status || "")}</span></li>`).join("")}</ul>` : `<p class="muted small">None.</p>`}
       <p class="kick" style="margin-top:18px">Journal and conversations (${d.entries.length})</p>
