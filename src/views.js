@@ -290,33 +290,7 @@ function viewTruths() {
   ${signed ? "" : `<button class="btn" data-act="sign">Sign the Declaration</button>`}</section>`;
 }
 
-function viewSearch() {
-  const q = (S.q || "").trim(); const ql = q.toLowerCase();
-  let res = "";
-  if (q.length > 1) {
-    const fq = fold(q); const hit = s => fold(s).includes(fq);
-    const wb = new RegExp("(^|[^a-z0-9])" + fq.replace(/[^a-z0-9 ]/g, "")); const gl = GLOSS.map(g => { const ft = fold(g.t); return [ft === fq ? 4 : wb.test(ft) ? 3 : ft.includes(fq) ? 2 : hit(g.d) ? 1 : 0, g]; }).filter(x => x[0]).sort((x, y) => y[0] - x[0]).map(x => x[1]);
-    const ents = S.entries.filter(e => hit(e.text) || hit(e.title) || (e.thread || []).some(m => hit(m.content))).slice(0, 20);
-    const days = DAYS.filter(d => hit(d.title) || d.lessons.some(l => hit(l.title) || hit(l.text)) || d.questions.some(hit));
-    const tr = TRUTHS.filter(t => hit(t.title) || hit(t.subtitle) || t.intentions.some(hit));
-    const vir = VIRT.filter(v => hit(v.ar) || hit(v.en) || hit(v.def) || hit(v.counterfeit)).slice(0, 10);
-    const vs = VERSES.filter(v => hit(v.text) || v.ref === q).slice(0, 12);
-    const hs = HADITH.filter(h => hit(h.text) || hit(h.ref)).slice(0, 8);
-    const grp = (label, n, items) => n ? `<section><h2 class="kick" style="color:var(--muted)">${label} · ${n}</h2>${items}</section>` : "";
-    res = grp("Glossary", gl.length, gl.slice(0, 40).map((g, i) => glossItem(g, i < 3 && fold(g.t).includes(fq))).join(""))
-      + grp("Your journal and chats", ents.length, ents.map(e => swipeRow(e.id, `<a class="res" href="#entry-${e.id}"><span class="k">${esc(KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${snip(e.text, ql)}</span></a>`)).join(""))
-      + grp("Reading guide", days.length, days.map(d => `<a class="res" href="#day-${d.day}"><span class="k">Day ${d.day}</span><span class="t">${esc(d.title)}</span></a>`).join(""))
-      + grp("Virtues", vir.length, vir.map(v => `<a class="res" href="#virtue-${v.n}"><span class="k">Virtue ${v.n}</span><span class="t">${esc(v.en)} · ${esc(v.ar)}</span><span class="x">${esc(v.def)}</span></a>`).join(""))
-      + grp("Truths", tr.length, tr.map(t => `<a class="res" href="#truth-${t.number}"><span class="k">Truth ${t.number}</span><span class="t">${esc(t.title)}</span></a>`).join(""))
-      + `<section id="s-quran"><p class="muted dots">Searching the Qur’an</p></section>` + grp("Verses in the book", vs.length, vs.map(v => `<div class="res"><span class="k">Qur’an ${esc(v.ref)}</span><span class="t serif" style="font-weight:500;font-size:17px">${esc(v.text)}</span></div>`).join(""))
-      + grp("Hadith and sayings", hs.length, hs.map(h => `<div class="res"><span class="k">${esc(h.ref)}</span><span class="t" style="font-weight:500">${esc(h.text)}</span></div>`).join(""))
-      + `<section id="s-book"><p class="muted dots">Searching the book</p></section>`;
-  }
-  return `<label for="s-q" style="position:absolute;left:-9999px">Search</label>
-  <input id="s-q" class="search" type="search" placeholder="Search your journal, the Qur’an, the book, the glossary…" value="${esc(S.q || "")}" autocomplete="off">
-  ${q.length > 1 ? res : `${savedSection()}<p class="muted">Search everything you’ve written and talked through, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Seven Truths, the glossary, the whole Qur’an, and the hadith the book cites.</p>
-  <a class="card" href="#glossary" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span class="sp"><span class="kick">Glossary</span><br><b style="color:var(--ink);font-size:17px">Every term in the book</b><br><span class="muted small">${GLOSS.length} entries: the book’s language, Arabic words, people and sources</span></span>${svg("chev", 18)}</a>`}`;
-}
+/* viewSearch and the search itself live in views_search.js */
 function glossItem(g, open, bare) {
   return `<details class="res gl"${open ? " open" : ""}><summary>${bare ? "" : `<span class="k">${esc(g.s || g.g)}</span>`}<span class="t">${esc(g.t)}</span></summary>
   <p style="font-size:16px;line-height:1.6;margin-top:6px">${esc(g.d)}</p>
@@ -355,8 +329,7 @@ function wire(r) {
   if (r !== "terms") ackSheet();
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
   const rt = $("#r-text"); if (rt) { rt.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("[data-act=send]") && $("[data-act=send]").click(); } }); rt.addEventListener("input", () => { rt.style.height = "auto"; rt.style.height = Math.min(rt.scrollHeight, 140) + "px"; }); }
-  const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; clearTimeout(S.qt); S.qt = setTimeout(render, 250); }); if (!S.q) sq.focus();
-    if ((S.q || "").trim().length > 1) { const q = S.q; searchBook(q, 6).then(rs => { const el = $("#s-book"); if (!el || S.q !== q) return; el.innerHTML = rs.length ? `<h2 class="kick" style="color:var(--muted)">In the book · ${rs.length}</h2>` + rs.map(c => `<div class="res"><span class="k">${esc(c.c)}</span>${c.s ? `<span class="t">${esc(c.s)}</span>` : ""}<span class="x">${snip(c.t, q.toLowerCase())}</span></div>`).join("") : ""; }); } }
+  const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; }); if (!S.sq && !S.q) sq.focus(); }
   if (r.startsWith("virtue-") && VIRT.length) { const n = r.slice(7); const vs = vseenNow(); if (!vs[n]) Store.putProfile({ vseen: { ...vs, [n]: today() }, vids2: 1 }); }
   if (r.startsWith("day-")) { const n = r.slice(4); const seen = S.profile.seen || {}; if (!seen[n]) Store.putProfile({ seen: { ...seen, [n]: today() } }); }
 }

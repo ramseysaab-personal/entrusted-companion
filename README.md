@@ -109,3 +109,12 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
   - Time spent after tapping "Open YouTube" cannot be seen; the tap counts as a play.
 - **Admin page** (`public/admin.html`): "What people open, play and listen to" for everyone (7, 30, 90 days or all time), the same tables for one person, and time totals in the People list. Queries are in `server.js` under `admin.get("/activity")`.
 - The app's privacy text (`termsBody` in `src/views_trust.js`) tells members these totals are kept.
+
+## Search (December 16)
+
+`src/views_search.js`. Search runs when the Search button or Return is pressed, not as you type.
+
+- **Word search, on the device.** Words in any order and in their other forms (`sstem`: "traces" finds "trace", "left" finds "leave", "God" finds "Allah"), ranked by how much of the query is present, how close the words sit, and an exact-phrase bonus (`sscore`). The Qur'an is indexed once per visit (`quranIndex`).
+- **Best matches, by meaning.** One quick-tier AI call (`searchAI`) returns verse references, related words, virtue numbers and chapter numbers. Only the typed words are sent. References are checked against the app's Qur'an and the verse text shown is always the app's own. Related words widen the word search (shown as "related words"), which is how journal entries are found by meaning without leaving the device. The call counts toward the person's daily Companion limit.
+- **Filters.** All, Qur'an, Book, Journal and chats, Virtues, Glossary (`S.sf`).
+- **When nothing is close**, a card offers a new entry that asks the Companion to find it, with the question already written. The same offer sits at the bottom of every result list.

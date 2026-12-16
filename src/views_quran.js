@@ -289,5 +289,5 @@ function wireQuran(r) {
   if (r !== "write") S.wctx = null;
   if (r.startsWith("study-")) fillStudy();
   if (r.startsWith("surah-")) setTimeout(scrollVerse, 30);
-  if (r === "search") { const q = (S.q || "").trim(); if (q.length > 1) fillQuranSearch(q); }
+
 }
