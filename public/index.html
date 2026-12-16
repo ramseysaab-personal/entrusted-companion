@@ -315,7 +315,7 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="bff984821196";</script>
+<script>window.BUILD_ID="f1fe4b8aa1eb";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=3315120e84"></script>
 <script>
@@ -754,7 +754,7 @@ ENTRY:
   await Store.putEntry(e);
   if (e.status === "ready" && e.kind === "question" && !(e.thread || []).length) { e.thread = [{ role: "user", content: "Please answer my question.", t: Date.now(), syn: true }]; e.auto = true; chat(e, null); }
 }
-const firstWords = t => t.trim().split(/\s+/).slice(0, 6).join(" ") + (t.trim().split(/\s+/).length > 6 ? "…" : "");
+const firstWords = t => { t = String(t || "").replace(/^\s*(?:#{1,2}\s+|(?:[-*•]\s+)?\[( |x|X)\]\s+|[-*•]\s+|\d+[.)]\s+)/gm, "").replace(/\*\*/g, "").trim(); return t.split(/\s+/).slice(0, 6).join(" ") + (t.split(/\s+/).length > 6 ? "…" : ""); };
 
 async function reflect(e, mode) {
   if (!S.sample || S.busy[e.id]) return;
