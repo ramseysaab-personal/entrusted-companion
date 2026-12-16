@@ -315,7 +315,7 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="f1fe4b8aa1eb";</script>
+<script>window.BUILD_ID="ca46f16985cb";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=3315120e84"></script>
 <script>
@@ -3301,7 +3301,8 @@ const taskRow = (e, t, i, home) => `<div class="jt${t.done ? " done" : ""}"><inp
 function homeTasks() {
   /* Open tasks from every recent entry. A finished task stays, crossed off, until a new journal entry is started. */
   const cut = Date.now() - 30 * 864e5, lastJ = Math.max(0, ...S.entries.filter(isJournal).map(e => e.created)), rows = []; let done = 0;
-  for (const e of S.entries) { if (e.created < cut) continue; (e.tasks || []).forEach((t, i) => { if (!t.done || (t.doneAt || 0) > lastJ) { rows.push(taskRow(e, t, i, true)); if (t.done) done++; } }); }
+  for (const e of S.entries) { if (e.created < cut) continue; (e.tasks || []).forEach((t, i) => { if (!t.done || (t.doneAt || 0) > lastJ) { rows.push(taskRow(e, t, i, true)); if (t.done) done++; } });
+    if (typeof checkRows === "function") checkRows(e, lastJ).forEach(x => { rows.push(x.html); if (x.done) done++; }); }
   if (!rows.length) return "";
   return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><div class="row" style="align-items:center"><p class="kick sp">My tasks</p>${done ? `<span class="muted small">${done} of ${rows.length} done</span>` : ""}</div>
     ${rows.slice(0, 40).join("")}
@@ -3487,8 +3488,28 @@ document.addEventListener("change", async ev => {
   const c = ev.target.closest && ev.target.closest("input[data-nchk]"); if (!c) return;
   const e = byId(c.dataset.id); if (!e) return; const k = c.dataset.k, i = +c.dataset.nchk;
   const flip = t => { const L = String(t).split("\n"); if (L[i] != null) L[i] = L[i].replace(/\[( |x|X)\]/, c.checked ? "[x]" : "[ ]"); return L.join("\n"); };
+  const src = k === "entry" ? e.text : ((e.thread || []).find(x => String(x.t) === k) || {}).content;
+  const mm = String(src || "").split("\n")[i] && String(src).split("\n")[i].match(NOTE_RX.check);
+  if (mm) { const ck = k + "|" + mm[2]; e.chkAt = e.chkAt || {}; if (c.checked) e.chkAt[ck] = Date.now(); else delete e.chkAt[ck]; }
   if (k === "entry") e.text = flip(e.text); else { const m = (e.thread || []).find(x => String(x.t) === k); if (m) m.content = flip(m.content); }
   await Store.putEntry(e); render();
+});
+
+/* Checklist items typed in an entry also show in My tasks on the home screen. They stay in the entry as written:
+   ticking one on either screen ticks it on both, and the ✕ on Home only takes it off the Home list. */
+function checkRows(e, lastJ) {
+  const rows = [], hide = e.chkHide || {}, at = e.chkAt || {};
+  const scan = (text, key) => String(text || "").split("\n").forEach((l, i) => {
+    const m = l.match(NOTE_RX.check); if (!m) return; const on = m[1] !== " ", ck = key + "|" + m[2];
+    if (hide[ck] || (on && !((at[ck] || 0) > lastJ))) return;
+    rows.push({ done: on, html: `<div class="jt${on ? " done" : ""}"><input type="checkbox" data-nchk="${i}" data-id="${e.id}" data-k="${esc(String(key))}"${on ? " checked" : ""} aria-label="${esc(m[2])}"><a class="sp tt" href="#entry-${e.id}">${noteInline(m[2])}</a><button class="jx" data-act="chk-hide" data-id="${e.id}" data-ck="${esc(ck)}" aria-label="Take this off My tasks">${svg("x", 14)}</button></div>` });
+  });
+  scan(e.text, "entry"); (e.thread || []).forEach(m => { if (m.role === "user" && !m.syn) scan(m.content, m.t); });
+  return rows;
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest('[data-act="chk-hide"]'); if (!b) return; const e = byId(b.dataset.id); if (!e) return;
+  e.chkHide = { ...(e.chkHide || {}), [b.dataset.ck]: 1 }; await Store.putEntry(e); toast("Taken off My tasks. It is still in the entry."); render();
 });
 
 /* ---------- returning to what you reflected on ---------- */

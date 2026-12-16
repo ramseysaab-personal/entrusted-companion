@@ -57,8 +57,28 @@ document.addEventListener("change", async ev => {
   const c = ev.target.closest && ev.target.closest("input[data-nchk]"); if (!c) return;
   const e = byId(c.dataset.id); if (!e) return; const k = c.dataset.k, i = +c.dataset.nchk;
   const flip = t => { const L = String(t).split("\n"); if (L[i] != null) L[i] = L[i].replace(/\[( |x|X)\]/, c.checked ? "[x]" : "[ ]"); return L.join("\n"); };
+  const src = k === "entry" ? e.text : ((e.thread || []).find(x => String(x.t) === k) || {}).content;
+  const mm = String(src || "").split("\n")[i] && String(src).split("\n")[i].match(NOTE_RX.check);
+  if (mm) { const ck = k + "|" + mm[2]; e.chkAt = e.chkAt || {}; if (c.checked) e.chkAt[ck] = Date.now(); else delete e.chkAt[ck]; }
   if (k === "entry") e.text = flip(e.text); else { const m = (e.thread || []).find(x => String(x.t) === k); if (m) m.content = flip(m.content); }
   await Store.putEntry(e); render();
+});
+
+/* Checklist items typed in an entry also show in My tasks on the home screen. They stay in the entry as written:
+   ticking one on either screen ticks it on both, and the ✕ on Home only takes it off the Home list. */
+function checkRows(e, lastJ) {
+  const rows = [], hide = e.chkHide || {}, at = e.chkAt || {};
+  const scan = (text, key) => String(text || "").split("\n").forEach((l, i) => {
+    const m = l.match(NOTE_RX.check); if (!m) return; const on = m[1] !== " ", ck = key + "|" + m[2];
+    if (hide[ck] || (on && !((at[ck] || 0) > lastJ))) return;
+    rows.push({ done: on, html: `<div class="jt${on ? " done" : ""}"><input type="checkbox" data-nchk="${i}" data-id="${e.id}" data-k="${esc(String(key))}"${on ? " checked" : ""} aria-label="${esc(m[2])}"><a class="sp tt" href="#entry-${e.id}">${noteInline(m[2])}</a><button class="jx" data-act="chk-hide" data-id="${e.id}" data-ck="${esc(ck)}" aria-label="Take this off My tasks">${svg("x", 14)}</button></div>` });
+  });
+  scan(e.text, "entry"); (e.thread || []).forEach(m => { if (m.role === "user" && !m.syn) scan(m.content, m.t); });
+  return rows;
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest('[data-act="chk-hide"]'); if (!b) return; const e = byId(b.dataset.id); if (!e) return;
+  e.chkHide = { ...(e.chkHide || {}), [b.dataset.ck]: 1 }; await Store.putEntry(e); toast("Taken off My tasks. It is still in the entry."); render();
 });
 
 /* ---------- returning to what you reflected on ---------- */
