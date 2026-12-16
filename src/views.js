@@ -167,7 +167,29 @@ function viewDay(d) {
 }
 
 const VSTEPS = ["Recognize", "Receive", "Respond", "Release", "Return"];
-const rich = p => refLinks(esc(p).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<i>$2</i>"));
+const VIDMAP = { 4: 3, 5: 4, 6: 5, 7: 6, 8: 7, 9: 8, 10: 9, 11: 10, 12: 13, 13: 14, 14: 15, 15: 16, 16: 17, 17: 18, 18: 19, 19: 20, 20: 21, 21: 22, 22: 23, 23: 24, 24: 25 };
+function vseenNow() {
+  const p = S.profile || {};
+  if (p.vseen && !p.vids2) { const o = {}; for (const [k, d] of Object.entries(p.vseen)) { const n = VIDMAP[k] || k; if (!o[n] || d < o[n]) o[n] = d; } p.vseen = o; p.vids2 = 1; Store.putProfile({ vseen: o, vids2: 1 }); }
+  return p.vseen || {};
+}
+function lessonReading(v) {
+  const l = v.lesson, m = l.mine, seen = vseenNow()[v.n];
+  const chs = m ? [...new Set(m.chs)].map(c => "Chapter " + c).join(", ") : "";
+  return `<article class="card reading" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Virtue Reading and Reflections</p>
+    <p class="muted small">A lesson to study and return to. Read it slowly, practice it, and come back whenever you need it.${seen && seen !== today() ? " You first opened it on " + esc(new Date(seen + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric" })) + "." : ""}</p>
+    <p class="kick" style="color:var(--ol800);margin-top:6px">What God makes clear</p>${l.god.map(p => `<p>${rich(p)}</p>`).join("")}
+    <p class="kick" style="color:var(--ol800);margin-top:10px">A life that shows it</p>
+    <p class="muted small">From scripture and the lives of the prophets.</p>${l.life.map(p => `<p>${rich(p)}</p>`).join("")}
+    ${m ? `<aside class="mine" aria-label="A personal reflection from the author"><p class="kick">A personal reflection from the author</p>
+      <p class="muted small">${esc(m.ctx)}. Ramsey’s own experience, ${m.own === false ? "written with him for this lesson" : "in his own words"} from his book <i>Entrusted</i>${chs ? " (" + chs + ")" : ""}. It is not scripture.</p>
+      ${m.text.map(p => `<p>${rich(p)}</p>`).join("")}
+      ${l.line ? `<p class="serif" style="font-size:19px;font-style:italic;color:var(--ink);margin-top:10px">${rich(l.line)}</p>` : ""}</aside>`
+    : l.line ? `<p class="serif" style="font-size:20px;font-style:italic;color:var(--ink);text-align:center;margin-top:12px">${rich(l.line)}</p>` : ""}
+    <p class="kick" style="color:var(--ol800);margin-top:10px">Wider wisdom</p><p>${rich(l.wisdom)}</p>
+  </article>`;
+}
+const rich = p => refLinks(esc(p).replace(/\{\{(.+?)\}\}/g, "<b>$1</b>").replace(/\[\[(.+?)\]\]/g, '<b class="pw">$1</b>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<i>$2</i>"));
 async function showVerse(ref) {
   const old = $("#vsheet"); if (old) old.remove();
   const d = document.createElement("div"); d.className = "sheet"; d.id = "vsheet"; d.dataset.act = "vclose-bg";
@@ -182,16 +204,16 @@ async function showVerse(ref) {
 const lines = t => String(t || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
 function viewVirtues() {
   if (!VIRT.length) return `<p class="muted dots">Opening the Forty Entrusted Virtues</p>`;
-  const seen = S.profile.vseen || {};
+  const seen = vseenNow();
   const next = VIRT.find(v => !seen[v.n]) || VIRT[0];
   const fams = [...new Set(VIRT.map(v => v.fam))];
   const count = Object.keys(seen).length;
-  return `<p class="muted">One virtue a day, in the 5Rs rhythm. Missed a day? Return is the practice, not a streak.</p>
+  return `<p class="muted">Forty lessons for forming character before God. Take one a day for forty days, or open any of them whenever life calls for it. They are meant to be studied, practiced and returned to, again and again.</p>
   <a class="card" href="#virtue-${next.n}" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
-    <p class="kick">${count ? "Your next virtue" : "Begin here"} · Virtue ${next.n} of 40</p>
+    <p class="kick">${count >= VIRT.length ? "Return to the beginning" : count ? "Your next virtue" : "Begin here"} · Virtue ${next.n} of 40</p>
     <h3>${esc(next.ar)}</h3><p style="font-size:16px;color:var(--muted)">${esc(next.en)}</p>
     <p class="serif" style="font-size:19px;line-height:1.3;color:var(--ink)">${esc(next.def)}</p>
-    <span class="btn" style="margin-top:6px">Open today’s virtue</span></a>
+    <span class="btn" style="margin-top:6px">${count >= VIRT.length ? "Study it again" : "Open today’s virtue"}</span></a>
   ${fams.map((f, fi) => `<section class="card"><p class="kick">Family ${fi + 1}</p><h2 style="margin:2px 0 6px">${esc(f)}</h2>
     ${VIRT.filter(v => v.fam === f).map(v => `<a class="day${seen[v.n] ? " seen" : ""}" href="#virtue-${v.n}" style="border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px">
       <span class="n">${seen[v.n] ? svg("check", 16, 2.4) : v.n}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(v.ar)}</span><span class="muted small">${esc(v.en)}</span></span>${svg("chev", 18)}</a>`).join("")}</section>`).join("")}
@@ -225,7 +247,7 @@ function viewVirtue(v) {
     <div style="display:flex;flex-direction:column;gap:10px">${body}</div>
     ${st < 4 ? `<button class="btn sec" data-act="vstep" data-n="${v.n}" data-i="${st + 1}">Next: ${VSTEPS[st + 1]}</button>` : ""}
   </article></div><div class="rd-main">
-  ${(v.exp || []).length ? `<article class="card reading" style="display:flex;flex-direction:column;gap:10px"><p class="kick">The reading</p>
+  ${v.lesson ? lessonReading(v) : (v.exp || []).length ? `<article class="card reading" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Virtue Reading and Reflections</p>
     ${v.exp.map(x => `${x.title ? `<h2>${esc(x.title)}</h2>` : ""}
       ${x.god.length ? `<p class="kick" style="color:var(--ol800);margin-top:6px">What God makes clear</p>${x.god.map(p => `<p>${rich(p)}</p>`).join("")}` : ""}
       ${x.life.length ? `<p class="kick" style="color:var(--ol800);margin-top:10px">The life that shows it</p>${x.life.map(p => `<p>${rich(p)}</p>`).join("")}` : ""}
@@ -335,7 +357,7 @@ function wire(r) {
   const rt = $("#r-text"); if (rt) { rt.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("[data-act=send]") && $("[data-act=send]").click(); } }); rt.addEventListener("input", () => { rt.style.height = "auto"; rt.style.height = Math.min(rt.scrollHeight, 140) + "px"; }); }
   const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; clearTimeout(S.qt); S.qt = setTimeout(render, 250); }); if (!S.q) sq.focus();
     if ((S.q || "").trim().length > 1) { const q = S.q; searchBook(q, 6).then(rs => { const el = $("#s-book"); if (!el || S.q !== q) return; el.innerHTML = rs.length ? `<h2 class="kick" style="color:var(--muted)">In the book · ${rs.length}</h2>` + rs.map(c => `<div class="res"><span class="k">${esc(c.c)}</span>${c.s ? `<span class="t">${esc(c.s)}</span>` : ""}<span class="x">${snip(c.t, q.toLowerCase())}</span></div>`).join("") : ""; }); } }
-  if (r.startsWith("virtue-") && VIRT.length) { const n = r.slice(7); const vs = S.profile.vseen || {}; if (!vs[n]) Store.putProfile({ vseen: { ...vs, [n]: today() } }); }
+  if (r.startsWith("virtue-") && VIRT.length) { const n = r.slice(7); const vs = vseenNow(); if (!vs[n]) Store.putProfile({ vseen: { ...vs, [n]: today() }, vids2: 1 }); }
   if (r.startsWith("day-")) { const n = r.slice(4); const seen = S.profile.seen || {}; if (!seen[n]) Store.putProfile({ seen: { ...seen, [n]: today() } }); }
 }
 const byId = id => S.entries.find(e => e.id === id);

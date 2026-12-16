@@ -17,6 +17,18 @@ The full app (Book, Virtues, Chat, Remember, Truths, journal, search, Qur'an) wi
 | `public/admin.html` | The admin console |
 | `public/data/` | The book, the 40 virtues, and the Qur'an (Arabic + Saheeh International) |
 
+## Virtue lessons: where the words come from
+
+What a reader studies on a virtue page comes from one table, the **Lessons** tab of the "Forty Entrusted Virtues — Knowledge Base" Google Sheet: one row per virtue.
+
+1. `src/content/lessons.json` is a copy of that tab. `src/content/kb/knowledge_base_tabs.json` is a copy of the other tabs (research, situations, quotes, truths, Qur'an study).
+2. `python3 src/build_kb.py` then `python3 src/watch.py` turn those copies into `public/data/virtues.json` and `public/data/kb.json`. Lessons win over the Virtues tab wherever both have a field.
+3. `python3 src/build.py` builds the app. The virtue text ships as files with the app. It is not stored in PostgreSQL, which holds only people's own data (journal, conversations, progress).
+
+So a change in the sheet reaches the app when the copies are refreshed and the app is rebuilt and republished. Marks in the text: `{{ }}` Qur'an, `[[ ]]` the Prophet ﷺ and the Imams, `* *` italics.
+
+The virtues were renumbered in December 2026 (two pairs merged, Tafakkur and Tadhakkur added). `VIDMAP` in `src/views.js` moves each person's saved progress to the new numbers the first time they open Virtues.
+
 ## Set it up on Replit
 
 1. **Import.** Create a new Replit App and upload this folder (or the zip), or push it to a private GitHub repo and import that. Keep the repo private: it contains the unpublished manuscript.

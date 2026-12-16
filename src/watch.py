@@ -40,6 +40,10 @@ for v in V:
         if not qs and chunks: qs = paras(chunks[0])[:1]
         sec = ", ".join(secs[:2]) if chunks else ""
         watch.append({"n": n, "sec": sec, "q": [trim(q) for q in qs]})
+    for bk in reversed((v.get('lesson') or {}).get('book', [])):
+        hit = next((x for x in watch if x['n'] == bk['ch']), None)
+        if hit: watch.remove(hit); hit['q'] = [bk['line']] + [q for q in hit['q'] if bk['line'] not in q][:1]; watch.insert(0, hit)
+        elif bk['ch'] in chap: watch.insert(0, {"n": bk['ch'], "sec": "", "q": [bk['line']]})
     v['watch'] = watch
 json.dump(V, open(P + 'virtues.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 v = V[4]; print(v['en']); [print(w['n'], w['sec'], '|', w['q'][0][:160] if w['q'] else 'NONE') for w in v['watch']]

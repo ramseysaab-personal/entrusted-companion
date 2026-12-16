@@ -17,7 +17,7 @@ KEYS = ["n", "ar", "en", "fam", "def", "quran", "verses", "hadith", "life", "cou
 virtues = []
 for r in T["Virtues"][1:]:
     if not r or not r[0].strip().isdigit(): continue
-    n = int(r[0]); v = dict(V.get(n, {}))
+    n = int(r[0]); v = {}
     for i, k in enumerate(KEYS): v[k] = n if k == "n" else clean(r[i]) if i < len(r) else ""
     v["chats"] = ids(r[28]) if len(r) > 28 else []; v["chats2"] = ids(r[29]) if len(r) > 29 else []; v["quotes"] = ids(r[30]) if len(r) > 30 else []
     virtues.append(v)
@@ -25,6 +25,16 @@ for r in T["Virtues"][1:]:
 OV = json.load(open(os.path.join(os.path.dirname(__file__), "content", "virtue_overrides.json")))
 for v in virtues:
     v.update(OV.get(str(v["n"]), {}))
+# The lessons a reader studies (src/content/lessons.json, a copy of the "Lessons" tab) win over both.
+plain = lambda t: re.sub(r"\{\{|\}\}|\[\[|\]\]|\*", "", t)
+LS = {l["n"]: l for l in json.load(open(os.path.join(os.path.dirname(__file__), "content", "lessons.json")))}
+for v in virtues:
+    l = LS.get(v["n"])
+    if not l: continue
+    v.update({"ar": l["ar"], "en": l["en"], "fam": l["family"], "def": l["def"], "counterfeit": plain(l["counterfeit"]), "opposite": plain(l["opposite"]),
+              "practice": plain(l["practice"]), "question": l["question"], "life": plain(l["life"][0])})
+    v["lesson"] = {"god": l["god"] if isinstance(l["god"], list) else [l["god"]], "life": l["life"], "mine": l.get("mine"), "line": l.get("line", ""),
+                   "wisdom": l["wisdom"], "book": l.get("book", [])}
 json.dump(virtues, open(OUT + "virtues.json", "w"), ensure_ascii=False, separators=(",", ":"))
 
 # --- situation map ---
