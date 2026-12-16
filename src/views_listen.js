@@ -1,14 +1,13 @@
-/* ---------- Listen: the beta audiobook of Entrusted, one session per reading day ----------
-   Plays the unlisted YouTube videos (YT, one per day) inside the app. Pressing play on a day
-   records it in the person's profile (listen.days), which the admin page shows, so Ramsey can
-   see who is reading while the book is in beta. */
-var LSN = { day: null, at: 0 };
-function listenDefault() {
-  const heard = ((S.profile.listen || {}).days) || {};
-  const d = DAYS.find(x => YT[x.day] && !heard[x.day]);
-  return d ? d.day : DAYS[0].day;
-}
+/* ---------- The audiobook, inside the Study Guide ----------
+   Each reading day lists its chapters with a play button. Pressing one plays the unlisted
+   YouTube recording inside the app, on that day's page, and records the day in the person's
+   profile (listen.days), which the admin page shows. "Open in YouTube" sends the same spot to
+   the YouTube app, for casting to a TV. */
+var YT_PLAYLIST = ""; /* the id after "list=" in the audiobook playlist's link; adds "Save the playlist" */
+var LSN = { day: null, at: 0, seq: 0 };
 function secs(t) { const p = String(t || "0").split(":").map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : (p[0] || 0) * 60 + (p[1] || 0); }
+const ytOut = (day, at) => YT[day] ? `https://www.youtube.com/watch?v=${YT[day]}${YT_PLAYLIST ? "&list=" + YT_PLAYLIST : ""}${at ? "&t=" + at + "s" : ""}` : "";
+const ytList = () => YT_PLAYLIST ? `https://www.youtube.com/playlist?list=${YT_PLAYLIST}` : "";
 /* The page only holds a placeholder. The real player lives outside the redrawn area (#lp-host)
    and is laid over the placeholder, so saving progress or any other redraw never restarts the audio. */
 function listenEmbed(day, at) {
@@ -26,28 +25,30 @@ function syncPlayer() {
   const r = ph.getBoundingClientRect();
   Object.assign(host.style, { top: r.top + window.scrollY + "px", left: r.left + window.scrollX + "px", width: r.width + "px", height: r.height + "px" });
 }
-function viewListen(pick) {
-  if (pick != null && DAYS.some(x => x.day === pick)) { if (LSN.day !== pick) { LSN.day = pick; LSN.at = 0; } }
-  if (LSN.day == null) LSN.day = listenDefault();
-  const d = DAYS.find(x => x.day === LSN.day) || DAYS[0];
-  const heard = ((S.profile.listen || {}).days) || {};
-  const chapters = (d.segments || []).map(s => ({ ...s, title: String(s.title).replace(/\\/g, "") }));
-  return `${BOOK_SEG("listen")}<div class="rd-grid"><div class="rd-main">
-  <div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, this audiobook and the app are still being formed. Thank you for reading early. Your reflections and feedback shape what comes next.</p></div>
-  <section class="card fcol" style="gap:12px">
-    <div><p class="kick">The audiobook · ${d.day ? `Day ${d.day} of 10` : "Before Day 1"}</p><h3 style="margin-top:4px">${esc(d.title)}</h3><p class="muted">About ${esc(d.listen || "")} · listen at your own pace</p></div>
-    ${listenEmbed(d.day, LSN.at)}
-    ${chapters.length ? `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink)">Chapters in this session</span>${svg("chev", 16)}</summary>
-      <div style="padding-bottom:8px">${chapters.map(s => `<button class="seg lseg" data-act="listen-at" data-d="${d.day}" data-t="${secs(s.start)}"><time>${esc(s.start)}</time><span class="sp" style="text-align:left">${esc(s.title)}</span><span class="muted">${esc(s.length)}</span></button>`).join("")}</div></details>` : ""}
-    <div class="row" style="flex-wrap:wrap"><a class="btn sec sp" href="#day-${d.day}">${svg("book", 16)} ${d.day ? `Study guide for Day ${d.day}` : "Study guide"}</a><button class="btn sec sp" data-act="writeprompt" data-p="${esc(`Listening to Day ${d.day} of Entrusted, ${d.title}: `)}">${svg("chat", 16)} Reflect on it</button></div>
-  </section></div><div class="rd-side">
-  <section class="card" aria-label="All sessions"><p class="kick" style="margin-bottom:6px">All sessions</p>
-    ${DAYS.filter(x => YT[x.day]).map(x => `<button class="day lday${x.day === d.day ? " on" : ""}${heard[x.day] ? " seen" : ""}" data-act="listen-day" data-d="${x.day}"${x.day === d.day ? ' aria-current="true"' : ""}>
-      <span class="n">${heard[x.day] ? svg("check", 16, 2.4) : x.day}</span>
-      <span class="sp" style="text-align:left"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title)}</span><span class="muted small">${x.day ? `Day ${x.day}` : "Introduction"} · ${esc(x.listen || "")}</span></span>
-      ${x.day === d.day ? `<span class="chip" style="min-height:26px">Playing</span>` : svg("play", 16)}</button>`).join("")}
-  </section>
-  <p class="note">The audio is for beta readers only. Please don’t share the videos outside the app.</p></div></div>`;
+/* How to hear it on a TV, shown on the Study Guide page and under the player. */
+function tvHelp(day, at) {
+  const list = ytList();
+  return `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px">${svg("tv", 16)} Listen together on your TV</span>${svg("chev", 16)}</summary>
+    <div class="fcol" style="gap:8px;padding-bottom:12px;font-size:15px">
+      ${list ? `<p><b style="color:var(--ink)">Save it once.</b> Open the playlist in YouTube and tap <b>Save</b>. It is then in your YouTube library on every device.</p>
+      <p><b style="color:var(--ink)">On the TV.</b> Open YouTube with the same account, go to <b>You</b>, then <b>Playlists</b>, and choose the Entrusted playlist.</p>
+      <a class="btn sec" href="${list}" target="_blank" rel="noopener" data-act="listen-out" data-d="${day == null ? "" : day}">${svg("bookmark", 16)} Open the playlist to save it</a>` : ""}
+      <p><b style="color:var(--ink)">${list ? "Or cast it." : "Cast it."}</b> With your phone and TV on the same Wi‑Fi, tap <b>Open in YouTube</b>, then the Cast icon at the top of the video, and pick your TV.</p>
+      ${day != null && !list ? `<a class="btn sec" href="${ytOut(day, at)}" target="_blank" rel="noopener" data-act="listen-out" data-d="${day}">${svg("play", 16)} Open Day ${day} in YouTube</a>` : ""}
+      <p class="muted small">The recording is for beta readers. Please don’t post the link publicly.</p>
+    </div></details>`;
+}
+/* The chapters of a day, each with a play button, and the player once something is playing. */
+function dayAudio(d) {
+  if (!YT[d.day]) return "";
+  const on = LSN.day === d.day;
+  const rows = (d.segments || []).map(s => { const t = secs(s.start), cur = on && LSN.at === t; const title = String(s.title).replace(/\\/g, "");
+    return `<button class="chrow${cur ? " on" : ""}" data-act="listen-at" data-d="${d.day}" data-t="${t}" aria-label="Play ${esc(title)}"${cur ? ' aria-current="true"' : ""}>
+      <span class="chplay" aria-hidden="true">${svg("play", 14, 2)}</span><span class="sp"><span class="cht">${esc(title)}</span><span class="chm">${cur ? "Playing · from" : "Starts at"} ${esc(s.start)}</span></span><span class="chl">${esc(s.length)}</span></button>`; }).join("");
+  return `${on ? `${listenEmbed(d.day, LSN.at)}
+    <div class="row" style="flex-wrap:wrap"><a class="btn sec sp" href="${ytOut(d.day, LSN.at)}" target="_blank" rel="noopener" data-act="listen-out" data-d="${d.day}">${svg("tv", 16)} Open YouTube</a><button class="btn sec sp" data-act="writeprompt" data-p="${esc(`Listening to Day ${d.day} of Entrusted, ${d.title}: `)}">${svg("chat", 16)} Reflect on it</button></div>` : `<button class="btn" data-act="listen-day" data-d="${d.day}">${svg("play", 16)} Listen to Day ${d.day}</button>`}
+  <div class="chlist" aria-label="Chapters">${rows}</div>
+  ${tvHelp(d.day, on ? LSN.at : 0)}`;
 }
 async function markListened(day) {
   const L = S.profile.listen || {}; const days = { ...(L.days || {}) };
@@ -55,11 +56,15 @@ async function markListened(day) {
   try { await Store.putProfile({ listen: { first: L.first || now, last: now, days } }); } catch (e) {}
 }
 document.addEventListener("click", ev => {
+  const out = ev.target.closest("[data-act=listen-out]");
+  if (out) { if (out.dataset.d !== "") markListened(+out.dataset.d); return; } /* the link itself opens YouTube */
   const b = ev.target.closest("[data-act=listen-day],[data-act=listen-at]"); if (!b) return;
   ev.preventDefault();
   LSN.day = +b.dataset.d; LSN.at = b.dataset.t ? +b.dataset.t : 0; LSN.go = true; LSN.seq = (LSN.seq || 0) + 1;
   markListened(LSN.day);
-  if (route() !== "listen") location.hash = "#listen"; else { render(); const p = document.querySelector(".lplayer"); if (p) p.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  const want = "day-" + LSN.day;
+  if (route() !== want) location.hash = "#" + want; else render();
+  setTimeout(() => { const p = document.querySelector(".lplayer"); if (p) p.scrollIntoView({ block: "center", behavior: "smooth" }); }, 60);
 });
 window.addEventListener("resize", () => syncPlayer());
 try { new ResizeObserver(() => syncPlayer()).observe(document.getElementById("view")); } catch (e) {}

@@ -216,6 +216,30 @@ button.lday.on{background:var(--ol50)}
 #ptr.spin .ptr-dot{animation:ptrspin .8s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 #upd{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:95;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:16px;background:var(--surf);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.12);font-size:14px;color:var(--ink);max-width:560px;margin:0 auto}
+.chlist{display:flex;flex-direction:column;gap:6px}
+.chrow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surf);font:inherit;color:var(--body);text-align:left;cursor:pointer}
+.chrow:hover,.chrow.on{background:var(--ol50)}
+.chrow.on{border-color:var(--ol600)}
+.chplay{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ol600);color:var(--onacc)}
+.chplay svg{margin-left:2px}
+.cht{display:block;font-weight:600;color:var(--ink);font-size:15px;line-height:1.3}
+.chm{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.chl{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.me-k{display:block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.8;margin-bottom:4px}
+.me-bar{align-self:flex-end;margin-top:-8px}
+.etools{gap:8px;flex-wrap:wrap;margin-top:2px}
+.etools .mini,.me-bar .mini{min-height:30px;display:inline-flex;align-items:center;gap:5px}
+.mini[aria-pressed=true]{background:var(--ol100);color:var(--ol800)}
+.jsteps{display:flex;flex-wrap:wrap;gap:8px}
+.jstep{display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border-radius:999px;border:1px solid var(--line);background:var(--surf);font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.jstep .n{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ol50);font-size:12px;color:var(--ol800)}
+.jstep.done{background:var(--ol50);color:var(--ol800)}
+.jstep.done .n{background:var(--ol600);color:var(--onacc)}
+.jstep:disabled{cursor:default}
+.jhelp{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:15px;color:var(--muted)}
+.jt{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid var(--line);cursor:pointer;font-size:16px}
+.jt input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--ol600)}
+.jt.done span{text-decoration:line-through;color:var(--muted)}
 .swp{position:relative;overflow:hidden;border-radius:18px;touch-action:pan-y}
 .swp>a{position:relative;z-index:1;transition:transform .22s ease;will-change:transform}
 .swp>a.res{background:var(--bg)}
@@ -226,7 +250,7 @@ button.lday.on{background:var(--ol50)}
 .res .t{display:block;font-weight:600;color:var(--ink)}
 .res .x{display:block;font-size:13px;color:var(--muted)}
 mark{background:color-mix(in srgb,var(--gold) 25%,transparent);color:inherit;border-radius:3px}
-.gl{display:inline;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;line-height:inherit;text-decoration:underline dotted var(--ol600);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer;min-height:0}
+.glw{display:inline;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;line-height:inherit;text-decoration:underline dotted var(--ol600);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer;min-height:0}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(20,26,23,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{width:min(100%,480px);max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:22px 20px 28px;display:flex;flex-direction:column;gap:14px}
 .fcol{display:flex;flex-direction:column;gap:10px}
@@ -287,7 +311,7 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="b9c9b352a27e";</script>
+<script>window.BUILD_ID="db8f9cb64777";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=3315120e84"></script>
 <script>
@@ -323,6 +347,9 @@ const IC = {
   share: '<path d="M12 3.5v11"/><path d="M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5v10h11v-10H16"/>',
   tack: '<path d="M9 3.5h6l-1 5.5 3.5 3.5h-11L10 9z"/><path d="M12 12.5v8"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  bookmark: '<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   trash: '<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   spark: '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
@@ -718,6 +745,7 @@ ENTRY:
     const r = await S.sample.json(prompt, { modelTier: "quick", cache: false });
     Object.assign(e, { kind: ["journal", "question", "journal_with_question", "crisis"].includes(r.kind) ? r.kind : "journal", title: String(r.title || "").slice(0, 80) || firstWords(e.text), themes: Array.isArray(r.themes) ? r.themes.slice(0, 3).map(String) : [], chamber: ["desire", "wealth", "power", "validation"].includes(r.chamber) ? r.chamber : null, virtue: r.virtue_hint ? String(r.virtue_hint) : null, virtueN: (virtueByName(r.virtue_hint) || {}).n || null, question: r.question ? String(r.question) : null, ack: String(r.acknowledgement || "Thank you for writing this down."), offer: String(r.offer || "Would you like to reflect on it together?"), status: "ready" });
   } catch (err) { e.status = "error"; e.err = aiError(err); if (!e.title) e.title = firstWords(e.text); }
+  if (isJournal(e) && e.status === "ready" && e.kind !== "crisis") { e.kind = "journal"; e.offer = ""; }
   await Store.putEntry(e);
   if (e.status === "ready" && e.kind === "question" && !(e.thread || []).length) { e.thread = [{ role: "user", content: "Please answer my question.", t: Date.now(), syn: true }]; e.auto = true; chat(e, null); }
 }
@@ -759,11 +787,12 @@ async function chat(e, text) {
 ${sitBlock(lastUser(e))}
 ${ctxLine(e)}${idCtx(e)}
 ${metLine()}
+${journalLine(e)}
 ${e.auto && (e.thread || []).filter(m => m.role === "assistant").length === 0 ? "This entry is a question. Answer it directly now, warmly and well (about 120 to 220 words), the way a wise friend would, specific to what they asked. Then, on its own line, offer to go deeper on one part of it or to reflect on it together." : ""}
 Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently over several turns: notice what is pulling at them (in plain words, as a question), remember who they are before God, recenter with one word of remembrance, take one faithful step, release the outcome. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter; use it whenever their situation touches the book's themes); search_quran and get_verses give the exact text of any verse; find_situation and find_quote search the Entrusted knowledge base; get_bible and search_bible give exact Bible wording. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
   const turns = [{ role: "user", content: ctx }];
   const hist = e.thread.slice(-16);
-  for (const m of hist) turns.push({ role: m.role, content: m.content });
+  for (const m of hist) turns.push({ role: m.role, content: turnText(m) });
   if (turns.length === 1 || turns[turns.length - 1].role !== "user") turns.push({ role: "user", content: "Please continue." });
   chatCtl = new AbortController();
   const opts = { cache: false, signal: chatCtl.signal, onText: ({ text }) => { S.streaming = { id: e.id, text }; paintStream(); } };
@@ -852,8 +881,7 @@ function page(r) {
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
   if (r === "book") return ["Journey", "", "Entrusted", viewBook()];
-  if (r === "listen") return ["Listen", "", "Entrusted", viewListen()];
-  if (r.startsWith("listen-")) return ["Listen", "", "Entrusted", viewListen(+r.slice(7))];
+  if (r === "listen" || r.startsWith("listen-")) return ["Journey", "", "Entrusted", viewBook()];
   if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
@@ -898,9 +926,10 @@ ${installTip()}
 <div class="card composer">
   <span style="font-size:17px;font-weight:600;color:var(--ink)">What’s on your mind and heart today?</span>
   <a href="#write" class="fakein" aria-label="Start a new entry"><span class="sp">Tell me about your day, a gratitude, a challenge, what’s ahead. Ask anything about your life, the Qur’an or the Entrusted book.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
-  <div class="chips">${identityEntry() ? "" : `<button class="chip gold" data-act="who">Who am I?</button>`}${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
+  <div class="chips">${identityEntry() ? "" : `<button class="chip gold" data-act="who">Who am I?</button>`}<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
 </div>
 ${pins.length ? `<section class="home-list" aria-label="Pinned"><p class="kick" style="margin:2px 0 6px;display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pins.map(entryRow).join("")}</section>` : ""}
+${homeTasks()}
 ${ints.length ? `<section class="card" aria-label="Today’s intentions"><p class="kick">Today’s intentions</p>
   ${ints.map(i => `<div class="int"><span class="sp" style="font-size:15px"><b style="color:var(--ink)">${esc(i.kind)}.</b> ${esc(i.text)}</span>
   <button class="mini" data-act="int-done" data-id="${i.id}" aria-label="Done: ${esc(i.text)}">${svg("check", 16, 2.2)}</button>
@@ -913,12 +942,12 @@ ${ents.length ? ents.map(entryRow).join("") : pins.length ? "" : `<p class="empt
 }
 function entryRow(e) {
   const d = new Date(e.created);
-  const kind = KIND[e.kind] || "Journal";
+  const kind = isJournal(e) ? "Journal entry" : KIND[e.kind] || "Journal";
   const kc = kind === "Asked" || e.kind === "identity" ? "gold" : "";
   return swipeRow(e.id, `<a class="tl" href="#entry-${e.id}">
   <span class="d"><b>${d.getDate()}</b><span>${d.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase()}</span></span>
   <span style="flex:1;display:flex;flex-direction:column;gap:5px">
-    <span class="chips"><span class="chip ${kc}" style="min-height:24px;padding:2px 10px;font-size:12px">${kind}</span>${e.pinned ? `<span class="chip out" style="min-height:24px;padding:2px 8px;font-size:12px" aria-label="Pinned">${svg("tack", 12)}</span>` : ""}${(e.themes || []).slice(0, 2).map(t => `<span class="chip out" style="min-height:24px;padding:2px 10px;font-size:12px">${esc(t)}</span>`).join("")}</span>
+    <span class="chips"><span class="chip ${kc}" style="min-height:24px;padding:2px 10px;font-size:12px">${kind}</span>${e.pinned ? `<span class="chip out" style="min-height:24px;padding:2px 8px;font-size:12px" aria-label="Pinned">${svg("tack", 12)}</span>` : ""}${e.saved ? `<span class="chip out" style="min-height:24px;padding:2px 8px;font-size:12px" aria-label="Saved for later">${svg("bookmark", 12)}</span>` : ""}${(e.themes || []).slice(0, 2).map(t => `<span class="chip out" style="min-height:24px;padding:2px 10px;font-size:12px">${esc(t)}</span>`).join("")}</span>
     <span class="t">${esc(e.title || firstWords(e.text))}</span>
     <span class="p">${esc(e.text)}</span>
     ${e.status === "reading" ? `<span class="rf dots">Your Companion is reading</span>` : e.reflected ? `<span class="rf">${svg("leaf", 13)} Reflected with your Companion</span>` : ""}
@@ -926,7 +955,8 @@ function entryRow(e) {
 }
 
 function viewWrite() {
-  return `<p class="note" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p>
+  return `<div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p><button class="chip${S.draftKind === "journal" ? " gold" : " out"}" data-act="kind-journal" aria-pressed="${S.draftKind === "journal" ? "true" : "false"}">${S.draftKind === "journal" ? svg("check", 13, 2.4) : svg("edit", 13)} Journal entry</button></div>
+${S.draftKind === "journal" ? `<p class="muted small">Start with your day. Gratitude, self-awareness, character and your tasks follow, one step at a time.</p>` : ""}
 ${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
 <div class="row" style="align-items:center"><label for="w-text" class="serif sp" style="font-size:23px;color:var(--ink)">What’s on your mind and heart today?</label><button class="savetop" data-act="save" aria-label="Save entry">${svg("check", 18, 2.4)} Save</button></div>
@@ -954,12 +984,13 @@ function viewEntry(e) {
     else if (e.kind === "crisis") comp = bubble(`<p>${esc(e.ack)}</p>`) + careCard();
     else comp = bubble(`<p>${esc(e.ack)}</p>${e.offer && !e.reflection && !thread.length ? `<p style="font-weight:600;color:var(--ink)">${esc(e.offer)}</p>` : ""}`);
     const fresh = !e.reflection && !thread.length && !busy && !e.dismissed && e.kind !== "crisis";
-    if (fresh) {
+    if (fresh && !isJournal(e)) {
       const q = e.kind === "question" || e.kind === "journal_with_question";
       comp += `<div style="display:flex;flex-direction:column;gap:8px">
       ${q ? `<button class="btn" data-act="answer" data-id="${e.id}">Yes, answer my question</button>` : ""}
       <button class="btn${q ? " sec" : ""}" data-act="reflect" data-id="${e.id}">Yes, reflect with me</button>
       <button class="btn sec" data-act="plan" data-id="${e.id}">Help me plan tomorrow</button>
+      ${e.kind === "journal" || e.kind === "journal_with_question" ? `<button class="btn sec" data-act="journal-mode" data-id="${e.id}">${svg("check", 15, 2.2)} Continue as a journal entry</button>` : ""}
       <button class="btn ghost" data-act="later" data-id="${e.id}">Not now, just keep it</button></div>`;
     }
   }
@@ -968,18 +999,21 @@ function viewEntry(e) {
   return `${sessionNotes(e)}${e.kind === "identity" ? identityHeader(e) : `<article class="card" style="display:flex;flex-direction:column;gap:8px">
   <div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(e.created))} · ${esc(fmtTime(e.created))}</p>${pinButton(e)}</div>
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
-  <p style="white-space:pre-wrap">${esc(e.text)}</p>
+  ${entryBody(e)}
   ${(e.themes || []).length ? `<div class="chips">${e.themes.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
+  ${entryTools(e)}
 </article>`}
+${tasksCard(e)}
 ${comp}
 ${r ? reflectionHTML(e) : ""}
-${thread.map(m => m.role === "user" ? `<div class="me">${esc(m.content)}</div>` : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`) + msgBar(e, m))(splitTags(m.content))).join("")}
+${thread.map(m => m.role === "user" ? userBubble(e, m, m === lastUserMsg(e)) : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`) + msgBar(e, m))(splitTags(m.content))).join("")}
 ${e.auto && !r && !busy && thread.some(m => m.role === "assistant") && thread.filter(m => m.role === "user").length === 0 ? `<div class="chips" style="margin-left:40px"><button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Yes, reflect with me</button><button class="chip" data-act="plan" data-id="${e.id}">Help me plan a faithful step</button></div>` : ""}
 ${busy === "chat" ? bubble(`<div class="ans" id="stream">${S.streaming && S.streaming.text ? ansHTML(splitTags(S.streaming.text).body) : `<p class="dots">Thinking</p>`}</div>`) : ""}
 ${e.kind === "identity" && !thread.some(m => m.role === "user") && !busy && S.sample ? `<div class="chips" style="margin-left:40px">${["I’d say my job or my title", "A father, a mother, a husband, a wife", "Honestly, I don’t know", "I’m not sure who I am anymore"].map(p => `<button class="chip" data-act="id-quick" data-id="${e.id}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""}
-${e.status === "ready" && S.sample && (r || thread.length || e.dismissed || e.kind === "crisis") ? `<div style="height:70px"></div><form class="reply" data-id="${e.id}" onsubmit="return false">
+${isJournal(e) && (e.status === "ready" || e.status === "nocomp") ? journalBar(e) : ""}
+${e.status === "ready" && S.sample && !(S.jstep && S.jstep.id === e.id) && !(S.edit && S.edit.id === e.id) && (r || thread.length || e.dismissed || e.kind === "crisis" || isJournal(e)) ? `<div style="height:70px"></div><form class="reply" data-id="${e.id}" onsubmit="return false">
   <label for="r-text" style="position:absolute;left:-9999px">Message your Companion</label>
-  <textarea id="r-text" rows="1" placeholder="${thread.length || r ? "Keep talking…" : "Talk it through…"}"></textarea>
+  <textarea id="r-text" rows="1" placeholder="${isJournal(e) ? "Write more, or ask your Companion…" : thread.length || r ? "Keep talking…" : "Talk it through…"}"></textarea>
   ${busy === "chat" ? `<button class="send" type="button" data-act="stop" aria-label="Stop">${svg("stop")}</button>` : `<button class="send" type="button" data-act="send" data-id="${e.id}" aria-label="Send">${svg("send", 20, 2)}</button>`}
 </form>` : ""}
 ${chatNote()}
@@ -1017,9 +1051,12 @@ ${msgBar(e, reflMsg(e))}`;
 function viewBook() {
   const seen = S.profile.seen || {};
   return `${BOOK_SEG("book")}<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
-  <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. Reflect with us for 10 days. Each session is less than an hour, ending with a verse to hold, a few honest questions, and one small practice.</p></div>
+  <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. Reflect with us for 10 days. Each session is less than an hour, ending with a verse to hold, a few honest questions, and one small practice.</p>
+  <p class="muted small" style="margin-top:8px">${svg("play", 12, 2)} Open a day and tap any chapter to listen in the app.</p></div>
+  <div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, its audiobook and this app are still being formed. Thank you for reading early. Your reflections shape what comes next.</p></div>
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
   <span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.title)}</span><span class="muted small">Day ${d.day} · Listen ${esc(d.listen || "")}</span></span>${svg("chev", 18)}</a>`).join("")}
+  <section class="card" style="padding-top:6px;padding-bottom:6px">${tvHelp(null, 0)}</section>
   <p class="note">Missed a day? Return is the practice. Pick up where you are.</p>`;
 }
 const YT = {0:"JtGx3W1f_NM",1:"dapuFSnXCHE",2:"vbig9ngHb3s",3:"L9xRTdPcnS4",4:"qpdBHpHj2II",5:"ZIMcmNySkaE",6:"YZ4dfabt--o",7:"4mxoj5svo1c",8:"KzP4ATbZDZI",9:"Fi2YUWiMAX4",10:"tsuXzFhjCWI"}; /* day → video in the "Entrusted Book" playlist */
@@ -1031,8 +1068,7 @@ function viewDay(d) {
   const verse = d.verse_ref ? `<blockquote class="verse" style="margin:0"><q>${esc(d.verse_text.replace(/^“|”$/g, ""))}</q><cite>${esc(d.verse_ref)} · Hold this verse</cite></blockquote>` : `<p class="serif" style="font-size:20px;color:var(--ink)">${esc(d.verse_text)}</p>`;
   return `<div class="rd-grid"><div class="rd-main"><div class="card" style="display:flex;flex-direction:column;gap:10px">
   <p class="kick">Day ${d.day}</p><h3>${esc(d.title)}</h3><p class="muted">Listen ${esc(d.listen || "")} · normal speed; discussion time is extra.</p>
-  <div>${d.segments.map(s => { const u = ytLink(d.day, s.start); return `<div class="seg"><time>${esc(s.start)}</time><span class="sp">${u ? `<a href="#listen" data-act="listen-at" data-d="${d.day}" data-t="${secs(s.start)}" style="color:var(--ink);font-weight:500">${esc(s.title.replace(/\\/g, ""))}</a>` : esc(s.title.replace(/\\/g, ""))}</span><span class="muted">${esc(s.length)}</span></div>`; }).join("")}</div>
-  ${YT[d.day] ? `<button class="btn" data-act="listen-day" data-d="${d.day}">${svg("play", 16)} Listen to Day ${d.day}</button>` : ""}</div>
+  ${YT[d.day] ? dayAudio(d) : `<div>${d.segments.map(s => `<div class="seg"><time>${esc(s.start)}</time><span class="sp">${esc(s.title.replace(/\\/g, ""))}</span><span class="muted">${esc(s.length)}</span></div>`).join("")}</div>`}</div>
   ${d.before_you_begin ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Before you begin</p><p style="margin-top:6px">${esc(d.before_you_begin)}</p></div>` : ""}
   <section class="card"><p class="kick">Carry these lessons</p>${d.lessons.map(l => `<div class="lesson"><b>${esc(l.title)}.</b> ${esc(l.text)}</div>`).join("")}</section>
   ${verse}</div><div class="rd-side">
@@ -1111,7 +1147,7 @@ function viewVirtue(v) {
   ${(() => { const cs = (v.watch || []).map(w => ({ ...CHAP[w.n], sec: w.sec, q: w.q })).filter(c => c.n && ytLink(c.day, c.start)); return cs.length ? `<article class="card" style="display:flex;flex-direction:column;gap:4px"><p class="kick">Watch for it in the book</p>
     <div>${cs.map(c => `<details class="wch"><summary class="seg" style="align-items:center;cursor:pointer;list-style:none"><span class="sp"><b style="font-weight:600;color:var(--ink)">Chapter ${c.n}</b> · ${esc(c.t)}${c.sec ? `<span class="muted small" style="display:block">${esc(c.sec)}</span>` : ""}</span><span class="muted small">Day ${c.day}</span><span class="chev" aria-hidden="true">${svg("chev", 14)}</span></summary>
       <div class="reading" style="display:flex;flex-direction:column;gap:10px;padding:4px 0 14px">${c.q.map(q => `<blockquote style="margin:0;padding-left:12px;border-left:2px solid var(--ol100)"><p>${rich(q)}</p></blockquote>`).join("")}
-      <a class="btn sec" href="${ytLink(c.day, c.start)}" style="align-self:flex-start;width:auto">${svg("play", 14)} Listen to Chapter ${c.n} · Day ${c.day}, ${esc(c.start)}</a></div></details>`).join("")}</div></article>` : ""; })()}
+      <button class="btn sec" data-act="listen-at" data-d="${c.day}" data-t="${secs(c.start)}" style="align-self:flex-start;width:auto">${svg("play", 14)} Listen to Chapter ${c.n} · Day ${c.day}, ${esc(c.start)}</button></div></details>`).join("")}</div></article>` : ""; })()}
   <button class="btn sec" data-act="writeprompt" data-p="${esc("Talking through " + v.en.toLowerCase() + " with my Companion: ")}">Talk it through with your Companion</button>
   <section class="card"><h2 style="margin-bottom:4px">Go deeper</h2>
   ${deeper.map(([h, x]) => `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink)">${esc(h)}</span>${svg("chev", 16)}</summary><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">${lines(x).map(l => `<p style="font-size:15px">${esc(l)}</p>`).join("")}</div></details>`).join("")}</section>
@@ -1168,24 +1204,24 @@ function viewSearch() {
   }
   return `<label for="s-q" style="position:absolute;left:-9999px">Search</label>
   <input id="s-q" class="search" type="search" placeholder="Search your journal, the Qur’an, the book, the glossary…" value="${esc(S.q || "")}" autocomplete="off">
-  ${q.length > 1 ? res : `<p class="muted">Search everything you’ve written and talked through, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Seven Truths, the glossary, the whole Qur’an, and the hadith the book cites.</p>
+  ${q.length > 1 ? res : `${savedSection()}<p class="muted">Search everything you’ve written and talked through, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Seven Truths, the glossary, the whole Qur’an, and the hadith the book cites.</p>
   <a class="card" href="#glossary" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span class="sp"><span class="kick">Glossary</span><br><b style="color:var(--ink);font-size:17px">Every term in the book</b><br><span class="muted small">${GLOSS.length} entries: the book’s language, Arabic words, people and sources</span></span>${svg("chev", 18)}</a>`}`;
 }
-function glossItem(g, open) {
-  return `<details class="res gl"${open ? " open" : ""}><summary><span class="k">${esc(g.s || g.g)}</span><span class="t">${esc(g.t)}</span></summary>
+function glossItem(g, open, bare) {
+  return `<details class="res gl"${open ? " open" : ""}><summary>${bare ? "" : `<span class="k">${esc(g.s || g.g)}</span>`}<span class="t">${esc(g.t)}</span></summary>
   <p style="font-size:16px;line-height:1.6;margin-top:6px">${esc(g.d)}</p>
   <button class="chip" style="margin-top:8px" data-act="writeprompt" data-p="${esc("What does the book mean by “" + g.t + "”? ")}">Ask your Companion about this</button></details>`;
 }
 function viewGlossary() {
   const groups = []; for (const g of GLOSS) { const k = g.g + (g.s ? " · " + g.s : ""); let x = groups.find(y => y[0] === k); if (!x) groups.push(x = [k, []]); x[1].push(g); }
   return `<p class="muted">The book’s key terms, Arabic words, and the people and sources it names. Tap a term to read it. You can also search for any term.</p>
-  ${groups.map(([k, items]) => `<section><h2 class="kick" style="color:var(--muted)">${esc(k)} · ${items.length}</h2>${items.map(g => glossItem(g, false)).join("")}</section>`).join("")}`;
+  ${groups.map(([k, items]) => `<section><h2 class="kick" style="color:var(--muted)">${esc(k)} · ${items.length}</h2>${items.map(g => glossItem(g, false, true)).join("")}</section>`).join("")}`;
 }
 function snip(t, ql) { const s = String(t); const i = s.toLowerCase().indexOf(ql); if (i < 0) return esc(s.slice(0, 120)); const a = Math.max(0, i - 50); return (a ? "…" : "") + esc(s.slice(a, i)) + "<mark>" + esc(s.slice(i, i + ql.length)) + "</mark>" + esc(s.slice(i + ql.length, i + ql.length + 70)) + "…"; }
 
 function viewProfile() {
   const rem = S.entries.filter(e => e.title);
-  return `<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
+  return `${nameCard()}<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
   ${whoCard()}
   ${profileCards()}
@@ -1231,8 +1267,8 @@ document.addEventListener("click", async ev => {
       S.saving = true; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = true; b.setAttribute("aria-busy", "true"); });
       try {
       if (S.listening && S.dict) { try { await S.dict.stop(); } catch (x) {} }
-      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [] } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [] };
-      S.wctx = null;
+      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [] } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : {}) };
+      S.wctx = null; S.draftKind = "";
       S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (S.sample) readEntry(en);
       } catch (err) { toast("Couldn’t save. Please try again."); }
       finally { S.saving = false; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = false; b.removeAttribute("aria-busy"); }); }
@@ -1789,7 +1825,7 @@ function wireKB(r) { if (r.startsWith("truth-")) fillTruth(); }
 /* ================= The Qur'an module: study guide, reading, recitation; Book tabs; smart Chat ================= */
 
 var seg = (items, cur) => `<nav class="seg" aria-label="Sections">${items.map(([h, l]) => `<a href="#${h}"${h === cur ? ' aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</nav>`;
-var BOOK_SEG = cur => seg([["book", "Study Guide"], ["listen", "Listen"], ["truths", "Seven Truths"]], cur);
+var BOOK_SEG = cur => seg([["book", "Study Guide and Audiobook"], ["truths", "Seven Truths"]], cur);
 var QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read the Qur’an"]], cur);
 var studyBySurah = n => KB && KB.study.find(x => x.surah === n);
 var firstSentences = (t, n = 2) => (String(t || "").match(/[^.!?]+[.!?]+["”’)]*\s*/g) || [t]).slice(0, n).join("").trim();
@@ -2579,6 +2615,7 @@ function paintShare(e, st) {
 }
 function openMore(e) {
   sheet("cm-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">${esc(e.title || "This conversation")}</h2>${closeX("cm-sheet")}</div>
+    <button class="btn sec" data-act="keep" data-id="${e.id}">${svg("bookmark", 16)} ${e.saved ? "Remove from saved" : "Save for later"}</button>
     <button class="btn sec" data-act="pin" data-id="${e.id}" data-close="cm-sheet">${svg("tack", 16)} ${e.pinned ? "Unpin from the top" : "Pin to the top of your journal"}</button>
     <button class="btn sec" data-act="c-copy" data-id="${e.id}">${svg("copy", 16)} Copy the whole conversation</button>
     <button class="btn sec" data-act="c-share-open" data-id="${e.id}">${svg("share", 16)} Share by link</button>
@@ -3005,7 +3042,7 @@ function glossLinks(html) {
       return seg;
     }
     if (stack.some(x => x[1])) return seg;
-    return seg.replace(rx, (all, ...g) => { const k = g.findIndex((x, n) => n < GLOSS_IDX.length && x !== undefined); const i = GLOSS_IDX[k]; if (i == null || seen.has(i)) return all; seen.add(i); return `<button class="gl" data-act="gloss" data-i="${i}">${all}</button>`; });
+    return seg.replace(rx, (all, ...g) => { const k = g.findIndex((x, n) => n < GLOSS_IDX.length && x !== undefined); const i = GLOSS_IDX[k]; if (i == null || seen.has(i)) return all; seen.add(i); return `<button class="glw" data-act="gloss" data-i="${i}">${all}</button>`; });
   }).join("");
 }
 function glossSheet(i) {
@@ -3114,17 +3151,16 @@ window.addEventListener("pageshow", ev => { if (ev.persisted) checkForUpdate(tru
 setInterval(() => { if (document.visibilityState === "visible") checkForUpdate(); }, 30 * 60 * 1000);
 setTimeout(() => checkForUpdate(true), 8000);
 
-/* ---------- Listen: the beta audiobook of Entrusted, one session per reading day ----------
-   Plays the unlisted YouTube videos (YT, one per day) inside the app. Pressing play on a day
-   records it in the person's profile (listen.days), which the admin page shows, so Ramsey can
-   see who is reading while the book is in beta. */
-var LSN = { day: null, at: 0 };
-function listenDefault() {
-  const heard = ((S.profile.listen || {}).days) || {};
-  const d = DAYS.find(x => YT[x.day] && !heard[x.day]);
-  return d ? d.day : DAYS[0].day;
-}
+/* ---------- The audiobook, inside the Study Guide ----------
+   Each reading day lists its chapters with a play button. Pressing one plays the unlisted
+   YouTube recording inside the app, on that day's page, and records the day in the person's
+   profile (listen.days), which the admin page shows. "Open in YouTube" sends the same spot to
+   the YouTube app, for casting to a TV. */
+var YT_PLAYLIST = ""; /* the id after "list=" in the audiobook playlist's link; adds "Save the playlist" */
+var LSN = { day: null, at: 0, seq: 0 };
 function secs(t) { const p = String(t || "0").split(":").map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : (p[0] || 0) * 60 + (p[1] || 0); }
+const ytOut = (day, at) => YT[day] ? `https://www.youtube.com/watch?v=${YT[day]}${YT_PLAYLIST ? "&list=" + YT_PLAYLIST : ""}${at ? "&t=" + at + "s" : ""}` : "";
+const ytList = () => YT_PLAYLIST ? `https://www.youtube.com/playlist?list=${YT_PLAYLIST}` : "";
 /* The page only holds a placeholder. The real player lives outside the redrawn area (#lp-host)
    and is laid over the placeholder, so saving progress or any other redraw never restarts the audio. */
 function listenEmbed(day, at) {
@@ -3142,28 +3178,30 @@ function syncPlayer() {
   const r = ph.getBoundingClientRect();
   Object.assign(host.style, { top: r.top + window.scrollY + "px", left: r.left + window.scrollX + "px", width: r.width + "px", height: r.height + "px" });
 }
-function viewListen(pick) {
-  if (pick != null && DAYS.some(x => x.day === pick)) { if (LSN.day !== pick) { LSN.day = pick; LSN.at = 0; } }
-  if (LSN.day == null) LSN.day = listenDefault();
-  const d = DAYS.find(x => x.day === LSN.day) || DAYS[0];
-  const heard = ((S.profile.listen || {}).days) || {};
-  const chapters = (d.segments || []).map(s => ({ ...s, title: String(s.title).replace(/\\/g, "") }));
-  return `${BOOK_SEG("listen")}<div class="rd-grid"><div class="rd-main">
-  <div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, this audiobook and the app are still being formed. Thank you for reading early. Your reflections and feedback shape what comes next.</p></div>
-  <section class="card fcol" style="gap:12px">
-    <div><p class="kick">The audiobook · ${d.day ? `Day ${d.day} of 10` : "Before Day 1"}</p><h3 style="margin-top:4px">${esc(d.title)}</h3><p class="muted">About ${esc(d.listen || "")} · listen at your own pace</p></div>
-    ${listenEmbed(d.day, LSN.at)}
-    ${chapters.length ? `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink)">Chapters in this session</span>${svg("chev", 16)}</summary>
-      <div style="padding-bottom:8px">${chapters.map(s => `<button class="seg lseg" data-act="listen-at" data-d="${d.day}" data-t="${secs(s.start)}"><time>${esc(s.start)}</time><span class="sp" style="text-align:left">${esc(s.title)}</span><span class="muted">${esc(s.length)}</span></button>`).join("")}</div></details>` : ""}
-    <div class="row" style="flex-wrap:wrap"><a class="btn sec sp" href="#day-${d.day}">${svg("book", 16)} ${d.day ? `Study guide for Day ${d.day}` : "Study guide"}</a><button class="btn sec sp" data-act="writeprompt" data-p="${esc(`Listening to Day ${d.day} of Entrusted, ${d.title}: `)}">${svg("chat", 16)} Reflect on it</button></div>
-  </section></div><div class="rd-side">
-  <section class="card" aria-label="All sessions"><p class="kick" style="margin-bottom:6px">All sessions</p>
-    ${DAYS.filter(x => YT[x.day]).map(x => `<button class="day lday${x.day === d.day ? " on" : ""}${heard[x.day] ? " seen" : ""}" data-act="listen-day" data-d="${x.day}"${x.day === d.day ? ' aria-current="true"' : ""}>
-      <span class="n">${heard[x.day] ? svg("check", 16, 2.4) : x.day}</span>
-      <span class="sp" style="text-align:left"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title)}</span><span class="muted small">${x.day ? `Day ${x.day}` : "Introduction"} · ${esc(x.listen || "")}</span></span>
-      ${x.day === d.day ? `<span class="chip" style="min-height:26px">Playing</span>` : svg("play", 16)}</button>`).join("")}
-  </section>
-  <p class="note">The audio is for beta readers only. Please don’t share the videos outside the app.</p></div></div>`;
+/* How to hear it on a TV, shown on the Study Guide page and under the player. */
+function tvHelp(day, at) {
+  const list = ytList();
+  return `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px">${svg("tv", 16)} Listen together on your TV</span>${svg("chev", 16)}</summary>
+    <div class="fcol" style="gap:8px;padding-bottom:12px;font-size:15px">
+      ${list ? `<p><b style="color:var(--ink)">Save it once.</b> Open the playlist in YouTube and tap <b>Save</b>. It is then in your YouTube library on every device.</p>
+      <p><b style="color:var(--ink)">On the TV.</b> Open YouTube with the same account, go to <b>You</b>, then <b>Playlists</b>, and choose the Entrusted playlist.</p>
+      <a class="btn sec" href="${list}" target="_blank" rel="noopener" data-act="listen-out" data-d="${day == null ? "" : day}">${svg("bookmark", 16)} Open the playlist to save it</a>` : ""}
+      <p><b style="color:var(--ink)">${list ? "Or cast it." : "Cast it."}</b> With your phone and TV on the same Wi‑Fi, tap <b>Open in YouTube</b>, then the Cast icon at the top of the video, and pick your TV.</p>
+      ${day != null && !list ? `<a class="btn sec" href="${ytOut(day, at)}" target="_blank" rel="noopener" data-act="listen-out" data-d="${day}">${svg("play", 16)} Open Day ${day} in YouTube</a>` : ""}
+      <p class="muted small">The recording is for beta readers. Please don’t post the link publicly.</p>
+    </div></details>`;
+}
+/* The chapters of a day, each with a play button, and the player once something is playing. */
+function dayAudio(d) {
+  if (!YT[d.day]) return "";
+  const on = LSN.day === d.day;
+  const rows = (d.segments || []).map(s => { const t = secs(s.start), cur = on && LSN.at === t; const title = String(s.title).replace(/\\/g, "");
+    return `<button class="chrow${cur ? " on" : ""}" data-act="listen-at" data-d="${d.day}" data-t="${t}" aria-label="Play ${esc(title)}"${cur ? ' aria-current="true"' : ""}>
+      <span class="chplay" aria-hidden="true">${svg("play", 14, 2)}</span><span class="sp"><span class="cht">${esc(title)}</span><span class="chm">${cur ? "Playing · from" : "Starts at"} ${esc(s.start)}</span></span><span class="chl">${esc(s.length)}</span></button>`; }).join("");
+  return `${on ? `${listenEmbed(d.day, LSN.at)}
+    <div class="row" style="flex-wrap:wrap"><a class="btn sec sp" href="${ytOut(d.day, LSN.at)}" target="_blank" rel="noopener" data-act="listen-out" data-d="${d.day}">${svg("tv", 16)} Open YouTube</a><button class="btn sec sp" data-act="writeprompt" data-p="${esc(`Listening to Day ${d.day} of Entrusted, ${d.title}: `)}">${svg("chat", 16)} Reflect on it</button></div>` : `<button class="btn" data-act="listen-day" data-d="${d.day}">${svg("play", 16)} Listen to Day ${d.day}</button>`}
+  <div class="chlist" aria-label="Chapters">${rows}</div>
+  ${tvHelp(d.day, on ? LSN.at : 0)}`;
 }
 async function markListened(day) {
   const L = S.profile.listen || {}; const days = { ...(L.days || {}) };
@@ -3171,15 +3209,173 @@ async function markListened(day) {
   try { await Store.putProfile({ listen: { first: L.first || now, last: now, days } }); } catch (e) {}
 }
 document.addEventListener("click", ev => {
+  const out = ev.target.closest("[data-act=listen-out]");
+  if (out) { if (out.dataset.d !== "") markListened(+out.dataset.d); return; } /* the link itself opens YouTube */
   const b = ev.target.closest("[data-act=listen-day],[data-act=listen-at]"); if (!b) return;
   ev.preventDefault();
   LSN.day = +b.dataset.d; LSN.at = b.dataset.t ? +b.dataset.t : 0; LSN.go = true; LSN.seq = (LSN.seq || 0) + 1;
   markListened(LSN.day);
-  if (route() !== "listen") location.hash = "#listen"; else { render(); const p = document.querySelector(".lplayer"); if (p) p.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  const want = "day-" + LSN.day;
+  if (route() !== want) location.hash = "#" + want; else render();
+  setTimeout(() => { const p = document.querySelector(".lplayer"); if (p) p.scrollIntoView({ block: "center", behavior: "smooth" }); }, 60);
 });
 window.addEventListener("resize", () => syncPlayer());
 try { new ResizeObserver(() => syncPlayer()).observe(document.getElementById("view")); } catch (e) {}
 document.addEventListener("toggle", () => syncPlayer(), true);
+
+/* ---------- journal entries, editing, saving for later ----------
+   1. A journal entry (e.mode === "journal") walks the person's five steps: my day, gratitude,
+      self-awareness, character, my tasks. Each step they write joins the same conversation
+      and the Companion receives it; tasks become a checklist they can return to.
+   2. The last thing the person wrote in a conversation can be edited; the Companion then
+      responds again from that point.
+   3. Any entry can be saved for later (a bookmark); saved entries are listed on Search. */
+var JSTEPS = [
+  { k: "day", n: 1, t: "My day" },
+  { k: "gratitude", n: 2, t: "Gratitude", head: "I am grateful to God for:", help: ["Include at least three things that required no achievement, no leadership and no impressing."], ph: "1. \n2. \n3. " },
+  { k: "aware", n: 3, t: "Self-awareness", head: "Witness, not to fix", help: ["What is true right now, without judgment?", "Where did I override my limits? Where did I honor them?", "Where did I confuse effort with worth?", "Body sensations, emotions, what I avoided, the signals I noticed.", "Where did I act from alignment rather than validation?", "Where did I choose presence over image?", "Where did I tell the truth instead of curating myself?"], rule: "No fixing, optimizing or judging language here. Only noticing.", ph: "I noticed…" },
+  { k: "character", n: 4, t: "Character", head: "One direction: from performance living to being present", help: ["One or two intentions ahead, shaped by the virtues, the book, the Qur’an and the recentering of your heart. One per line."], ph: "This week I intend to…" },
+  { k: "tasks", n: 5, t: "My tasks", head: "My tasks for the week", help: ["These tasks are expressions of who I already am, not requirements for my worth.", "Work and life, insha’Allah. One task per line; you can return and check them off."], foot: "If only half of this gets done, I am still aligned.", ph: "One task per line" }
+];
+var JSTEP = Object.fromEntries(JSTEPS.map(s => [s.k, s]));
+const isJournal = e => e && e.mode === "journal";
+const jDone = (e, k) => k === "day" || !!(e.j && e.j[k]);
+const jLines = t => String(t || "").split(/\n+/).map(l => l.replace(/^\s*(?:[-*•▢☐□○]|\d+[.)]|\[[ xX]?\])\s*/, "").trim()).filter(Boolean);
+
+function journalBar(e) {
+  if (S.busy[e.id] || e.status === "reading") return "";
+  if (S.jstep && S.jstep.id === e.id) return stepComposer(e, JSTEP[S.jstep.k]);
+  const n = JSTEPS.filter(s => jDone(e, s.k)).length;
+  return `<section class="card fcol" style="gap:10px" aria-label="Journal steps"><p class="kick">Your journal · ${n} of 5 steps</p>
+    <div class="jsteps">${JSTEPS.map(s => { const d = jDone(e, s.k); return `<button class="jstep${d ? " done" : ""}" data-act="jstep" data-id="${e.id}" data-k="${s.k}"${s.k === "day" ? " disabled" : ""} aria-label="${esc(s.t)}${d ? ", written" : ""}"><span class="n">${d ? svg("check", 13, 2.6) : s.n}</span><span>${esc(s.t)}</span></button>`; }).join("")}</div>
+    <p class="muted small">${n < 5 ? "Take the next step when you’re ready, in any order. Or keep writing below." : "All five steps are written. Return to your tasks any time."}</p>
+    ${!e.reflection && S.sample ? `<div class="chips"><button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Reflect on it with the Qur’an</button></div>` : ""}</section>`;
+}
+function stepComposer(e, s) {
+  return `<section class="card fcol" style="gap:10px;border-color:var(--box)"><p class="kick">Step ${s.n} of 5 · ${esc(s.t)}</p>
+    <label for="j-text" class="serif" style="font-size:21px;line-height:1.25;color:var(--ink)">${esc(s.head)}</label>
+    ${s.help.length > 1 ? `<ul class="jhelp">${s.help.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : `<p class="muted" style="font-size:15px">${esc(s.help[0])}</p>`}
+    ${s.rule ? `<p class="small" style="color:var(--ol800)"><b>Rule:</b> ${esc(s.rule)}</p>` : ""}
+    <textarea id="j-text" class="big" style="min-height:170px" placeholder="${esc(s.ph || "")}"></textarea>
+    ${s.foot ? `<p class="serif" style="font-style:italic;color:var(--ol800)">${esc(s.foot)}</p>` : ""}
+    <div class="row"><button class="btn sp" data-act="jstep-save" data-id="${e.id}" data-k="${s.k}">Save this step</button><button class="btn sec" data-act="jstep-cancel" style="width:auto">Cancel</button></div></section>`;
+}
+function tasksCard(e) {
+  const ts = e.tasks || []; if (!ts.length) return "";
+  return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><div class="row" style="align-items:center"><p class="kick sp">My tasks</p><span class="muted small">${ts.filter(t => t.done).length} of ${ts.length} done</span></div>
+    <p class="muted small">Expressions of who I already am, not requirements for my worth.</p>
+    ${ts.map((t, i) => taskRow(e, t, i)).join("")}
+    <p class="serif" style="font-style:italic;color:var(--ol800);margin-top:4px">If only half of this gets done, I am still aligned.</p>
+    <button class="mini" data-act="jstep" data-id="${e.id}" data-k="tasks" style="align-self:flex-start">${svg("plus", 13)} Add tasks</button></section>`;
+}
+const taskRow = (e, t, i) => `<label class="jt${t.done ? " done" : ""}"><input type="checkbox" data-jtask="${i}" data-id="${e.id}"${t.done ? " checked" : ""}><span>${esc(t.text)}</span></label>`;
+/* Home: open tasks from recent journal entries */
+function homeTasks() {
+  const cut = Date.now() - 14 * 864e5;
+  const es = S.entries.filter(e => e.created > cut && (e.tasks || []).some(t => !t.done)).slice(0, 3);
+  if (!es.length) return "";
+  return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><p class="kick">My tasks</p>
+    ${es.map(e => `${es.length > 1 ? `<a class="muted small" href="#entry-${e.id}" style="margin-top:4px">${esc(e.title || "Journal entry")}</a>` : ""}${e.tasks.map((t, i) => t.done ? "" : taskRow(e, t, i)).join("")}`).join("")}
+    <p class="note" style="text-align:left;margin-top:4px">Expressions of who you already are. <a href="#entry-${es[0].id}">Open the journal entry</a></p></section>`;
+}
+function journalLine(e) {
+  if (!isJournal(e)) return "";
+  const done = JSTEPS.filter(s => jDone(e, s.k)).map(s => s.t), left = JSTEPS.filter(s => !jDone(e, s.k)).map(s => s.t);
+  return `JOURNAL ENTRY: This is a journal entry the person is writing in their own five-step practice: 1 My day (the entry itself); 2 Gratitude (what they are grateful to God for, especially things that required no achievement, no leadership and no impressing); 3 Self-awareness (witness, not to fix: what is true right now, without judgment); 4 Character (one direction, from performance living to being present: one or two intentions ahead); 5 My tasks (expressions of who they already are, not requirements for their worth). Written so far: ${done.join(", ")}. Not yet written: ${left.join(", ") || "none"}. A message marked [Journal step: …] is them writing that step, not asking you something. Receive it like a friend reading over their shoulder: two to five sentences, specific to what they wrote and building on the whole entry so far. When it truly fits, add one verse or a short Qur'anic reflection. For Self-awareness, only notice with them: no fixing, no optimizing, no advice, no judgment. For Character, you may name one Entrusted Virtue that fits their intention (end with its [[virtue:N]] tag). For My tasks, do not add or reorder tasks. Then, in one short line, invite one step not yet written (they may take the steps in any order); if all are written, close with a word of release. Keep these replies short: the TEACHING MOMENT and length guidance do not apply to step messages. If their message is a question or anything else, answer that well first; the steps can wait.`;
+}
+const turnText = m => m.step && JSTEP[m.step] ? `[Journal step: ${JSTEP[m.step].t}]\n${m.content}` : m.content;
+
+/* ----- editing the last thing they wrote ----- */
+const lastUserMsg = e => [...(e.thread || [])].reverse().find(m => m.role === "user" && !m.syn);
+const canEditEntry = e => e.kind !== "identity" && e.kind !== "crisis" && e.status !== "reading" && !S.busy[e.id] && !lastUserMsg(e);
+function editBox(e, val, what) {
+  return `<div class="fcol" style="gap:8px;width:100%"><label class="kick" for="ed-text">Edit ${what}</label>
+    <textarea id="ed-text" class="big" style="min-height:150px">${esc(val)}</textarea>
+    <div class="row"><button class="btn sp" data-act="edit-save" data-id="${e.id}">${S.sample ? "Save and ask again" : "Save"}</button><button class="btn sec" data-act="edit-cancel" style="width:auto">Cancel</button></div>
+    ${S.sample ? `<p class="muted small">Your Companion will read the new version and respond again. Its earlier response to this is replaced.</p>` : ""}</div>`;
+}
+function entryBody(e) {
+  if (S.edit && S.edit.id === e.id && S.edit.t === "entry") return editBox(e, e.text, "your entry");
+  return `<p style="white-space:pre-wrap">${esc(e.text)}</p>`;
+}
+function entryTools(e) {
+  if (e.kind === "identity" || (S.edit && S.edit.id === e.id)) return "";
+  return `<div class="row etools">${canEditEntry(e) ? `<button class="mini" data-act="edit-entry" data-id="${e.id}">${svg("edit", 13)} Edit</button>` : ""}<button class="mini" data-act="keep" data-id="${e.id}" aria-pressed="${e.saved ? "true" : "false"}">${svg("bookmark", 13)} ${e.saved ? "Saved" : "Save for later"}</button>${e.edited ? `<span class="muted small sp" style="text-align:right">Edited</span>` : ""}</div>`;
+}
+function userBubble(e, m, last) {
+  if (S.edit && S.edit.id === e.id && String(S.edit.t) === String(m.t)) return editBox(e, m.content, m.step && JSTEP[m.step] ? JSTEP[m.step].t.toLowerCase() : "your message");
+  const st = m.step && JSTEP[m.step];
+  return `<div class="me">${st ? `<span class="me-k">${esc(st.t)}</span>` : ""}${esc(m.content)}</div>${last && !S.busy[e.id] && e.kind !== "crisis" ? `<div class="me-bar"><button class="mini" data-act="edit-msg" data-id="${e.id}" data-t="${m.t}">${svg("edit", 13)} Edit</button></div>` : ""}`;
+}
+function syncStep(e, m) { /* after a step message is written or edited, keep the checklist in step with it */
+  if (m.step !== "tasks") return;
+  const old = e.tasks || []; const mine = old.filter(t => t.src === m.t), rest = old.filter(t => t.src !== m.t);
+  e.tasks = rest.concat(jLines(m.content).map(text => { const was = mine.find(t => t.text === text); return { text, done: !!(was && was.done), src: m.t }; }));
+}
+/* saved entries, for the Search page */
+function savedSection() {
+  const es = S.entries.filter(e => e.saved).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  return `<section><h2 class="kick" style="color:var(--muted);display:flex;align-items:center;gap:6px">${svg("bookmark", 13)} Saved for later${es.length ? " · " + es.length : ""}</h2>
+    ${es.length ? es.map(e => swipeRow(e.id, `<a class="res" href="#entry-${e.id}"><span class="k">${esc(isJournal(e) ? "Journal entry" : KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${esc(String(e.text).slice(0, 110))}</span></a>`)).join("") : `<p class="muted small" style="margin-top:6px">Nothing saved yet. Open any entry and tap <b>Save for later</b> to keep it here.</p>`}</section>`;
+}
+function nameCard() {
+  const cur = (S.profile.persona && S.profile.persona.name) || S.name || "";
+  return `<div class="card fcol" style="gap:8px"><label class="kick" for="pf-name">Your name</label>
+    <div class="row"><input id="pf-name" class="search sp" style="margin:0" type="text" maxlength="60" autocomplete="given-name" placeholder="What should we call you?" value="${esc(cur)}"><button class="btn" data-act="name-save" style="width:auto">Save</button></div>
+    <p class="muted small">This is how the app greets you and how your Companion speaks to you.</p></div>`;
+}
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, e = b.dataset.id && byId(b.dataset.id);
+  const focus = sel => setTimeout(() => { const t = document.querySelector(sel); if (t) { t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (x) {} t.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 40);
+  switch (a) {
+    case "journal-new": S.draftKind = "journal"; S.draftPrompt = ""; location.hash = "#write"; break;
+    case "kind-journal": { const t = document.querySelector("#w-text"); if (t) S.draft = t.value; S.draftKind = S.draftKind === "journal" ? "" : "journal"; render(); break; }
+    case "journal-mode": if (e) { e.mode = "journal"; e.j = e.j || {}; if (e.kind !== "crisis") e.kind = "journal"; await Store.putEntry(e); } break;
+    case "jstep": if (e && b.dataset.k !== "day") { if (!isJournal(e)) { e.mode = "journal"; e.j = e.j || {}; } S.jstep = { id: e.id, k: b.dataset.k }; S.edit = null; render(); focus("#j-text"); } break;
+    case "jstep-cancel": S.jstep = null; render(); break;
+    case "jstep-save": {
+      const t = document.querySelector("#j-text"); const v = (t && t.value || "").trim(); if (!e) return; if (!v) { toast("Write a few words first."); return; }
+      const k = b.dataset.k, now = Date.now(); e.j = e.j || {}; e.j[k] = { t: now }; e.thread = e.thread || [];
+      const m = { role: "user", content: v, t: now, step: k }; e.thread.push(m); syncStep(e, m);
+      if (k === "character") { const due = tomorrow(); for (const text of jLines(v).slice(0, 3)) await Store.putIntention({ id: uid(), created: now, entryId: e.id, kind: "Intention", text, due, status: "open" }); }
+      S.jstep = null;
+      if (S.sample) chat(e, null); else await Store.putEntry(e);
+      break;
+    }
+    case "edit-entry": if (e) { S.edit = { id: e.id, t: "entry" }; S.jstep = null; render(); focus("#ed-text"); } break;
+    case "edit-msg": if (e) { S.edit = { id: e.id, t: b.dataset.t }; S.jstep = null; render(); focus("#ed-text"); } break;
+    case "edit-cancel": S.edit = null; render(); break;
+    case "edit-save": {
+      const t = document.querySelector("#ed-text"); const v = (t && t.value || "").trim(); if (!e || !S.edit) return; if (!v) { toast("Write a few words first."); return; }
+      const now = Date.now();
+      if (S.edit.t === "entry") {
+        if (v === e.text) { S.edit = null; render(); return; }
+        Object.assign(e, { text: v, edited: now, thread: [], reflection: null, steps: null, added: false, dismissed: false, auto: false, reflected: false, question: null });
+        if (isJournal(e)) { e.j = {}; e.tasks = []; }
+        S.edit = null; await Store.putEntry(e);
+        if (S.sample) readEntry(e);
+      } else {
+        const i = (e.thread || []).findIndex(x => String(x.t) === String(S.edit.t)); if (i < 0) { S.edit = null; render(); return; }
+        const m = e.thread[i]; if (v === m.content) { S.edit = null; render(); return; }
+        e.thread = e.thread.slice(0, i + 1); m.content = v; m.edited = now; syncStep(e, m); S.edit = null;
+        if (S.sample) chat(e, null); else await Store.putEntry(e);
+      }
+      break;
+    }
+    case "keep": if (e) { e.saved = !e.saved; e.savedAt = e.saved ? Date.now() : null; await Store.putEntry(e); toast(e.saved ? "Saved. Find it under Search." : "Removed from saved."); const d = document.querySelector("#cm-sheet"); if (d) d.remove(); } break;
+    case "name-save": {
+      const t = document.querySelector("#pf-name"); const name = (t && t.value || "").trim().slice(0, 60); if (!name) { toast("Type the name you’d like us to use."); return; }
+      await Store.putProfile({ persona: { ...(S.profile.persona || {}), v: 1, name } }); S.name = name.split(/\s+/)[0]; if (S.pd) S.pd.name = name; toast("Saved. We’ll call you " + S.name + "."); render(); break;
+    }
+  }
+});
+document.addEventListener("change", async ev => {
+  const c = ev.target.closest("input[data-jtask]"); if (!c) return;
+  const e = byId(c.dataset.id); const t = e && (e.tasks || [])[+c.dataset.jtask]; if (!t) return;
+  t.done = c.checked; t.doneAt = c.checked ? Date.now() : null; await Store.putEntry(e);
+});
 
 /* ---------- wide screens: one codebase that adapts ----------
    At 1024px and wider the bottom tabs become a left sidebar (CSS), Chat shows past

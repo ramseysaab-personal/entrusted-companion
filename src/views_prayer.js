@@ -331,7 +331,7 @@ function glossLinks(html) {
       return seg;
     }
     if (stack.some(x => x[1])) return seg;
-    return seg.replace(rx, (all, ...g) => { const k = g.findIndex((x, n) => n < GLOSS_IDX.length && x !== undefined); const i = GLOSS_IDX[k]; if (i == null || seen.has(i)) return all; seen.add(i); return `<button class="gl" data-act="gloss" data-i="${i}">${all}</button>`; });
+    return seg.replace(rx, (all, ...g) => { const k = g.findIndex((x, n) => n < GLOSS_IDX.length && x !== undefined); const i = GLOSS_IDX[k]; if (i == null || seen.has(i)) return all; seen.add(i); return `<button class="glw" data-act="gloss" data-i="${i}">${all}</button>`; });
   }).join("");
 }
 function glossSheet(i) {

@@ -197,6 +197,30 @@ button.lday.on{background:var(--ol50)}
 #ptr.spin .ptr-dot{animation:ptrspin .8s linear infinite}
 @keyframes ptrspin{to{transform:rotate(360deg)}}
 #upd{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:95;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:16px;background:var(--surf);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.12);font-size:14px;color:var(--ink);max-width:560px;margin:0 auto}
+.chlist{display:flex;flex-direction:column;gap:6px}
+.chrow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surf);font:inherit;color:var(--body);text-align:left;cursor:pointer}
+.chrow:hover,.chrow.on{background:var(--ol50)}
+.chrow.on{border-color:var(--ol600)}
+.chplay{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ol600);color:var(--onacc)}
+.chplay svg{margin-left:2px}
+.cht{display:block;font-weight:600;color:var(--ink);font-size:15px;line-height:1.3}
+.chm{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+.chl{flex:none;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.me-k{display:block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.8;margin-bottom:4px}
+.me-bar{align-self:flex-end;margin-top:-8px}
+.etools{gap:8px;flex-wrap:wrap;margin-top:2px}
+.etools .mini,.me-bar .mini{min-height:30px;display:inline-flex;align-items:center;gap:5px}
+.mini[aria-pressed=true]{background:var(--ol100);color:var(--ol800)}
+.jsteps{display:flex;flex-wrap:wrap;gap:8px}
+.jstep{display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 7px;border-radius:999px;border:1px solid var(--line);background:var(--surf);font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.jstep .n{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ol50);font-size:12px;color:var(--ol800)}
+.jstep.done{background:var(--ol50);color:var(--ol800)}
+.jstep.done .n{background:var(--ol600);color:var(--onacc)}
+.jstep:disabled{cursor:default}
+.jhelp{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:15px;color:var(--muted)}
+.jt{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid var(--line);cursor:pointer;font-size:16px}
+.jt input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--ol600)}
+.jt.done span{text-decoration:line-through;color:var(--muted)}
 .swp{position:relative;overflow:hidden;border-radius:18px;touch-action:pan-y}
 .swp>a{position:relative;z-index:1;transition:transform .22s ease;will-change:transform}
 .swp>a.res{background:var(--bg)}
@@ -207,7 +231,7 @@ button.lday.on{background:var(--ol50)}
 .res .t{display:block;font-weight:600;color:var(--ink)}
 .res .x{display:block;font-size:13px;color:var(--muted)}
 mark{background:color-mix(in srgb,var(--gold) 25%,transparent);color:inherit;border-radius:3px}
-.gl{display:inline;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;line-height:inherit;text-decoration:underline dotted var(--ol600);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer;min-height:0}
+.glw{display:inline;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;line-height:inherit;text-decoration:underline dotted var(--ol600);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer;min-height:0}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(20,26,23,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{width:min(100%,480px);max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:22px 20px 28px;display:flex;flex-direction:column;gap:14px}
 .fcol{display:flex;flex-direction:column;gap:10px}
@@ -288,6 +312,9 @@ const IC = {
   share: '<path d="M12 3.5v11"/><path d="M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5v10h11v-10H16"/>',
   tack: '<path d="M9 3.5h6l-1 5.5 3.5 3.5h-11L10 9z"/><path d="M12 12.5v8"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  bookmark: '<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   trash: '<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   spark: '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
@@ -424,6 +451,7 @@ ENTRY:
     const r = await S.sample.json(prompt, { modelTier: "quick", cache: false });
     Object.assign(e, { kind: ["journal", "question", "journal_with_question", "crisis"].includes(r.kind) ? r.kind : "journal", title: String(r.title || "").slice(0, 80) || firstWords(e.text), themes: Array.isArray(r.themes) ? r.themes.slice(0, 3).map(String) : [], chamber: ["desire", "wealth", "power", "validation"].includes(r.chamber) ? r.chamber : null, virtue: r.virtue_hint ? String(r.virtue_hint) : null, virtueN: (virtueByName(r.virtue_hint) || {}).n || null, question: r.question ? String(r.question) : null, ack: String(r.acknowledgement || "Thank you for writing this down."), offer: String(r.offer || "Would you like to reflect on it together?"), status: "ready" });
   } catch (err) { e.status = "error"; e.err = aiError(err); if (!e.title) e.title = firstWords(e.text); }
+  if (isJournal(e) && e.status === "ready" && e.kind !== "crisis") { e.kind = "journal"; e.offer = ""; }
   await Store.putEntry(e);
   if (e.status === "ready" && e.kind === "question" && !(e.thread || []).length) { e.thread = [{ role: "user", content: "Please answer my question.", t: Date.now(), syn: true }]; e.auto = true; chat(e, null); }
 }
@@ -465,11 +493,12 @@ async function chat(e, text) {
 ${sitBlock(lastUser(e))}
 ${ctxLine(e)}${idCtx(e)}
 ${metLine()}
+${journalLine(e)}
 ${e.auto && (e.thread || []).filter(m => m.role === "assistant").length === 0 ? "This entry is a question. Answer it directly now, warmly and well (about 120 to 220 words), the way a wise friend would, specific to what they asked. Then, on its own line, offer to go deeper on one part of it or to reflect on it together." : ""}
 Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently over several turns: notice what is pulling at them (in plain words, as a question), remember who they are before God, recenter with one word of remembrance, take one faithful step, release the outcome. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter; use it whenever their situation touches the book's themes); search_quran and get_verses give the exact text of any verse; find_situation and find_quote search the Entrusted knowledge base; get_bible and search_bible give exact Bible wording. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
   const turns = [{ role: "user", content: ctx }];
   const hist = e.thread.slice(-16);
-  for (const m of hist) turns.push({ role: m.role, content: m.content });
+  for (const m of hist) turns.push({ role: m.role, content: turnText(m) });
   if (turns.length === 1 || turns[turns.length - 1].role !== "user") turns.push({ role: "user", content: "Please continue." });
   chatCtl = new AbortController();
   const opts = { cache: false, signal: chatCtl.signal, onText: ({ text }) => { S.streaming = { id: e.id, text }; paintStream(); } };
@@ -558,8 +587,7 @@ function page(r) {
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
   if (r === "book") return ["Journey", "", "Entrusted", viewBook()];
-  if (r === "listen") return ["Listen", "", "Entrusted", viewListen()];
-  if (r.startsWith("listen-")) return ["Listen", "", "Entrusted", viewListen(+r.slice(7))];
+  if (r === "listen" || r.startsWith("listen-")) return ["Journey", "", "Entrusted", viewBook()];
   if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];

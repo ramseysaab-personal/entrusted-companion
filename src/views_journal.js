@@ -1,0 +1,153 @@
+/* ---------- journal entries, editing, saving for later ----------
+   1. A journal entry (e.mode === "journal") walks the person's five steps: my day, gratitude,
+      self-awareness, character, my tasks. Each step they write joins the same conversation
+      and the Companion receives it; tasks become a checklist they can return to.
+   2. The last thing the person wrote in a conversation can be edited; the Companion then
+      responds again from that point.
+   3. Any entry can be saved for later (a bookmark); saved entries are listed on Search. */
+var JSTEPS = [
+  { k: "day", n: 1, t: "My day" },
+  { k: "gratitude", n: 2, t: "Gratitude", head: "I am grateful to God for:", help: ["Include at least three things that required no achievement, no leadership and no impressing."], ph: "1. \n2. \n3. " },
+  { k: "aware", n: 3, t: "Self-awareness", head: "Witness, not to fix", help: ["What is true right now, without judgment?", "Where did I override my limits? Where did I honor them?", "Where did I confuse effort with worth?", "Body sensations, emotions, what I avoided, the signals I noticed.", "Where did I act from alignment rather than validation?", "Where did I choose presence over image?", "Where did I tell the truth instead of curating myself?"], rule: "No fixing, optimizing or judging language here. Only noticing.", ph: "I noticed…" },
+  { k: "character", n: 4, t: "Character", head: "One direction: from performance living to being present", help: ["One or two intentions ahead, shaped by the virtues, the book, the Qur’an and the recentering of your heart. One per line."], ph: "This week I intend to…" },
+  { k: "tasks", n: 5, t: "My tasks", head: "My tasks for the week", help: ["These tasks are expressions of who I already am, not requirements for my worth.", "Work and life, insha’Allah. One task per line; you can return and check them off."], foot: "If only half of this gets done, I am still aligned.", ph: "One task per line" }
+];
+var JSTEP = Object.fromEntries(JSTEPS.map(s => [s.k, s]));
+const isJournal = e => e && e.mode === "journal";
+const jDone = (e, k) => k === "day" || !!(e.j && e.j[k]);
+const jLines = t => String(t || "").split(/\n+/).map(l => l.replace(/^\s*(?:[-*•▢☐□○]|\d+[.)]|\[[ xX]?\])\s*/, "").trim()).filter(Boolean);
+
+function journalBar(e) {
+  if (S.busy[e.id] || e.status === "reading") return "";
+  if (S.jstep && S.jstep.id === e.id) return stepComposer(e, JSTEP[S.jstep.k]);
+  const n = JSTEPS.filter(s => jDone(e, s.k)).length;
+  return `<section class="card fcol" style="gap:10px" aria-label="Journal steps"><p class="kick">Your journal · ${n} of 5 steps</p>
+    <div class="jsteps">${JSTEPS.map(s => { const d = jDone(e, s.k); return `<button class="jstep${d ? " done" : ""}" data-act="jstep" data-id="${e.id}" data-k="${s.k}"${s.k === "day" ? " disabled" : ""} aria-label="${esc(s.t)}${d ? ", written" : ""}"><span class="n">${d ? svg("check", 13, 2.6) : s.n}</span><span>${esc(s.t)}</span></button>`; }).join("")}</div>
+    <p class="muted small">${n < 5 ? "Take the next step when you’re ready, in any order. Or keep writing below." : "All five steps are written. Return to your tasks any time."}</p>
+    ${!e.reflection && S.sample ? `<div class="chips"><button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Reflect on it with the Qur’an</button></div>` : ""}</section>`;
+}
+function stepComposer(e, s) {
+  return `<section class="card fcol" style="gap:10px;border-color:var(--box)"><p class="kick">Step ${s.n} of 5 · ${esc(s.t)}</p>
+    <label for="j-text" class="serif" style="font-size:21px;line-height:1.25;color:var(--ink)">${esc(s.head)}</label>
+    ${s.help.length > 1 ? `<ul class="jhelp">${s.help.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : `<p class="muted" style="font-size:15px">${esc(s.help[0])}</p>`}
+    ${s.rule ? `<p class="small" style="color:var(--ol800)"><b>Rule:</b> ${esc(s.rule)}</p>` : ""}
+    <textarea id="j-text" class="big" style="min-height:170px" placeholder="${esc(s.ph || "")}"></textarea>
+    ${s.foot ? `<p class="serif" style="font-style:italic;color:var(--ol800)">${esc(s.foot)}</p>` : ""}
+    <div class="row"><button class="btn sp" data-act="jstep-save" data-id="${e.id}" data-k="${s.k}">Save this step</button><button class="btn sec" data-act="jstep-cancel" style="width:auto">Cancel</button></div></section>`;
+}
+function tasksCard(e) {
+  const ts = e.tasks || []; if (!ts.length) return "";
+  return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><div class="row" style="align-items:center"><p class="kick sp">My tasks</p><span class="muted small">${ts.filter(t => t.done).length} of ${ts.length} done</span></div>
+    <p class="muted small">Expressions of who I already am, not requirements for my worth.</p>
+    ${ts.map((t, i) => taskRow(e, t, i)).join("")}
+    <p class="serif" style="font-style:italic;color:var(--ol800);margin-top:4px">If only half of this gets done, I am still aligned.</p>
+    <button class="mini" data-act="jstep" data-id="${e.id}" data-k="tasks" style="align-self:flex-start">${svg("plus", 13)} Add tasks</button></section>`;
+}
+const taskRow = (e, t, i) => `<label class="jt${t.done ? " done" : ""}"><input type="checkbox" data-jtask="${i}" data-id="${e.id}"${t.done ? " checked" : ""}><span>${esc(t.text)}</span></label>`;
+/* Home: open tasks from recent journal entries */
+function homeTasks() {
+  const cut = Date.now() - 14 * 864e5;
+  const es = S.entries.filter(e => e.created > cut && (e.tasks || []).some(t => !t.done)).slice(0, 3);
+  if (!es.length) return "";
+  return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><p class="kick">My tasks</p>
+    ${es.map(e => `${es.length > 1 ? `<a class="muted small" href="#entry-${e.id}" style="margin-top:4px">${esc(e.title || "Journal entry")}</a>` : ""}${e.tasks.map((t, i) => t.done ? "" : taskRow(e, t, i)).join("")}`).join("")}
+    <p class="note" style="text-align:left;margin-top:4px">Expressions of who you already are. <a href="#entry-${es[0].id}">Open the journal entry</a></p></section>`;
+}
+function journalLine(e) {
+  if (!isJournal(e)) return "";
+  const done = JSTEPS.filter(s => jDone(e, s.k)).map(s => s.t), left = JSTEPS.filter(s => !jDone(e, s.k)).map(s => s.t);
+  return `JOURNAL ENTRY: This is a journal entry the person is writing in their own five-step practice: 1 My day (the entry itself); 2 Gratitude (what they are grateful to God for, especially things that required no achievement, no leadership and no impressing); 3 Self-awareness (witness, not to fix: what is true right now, without judgment); 4 Character (one direction, from performance living to being present: one or two intentions ahead); 5 My tasks (expressions of who they already are, not requirements for their worth). Written so far: ${done.join(", ")}. Not yet written: ${left.join(", ") || "none"}. A message marked [Journal step: …] is them writing that step, not asking you something. Receive it like a friend reading over their shoulder: two to five sentences, specific to what they wrote and building on the whole entry so far. When it truly fits, add one verse or a short Qur'anic reflection. For Self-awareness, only notice with them: no fixing, no optimizing, no advice, no judgment. For Character, you may name one Entrusted Virtue that fits their intention (end with its [[virtue:N]] tag). For My tasks, do not add or reorder tasks. Then, in one short line, invite one step not yet written (they may take the steps in any order); if all are written, close with a word of release. Keep these replies short: the TEACHING MOMENT and length guidance do not apply to step messages. If their message is a question or anything else, answer that well first; the steps can wait.`;
+}
+const turnText = m => m.step && JSTEP[m.step] ? `[Journal step: ${JSTEP[m.step].t}]\n${m.content}` : m.content;
+
+/* ----- editing the last thing they wrote ----- */
+const lastUserMsg = e => [...(e.thread || [])].reverse().find(m => m.role === "user" && !m.syn);
+const canEditEntry = e => e.kind !== "identity" && e.kind !== "crisis" && e.status !== "reading" && !S.busy[e.id] && !lastUserMsg(e);
+function editBox(e, val, what) {
+  return `<div class="fcol" style="gap:8px;width:100%"><label class="kick" for="ed-text">Edit ${what}</label>
+    <textarea id="ed-text" class="big" style="min-height:150px">${esc(val)}</textarea>
+    <div class="row"><button class="btn sp" data-act="edit-save" data-id="${e.id}">${S.sample ? "Save and ask again" : "Save"}</button><button class="btn sec" data-act="edit-cancel" style="width:auto">Cancel</button></div>
+    ${S.sample ? `<p class="muted small">Your Companion will read the new version and respond again. Its earlier response to this is replaced.</p>` : ""}</div>`;
+}
+function entryBody(e) {
+  if (S.edit && S.edit.id === e.id && S.edit.t === "entry") return editBox(e, e.text, "your entry");
+  return `<p style="white-space:pre-wrap">${esc(e.text)}</p>`;
+}
+function entryTools(e) {
+  if (e.kind === "identity" || (S.edit && S.edit.id === e.id)) return "";
+  return `<div class="row etools">${canEditEntry(e) ? `<button class="mini" data-act="edit-entry" data-id="${e.id}">${svg("edit", 13)} Edit</button>` : ""}<button class="mini" data-act="keep" data-id="${e.id}" aria-pressed="${e.saved ? "true" : "false"}">${svg("bookmark", 13)} ${e.saved ? "Saved" : "Save for later"}</button>${e.edited ? `<span class="muted small sp" style="text-align:right">Edited</span>` : ""}</div>`;
+}
+function userBubble(e, m, last) {
+  if (S.edit && S.edit.id === e.id && String(S.edit.t) === String(m.t)) return editBox(e, m.content, m.step && JSTEP[m.step] ? JSTEP[m.step].t.toLowerCase() : "your message");
+  const st = m.step && JSTEP[m.step];
+  return `<div class="me">${st ? `<span class="me-k">${esc(st.t)}</span>` : ""}${esc(m.content)}</div>${last && !S.busy[e.id] && e.kind !== "crisis" ? `<div class="me-bar"><button class="mini" data-act="edit-msg" data-id="${e.id}" data-t="${m.t}">${svg("edit", 13)} Edit</button></div>` : ""}`;
+}
+function syncStep(e, m) { /* after a step message is written or edited, keep the checklist in step with it */
+  if (m.step !== "tasks") return;
+  const old = e.tasks || []; const mine = old.filter(t => t.src === m.t), rest = old.filter(t => t.src !== m.t);
+  e.tasks = rest.concat(jLines(m.content).map(text => { const was = mine.find(t => t.text === text); return { text, done: !!(was && was.done), src: m.t }; }));
+}
+/* saved entries, for the Search page */
+function savedSection() {
+  const es = S.entries.filter(e => e.saved).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  return `<section><h2 class="kick" style="color:var(--muted);display:flex;align-items:center;gap:6px">${svg("bookmark", 13)} Saved for later${es.length ? " · " + es.length : ""}</h2>
+    ${es.length ? es.map(e => swipeRow(e.id, `<a class="res" href="#entry-${e.id}"><span class="k">${esc(isJournal(e) ? "Journal entry" : KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${esc(String(e.text).slice(0, 110))}</span></a>`)).join("") : `<p class="muted small" style="margin-top:6px">Nothing saved yet. Open any entry and tap <b>Save for later</b> to keep it here.</p>`}</section>`;
+}
+function nameCard() {
+  const cur = (S.profile.persona && S.profile.persona.name) || S.name || "";
+  return `<div class="card fcol" style="gap:8px"><label class="kick" for="pf-name">Your name</label>
+    <div class="row"><input id="pf-name" class="search sp" style="margin:0" type="text" maxlength="60" autocomplete="given-name" placeholder="What should we call you?" value="${esc(cur)}"><button class="btn" data-act="name-save" style="width:auto">Save</button></div>
+    <p class="muted small">This is how the app greets you and how your Companion speaks to you.</p></div>`;
+}
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, e = b.dataset.id && byId(b.dataset.id);
+  const focus = sel => setTimeout(() => { const t = document.querySelector(sel); if (t) { t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (x) {} t.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 40);
+  switch (a) {
+    case "journal-new": S.draftKind = "journal"; S.draftPrompt = ""; location.hash = "#write"; break;
+    case "kind-journal": { const t = document.querySelector("#w-text"); if (t) S.draft = t.value; S.draftKind = S.draftKind === "journal" ? "" : "journal"; render(); break; }
+    case "journal-mode": if (e) { e.mode = "journal"; e.j = e.j || {}; if (e.kind !== "crisis") e.kind = "journal"; await Store.putEntry(e); } break;
+    case "jstep": if (e && b.dataset.k !== "day") { if (!isJournal(e)) { e.mode = "journal"; e.j = e.j || {}; } S.jstep = { id: e.id, k: b.dataset.k }; S.edit = null; render(); focus("#j-text"); } break;
+    case "jstep-cancel": S.jstep = null; render(); break;
+    case "jstep-save": {
+      const t = document.querySelector("#j-text"); const v = (t && t.value || "").trim(); if (!e) return; if (!v) { toast("Write a few words first."); return; }
+      const k = b.dataset.k, now = Date.now(); e.j = e.j || {}; e.j[k] = { t: now }; e.thread = e.thread || [];
+      const m = { role: "user", content: v, t: now, step: k }; e.thread.push(m); syncStep(e, m);
+      if (k === "character") { const due = tomorrow(); for (const text of jLines(v).slice(0, 3)) await Store.putIntention({ id: uid(), created: now, entryId: e.id, kind: "Intention", text, due, status: "open" }); }
+      S.jstep = null;
+      if (S.sample) chat(e, null); else await Store.putEntry(e);
+      break;
+    }
+    case "edit-entry": if (e) { S.edit = { id: e.id, t: "entry" }; S.jstep = null; render(); focus("#ed-text"); } break;
+    case "edit-msg": if (e) { S.edit = { id: e.id, t: b.dataset.t }; S.jstep = null; render(); focus("#ed-text"); } break;
+    case "edit-cancel": S.edit = null; render(); break;
+    case "edit-save": {
+      const t = document.querySelector("#ed-text"); const v = (t && t.value || "").trim(); if (!e || !S.edit) return; if (!v) { toast("Write a few words first."); return; }
+      const now = Date.now();
+      if (S.edit.t === "entry") {
+        if (v === e.text) { S.edit = null; render(); return; }
+        Object.assign(e, { text: v, edited: now, thread: [], reflection: null, steps: null, added: false, dismissed: false, auto: false, reflected: false, question: null });
+        if (isJournal(e)) { e.j = {}; e.tasks = []; }
+        S.edit = null; await Store.putEntry(e);
+        if (S.sample) readEntry(e);
+      } else {
+        const i = (e.thread || []).findIndex(x => String(x.t) === String(S.edit.t)); if (i < 0) { S.edit = null; render(); return; }
+        const m = e.thread[i]; if (v === m.content) { S.edit = null; render(); return; }
+        e.thread = e.thread.slice(0, i + 1); m.content = v; m.edited = now; syncStep(e, m); S.edit = null;
+        if (S.sample) chat(e, null); else await Store.putEntry(e);
+      }
+      break;
+    }
+    case "keep": if (e) { e.saved = !e.saved; e.savedAt = e.saved ? Date.now() : null; await Store.putEntry(e); toast(e.saved ? "Saved. Find it under Search." : "Removed from saved."); const d = document.querySelector("#cm-sheet"); if (d) d.remove(); } break;
+    case "name-save": {
+      const t = document.querySelector("#pf-name"); const name = (t && t.value || "").trim().slice(0, 60); if (!name) { toast("Type the name you’d like us to use."); return; }
+      await Store.putProfile({ persona: { ...(S.profile.persona || {}), v: 1, name } }); S.name = name.split(/\s+/)[0]; if (S.pd) S.pd.name = name; toast("Saved. We’ll call you " + S.name + "."); render(); break;
+    }
+  }
+});
+document.addEventListener("change", async ev => {
+  const c = ev.target.closest("input[data-jtask]"); if (!c) return;
+  const e = byId(c.dataset.id); const t = e && (e.tasks || [])[+c.dataset.jtask]; if (!t) return;
+  t.done = c.checked; t.doneAt = c.checked ? Date.now() : null; await Store.putEntry(e);
+});

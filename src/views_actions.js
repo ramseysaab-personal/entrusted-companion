@@ -83,6 +83,7 @@ function paintShare(e, st) {
 }
 function openMore(e) {
   sheet("cm-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">${esc(e.title || "This conversation")}</h2>${closeX("cm-sheet")}</div>
+    <button class="btn sec" data-act="keep" data-id="${e.id}">${svg("bookmark", 16)} ${e.saved ? "Remove from saved" : "Save for later"}</button>
     <button class="btn sec" data-act="pin" data-id="${e.id}" data-close="cm-sheet">${svg("tack", 16)} ${e.pinned ? "Unpin from the top" : "Pin to the top of your journal"}</button>
     <button class="btn sec" data-act="c-copy" data-id="${e.id}">${svg("copy", 16)} Copy the whole conversation</button>
     <button class="btn sec" data-act="c-share-open" data-id="${e.id}">${svg("share", 16)} Share by link</button>

@@ -14,9 +14,10 @@ ${installTip()}
 <div class="card composer">
   <span style="font-size:17px;font-weight:600;color:var(--ink)">What’s on your mind and heart today?</span>
   <a href="#write" class="fakein" aria-label="Start a new entry"><span class="sp">Tell me about your day, a gratitude, a challenge, what’s ahead. Ask anything about your life, the Qur’an or the Entrusted book.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
-  <div class="chips">${identityEntry() ? "" : `<button class="chip gold" data-act="who">Who am I?</button>`}${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
+  <div class="chips">${identityEntry() ? "" : `<button class="chip gold" data-act="who">Who am I?</button>`}<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
 </div>
 ${pins.length ? `<section class="home-list" aria-label="Pinned"><p class="kick" style="margin:2px 0 6px;display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pins.map(entryRow).join("")}</section>` : ""}
+${homeTasks()}
 ${ints.length ? `<section class="card" aria-label="Today’s intentions"><p class="kick">Today’s intentions</p>
   ${ints.map(i => `<div class="int"><span class="sp" style="font-size:15px"><b style="color:var(--ink)">${esc(i.kind)}.</b> ${esc(i.text)}</span>
   <button class="mini" data-act="int-done" data-id="${i.id}" aria-label="Done: ${esc(i.text)}">${svg("check", 16, 2.2)}</button>
@@ -29,12 +30,12 @@ ${ents.length ? ents.map(entryRow).join("") : pins.length ? "" : `<p class="empt
 }
 function entryRow(e) {
   const d = new Date(e.created);
-  const kind = KIND[e.kind] || "Journal";
+  const kind = isJournal(e) ? "Journal entry" : KIND[e.kind] || "Journal";
   const kc = kind === "Asked" || e.kind === "identity" ? "gold" : "";
   return swipeRow(e.id, `<a class="tl" href="#entry-${e.id}">
   <span class="d"><b>${d.getDate()}</b><span>${d.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase()}</span></span>
   <span style="flex:1;display:flex;flex-direction:column;gap:5px">
-    <span class="chips"><span class="chip ${kc}" style="min-height:24px;padding:2px 10px;font-size:12px">${kind}</span>${e.pinned ? `<span class="chip out" style="min-height:24px;padding:2px 8px;font-size:12px" aria-label="Pinned">${svg("tack", 12)}</span>` : ""}${(e.themes || []).slice(0, 2).map(t => `<span class="chip out" style="min-height:24px;padding:2px 10px;font-size:12px">${esc(t)}</span>`).join("")}</span>
+    <span class="chips"><span class="chip ${kc}" style="min-height:24px;padding:2px 10px;font-size:12px">${kind}</span>${e.pinned ? `<span class="chip out" style="min-height:24px;padding:2px 8px;font-size:12px" aria-label="Pinned">${svg("tack", 12)}</span>` : ""}${e.saved ? `<span class="chip out" style="min-height:24px;padding:2px 8px;font-size:12px" aria-label="Saved for later">${svg("bookmark", 12)}</span>` : ""}${(e.themes || []).slice(0, 2).map(t => `<span class="chip out" style="min-height:24px;padding:2px 10px;font-size:12px">${esc(t)}</span>`).join("")}</span>
     <span class="t">${esc(e.title || firstWords(e.text))}</span>
     <span class="p">${esc(e.text)}</span>
     ${e.status === "reading" ? `<span class="rf dots">Your Companion is reading</span>` : e.reflected ? `<span class="rf">${svg("leaf", 13)} Reflected with your Companion</span>` : ""}
@@ -42,7 +43,8 @@ function entryRow(e) {
 }
 
 function viewWrite() {
-  return `<p class="note" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p>
+  return `<div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p><button class="chip${S.draftKind === "journal" ? " gold" : " out"}" data-act="kind-journal" aria-pressed="${S.draftKind === "journal" ? "true" : "false"}">${S.draftKind === "journal" ? svg("check", 13, 2.4) : svg("edit", 13)} Journal entry</button></div>
+${S.draftKind === "journal" ? `<p class="muted small">Start with your day. Gratitude, self-awareness, character and your tasks follow, one step at a time.</p>` : ""}
 ${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
 <div class="row" style="align-items:center"><label for="w-text" class="serif sp" style="font-size:23px;color:var(--ink)">What’s on your mind and heart today?</label><button class="savetop" data-act="save" aria-label="Save entry">${svg("check", 18, 2.4)} Save</button></div>
@@ -70,12 +72,13 @@ function viewEntry(e) {
     else if (e.kind === "crisis") comp = bubble(`<p>${esc(e.ack)}</p>`) + careCard();
     else comp = bubble(`<p>${esc(e.ack)}</p>${e.offer && !e.reflection && !thread.length ? `<p style="font-weight:600;color:var(--ink)">${esc(e.offer)}</p>` : ""}`);
     const fresh = !e.reflection && !thread.length && !busy && !e.dismissed && e.kind !== "crisis";
-    if (fresh) {
+    if (fresh && !isJournal(e)) {
       const q = e.kind === "question" || e.kind === "journal_with_question";
       comp += `<div style="display:flex;flex-direction:column;gap:8px">
       ${q ? `<button class="btn" data-act="answer" data-id="${e.id}">Yes, answer my question</button>` : ""}
       <button class="btn${q ? " sec" : ""}" data-act="reflect" data-id="${e.id}">Yes, reflect with me</button>
       <button class="btn sec" data-act="plan" data-id="${e.id}">Help me plan tomorrow</button>
+      ${e.kind === "journal" || e.kind === "journal_with_question" ? `<button class="btn sec" data-act="journal-mode" data-id="${e.id}">${svg("check", 15, 2.2)} Continue as a journal entry</button>` : ""}
       <button class="btn ghost" data-act="later" data-id="${e.id}">Not now, just keep it</button></div>`;
     }
   }
@@ -84,18 +87,21 @@ function viewEntry(e) {
   return `${sessionNotes(e)}${e.kind === "identity" ? identityHeader(e) : `<article class="card" style="display:flex;flex-direction:column;gap:8px">
   <div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(e.created))} · ${esc(fmtTime(e.created))}</p>${pinButton(e)}</div>
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
-  <p style="white-space:pre-wrap">${esc(e.text)}</p>
+  ${entryBody(e)}
   ${(e.themes || []).length ? `<div class="chips">${e.themes.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
+  ${entryTools(e)}
 </article>`}
+${tasksCard(e)}
 ${comp}
 ${r ? reflectionHTML(e) : ""}
-${thread.map(m => m.role === "user" ? `<div class="me">${esc(m.content)}</div>` : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`) + msgBar(e, m))(splitTags(m.content))).join("")}
+${thread.map(m => m.role === "user" ? userBubble(e, m, m === lastUserMsg(e)) : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`) + msgBar(e, m))(splitTags(m.content))).join("")}
 ${e.auto && !r && !busy && thread.some(m => m.role === "assistant") && thread.filter(m => m.role === "user").length === 0 ? `<div class="chips" style="margin-left:40px"><button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Yes, reflect with me</button><button class="chip" data-act="plan" data-id="${e.id}">Help me plan a faithful step</button></div>` : ""}
 ${busy === "chat" ? bubble(`<div class="ans" id="stream">${S.streaming && S.streaming.text ? ansHTML(splitTags(S.streaming.text).body) : `<p class="dots">Thinking</p>`}</div>`) : ""}
 ${e.kind === "identity" && !thread.some(m => m.role === "user") && !busy && S.sample ? `<div class="chips" style="margin-left:40px">${["I’d say my job or my title", "A father, a mother, a husband, a wife", "Honestly, I don’t know", "I’m not sure who I am anymore"].map(p => `<button class="chip" data-act="id-quick" data-id="${e.id}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""}
-${e.status === "ready" && S.sample && (r || thread.length || e.dismissed || e.kind === "crisis") ? `<div style="height:70px"></div><form class="reply" data-id="${e.id}" onsubmit="return false">
+${isJournal(e) && (e.status === "ready" || e.status === "nocomp") ? journalBar(e) : ""}
+${e.status === "ready" && S.sample && !(S.jstep && S.jstep.id === e.id) && !(S.edit && S.edit.id === e.id) && (r || thread.length || e.dismissed || e.kind === "crisis" || isJournal(e)) ? `<div style="height:70px"></div><form class="reply" data-id="${e.id}" onsubmit="return false">
   <label for="r-text" style="position:absolute;left:-9999px">Message your Companion</label>
-  <textarea id="r-text" rows="1" placeholder="${thread.length || r ? "Keep talking…" : "Talk it through…"}"></textarea>
+  <textarea id="r-text" rows="1" placeholder="${isJournal(e) ? "Write more, or ask your Companion…" : thread.length || r ? "Keep talking…" : "Talk it through…"}"></textarea>
   ${busy === "chat" ? `<button class="send" type="button" data-act="stop" aria-label="Stop">${svg("stop")}</button>` : `<button class="send" type="button" data-act="send" data-id="${e.id}" aria-label="Send">${svg("send", 20, 2)}</button>`}
 </form>` : ""}
 ${chatNote()}
@@ -133,9 +139,12 @@ ${msgBar(e, reflMsg(e))}`;
 function viewBook() {
   const seen = S.profile.seen || {};
   return `${BOOK_SEG("book")}<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
-  <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. Reflect with us for 10 days. Each session is less than an hour, ending with a verse to hold, a few honest questions, and one small practice.</p></div>
+  <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. Reflect with us for 10 days. Each session is less than an hour, ending with a verse to hold, a few honest questions, and one small practice.</p>
+  <p class="muted small" style="margin-top:8px">${svg("play", 12, 2)} Open a day and tap any chapter to listen in the app.</p></div>
+  <div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, its audiobook and this app are still being formed. Thank you for reading early. Your reflections shape what comes next.</p></div>
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
   <span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.title)}</span><span class="muted small">Day ${d.day} · Listen ${esc(d.listen || "")}</span></span>${svg("chev", 18)}</a>`).join("")}
+  <section class="card" style="padding-top:6px;padding-bottom:6px">${tvHelp(null, 0)}</section>
   <p class="note">Missed a day? Return is the practice. Pick up where you are.</p>`;
 }
 const YT = {0:"JtGx3W1f_NM",1:"dapuFSnXCHE",2:"vbig9ngHb3s",3:"L9xRTdPcnS4",4:"qpdBHpHj2II",5:"ZIMcmNySkaE",6:"YZ4dfabt--o",7:"4mxoj5svo1c",8:"KzP4ATbZDZI",9:"Fi2YUWiMAX4",10:"tsuXzFhjCWI"}; /* day → video in the "Entrusted Book" playlist */
@@ -147,8 +156,7 @@ function viewDay(d) {
   const verse = d.verse_ref ? `<blockquote class="verse" style="margin:0"><q>${esc(d.verse_text.replace(/^“|”$/g, ""))}</q><cite>${esc(d.verse_ref)} · Hold this verse</cite></blockquote>` : `<p class="serif" style="font-size:20px;color:var(--ink)">${esc(d.verse_text)}</p>`;
   return `<div class="rd-grid"><div class="rd-main"><div class="card" style="display:flex;flex-direction:column;gap:10px">
   <p class="kick">Day ${d.day}</p><h3>${esc(d.title)}</h3><p class="muted">Listen ${esc(d.listen || "")} · normal speed; discussion time is extra.</p>
-  <div>${d.segments.map(s => { const u = ytLink(d.day, s.start); return `<div class="seg"><time>${esc(s.start)}</time><span class="sp">${u ? `<a href="#listen" data-act="listen-at" data-d="${d.day}" data-t="${secs(s.start)}" style="color:var(--ink);font-weight:500">${esc(s.title.replace(/\\/g, ""))}</a>` : esc(s.title.replace(/\\/g, ""))}</span><span class="muted">${esc(s.length)}</span></div>`; }).join("")}</div>
-  ${YT[d.day] ? `<button class="btn" data-act="listen-day" data-d="${d.day}">${svg("play", 16)} Listen to Day ${d.day}</button>` : ""}</div>
+  ${YT[d.day] ? dayAudio(d) : `<div>${d.segments.map(s => `<div class="seg"><time>${esc(s.start)}</time><span class="sp">${esc(s.title.replace(/\\/g, ""))}</span><span class="muted">${esc(s.length)}</span></div>`).join("")}</div>`}</div>
   ${d.before_you_begin ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Before you begin</p><p style="margin-top:6px">${esc(d.before_you_begin)}</p></div>` : ""}
   <section class="card"><p class="kick">Carry these lessons</p>${d.lessons.map(l => `<div class="lesson"><b>${esc(l.title)}.</b> ${esc(l.text)}</div>`).join("")}</section>
   ${verse}</div><div class="rd-side">
@@ -227,7 +235,7 @@ function viewVirtue(v) {
   ${(() => { const cs = (v.watch || []).map(w => ({ ...CHAP[w.n], sec: w.sec, q: w.q })).filter(c => c.n && ytLink(c.day, c.start)); return cs.length ? `<article class="card" style="display:flex;flex-direction:column;gap:4px"><p class="kick">Watch for it in the book</p>
     <div>${cs.map(c => `<details class="wch"><summary class="seg" style="align-items:center;cursor:pointer;list-style:none"><span class="sp"><b style="font-weight:600;color:var(--ink)">Chapter ${c.n}</b> · ${esc(c.t)}${c.sec ? `<span class="muted small" style="display:block">${esc(c.sec)}</span>` : ""}</span><span class="muted small">Day ${c.day}</span><span class="chev" aria-hidden="true">${svg("chev", 14)}</span></summary>
       <div class="reading" style="display:flex;flex-direction:column;gap:10px;padding:4px 0 14px">${c.q.map(q => `<blockquote style="margin:0;padding-left:12px;border-left:2px solid var(--ol100)"><p>${rich(q)}</p></blockquote>`).join("")}
-      <a class="btn sec" href="${ytLink(c.day, c.start)}" style="align-self:flex-start;width:auto">${svg("play", 14)} Listen to Chapter ${c.n} · Day ${c.day}, ${esc(c.start)}</a></div></details>`).join("")}</div></article>` : ""; })()}
+      <button class="btn sec" data-act="listen-at" data-d="${c.day}" data-t="${secs(c.start)}" style="align-self:flex-start;width:auto">${svg("play", 14)} Listen to Chapter ${c.n} · Day ${c.day}, ${esc(c.start)}</button></div></details>`).join("")}</div></article>` : ""; })()}
   <button class="btn sec" data-act="writeprompt" data-p="${esc("Talking through " + v.en.toLowerCase() + " with my Companion: ")}">Talk it through with your Companion</button>
   <section class="card"><h2 style="margin-bottom:4px">Go deeper</h2>
   ${deeper.map(([h, x]) => `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink)">${esc(h)}</span>${svg("chev", 16)}</summary><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">${lines(x).map(l => `<p style="font-size:15px">${esc(l)}</p>`).join("")}</div></details>`).join("")}</section>
@@ -284,24 +292,24 @@ function viewSearch() {
   }
   return `<label for="s-q" style="position:absolute;left:-9999px">Search</label>
   <input id="s-q" class="search" type="search" placeholder="Search your journal, the Qur’an, the book, the glossary…" value="${esc(S.q || "")}" autocomplete="off">
-  ${q.length > 1 ? res : `<p class="muted">Search everything you’ve written and talked through, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Seven Truths, the glossary, the whole Qur’an, and the hadith the book cites.</p>
+  ${q.length > 1 ? res : `${savedSection()}<p class="muted">Search everything you’ve written and talked through, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Seven Truths, the glossary, the whole Qur’an, and the hadith the book cites.</p>
   <a class="card" href="#glossary" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span class="sp"><span class="kick">Glossary</span><br><b style="color:var(--ink);font-size:17px">Every term in the book</b><br><span class="muted small">${GLOSS.length} entries: the book’s language, Arabic words, people and sources</span></span>${svg("chev", 18)}</a>`}`;
 }
-function glossItem(g, open) {
-  return `<details class="res gl"${open ? " open" : ""}><summary><span class="k">${esc(g.s || g.g)}</span><span class="t">${esc(g.t)}</span></summary>
+function glossItem(g, open, bare) {
+  return `<details class="res gl"${open ? " open" : ""}><summary>${bare ? "" : `<span class="k">${esc(g.s || g.g)}</span>`}<span class="t">${esc(g.t)}</span></summary>
   <p style="font-size:16px;line-height:1.6;margin-top:6px">${esc(g.d)}</p>
   <button class="chip" style="margin-top:8px" data-act="writeprompt" data-p="${esc("What does the book mean by “" + g.t + "”? ")}">Ask your Companion about this</button></details>`;
 }
 function viewGlossary() {
   const groups = []; for (const g of GLOSS) { const k = g.g + (g.s ? " · " + g.s : ""); let x = groups.find(y => y[0] === k); if (!x) groups.push(x = [k, []]); x[1].push(g); }
   return `<p class="muted">The book’s key terms, Arabic words, and the people and sources it names. Tap a term to read it. You can also search for any term.</p>
-  ${groups.map(([k, items]) => `<section><h2 class="kick" style="color:var(--muted)">${esc(k)} · ${items.length}</h2>${items.map(g => glossItem(g, false)).join("")}</section>`).join("")}`;
+  ${groups.map(([k, items]) => `<section><h2 class="kick" style="color:var(--muted)">${esc(k)} · ${items.length}</h2>${items.map(g => glossItem(g, false, true)).join("")}</section>`).join("")}`;
 }
 function snip(t, ql) { const s = String(t); const i = s.toLowerCase().indexOf(ql); if (i < 0) return esc(s.slice(0, 120)); const a = Math.max(0, i - 50); return (a ? "…" : "") + esc(s.slice(a, i)) + "<mark>" + esc(s.slice(i, i + ql.length)) + "</mark>" + esc(s.slice(i + ql.length, i + ql.length + 70)) + "…"; }
 
 function viewProfile() {
   const rem = S.entries.filter(e => e.title);
-  return `<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
+  return `${nameCard()}<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
   ${whoCard()}
   ${profileCards()}
@@ -347,8 +355,8 @@ document.addEventListener("click", async ev => {
       S.saving = true; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = true; b.setAttribute("aria-busy", "true"); });
       try {
       if (S.listening && S.dict) { try { await S.dict.stop(); } catch (x) {} }
-      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [] } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [] };
-      S.wctx = null;
+      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [] } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : {}) };
+      S.wctx = null; S.draftKind = "";
       S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (S.sample) readEntry(en);
       } catch (err) { toast("Couldn’t save. Please try again."); }
       finally { S.saving = false; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = false; b.removeAttribute("aria-busy"); }); }
