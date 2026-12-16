@@ -12,8 +12,9 @@ const ytList = () => YT_PLAYLIST ? `https://www.youtube.com/playlist?list=${YT_P
    and is laid over the placeholder, so saving progress or any other redraw never restarts the audio. */
 function listenEmbed(day, at) {
   const id = YT[day]; if (!id) return "";
-  const rest = DAYS.filter(x => x.day > day && YT[x.day]).map(x => YT[x.day]).join(",");
-  const src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1${at ? "&start=" + at : ""}${rest ? "&playlist=" + rest : ""}`;
+  /* The list must begin with this day's own video: YouTube starts from the first id in "playlist", so listing only the later days played the next day instead. */
+  const list = DAYS.filter(x => x.day >= day && YT[x.day]).map(x => YT[x.day]);
+  const src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1${at ? "&start=" + at : ""}${list.length > 1 ? "&playlist=" + list.join(",") : ""}`;
   return `<div class="lplayer" data-src="${esc(src)}" data-key="${id}|${at || 0}|${LSN.seq || 0}" data-title="Entrusted audiobook, Day ${day}"></div>`;
 }
 function syncPlayer() {

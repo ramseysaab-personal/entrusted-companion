@@ -132,11 +132,40 @@ async function fillTruth() {
 }
 
 /* ---------- virtue page: other voices and real moments ---------- */
+/* A quote opens into its larger text: the verses around it, the fuller lines of a poem or speech, and where to read it. */
+function quoteRefs(q) {
+  const w = q.work || "";
+  if (/Qur’an/.test(q.kind || "")) { const m = w.match(/(\d{1,3}):(\d{1,3})/); return m ? { quran: m[1] + ":" + m[2] } : {}; }
+  if (/Biblical/.test(q.kind || "")) return { bible: w.split("·")[0].trim().replace(/^II\s+/, "2 ").replace(/^I\s+/, "1 ") };
+  return {};
+}
+function quoteCard(q) {
+  const r = quoteRefs(q), link = q.url && !/yalebooks\.yale\.edu/.test(q.url) ? q.url : "";
+  return `<details class="truth qx"><summary style="align-items:flex-start"><span class="sp"><span class="serif" style="display:block;font-size:19px;line-height:1.4;color:var(--ink)">“${esc(q.q)}”</span><span class="muted small" style="display:block;margin-top:4px">${esc(q.by)}</span></span>${svg("chev", 16)}</summary>
+    <div class="fcol" style="gap:8px;padding-bottom:12px">
+      ${q.more ? `<p class="serif" style="white-space:pre-line;font-size:17px;line-height:1.5;color:var(--ink)">${esc(q.more)}</p>` : ""}
+      ${r.quran || r.bible ? `<div class="qmore fcol" style="gap:6px" data-quran="${r.quran || ""}" data-bible="${esc(r.bible || "")}"><p class="muted small dots">Opening the passage</p></div>` : ""}
+      <p class="muted small">${esc(q.work)}</p>
+      <div class="chips">${r.quran ? `<button class="chip" data-act="verse" data-r="${r.quran}">${svg("book", 13)} Open in the Qur’an</button>` : ""}${link ? `<a class="chip" href="${esc(link)}" target="_blank" rel="noopener">Read the source</a>` : ""}<button class="chip" data-act="writeprompt" data-p="${esc("“" + q.q + "” (" + q.by + "). ")}">Reflect on this</button></div>
+    </div></details>`;
+}
+async function quoteContext(qr, bb) {
+  if (qr) { const [s, a] = qr.split(":").map(Number); const vs = await getVerses(`${s}:${Math.max(1, a - 1)}-${a + 1}`); if (!vs.length) return ""; const me = vs.find(v => v[1] === a);
+    return `${me ? `<p lang="ar" dir="rtl" class="arv" style="font-size:24px;line-height:1.9">${esc(me[2])}</p>` : ""}${vs.map(v => `<p style="font-size:15px${v[1] === a ? ";color:var(--ink);font-weight:600" : ""}"><span class="muted small">${s}:${v[1]}</span> ${esc(v[3])}</p>`).join("")}`; }
+  if (bb) { const m = bb.match(/^(.*?)(\d{1,3}):(\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?$/); if (!m) return ""; const a = +m[3], b = +(m[4] || m[3]); const x = await getBible(`${m[1].trim()} ${m[2]}:${Math.max(1, a - 2)}-${b + 2}`); if (!x) return "";
+    return `${x.verses.map(([i, t]) => `<p style="font-size:15px${i >= a && i <= b ? ";color:var(--ink);font-weight:600" : ""}"><span class="muted small">${i}</span> ${esc(t)}</p>`).join("")}<p class="muted small">${esc(x.ref)} · World English Bible</p>`; }
+  return "";
+}
+document.addEventListener("toggle", async ev => { const d = ev.target; if (!d.classList || !d.classList.contains("qx") || !d.open) return; const box = d.querySelector(".qmore"); if (!box || box.dataset.done) return; box.dataset.done = "1"; try { box.innerHTML = await quoteContext(box.dataset.quran, box.dataset.bible); } catch (e) { box.innerHTML = ""; } }, true);
 function virtueExtras(v) {
   if (!KB) return "";
-  const qs = (v.quotes || []).map(quoteById).filter(Boolean);
+  /* nothing on this page twice: a quote already told in the reading is left out here */
+  const nrm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ");
+  const blob = v.lesson ? nrm(JSON.stringify([v.lesson.god, v.lesson.life, v.lesson.wisdom, v.lesson.mine && v.lesson.mine.text, v.quran])) : "";
+  const dup = q => { if (!blob) return false; const t = nrm(q.q).trim().slice(0, 36); if (t.length > 14 && blob.includes(t)) return true; const r = quoteRefs(q); const ref = r.quran ? " " + nrm(r.quran) + " " : r.bible ? " " + nrm(r.bible).trim() + " " : ""; return !!ref && blob.includes(ref); };
+  const qs = (v.quotes || []).map(quoteById).filter(q => q && !dup(q));
   const cs = (v.chats || []).map(sitById).filter(Boolean).slice(0, 5);
-  return `${qs.length ? `<article class="card fcol"><p class="kick">Words from others</p>${qs.map(q => `<div style="border-top:1px solid var(--line);padding-top:10px"><p class="serif" style="font-size:19px;line-height:1.4;color:var(--ink)">“${esc(q.q)}”</p><p class="muted small" style="margin-top:4px">${esc(q.by)}${q.work ? " · " + esc(q.work) : ""}</p></div>`).join("")}</article>` : ""}
+  return `${qs.length ? `<article class="card fcol" style="gap:0"><p class="kick">Words from others</p><p class="muted small" style="margin:4px 0 6px">Tap a line to read more of it.</p>${qs.map(quoteCard).join("")}</article>` : ""}
   ${cs.length ? `<article class="card fcol"><p class="kick">In real moments</p><p class="muted small">What this virtue can sound like when someone brings their day to the Companion.</p>
     ${cs.map(c => `<details class="truth"><summary><span class="sp serif" style="font-size:17px;color:var(--ink)">“${esc(c.w)}”</span>${svg("chev", 16)}</summary>
       <div class="fcol" style="gap:8px;padding-bottom:12px"><p>${esc(c.reply)}</p>${c.next ? `<p class="muted small">If you want to keep going: ${esc(c.next)}</p>` : ""}

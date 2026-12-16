@@ -52,7 +52,7 @@ quotes = []
 for r in rows("Famous quotes"):
     if not r["Quote ID"].startswith("Q"): continue
     quotes.append({"id": r["Quote ID"], "q": clean(r["Quotation or excerpt"]), "by": clean(r["Speaker or author"]), "kind": clean(r["Kind of source"]), "work": clean(r["Work, location and edition"]),
-        "url": clean(r["Source URL"]), "v": int(r["Virtue #"]) if r["Virtue #"].strip().isdigit() else None, "chat": clean(r["Example chat ID"]), "use": clean(r["When to use it"])})
+        "url": clean(r["Source URL"]), "v": int(r["Virtue #"]) if r["Virtue #"].strip().isdigit() else None, "chat": clean(r["Example chat ID"]), "use": clean(r["When to use it"]), "more": str(r.get("Longer passage") or "").strip()})
 
 # --- words of remembrance ---
 h, *rs = T["Remembrance words"]
@@ -96,7 +96,7 @@ for r in rows("Qur’an Study"):
         "focus": clean(r["Focus verses"]), "read": clean(r["Read along"]), "summary": clean(r["Key Topics & Summary"]), "lessons": clean(r["Key Lessons & Learnings"]),
         "thinkers": clean(r["Connection to Western Thinkers & Entrusted Living"]), "truth": clean(r["Seven Truths"]), "truthId": int(r["Truth ID"][1:]) if re.match(r"T\d+", r["Truth ID"] or "") else None,
         "virtue": num(r["Virtue #"]), "vname": clean(r["Study virtue"]).replace("\n", " · "), "practice": clean(r["Practice in context"]), "rem": clean(r["Optional remembrance"]),
-        "rec": (ids(r["Recording ID"]) or [""])[0], "recName": clean(r["Guided meditation"]), "theme": clean(r["Entrusted Living • theme"]), "cites": clean(r["Book citations in this passage"]),
+        "rec": (ids(r["Recording ID"]) or [""])[0], "recName": clean(r.get("Guided remembrance") or r.get("Guided meditation")), "theme": clean(r["Entrusted Living • theme"]), "cites": clean(r["Book citations in this passage"]),
         "psych": clean(r["Psychology lens"]), "bible": clean(r["Bible • comparison"]), "shared": clean(r["Shared theme"]), "by": clean(r["Thinker or speaker"]), "q": clean(r["Quotation or excerpt"]),
         "quote": clean(r["Quote ID"]), "chat": clean(r["Chat ID"]), "r5": clean(r["5R movement"]), "yt": clean(r["YouTube video ID"]), "t": num(r["Start seconds"]) or 0, "listen": clean(r["Listen"]).replace("▶", "").strip()}
     (study if sid.startswith("S") else duas).append(item)
@@ -163,5 +163,10 @@ for x in study:
     c.pop(None, None)
     x["virtues"] = [n for n, _ in c.most_common(5)]
 kb = {"situations": sit, "quotes": quotes, "words": words, "truths": [truths[k] for k in sorted(truths)], "recordings": recs, "study": study, "duas": duas, "vindex": vix, "notes": notes}
+# --- guard: nothing from Eastern, pagan or mythological traditions may reach the app (Ramsey, Dec 2026) ---
+BANNED = re.compile(r"Bhagavad|\bGita\b|Hindu|Upanishad|Krishna|bhakti|\bkarma|dharma|\byoga|mantra|chakra|namaste|Buddh|\bZen\b|Thich|Dalai|mett[aā]\b|vipassan|nirvana|Kabat|[Mm]indfulness|\bTao\b|Taois|Lao Tzu|wu wei|Confuci|Analects|Naikan|Kintsugi|wabi|Shinto|kaizen|tai chi|Sikh|Gandhi|Tagore|Tibetan|Homer\b|Iliad|Odyss|Virgil|Aeneid|Sophocles|Antigone|Oedipus|Euripides|Aeschylus|Zeus|[Gg]oddess|mytholog|amor fati|body scan|loving-kindness|Eastern parallel|Ulysses|Comus|Hungry Ghosts|Tolle")
+_blob = json.dumps(virtues, ensure_ascii=False) + json.dumps(kb, ensure_ascii=False)
+_hits = sorted(set(m.group(0) for m in BANNED.finditer(_blob)))
+if _hits: raise SystemExit("Stopped: these references are not allowed in the app: " + ", ".join(_hits))
 json.dump(kb, open(OUT + "kb.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(f"{len(study)} surah studies, {len(duas)} duas, {len(vix)} indexed verses, {len(virtues)} virtues, {len(sit)} situations, {len(quotes)} quotes, {len(words)} words, {len(truths)} truths, {len(recs)} recordings ({sum(len(r['lines']) for r in recs)} passages), kb.json {os.path.getsize(OUT + 'kb.json'):,} bytes")

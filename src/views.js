@@ -183,6 +183,7 @@ function lessonReading(v) {
     <p class="kick" style="color:var(--ol800);margin-top:10px">A life that shows it</p>
     <p class="muted small">From scripture and the lives of the prophets.</p>${l.life.map(p => `<p>${rich(p)}</p>`).join("")}
     ${m ? `<aside class="mine" aria-label="A personal reflection from the book Entrusted"><p class="kick">A personal reflection from the book <i>Entrusted</i></p>
+      ${m.setup ? `<p class="muted small" style="font-style:italic">${esc(m.setup)}</p>` : ""}
       ${m.text.map(p => `<p>${rich(p)}</p>`).join("")}
       ${l.line ? `<p class="serif" style="font-size:19px;font-style:italic;color:var(--ink);margin-top:10px">${rich(l.line)}</p>` : ""}</aside>`
     : l.line ? `<p class="serif" style="font-size:20px;font-style:italic;color:var(--ink);text-align:center;margin-top:12px">${rich(l.line)}</p>` : ""}
@@ -228,8 +229,8 @@ function viewVirtue(v) {
      <div class="soft"><p class="kick" style="color:var(--ol800)">Watch for the counterfeit</p><p style="margin-top:4px">${esc(v.counterfeit)}</p></div>
      <p class="muted"><b style="color:var(--ink)">Its opposite.</b> ${esc(v.opposite)}</p>`,
     `<div class="verse"><p class="kick" style="color:var(--gold)">From the Qur’an · ${esc(v.verses)}</p><p class="serif" style="font-size:18px;line-height:1.35;color:var(--ink);margin-top:6px">${esc(v.quran)}</p></div>
-     ${hadith}
-     <p><b style="color:var(--ink)">A life that shows it.</b> ${esc(v.life)}</p>`,
+     ${v.lesson ? `<p class="muted small">The stories that show it are in the reading.</p>` : `${hadith}
+     <p><b style="color:var(--ink)">A life that shows it.</b> ${esc(v.life)}</p>`}`,
     `<div class="soft"><p class="kick" style="color:var(--ol800)">One practice</p><p style="font-size:17px;margin-top:4px">${esc(v.practice)}</p></div>
      <p class="muted"><b style="color:var(--ink)">A regulating practice.</b> ${esc(v.regulate)}</p>`,
     `<p class="serif" style="font-size:19px;line-height:1.3;color:var(--ink)">${esc(v.reframe)}</p>
@@ -239,7 +240,7 @@ function viewVirtue(v) {
      <p class="serif" style="font-size:20px;color:var(--ink)">${esc(v.question)}</p>
      <button class="btn" data-act="writeprompt" data-p="${esc(v.en + " (" + v.ar + "): " + v.question)}">Write tonight’s line</button>`
   ];
-  const deeper = [["Shared prophetic stories", v.stories], ["Torah, Psalms and Gospel", wantsBible() ? v.bible : ""], ["Harvard Classics and Western thinkers", [v.classics, v.franklin].filter(Boolean).join("\n\n")], ["Christian voices", v.christian && wantsBible() ? v.christian : ""], ["Modern psychology", v.psych], ["Islamic psychology", v.ipsych], ["The Seven Truths", v.truths]].filter(x => x[1]);
+  const deeper = [["Shared prophetic stories", v.lesson ? "" : v.stories], ["Torah, Psalms and Gospel", wantsBible() ? v.bible : ""], ["Harvard Classics and Western thinkers", [v.classics, v.franklin].filter(Boolean).join("\n\n")], ["Christian voices", v.christian && wantsBible() ? v.christian : ""], ["Modern psychology", v.psych], ["Islamic psychology", v.ipsych], ["The Seven Truths", v.truths]].filter(x => x[1]);
   return `<div class="rd-grid"><div class="rd-side"><article class="card" style="display:flex;flex-direction:column;gap:12px">
     <div><p class="kick">Virtue ${v.n} of 40 · ${esc(v.fam)}</p><h3 style="margin-top:4px">${esc(v.en)}</h3><p class="muted" style="font-size:16px">${esc(v.ar)}</p></div>
     ${VSTEPS.map((s, i) => `<section class="rstep" aria-label="${s}"><p class="rk"><span class="rn">${i + 1}</span>${s}</p><div style="display:flex;flex-direction:column;gap:10px">${body[i]}</div></section>`).join("")}

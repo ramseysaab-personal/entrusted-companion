@@ -79,3 +79,22 @@ The virtues were renumbered in December 2026 (two pairs merged, Tafakkur and Tad
 
 ## Trust and care
 `src/views_trust.js`: the welcome letter (Qur'an first, privacy, limits, "I understand"), a one-time "Please know" sheet for earlier members, `#terms` and `#letter` pages. `src/views_actions.js`: under each reply, copy, read aloud (device voice on Replit), feedback with a category and note (stored in `app_feedback`, listed in the admin console), share by public link (`app_shares`, page at `/s/:id`, stop anytime), pin and delete. The Companion's rules start every person at zero and track which Entrusted concepts they have met (`profile.met`).
+
+## What the app never draws on (December 16)
+
+Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eastern religions, and nothing pagan, polytheist or mythological, anywhere in the app or the master sheet. Christian, Jewish and non-religious sources are fine.
+
+- `src/build_kb.py` stops with an error if any such name or term reaches `virtues.json` or `kb.json` (see `BANNED` there). Add to that list when a new term turns up.
+- The Companion's instructions (`SOURCES` in `src/template.html`) tell it the same, and to say remembrance, reflection or prayer, never "meditation".
+- The Virtues column once called "Regulating practice (with Eastern parallels)" is now "Regulating practice": one plain practice of remembrance, prayer or wuḍūʾ per virtue.
+- Kept on purpose, pending Ramsey's word: the Greek and Roman philosophers the book itself cites (Socrates, Plato, Aristotle, Marcus Aurelius, Epictetus, Cicero, Plutarch).
+
+## Virtue page (December 16)
+
+- A prophetic story is told once: in the reading. The Receive step shows the anchor verse only, and "Words from others" leaves out any line the reading already quotes (`virtueExtras` in `src/views_kb.js`).
+- Each personal reflection can carry a short line of context for someone who has not read the book (`mine.setup`, the Lessons column "Personal reflection · context shown above his words"). Ramsey's own sentences stay word for word from the manuscript.
+- "Words from others": each line opens. Scripture shows the verses around it from the app's own Qur'an and World English Bible. Poems and speeches show the fuller passage from the Famous quotes column "Longer passage" (public-domain texts only).
+
+## Audiobook player
+
+`listenEmbed` in `src/views_listen.js` lists this day's own video first in `playlist=`. YouTube starts from the first id in that list, so listing only the later days made every day play the next one. The server sends `Referrer-Policy: strict-origin-when-cross-origin`; YouTube shows "error 153" when an embed sends no referrer.

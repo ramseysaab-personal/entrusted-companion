@@ -147,7 +147,7 @@ const requireAdmin = (req, res, next) => (isAdmin(req.user) ? next() : res.statu
 const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", true);
-app.use((req, res, next) => { res.set({ "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin", "X-Frame-Options": "SAMEORIGIN" }); next(); });
+app.use((req, res, next) => { res.set({ "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" /* YouTube refuses an embed that sends no referrer (its error 153) */, "X-Frame-Options": "SAMEORIGIN" }); next(); });
 // Clerk's production check compares the proxy address this server reports with the one set for the app's domain.
 // Behind Replit's edge, fill in the public host and https when the edge leaves them out. PUBLIC_URL overrides both.
 const PUBLIC_URL = (env.PUBLIC_URL || "").replace(/\/$/, "");

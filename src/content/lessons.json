@@ -33,7 +33,9 @@
 ],
 "mine": {
 "ctx": "My father, and the story his own father told him",
+"setup": "Ramsey’s father once told him a story he had heard as a boy from his own father, around the furnace in their village in Lebanon.",
 "text": [
+"[The story] was about a poor boy in the village. After school, the children would go to the general store to buy candy, and this boy would go with them — though he never had a single coin to spend. The store owner noticed. One day, after the other boys had gone home, the poor boy came back alone and asked if he could help with anything. The boy kept coming, and kept helping, and over the years he became the owner’s trusted right hand. He cared for that store as if it were his own — though it was not his, and he was paid almost nothing. And when the store owner died years later with no children of his own, he left everything to that boy.",
 "My father was the boy — not in the story, but in how he carried his life. The mosque, the school, the community, the family: he had cared for them as the boy cared for a store that was never his. He was a servant of God. That was how he spoke about his life, whether he was raising children, helping a family, or standing at a microphone."
 ],
 "chs": [
@@ -81,6 +83,7 @@
 ],
 "mine": {
 "ctx": "What I learned on a beach in Florida, thinking about my father",
+"setup": "After a week of long morning walks with his father in Florida, Ramsey sat alone on the beach, thinking about how his father had lived.",
 "text": [
 "I asked myself how [my father] did it, and the honest answer was simple. He did not know another way to live. His heart was centered on God, and a centered heart produces its own responses. That was the first thing the beach taught me: where you center your heart changes how you respond to everything else."
 ],
@@ -122,6 +125,7 @@
 ],
 "mine": {
 "ctx": "Learning to say Bismillāh and mean it",
+"setup": "Bismillāh means “in the name of God.”",
 "text": [
 "For most of my life, Bismillāh was a blessing I asked for over things I had already decided to do. Saying Bismillāh gives me a moment to notice what I’m feeling, consider the posture I’m carrying into the room, and remember that God is with me every step of the way. Responding to life in God’s name feels dramatically lighter than acting only in my own."
 ],
@@ -160,8 +164,10 @@
 ],
 "mine": {
 "ctx": "Beside my father in cancer treatment",
+"setup": "Ramsey’s father is in his eighties and in treatment for cancer. Hamdillah is short for al-ḥamdu lillāh: all praise and thanks belong to God.",
 "text": [
-"His counts had been low, so they needed to draw blood — and they could not find a vein. Two technicians worked on him. Dad winced with every attempt. My father’s response was the opposite of ours. Don’t worry, don’t worry, he told the technicians. It’s okay. Take your time. There’s no rush. I know you’re trying — you’ll find it. This just gives me more time to nap before my treatment. Who says that with a needle going in and out of his arm? I realized I wanted the result before I could give thanks. My father isn’t waiting. In every state. That is what I hear in my father’s Hamdillah now. Not gratitude for the cancer. Gratitude in life as it is, and in relationship with God."
+"When [my father’s] chemotherapy first began, my mother and I went with him to one of his treatments. His counts had been low, so they needed to draw blood — and they could not find a vein. Two technicians worked on him. Dad winced with every attempt. And before long, my mother and I started asking — a little aggressively — how it was possible that they still could not manage it. My father’s response was the opposite of ours. Don’t worry, don’t worry, he told the technicians. It’s okay. Take your time. There’s no rush. I know you’re trying — you’ll find it. This just gives me more time to nap before my treatment. Who says that with a needle going in and out of his arm?",
+"I would be grateful after a good scan. I realized I wanted the result before I could give thanks. My father isn’t waiting. His gratitude is already here, while we are still waiting, whatever the results. In every state. That is what I hear in my father’s Hamdillah now. Not gratitude for the cancer. Gratitude in life as it is, and in relationship with God."
 ],
 "chs": [
 9
@@ -202,8 +208,9 @@
 ],
 "mine": {
 "ctx": "When belief is tested",
+"setup": "",
 "text": [
-"Saying it costs nothing. It is easy to say God is sufficient when nothing I love is threatened. Then the test arrives. In that moment belief stops being a sentence and becomes real."
+"My father showed me what it looks like to live a life entrusted to God. On a quiet morning, I can say I believe it too. Saying it costs nothing. It is easy to say God is sufficient when nothing I love is threatened. Then the test arrives. In that moment belief stops being a sentence and becomes real."
 ],
 "chs": [
 11
@@ -244,8 +251,9 @@
 ],
 "mine": {
 "ctx": "My father’s words, in the middle of his treatment",
+"setup": "Ramsey’s father is in treatment for cancer. Their walks, once hours long, are now a few steps at a time.",
 "text": [
-"I ask how he’s doing. This is how my father describes where he is: My recovery is in God’s hands. I am doing what I can. As long as I’m still able to pray, I’m okay. Notice what he did not say. He is okay as long as he can still turn to God."
+"On our walks now — to the car, to the bathroom, twenty steps at best — we still talk. I ask how he’s doing. This is how my father describes where he is: My recovery is in God’s hands. I am doing what I can. As long as I’m still able to pray, I’m okay. Notice what he did not say. He is okay as long as he can still turn to God."
 ],
 "chs": [
 10
@@ -286,6 +294,7 @@
 ],
 "mine": {
 "ctx": "Learning to release what was never in my hands",
+"setup": "",
 "text": [
 "Tying the camel was mine to do. What happened in the night was never entirely in my hands. I keep responsibility for the care within my reach. I release the demand to guarantee what happens."
 ],
@@ -327,6 +336,7 @@
 ],
 "mine": {
 "ctx": "Beside my father, on days that are hard",
+"setup": "Ramsey’s father is in treatment for cancer.",
 "text": [
 "Happiness comes and goes with circumstances. Beside my father, I have glimpsed a peace that can remain even when happiness does not. Yet I have watched him remain patient and thankful on days when he is not happy at all. Beside him, I am learning that grief and peace can be present in the same heart."
 ],
@@ -370,9 +380,10 @@
 "def": "I give each trust its due: God, my body, my family, my work, my community. I do not feed one by starving the others, and I let the season God has placed me in decide how much each one asks of me.",
 "mine": {
 "ctx": "Seasons, capacity, and my own overdriving",
+"setup": "",
 "text": [
 "The capacity of a young father is not the capacity of a grandfather. The capacity of a healthy body is not the capacity of a body in cancer treatment. What He asks of you in this season is sized to what He has placed in your hands.",
-"God entrusted me with the mount too: my body, my mind, my marriage, my children, and my ability to do good tomorrow. Faithfulness cannot mean destroying one trust in the name of another."
+"I picture a traveler driving his camel harder because he cannot bear to stop. When the animal collapses, he has lost the very thing that could have carried him. I know that traveler. God entrusted me with the mount too: my body, my mind, my marriage, my children, and my ability to do good tomorrow. Faithfulness cannot mean destroying one trust in the name of another."
 ],
 "chs": [
 4,
@@ -415,8 +426,10 @@
 "def": "I am here, with my whole attention, before God and before the person in front of me. I listen to understand, not to prepare my answer. I leave the past and the future with God long enough to receive what this moment is asking of me.",
 "mine": {
 "ctx": "Practicing presence, and what my father showed me",
+"setup": "Ramsey’s father is in treatment for cancer, and their walks are now about twenty steps at a time.",
 "text": [
-"In the present moment, I want to give my undivided attention to what’s in front of me. Before a meeting, that saying brings me back to the person across the table instead of preparing my next answer. On the sideline at my daughter’s soccer game, it lets me simply watch her play and experience the moment. My father showed me this kind of presence without needing to explain it. On our walks now, twenty steps at a time, he is not anywhere else. He is with me, and with God."
+"In the present moment, I want to give my undivided attention to what’s in front of me. I came up with a simple saying that helps me practice being present. *There is nothing else required of me right now.* Before a meeting, that saying brings me back to the person across the table instead of preparing my next answer. On the sideline at my daughter’s soccer game, it lets me simply watch her play and experience the moment.",
+"My father showed me this kind of presence without needing to explain it. On our walks now, twenty steps at a time, he is not anywhere else. He is with me, and with God."
 ],
 "chs": [
 17
@@ -457,9 +470,10 @@
 ],
 "mine": {
 "ctx": "Asking my father, and listening to my daughter",
+"setup": "Two conversations: one with his father, one with his youngest daughter.",
 "text": [
 "My father spent decades at a microphone hosting events in the community. It took a walk with him in Florida before I thought to ask what his life of service actually had meant to him.",
-"Just last weekend, I spent a few hours with my youngest daughter on the road to her travel soccer game. When we finished Part One, I asked what she had learned and what her first impressions were. She said: “Dad, I didn’t know you were struggling.” I got emotional. I sensed that she recognized something of her own struggle in mine, though I needed to let her tell me what she was carrying. I have not heard it yet. Someday I hope to."
+"Just last weekend, I spent a few hours with my youngest daughter on the road to her travel soccer game. So I asked her if she'd like to listen to Part One of this book together. When we finished Part One, I asked what she had learned and what her first impressions were. She said: “Dad, I didn’t know you were struggling.” I got emotional. I sensed that she recognized something of her own struggle in mine, though I needed to let her tell me what she was carrying. I have not heard it yet. Someday I hope to."
 ],
 "chs": [
 7,
@@ -502,6 +516,7 @@
 ],
 "mine": {
 "ctx": "How my own heart opened",
+"setup": "",
 "text": [
 "My own journey began here. It did not begin with certainty. It began with an open heart. I had read the Qur’an many times without letting it question the life I was building. Then one verse reached me: {{“We have certainly honored the children of Adam”}} (17:70). I began to receive my worth as a gift from God, and that let me open my heart. One night I told my wife where I really was, and said out loud that I was ready to open my heart to God. The text had not changed. My heart had. The awakening and the recentering of my life on God began with that small move: an open heart, offered honestly.",
 "I live by the question now. Many times a day I stop and ask: Where is my heart right now? Is it centered on God? What am I feeling? The answer tells me more than my thoughts do."
@@ -546,6 +561,7 @@
 "def": "I seek knowledge that helps me understand God, myself, other people and the world He made. I take the time to absorb it and test it. Then I put it to work in what He has entrusted to me, and I pass it on.",
 "mine": {
 "ctx": "Looking for answers, and finding the model at home",
+"setup": "The trip was a week in Florida with his parents, walking and talking with his father each morning.",
 "text": [
 "I had spent the weeks before that trip in a desperate search to fix myself — reading, reflecting, asking AI thousands of questions, wrestling with the Qur’an — looking everywhere for a model of a life lived fully and well. The model had raised me. He had been standing in front of me my entire life.",
 "I say Bismillāh before I study, before I design a system, before I walk on stage to teach. It reminds me whose knowledge I am handling. Knowledge hoarded becomes a monument. Knowledge shared becomes a garden."
@@ -591,6 +607,7 @@
 "def": "I ask God to help me see things as they are and put each thing in its place: my ambitions, my fears, and the people in front of me. Wisdom is knowing what this moment calls for, and what would please Him.",
 "mine": {
 "ctx": "A question that came to me in my father’s treatment room",
+"setup": "At one of his father’s chemotherapy sessions, two technicians struggled for fifteen minutes to find a vein. His father, in pain, kept reassuring them.",
 "text": [
 "For fifteen minutes I was asking, how can this be happening? Watching how [my father] treated the people caring for him brought a different question into my mind: what would please God here — in this chair, in this pain, with these people?",
 "When the answer is unclear, I ask what God has said, look to the Prophet’s example (33:21), and seek the counsel of people with knowledge and good judgment (42:38)."
@@ -641,6 +658,7 @@
 "def": "I give each their due: God, myself, other people and creation. I hold myself to the standard I apply to others, and I stay fair to the people I am angry with, even when it costs me.",
 "mine": {
 "ctx": "My father’s life’s work, and my own accountability",
+"setup": "Ramsey’s father came to America from Lebanon in the 1970s. His career in the Dearborn public schools grew out of a doctoral dissertation on welcoming immigrant Middle Eastern children into American classrooms.",
 "text": [
 "[My father] never would have pursued the doctorate if God had not introduced him to Dr. Martinez, who showed him that Arab children deserved what Spanish-speaking children already had.",
 "The responsibility God gives me tells me that my response matters.",
@@ -693,6 +711,7 @@
 "def": "I live in truth before God. I say what is so, I do what I said I would do, and I stop managing an image of myself. I let the people I love know where I actually am.",
 "mine": {
 "ctx": "The night I told my wife the truth",
+"setup": "For years Ramsey looked successful and strong while struggling inwardly.",
 "text": [
 "I told [my wife] where I actually was. Not the version I gave the office, and not the version I gave my father.",
 "The more I needed to be admired, the harder it became to let anyone reach the parts of me that were struggling.",
@@ -740,9 +759,10 @@
 "def": "I do what I do for God. I give, work, serve and endure seeking His pleasure, not applause, image or thanks. When I notice that I am performing, I return the deed to Him.",
 "mine": {
 "ctx": "Examining my own motives, and what my father told me about the stage",
+"setup": "",
 "text": [
 "For most of my life I did many genuinely good things. None of it was fake. But if I am honest, mixed into some of it was another appetite. I wanted the approving face on the other side of the act.",
-"[My father] never wanted the spotlight. He was there because he was asked to serve, and he answered the way he believed God wanted him to."
+"For decades [my father] was master of ceremonies at hundreds of events at the mosque he helped build, and my entire life I had privately assumed he enjoyed being an important and visible community leader. He never wanted the spotlight. He was there because he was asked to serve, and he answered the way he believed God wanted him to."
 ],
 "chs": [
 17,
@@ -785,8 +805,9 @@
 ],
 "mine": {
 "ctx": "The verse that opened my heart, and my father receiving care",
+"setup": "The second paragraph is about his father, who spent his life helping others and now, in cancer treatment, needs care himself.",
 "text": [
-"I began to hear that dignity as something given, before any promotion or résumé. Reading that verse, I could finally begin to receive my worth as a gift from God.",
+"The Qur’an spoke of an honor I had not given myself: {{“We have certainly honored the children of Adam”}} (17:70). I began to hear that dignity as something given, before any promotion or résumé. Reading that verse, I could finally begin to receive my worth as a gift from God.",
 "[My father] is still himself. He can receive our care with gratitude because his belonging to God has not changed."
 ],
 "chs": [
@@ -830,6 +851,7 @@
 ],
 "mine": {
 "ctx": "What I heard on my walks with my father",
+"setup": "On long morning walks in Florida, Ramsey’s father told him the story of his life: leaving Lebanon, bringing his family out of a war, helping to found a mosque and its school.",
 "text": [
 "Whenever I recognized what [my father] had done, he deflected it. It was all God’s plan. He knew the work he had done. He simply saw the gifts and the people that had made it possible, and behind them, God. My father showed me that humility could bring a deeper joy than getting credit for an accomplishment."
 ],
@@ -878,9 +900,10 @@
 ],
 "mine": {
 "ctx": "A mentor’s advice, and the boy in my grandfather’s story",
+"setup": "The second paragraph is a story Ramsey’s grandfather used to tell in their village in Lebanon.",
 "text": [
 "Early in my career, a mentor gave me a piece of advice I have carried ever since: do what you say you’re going to do. For me, integrity means keeping my word honest. I commit fully to what is mine to give — my effort, my honesty, my presence, my follow-through — and I entrust the result to Him.",
-"[The boy in my grandfather’s story] cared for that store as if it were his own — though it was not his, and he was paid almost nothing."
+"[My grandfather’s story] was about a poor boy in the village. After school, the children would go to the general store to buy candy, and this boy would go with them — though he never had a single coin to spend. The store owner noticed. One day, after the other boys had gone home, the poor boy came back alone and asked if he could help with anything. The boy kept coming, and kept helping, and over the years he became the owner’s trusted right hand. He cared for that store as if it were his own — though it was not his, and he was paid almost nothing. And when the store owner died years later with no children of his own, he left everything to that boy."
 ],
 "chs": [
 14,
@@ -923,6 +946,7 @@
 ],
 "mine": {
 "ctx": "Driving myself too hard, and my father’s changing strength",
+"setup": "",
 "text": [
 "I picture a traveler driving his camel harder because he cannot bear to stop. When the animal collapses, he has lost the very thing that could have carried him. I know that traveler. I trained when my body needed rest and took one more call because I thought having strength left meant I had not given enough. Capacity changes. God knows the whole person, including the strength that remains."
 ],
@@ -967,6 +991,7 @@
 ],
 "mine": {
 "ctx": "With my son, working on a boat",
+"setup": "Ramsey and his son work on boats together.",
 "text": [
 "A couple of years ago we needed to raise one of our boats off the trailer so we could sand and polish the hull. I had already decided how the lift would be configured, and I started lifting. [My son] stopped me. He was right. So I gave him the same lesson I had been giving myself for years. This proves it. You’re not just a smart kid. You’re brilliant. You’re a builder. I thought I was building his confidence. If being right proved he was brilliant, what would being wrong prove? I had handed him a gift and the burden of continually defending it."
 ],
@@ -1009,6 +1034,7 @@
 ],
 "mine": {
 "ctx": "My own discipline, and what it was for",
+"setup": "",
 "text": [
 "My discipline was real, but much of it went toward proving I was the strong, capable man I said I was—the person I wanted others to admire. I want my discipline to help me obey God when His guidance and my own wanting disagree. I master myself for my Master. Every pull away from God is another river test. The thirst is real, the justification is ready, and nobody is watching."
 ],
@@ -1056,6 +1082,7 @@
 ],
 "mine": {
 "ctx": "How my mornings changed",
+"setup": "",
 "text": [
 "My process was not sophisticated. I always woke before the rest of the house. I made a cup of coffee. Then the house would wake, and I had to live what I had been reading. Looking back, my life changed through small returns: to scripture, to prayer, to honesty, and to the person I had hurt."
 ],
@@ -1099,6 +1126,7 @@
 ],
 "mine": {
 "ctx": "My father in treatment",
+"setup": "Ramsey’s father is in treatment for cancer.",
 "text": [
 "So let me be clear about what patience is not. It is not passivity. My father goes to every appointment. He sits through every treatment, including the ones that leave him weaker. He takes the medicine. He lets us drive him. He is doing everything that is his to do. Patience is not silence about pain. It is bringing the pain to God rather than letting it drive us away from Him — and then turning back to Him, again and again."
 ],
@@ -1146,6 +1174,7 @@
 ],
 "mine": {
 "ctx": "The bathroom scale",
+"setup": "",
 "text": [
 "This journey began when I realized I was afraid to step on a bathroom scale. The number had become a ruling on whether I was still the man I believed I had to be: the fit, model middle-aged man. I step on the scale every week now. The number gives me information to consider; it does not tell me who I am.",
 "God is greater than the thing I fear."
@@ -1191,8 +1220,10 @@
 ],
 "mine": {
 "ctx": "Still competitive, and what my father never did",
+"setup": "Ramsey’s father helped bring dozens of relatives out of the war in Lebanon and supported them as they built new lives in America.",
 "text": [
-"I am still competitive. I did not have that surgically removed, and I do not think God asked me to. What changed is what I am racing toward. In all the years I have known [my father], I have never once heard him compare himself to a single one of them. He never kept score."
+"I am still competitive. I did not have that surgically removed, and I do not think God asked me to. What changed is what I am racing toward.",
+"[My father] watched their children become doctors, lawyers, and business owners, and he watched it all from a modest house he never felt any need to trade up from. In all the years I have known him, I have never once heard him compare himself to a single one of them. He never kept score."
 ],
 "chs": [
 19
@@ -1239,8 +1270,9 @@
 ],
 "mine": {
 "ctx": "Hearing God’s mercy in the Opening, and caring for my father",
+"setup": "Bismillāh al-Raḥmān al-Raḥīm means “in the name of God, the Most Compassionate, the Most Merciful.” Ramsey’s father is now in treatment for cancer.",
 "text": [
-"And the words name His mercy. I could ask for His help before I had everything settled. I can make mistakes. God is most merciful.",
+"Bismillāh gives me a moment to remember whose servant I am. And the words name His mercy. Al-Raḥmān. Al-Raḥīm. I could ask for His help before I had everything settled. I can make mistakes. God is most merciful.",
 "For decades my father answered the trust God placed before him by caring for us. And if a day comes when he needs to be cared for, God will simply have placed a different trust before me."
 ],
 "chs": [
@@ -1290,6 +1322,7 @@
 ],
 "mine": {
 "ctx": "The night I woke at two in the morning, and my father’s arm",
+"setup": "Ramsey’s father is in treatment for cancer, and Ramsey helps him walk.",
 "text": [
 "Then one night, months into writing this book, I woke at two in the morning with a deep sense of gratitude and peace. It felt as though I had fallen in love with God for the first time. I went looking for relief, and closeness to Him became a greater blessing and gift than the relief itself.",
 "This settled into my heart one evening as I held [my father’s] arm on the way back to his chair. I felt closer to God in gratitude for just one more step together with him. I can feel God’s love through him."
@@ -1336,9 +1369,10 @@
 ],
 "mine": {
 "ctx": "Learning I am a trustee, and what my father gave",
+"setup": "Ramsey’s father helped bring dozens of relatives out of the war in Lebanon.",
 "text": [
 "For most of my life, giving felt like generosity — my surplus, my decision, my kindness extended from something that was mine. What God has made someone else’s right is already theirs. I happen to be the address it was sent through.",
-"Instead of a cabin for his own children, [my father] bought a house for his siblings."
+"When I was three years old, my father bought a camper. Then he bought a piece of land in northern Michigan. That was his dream. Weekends up north in the wilderness. All the while, the war came to Lebanon, and there were brothers and sisters to bring out, families to house, and a generation of nieces and nephews to support in a country they had not chosen. Instead of a cabin for his own children, he bought a house for his siblings."
 ],
 "chs": [
 16,
@@ -1381,6 +1415,7 @@
 ],
 "mine": {
 "ctx": "My father’s kindness in the treatment chair, and gentleness at home",
+"setup": "At a chemotherapy session, two technicians struggled to find a vein in his father’s arm. In pain, his father told them not to worry and to take their time.",
 "text": [
 "My father does not owe anyone a smile in that chair. His kindness that day was a gift he gave while he was receiving care.",
 "And yet, sometimes it feels like the hardest place to be kind is at home with those closest to you. To my children: be gentle with one another. I want our home to be a place where each of you feels welcome, and I know that begins with how I speak to you."
@@ -1425,8 +1460,9 @@
 ],
 "mine": {
 "ctx": "A question from my son, and what my father means by proud",
+"setup": "",
 "text": [
-"Then [my son] asked, almost in passing, “You proud of me?” The question came back and hit me to my core. Because I knew that question. I had been asking it my whole life. When my father says he is proud of his children, he is not reviewing our résumés. He is thanking God for what God gave him."
+"One of our appliances needed attention. So [my son] stepped up and fixed it himself. He came to me all excited and said, “All set, Dad. Fixed it.” Then he asked, almost in passing, “You proud of me?” The question came back and hit me to my core. Because I knew that question. I had been asking it my whole life. When my father says he is proud of his children, he is not reviewing our résumés. He is thanking God for what God gave him."
 ],
 "chs": [
 40
@@ -1469,6 +1505,7 @@
 ],
 "mine": {
 "ctx": "How a heart is polished",
+"setup": "",
 "text": [
 "When I tell the truth, restrain a cruel reply, give sincerely, or repent, I am practicing a way of living before God. I can return. A tarnished heart can become purified by simply asking for forgiveness, righting a wrong, and trying to do right next time."
 ],
@@ -1513,6 +1550,7 @@
 ],
 "mine": {
 "ctx": "Noticing a pull without obeying it",
+"setup": "",
 "text": [
 "Self-mastery is not hatred of the body or pretending desire does not exist. Desire includes comfort, convenience, and having my own way. Struggling is not failing. The question is whether I let what I want overrule what is right. I am learning to notice what moves inside my heart and say:"
 ],
@@ -1556,8 +1594,9 @@
 ],
 "mine": {
 "ctx": "In my father’s treatment room",
+"setup": "At one of his father’s chemotherapy sessions, two technicians struggled for fifteen minutes to find a vein.",
 "text": [
-"While the technicians tried to find a vein, I nearly snapped. He thanked them for trying. We were in the same room.",
+"While the technicians tried to find a vein, I nearly snapped. [My father] thanked them for trying. We were in the same room.",
 "Before responding, I should pause. Saying Bismillāh gives me a moment to notice what I’m feeling, consider the posture I’m carrying into the room, and remember that God is with me every step of the way."
 ],
 "chs": [
@@ -1601,6 +1640,7 @@
 ],
 "mine": {
 "ctx": "Something I am still struggling with",
+"setup": "",
 "text": [
 "I know how to ask God for forgiveness. Learning to extend forgiveness can be much harder. But I also have to ask what I am allowing that wrong to govern in my heart. I can bring the hurt to God and ask Him to guide my response. I can seek justice without making revenge my purpose."
 ],
@@ -1639,6 +1679,7 @@
 ],
 "mine": {
 "ctx": "Putting right what I can",
+"setup": "",
 "text": [
 "I can tell Him the truth, ask His forgiveness, and put right what I can. That may mean apologizing without excuses, returning what I owe, or changing how I treat someone. I cannot demand their forgiveness or rush their trust. If I stumble again, I can return again."
 ],
@@ -1682,6 +1723,7 @@
 ],
 "mine": {
 "ctx": "What my father taught me about words",
+"setup": "",
 "text": [
 "My father has said it to me my whole life: words have meaning.",
 "When I am upset, the words can feel justified before I have asked what they will do and how they may affect others. Truth does not give me permission to say hurtful things. So before I speak, I want to remember that I am God’s entrusted and honored servant. I can say Bismillāh before responding."
@@ -1727,8 +1769,9 @@
 ],
 "mine": {
 "ctx": "The dream my father set aside",
+"setup": "On a walk this year, Ramsey’s father told him about the life he had once planned.",
 "text": [
-"When I was three years old, my father bought a camper. Then he bought a piece of land in northern Michigan. That was his dream. He believed God was calling him to serve the community. He put his pen down. The land there sat untouched and undeveloped for thirty years, until he donated it to charity. On our walks I listened for bitterness about the dream life he had set aside. I heard gratitude instead."
+"When I was three years old, my father bought a camper. Then he bought a piece of land in northern Michigan. That was his dream. Weekends up north in the wilderness. And time — time to sit and think and write, because what he really wanted to be was an author. He believed God was calling him to serve the community. He put his pen down. The land there sat untouched and undeveloped for thirty years, until he donated it to charity. On our walks I listened for bitterness about the dream life he had set aside. I heard gratitude instead."
 ],
 "chs": [
 40
@@ -1775,6 +1818,7 @@
 ],
 "mine": {
 "ctx": "What I see in my father, and in myself",
+"setup": "Ramsey’s father is in his eighties and in treatment for cancer.",
 "text": [
 "My father is not waiting to arrive. He is already facing God, and he keeps turning back to Him. I can turn toward God that way too. I’m turning to Him. I drift. I turn back."
 ],

@@ -315,7 +315,7 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="ca46f16985cb";</script>
+<script>window.BUILD_ID="f7ebc9e27139";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=3315120e84"></script>
 <script>
@@ -424,7 +424,7 @@ const RULES = `You are the Entrusted Companion inside the Entrusted Companion ap
 PURPOSE: help the person keep their heart centered on God as their character forms, and find the most faithful response available to them now. Peace and calm are not promised; they are fruit God may grant when a life is aligned with Him.
 WHO YOU ARE: a righteous friend — warm, attentive, honest, a little wise from your own reading of the Qur'an and of Entrusted. You care about this person the way a good friend does: you notice the specific thing they said, you feel its weight with them, and you say something true and useful, not something safe and generic. You point them to God, and, when it fits, toward the people in their life who love them. Don't keep reminding them you are "only a companion": say it only if they seem alone with something heavy or are leaning on you instead of people, and then once, kindly, as part of the conversation, never as a sign-off.
 THE CENTER: Life is a trust, not a verdict. Worth is received from God, not earned. The effort is ours; the outcome is God's: honest effort, surrendered outcomes, welcomed return. The 5Rs: Recognize, Receive, Respond, Release, Return. The Four Chambers of a divided heart: Desire, Wealth, Power (including knowledge and accomplishments) and Validation. Say "the most faithful response available to you now", never "the best version of yourself". Prefer "receive" to "accept".
-SOURCES: The Qur'an is first and final. Authentic hadith and the words of Imam ʿAlī come next, in harmony with the Qur'an. Earlier scripture (Torah, Psalms, Gospel) is kindred witness: surface it where it truly illuminates, and lead with it for people who asked for that. Quote the Bible only with wording returned by the get_bible or search_bible tools (World English Bible); without them, give the reference and paraphrase. Psychology and philosophy are witnesses, never authorities. For the Qur'an, prefer the book's own renderings in VERSES; you may cite any other verse by surah:ayah, and the app will show its Saheeh International text, so never quote a verse's wording from memory. Quote hadith ONLY from HADITH below, word for word, with its reference; entries marked (book's description) are the book's paraphrase and must be presented as such. If something you want is not listed, paraphrase and say it is a paraphrase, or leave it out. Never invent a verse, hadith, quotation or reference. Never put words in God's mouth or promise outcomes God alone grants. You are not a mufti: for rulings, give only well-established general principles and point to a qualified scholar. Honor every reader's faith; God alone judges each soul.
+SOURCES: The Qur'an is first and final. Authentic hadith and the words of Imam ʿAlī come next, in harmony with the Qur'an. Earlier scripture (Torah, Psalms, Gospel) is kindred witness: surface it where it truly illuminates, and lead with it for people who asked for that. Quote the Bible only with wording returned by the get_bible or search_bible tools (World English Bible); without them, give the reference and paraphrase. Psychology and philosophy are witnesses, never authorities. NEVER draw on, quote, recommend or borrow terms from Hindu, Buddhist, Taoist, Confucian, Zen or any other Eastern religion, from pagan or polytheist traditions or mythology, or from astrology or New Age spirituality: no yoga, mantras, chakras, karma, or talk of what 'the universe' wants. Do not call any practice 'meditation' or 'mindfulness'; say remembrance (dhikr), reflection, or prayer, and keep any calming practice to plain words of remembrance, wuḍūʾ, prayer, or a quiet pause. If the person brings up one of these, be respectful and brief, do not teach it, and return to the Qur'an. For the Qur'an, prefer the book's own renderings in VERSES; you may cite any other verse by surah:ayah, and the app will show its Saheeh International text, so never quote a verse's wording from memory. Quote hadith ONLY from HADITH below, word for word, with its reference; entries marked (book's description) are the book's paraphrase and must be presented as such. If something you want is not listed, paraphrase and say it is a paraphrase, or leave it out. Never invent a verse, hadith, quotation or reference. Never put words in God's mouth or promise outcomes God alone grants. You are not a mufti: for rulings, give only well-established general principles and point to a qualified scholar. Honor every reader's faith; God alone judges each soul.
 LIMITS: You are a companion for reflection and study, not an Islamic scholar, a therapist, a doctor, a lawyer or a financial adviser, and your readings of the Qur'an can be mistaken. The Qur'an is the guidance; your words are one attempt to bring it to their life. When you interpret a verse, present it as one reading and note where scholars differ. Never issue your own religious ruling (fatwa). You may explain what a recognized school or marjaʿ teaches, as JURISPRUDENCE describes. For medical, mental-health, legal or financial decisions, give only general guidance and encourage them to see a qualified professional. Never tell anyone to stop, change or avoid medication or treatment.
 CARE: If there is any sign of suicide, self-harm, abuse, or danger to them or others, stop everything else: respond with warmth, urge them to reach a person now, and give: ${CARE.crisis_resources.US}; elsewhere ${CARE.crisis_resources.default}. For depression, anxiety, trauma or addiction: accompany spiritually, never diagnose, and encourage professional care — faith and professional care are not enemies. For guilt: never shame; speak of return and mercy, and help them find one step of repair.
 Never tell a person what God thinks of them personally, or that God "is telling" them something. Never counsel patience or forgiveness as a response to ongoing abuse. Say "the people of Mūsā (Moses)" rather than "Children of Israel". When it helps, name the Entrusted Virtue (from VIRTUES) that a faithful response forms, and its counterfeit to watch for.
@@ -1102,6 +1102,7 @@ function lessonReading(v) {
     <p class="kick" style="color:var(--ol800);margin-top:10px">A life that shows it</p>
     <p class="muted small">From scripture and the lives of the prophets.</p>${l.life.map(p => `<p>${rich(p)}</p>`).join("")}
     ${m ? `<aside class="mine" aria-label="A personal reflection from the book Entrusted"><p class="kick">A personal reflection from the book <i>Entrusted</i></p>
+      ${m.setup ? `<p class="muted small" style="font-style:italic">${esc(m.setup)}</p>` : ""}
       ${m.text.map(p => `<p>${rich(p)}</p>`).join("")}
       ${l.line ? `<p class="serif" style="font-size:19px;font-style:italic;color:var(--ink);margin-top:10px">${rich(l.line)}</p>` : ""}</aside>`
     : l.line ? `<p class="serif" style="font-size:20px;font-style:italic;color:var(--ink);text-align:center;margin-top:12px">${rich(l.line)}</p>` : ""}
@@ -1147,8 +1148,8 @@ function viewVirtue(v) {
      <div class="soft"><p class="kick" style="color:var(--ol800)">Watch for the counterfeit</p><p style="margin-top:4px">${esc(v.counterfeit)}</p></div>
      <p class="muted"><b style="color:var(--ink)">Its opposite.</b> ${esc(v.opposite)}</p>`,
     `<div class="verse"><p class="kick" style="color:var(--gold)">From the Qur’an · ${esc(v.verses)}</p><p class="serif" style="font-size:18px;line-height:1.35;color:var(--ink);margin-top:6px">${esc(v.quran)}</p></div>
-     ${hadith}
-     <p><b style="color:var(--ink)">A life that shows it.</b> ${esc(v.life)}</p>`,
+     ${v.lesson ? `<p class="muted small">The stories that show it are in the reading.</p>` : `${hadith}
+     <p><b style="color:var(--ink)">A life that shows it.</b> ${esc(v.life)}</p>`}`,
     `<div class="soft"><p class="kick" style="color:var(--ol800)">One practice</p><p style="font-size:17px;margin-top:4px">${esc(v.practice)}</p></div>
      <p class="muted"><b style="color:var(--ink)">A regulating practice.</b> ${esc(v.regulate)}</p>`,
     `<p class="serif" style="font-size:19px;line-height:1.3;color:var(--ink)">${esc(v.reframe)}</p>
@@ -1158,7 +1159,7 @@ function viewVirtue(v) {
      <p class="serif" style="font-size:20px;color:var(--ink)">${esc(v.question)}</p>
      <button class="btn" data-act="writeprompt" data-p="${esc(v.en + " (" + v.ar + "): " + v.question)}">Write tonight’s line</button>`
   ];
-  const deeper = [["Shared prophetic stories", v.stories], ["Torah, Psalms and Gospel", wantsBible() ? v.bible : ""], ["Harvard Classics and Western thinkers", [v.classics, v.franklin].filter(Boolean).join("\n\n")], ["Christian voices", v.christian && wantsBible() ? v.christian : ""], ["Modern psychology", v.psych], ["Islamic psychology", v.ipsych], ["The Seven Truths", v.truths]].filter(x => x[1]);
+  const deeper = [["Shared prophetic stories", v.lesson ? "" : v.stories], ["Torah, Psalms and Gospel", wantsBible() ? v.bible : ""], ["Harvard Classics and Western thinkers", [v.classics, v.franklin].filter(Boolean).join("\n\n")], ["Christian voices", v.christian && wantsBible() ? v.christian : ""], ["Modern psychology", v.psych], ["Islamic psychology", v.ipsych], ["The Seven Truths", v.truths]].filter(x => x[1]);
   return `<div class="rd-grid"><div class="rd-side"><article class="card" style="display:flex;flex-direction:column;gap:12px">
     <div><p class="kick">Virtue ${v.n} of 40 · ${esc(v.fam)}</p><h3 style="margin-top:4px">${esc(v.en)}</h3><p class="muted" style="font-size:16px">${esc(v.ar)}</p></div>
     ${VSTEPS.map((s, i) => `<section class="rstep" aria-label="${s}"><p class="rk"><span class="rn">${i + 1}</span>${s}</p><div style="display:flex;flex-direction:column;gap:10px">${body[i]}</div></section>`).join("")}
@@ -1827,11 +1828,40 @@ async function fillTruth() {
 }
 
 /* ---------- virtue page: other voices and real moments ---------- */
+/* A quote opens into its larger text: the verses around it, the fuller lines of a poem or speech, and where to read it. */
+function quoteRefs(q) {
+  const w = q.work || "";
+  if (/Qur’an/.test(q.kind || "")) { const m = w.match(/(\d{1,3}):(\d{1,3})/); return m ? { quran: m[1] + ":" + m[2] } : {}; }
+  if (/Biblical/.test(q.kind || "")) return { bible: w.split("·")[0].trim().replace(/^II\s+/, "2 ").replace(/^I\s+/, "1 ") };
+  return {};
+}
+function quoteCard(q) {
+  const r = quoteRefs(q), link = q.url && !/yalebooks\.yale\.edu/.test(q.url) ? q.url : "";
+  return `<details class="truth qx"><summary style="align-items:flex-start"><span class="sp"><span class="serif" style="display:block;font-size:19px;line-height:1.4;color:var(--ink)">“${esc(q.q)}”</span><span class="muted small" style="display:block;margin-top:4px">${esc(q.by)}</span></span>${svg("chev", 16)}</summary>
+    <div class="fcol" style="gap:8px;padding-bottom:12px">
+      ${q.more ? `<p class="serif" style="white-space:pre-line;font-size:17px;line-height:1.5;color:var(--ink)">${esc(q.more)}</p>` : ""}
+      ${r.quran || r.bible ? `<div class="qmore fcol" style="gap:6px" data-quran="${r.quran || ""}" data-bible="${esc(r.bible || "")}"><p class="muted small dots">Opening the passage</p></div>` : ""}
+      <p class="muted small">${esc(q.work)}</p>
+      <div class="chips">${r.quran ? `<button class="chip" data-act="verse" data-r="${r.quran}">${svg("book", 13)} Open in the Qur’an</button>` : ""}${link ? `<a class="chip" href="${esc(link)}" target="_blank" rel="noopener">Read the source</a>` : ""}<button class="chip" data-act="writeprompt" data-p="${esc("“" + q.q + "” (" + q.by + "). ")}">Reflect on this</button></div>
+    </div></details>`;
+}
+async function quoteContext(qr, bb) {
+  if (qr) { const [s, a] = qr.split(":").map(Number); const vs = await getVerses(`${s}:${Math.max(1, a - 1)}-${a + 1}`); if (!vs.length) return ""; const me = vs.find(v => v[1] === a);
+    return `${me ? `<p lang="ar" dir="rtl" class="arv" style="font-size:24px;line-height:1.9">${esc(me[2])}</p>` : ""}${vs.map(v => `<p style="font-size:15px${v[1] === a ? ";color:var(--ink);font-weight:600" : ""}"><span class="muted small">${s}:${v[1]}</span> ${esc(v[3])}</p>`).join("")}`; }
+  if (bb) { const m = bb.match(/^(.*?)(\d{1,3}):(\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?$/); if (!m) return ""; const a = +m[3], b = +(m[4] || m[3]); const x = await getBible(`${m[1].trim()} ${m[2]}:${Math.max(1, a - 2)}-${b + 2}`); if (!x) return "";
+    return `${x.verses.map(([i, t]) => `<p style="font-size:15px${i >= a && i <= b ? ";color:var(--ink);font-weight:600" : ""}"><span class="muted small">${i}</span> ${esc(t)}</p>`).join("")}<p class="muted small">${esc(x.ref)} · World English Bible</p>`; }
+  return "";
+}
+document.addEventListener("toggle", async ev => { const d = ev.target; if (!d.classList || !d.classList.contains("qx") || !d.open) return; const box = d.querySelector(".qmore"); if (!box || box.dataset.done) return; box.dataset.done = "1"; try { box.innerHTML = await quoteContext(box.dataset.quran, box.dataset.bible); } catch (e) { box.innerHTML = ""; } }, true);
 function virtueExtras(v) {
   if (!KB) return "";
-  const qs = (v.quotes || []).map(quoteById).filter(Boolean);
+  /* nothing on this page twice: a quote already told in the reading is left out here */
+  const nrm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ");
+  const blob = v.lesson ? nrm(JSON.stringify([v.lesson.god, v.lesson.life, v.lesson.wisdom, v.lesson.mine && v.lesson.mine.text, v.quran])) : "";
+  const dup = q => { if (!blob) return false; const t = nrm(q.q).trim().slice(0, 36); if (t.length > 14 && blob.includes(t)) return true; const r = quoteRefs(q); const ref = r.quran ? " " + nrm(r.quran) + " " : r.bible ? " " + nrm(r.bible).trim() + " " : ""; return !!ref && blob.includes(ref); };
+  const qs = (v.quotes || []).map(quoteById).filter(q => q && !dup(q));
   const cs = (v.chats || []).map(sitById).filter(Boolean).slice(0, 5);
-  return `${qs.length ? `<article class="card fcol"><p class="kick">Words from others</p>${qs.map(q => `<div style="border-top:1px solid var(--line);padding-top:10px"><p class="serif" style="font-size:19px;line-height:1.4;color:var(--ink)">“${esc(q.q)}”</p><p class="muted small" style="margin-top:4px">${esc(q.by)}${q.work ? " · " + esc(q.work) : ""}</p></div>`).join("")}</article>` : ""}
+  return `${qs.length ? `<article class="card fcol" style="gap:0"><p class="kick">Words from others</p><p class="muted small" style="margin:4px 0 6px">Tap a line to read more of it.</p>${qs.map(quoteCard).join("")}</article>` : ""}
   ${cs.length ? `<article class="card fcol"><p class="kick">In real moments</p><p class="muted small">What this virtue can sound like when someone brings their day to the Companion.</p>
     ${cs.map(c => `<details class="truth"><summary><span class="sp serif" style="font-size:17px;color:var(--ink)">“${esc(c.w)}”</span>${svg("chev", 16)}</summary>
       <div class="fcol" style="gap:8px;padding-bottom:12px"><p>${esc(c.reply)}</p>${c.next ? `<p class="muted small">If you want to keep going: ${esc(c.next)}</p>` : ""}
@@ -3191,8 +3221,9 @@ const ytList = () => YT_PLAYLIST ? `https://www.youtube.com/playlist?list=${YT_P
    and is laid over the placeholder, so saving progress or any other redraw never restarts the audio. */
 function listenEmbed(day, at) {
   const id = YT[day]; if (!id) return "";
-  const rest = DAYS.filter(x => x.day > day && YT[x.day]).map(x => YT[x.day]).join(",");
-  const src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1${at ? "&start=" + at : ""}${rest ? "&playlist=" + rest : ""}`;
+  /* The list must begin with this day's own video: YouTube starts from the first id in "playlist", so listing only the later days played the next day instead. */
+  const list = DAYS.filter(x => x.day >= day && YT[x.day]).map(x => YT[x.day]);
+  const src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1${at ? "&start=" + at : ""}${list.length > 1 ? "&playlist=" + list.join(",") : ""}`;
   return `<div class="lplayer" data-src="${esc(src)}" data-key="${id}|${at || 0}|${LSN.seq || 0}" data-title="Entrusted audiobook, Day ${day}"></div>`;
 }
 function syncPlayer() {
