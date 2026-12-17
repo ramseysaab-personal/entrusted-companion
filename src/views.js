@@ -47,9 +47,9 @@ function viewWrite() {
 ${S.draftKind === "journal" ? `<p class="muted small">Start with your day. Gratitude, self-awareness, character and your tasks follow, one step at a time.</p>` : ""}
 ${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
-<div class="row" style="align-items:center"><label for="w-text" class="serif sp" style="font-size:23px;color:var(--ink)">What’s on your mind and heart today?</label><button class="savetop" data-act="save" aria-label="Save entry">${svg("check", 18, 2.4)} Save</button></div>
+<div class="row" style="align-items:center"><label for="w-text" class="serif sp" style="font-size:23px;color:var(--ink)">What’s on your mind and heart today?</label><button class="send" data-act="save" aria-label="Send">${svg("send", 20, 2)}</button></div>
 ${fmtBar("w-text")}
-<textarea id="w-text" class="big" placeholder="Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion.">${esc(S.draft)}</textarea>
+<div class="wbox"><textarea id="w-text" class="big" placeholder="Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion.">${esc(S.draft)}</textarea><button class="send wsend" data-act="save" aria-label="Send">${svg("send", 20, 2)}</button></div>
 <p id="mic-partial" class="muted" aria-live="polite"></p>
 <div><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
 ${S.wctx && S.wctx.prompts ? `<div class="chips" style="margin-bottom:8px">${S.wctx.prompts.map(p => `<button class="chip gold" data-act="wctx-prompt" data-p="${esc(p)}">${esc(p.replace(/[:\s]+$/, ""))}</button>`).join("")}</div>` : ""}
@@ -57,8 +57,8 @@ ${S.wctx && S.wctx.prompts ? `<div class="chips" style="margin-bottom:8px">${S.w
 <div class="row">
   ${S.dict ? `<button class="ib" id="mic" data-act="mic" aria-label="${S.listening ? "Stop dictation" : "Dictate"}" aria-pressed="${S.listening ? "true" : "false"}" style="${S.listening ? "background:var(--ol100)" : ""}">${svg(S.listening ? "stop" : "mic")}</button>` : ""}
   <span class="sp note" style="text-align:left;display:flex;align-items:center;gap:6px">${svg("lock", 14)} Private to you</span>
-</div>
-<button class="btn" data-act="save">Save entry</button>`;
+  <button class="send" data-act="save" aria-label="Send">${svg("send", 20, 2)}</button>
+</div>`;
 }
 
 function viewEntry(e) {
@@ -83,8 +83,10 @@ function viewEntry(e) {
       <button class="btn ghost" data-act="later" data-id="${e.id}">Not now, just keep it</button></div>`;
     }
   }
-  if (busy === "reflect") comp += bubble(`<p class="dots">Reflecting with you</p>`);
   const r = e.reflection;
+  /* the conversation in the order it happened: what was said before the reflection, the reflection and its steps, then what followed */
+  const msgHTML = m => m.role === "user" ? userBubble(e, m, m === lastUserMsg(e)) : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`) + msgBar(e, m))(splitTags(m.content));
+  const before = r && r.at ? thread.filter(m => m.t && m.t < r.at) : [], after = thread.filter(m => !before.includes(m));
   return `${sessionNotes(e)}${e.kind === "identity" ? identityHeader(e) : `<article class="card" style="display:flex;flex-direction:column;gap:8px">
   <div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(e.created))} · ${esc(fmtTime(e.created))}</p>${pinButton(e)}</div>
   ${ctxBack(e)}
@@ -95,8 +97,10 @@ function viewEntry(e) {
 </article>`}
 ${tasksCard(e)}
 ${comp}
+${before.map(msgHTML).join("")}
 ${r ? reflectionHTML(e) : ""}
-${thread.map(m => m.role === "user" ? userBubble(e, m, m === lastUserMsg(e)) : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`) + msgBar(e, m))(splitTags(m.content))).join("")}
+${after.map(msgHTML).join("")}
+${busy === "reflect" ? bubble(`<p class="dots">Reflecting with you</p>`) : ""}
 ${e.auto && !r && !busy && thread.some(m => m.role === "assistant") && thread.filter(m => m.role === "user").length === 0 ? `<div class="chips" style="margin-left:40px"><button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Yes, reflect with me</button><button class="chip" data-act="plan" data-id="${e.id}">Help me plan a faithful step</button></div>` : ""}
 ${busy === "chat" ? bubble(`<div class="ans" id="stream">${S.streaming && S.streaming.text ? ansHTML(splitTags(S.streaming.text).body) : `<p class="dots">Thinking</p>`}</div>`) : ""}
 ${e.kind === "identity" && !thread.some(m => m.role === "user") && !busy && S.sample ? `<div class="chips" style="margin-left:40px">${["I’d say my job or my title", "A father, a mother, a husband, a wife", "Honestly, I don’t know", "I’m not sure who I am anymore"].map(p => `<button class="chip" data-act="id-quick" data-id="${e.id}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""}
