@@ -18,7 +18,7 @@ var FSTD = {
   quran: { sec: 2, name: "Qur’an", icon: "quran" },
   book: { sec: 2, name: "Entrusted Book", icon: "book" },
   virtues: { sec: 2, name: "Virtues", icon: "leaf" },
-  prayer: { sec: 2, name: "Prayers and Remembrance", icon: "bulb" },
+  prayer: { sec: 2, name: "Prayers, Remembrance, and Meditations", icon: "bulb" },
   saved: { sec: 3, name: "Saved for Later", icon: "bookmark" },
   archived: { sec: 3, name: "Archived Chats", icon: "archive" }
 };
@@ -134,7 +134,9 @@ function fIntRow(i) {
     ${done ? `<button class="mini" data-act="f-int-open" data-id="${i.id}">Reopen</button>` : `<button class="mini" data-act="int-done" data-id="${i.id}" aria-label="Done: ${esc(i.text)}">${svg("check", 16, 2.2)}</button>`}${i.entryId && byId(i.entryId) ? `<a class="ib xs" href="#entry-${i.entryId}" aria-label="Open the entry this came from">${svg("chev", 16)}</a>` : ""}</div>`;
 }
 function viewFolder(key) {
-  const head = t => `<p class="muted" style="font-size:15px">${t}</p>`;
+  /* a long folder name is cut short in the header on a phone, so it is written out in full here */
+  const full = fName(key).length > 20 ? `<p class="serif" style="font-size:22px;line-height:1.2;color:var(--ink)">${esc(fName(key))}</p>` : "";
+  const head = t => `${full}<p class="muted" style="font-size:15px">${t}</p>`;
   if (key === "journal") return `${head("Your journal entries. Each begins with your day; gratitude, self-awareness, character and tasks follow.")}<button class="btn" data-act="journal-new">${svg("edit", 16)} New journal entry</button>${fList(key, "No journal entries yet. Start one and it will be kept here.")}`;
   if (key === "gratitude" || key === "aware") {
     const g = key === "gratitude", xs = fSteps(g ? ["gratitude"] : ["aware", "character"]);

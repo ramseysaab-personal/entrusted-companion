@@ -138,12 +138,16 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 
 - "Reflect with me" and "Help me plan a faithful step" sit at the bottom of a conversation. Each new one is added at the end; earlier ones stay where they were offered (`e.refls`), and their steps can still be chosen.
 
+## The word meditation
+
+- Allowed, with remembrance named first, and only for what belongs to prayer and remembrance: giving God presence and attention. Never as a technique from another tradition. This is in the Companion's rules in `src/template.html`.
+
 ## Folders
 
 - The folder button in the header (right of Search) opens Folders (`src/views_folders.js`).
 - Standard folders cannot be changed and are worked out from what already exists:
   - My Life: journal entries, gratitude lists (journal step 2), self-awareness (steps 3 and 4), tasks (step 5, with finished ones), intentions and faithful responses, media (every picture, linked to its entry).
-  - Reflections, Questions and Bookmarks: Qur'an, Entrusted Book, Virtues, Prayers and Remembrance. A chat lands here from the page it was written on (`fDomain`).
+  - Reflections, Questions and Bookmarks: Qur'an, Entrusted Book, Virtues, Prayers, Remembrance, and Meditations. A chat lands here from the page it was written on (`fDomain`).
 - My Folders: Saved for Later, the person's own folders, Archived Chats.
   - A chat sits in one folder at a time (`e.folder`). File it from the folder icon under a reply, the "Add to folder" button on the entry card, the three-dot menu, or the folder button in the New entry box.
   - Folders can be renamed, pinned, deleted (their chats are kept) and ordered by last filed or by hand.
