@@ -251,8 +251,55 @@ app.put("/api/docs/:coll/:id", requireUser, async (req, res, next) => {
 });
 app.delete("/api/docs/:coll/:id", requireUser, async (req, res, next) => {
   if (!checkColl(req, res)) return;
-  try { await q("DELETE FROM app_docs WHERE user_id = $1 AND coll = $2 AND id = $3", [req.user.id, req.params.coll, req.params.id]); res.json({ ok: true }); }
-  catch (e) { next(e); }
+  try {
+    await q("DELETE FROM app_docs WHERE user_id = $1 AND coll = $2 AND id = $3", [req.user.id, req.params.coll, req.params.id]);
+    if (req.params.coll === "entries") await q("DELETE FROM app_photos WHERE user_id = $1 AND entry_id = $2", [req.user.id, req.params.id]); /* an entry's pictures go with it */
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+/* ---------------- pictures attached to an entry ----------------
+   Shrunk on the phone before they arrive (a JPEG of a few hundred KB, plus a small thumbnail).
+   Private: only the signed-in owner can fetch one, and the admin console never shows them. */
+await q(`CREATE TABLE IF NOT EXISTS app_photos (
+  id          text PRIMARY KEY,
+  user_id     text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+  entry_id    text NOT NULL,
+  bytes       bytea NOT NULL,
+  thumb       bytea NOT NULL,
+  w           integer NOT NULL DEFAULT 0,
+  h           integer NOT NULL DEFAULT 0,
+  size        integer NOT NULL DEFAULT 0,
+  created_at  timestamptz NOT NULL DEFAULT now())`);
+await q("CREATE INDEX IF NOT EXISTS app_photos_entry ON app_photos (user_id, entry_id)");
+const PHOTO_MAX = 4, PHOTO_BYTES = 1300000, PHOTO_THUMB_BYTES = 150000, PHOTO_PER_USER = 3000;
+const jpeg = b => b && b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+app.post("/api/photos", requireUser, async (req, res, next) => {
+  try {
+    const b = req.body || {}, entry = String(b.entry_id || "").slice(0, 80);
+    if (!entry || typeof b.data !== "string" || typeof b.thumb !== "string") return res.status(400).json({ error: "bad_photo" });
+    const bytes = Buffer.from(b.data, "base64"), thumb = Buffer.from(b.thumb, "base64");
+    if (!jpeg(bytes) || !jpeg(thumb)) return res.status(400).json({ error: "not_jpeg", message: "That picture couldn't be read." });
+    if (bytes.length > PHOTO_BYTES || thumb.length > PHOTO_THUMB_BYTES) return res.status(413).json({ error: "too_big", message: "That picture is too large." });
+    const c = (await q("SELECT count(*) FILTER (WHERE entry_id = $2)::int AS here, count(*)::int AS total FROM app_photos WHERE user_id = $1", [req.user.id, entry])).rows[0];
+    if (c.here >= PHOTO_MAX) return res.status(400).json({ error: "entry_full", message: `An entry can hold up to ${PHOTO_MAX} pictures.` });
+    if (c.total >= PHOTO_PER_USER) return res.status(400).json({ error: "photos_full", message: "You've reached the limit for pictures." });
+    const id = crypto.randomUUID();
+    await q("INSERT INTO app_photos (id, user_id, entry_id, bytes, thumb, w, h, size) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+      [id, req.user.id, entry, bytes, thumb, Math.max(0, Math.min(10000, +b.w || 0)), Math.max(0, Math.min(10000, +b.h || 0)), bytes.length]);
+    res.json({ id });
+  } catch (e) { next(e); }
+});
+app.get("/api/photos/:id", requireUser, async (req, res, next) => {
+  try {
+    const col = req.query.thumb ? "thumb" : "bytes";
+    const { rows } = await q(`SELECT ${col} AS b FROM app_photos WHERE id = $1 AND user_id = $2`, [req.params.id, req.user.id]);
+    if (!rows[0]) return res.status(404).json({ error: "not_found" });
+    res.set({ "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" }).send(rows[0].b);
+  } catch (e) { next(e); }
+});
+app.delete("/api/photos/:id", requireUser, async (req, res, next) => {
+  try { await q("DELETE FROM app_photos WHERE id = $1 AND user_id = $2", [req.params.id, req.user.id]); res.json({ ok: true }); } catch (e) { next(e); }
 });
 
 /* --- the Companion: relays to Anthropic, key stays here --- */
@@ -542,7 +589,7 @@ admin.post("/users/:id/role", async (req, res, next) => {
   } catch (e) { next(e); }
 });
 admin.delete("/users/:id/data", async (req, res, next) => {
-  try { await q("DELETE FROM app_docs WHERE user_id = $1", [req.params.id]); await q("DELETE FROM app_shares WHERE user_id = $1", [req.params.id]); res.json({ ok: true }); } catch (e) { next(e); }
+  try { await q("DELETE FROM app_docs WHERE user_id = $1", [req.params.id]); await q("DELETE FROM app_shares WHERE user_id = $1", [req.params.id]); await q("DELETE FROM app_photos WHERE user_id = $1", [req.params.id]); res.json({ ok: true }); } catch (e) { next(e); }
 });
 admin.delete("/users/:id", async (req, res, next) => {
   try {

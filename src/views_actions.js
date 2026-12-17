@@ -1,9 +1,9 @@
 /* ================= Actions on a conversation: copy, read aloud, feedback, share by link, pin, delete ================= */
 function plain(t) { return String(t || "").replace(TAG_RE, "").replace(/\[\[\/?identity\]\]/g, "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, "$1$2").replace(/\n{3,}/g, "\n\n").trim(); }
 /* The structured reflection (verse, words to carry, faithful responses) read as one reply. */
-function reflText(e) {
-  const r = e.reflection; if (!r) return "";
-  const steps = (e.steps || []).map(s => `${s.kind}: ${s.text}`);
+function reflText(e, old) {
+  const r = old ? old.reflection : e.reflection; if (!r) return "";
+  const steps = ((old ? old.steps : e.steps) || []).map(s => `${s.kind}: ${s.text}`);
   return [r.notice, r.pull, r.verse ? `“${r.verse.text}” (Qur’an ${r.verse.ref})` : "", r.bible ? `“${r.bible.text}” (${r.bible.ref})` : "", r.identity, r.hadith ? `“${r.hadith.text}” (${r.hadith.ref})` : "", r.witness, r.remember ? `Words to carry: ${r.remember}` : "", steps.length ? "Faithful responses:\n" + steps.map(s => "• " + s).join("\n") : "", r.release].filter(Boolean).join("\n\n");
 }
 function reflMsg(e) {
@@ -12,6 +12,7 @@ function reflMsg(e) {
 function chatText(e) {
   const th = (e.thread || []).filter(m => !m.syn);
   const out = [`${e.title || "Conversation"} · ${fmtDate(e.created)}`, "", e.kind === "identity" ? "" : `Me: ${e.text}`, e.ack && e.kind !== "identity" ? `Companion: ${e.ack}` : ""].filter(x => x !== "");
+  for (const o of e.refls || []) out.push("", `Companion: ${reflText(e, o)}`);
   if (e.reflection) out.push("", `Companion: ${reflText(e)}`);
   for (const m of th) out.push("", `${m.role === "user" ? "Me" : "Companion"}: ${plain(m.content)}`);
   out.push("", "From Entrusted Companion. Its replies are for reflection and can be mistaken.");

@@ -118,3 +118,23 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - **Best matches, by meaning.** One quick-tier AI call (`searchAI`) returns verse references, related words, virtue numbers and chapter numbers. Only the typed words are sent. References are checked against the app's Qur'an and the verse text shown is always the app's own. Related words widen the word search (shown as "related words"), which is how journal entries are found by meaning without leaving the device. The call counts toward the person's daily Companion limit.
 - **Filters.** All, Qur'an, Book, Journal and chats, Virtues, Glossary (`S.sf`).
 - **When nothing is close**, a card offers a new entry that asks the Companion to find it, with the question already written. The same offer sits at the bottom of every result list.
+
+## Pictures on an entry
+
+- A person can add up to four pictures to a new entry (the picture button beside the list buttons).
+- Each picture is shrunk on the phone before it is sent: longest side 1600 px, JPEG, usually 100 to 400 KB, plus a small thumbnail.
+- On the server they live in the `app_photos` table (created on start) and are served by `/api/photos/:id` to their owner only. Deleting an entry or an account deletes its pictures. The admin console has no way to view them.
+- Limits are in `server.js`: `PHOTO_MAX` (4 per entry), `PHOTO_BYTES`, `PHOTO_PER_USER`.
+- Pictures are not sent to the AI and are not part of a shared link. The Companion is told only how many are attached.
+- To move pictures to object storage later, change the three `/api/photos` handlers in `server.js`; the app only knows a picture by its id.
+- In the Claude preview there is no server, so only the small thumbnail is kept inside the entry.
+
+## Writing: lists only
+
+- The row above a writing box has two buttons, a bulleted list and a numbered list (`FMT` in `src/views_notes.js`). Headings, tick boxes, bold and italic typed in older entries still display.
+- In the journal's tasks step, each line becomes a task, with or without a bullet or number.
+
+## Reflect and plan in a conversation
+
+- "Reflect with me" and "Help me plan a faithful step" sit at the bottom of a conversation. Each new one is added at the end; earlier ones stay where they were offered (`e.refls`), and their steps can still be chosen.
+

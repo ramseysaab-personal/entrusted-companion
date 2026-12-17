@@ -22,9 +22,11 @@ function noteHtml(text, id, key) {
   });
   to(""); flush(); return `<div class="nt">${out}</div>`;
 }
-var FMT = [["h1", "Heading", "H"], ["bullet", "Bulleted list", "•"], ["num", "Numbered list", "1."], ["check", "Checklist", "☐"], ["b", "Bold", "B"], ["i", "Italic", "I"]];
-function fmtBar(target) {
-  return `<div class="fmt" role="toolbar" aria-label="Formatting">${FMT.map(([k, t, g]) => `<button type="button" class="fb fb-${k}" data-act="fmt" data-k="${k}" data-for="${target}" aria-label="${t}" title="${t}">${g}</button>`).join("")}</div>`;
+/* Only two buttons: a bulleted list and a numbered list. (Tick boxes, headings, bold and italic typed in older
+   entries are still shown properly; there is just no button for them.) `right` is placed at the far end of the row. */
+var FMT = [["bullet", "Bulleted list", "ul"], ["num", "Numbered list", "ol"]];
+function fmtBar(target, right, extra) {
+  return `<div class="fmt" role="toolbar" aria-label="Lists">${FMT.map(([k, t, ic]) => `<button type="button" class="fb" data-act="fmt" data-k="${k}" data-for="${target}" aria-label="${t}" title="${t}">${svg(ic, 22)}</button>`).join("")}${extra || ""}${right ? `<span class="sp"></span>${right}` : ""}</div>`;
 }
 function fmtApply(ta, k) {
   const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
@@ -34,7 +36,7 @@ function fmtApply(ta, k) {
     const strip = l => l.replace(/^\s*(?:#{1,2}\s+|(?:[-*•]\s+)?\[( |x|X)\]\s+|[-*•]\s+|\d+[.)]\s+)/, "");
     const has = { h1: /^#\s+/, bullet: /^\s*[-*•]\s+(?!\[)/, num: /^\s*\d+[.)]\s+/, check: /^\s*(?:[-*•]\s+)?\[( |x|X)\]\s+/ }[k];
     const block = v.slice(ls, le).split("\n"); const all = block.every(l => has.test(l));
-    const nb = block.map((l, i) => all ? strip(l) : ({ h1: "# ", bullet: "- ", num: (i + 1) + ". ", check: "[ ] " }[k]) + strip(l)).join("\n");
+    const nb = block.map((l, i) => all ? strip(l) : ({ h1: "# ", bullet: "• ", num: (i + 1) + ". ", check: "[ ] " }[k]) + strip(l)).join("\n");
     ta.value = v.slice(0, ls) + nb + v.slice(le); const pos = ls + nb.length; ta.setSelectionRange(pos, pos);
   }
   ta.dispatchEvent(new Event("input", { bubbles: true })); ta.focus();

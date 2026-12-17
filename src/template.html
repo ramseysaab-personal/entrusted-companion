@@ -97,6 +97,10 @@ textarea.big{width:100%;min-height:320px;border-radius:18px;border:1px solid var
 .fakein{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border:1.5px solid var(--ol100);border-radius:16px;background:var(--bg);text-decoration:none;color:var(--muted);font-size:15px;line-height:1.4}
 .fakein:hover,.fakein:focus-visible{border-color:var(--ol600)}
 .fakein .go{flex:none;width:38px;height:38px;border-radius:12px;background:var(--ol600);color:#fff;display:flex;align-items:center;justify-content:center}
+.fmt{align-items:center}.fmt .send{margin-left:auto}.fb{display:inline-flex;align-items:center;justify-content:center}
+.phs{display:flex;gap:8px;flex-wrap:wrap}.ph{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--ol50);padding:0;display:block;flex:none}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph.wait{display:flex;align-items:center;justify-content:center}
+.phx{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:12px;border:0;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
+#ph-view{position:fixed;inset:0;z-index:60;background:rgba(20,24,18,.94);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:16px}#ph-view img{max-width:100%;max-height:76vh;border-radius:10px;background:#222;min-width:120px;min-height:120px;object-fit:contain}
 .wbox{position:relative}.wbox textarea.big{padding-bottom:66px;display:block}.wsend{position:absolute;right:14px;bottom:14px}.send[disabled]{opacity:.5}
 .savetop{flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:12px;background:var(--ol600);color:#fff;font:600 15px/1 inherit;cursor:pointer}
 .step{width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surf)}
@@ -323,6 +327,9 @@ const IC = {
   trash: '<path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
   spark: '<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.4l-1.8-4.9L5 9.7l5.2-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  ul: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.3" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.3" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.3" cy="18" r="1.3" fill="currentColor" stroke="none"/>',
+  ol: '<path d="M10 6h10M10 12h10M10 18h10"/><g fill="currentColor" stroke="none" font-family="system-ui,-apple-system,sans-serif" font-size="6.6" font-weight="700"><text x="2.4" y="8.3">1</text><text x="2.4" y="14.3">2</text><text x="2.4" y="20.3">3</text></g>',
+  image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17l4.8-4.6 3.4 3.2 2.8-2.6 4 3.8"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   book: '<path d="M3 5.5c3-1.3 6-1.3 9 .8 3-2.1 6-2.1 9-.8V19c-3-1.3-6-1.3-9 .8-3-2.1-6-2.1-9-.8z"/><path d="M12 6.3v13.5"/>',
   leaf: '<path d="M5 19c0-8.3 5.7-14 14-14 0 8.3-5.7 14-14 14z"/><path d="M5 19l8-8"/>',
@@ -468,6 +475,8 @@ async function reflect(e, mode) {
   S.busy[e.id] = "reflect"; render();
   const prompt = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe person saved this journal entry and asked you to ${mode === "plan" ? "help them plan tomorrow's faithful responses" : "reflect on it with them"}.
 ENTRY (${fmtDate(e.created)}):\n"""${e.text.slice(0, 12000)}"""
+${(e.thread || []).some(m => !m.syn) ? `THE CONVERSATION SINCE THEN (most recent last):\n"""${(e.thread || []).filter(m => !m.syn).slice(-8).map(m => (m.role === "assistant" ? "Companion: " : "Them: ") + String(m.content).slice(0, 1200)).join("\n")}"""\nSpeak to where the conversation has arrived, not only to the first entry.` : ""}
+${e.reflection ? (olds => `You already offered ${olds.length > 1 ? "reflections and plans" : e.reflection.mode === "plan" ? "a plan" : "a reflection"} earlier in this conversation${olds.some(o => o.reflection.verse) ? " (verses already used: " + olds.filter(o => o.reflection.verse).map(o => o.reflection.verse.ref).join(", ") + ")" : ""}. Steps already suggested: ${olds.flatMap(o => o.steps || []).map(s => s.text).slice(-10).join(" | ") || "none"}. Offer something new: a different verse, and steps you have not already suggested.`)([...(e.refls || []), { reflection: e.reflection, steps: e.steps || [] }]) : ""}
 ${sitBlock(e.text)}
 ${ctxLine(e)}
 
@@ -478,6 +487,8 @@ Give 2 to 4 steps. ${mode === "plan" ? "Keep notice, pull and identity to one sh
     const r = await S.sample.json(prompt, { cache: false });
     let v = null; if (r.verse && r.verse.ref) { const ref = String(r.verse.ref).replace("-", "–").replace(/\s/g, ""); if (VMAP[ref]) v = { ref, text: VMAP[ref], src: "Entrusted" }; else { const vs = await getVerses(ref); if (vs.length) v = { ref, text: vs.map(x => x[3]).join(" "), src: "Saheeh International" }; } }
     let h = null; if (r.hadith && r.hadith.ref) { const ref = String(r.hadith.ref).trim(); h = HADITH.find(x => x.ref === ref) || HADITH.find(x => x.text === String(r.hadith.text || "").trim()) || null; }
+    /* an earlier reflection stays in the conversation where it was offered */
+    if (e.reflection) { e.refls = (e.refls || []).concat([{ reflection: e.reflection, steps: e.steps || [], added: !!e.added }]).slice(-8); e.added = false; e.reflFb = null; }
     e.reflection = { notice: String(r.notice || ""), pull: String(r.pull || ""), identity: String(r.identity || ""), verse: v, hadith: h ? { ref: h.ref, text: h.text } : null, witness: String(r.witness || ""), release: String(r.release || "In His name. Carry the trust. Release the rest."), mode: mode || "reflect", at: Date.now(), virtue: VIRT.some(x => x.n === +r.virtue) ? +r.virtue : null };
     if (r.bible && r.bible.ref) { const b = await getBible(r.bible.ref); if (b) e.reflection.bible = { ref: b.ref, text: b.text }; }
     if (r.remember) e.reflection.remember = String(r.remember);

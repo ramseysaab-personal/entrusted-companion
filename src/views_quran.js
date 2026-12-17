@@ -168,8 +168,10 @@ function verseCtx(s, a) {
 }
 /* what the Companion is told about the context of an entry */
 function ctxLine(e) {
-  const c = e && e.ctx; if (!c) return "";
-  let s = `CONTEXT: The person wrote this from the app while on ${c.label}.`;
+  const np = e && e.photos ? e.photos.length : 0;
+  const pics = np ? `\nPICTURES: The person attached ${np} picture${np === 1 ? "" : "s"} to this entry. You cannot see pictures. If they refer to one, say plainly that you can’t see it and ask them to describe it.` : "";
+  const c = e && e.ctx; if (!c) return pics;
+  let s = pics + `CONTEXT: The person wrote this from the app while on ${c.label}.`;
   if (c.text) s += ` Text: """${String(c.text).slice(0, 1200)}"""`;
   if (c.kind === "verse") s += " Connect their words to this verse: what it asks of them, the virtue it forms, and one faithful response within Entrusted Living. Use get_verses for neighboring verses if context helps.";
   if (c.note && c.note.length) s += "\nREAD IN CONTEXT (the Entrusted team's summary of scholarly readings for this verse; explain honestly, never use the verse to justify harm): " + c.note.map(n => `${n.title}: ${n.note} Guidance: ${n.guide}`).join(" ");

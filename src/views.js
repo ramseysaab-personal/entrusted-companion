@@ -47,9 +47,10 @@ function viewWrite() {
 ${S.draftKind === "journal" ? `<p class="muted small">Start with your day. Gratitude, self-awareness, character and your tasks follow, one step at a time.</p>` : ""}
 ${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
-<div class="row" style="align-items:center"><label for="w-text" class="serif sp" style="font-size:23px;color:var(--ink)">What’s on your mind and heart today?</label><button class="send" data-act="save" aria-label="Send">${svg("send", 20, 2)}</button></div>
-${fmtBar("w-text")}
+<label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">What’s on your mind and heart today?</label>
+${fmtBar("w-text", `<button class="send" data-act="save" aria-label="Send">${svg("send", 20, 2)}</button>`, photoAddButton())}
 <div class="wbox"><textarea id="w-text" class="big" placeholder="Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion.">${esc(S.draft)}</textarea><button class="send wsend" data-act="save" aria-label="Send">${svg("send", 20, 2)}</button></div>
+${photoPending()}
 <p id="mic-partial" class="muted" aria-live="polite"></p>
 <div><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
 ${S.wctx && S.wctx.prompts ? `<div class="chips" style="margin-bottom:8px">${S.wctx.prompts.map(p => `<button class="chip gold" data-act="wctx-prompt" data-p="${esc(p)}">${esc(p.replace(/[:\s]+$/, ""))}</button>`).join("")}</div>` : ""}
@@ -57,7 +58,6 @@ ${S.wctx && S.wctx.prompts ? `<div class="chips" style="margin-bottom:8px">${S.w
 <div class="row">
   ${S.dict ? `<button class="ib" id="mic" data-act="mic" aria-label="${S.listening ? "Stop dictation" : "Dictate"}" aria-pressed="${S.listening ? "true" : "false"}" style="${S.listening ? "background:var(--ol100)" : ""}">${svg(S.listening ? "stop" : "mic")}</button>` : ""}
   <span class="sp note" style="text-align:left;display:flex;align-items:center;gap:6px">${svg("lock", 14)} Private to you</span>
-  <button class="send" data-act="save" aria-label="Send">${svg("send", 20, 2)}</button>
 </div>`;
 }
 
@@ -86,22 +86,30 @@ function viewEntry(e) {
   const r = e.reflection;
   /* the conversation in the order it happened: what was said before the reflection, the reflection and its steps, then what followed */
   const msgHTML = m => m.role === "user" ? userBubble(e, m, m === lastUserMsg(e)) : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`) + msgBar(e, m))(splitTags(m.content));
-  const before = r && r.at ? thread.filter(m => m.t && m.t < r.at) : [], after = thread.filter(m => !before.includes(m));
+  /* every reflection or plan stays where it was offered; a new one is added at the end, never in place of an earlier one */
+  const line = thread.map(m => ({ m }));
+  for (const x of [...(e.refls || []).map(o => ({ o })), ...(r ? [{ cur: 1 }] : [])]) {
+    const at = x.cur ? r.at : x.o.reflection && x.o.reflection.at; let i = 0;
+    if (at) line.forEach((y, k) => { const t = y.m ? y.m.t : y.at; if (t && t < at) i = k + 1; });
+    else { while (i < line.length && !line[i].m) i++; }
+    line.splice(i, 0, { ...x, at });
+  }
+  const lastItem = line[line.length - 1], lastMode = lastItem && !lastItem.m ? ((lastItem.cur ? r : lastItem.o.reflection).mode || "reflect") : "";
+  const canAsk = e.status === "ready" && S.sample && !busy && e.kind !== "identity" && e.kind !== "crisis" && !isJournal(e) && !(S.edit && S.edit.id === e.id) && (r || thread.some(m => m.role === "assistant"));
   return `${sessionNotes(e)}${e.kind === "identity" ? identityHeader(e) : `<article class="card" style="display:flex;flex-direction:column;gap:8px">
   <div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(e.created))} · ${esc(fmtTime(e.created))}</p>${pinButton(e)}</div>
   ${ctxBack(e)}
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   ${entryBody(e)}
+  ${photoStrip(e)}
   ${(e.themes || []).length ? `<div class="chips">${e.themes.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
   ${entryTools(e)}
 </article>`}
 ${tasksCard(e)}
 ${comp}
-${before.map(msgHTML).join("")}
-${r ? reflectionHTML(e) : ""}
-${after.map(msgHTML).join("")}
+${line.map(x => x.m ? msgHTML(x.m) : x.cur ? reflectionHTML(e) : reflectionHTML(e, x.o, (e.refls || []).indexOf(x.o))).join("")}
 ${busy === "reflect" ? bubble(`<p class="dots">Reflecting with you</p>`) : ""}
-${e.auto && !r && !busy && thread.some(m => m.role === "assistant") && thread.filter(m => m.role === "user").length === 0 ? `<div class="chips" style="margin-left:40px"><button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Yes, reflect with me</button><button class="chip" data-act="plan" data-id="${e.id}">Help me plan a faithful step</button></div>` : ""}
+${canAsk ? `<div class="chips" id="ask-next" style="margin-left:40px">${lastMode === "reflect" ? "" : `<button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Reflect with me</button>`}${lastMode === "plan" ? "" : `<button class="chip" data-act="plan" data-id="${e.id}">${svg("check", 13, 2.2)} Help me plan a faithful step</button>`}</div>` : ""}
 ${busy === "chat" ? bubble(`<div class="ans" id="stream">${S.streaming && S.streaming.text ? ansHTML(splitTags(S.streaming.text).body) : `<p class="dots">Thinking</p>`}</div>`) : ""}
 ${e.kind === "identity" && !thread.some(m => m.role === "user") && !busy && S.sample ? `<div class="chips" style="margin-left:40px">${["I’d say my job or my title", "A father, a mother, a husband, a wife", "Honestly, I don’t know", "I’m not sure who I am anymore"].map(p => `<button class="chip" data-act="id-quick" data-id="${e.id}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""}
 ${isJournal(e) && (e.status === "ready" || e.status === "nocomp") ? journalBar(e) : ""}
@@ -119,8 +127,8 @@ function careCard() {
   <p style="margin-top:6px">In the US, call or text <b>988</b> (Suicide &amp; Crisis Lifeline). If you are elsewhere, call your local emergency number or crisis line. If you are in danger right now, call emergency services.</p>
   <p class="muted" style="margin-top:8px">${esc(CARE.text)}</p></div>`;
 }
-function reflectionHTML(e) {
-  const r = e.reflection; const steps = e.steps || []; const picked = steps.filter(s => s.picked).length;
+function reflectionHTML(e, old, oi) {
+  const r = old ? old.reflection : e.reflection; const steps = (old ? old.steps : e.steps) || []; const picked = steps.filter(s => s.picked).length; const added = old ? old.added : e.added; const dat = `data-id="${e.id}"${old ? ` data-o="${oi}"` : ""}`;
   return `${bubble(`
   ${r.notice ? `<p>${esc(r.notice)}</p>` : ""}
   ${r.pull ? `<p>${esc(r.pull)}</p>` : ""}
@@ -133,13 +141,13 @@ function reflectionHTML(e) {
   ${r.virtue && VIRT.find(x => x.n === r.virtue) ? (vv => `<a class="chip gold" href="#virtue-${vv.n}" style="align-self:flex-start;text-decoration:none">The virtue this forms: ${esc(vv.en)} · ${esc(vv.ar)}</a>`)(VIRT.find(x => x.n === r.virtue)) : ""}`)}
 ${steps.length ? `<section style="display:flex;flex-direction:column;gap:8px"><h2>Choose a faithful response</h2>
   <p class="muted">None of these earn your worth. They express it.</p>
-  ${steps.map((s, i) => `<button class="step" role="checkbox" aria-checked="${s.picked}" data-act="pick" data-id="${e.id}" data-i="${i}" ${e.added ? "disabled" : ""}>
+  ${steps.map((s, i) => `<button class="step" role="checkbox" aria-checked="${s.picked}" data-act="pick" ${dat} data-i="${i}" ${added ? "disabled" : ""}>
     <span class="ck">${s.picked ? svg("check", 15, 2.6) : ""}</span>
     <span><span class="kick" style="display:block">${esc(s.kind)}</span><span style="display:block;margin-top:2px">${esc(s.text)}</span></span></button>`).join("")}
-  ${e.added ? `<p class="note">Added to tomorrow’s intentions. They’ll be waiting on your Chat screen.</p>` : `<button class="btn" data-act="addsteps" data-id="${e.id}" ${picked ? "" : "disabled"}>${picked ? `Add ${picked} to tomorrow’s intentions` : "Choose one or more"}</button>`}
+  ${added ? `<p class="note">${old ? "Added to your intentions." : "Added to tomorrow’s intentions. They’ll be waiting on your Chat screen."}</p>` : `<button class="btn" data-act="addsteps" ${dat} ${picked ? "" : "disabled"}>${picked ? `Add ${picked} to tomorrow’s intentions` : "Choose one or more"}</button>`}
 </section>` : ""}
 <p class="serif" style="text-align:center;font-style:italic;font-size:19px;color:var(--ink)">${esc(r.release || "In His name. Carry the trust. Release the rest.")}</p>
-${msgBar(e, reflMsg(e))}`;
+${old ? "" : msgBar(e, reflMsg(e))}`;
 }
 
 function viewBook() {
@@ -347,7 +355,8 @@ document.addEventListener("click", async ev => {
     case "insert": { const t = $("#w-text"); t.value = (t.value ? t.value.trimEnd() + "\n\n" : "") + b.dataset.p; S.draft = t.value; t.focus(); t.setSelectionRange(t.value.length, t.value.length); break; }
     case "writeprompt": S.draftPrompt = b.dataset.p; S.draft = ""; S.wctx = ctxFor(route()); location.hash = "#write"; break;
     case "save": {
-      const text = ($("#w-text").value || "").trim(); if (!text) { toast("Write a few words first."); return; }
+      const text = ($("#w-text").value || "").trim(); if (!text) { toast(PHOTO.pending.length ? "Add a few words to go with your pictures." : "Write a few words first."); return; }
+      if (PHOTO.busy) { toast("One moment. Your pictures are still being prepared."); return; }
       if (S.saving) return; /* a second tap while the first save is still on its way */
       const same = S.entries.find(x => x.text === text && Date.now() - x.created < 10 * 60 * 1000);
       if (same) { S.draft = ""; S.draftPrompt = ""; S.wctx = null; location.hash = "#entry-" + same.id; return; }
@@ -355,6 +364,7 @@ document.addEventListener("click", async ev => {
       try {
       if (S.listening && S.dict) { try { await S.dict.stop(); } catch (x) {} }
       const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [] } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : {}) };
+      if (PHOTO.pending.length) { S.draft = text; const ps = await photoSave(en.id); if (ps.length) en.photos = ps; }
       S.wctx = null; S.draftKind = "";
       S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (S.sample) readEntry(en);
       } catch (err) { toast("Couldn’t save. Please try again."); }
@@ -372,8 +382,8 @@ document.addEventListener("click", async ev => {
     case "plan": if (e) reflect(e, "plan"); break;
     case "answer": if (e) { e.thread = e.thread || []; e.thread.push({ role: "user", content: "Please answer my question.", t: Date.now(), syn: true }); chat(e, null); } break;
     case "later": if (e) { e.dismissed = true; await Store.putEntry(e); location.hash = "#chat"; } break;
-    case "pick": if (e && e.steps) { const s = e.steps[+b.dataset.i]; s.picked = !s.picked; await Store.putEntry(e); } break;
-    case "addsteps": if (e) { const due = tomorrow(); for (const s of e.steps.filter(s => s.picked)) await Store.putIntention({ id: uid(), created: Date.now(), entryId: e.id, kind: s.kind, text: s.text, due, status: "open" }); e.added = true; await Store.putEntry(e); toast("Added to tomorrow’s intentions."); } break;
+    case "pick": { const g = e && (b.dataset.o != null ? (e.refls || [])[+b.dataset.o] : e); if (g && g.steps && g.steps[+b.dataset.i]) { const s = g.steps[+b.dataset.i]; s.picked = !s.picked; await Store.putEntry(e); } break; }
+    case "addsteps": { const g = e && (b.dataset.o != null ? (e.refls || [])[+b.dataset.o] : e); if (!g || !g.steps) break; const due = tomorrow(); for (const s of g.steps.filter(s => s.picked)) await Store.putIntention({ id: uid(), created: Date.now(), entryId: e.id, kind: s.kind, text: s.text, due, status: "open" }); g.added = true; await Store.putEntry(e); toast("Added to tomorrow’s intentions."); break; }
     case "send": { const t = $("#r-text"); const v = (t && t.value || "").trim(); if (!v || !e) return; t.value = ""; chat(e, v); break; }
     case "stop": if (chatCtl) chatCtl.abort(); break;
     case "delete-entry": if (S.confirmDel !== id) { S.confirmDel = id; render(); setTimeout(() => { if (S.confirmDel === id) { S.confirmDel = null; render(); } }, 4000); } else { S.confirmDel = null; await deleteConversation(id); } break;

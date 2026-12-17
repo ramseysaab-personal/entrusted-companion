@@ -15,7 +15,7 @@ var JSTEPS = [
 var JSTEP = Object.fromEntries(JSTEPS.map(s => [s.k, s]));
 const isJournal = e => e && e.mode === "journal";
 const jDone = (e, k) => k === "day" || !!(e.j && e.j[k]);
-const jLines = t => String(t || "").split(/\n+/).map(l => l.replace(/^\s*(?:[-*•▢☐□○]|\d+[.)]|\[[ xX]?\])\s*/, "").trim()).filter(Boolean);
+const jLines = t => String(t || "").split(/\n+/).map(l => l.replace(/^\s*(?:(?:[-*•▢☐□○]|\d+[.)])\s*)?(?:\[[ xX]?\]\s*)?/, "").trim()).filter(Boolean);
 
 function journalBar(e) {
   if (S.busy[e.id] || e.status === "reading") return "";
