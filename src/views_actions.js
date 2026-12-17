@@ -40,7 +40,7 @@ function msgBar(e, m) {
   const b = (act, icon, label, extra = "") => `<button class="ib xs" data-act="${act}" data-id="${e.id}" data-t="${m.t}" aria-label="${label}" title="${label}"${extra}>${svg(icon, 15)}</button>`;
   return `<div class="mbar">${b("m-copy", "copy", "Copy the question and this reply")}${S.tts ? b("m-read", S.speakT === m.t ? "stop" : "vol", S.speakT === m.t ? "Stop reading" : "Read aloud") : ""}
     ${b("m-up", "tup", "This was helpful", m.fb === "up" ? ' aria-pressed="true" style="color:var(--ol800);background:var(--ol100)"' : "")}${b("m-down", "tdown", "Report a problem or give feedback", m.fb === "down" ? ' aria-pressed="true" style="color:var(--gold);background:var(--ol100)"' : "")}
-    ${b("c-share", "share", "Share this conversation")}${b("c-more", "dots", "More")}</div>`;
+    ${b("c-share", "share", "Share this conversation")}${b("f-file", "folder", e.folder && fGet(e.folder) ? "In the folder " + esc(fGet(e.folder).name) + ". Move it" : "Add to a folder", e.folder && fGet(e.folder) ? ' style="color:var(--ol800)"' : "")}${b("c-more", "dots", "More")}</div>`;
 }
 
 /* Sheets */
@@ -84,10 +84,14 @@ function paintShare(e, st) {
 }
 function openMore(e) {
   sheet("cm-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">${esc(e.title || "This conversation")}</h2>${closeX("cm-sheet")}</div>
+    <button class="btn sec" data-act="f-title-open" data-id="${e.id}">${svg("edit", 16)} Rename</button>
+    <button class="btn sec" data-act="pin" data-id="${e.id}" data-close="cm-sheet">${svg("tack", 16)} ${e.pinned ? "Unpin from the top" : "Pin to the top"}</button>
+    <button class="btn sec" data-act="f-file" data-id="${e.id}">${svg("folder", 16)} ${e.folder && fGet(e.folder) ? "Move to another folder" : "Add to a folder"}</button>
+    ${e.folder && fGet(e.folder) ? `<button class="btn sec" data-act="f-unfile" data-id="${e.id}">${svg("x", 16)} Remove from ${esc(fGet(e.folder).name)}</button>` : ""}
     <button class="btn sec" data-act="keep" data-id="${e.id}">${svg("bookmark", 16)} ${e.saved ? "Remove from saved" : "Save for later"}</button>
-    <button class="btn sec" data-act="pin" data-id="${e.id}" data-close="cm-sheet">${svg("tack", 16)} ${e.pinned ? "Unpin from the top" : "Pin to the top of your journal"}</button>
     <button class="btn sec" data-act="c-copy" data-id="${e.id}">${svg("copy", 16)} Copy the whole conversation</button>
     <button class="btn sec" data-act="c-share-open" data-id="${e.id}">${svg("share", 16)} Share by link</button>
+    <button class="btn sec" data-act="f-arch" data-id="${e.id}">${svg("archive", 16)} ${e.archived ? "Move back to your Chat list" : "Archive"}</button>
     <button class="btn ghost" data-act="c-del" data-id="${e.id}" style="color:var(--gold)">${S.confirmDel === e.id ? "Tap again to delete this conversation" : "Delete this conversation"}</button>
     <p id="cm-msg" class="note" role="status"></p>`);
 }

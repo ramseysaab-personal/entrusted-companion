@@ -25,9 +25,8 @@ function noteHtml(text, id, key) {
 /* Only two buttons: a bulleted list and a numbered list. (Tick boxes, headings, bold and italic typed in older
    entries are still shown properly; there is just no button for them.) `right` is placed at the far end of the row. */
 var FMT = [["bullet", "Bulleted list", "ul"], ["num", "Numbered list", "ol"]];
-function fmtBar(target, right, extra) {
-  return `<div class="fmt" role="toolbar" aria-label="Lists">${FMT.map(([k, t, ic]) => `<button type="button" class="fb" data-act="fmt" data-k="${k}" data-for="${target}" aria-label="${t}" title="${t}">${svg(ic, 22)}</button>`).join("")}${extra || ""}${right ? `<span class="sp"></span>${right}` : ""}</div>`;
-}
+function fmtButtons(target) { return FMT.map(([k, t, ic]) => `<button type="button" class="fb" data-act="fmt" data-k="${k}" data-for="${target}" aria-label="${t}" title="${t}">${svg(ic, 22)}</button>`).join(""); }
+function fmtBar(target) { return `<div class="fmt" role="toolbar" aria-label="Lists">${fmtButtons(target)}</div>`; }
 function fmtApply(ta, k) {
   const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
   if (k === "b" || k === "i") { const w = k === "b" ? "**" : "*"; const sel = v.slice(s, e) || (k === "b" ? "bold" : "italic"); ta.value = v.slice(0, s) + w + sel + w + v.slice(e); ta.setSelectionRange(s + w.length, s + w.length + sel.length); }
@@ -41,7 +40,8 @@ function fmtApply(ta, k) {
   }
   ta.dispatchEvent(new Event("input", { bubbles: true })); ta.focus();
 }
-document.addEventListener("pointerdown", ev => { if (ev.target.closest && ev.target.closest(".fb")) ev.preventDefault(); });
+/* tapping a tool or the send arrow must not take the cursor out of the text (the keyboard would close under the finger) */
+for (const evn of ["pointerdown", "mousedown"]) document.addEventListener(evn, ev => { if (ev.target.closest && ev.target.closest(".fb, .cbar .send")) ev.preventDefault(); });
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest('[data-act="fmt"]'); if (!b) return; ev.preventDefault(); const ta = document.getElementById(b.dataset.for); if (ta) fmtApply(ta, b.dataset.k); });
 /* Enter continues a list; Enter on an empty item ends it. (The short reply box sends on Enter, so it is left alone.) */
 document.addEventListener("keydown", ev => {

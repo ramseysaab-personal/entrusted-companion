@@ -80,7 +80,7 @@ function entryBody(e) {
 }
 function entryTools(e) {
   if (e.kind === "identity" || (S.edit && S.edit.id === e.id)) return "";
-  return `<div class="row etools">${canEditEntry(e) ? `<button class="mini" data-act="edit-entry" data-id="${e.id}">${svg("edit", 13)} Edit</button>` : ""}<button class="mini" data-act="keep" data-id="${e.id}" aria-pressed="${e.saved ? "true" : "false"}">${svg("bookmark", 13)} ${e.saved ? "Saved" : "Save for later"}</button>${e.edited ? `<span class="muted small sp" style="text-align:right">Edited</span>` : ""}</div>`;
+  return `<div class="row etools">${canEditEntry(e) ? `<button class="mini" data-act="edit-entry" data-id="${e.id}">${svg("edit", 13)} Edit</button>` : ""}<button class="mini" data-act="keep" data-id="${e.id}" aria-pressed="${e.saved ? "true" : "false"}">${svg("bookmark", 13)} ${e.saved ? "Saved" : "Save for later"}</button><button class="mini" data-act="f-file" data-id="${e.id}" aria-pressed="${e.folder && fGet(e.folder) ? "true" : "false"}">${svg("folder", 13)} ${e.folder && fGet(e.folder) ? esc(fGet(e.folder).name) : "Add to folder"}</button>${e.edited ? `<span class="muted small sp" style="text-align:right">Edited</span>` : ""}</div>`;
 }
 function userBubble(e, m, last) {
   if (S.edit && S.edit.id === e.id && String(S.edit.t) === String(m.t)) return editBox(e, m.content, m.step && JSTEP[m.step] ? JSTEP[m.step].t.toLowerCase() : "your message");
@@ -146,7 +146,7 @@ document.addEventListener("click", async ev => {
       }
       break;
     }
-    case "keep": if (e) { e.saved = !e.saved; e.savedAt = e.saved ? Date.now() : null; await Store.putEntry(e); toast(e.saved ? "Saved. Find it under Search." : "Removed from saved."); const d = document.querySelector("#cm-sheet"); if (d) d.remove(); } break;
+    case "keep": if (e) { e.saved = !e.saved; e.savedAt = e.saved ? Date.now() : null; await Store.putEntry(e); toast(e.saved ? "Saved for later. Find it in Folders." : "Removed from saved."); const d = document.querySelector("#cm-sheet"); if (d) d.remove(); } break;
     case "name-save": {
       const t = document.querySelector("#pf-name"); const name = (t && t.value || "").trim().slice(0, 60); if (!name) { toast("Type the name you’d like us to use."); return; }
       await Store.putProfile({ persona: { ...(S.profile.persona || {}), v: 1, name } }); S.name = name.split(/\s+/)[0]; if (S.pd) S.pd.name = name; toast("Saved. We’ll call you " + S.name + "."); render(); break;

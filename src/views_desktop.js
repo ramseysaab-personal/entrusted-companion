@@ -6,7 +6,7 @@ var WIDE_Q = (() => { try { return matchMedia("(min-width: 1024px)"); } catch (e
 function isWide() { return !!WIDE_Q.matches; }
 function convList(r) {
   const cur = r.startsWith("entry-") ? r.slice(6) : "";
-  const es = S.entries.filter(e => !e.hidden);
+  const es = S.entries.filter(e => !e.hidden && (!e.archived || e.id === cur));
   const pins = es.filter(e => e.pinned), rest = es.filter(e => !e.pinned);
   const when = t => { const d = new Date(t); const now = new Date(); return d.toDateString() === now.toDateString() ? fmtTime(t) : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" }); };
   const row = e => `<a class="cv${e.id === cur ? " on" : ""}" href="#entry-${e.id}"${e.id === cur ? ' aria-current="page"' : ""}><span class="cv-t">${esc(e.title || firstWords(e.text || "") || "Untitled")}</span><span class="cv-d">${esc(when(e.created))}${e.thread && e.thread.length ? ` · ${e.thread.filter(m => !m.syn).length} messages` : ""}</span></a>`;

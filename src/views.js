@@ -5,7 +5,7 @@ function greeting() { const h = new Date().getHours(); return (h < 12 ? "Good mo
 const due = () => S.intentions.filter(i => i.status === "open" && i.due <= today()).sort((a, b) => a.created - b.created);
 
 function viewHome() {
-  const ents = S.entries.filter(e => !e.pinned); const pins = S.entries.filter(e => e.pinned);
+  const ents = S.entries.filter(e => !e.pinned && !e.archived); const pins = S.entries.filter(e => e.pinned && !e.archived);
   const ints = due();
   return `${S.local ? `<p class="note">${esc(S.localMsg)}</p>` : ""}
 ${S.welcomed ? homeWelcome() : `<p class="serif" style="font-size:24px;line-height:1.2;color:var(--ink)">${esc(greeting())}</p>`}
@@ -48,17 +48,19 @@ ${S.draftKind === "journal" ? `<p class="muted small">Start with your day. Grati
 ${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
 <label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">What’s on your mind and heart today?</label>
-${fmtBar("w-text", `<button class="send" data-act="save" aria-label="Send">${svg("send", 20, 2)}</button>`, photoAddButton())}
-<div class="wbox"><textarea id="w-text" class="big" placeholder="Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion.">${esc(S.draft)}</textarea><button class="send wsend" data-act="save" aria-label="Send">${svg("send", 20, 2)}</button></div>
-${photoPending()}
+<div class="cbox">
+  <textarea id="w-text" placeholder="Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion.">${esc(S.draft)}</textarea>
+  ${photoPending()}
+  ${S.draftFolder && fGet(S.draftFolder) ? `<span class="chip out cfold">${svg("folder", 13)} ${esc(fGet(S.draftFolder).name)}<button type="button" data-act="f-draft-clear" aria-label="Don’t file this entry" style="border:0;background:none;color:inherit;padding:0 0 0 2px;display:inline-flex">${svg("x", 13, 2.2)}</button></span>` : ""}
+  <div class="cbar" role="toolbar" aria-label="Add to your entry">${photoAddButton()}<button type="button" class="fb" data-act="f-file" data-draft="1" aria-label="File this entry in a folder" title="File in a folder" aria-pressed="${S.draftFolder && fGet(S.draftFolder) ? "true" : "false"}">${svg("folder", 21)}</button>${fmtButtons("w-text")}
+    ${S.dict ? `<button type="button" class="fb" id="mic" data-act="mic" aria-label="${S.listening ? "Stop dictation" : "Dictate"}" aria-pressed="${S.listening ? "true" : "false"}" style="margin-left:auto">${svg(S.listening ? "stop" : "mic", 21)}</button>` : ""}
+    <button class="send" data-act="save" aria-label="Send"${S.dict ? ' style="margin-left:4px"' : ""}>${svg("send", 20, 2)}</button></div>
+</div>
 <p id="mic-partial" class="muted" aria-live="polite"></p>
 <div><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
 ${S.wctx && S.wctx.prompts ? `<div class="chips" style="margin-bottom:8px">${S.wctx.prompts.map(p => `<button class="chip gold" data-act="wctx-prompt" data-p="${esc(p)}">${esc(p.replace(/[:\s]+$/, ""))}</button>`).join("")}</div>` : ""}
 <div class="chips">${[["What happened today", "Today "], ["I’m grateful for…", "I’m grateful for "], ["I’m struggling with…", "I’m struggling with "], ["I noticed in myself…", "I noticed in myself "], ["Tomorrow I want to…", "Tomorrow I want to "], ["A question for my Companion", "My question is: "], ["Ask the Qur’an", "What does the Qur’an say about "], ["Ask the book", "What does Entrusted say about "], ["Define a term", "What does the book mean by "]].map(([l, p]) => `<button class="chip" data-act="insert" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div></div>
-<div class="row">
-  ${S.dict ? `<button class="ib" id="mic" data-act="mic" aria-label="${S.listening ? "Stop dictation" : "Dictate"}" aria-pressed="${S.listening ? "true" : "false"}" style="${S.listening ? "background:var(--ol100)" : ""}">${svg(S.listening ? "stop" : "mic")}</button>` : ""}
-  <span class="sp note" style="text-align:left;display:flex;align-items:center;gap:6px">${svg("lock", 14)} Private to you</span>
-</div>`;
+<p class="note" style="text-align:left;display:flex;align-items:center;gap:6px">${svg("lock", 14)} Private to you</p>`;
 }
 
 function viewEntry(e) {
@@ -97,7 +99,7 @@ function viewEntry(e) {
   const lastItem = line[line.length - 1], lastMode = lastItem && !lastItem.m ? ((lastItem.cur ? r : lastItem.o.reflection).mode || "reflect") : "";
   const canAsk = e.status === "ready" && S.sample && !busy && e.kind !== "identity" && e.kind !== "crisis" && !isJournal(e) && !(S.edit && S.edit.id === e.id) && (r || thread.some(m => m.role === "assistant"));
   return `${sessionNotes(e)}${e.kind === "identity" ? identityHeader(e) : `<article class="card" style="display:flex;flex-direction:column;gap:8px">
-  <div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(e.created))} · ${esc(fmtTime(e.created))}</p>${pinButton(e)}</div>
+  <div class="row" style="align-items:center;gap:6px"><p class="note sp" style="text-align:left">${esc(new Date(e.created).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))} · ${esc(fmtTime(e.created))}${e.archived ? " · Archived" : ""}</p>${pinButton(e)}<button class="ib sm" data-act="c-more" data-id="${e.id}" aria-label="Rename, file, share, archive or delete this chat">${svg("dots", 18)}</button></div>
   ${ctxBack(e)}
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   ${entryBody(e)}
@@ -365,6 +367,7 @@ document.addEventListener("click", async ev => {
       if (S.listening && S.dict) { try { await S.dict.stop(); } catch (x) {} }
       const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [] } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : {}) };
       if (PHOTO.pending.length) { S.draft = text; const ps = await photoSave(en.id); if (ps.length) en.photos = ps; }
+      if (S.draftFolder && fGet(S.draftFolder)) { en.folder = S.draftFolder; en.filedAt = Date.now(); } S.draftFolder = "";
       S.wctx = null; S.draftKind = "";
       S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (S.sample) readEntry(en);
       } catch (err) { toast("Couldn’t save. Please try again."); }
