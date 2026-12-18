@@ -5,6 +5,7 @@
 var COMM = { news: null, newsAt: 0, charity: null, res: null, msg: "", busy: "", form: false, info: null };
 var cFaith = () => persona().faith || "";
 var cWord = () => ({ muslim: "mosque", christian: "church", jewish: "synagogue" })[cFaith()] || "place of worship";
+var cPl = () => ({ muslim: "mosques", christian: "churches", jewish: "synagogues" })[cFaith()] || "places of worship";
 var cWords = () => ({ muslim: "mosques and Islamic centers", christian: "churches", jewish: "synagogues" })[cFaith()] || "places of worship";
 var cNear = () => { const l = S.profile.loc; return l ? [l.name, l.admin1 && l.admin1 !== l.name ? l.admin1 : ""].filter(Boolean).join(", ") : ""; };
 var cLoc = () => { const l = S.profile.loc || {}; return { name: l.name || "", admin1: l.admin1 || "", country: l.country || "", cc: l.cc || l.country_code || "", tz: placeTZ(l) }; };
@@ -76,6 +77,7 @@ function centerCard() {
 }
 function centerInfo(info) {
   const p = info.place || {};
+  if (!info.text && !p.friday && !p.hours && !(p.programs || []).length) return "";
   return `<div class="soft fcol" style="gap:6px">${info.text ? `<p>${esc(info.text)}</p>` : ""}${placeFacts(p)}
     <p class="muted small">Looked up on the web ${esc(cWhen(info.at))}. Details can change, so call or check the website before you go.</p></div>`;
 }
@@ -101,9 +103,9 @@ function localPrompt() {
 }
 function findSection() {
   const s = cSeason(), near = cNear();
-  return `<section class="card fcol" id="find" style="gap:10px"><p class="kick">Find local ${esc(cWords())} and events</p>
+  return `<section class="card fcol" id="find" style="gap:10px"><p class="kick">Find local ${esc(cPl())} and events</p>
     <div><p class="serif" style="font-size:22px;line-height:1.2;color:var(--ink)">${esc(s.title)}</p><p style="margin-top:6px">${esc(s.body)}</p></div>
-    <button class="btn" data-act="comm-find">${svg("search", 16)} Find ${esc(cWords())} and events${near ? " near " + esc(S.profile.loc.name || near) : ""}</button>
+    <button class="btn" data-act="comm-find">${svg("search", 16)} Find ${esc(cPl())} and events${near ? " near " + esc(S.profile.loc.name || near) : ""}</button>
     <p class="muted small">This opens a chat with the question already written. Change anything you like before you send it. ${near ? "" : `<a class="vref" href="#place">Add your location</a> so it can look near you. `}Like any chat, you can keep asking, save it, file it and share it.</p></section>`;
 }
 
@@ -132,7 +134,7 @@ function viewCommunity() {
 /* ---------- the local chat: an entry like any other, answered by a web search ---------- */
 async function saveLocal(text) {
   const near = cNear();
-  const en = { id: uid(), created: Date.now(), text, prompt: null, ctx: null, status: "ready", kind: "question", mode: "local", auto: true, themes: [], thread: [], title: `Local ${cWords()} and events${near ? " · " + (S.profile.loc.name || near) : ""}`.slice(0, 80) };
+  const en = { id: uid(), created: Date.now(), text, prompt: null, ctx: null, status: "ready", kind: "question", mode: "local", auto: true, themes: [], thread: [], title: `Local ${cPl()} and events${near ? " · " + (S.profile.loc.name || near) : ""}`.slice(0, 80) };
   S.draft = ""; S.draftPrompt = ""; S.draftKind = ""; S.wctx = null;
   await Store.putEntry(en); location.hash = "#entry-" + en.id; localChat(en, null);
 }
@@ -144,6 +146,7 @@ async function localChat(e, text) {
     if (!window.APP_PLATFORM) throw new Error("Local search works in the published app, not in this preview. Your question is saved here.");
     const turns = e.thread.filter(m => !m.syn && !m.failed).map(m => ({ role: m.role, content: m.content })), p = persona();
     const d = await APP_PLATFORM.api("POST", "/api/community/find", { q: e.text, turns, loc: cLoc(), faith: (FAITHS.find(f => f[0] === p.faith) || [])[1] || "", branch: p.branch && p.branch !== p.faith ? p.branch : "" });
+    if (d.retry) throw new Error(d.text);
     e.thread.push({ role: "assistant", content: d.text || (d.places && d.places.length ? "Here is what I found." : "I couldn’t find anything certain for that. Try naming your city, or ask in a different way."), t: Date.now(), places: d.places || [], map: d.map || "", sources: d.sources || [] });
   } catch (err) { e.thread.push({ role: "assistant", content: (err && err.message) || "The search couldn’t be finished just now.", t: Date.now(), failed: true }); }
   delete S.busy[e.id]; S.streaming = null; e.reflected = true; await Store.putEntry(e);
@@ -199,7 +202,7 @@ document.addEventListener("click", async ev => {
     const c = S.profile.center; if (!c || COMM.busy) return; COMM.busy = "center"; COMM.msg = ""; re();
     try {
       const p = persona(), d = await APP_PLATFORM.api("POST", "/api/community/center", { name: c.name, address: c.address, website: c.website, loc: cLoc(), faith: (FAITHS.find(f => f[0] === p.faith) || [])[1] || "", branch: p.branch && p.branch !== p.faith ? p.branch : "" });
-      const pl = (d.places || [])[0];
+      const pl = (d.places || []).find(x => x.name.toLowerCase().includes(c.name.toLowerCase().slice(0, 12)) || c.name.toLowerCase().includes(x.name.toLowerCase().slice(0, 12))) || (d.places || [])[0];
       if (pl) await Store.putProfile({ center: { ...c, website: c.website || pl.website || "", phone: c.phone || pl.phone || "", address: c.address || pl.address || "", donate: pl.donate || c.donate || "", info: { at: Date.now(), text: d.text || "", place: { friday: pl.friday, hours: pl.hours, programs: pl.programs || [] } } } });
       else COMM.msg = d.text || "Nothing certain was found for it on the web. Its website is the best place to look.";
     } catch (e) { COMM.msg = (e && e.message) || "The lookup couldn’t be finished just now."; }

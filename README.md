@@ -216,3 +216,32 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - A shared link opens that screen in the app, after sign-in for someone new.
 - On Prayers, pinned items sit under "Suggested now" so the prayer times and the suggestion stay first.
 
+## Community
+
+The header runs Home, Folders, Community, Search, Profile. Community (`#community`, `src/views_community.js`) has four parts.
+
+1. **My primary mosque** (or church, synagogue, place of worship, by the person's faith). Found by name or address through OpenStreetMap (`GET /api/community/places`), or added by hand. Kept in the profile as `center`, and shown at the top of the page and in the Profile. "See its programs and events" looks them up when asked (`POST /api/community/center`) and keeps the answer three days for everyone who chose that place.
+2. **News and announcements.** Written in `/admin.html`, stored in `app_news`, read at `GET /api/news`. A dot on the Community button shows until the person has opened the page.
+3. **Find local mosques and events.** A short note for the time of the Islamic year, then a button that opens the entry box with the question already written. Sending it makes a chat entry (`mode: "local"`) that is answered by `POST /api/community/find`: a map first, a few plain sentences, then a card for each place with address, phone, hours, Friday prayer, programs, and Map, Website, Call and Give links. Follow-up questions go to the same search.
+4. **Give to charity.** The person's own mosque (its donation page when the lookup found one), then the LaunchGood campaigns an admin chose in `/admin.html` (`app_charity`). Giving happens on the organisation's page or on LaunchGood, never in the app.
+
+### What the local search needs
+
+- It uses Claude with Anthropic's web search tool (`web_search_20250305`; set `WEB_SEARCH_TOOL` to change it). **Web search must be switched on for the Anthropic organisation in the Claude Console.** Until it is, the chat says local search isn't switched on.
+- A place is listed only when a search was really run. A first answer with no search behind it is thrown away.
+- Each person gets `LOCAL_SEARCH_DAILY_LIMIT` searches a day (default 12), on top of the Companion's daily limit. The same first question for the same city is kept three days, so it is paid for once.
+- The map is a Google Maps frame. With `GOOGLE_MAPS_EMBED_KEY` (the free Maps Embed API) it uses the official address; without it, the plain `maps?q=…&output=embed` address. A link to open the map is always under it.
+
+### What LaunchGood needs
+
+- In LaunchGood: Settings → Developer apps → create an app. In Replit Secrets: `LG_CLIENT_ID` and `LG_CLIENT_SECRET`. The server swaps them for a 15-minute token (`POST /oauth/token`, client credentials) and reads public campaigns (`GET /campaigns`).
+- In `/admin.html`: search or paste a campaign link, Add. The numbers (raised, days left) refresh from LaunchGood at most once an hour.
+
+### Checking
+
+`/api/community/status` shows whether local search and LaunchGood are connected and the last error from each. No keys.
+
+### Prayers
+
+"Pray along" is no longer on the Prayers front page. Each tradition's guide has its own. A person who has not chosen a tradition is no longer sent to one by default: the first in the list is used.
+

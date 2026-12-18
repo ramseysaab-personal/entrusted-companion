@@ -838,7 +838,7 @@ async function localGuard(req, res) {
   if (n >= LOCAL_DAILY) { res.status(429).json({ error: "local_limit", message: "You've reached today's limit for local searches. It resets tomorrow." }); return false; }
   return k;
 }
-async function localRun(req, res, { system, messages, loc, cacheKey }) {
+async function localRun(req, res, { system, messages, loc, cacheKey, mustSearch }) {
   const useKey = await localGuard(req, res); if (!useKey) return;
   await commReady;
   if (cacheKey) { const { rows } = await q(`SELECT value, updated_at FROM app_cache WHERE key = $1`, [cacheKey]); if (rows[0] && Date.now() - new Date(rows[0].updated_at).getTime() < 3 * 864e5) return res.json({ ...rows[0].value, cached: true }); }
@@ -846,7 +846,9 @@ async function localRun(req, res, { system, messages, loc, cacheKey }) {
     const out = await localSearch(system, messages, loc);
     localUse.set(useKey, (localUse.get(useKey) || 0) + 1); if (localUse.size > 20000) localUse.clear();
     countUsage(req.user.id, out.inTok, out.outTok); LOCAL.state = out.searches ? "working" : "answered without searching";
-    const v = { text: out.text, places: out.places, map: out.map, sources: out.sources, searched: out.searches };
+    /* a first answer with no search behind it is not shown: it would be memory, not what is true today */
+    const v = mustSearch && !out.searches ? { text: "The search didn’t run this time, so there is nothing certain to show yet. Please try again.", places: [], map: "", sources: [], searched: 0, retry: true }
+      : { text: out.text, places: out.places, map: out.map, sources: out.sources, searched: out.searches };
     if (cacheKey && v.places.length) await q(`INSERT INTO app_cache (key, value, updated_at) VALUES ($1, $2, now()) ON CONFLICT (key) DO UPDATE SET value = $2, updated_at = now()`, [cacheKey, JSON.stringify(v)]);
     res.json(v);
   } catch (e) {
@@ -863,7 +865,7 @@ app.post("/api/community/find", requireUser, async (req, res, next) => {
     if (messages[messages.length - 1].role !== "user") return res.status(400).json({ error: "bad_turns" });
     for (let i = messages.length - 1; i > 0; i--) if (messages[i].role === messages[i - 1].role) { messages[i - 1].content += "\n\n" + messages[i].content; messages.splice(i, 1); }
     const loc = b.loc || {}, place = [loc.name, loc.admin1, loc.cc].map(x => tidy(x, 60).toLowerCase()).join("|");
-    await localRun(req, res, { system: localSystem(b), messages, loc, cacheKey: turns.length ? "" : "local_" + hashKey(MODELS.default, first.toLowerCase(), place, tidy(b.faith, 40), tidy(b.branch, 40)) });
+    await localRun(req, res, { system: localSystem(b), messages, loc, mustSearch: !turns.length, cacheKey: turns.length ? "" : "local_" + hashKey(MODELS.default, first.toLowerCase(), place, tidy(b.faith, 40), tidy(b.branch, 40)) });
   } catch (e) { next(e); }
 });
 /* what is happening at one place: asked when the person opens it, kept three days and shared by everyone who chose that place */
@@ -871,7 +873,7 @@ app.post("/api/community/center", requireUser, async (req, res, next) => {
   try {
     const b = req.body || {}, name = tidy(b.name, 120), address = tidy(b.address, 200), site = httpUrl(b.website); if (!name) return res.status(400).json({ error: "no_name" });
     const ask = `Tell me what is happening at ${name}${address ? " (" + address + ")" : ""}${site ? ", website " + site : ""}. I want its regular weekly programs with days and times (Friday prayer if it is a mosque, classes, youth and family programs), any special events in the coming weeks, its phone number and opening hours, and its own donation page if it has one. List only this one place.`;
-    await localRun(req, res, { system: localSystem(b), messages: [{ role: "user", content: ask }], loc: b.loc || {}, cacheKey: "center_" + hashKey(MODELS.default, name.toLowerCase(), address.toLowerCase()) });
+    await localRun(req, res, { system: localSystem(b), messages: [{ role: "user", content: ask }], loc: b.loc || {}, mustSearch: true, cacheKey: "center_" + hashKey(MODELS.default, name.toLowerCase(), address.toLowerCase()) });
   } catch (e) { next(e); }
 });
 
