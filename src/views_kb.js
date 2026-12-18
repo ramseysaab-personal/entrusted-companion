@@ -177,6 +177,7 @@ function viewRemember() {
   const list = carryList();
   return `${prayerCard()}
   ${sugPrayerCard()}
+  ${typeof pinnedTop === "function" ? pinnedTop("remember") : ""}
   ${duasSection()}
   <section class="card"><p class="kick">Remembrance with a counter</p><p class="muted small" style="margin:4px 0 6px">Tasbīḥ and short words to carry through your day. Open one to hear how it is said, and count as you say it.</p>
   ${list.map(carryRow).join("")}</section>

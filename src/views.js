@@ -158,10 +158,10 @@ function viewBook() {
   return `${BOOK_SEG("book")}<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
   <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. Reflect with us for 10 days. Each session is less than an hour, ending with a verse to hold, a few honest questions, and one small practice.</p>
   <p class="muted small" style="margin-top:8px">${svg("play", 12, 2)} Open a day and tap any chapter to listen in the app.</p></div>
-  <div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, its audiobook and this app are still in draft mode. Thank you for reading early. Please provide feedback and your ideas to share the book and app.</p></div>
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
   <span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.title)}</span><span class="muted small">Day ${d.day} · Listen ${esc(d.listen || "")}</span></span>${svg("chev", 18)}</a>`).join("")}
   <section class="card" style="padding-top:6px;padding-bottom:6px">${tvHelp(null, 0)}</section>
+  <div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, its audiobook and this app are still in draft mode. Thank you for reading early. Please provide feedback and your ideas to share the book and app.</p></div>
   ${pageFbRow("book", "The book’s main page")}
   <p class="note">Missed a day? Return is the practice. Pick up where you are.</p>`;
 }
@@ -180,11 +180,11 @@ function viewDay(d) {
   ${d.before_you_begin ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Before you begin</p><p style="margin-top:6px">${esc(d.before_you_begin)}</p></div>` : ""}
   <section class="card"><p class="kick">Carry these lessons</p>${d.lessons.map(l => `<div class="lesson"><b>${esc(l.title)}.</b> ${esc(l.text)}</div>`).join("")}</section>
   ${typeof dayWords === "function" ? dayWords(d.day) : ""}
-  ${typeof dayRefs === "function" ? dayRefs(d.day) : ""}
   ${verse}</div><div class="rd-side">
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Ask yourself</p>
   ${d.questions.map(q => `<div class="row" style="align-items:flex-start"><p class="sp">${esc(q)}</p><button class="mini" data-act="writeprompt" data-p="${esc(q)}">Write</button></div>`).join("")}</section>
   <div class="soft"><p class="kick" style="color:var(--ol800)">Practice today</p><p style="margin-top:6px">${esc(d.practice)}</p></div>
+  ${typeof dayRefs === "function" ? dayRefs(d.day) : ""}
   ${pageFbRow("day-" + d.day, `Day ${d.day} · ${d.title}`)}
   ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}</div></div>`;
 }

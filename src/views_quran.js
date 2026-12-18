@@ -38,6 +38,7 @@ function viewStudy(n) {
   <section class="card fcol"><p class="kick">Key topics</p><p>${esc(x.summary)}</p></section>
   <section class="card fcol"><p class="kick">Lessons for your life</p><p>${esc(x.lessons)}</p></section>
   <section class="card fcol"><p class="kick">Focus verses · ${esc(x.focus)}</p><blockquote class="pv" id="sf" data-r="${esc(x.focus)}"><p class="dots"></p></blockquote><button class="vref" data-act="goverse" data-r="${esc(x.focus)}" style="align-self:flex-start">Read ${esc(x.focus)} in the surah</button></section>
+  ${typeof tafSection === "function" ? tafSection(x) : ""}
   <section class="card fcol"><p class="kick">Great thinkers and the book</p><p>${esc(x.thinkers)}</p>
     ${x.q ? `<blockquote class="pv"><p>“${esc(x.q)}”</p><p class="muted small">${esc(x.by)}${q && q.work ? " · " + esc(q.work) : ""}</p></blockquote>` : ""}
     ${ch ? `<a class="pcard" href="#day-${ch.day}" data-act="listen-at" data-d="${ch.day}" data-t="${secs(ch.start)}" style="border-top:1px solid var(--line);padding-top:10px"><span style="color:var(--ol600)">${svg("play", 18)}</span><span class="sp"><span class="kick">In the book</span><span class="pl">Chapter ${ch.n} · ${esc(ch.t)}</span><span class="muted small">Listen from Day ${ch.day}, ${esc(ch.start)}</span></span></a>` : x.theme ? `<p class="muted small">In the book: ${esc(x.theme)}</p>` : ""}</section>
@@ -283,7 +284,7 @@ document.addEventListener("toggle", ev => { const d = ev.target; if (d.classList
 function scrollVerse() { const v = S.vsel; if (!v) return; const el = $(`#v-${v.s}-${v.a}`); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("hl"); setTimeout(() => el.classList.remove("hl"), 1800); } }
 function wireQuran(r) {
   if (r !== "write") S.wctx = null;
-  if (r.startsWith("study-")) fillStudy();
+  if (r.startsWith("study-")) { fillStudy(); if (typeof tafLoad === "function") tafLoad(); }
   if (r.startsWith("surah-")) setTimeout(scrollVerse, 30);
 
 }

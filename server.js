@@ -711,6 +711,113 @@ app.get("/data/quran.json", (req, res, next) => {
 // Open this to check the connection: it shows no keys or text, only the state.
 app.get("/api/quran/status", (req, res) => res.json({ provider: "Quran Foundation Content API", env: QF.prelive ? "prelive" : "production", configured: qfState.status !== "off", status: qfState.status, detail: qfState.detail, translation: qfState.translationName || QF.translation, verses: qfState.data ? qfState.data.verses.length : 0, builtAt: qfState.builtAt }));
 
+/* ---------------- Tafsir from Quran Foundation (Content API) ----------------
+   The Qur'an study guides show a few lines of a scholar's commentary on the guide's focus verse.
+   The server asks the Content API for it (GET /tafsirs/{id}/by_ayah/{verse}), keeps only a short
+   excerpt, and stores that in app_cache for no more than a week, as the developer terms ask.
+   It uses its own token, with the tafsir scope, so a refusal here can never disturb the Qur'an text.
+   QF_TAFSIR_ORDER (optional) is the order of the scholars offered, as name fragments: "kathir,maarif,tazkir". */
+const TAF = {
+  scopes: [...new Set([env.QF_TAFSIR_SCOPE || "content.tafsirs.read", "content"])], scope: "", token: null,
+  order: (env.QF_TAFSIR_ORDER || "kathir,maarif,tazkir").split(",").map(x => x.trim().toLowerCase()).filter(Boolean),
+  list: null, listAt: 0, mem: new Map(), state: "not used yet", ready: false,
+};
+async function tafAuth(force) {
+  if (!force && TAF.token && TAF.token.exp > Date.now() + 60_000) return TAF.token.value;
+  let last = "no token";
+  for (const scope of TAF.scope ? [TAF.scope] : TAF.scopes) {
+    const r = await fetch(QF.auth + "/oauth2/token", {
+      method: "POST",
+      headers: { Authorization: "Basic " + Buffer.from(QF.id + ":" + QF.secret).toString("base64"), "Content-Type": "application/x-www-form-urlencoded" },
+      body: "grant_type=client_credentials&scope=" + encodeURIComponent(scope),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.access_token) { TAF.scope = scope; TAF.token = { value: j.access_token, exp: Date.now() + (+j.expires_in || 3600) * 1000 }; return TAF.token.value; }
+    last = `token ${r.status} ${j.error || ""} ${j.error_description || ""} (scope ${scope})`.replace(/\s+/g, " ").trim();
+  }
+  throw new Error(last);
+}
+async function tafGet(p, tries = 2) {
+  for (let i = 0; ; i++) {
+    const r = await fetch(QF.api + "/content/api/v4" + p, { headers: { "x-auth-token": await tafAuth(), "x-client-id": QF.id, Accept: "application/json" } });
+    if (r.ok) return r.json();
+    if (r.status === 401 && i === 0) { TAF.token = null; continue; }
+    if ((r.status === 429 || r.status >= 500) && i < tries) { await new Promise(res => setTimeout(res, 500 * 2 ** i + Math.random() * 300)); continue; }
+    throw new Error(`${p} → ${r.status} ${(await r.text()).slice(0, 160)}`);
+  }
+}
+const tafNorm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
+async function tafList() {
+  if (TAF.list && Date.now() - TAF.listAt < 864e5) return TAF.list;
+  const j = await tafGet("/resources/tafsirs?language=en");
+  const en = (j.tafsirs || []).filter(t => /english/i.test(t.language_name || "")).map(t => ({ id: +t.id, name: String((t.translated_name && t.translated_name.name) || t.name || "Tafsir").trim(), author: String(t.author_name || "").trim(), slug: String(t.slug || "") }));
+  if (!en.length) throw new Error("the Content API listed no English tafsir");
+  const rank = t => { const n = tafNorm(t.name + " " + t.slug), i = TAF.order.findIndex(o => n.includes(tafNorm(o))); return i < 0 ? 99 : i; };
+  const known = en.filter(t => rank(t) < 99).sort((a, b) => rank(a) - rank(b) || a.id - b.id);
+  TAF.list = known.length ? known : en.slice(0, 3); TAF.listAt = Date.now();
+  return TAF.list;
+}
+const TAF_ENT = { nbsp: " ", amp: "&", quot: '"', apos: "’", lt: "<", gt: ">", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", mdash: "—", ndash: "–", hellip: "…" };
+const tafEnt = s => s.replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&([a-z]+);/gi, (m, n) => TAF_ENT[n.toLowerCase()] ?? m);
+/* The opening of a commentary: whole paragraphs until there are a few lines, the last one closed at the end of a sentence.
+   Headings and Arabic lines are kept in their place and not counted. Nothing is reworded. */
+function tafExcerpt(html, min = 420, max = 780) {
+  let s = String(html || "").replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, "").replace(/<sup[^>]*>[\s\S]*?<\/sup>/gi, "");
+  s = s.replace(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/gi, "\n\u0001$1\n").replace(/<\/(p|div|li|blockquote|tr)>|<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "");
+  const all = tafEnt(s).split(/\n+/).map(x => x.replace(/[ \t\r\u00a0]+/g, " ").trim()).filter(x => x && x !== "\u0001");
+  const paras = []; let n = 0, i = 0, cut = false;
+  for (; i < all.length && n < min; i++) {
+    const h = all[i][0] === "\u0001", t = h ? all[i].slice(1).trim() : all[i]; if (!t) continue;
+    if (h) { paras.push({ h: 1, t: t.slice(0, 200) }); continue; }
+    const bare = t.replace(/\s/g, ""), ar = (bare.match(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g) || []).length > bare.length * 0.5;
+    if (ar) { if (t.length <= 600) paras.push({ ar: 1, t }); continue; }
+    if (n + t.length > max) {
+      const room = Math.max(max - n, 160), head = t.slice(0, room), ends = [...head.matchAll(/[.!?]["’”)\]]*(?=\s)/g)];
+      const end = ends.length ? ends[ends.length - 1].index + ends[ends.length - 1][0].length : 0;
+      paras.push({ t: end >= 80 ? head.slice(0, end) + " …" : head.replace(/\s+\S*$/, "") + " …" }); cut = true; i++; break;
+    }
+    paras.push({ t }); n += t.length;
+  }
+  while (paras.length && (paras[paras.length - 1].h || paras[paras.length - 1].ar)) paras.pop(); /* never end on a heading or an Arabic line with nothing after it */
+  return { paras, more: cut || i < all.length };
+}
+async function tafVerse(src, key) {
+  const ck = `qf_tafsir_${QF.prelive ? "prelive" : "live"}_${src.id}_${key}`, week = 7 * 864e5;
+  const hit = TAF.mem.get(ck); if (hit && Date.now() - hit.at < week) return hit.v;
+  if (!TAF.ready) { await q(`CREATE TABLE IF NOT EXISTS app_cache (key text PRIMARY KEY, value jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())`); TAF.ready = true; }
+  const { rows } = await q(`SELECT value, updated_at FROM app_cache WHERE key = $1`, [ck]);
+  if (rows[0] && Date.now() - new Date(rows[0].updated_at).getTime() < week) { TAF.mem.set(ck, { at: new Date(rows[0].updated_at).getTime(), v: rows[0].value }); return rows[0].value; }
+  const pick = j => (j && (j.tafsir || (Array.isArray(j.tafsirs) ? j.tafsirs[0] : null))) || {};
+  let t = pick(await tafGet(`/tafsirs/${src.id}/by_ayah/${key}`)), group = Object.keys(t.verses || {});
+  /* some commentaries cover several verses at once and carry the words on the first verse of the group */
+  if (!String(t.text || "").trim() && group.length && group[0] !== key) { const t2 = pick(await tafGet(`/tafsirs/${src.id}/by_ayah/${group[0]}`)); if (String(t2.text || "").trim()) t = t2; }
+  const num = k => +String(k).split(":")[1] || 0;
+  const v = { ...tafExcerpt(t.text), verses: group.filter(k => /^\d+:\d+$/.test(k)).sort((a, b) => num(a) - num(b)), slug: String(t.slug || src.slug || "") };
+  if (v.paras.length) await q(`INSERT INTO app_cache (key, value, updated_at) VALUES ($1, $2, now()) ON CONFLICT (key) DO UPDATE SET value = $2, updated_at = now()`, [ck, JSON.stringify(v)]);
+  if (TAF.mem.size > 3000) TAF.mem.clear();
+  TAF.mem.set(ck, { at: v.paras.length ? Date.now() : Date.now() - week + 3600e3, v }); /* an empty answer is asked again after an hour */
+  return v;
+}
+app.get("/api/tafsir", requireUser, async (req, res) => {
+  const m = /^(\d{1,3}):(\d{1,3})$/.exec(String(req.query.key || ""));
+  if (!m || +m[1] < 1 || +m[1] > 114 || +m[2] < 1 || +m[2] > 286) return res.status(400).json({ error: "bad_key" });
+  const key = `${+m[1]}:${+m[2]}`;
+  if (qfState.status === "off") return res.json({ ok: false, reason: "not_configured", key });
+  try {
+    const list = await tafList(), src = list.find(t => t.id === +req.query.id) || list[0], v = await tafVerse(src, key);
+    TAF.state = "working";
+    res.set("Cache-Control", "private, max-age=3600").json({
+      ok: true, key, sources: list.map(t => ({ id: t.id, name: t.name, author: t.author })), source: { id: src.id, name: src.name, author: src.author },
+      paras: v.paras, more: v.more, verses: v.verses, url: v.slug ? `https://quran.com/${key}/tafsirs/${encodeURIComponent(v.slug)}` : `https://quran.com/${m[1]}/${m[2]}`,
+    });
+  } catch (e) {
+    TAF.state = String(e.message || e).slice(0, 240); console.error("Tafsir:", TAF.state);
+    res.json({ ok: false, reason: "unavailable", key });
+  }
+});
+// Open this to check the tafsir connection: it shows no keys or text, only the state.
+app.get("/api/tafsir/status", (req, res) => res.json({ provider: "Quran Foundation Content API", configured: qfState.status !== "off", scope: TAF.scope || "(none granted yet)", state: TAF.state, scholars: (TAF.list || []).map(t => t.name) }));
+
 app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (/\.html$|platform\.js$|version\.json$|manifest\.webmanifest$/.test(p)) res.set("Cache-Control", "no-cache"); } }));
 app.use("/api", (req, res) => res.status(404).json({ error: "not_found" }));
 

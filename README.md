@@ -201,3 +201,17 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - Each virtue lists the verses that teach it (its own verse list plus the verse index).
 - Every reference opens that verse in the Qur'an reader.
 
+## Tafsir in the Qur'an study guides
+
+- Each study guide has a section, "From the scholars · Tafsīr": the opening lines of a scholar's commentary on the guide's focus verse, the scholar named, with a link to the rest on Quran.com. The app and the Companion write none of it and reword none of it.
+- The words come from the Quran Foundation Content API (`GET /tafsirs/{id}/by_ayah/{verse}`), asked for by the server at `/api/tafsir?key=2:255` with the same `QF_CLIENT_ID` and `QF_CLIENT_SECRET`. It needs the `content.tafsirs.read` scope (or the older `content`); the server asks for its own token for this, so a refusal can never disturb the Qur'an text.
+- Only the short excerpt is kept (table `app_cache`, at most a week, as the developer terms ask).
+- Scholars offered: the English commentaries the API lists, in the order of `QF_TAFSIR_ORDER` (default `kathir,maarif,tazkir`: Ibn Kathir, Ma'arif al-Qur'an, Tazkirul Qur'an). The first is shown first; a reader's choice is remembered.
+- To check the connection, open `/api/tafsir/status` after opening one study guide. It shows the scope granted, the scholars found, and the last error if there was one. No keys or text.
+- Claude's preview has no server, so the section shows a note there and the text shows only in the published app.
+
+## Feedback and share on guide pages
+
+- The feedback form ("Was this helpful?") is on the book page, every day, every virtue, each of the Seven Truths, every Qur'an study guide and each "Learn the 5 daily prayers" page. The share link sits under it on all of those but the book page (`pageFoot` in `src/views_share.js`).
+- On Prayers, pinned items sit under "Suggested now" so the prayer times and the suggestion stay first.
+
