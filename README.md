@@ -182,3 +182,22 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - Thumbs up and down sit under every Companion reply, on the book's main page and at the end of each reading day (`pageFbRow`). All of it goes to `POST /api/feedback` and the `app_feedback` table, and is read in the admin console (`/admin`, Feedback), where each item can be marked done.
 - Email on new feedback is optional: set `RESEND_API_KEY` and `FEEDBACK_EMAIL` in Replit Secrets (`notifyFeedback` in `server.js`). The email carries the rating, the kind of problem and the person's note, never a reply or journal text.
 
+## Tasks
+
+- A task can be added from the home screen ("New task" beside My tasks, or the "Add new task or to do" chip) and from My Tasks ("Add several tasks and plan"). All three open the task box, which starts as a numbered list.
+- On send, each line is sorted into a task, a note about the task above it, or journal writing (`taskSort` in `src/views_journal.js`). List lines are tasks by rule; plain lines are sorted by the Companion when it is available, and by a simple rule when it is not. Nothing is reworded.
+- Tasks only: they join today's journal entry (or a new one). With journal writing: a new journal entry opens with that writing as "My day" and the tasks step already done.
+- The journal's tasks step also starts at "1. ".
+
+## Pin, folder, save: the same three icons everywhere
+
+- Every study page, prayer screen, word of remembrance and chat card carries the same icons: pin to the top, add to a folder (shown once saved), save for later (`markIcons`, `entryIcons`).
+- Pinned pages show first on their part of the app: Prayers, Virtues, the Qur'an page, the book page (`pinnedTop`). A pinned chat still shows first on the Chat home.
+- Every prayer, passage and guided sitting opens on its own screen (`#pl-<id>`, `#pg-<id>`) so it can be saved, filed and pinned.
+
+## Qur'an references
+
+- Each reading day lists every Qur'an verse its chapters cite, by chapter, and the surahs the book names as a whole (`src/views_refs.js`, data in `src/content/day_refs.json`). The list is verse numbers only; it was produced from the manuscript on 18 December 2026 and should be regenerated when the book changes.
+- Each virtue lists the verses that teach it (its own verse list plus the verse index).
+- Every reference opens that verse in the Qur'an reader.
+

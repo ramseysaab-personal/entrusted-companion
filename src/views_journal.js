@@ -85,7 +85,8 @@ function entryBody(e) {
 }
 function entryTools(e) {
   if (e.kind === "identity" || (S.edit && S.edit.id === e.id)) return "";
-  return `<div class="row etools">${canEditEntry(e) ? `<button class="mini" data-act="edit-entry" data-id="${e.id}">${svg("edit", 13)} Edit</button>` : ""}${e.edited ? `<span class="muted small sp" style="text-align:right">Edited</span>` : ""}</div>`;
+  const inner = `${canEditEntry(e) ? `<button class="mini" data-act="edit-entry" data-id="${e.id}">${svg("edit", 13)} Edit</button>` : ""}${e.edited ? `<span class="muted small sp" style="text-align:right">Edited</span>` : ""}`;
+  return inner.trim() ? `<div class="row etools">${inner}</div>` : "";
 }
 function userBubble(e, m, last) {
   if (S.edit && S.edit.id === e.id && String(S.edit.t) === String(m.t)) return editBox(e, m.content, m.step && JSTEP[m.step] ? JSTEP[m.step].t.toLowerCase() : "your message");

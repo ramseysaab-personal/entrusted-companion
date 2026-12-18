@@ -180,6 +180,7 @@ function viewDay(d) {
   ${d.before_you_begin ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Before you begin</p><p style="margin-top:6px">${esc(d.before_you_begin)}</p></div>` : ""}
   <section class="card"><p class="kick">Carry these lessons</p>${d.lessons.map(l => `<div class="lesson"><b>${esc(l.title)}.</b> ${esc(l.text)}</div>`).join("")}</section>
   ${typeof dayWords === "function" ? dayWords(d.day) : ""}
+  ${typeof dayRefs === "function" ? dayRefs(d.day) : ""}
   ${verse}</div><div class="rd-side">
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Ask yourself</p>
   ${d.questions.map(q => `<div class="row" style="align-items:flex-start"><p class="sp">${esc(q)}</p><button class="mini" data-act="writeprompt" data-p="${esc(q)}">Write</button></div>`).join("")}</section>
@@ -271,6 +272,7 @@ function viewVirtue(v) {
       ${x.life.length ? `<p class="kick" style="color:var(--ol800);margin-top:10px">The life that shows it</p>${x.life.map(p => `<p>${rich(p)}</p>`).join("")}` : ""}
       ${x.land.map(l => `<p class="serif" style="font-size:20px;font-style:italic;color:var(--ink);text-align:center;margin-top:12px">${esc(l)}</p>`).join("")}`).join("")}
   </article>` : ""}
+  ${typeof virtueRefs === "function" ? virtueRefs(v) : ""}
   ${virtueExtras(v)}
   ${(() => { const cs = (v.watch || []).map(w => ({ ...CHAP[w.n], sec: w.sec, q: w.q })).filter(c => c.n && ytLink(c.day, c.start)); return cs.length ? `<article class="card" style="display:flex;flex-direction:column;gap:4px"><p class="kick">Watch for it in the book</p>
     <div>${cs.map(c => `<details class="wch"><summary class="seg" style="align-items:center;cursor:pointer;list-style:none"><span class="sp"><b style="font-weight:600;color:var(--ink)">Chapter ${c.n}</b> · ${esc(c.t)}${c.sec ? `<span class="muted small" style="display:block">${esc(c.sec)}</span>` : ""}</span><span class="muted small">Day ${c.day}</span><span class="chev" aria-hidden="true">${svg("chev", 14)}</span></summary>
