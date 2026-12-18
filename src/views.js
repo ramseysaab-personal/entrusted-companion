@@ -14,7 +14,7 @@ ${installTip()}
 <div class="card composer">
   <span style="font-size:17px;font-weight:600;color:var(--ink)">What’s on your mind and heart today?</span>
   <a href="#write" class="fakein" aria-label="Start a new entry"><span class="sp">Tell me about your day, a gratitude, a challenge, what’s ahead. Ask anything about your life, the Qur’an or the Entrusted book.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
-  <div class="chips">${identityEntry() ? "" : `<button class="chip gold" data-act="who">Who am I?</button>`}<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
+  <div class="chips">${identityEntry() ? "" : `<button class="chip gold" data-act="who">Who am I?</button>`}<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button><button class="chip gold" data-act="tasks-new">${svg("check", 13, 2.2)} Add new task or to do</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
 </div>
 ${pins.length ? `<section class="home-list" aria-label="Pinned"><p class="kick" style="margin:2px 0 6px;display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pins.map(entryRow).join("")}</section>` : ""}
 ${homeTasks()}
@@ -43,13 +43,14 @@ function entryRow(e) {
 }
 
 function viewWrite() {
-  return `<div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p><button class="chip${S.draftKind === "journal" ? " gold" : " out"}" data-act="kind-journal" aria-pressed="${S.draftKind === "journal" ? "true" : "false"}">${S.draftKind === "journal" ? svg("check", 13, 2.4) : svg("edit", 13)} Journal entry</button></div>
+  return `<div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p>${S.draftKind === "tasks" ? `<span class="chip gold">${svg("check", 13, 2.4)} Tasks</span>` : `<button class="chip${S.draftKind === "journal" ? " gold" : " out"}" data-act="kind-journal" aria-pressed="${S.draftKind === "journal" ? "true" : "false"}">${S.draftKind === "journal" ? svg("check", 13, 2.4) : svg("edit", 13)} Journal entry</button>`}</div>
 ${S.draftKind === "journal" ? `<p class="muted small">Start with your day. Gratitude, self-awareness, character and your tasks follow, one step at a time.</p>` : ""}
 ${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
-<label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">What’s on your mind and heart today?</label>
+<label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">${S.draftKind === "tasks" ? "What do you need to do?" : "What’s on your mind and heart today?"}</label>
+${S.draftKind === "tasks" ? `<p class="muted small">One task on each line. Under a task you can write more about it. If you also write about your day, your Companion starts a journal entry with these tasks already in it.</p>` : ""}
 <div class="cbox">
-  <textarea id="w-text" placeholder="Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion.">${esc(S.draft)}</textarea>
+  <textarea id="w-text" placeholder="${S.draftKind === "tasks" ? "1. Your first task" : "Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion."}">${esc(S.draft)}</textarea>
   ${photoPending()}
   ${S.draftFolder && fGet(S.draftFolder) ? `<span class="chip out cfold">${svg("folder", 13)} ${esc(fGet(S.draftFolder).name)}<button type="button" data-act="f-draft-clear" aria-label="Don’t file this entry" style="border:0;background:none;color:inherit;padding:0 0 0 2px;display:inline-flex">${svg("x", 13, 2.2)}</button></span>` : ""}
   <div class="cbar" role="toolbar" aria-label="Add to your entry">${photoAddButton()}<button type="button" class="fb" data-act="f-file" data-draft="1" aria-label="File this entry in a folder" title="File in a folder" aria-pressed="${S.draftFolder && fGet(S.draftFolder) ? "true" : "false"}">${svg("folder", 21)}</button>${fmtButtons("w-text")}
@@ -57,7 +58,7 @@ ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">
     <button class="send" data-act="save" aria-label="Send"${S.dict ? ' style="margin-left:4px"' : ""}>${svg("send", 20, 2)}</button></div>
 </div>
 <p id="mic-partial" class="muted" aria-live="polite"></p>
-<div><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
+<div${S.draftKind === "tasks" ? " hidden" : ""}><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
 ${S.wctx && S.wctx.prompts ? `<div class="chips" style="margin-bottom:8px">${S.wctx.prompts.map(p => `<button class="chip gold" data-act="wctx-prompt" data-p="${esc(p)}">${esc(p.replace(/[:\s]+$/, ""))}</button>`).join("")}</div>` : ""}
 <div class="chips">${[["What happened today", "Today "], ["I’m grateful for…", "I’m grateful for "], ["I’m struggling with…", "I’m struggling with "], ["I noticed in myself…", "I noticed in myself "], ["Tomorrow I want to…", "Tomorrow I want to "], ["A question for my Companion", "My question is: "], ["Ask the Qur’an", "What does the Qur’an say about "], ["Ask the book", "What does Entrusted say about "], ["Define a term", "What does the book mean by "]].map(([l, p]) => `<button class="chip" data-act="insert" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div></div>
 <p class="note" style="text-align:left;display:flex;align-items:center;gap:6px">${svg("lock", 14)} Private to you</p>`;
@@ -361,6 +362,7 @@ document.addEventListener("click", async ev => {
     case "writeprompt": S.draftPrompt = b.dataset.p; S.draft = ""; S.wctx = ctxFor(route()); location.hash = "#write"; break;
     case "save": {
       const text = ($("#w-text").value || "").trim(); if (!text) { toast(PHOTO.pending.length ? "Add a few words to go with your pictures." : "Write a few words first."); return; }
+      if (S.draftKind === "tasks") { await saveTasks(text); break; }
       if (PHOTO.busy) { toast("One moment. Your pictures are still being prepared."); return; }
       if (S.saving) return; /* a second tap while the first save is still on its way */
       const same = S.entries.find(x => x.text === text && Date.now() - x.created < 10 * 60 * 1000);

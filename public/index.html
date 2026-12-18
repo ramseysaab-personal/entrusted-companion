@@ -133,6 +133,7 @@ select.jsel{display:block;width:100%;min-height:48px;border:1px solid var(--line
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:18px;overflow:hidden;flex:none}.seg button{border:0;background:var(--surf);padding:0 12px;min-height:34px;font:600 13px/1 inherit;color:var(--muted)}.seg button[aria-pressed=true]{background:var(--ol100);color:var(--ol800)}
 .fl-media .ph{width:calc((100% - 16px)/3);height:auto;aspect-ratio:1}
 .flist .swp,.flist .swp-del{border-radius:0}
+.tn{display:block;font-size:13px;line-height:1.35;color:var(--muted);margin-top:1px;text-decoration:none}
 @media (max-width:420px){header.top h1.long{font-size:16px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;letter-spacing:0}}
 .markrow{justify-content:flex-end;gap:8px;flex-wrap:wrap}.markrow .mini,.mini[aria-pressed=true]{display:inline-flex;align-items:center;gap:5px}.mini[aria-pressed=true]{background:var(--ol100);border-color:transparent}
 .cbox{border:1px solid var(--line);background:var(--surf);border-radius:20px;display:flex;flex-direction:column}.cbox:focus-within{border-color:var(--ol600)}
@@ -351,7 +352,7 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="5916483062a5";</script>
+<script>window.BUILD_ID="cf2c55f68f9f";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=14bc24ac77"></script>
 <script>
@@ -924,7 +925,7 @@ function render() {
 let trail = [], navTab = false; const scrolls = {};
 document.addEventListener("click", ev => { if (ev.target.closest("#tabs a")) navTab = true; }, true);
 window.addEventListener("hashchange", () => {
-  if (location.hash === "#write") { if (!S.jfresh) S.draftKind = ""; S.jfresh = false; }
+  if (location.hash === "#write") { if (!S.jfresh) { S.draftKind = ""; if (/^\s*1\.?\s*$/.test(S.draft || "")) S.draft = ""; } S.jfresh = false; }
   const cur = route(), prev = lastRoute; S.restoreY = null;
   if (prev) scrolls[prev] = window.scrollY;
   if (navTab) trail = [];
@@ -986,7 +987,7 @@ ${installTip()}
 <div class="card composer">
   <span style="font-size:17px;font-weight:600;color:var(--ink)">What’s on your mind and heart today?</span>
   <a href="#write" class="fakein" aria-label="Start a new entry"><span class="sp">Tell me about your day, a gratitude, a challenge, what’s ahead. Ask anything about your life, the Qur’an or the Entrusted book.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
-  <div class="chips">${identityEntry() ? "" : `<button class="chip gold" data-act="who">Who am I?</button>`}<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
+  <div class="chips">${identityEntry() ? "" : `<button class="chip gold" data-act="who">Who am I?</button>`}<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button><button class="chip gold" data-act="tasks-new">${svg("check", 13, 2.2)} Add new task or to do</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="start" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div>
 </div>
 ${pins.length ? `<section class="home-list" aria-label="Pinned"><p class="kick" style="margin:2px 0 6px;display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pins.map(entryRow).join("")}</section>` : ""}
 ${homeTasks()}
@@ -1015,13 +1016,14 @@ function entryRow(e) {
 }
 
 function viewWrite() {
-  return `<div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p><button class="chip${S.draftKind === "journal" ? " gold" : " out"}" data-act="kind-journal" aria-pressed="${S.draftKind === "journal" ? "true" : "false"}">${S.draftKind === "journal" ? svg("check", 13, 2.4) : svg("edit", 13)} Journal entry</button></div>
+  return `<div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p>${S.draftKind === "tasks" ? `<span class="chip gold">${svg("check", 13, 2.4)} Tasks</span>` : `<button class="chip${S.draftKind === "journal" ? " gold" : " out"}" data-act="kind-journal" aria-pressed="${S.draftKind === "journal" ? "true" : "false"}">${S.draftKind === "journal" ? svg("check", 13, 2.4) : svg("edit", 13)} Journal entry</button>`}</div>
 ${S.draftKind === "journal" ? `<p class="muted small">Start with your day. Gratitude, self-awareness, character and your tasks follow, one step at a time.</p>` : ""}
 ${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
-<label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">What’s on your mind and heart today?</label>
+<label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">${S.draftKind === "tasks" ? "What do you need to do?" : "What’s on your mind and heart today?"}</label>
+${S.draftKind === "tasks" ? `<p class="muted small">One task on each line. Under a task you can write more about it. If you also write about your day, your Companion starts a journal entry with these tasks already in it.</p>` : ""}
 <div class="cbox">
-  <textarea id="w-text" placeholder="Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion.">${esc(S.draft)}</textarea>
+  <textarea id="w-text" placeholder="${S.draftKind === "tasks" ? "1. Your first task" : "Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion."}">${esc(S.draft)}</textarea>
   ${photoPending()}
   ${S.draftFolder && fGet(S.draftFolder) ? `<span class="chip out cfold">${svg("folder", 13)} ${esc(fGet(S.draftFolder).name)}<button type="button" data-act="f-draft-clear" aria-label="Don’t file this entry" style="border:0;background:none;color:inherit;padding:0 0 0 2px;display:inline-flex">${svg("x", 13, 2.2)}</button></span>` : ""}
   <div class="cbar" role="toolbar" aria-label="Add to your entry">${photoAddButton()}<button type="button" class="fb" data-act="f-file" data-draft="1" aria-label="File this entry in a folder" title="File in a folder" aria-pressed="${S.draftFolder && fGet(S.draftFolder) ? "true" : "false"}">${svg("folder", 21)}</button>${fmtButtons("w-text")}
@@ -1029,7 +1031,7 @@ ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">
     <button class="send" data-act="save" aria-label="Send"${S.dict ? ' style="margin-left:4px"' : ""}>${svg("send", 20, 2)}</button></div>
 </div>
 <p id="mic-partial" class="muted" aria-live="polite"></p>
-<div><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
+<div${S.draftKind === "tasks" ? " hidden" : ""}><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
 ${S.wctx && S.wctx.prompts ? `<div class="chips" style="margin-bottom:8px">${S.wctx.prompts.map(p => `<button class="chip gold" data-act="wctx-prompt" data-p="${esc(p)}">${esc(p.replace(/[:\s]+$/, ""))}</button>`).join("")}</div>` : ""}
 <div class="chips">${[["What happened today", "Today "], ["I’m grateful for…", "I’m grateful for "], ["I’m struggling with…", "I’m struggling with "], ["I noticed in myself…", "I noticed in myself "], ["Tomorrow I want to…", "Tomorrow I want to "], ["A question for my Companion", "My question is: "], ["Ask the Qur’an", "What does the Qur’an say about "], ["Ask the book", "What does Entrusted say about "], ["Define a term", "What does the book mean by "]].map(([l, p]) => `<button class="chip" data-act="insert" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div></div>
 <p class="note" style="text-align:left;display:flex;align-items:center;gap:6px">${svg("lock", 14)} Private to you</p>`;
@@ -1333,6 +1335,7 @@ document.addEventListener("click", async ev => {
     case "writeprompt": S.draftPrompt = b.dataset.p; S.draft = ""; S.wctx = ctxFor(route()); location.hash = "#write"; break;
     case "save": {
       const text = ($("#w-text").value || "").trim(); if (!text) { toast(PHOTO.pending.length ? "Add a few words to go with your pictures." : "Write a few words first."); return; }
+      if (S.draftKind === "tasks") { await saveTasks(text); break; }
       if (PHOTO.busy) { toast("One moment. Your pictures are still being prepared."); return; }
       if (S.saving) return; /* a second tap while the first save is still on its way */
       const same = S.entries.find(x => x.text === text && Date.now() - x.created < 10 * 60 * 1000);
@@ -3555,7 +3558,7 @@ function stepComposer(e, s) {
       <select id="j-virtue" class="jsel"><option value="">Choose one of the Forty Entrusted Virtues…</option>${VIRT.map(v => `<option value="${v.n}">${v.n}. ${esc(v.en)} · ${esc(v.ar)}</option>`).join("")}<option value="other">Other (my own)</option></select>
       <div id="j-vhint" class="jvh"></div></div>` : ""}
     ${fmtBar("j-text")}
-    <textarea id="j-text" class="big" style="min-height:170px" placeholder="${esc(s.ph || "")}"></textarea>
+    <textarea id="j-text" class="big" style="min-height:170px" placeholder="${esc(s.ph || "")}">${s.k === "tasks" ? "1. " : ""}</textarea>
     ${s.foot ? `<p class="serif" style="font-style:italic;color:var(--ol800)">${esc(s.foot)}</p>` : ""}
     <div class="row"><button class="btn sp" data-act="jstep-save" data-id="${e.id}" data-k="${s.k}">Save this step</button><button class="btn sec" data-act="jstep-cancel" style="width:auto">Cancel</button></div></section>`;
 }
@@ -3567,7 +3570,7 @@ function tasksCard(e) {
     <p class="serif" style="font-style:italic;color:var(--ol800);margin-top:4px">If only half of this gets done, I am still aligned.</p>
     <button class="mini" data-act="jstep" data-id="${e.id}" data-k="tasks" style="align-self:flex-start">${svg("plus", 13)} Add tasks</button></section>`;
 }
-const taskRow = (e, t, i, home) => `<div class="jt${t.done ? " done" : ""}"><input type="checkbox" data-jtask="${i}" data-id="${e.id}"${t.done ? " checked" : ""} aria-label="${esc(t.text)}">${home ? `<a class="sp tt" href="#entry-${e.id}">${esc(t.text)}</a>` : `<span class="sp tt">${esc(t.text)}</span>`}<button class="jx" data-act="jtask-edit" data-id="${e.id}" data-i="${i}" aria-label="Edit this task">${svg("edit", 14)}</button><button class="jx" data-act="jtask-del" data-id="${e.id}" data-i="${i}" aria-label="Delete this task">${svg("x", 14)}</button></div>`;
+const taskRow = (e, t, i, home) => `<div class="jt${t.done ? " done" : ""}"><input type="checkbox" data-jtask="${i}" data-id="${e.id}"${t.done ? " checked" : ""} aria-label="${esc(t.text)}">${home ? `<a class="sp tt" href="#entry-${e.id}">${esc(t.text)}${t.note ? `<span class="tn">${esc(t.note)}</span>` : ""}</a>` : `<span class="sp tt">${esc(t.text)}${t.note ? `<span class="tn">${esc(t.note)}</span>` : ""}</span>`}<button class="jx" data-act="jtask-edit" data-id="${e.id}" data-i="${i}" aria-label="Edit this task">${svg("edit", 14)}</button><button class="jx" data-act="jtask-del" data-id="${e.id}" data-i="${i}" aria-label="Delete this task">${svg("x", 14)}</button></div>`;
 /* Home: open tasks from recent journal entries */
 function homeTasks() {
   /* Open tasks from every recent entry. A finished task stays, crossed off, until a new journal entry is started. */
@@ -3575,7 +3578,7 @@ function homeTasks() {
   for (const e of S.entries) { if (e.created < cut) continue; (e.tasks || []).forEach((t, i) => { if (!t.done || (t.doneAt || 0) > lastJ) { rows.push(taskRow(e, t, i, true)); if (t.done) done++; } });
     if (typeof checkRows === "function") checkRows(e, lastJ).forEach(x => { rows.push(x.html); if (x.done) done++; }); }
   if (!rows.length) return "";
-  return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><div class="row" style="align-items:center"><p class="kick sp">My tasks</p>${done ? `<span class="muted small">${done} of ${rows.length} done</span>` : ""}</div>
+  return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><div class="row" style="align-items:center"><p class="kick sp">My tasks</p>${done ? `<span class="muted small">${done} of ${rows.length} done</span>` : ""}<button class="mini" data-act="tasks-new">${svg("plus", 13)} New task</button></div>
     ${rows.slice(0, 40).join("")}
     <p class="note" style="text-align:left;margin-top:4px">Tap a task to open its journal entry. Finished tasks stay here, crossed off, until you start a new journal entry.</p></section>`;
 }
@@ -3614,7 +3617,7 @@ function userBubble(e, m, last) {
 function syncStep(e, m) { /* after a step message is written or edited, keep the checklist in step with it */
   if (m.step !== "tasks") return;
   const old = e.tasks || []; const mine = old.filter(t => t.src === m.t), rest = old.filter(t => t.src !== m.t);
-  e.tasks = rest.concat(jLines(m.content).map(text => { const was = mine.find(t => t.text === text); return { text, done: !!(was && was.done), src: m.t }; }));
+  e.tasks = rest.concat(jLines(m.content).map(text => { const was = mine.find(t => t.text === text); return { text, done: !!(was && was.done), src: m.t, ...(was && was.note ? { note: was.note } : {}), ...(was && was.doneAt ? { doneAt: was.doneAt } : {}) }; }));
 }
 /* saved entries, for the Search page */
 function savedSection() {
@@ -3634,6 +3637,7 @@ document.addEventListener("click", async ev => {
   const a = b.dataset.act, e = b.dataset.id && byId(b.dataset.id);
   const focus = sel => setTimeout(() => { const t = document.querySelector(sel); if (t) { t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (x) {} t.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 40);
   switch (a) {
+    case "tasks-new": { const w = document.querySelector("#w-text"); S.draftKind = "tasks"; S.draftPrompt = ""; S.wctx = null; if (!String(S.draft || "").trim()) S.draft = "1. "; S.taskBack = location.hash === "#write" ? "#chat" : location.hash || "#chat"; S.jfresh = location.hash !== "#write"; if (location.hash === "#write") render(); else location.hash = "#write"; setTimeout(() => { const t = document.querySelector("#w-text"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 120); break; }
     case "journal-new": S.draftKind = "journal"; S.draftPrompt = ""; S.jfresh = location.hash !== "#write"; location.hash = "#write"; if (!S.jfresh) render(); break;
     case "jtask-del": if (e && e.tasks) { e.tasks.splice(+b.dataset.i, 1); await Store.putEntry(e); toast("Task removed."); render(); } break;
     case "journal-off": if (e) { e.mode = null; e.jauto = false; e.offer = e.offer0 || "Would you like to reflect on it together?"; if (S.jstep && S.jstep.id === e.id) S.jstep = null; await Store.putEntry(e); } break;
@@ -3642,7 +3646,7 @@ document.addEventListener("click", async ev => {
     case "jstep": if (e && b.dataset.k !== "day") { if (!isJournal(e)) { e.mode = "journal"; e.j = e.j || {}; } S.jstep = { id: e.id, k: b.dataset.k }; S.edit = null; render(); focus("#j-text"); } break;
     case "jstep-cancel": S.jstep = null; render(); break;
     case "jstep-save": {
-      const t = document.querySelector("#j-text"); const v = (t && t.value || "").trim(); if (!e) return; if (!v) { toast("Write a few words first."); return; }
+      const t = document.querySelector("#j-text"); const v = (t && t.value || "").trim(); if (!e) return; if (!v || (b.dataset.k === "tasks" && !jLines(v).length)) { toast(b.dataset.k === "tasks" ? "Write your first task after the 1." : "Write a few words first."); return; }
       const k = b.dataset.k, now = Date.now(); e.j = e.j || {}; e.j[k] = { t: now }; e.thread = e.thread || [];
       const m = { role: "user", content: v, t: now, step: k };
       if (k === "character") { const sel = document.querySelector("#j-virtue"), own = document.querySelector("#j-vown"); if (sel && +sel.value) m.virtue = +sel.value; else if (sel && sel.value === "other" && own && own.value.trim()) m.theme = own.value.trim().slice(0, 80); }
@@ -3721,6 +3725,66 @@ document.addEventListener("click", async ev => {
   }
   await Store.putEntry(e); toast("Task updated."); render();
 });
+
+/* ----- Many tasks at once -----
+   The task box takes a list (it starts at "1. "), notes under a task, and sometimes a whole journal entry.
+   Each line is sorted into: a task, a note about the task above it, or journal writing.
+   Lists are sorted by rule; lines of plain writing are sorted by the Companion when it is available.
+   Nothing is reworded: tasks and journal text are the person's own lines.
+   Only tasks  -> they join today's journal entry (or a new one), and the person goes back where they were.
+   With journal writing -> a new journal entry opens with that writing as "My day" and the tasks step already done. */
+function taskLines(text) {
+  return String(text || "").split("\n").map(l => { const m = l.match(/^(\s*)((?:[-*•▢☐□○]|\d+[.)])\s*)?(?:\[[ xX]?\]\s*)?(.*)$/); return { indent: m[1].length, marked: !!m[2], text: m[3].trim() }; }).filter(x => x.text);
+}
+function taskGuess(x, prev) { /* without the Companion: a list line is a task; a short plain line is a task or a note; longer writing is journal */
+  if (x.marked) return "task"; const words = x.text.split(/\s+/).length, sentences = (x.text.match(/[.!?](\s|$)/g) || []).length;
+  if (words <= 10 && sentences <= 1) return prev === "task" && x.indent > 0 ? "note" : "task";
+  return prev && (x.indent > 0 || words <= 22) && sentences <= 2 && prev !== "journal" ? "note" : "journal";
+}
+async function taskSort(items) {
+  let labels = null;
+  if (items.some(x => !x.marked) && S.sample && S.sample.json) {
+    try {
+      const r = await S.sample.json(`Someone typed the lines below into a to-do box in a journaling app. Sort every line into exactly one of:
+"task": something to do (an errand, a job, a call, a plan to carry out).
+"note": a detail about the task on the line just above it.
+"journal": writing about their day, their feelings, a reflection or a question. Not a to-do.
+Lines that begin with a number or a bullet are almost always tasks. Return JSON only: {"labels":["task","note",...]} with one label per line, in the same order. Do not rewrite, add or drop lines.
+
+LINES:
+${items.map((x, i) => `${i + 1}. ${x.marked ? "[list item] " : ""}${x.text.slice(0, 400)}`).join("\n")}`, { modelTier: "quick", cache: false, maxTokens: 500 });
+      if (r && Array.isArray(r.labels) && r.labels.length === items.length && r.labels.every(l => /^(task|note|journal)$/.test(l))) labels = r.labels;
+    } catch (e) {}
+  }
+  if (!labels) { labels = []; items.forEach((x, i) => labels.push(taskGuess(x, labels[i - 1]))); }
+  const tasks = [], journal = [];
+  items.forEach((x, i) => { const l = x.marked ? "task" : labels[i]; if (l === "task") tasks.push({ text: x.text.slice(0, 200), note: "" }); else if (l === "note" && tasks.length) { const t = tasks[tasks.length - 1]; t.note = (t.note ? t.note + " " : "") + x.text; } else journal.push(x.text); });
+  return { tasks, journal: journal.join("\n") };
+}
+async function saveTasks(text) {
+  const items = taskLines(text); if (!items.length) { toast("Write your first task after the 1."); return; }
+  if (S.saving) return; S.saving = true; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = true; b.setAttribute("aria-busy", "true"); });
+  try {
+    const { tasks, journal } = await taskSort(items), now = Date.now(), full = journal.split(/\s+/).filter(Boolean).length >= 8;
+    const done = () => { S.draft = ""; S.draftKind = ""; S.draftPrompt = ""; };
+    if (full) {
+      /* a journal entry: their writing is "My day"; the tasks step is already written */
+      const en = { id: uid(), created: now, text: journal, prompt: null, ctx: null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], mode: "journal", j: {} };
+      if (tasks.length) { const m = { role: "user", content: tasks.map((t, i) => `${i + 1}. ${t.text}`).join("\n"), t: now + 1, step: "tasks" }; en.thread.push(m); en.j.tasks = { t: now + 1 }; syncStep(en, m); en.tasks.forEach((t, i) => { if (tasks[i] && tasks[i].note) t.note = tasks[i].note.slice(0, 600); }); }
+      if (S.draftFolder && typeof fGet === "function" && fGet(S.draftFolder)) { en.folder = S.draftFolder; en.filedAt = now; } S.draftFolder = "";
+      done(); await Store.putEntry(en); location.hash = "#entry-" + en.id; toast(tasks.length ? `A journal entry, with ${tasks.length} task${tasks.length === 1 ? "" : "s"} in it.` : "Saved as a journal entry."); if (S.sample) readEntry(en);
+    } else {
+      const all = tasks.length ? tasks : [{ text: journal.replace(/\s+/g, " ").slice(0, 200), note: "" }];
+      if (!tasks.length && journal) all[0].note = "";
+      else if (journal && all.length) all[all.length - 1].note = ((all[all.length - 1].note || "") + " " + journal.replace(/\s+/g, " ")).trim();
+      const e = await fTodayJournal("tasks");
+      e.tasks = (e.tasks || []).concat(all.map(t => ({ text: t.text, done: false, src: "quick", ...(t.note ? { note: t.note.slice(0, 600) } : {}) })));
+      e.j = e.j || {}; e.j.tasks = e.j.tasks || { t: now };
+      await Store.putEntry(e); done(); toast(all.length === 1 ? "Added to your tasks." : `${all.length} tasks added.`); location.hash = S.taskBack && S.taskBack !== "#write" ? S.taskBack : "#chat"; S.taskBack = "";
+    }
+  } catch (err) { toast("Couldn’t save. Please try again."); }
+  finally { S.saving = false; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = false; b.removeAttribute("aria-busy"); }); }
+}
 
 /* ---------- wide screens: one codebase that adapts ----------
    At 1024px and wider the bottom tabs become a left sidebar (CSS), Chat shows past
@@ -4341,6 +4405,7 @@ function viewFolder(key) {
     done.sort((a, b) => b.at - a.at);
     return `${head("Expressions of who you already are, not requirements for your worth.")}
       <form class="row" data-form="f-task" onsubmit="return false"><label for="ft-new" style="position:absolute;left:-9999px">A new task</label><input id="ft-new" class="search sp" style="margin:0" type="text" maxlength="200" placeholder="Add a task"><button class="btn" data-act="f-task-add" style="width:auto">Add</button></form>
+      <button class="mini" data-act="tasks-new" style="align-self:flex-start">${svg("plus", 13)} Add several tasks and plan</button>
       <section class="card fcol" style="gap:6px"><p class="kick">Open · ${open.length}</p>${open.length ? open.map(x => x.html).join("") : `<p class="muted small">Nothing open.</p>`}</section>
       ${done.length ? `<section class="card fcol" style="gap:6px"><p class="kick">Finished · ${done.length}</p><p class="muted small">Untick one to reopen it.</p>${done.slice(0, 200).map(x => x.html).join("")}</section>` : ""}
       <p class="note" style="text-align:left">Tap a task to open the journal entry it came from. A new task is added to today’s journal entry.</p>`;

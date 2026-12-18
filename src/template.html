@@ -114,6 +114,7 @@ select.jsel{display:block;width:100%;min-height:48px;border:1px solid var(--line
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:18px;overflow:hidden;flex:none}.seg button{border:0;background:var(--surf);padding:0 12px;min-height:34px;font:600 13px/1 inherit;color:var(--muted)}.seg button[aria-pressed=true]{background:var(--ol100);color:var(--ol800)}
 .fl-media .ph{width:calc((100% - 16px)/3);height:auto;aspect-ratio:1}
 .flist .swp,.flist .swp-del{border-radius:0}
+.tn{display:block;font-size:13px;line-height:1.35;color:var(--muted);margin-top:1px;text-decoration:none}
 @media (max-width:420px){header.top h1.long{font-size:16px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;letter-spacing:0}}
 .markrow{justify-content:flex-end;gap:8px;flex-wrap:wrap}.markrow .mini,.mini[aria-pressed=true]{display:inline-flex;align-items:center;gap:5px}.mini[aria-pressed=true]{background:var(--ol100);border-color:transparent}
 .cbox{border:1px solid var(--line);background:var(--surf);border-radius:20px;display:flex;flex-direction:column}.cbox:focus-within{border-color:var(--ol600)}
@@ -630,7 +631,7 @@ function render() {
 let trail = [], navTab = false; const scrolls = {};
 document.addEventListener("click", ev => { if (ev.target.closest("#tabs a")) navTab = true; }, true);
 window.addEventListener("hashchange", () => {
-  if (location.hash === "#write") { if (!S.jfresh) S.draftKind = ""; S.jfresh = false; }
+  if (location.hash === "#write") { if (!S.jfresh) { S.draftKind = ""; if (/^\s*1\.?\s*$/.test(S.draft || "")) S.draft = ""; } S.jfresh = false; }
   const cur = route(), prev = lastRoute; S.restoreY = null;
   if (prev) scrolls[prev] = window.scrollY;
   if (navTab) trail = [];

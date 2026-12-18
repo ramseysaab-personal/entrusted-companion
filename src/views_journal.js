@@ -36,7 +36,7 @@ function stepComposer(e, s) {
       <select id="j-virtue" class="jsel"><option value="">Choose one of the Forty Entrusted Virtues…</option>${VIRT.map(v => `<option value="${v.n}">${v.n}. ${esc(v.en)} · ${esc(v.ar)}</option>`).join("")}<option value="other">Other (my own)</option></select>
       <div id="j-vhint" class="jvh"></div></div>` : ""}
     ${fmtBar("j-text")}
-    <textarea id="j-text" class="big" style="min-height:170px" placeholder="${esc(s.ph || "")}"></textarea>
+    <textarea id="j-text" class="big" style="min-height:170px" placeholder="${esc(s.ph || "")}">${s.k === "tasks" ? "1. " : ""}</textarea>
     ${s.foot ? `<p class="serif" style="font-style:italic;color:var(--ol800)">${esc(s.foot)}</p>` : ""}
     <div class="row"><button class="btn sp" data-act="jstep-save" data-id="${e.id}" data-k="${s.k}">Save this step</button><button class="btn sec" data-act="jstep-cancel" style="width:auto">Cancel</button></div></section>`;
 }
@@ -48,7 +48,7 @@ function tasksCard(e) {
     <p class="serif" style="font-style:italic;color:var(--ol800);margin-top:4px">If only half of this gets done, I am still aligned.</p>
     <button class="mini" data-act="jstep" data-id="${e.id}" data-k="tasks" style="align-self:flex-start">${svg("plus", 13)} Add tasks</button></section>`;
 }
-const taskRow = (e, t, i, home) => `<div class="jt${t.done ? " done" : ""}"><input type="checkbox" data-jtask="${i}" data-id="${e.id}"${t.done ? " checked" : ""} aria-label="${esc(t.text)}">${home ? `<a class="sp tt" href="#entry-${e.id}">${esc(t.text)}</a>` : `<span class="sp tt">${esc(t.text)}</span>`}<button class="jx" data-act="jtask-edit" data-id="${e.id}" data-i="${i}" aria-label="Edit this task">${svg("edit", 14)}</button><button class="jx" data-act="jtask-del" data-id="${e.id}" data-i="${i}" aria-label="Delete this task">${svg("x", 14)}</button></div>`;
+const taskRow = (e, t, i, home) => `<div class="jt${t.done ? " done" : ""}"><input type="checkbox" data-jtask="${i}" data-id="${e.id}"${t.done ? " checked" : ""} aria-label="${esc(t.text)}">${home ? `<a class="sp tt" href="#entry-${e.id}">${esc(t.text)}${t.note ? `<span class="tn">${esc(t.note)}</span>` : ""}</a>` : `<span class="sp tt">${esc(t.text)}${t.note ? `<span class="tn">${esc(t.note)}</span>` : ""}</span>`}<button class="jx" data-act="jtask-edit" data-id="${e.id}" data-i="${i}" aria-label="Edit this task">${svg("edit", 14)}</button><button class="jx" data-act="jtask-del" data-id="${e.id}" data-i="${i}" aria-label="Delete this task">${svg("x", 14)}</button></div>`;
 /* Home: open tasks from recent journal entries */
 function homeTasks() {
   /* Open tasks from every recent entry. A finished task stays, crossed off, until a new journal entry is started. */
@@ -56,7 +56,7 @@ function homeTasks() {
   for (const e of S.entries) { if (e.created < cut) continue; (e.tasks || []).forEach((t, i) => { if (!t.done || (t.doneAt || 0) > lastJ) { rows.push(taskRow(e, t, i, true)); if (t.done) done++; } });
     if (typeof checkRows === "function") checkRows(e, lastJ).forEach(x => { rows.push(x.html); if (x.done) done++; }); }
   if (!rows.length) return "";
-  return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><div class="row" style="align-items:center"><p class="kick sp">My tasks</p>${done ? `<span class="muted small">${done} of ${rows.length} done</span>` : ""}</div>
+  return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><div class="row" style="align-items:center"><p class="kick sp">My tasks</p>${done ? `<span class="muted small">${done} of ${rows.length} done</span>` : ""}<button class="mini" data-act="tasks-new">${svg("plus", 13)} New task</button></div>
     ${rows.slice(0, 40).join("")}
     <p class="note" style="text-align:left;margin-top:4px">Tap a task to open its journal entry. Finished tasks stay here, crossed off, until you start a new journal entry.</p></section>`;
 }
@@ -95,7 +95,7 @@ function userBubble(e, m, last) {
 function syncStep(e, m) { /* after a step message is written or edited, keep the checklist in step with it */
   if (m.step !== "tasks") return;
   const old = e.tasks || []; const mine = old.filter(t => t.src === m.t), rest = old.filter(t => t.src !== m.t);
-  e.tasks = rest.concat(jLines(m.content).map(text => { const was = mine.find(t => t.text === text); return { text, done: !!(was && was.done), src: m.t }; }));
+  e.tasks = rest.concat(jLines(m.content).map(text => { const was = mine.find(t => t.text === text); return { text, done: !!(was && was.done), src: m.t, ...(was && was.note ? { note: was.note } : {}), ...(was && was.doneAt ? { doneAt: was.doneAt } : {}) }; }));
 }
 /* saved entries, for the Search page */
 function savedSection() {
@@ -115,6 +115,7 @@ document.addEventListener("click", async ev => {
   const a = b.dataset.act, e = b.dataset.id && byId(b.dataset.id);
   const focus = sel => setTimeout(() => { const t = document.querySelector(sel); if (t) { t.focus(); try { t.setSelectionRange(t.value.length, t.value.length); } catch (x) {} t.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 40);
   switch (a) {
+    case "tasks-new": { const w = document.querySelector("#w-text"); S.draftKind = "tasks"; S.draftPrompt = ""; S.wctx = null; if (!String(S.draft || "").trim()) S.draft = "1. "; S.taskBack = location.hash === "#write" ? "#chat" : location.hash || "#chat"; S.jfresh = location.hash !== "#write"; if (location.hash === "#write") render(); else location.hash = "#write"; setTimeout(() => { const t = document.querySelector("#w-text"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 120); break; }
     case "journal-new": S.draftKind = "journal"; S.draftPrompt = ""; S.jfresh = location.hash !== "#write"; location.hash = "#write"; if (!S.jfresh) render(); break;
     case "jtask-del": if (e && e.tasks) { e.tasks.splice(+b.dataset.i, 1); await Store.putEntry(e); toast("Task removed."); render(); } break;
     case "journal-off": if (e) { e.mode = null; e.jauto = false; e.offer = e.offer0 || "Would you like to reflect on it together?"; if (S.jstep && S.jstep.id === e.id) S.jstep = null; await Store.putEntry(e); } break;
@@ -123,7 +124,7 @@ document.addEventListener("click", async ev => {
     case "jstep": if (e && b.dataset.k !== "day") { if (!isJournal(e)) { e.mode = "journal"; e.j = e.j || {}; } S.jstep = { id: e.id, k: b.dataset.k }; S.edit = null; render(); focus("#j-text"); } break;
     case "jstep-cancel": S.jstep = null; render(); break;
     case "jstep-save": {
-      const t = document.querySelector("#j-text"); const v = (t && t.value || "").trim(); if (!e) return; if (!v) { toast("Write a few words first."); return; }
+      const t = document.querySelector("#j-text"); const v = (t && t.value || "").trim(); if (!e) return; if (!v || (b.dataset.k === "tasks" && !jLines(v).length)) { toast(b.dataset.k === "tasks" ? "Write your first task after the 1." : "Write a few words first."); return; }
       const k = b.dataset.k, now = Date.now(); e.j = e.j || {}; e.j[k] = { t: now }; e.thread = e.thread || [];
       const m = { role: "user", content: v, t: now, step: k };
       if (k === "character") { const sel = document.querySelector("#j-virtue"), own = document.querySelector("#j-vown"); if (sel && +sel.value) m.virtue = +sel.value; else if (sel && sel.value === "other" && own && own.value.trim()) m.theme = own.value.trim().slice(0, 80); }
@@ -202,3 +203,63 @@ document.addEventListener("click", async ev => {
   }
   await Store.putEntry(e); toast("Task updated."); render();
 });
+
+/* ----- Many tasks at once -----
+   The task box takes a list (it starts at "1. "), notes under a task, and sometimes a whole journal entry.
+   Each line is sorted into: a task, a note about the task above it, or journal writing.
+   Lists are sorted by rule; lines of plain writing are sorted by the Companion when it is available.
+   Nothing is reworded: tasks and journal text are the person's own lines.
+   Only tasks  -> they join today's journal entry (or a new one), and the person goes back where they were.
+   With journal writing -> a new journal entry opens with that writing as "My day" and the tasks step already done. */
+function taskLines(text) {
+  return String(text || "").split("\n").map(l => { const m = l.match(/^(\s*)((?:[-*•▢☐□○]|\d+[.)])\s*)?(?:\[[ xX]?\]\s*)?(.*)$/); return { indent: m[1].length, marked: !!m[2], text: m[3].trim() }; }).filter(x => x.text);
+}
+function taskGuess(x, prev) { /* without the Companion: a list line is a task; a short plain line is a task or a note; longer writing is journal */
+  if (x.marked) return "task"; const words = x.text.split(/\s+/).length, sentences = (x.text.match(/[.!?](\s|$)/g) || []).length;
+  if (words <= 10 && sentences <= 1) return prev === "task" && x.indent > 0 ? "note" : "task";
+  return prev && (x.indent > 0 || words <= 22) && sentences <= 2 && prev !== "journal" ? "note" : "journal";
+}
+async function taskSort(items) {
+  let labels = null;
+  if (items.some(x => !x.marked) && S.sample && S.sample.json) {
+    try {
+      const r = await S.sample.json(`Someone typed the lines below into a to-do box in a journaling app. Sort every line into exactly one of:
+"task": something to do (an errand, a job, a call, a plan to carry out).
+"note": a detail about the task on the line just above it.
+"journal": writing about their day, their feelings, a reflection or a question. Not a to-do.
+Lines that begin with a number or a bullet are almost always tasks. Return JSON only: {"labels":["task","note",...]} with one label per line, in the same order. Do not rewrite, add or drop lines.
+
+LINES:
+${items.map((x, i) => `${i + 1}. ${x.marked ? "[list item] " : ""}${x.text.slice(0, 400)}`).join("\n")}`, { modelTier: "quick", cache: false, maxTokens: 500 });
+      if (r && Array.isArray(r.labels) && r.labels.length === items.length && r.labels.every(l => /^(task|note|journal)$/.test(l))) labels = r.labels;
+    } catch (e) {}
+  }
+  if (!labels) { labels = []; items.forEach((x, i) => labels.push(taskGuess(x, labels[i - 1]))); }
+  const tasks = [], journal = [];
+  items.forEach((x, i) => { const l = x.marked ? "task" : labels[i]; if (l === "task") tasks.push({ text: x.text.slice(0, 200), note: "" }); else if (l === "note" && tasks.length) { const t = tasks[tasks.length - 1]; t.note = (t.note ? t.note + " " : "") + x.text; } else journal.push(x.text); });
+  return { tasks, journal: journal.join("\n") };
+}
+async function saveTasks(text) {
+  const items = taskLines(text); if (!items.length) { toast("Write your first task after the 1."); return; }
+  if (S.saving) return; S.saving = true; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = true; b.setAttribute("aria-busy", "true"); });
+  try {
+    const { tasks, journal } = await taskSort(items), now = Date.now(), full = journal.split(/\s+/).filter(Boolean).length >= 8;
+    const done = () => { S.draft = ""; S.draftKind = ""; S.draftPrompt = ""; };
+    if (full) {
+      /* a journal entry: their writing is "My day"; the tasks step is already written */
+      const en = { id: uid(), created: now, text: journal, prompt: null, ctx: null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], mode: "journal", j: {} };
+      if (tasks.length) { const m = { role: "user", content: tasks.map((t, i) => `${i + 1}. ${t.text}`).join("\n"), t: now + 1, step: "tasks" }; en.thread.push(m); en.j.tasks = { t: now + 1 }; syncStep(en, m); en.tasks.forEach((t, i) => { if (tasks[i] && tasks[i].note) t.note = tasks[i].note.slice(0, 600); }); }
+      if (S.draftFolder && typeof fGet === "function" && fGet(S.draftFolder)) { en.folder = S.draftFolder; en.filedAt = now; } S.draftFolder = "";
+      done(); await Store.putEntry(en); location.hash = "#entry-" + en.id; toast(tasks.length ? `A journal entry, with ${tasks.length} task${tasks.length === 1 ? "" : "s"} in it.` : "Saved as a journal entry."); if (S.sample) readEntry(en);
+    } else {
+      const all = tasks.length ? tasks : [{ text: journal.replace(/\s+/g, " ").slice(0, 200), note: "" }];
+      if (!tasks.length && journal) all[0].note = "";
+      else if (journal && all.length) all[all.length - 1].note = ((all[all.length - 1].note || "") + " " + journal.replace(/\s+/g, " ")).trim();
+      const e = await fTodayJournal("tasks");
+      e.tasks = (e.tasks || []).concat(all.map(t => ({ text: t.text, done: false, src: "quick", ...(t.note ? { note: t.note.slice(0, 600) } : {}) })));
+      e.j = e.j || {}; e.j.tasks = e.j.tasks || { t: now };
+      await Store.putEntry(e); done(); toast(all.length === 1 ? "Added to your tasks." : `${all.length} tasks added.`); location.hash = S.taskBack && S.taskBack !== "#write" ? S.taskBack : "#chat"; S.taskBack = "";
+    }
+  } catch (err) { toast("Couldn’t save. Please try again."); }
+  finally { S.saving = false; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = false; b.removeAttribute("aria-busy"); }); }
+}

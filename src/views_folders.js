@@ -152,6 +152,7 @@ function viewFolder(key) {
     done.sort((a, b) => b.at - a.at);
     return `${head("Expressions of who you already are, not requirements for your worth.")}
       <form class="row" data-form="f-task" onsubmit="return false"><label for="ft-new" style="position:absolute;left:-9999px">A new task</label><input id="ft-new" class="search sp" style="margin:0" type="text" maxlength="200" placeholder="Add a task"><button class="btn" data-act="f-task-add" style="width:auto">Add</button></form>
+      <button class="mini" data-act="tasks-new" style="align-self:flex-start">${svg("plus", 13)} Add several tasks and plan</button>
       <section class="card fcol" style="gap:6px"><p class="kick">Open · ${open.length}</p>${open.length ? open.map(x => x.html).join("") : `<p class="muted small">Nothing open.</p>`}</section>
       ${done.length ? `<section class="card fcol" style="gap:6px"><p class="kick">Finished · ${done.length}</p><p class="muted small">Untick one to reopen it.</p>${done.slice(0, 200).map(x => x.html).join("")}</section>` : ""}
       <p class="note" style="text-align:left">Tap a task to open the journal entry it came from. A new task is added to today’s journal entry.</p>`;
