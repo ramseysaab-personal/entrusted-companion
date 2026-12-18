@@ -352,7 +352,7 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="8743d5ad1255";</script>
+<script>window.BUILD_ID="12102d817e7a";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=14bc24ac77"></script>
 <script>
@@ -2559,7 +2559,7 @@ function shareButton(r, label) { return `<button class="btn sec" data-act="share
 /* The foot of every shareable screen: the feedback form, and the link to share that screen right under it. */
 function pageFoot(r0) {
   const r = shareKey(r0); if (!SHAREABLE.test(r)) return ""; const s = shareFor(r); if (!s) return "";
-  const beta = r === "book" ? `<div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, its audiobook and this app are still in draft mode. Thank you for reading early. Please provide feedback and your ideas to share the book and app.</p></div>` : "";
+  const beta = r === "book" ? `<div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5">The <i>Entrusted</i> book and companion app is still in beta and draft mode. Thank you for joining us early. Please provide your feedback and ideas to help shape the book and app to benefit others.</p></div>` : "";
   return `${beta}${typeof pageFbRow === "function" ? pageFbRow(r, s.label) : ""}<div class="row">${shareButton(r, SHARE_WORD[r] || SHARE_WORD[r.split("-")[0]] || "Share this page")}</div>`;
 }
 function inviteCard() {
