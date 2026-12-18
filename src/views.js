@@ -398,8 +398,8 @@ document.addEventListener("click", async ev => {
     case "vstep": S.vsteps = S.vsteps || {}; S.vsteps[b.dataset.n] = Math.max(0, Math.min(4, +b.dataset.i)); render(); break;
     case "med-open": openCarry(b.dataset.k); break;
     case "med-close": case "med-close-bg": closeCarry(); break;
-    case "med-count": { S.count = (S.count || 0) + 1; if (S.count === 33) toast("Thirty-three. Rest here a moment."); const c = $(".counter b"); if (c) c.textContent = S.count; carryTap(b); break; }
-    case "med-reset": { S.count = 0; const c = $(".counter b"); if (c) c.textContent = "0"; const k = $(".counter"); if (k) { k.classList.remove("tap"); k.classList.add("idle"); } break; }
+    case "med-count": carryTap(b); break;
+    case "med-reset": carryReset(); break;
     case "med-listen": carryPlay(b.dataset.k); break;
     case "sign": await Store.putProfile({ signed: Date.now() }); toast("Signed. Bismillāh."); break;
     case "forget": case "remember": if (e) { e.hidden = a === "forget"; await Store.putEntry(e); } break;

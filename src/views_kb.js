@@ -74,7 +74,7 @@ function carryList() {
 }
 var CARRY_AUDIO = null;
 function carryStop() { if (CARRY_AUDIO) { try { CARRY_AUDIO.pause(); } catch (e) {} CARRY_AUDIO = null; } if (S.tts && S.speaking) { try { S.tts.stop(); } catch (e) {} } carryBtn(); }
-function carryBtn() { const b = document.querySelector("[data-act=med-listen]"); if (b) b.innerHTML = `${svg(CARRY_AUDIO ? "stop" : "play", 16)} ${CARRY_AUDIO ? "Stop" : "Listen"}`; }
+function carryBtn() { const b = document.querySelector("#carry-sheet .cplay"); if (b) { b.innerHTML = svg(CARRY_AUDIO ? "stop" : "play", 15, 2.2); b.setAttribute("aria-label", CARRY_AUDIO ? "Stop" : "Listen"); } }
 function carryPlay(k) {
   if (CARRY_AUDIO) { carryStop(); return; }
   const x = carryList().find(y => y.k === k); if (!x) return;
@@ -112,36 +112,52 @@ function carryPaint() {
   const m = S.med != null ? carryList().find(x => x.k === S.med) : null; let d = $("#carry-sheet");
   if (!m) { if (d) d.remove(); return; }
   if (!d) { d = document.createElement("div"); d.className = "sheet"; d.id = "carry-sheet"; d.dataset.act = "med-close-bg"; document.body.append(d); }
-  const r = "word-" + m.k, has = (S.profile.marks || []).find(x => x.r === r), f = has && has.folder && typeof fGet === "function" ? fGet(has.folder) : null, b = m.book;
+  const r = "word-" + m.k, has = (S.profile.marks || []).find(x => x.r === r), f = has && has.folder && typeof fGet === "function" ? fGet(has.folder) : null, b = m.book; const n = carryTarget(m.k);
   d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(m.title || m.en)}">
-    <div class="row"><p class="kick sp">${esc(m.title || "Words to carry")}</p><button class="ib" data-act="med-close" aria-label="Close">${svg("x")}</button></div>
-    <p lang="ar" dir="rtl" class="serif" style="font-size:${m.ar.length > 30 ? 28 : 38}px;line-height:1.5;text-align:center;color:var(--ink)">${esc(m.ar)}</p>
-    <p class="serif" style="font-size:21px;text-align:center;color:var(--ol800)">${esc(m.tr)}</p><p class="muted" style="text-align:center">${esc(m.en)}</p>
-    ${m.when ? `<p style="line-height:1.55;color:var(--ink)">${esc(m.when)}</p>` : ""}
+    <div class="row" style="align-items:center;gap:8px"><p class="kick sp">${esc(m.title || "Words to carry")}</p>
+      ${has ? `<button class="ib" data-act="f-file" data-mark="${r}" aria-label="${f ? "In the folder " + esc(f.name) + ". Move it" : "Add to a folder"}"${f ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("folder", 18)}</button>` : ""}
+      <button class="ib" data-act="f-mark" data-r="${r}" aria-pressed="${has ? "true" : "false"}" aria-label="${has ? "Saved for later. Tap to remove" : "Save for later"}"${has ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("bookmark", 18)}</button>
+      <button class="ib" data-act="med-close" aria-label="Close">${svg("x")}</button></div>
+    <div class="csay" data-act="med-listen" data-k="${m.k}" role="button" tabindex="0" aria-label="Listen to ${esc(m.tr)}">
+      <p lang="ar" dir="rtl" class="serif" style="font-size:${m.ar.length > 30 ? 28 : 38}px;line-height:1.5;color:var(--ink)">${esc(m.ar)}</p>
+      <p class="serif" style="font-size:21px;color:var(--ol800)"><span>${esc(m.tr)}</span> <span class="cplay" aria-label="${CARRY_AUDIO ? "Stop" : "Listen"}">${svg(CARRY_AUDIO ? "stop" : "play", 15, 2.2)}</span></p>
+      <p class="muted">${esc(m.en)}</p></div>
+    ${m.when ? `<p style="line-height:1.5;color:var(--ink);text-align:center">${esc(m.when)}</p>` : ""}
+    <button class="counter${S.count ? "" : " idle"}" data-act="med-count" data-n="${n}" aria-label="Count one remembrance">${carryBeads(n, S.count || 0)}<b>${S.count || 0}</b><span>${carryLabel(n, S.count || 0)}</span></button>
+    <button class="btn ghost" data-act="med-reset" style="min-height:34px;padding:2px 12px;width:auto;align-self:center;margin-top:-8px">Reset count</button>
     ${b ? `<div class="soft fcol" style="gap:4px"><p class="kick" style="color:var(--ol800)">In the book <i>Entrusted</i> · Chapter ${b.ch}</p><p class="small" style="font-weight:600;color:var(--ink)">${esc(b.at)}</p>${b.lines.map(l => `<p class="serif" style="font-size:18px;line-height:1.4;color:var(--ink)">${esc(l)}</p>`).join("")}</div>` : ""}
     ${m.script ? `<p style="line-height:1.6">${esc(m.script)}</p>` : ""}
     ${m.use || m.ref ? `<p class="${m.script || b ? "muted small" : ""}" style="line-height:1.55">${esc(m.use || "")}${m.ref ? ` <span style="white-space:nowrap">Qur’an <button class="vref" data-act="verse" data-r="${esc(m.ref)}">${esc(m.ref)}</button></span>` : ""}</p>` : ""}
-    <button class="btn sec" data-act="med-listen" data-k="${m.k}">${svg(CARRY_AUDIO ? "stop" : "play", 16)} ${CARRY_AUDIO ? "Stop" : "Listen"}</button>
-    <button class="counter${S.count ? "" : " idle"}" data-act="med-count" aria-label="Count one remembrance"><b>${S.count || 0}</b><span>of 33 · tap to count</span></button>
-    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="mini" data-act="f-mark" data-r="${r}" aria-pressed="${has ? "true" : "false"}">${svg("bookmark", 13)} ${has ? "Saved" : "Save for later"}</button>${has ? `<button class="mini" data-act="f-file" data-mark="${r}">${svg("folder", 13)} ${f ? esc(f.name) : "Add to folder"}</button>` : ""}<button class="mini" data-act="med-reset">Reset count</button></div>
-    ${has ? `<p class="note">Saved in Folders, under Prayers, Remembrance, and Meditations.</p>` : ""}</div>`;
+    </div>`;
 }
-/* each tap: one ripple, a very quiet click, and a short buzz on phones that allow it */
-var CARRY_CTX = null;
-function carryTap(btn) {
-  const k = btn && btn.closest ? btn.closest(".counter") : null;
-  if (k) { k.classList.remove("idle", "tap"); void k.offsetWidth; k.classList.add("tap"); }
-  try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
-  if (CARRY_AUDIO) return; /* stay silent while the recording is playing */
+/* ---- the counter is a string of prayer beads: one bead fills with each tap until the circle is whole ---- */
+var carryTarget = k => k === "allahuakbar" ? 34 : 33; /* Allāhu akbar is said thirty-four times in the Tasbīḥ of Fāṭimah */
+var carryFilled = (n, c) => c <= 0 ? 0 : ((c - 1) % n) + 1;
+var carryLabel = (n, c) => c > n ? `round ${Math.ceil(c / n)} · ${n} beads` : c === n ? `${n} of ${n} · complete` : `of ${n} · tap to count`;
+function carryBeads(n, c) {
+  const f = carryFilled(n, c); let s = "";
+  for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI - Math.PI / 2; s += `<circle cx="${(112 + 103 * Math.cos(a)).toFixed(1)}" cy="${(112 + 103 * Math.sin(a)).toFixed(1)}" r="${i === 0 ? 6.2 : 5}" class="bead${i < f ? " on" : ""}"/>`; }
+  return `<svg class="beads" viewBox="0 0 224 224" aria-hidden="true">${s}</svg>`;
+}
+/* a silent buzz with each bead. Android vibrates; on an iPhone, Safari has no vibration, so a hidden switch is flipped, which gives its small tick on recent iOS */
+var CARRY_HAPTIC = null;
+function carryBuzz(ms) {
+  try { if (navigator.vibrate) { navigator.vibrate(ms); return; } } catch (e) {}
   try {
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    const ctx = CARRY_CTX || (CARRY_CTX = new AC()); if (ctx.state === "suspended") ctx.resume();
-    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = "sine"; o.frequency.setValueAtTime(920, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.05);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.08);
+    if (!CARRY_HAPTIC) { const l = document.createElement("label"); l.setAttribute("aria-hidden", "true"); l.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"; const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1; l.appendChild(i); document.body.appendChild(l); CARRY_HAPTIC = l; }
+    CARRY_HAPTIC.click();
   } catch (e) {}
 }
+function carryTap(btn) {
+  const k = btn && btn.closest ? btn.closest(".counter") : null; if (!k) return; const n = +k.dataset.n || 33;
+  S.count = (S.count || 0) + 1; const f = carryFilled(n, S.count), done = S.count % n === 0;
+  k.querySelector("b").textContent = S.count; k.querySelector("span").textContent = carryLabel(n, S.count);
+  k.querySelectorAll(".bead").forEach((b, i) => b.classList.toggle("on", i < f));
+  k.classList.remove("idle", "tap", "full"); void k.offsetWidth; k.classList.add(done ? "full" : "tap");
+  carryBuzz(done ? [18, 60, 18] : 7);
+  if (done) toast(S.count === n ? `${n === 34 ? "Thirty-four" : "Thirty-three"}. The circle is complete. Rest here a moment.` : `Round ${S.count / n} complete.`);
+}
+function carryReset() { S.count = 0; const k = $("#carry-sheet .counter"); if (!k) return; const n = +k.dataset.n || 33; k.querySelector("b").textContent = "0"; k.querySelector("span").textContent = carryLabel(n, 0); k.querySelectorAll(".bead").forEach(b => b.classList.remove("on")); k.classList.remove("tap", "full"); k.classList.add("idle"); }
 /* Day 7 reads Chapters 25 and 26: the sayings of those chapters, in the book's order, to practise */
 function dayWords(day) {
   if (+day !== 7) return ""; const L = carryList(), get = k => L.find(x => x.k === k);
@@ -279,3 +295,4 @@ document.addEventListener("click", ev => {
   if (a === "rec-close" || a === "rec-close-bg") { S.recPlaying = false; S.recRun = null; try { S.tts && S.tts.stop && S.tts.stop(); } catch (e) {} const d = $("#recsheet"); d && d.remove(); }
 });
 function wireKB(r) { if (r.startsWith("truth-")) fillTruth(); }
+document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target && ev.target.classList && ev.target.classList.contains("csay")) { ev.preventDefault(); ev.target.click(); } });

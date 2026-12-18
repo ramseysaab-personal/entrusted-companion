@@ -184,11 +184,16 @@ button.wv.on{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 
 .med{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
 .counter{width:180px;height:180px;margin:4px auto;border-radius:50%;border:0;background:var(--ol50);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 0 0 6px var(--ol100)}
 .counter b{font-size:44px;color:var(--ink);line-height:1}.counter span{font-size:13px;color:var(--muted)}
-.counter{position:relative;margin:30px auto;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .09s ease;touch-action:manipulation}.counter:active{transform:scale(.965)}
-.counter::before,.counter::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--ol600);opacity:0;pointer-events:none}
-.counter.idle::before{animation:halo 2.6s ease-out infinite}.counter.idle::after{animation:halo 2.6s ease-out 1.3s infinite}.counter.tap::before{animation:halo .55s ease-out 1}
-@keyframes halo{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.36);opacity:0}}
-@media (prefers-reduced-motion:reduce){.counter.idle::before,.counter.idle::after,.counter.tap::before{animation:none}.counter{transition:none}}
+.counter{position:relative;margin:34px auto 26px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .09s ease;touch-action:manipulation;flex:none}.counter:active{transform:scale(.97)}
+.counter .beads{position:absolute;left:-22px;top:-22px;width:224px;height:224px;pointer-events:none;overflow:visible}
+.bead{fill:var(--ol100);stroke:var(--line);stroke-width:1;transition:fill .18s ease,r .18s ease}.bead.on{fill:var(--ol600);stroke:var(--ol600)}.bead:first-child{stroke:var(--gold)}.bead.on:first-child{fill:var(--gold);stroke:var(--gold)}
+.counter::before,.counter::after{content:"";position:absolute;inset:-22px;border-radius:50%;border:2px solid var(--ol600);opacity:0;pointer-events:none}
+.counter.idle::before{animation:halo 2.6s ease-out infinite}.counter.idle::after{animation:halo 2.6s ease-out 1.3s infinite}.counter.tap::before{animation:halo .5s ease-out 1}
+.counter.full::before{animation:halo .9s ease-out 2}.counter.full::after{animation:halo .9s ease-out .3s 2}.counter.full{box-shadow:inset 0 0 0 6px var(--ol600)}
+@keyframes halo{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.22);opacity:0}}
+.csay{text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;gap:2px;user-select:none;-webkit-user-select:none}.csay p{text-decoration:none}.csay:active{opacity:.75}
+.cplay{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:15px;background:var(--ol100);color:var(--ol800);vertical-align:middle;margin-left:4px}
+@media (prefers-reduced-motion:reduce){.counter.idle::before,.counter.idle::after,.counter.tap::before,.counter.full::before,.counter.full::after{animation:none}.counter{transition:none}}
 .truth{border-top:1px solid var(--line)}.truth summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer}
 .truth summary::-webkit-details-marker{display:none}
 .wch summary::-webkit-details-marker{display:none}.gl summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}.gl summary::-webkit-details-marker{display:none}.gl[open] .t{color:var(--ol800)}.wch .chev{flex:none;color:var(--muted);transition:transform .15s}.wch[open] .chev{transform:rotate(90deg)}.wch[open]>summary{border-bottom:0}
@@ -346,7 +351,7 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="6f6cf9deca26";</script>
+<script>window.BUILD_ID="3eae18ce9725";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=14bc24ac77"></script>
 <script>
@@ -1364,8 +1369,8 @@ document.addEventListener("click", async ev => {
     case "vstep": S.vsteps = S.vsteps || {}; S.vsteps[b.dataset.n] = Math.max(0, Math.min(4, +b.dataset.i)); render(); break;
     case "med-open": openCarry(b.dataset.k); break;
     case "med-close": case "med-close-bg": closeCarry(); break;
-    case "med-count": { S.count = (S.count || 0) + 1; if (S.count === 33) toast("Thirty-three. Rest here a moment."); const c = $(".counter b"); if (c) c.textContent = S.count; carryTap(b); break; }
-    case "med-reset": { S.count = 0; const c = $(".counter b"); if (c) c.textContent = "0"; const k = $(".counter"); if (k) { k.classList.remove("tap"); k.classList.add("idle"); } break; }
+    case "med-count": carryTap(b); break;
+    case "med-reset": carryReset(); break;
     case "med-listen": carryPlay(b.dataset.k); break;
     case "sign": await Store.putProfile({ signed: Date.now() }); toast("Signed. Bismillāh."); break;
     case "forget": case "remember": if (e) { e.hidden = a === "forget"; await Store.putEntry(e); } break;
@@ -1812,7 +1817,7 @@ function carryList() {
 }
 var CARRY_AUDIO = null;
 function carryStop() { if (CARRY_AUDIO) { try { CARRY_AUDIO.pause(); } catch (e) {} CARRY_AUDIO = null; } if (S.tts && S.speaking) { try { S.tts.stop(); } catch (e) {} } carryBtn(); }
-function carryBtn() { const b = document.querySelector("[data-act=med-listen]"); if (b) b.innerHTML = `${svg(CARRY_AUDIO ? "stop" : "play", 16)} ${CARRY_AUDIO ? "Stop" : "Listen"}`; }
+function carryBtn() { const b = document.querySelector("#carry-sheet .cplay"); if (b) { b.innerHTML = svg(CARRY_AUDIO ? "stop" : "play", 15, 2.2); b.setAttribute("aria-label", CARRY_AUDIO ? "Stop" : "Listen"); } }
 function carryPlay(k) {
   if (CARRY_AUDIO) { carryStop(); return; }
   const x = carryList().find(y => y.k === k); if (!x) return;
@@ -1850,36 +1855,52 @@ function carryPaint() {
   const m = S.med != null ? carryList().find(x => x.k === S.med) : null; let d = $("#carry-sheet");
   if (!m) { if (d) d.remove(); return; }
   if (!d) { d = document.createElement("div"); d.className = "sheet"; d.id = "carry-sheet"; d.dataset.act = "med-close-bg"; document.body.append(d); }
-  const r = "word-" + m.k, has = (S.profile.marks || []).find(x => x.r === r), f = has && has.folder && typeof fGet === "function" ? fGet(has.folder) : null, b = m.book;
+  const r = "word-" + m.k, has = (S.profile.marks || []).find(x => x.r === r), f = has && has.folder && typeof fGet === "function" ? fGet(has.folder) : null, b = m.book; const n = carryTarget(m.k);
   d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(m.title || m.en)}">
-    <div class="row"><p class="kick sp">${esc(m.title || "Words to carry")}</p><button class="ib" data-act="med-close" aria-label="Close">${svg("x")}</button></div>
-    <p lang="ar" dir="rtl" class="serif" style="font-size:${m.ar.length > 30 ? 28 : 38}px;line-height:1.5;text-align:center;color:var(--ink)">${esc(m.ar)}</p>
-    <p class="serif" style="font-size:21px;text-align:center;color:var(--ol800)">${esc(m.tr)}</p><p class="muted" style="text-align:center">${esc(m.en)}</p>
-    ${m.when ? `<p style="line-height:1.55;color:var(--ink)">${esc(m.when)}</p>` : ""}
+    <div class="row" style="align-items:center;gap:8px"><p class="kick sp">${esc(m.title || "Words to carry")}</p>
+      ${has ? `<button class="ib" data-act="f-file" data-mark="${r}" aria-label="${f ? "In the folder " + esc(f.name) + ". Move it" : "Add to a folder"}"${f ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("folder", 18)}</button>` : ""}
+      <button class="ib" data-act="f-mark" data-r="${r}" aria-pressed="${has ? "true" : "false"}" aria-label="${has ? "Saved for later. Tap to remove" : "Save for later"}"${has ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("bookmark", 18)}</button>
+      <button class="ib" data-act="med-close" aria-label="Close">${svg("x")}</button></div>
+    <div class="csay" data-act="med-listen" data-k="${m.k}" role="button" tabindex="0" aria-label="Listen to ${esc(m.tr)}">
+      <p lang="ar" dir="rtl" class="serif" style="font-size:${m.ar.length > 30 ? 28 : 38}px;line-height:1.5;color:var(--ink)">${esc(m.ar)}</p>
+      <p class="serif" style="font-size:21px;color:var(--ol800)"><span>${esc(m.tr)}</span> <span class="cplay" aria-label="${CARRY_AUDIO ? "Stop" : "Listen"}">${svg(CARRY_AUDIO ? "stop" : "play", 15, 2.2)}</span></p>
+      <p class="muted">${esc(m.en)}</p></div>
+    ${m.when ? `<p style="line-height:1.5;color:var(--ink);text-align:center">${esc(m.when)}</p>` : ""}
+    <button class="counter${S.count ? "" : " idle"}" data-act="med-count" data-n="${n}" aria-label="Count one remembrance">${carryBeads(n, S.count || 0)}<b>${S.count || 0}</b><span>${carryLabel(n, S.count || 0)}</span></button>
+    <button class="btn ghost" data-act="med-reset" style="min-height:34px;padding:2px 12px;width:auto;align-self:center;margin-top:-8px">Reset count</button>
     ${b ? `<div class="soft fcol" style="gap:4px"><p class="kick" style="color:var(--ol800)">In the book <i>Entrusted</i> · Chapter ${b.ch}</p><p class="small" style="font-weight:600;color:var(--ink)">${esc(b.at)}</p>${b.lines.map(l => `<p class="serif" style="font-size:18px;line-height:1.4;color:var(--ink)">${esc(l)}</p>`).join("")}</div>` : ""}
     ${m.script ? `<p style="line-height:1.6">${esc(m.script)}</p>` : ""}
     ${m.use || m.ref ? `<p class="${m.script || b ? "muted small" : ""}" style="line-height:1.55">${esc(m.use || "")}${m.ref ? ` <span style="white-space:nowrap">Qur’an <button class="vref" data-act="verse" data-r="${esc(m.ref)}">${esc(m.ref)}</button></span>` : ""}</p>` : ""}
-    <button class="btn sec" data-act="med-listen" data-k="${m.k}">${svg(CARRY_AUDIO ? "stop" : "play", 16)} ${CARRY_AUDIO ? "Stop" : "Listen"}</button>
-    <button class="counter${S.count ? "" : " idle"}" data-act="med-count" aria-label="Count one remembrance"><b>${S.count || 0}</b><span>of 33 · tap to count</span></button>
-    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="mini" data-act="f-mark" data-r="${r}" aria-pressed="${has ? "true" : "false"}">${svg("bookmark", 13)} ${has ? "Saved" : "Save for later"}</button>${has ? `<button class="mini" data-act="f-file" data-mark="${r}">${svg("folder", 13)} ${f ? esc(f.name) : "Add to folder"}</button>` : ""}<button class="mini" data-act="med-reset">Reset count</button></div>
-    ${has ? `<p class="note">Saved in Folders, under Prayers, Remembrance, and Meditations.</p>` : ""}</div>`;
+    </div>`;
 }
-/* each tap: one ripple, a very quiet click, and a short buzz on phones that allow it */
-var CARRY_CTX = null;
-function carryTap(btn) {
-  const k = btn && btn.closest ? btn.closest(".counter") : null;
-  if (k) { k.classList.remove("idle", "tap"); void k.offsetWidth; k.classList.add("tap"); }
-  try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
-  if (CARRY_AUDIO) return; /* stay silent while the recording is playing */
+/* ---- the counter is a string of prayer beads: one bead fills with each tap until the circle is whole ---- */
+var carryTarget = k => k === "allahuakbar" ? 34 : 33; /* Allāhu akbar is said thirty-four times in the Tasbīḥ of Fāṭimah */
+var carryFilled = (n, c) => c <= 0 ? 0 : ((c - 1) % n) + 1;
+var carryLabel = (n, c) => c > n ? `round ${Math.ceil(c / n)} · ${n} beads` : c === n ? `${n} of ${n} · complete` : `of ${n} · tap to count`;
+function carryBeads(n, c) {
+  const f = carryFilled(n, c); let s = "";
+  for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI - Math.PI / 2; s += `<circle cx="${(112 + 103 * Math.cos(a)).toFixed(1)}" cy="${(112 + 103 * Math.sin(a)).toFixed(1)}" r="${i === 0 ? 6.2 : 5}" class="bead${i < f ? " on" : ""}"/>`; }
+  return `<svg class="beads" viewBox="0 0 224 224" aria-hidden="true">${s}</svg>`;
+}
+/* a silent buzz with each bead. Android vibrates; on an iPhone, Safari has no vibration, so a hidden switch is flipped, which gives its small tick on recent iOS */
+var CARRY_HAPTIC = null;
+function carryBuzz(ms) {
+  try { if (navigator.vibrate) { navigator.vibrate(ms); return; } } catch (e) {}
   try {
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    const ctx = CARRY_CTX || (CARRY_CTX = new AC()); if (ctx.state === "suspended") ctx.resume();
-    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = "sine"; o.frequency.setValueAtTime(920, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.05);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.08);
+    if (!CARRY_HAPTIC) { const l = document.createElement("label"); l.setAttribute("aria-hidden", "true"); l.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"; const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1; l.appendChild(i); document.body.appendChild(l); CARRY_HAPTIC = l; }
+    CARRY_HAPTIC.click();
   } catch (e) {}
 }
+function carryTap(btn) {
+  const k = btn && btn.closest ? btn.closest(".counter") : null; if (!k) return; const n = +k.dataset.n || 33;
+  S.count = (S.count || 0) + 1; const f = carryFilled(n, S.count), done = S.count % n === 0;
+  k.querySelector("b").textContent = S.count; k.querySelector("span").textContent = carryLabel(n, S.count);
+  k.querySelectorAll(".bead").forEach((b, i) => b.classList.toggle("on", i < f));
+  k.classList.remove("idle", "tap", "full"); void k.offsetWidth; k.classList.add(done ? "full" : "tap");
+  carryBuzz(done ? [18, 60, 18] : 7);
+  if (done) toast(S.count === n ? `${n === 34 ? "Thirty-four" : "Thirty-three"}. The circle is complete. Rest here a moment.` : `Round ${S.count / n} complete.`);
+}
+function carryReset() { S.count = 0; const k = $("#carry-sheet .counter"); if (!k) return; const n = +k.dataset.n || 33; k.querySelector("b").textContent = "0"; k.querySelector("span").textContent = carryLabel(n, 0); k.querySelectorAll(".bead").forEach(b => b.classList.remove("on")); k.classList.remove("tap", "full"); k.classList.add("idle"); }
 /* Day 7 reads Chapters 25 and 26: the sayings of those chapters, in the book's order, to practise */
 function dayWords(day) {
   if (+day !== 7) return ""; const L = carryList(), get = k => L.find(x => x.k === k);
@@ -2017,6 +2038,7 @@ document.addEventListener("click", ev => {
   if (a === "rec-close" || a === "rec-close-bg") { S.recPlaying = false; S.recRun = null; try { S.tts && S.tts.stop && S.tts.stop(); } catch (e) {} const d = $("#recsheet"); d && d.remove(); }
 });
 function wireKB(r) { if (r.startsWith("truth-")) fillTruth(); }
+document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target && ev.target.classList && ev.target.classList.contains("csay")) { ev.preventDefault(); ev.target.click(); } });
 
 /* ================= The Qur'an module: study guide, reading, recitation; Book tabs; smart Chat ================= */
 
