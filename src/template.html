@@ -102,7 +102,12 @@ textarea.big{width:100%;min-height:320px;border-radius:18px;border:1px solid var
 .phx{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:12px;border:0;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center;padding:0}
 #ph-view{position:fixed;inset:0;z-index:60;background:rgba(20,24,18,.94);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:16px}#ph-view img{max-width:100%;max-height:76vh;border-radius:10px;background:#222;min-width:120px;min-height:120px;object-fit:contain}
 header.top .ib[aria-current]{background:var(--ol100);border-color:transparent;color:var(--ol800)}
-@media (max-width:420px){header.top{gap:7px;padding-left:12px;padding-right:12px}header.top .ib{width:40px;height:40px}header.top h1{font-size:21px}}
+@media (max-width:420px){header.top{gap:6px;padding-left:12px;padding-right:12px}header.top .ib{width:36px;height:36px}header.top .ib svg{transform:scale(.92)}header.top h1{font-size:20px}}
+.ib{position:relative}.ib[aria-current=page]:not(.fill){background:var(--ol100,#E7EBD9);border-color:transparent}.ib.dot::after{content:"";position:absolute;top:1px;right:1px;width:10px;height:10px;border-radius:50%;background:#B4532A;border:2px solid var(--bg,#F4F3EA)}
+.lmapbox{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.lmap{width:100%;height:240px;border:1px solid var(--line);border-radius:14px;background:var(--surf)}
+.lplace{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:5px;background:var(--surf)}
+.lgc{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surf)}.lgc img{display:block;width:100%;height:150px;object-fit:cover}.lgbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.lgbar span{display:block;height:100%;background:var(--ol600)}
+@media (min-width:900px){.lmap{height:320px}}
 .fls{display:flex;flex-direction:column;gap:0}.fls>.kick{margin-bottom:4px}
 select.jsel{display:block;width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;background:var(--surf);padding:0 12px;font:inherit;font-size:16px;color:var(--ink)}select.jsel:focus{outline:2px solid var(--ol600);outline-offset:1px}.jvh{font-size:15px;line-height:1.5}
 .gvid .gk{display:block;font-size:13px;color:var(--muted)}
@@ -364,6 +369,7 @@ const IC = {
   image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17l4.8-4.6 3.4 3.2 2.8-2.6 4 3.8"/>',
   home: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 3.2 2.6 12H5v8.6h14V12h2.4L18.2 9V4.6h-2.6v1.97zM10 20.6v-4.4a2 2 0 0 1 4 0v4.4z"/>',
   folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  people: '<circle cx="12" cy="6" r="2.4"/><circle cx="5.3" cy="7.6" r="1.9"/><circle cx="18.7" cy="7.6" r="1.9"/><path d="M8.1 13.4v-.9a3.9 3.9 0 0 1 7.8 0v.9M2.4 17v-2.5a2.9 2.9 0 0 1 4.3-2.6M21.6 17v-2.5a2.9 2.9 0 0 0-4.3-2.6"/><path d="M12 21.4l-3.3-3.2a2.15 2.15 0 0 1 3-3.1l.3.3.3-.3a2.15 2.15 0 0 1 3 3.1z"/>',
   archive: '<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2"/><path d="M5 9v8.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',
   up: '<path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/>',
   down: '<path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/>',
@@ -540,6 +546,7 @@ let chatCtl = null;
 const lastUser = e => { const u = (e.thread || []).filter(m => m.role === "user" && !m.syn).pop(); return (u ? u.content + " " : "") + e.text.slice(0, 1500); };
 const wantsBible = () => { const p = persona(); const i = p.include || {}; return !!(i.bible || i.torah || p.lead === "bible" || p.lead === "torah"); };
 async function chat(e, text) {
+  if (e.mode === "local" && typeof localChat === "function") return localChat(e, text);
   if (!S.sample || S.busy[e.id]) return;
   e.thread = e.thread || [];
   if (text) e.thread.push({ role: "user", content: text, t: Date.now() });
@@ -605,7 +612,8 @@ function topHTML(title, back) {
   const initials = (S.name || "Me").slice(0, 2);
   const prev = trail[trail.length - 1]; if (prev && prev !== route()) back = "#" + prev; /* go back to where you came from */
   const left = back ? `<a class="ib back" href="${back}" aria-label="Back">${svg("back", 22)}</a>` : `<img src="${LOGO}" alt="Entrusted">`;
-  return `${left}<h1${String(title).length > 12 ? ' class="long"' : ""}>${esc(title)}</h1><a class="ib" href="#search" aria-label="Search">${svg("search")}</a><a class="ib" href="#folders" aria-label="Folders"${/^folders?(-|$)/.test(route()) ? ' aria-current="page"' : ""}>${svg("folder")}</a><a class="ib fill" href="#chat" aria-label="Home">${svg("home", 25)}</a><a class="ib av" href="#profile" aria-label="Profile">${esc(initials)}</a>`;
+  const on = re => (re.test(route()) ? ' aria-current="page"' : "");
+  return `${left}<h1${String(title).length > 9 ? ' class="long"' : ""}>${esc(title)}</h1><a class="ib fill" href="#chat" aria-label="Home">${svg("home", 25)}</a><a class="ib" href="#folders" aria-label="Folders"${on(/^folders?(-|$)/)}>${svg("folder")}</a><a class="ib${typeof commUnread === "function" && commUnread() ? " dot" : ""}" href="#community" aria-label="Community"${on(/^community$/)}>${svg("people", 23)}</a><a class="ib" href="#search" aria-label="Search"${on(/^search$/)}>${svg("search")}</a><a class="ib av" href="#profile" aria-label="Profile">${esc(initials)}</a>`;
 }
 function route() { const h = (location.hash || "#chat").slice(1); return h || "chat"; }
 let lastRoute = "";
@@ -631,7 +639,7 @@ function render() {
 let trail = [], navTab = false; const scrolls = {};
 document.addEventListener("click", ev => { if (ev.target.closest("#tabs a")) navTab = true; }, true);
 window.addEventListener("hashchange", () => {
-  if (location.hash === "#write") { if (!S.jfresh) { S.draftKind = ""; if (/^\s*1\.?\s*$/.test(S.draft || "")) S.draft = ""; } S.jfresh = false; }
+  if (location.hash === "#write") { if (!S.jfresh) { if (S.draftKind === "local") S.draft = ""; S.draftKind = ""; if (/^\s*1\.?\s*$/.test(S.draft || "")) S.draft = ""; } S.jfresh = false; }
   const cur = route(), prev = lastRoute; S.restoreY = null;
   if (prev) scrolls[prev] = window.scrollY;
   if (navTab) trail = [];
@@ -665,6 +673,7 @@ function page(r) {
   if (r === "truths") return ["Journey", "", "Entrusted", viewTruths()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "folders") return ["Folders", "#chat", "", viewFolders()];
+  if (r === "community") return ["Community", "#chat", "", viewCommunity()];
   if (r.startsWith("pl-") && typeof viewListenItem === "function") { const x = listenItem(r.slice(3)); return [x ? x.short : "Prayers", "#remember", "Prayers", viewListenItem(r.slice(3))]; }
   if (r.startsWith("pg-") && typeof viewGuided === "function") { const g = GUIDED.find(y => y.id === r.slice(3)); return [g ? "Guided" : "Prayers", "#remember", "Prayers", viewGuided(r.slice(3))]; }
   if (r.startsWith("folder-")) return [fName(r.slice(7)), "#folders", "", viewFolder(r.slice(7))];

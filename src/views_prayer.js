@@ -18,7 +18,7 @@ function myPath() {
   return "";
 }
 /* The tradition shown by default: the person's own, and Shia when they haven't said or aren't Muslim. Lists still put Sunni first. */
-function defPath() { return myPath() || "J"; }
+function defPath() { return myPath() || pathOrder()[0]; } /* their own tradition; with none set, the first in the list */
 /* Order for lists of both traditions: their own first, otherwise Sunni first and Shia last. */
 function pathOrder() { return myPath() === "J" ? ["J", "H"] : ["H", "J"]; }
 var DAY7 = "4mxoj5svo1c"; /* Day 7 of the audiobook: Part Three, Calibration */
@@ -75,7 +75,7 @@ function learnSection() {
     <p class="muted small" style="margin:4px 0 8px">Start here if you have never prayed, or if you want to rediscover what every movement means. Step by step, with pictures, videos and the words in Arabic, transliteration and English.</p>
     ${LEARN.map(([h, t, w]) => row(h, t, w)).join("")}
     ${order.map(P => row("learn-" + P, `How to pray · ${PATHS[P].name}`, P === "J" ? "The Twelver Shia prayer, following Ayatollah al-Sistani: washing, intention, every movement and word, to the final greeting." : "The Sunni prayer in the Hanafi school: washing, intention, every movement and word, to the final greeting.", mine === P ? `<span class="chip gold" style="min-height:22px;padding:1px 8px;font-size:12px;margin-top:4px">Your tradition</span>` : "")).join("")}
-    <div class="row" style="margin-top:10px"><a class="btn sec sp" href="#pray-${defPath()}">${svg("play", 16)} Pray along</a><button class="btn sec sp" data-act="writeprompt" data-p="A question about prayer: ">${svg("chat", 16)} Ask a question</button></div></section>`;
+    <div class="row" style="margin-top:10px"><button class="btn sec sp" data-act="writeprompt" data-p="A question about prayer: ">${svg("chat", 16)} Ask a question</button></div></section>`;
 }
 
 /* ---------- rendering the master content ---------- */

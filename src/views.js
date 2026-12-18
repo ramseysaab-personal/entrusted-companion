@@ -43,11 +43,12 @@ function entryRow(e) {
 }
 
 function viewWrite() {
-  return `<div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p>${S.draftKind === "tasks" ? `<span class="chip gold">${svg("check", 13, 2.4)} Tasks</span>` : `<button class="chip${S.draftKind === "journal" ? " gold" : " out"}" data-act="kind-journal" aria-pressed="${S.draftKind === "journal" ? "true" : "false"}">${S.draftKind === "journal" ? svg("check", 13, 2.4) : svg("edit", 13)} Journal entry</button>`}</div>
+  return `<div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p>${S.draftKind === "tasks" ? `<span class="chip gold">${svg("check", 13, 2.4)} Tasks</span>` : S.draftKind === "local" ? `<span class="chip gold">${svg("people", 13)} Community</span>` : `<button class="chip${S.draftKind === "journal" ? " gold" : " out"}" data-act="kind-journal" aria-pressed="${S.draftKind === "journal" ? "true" : "false"}">${S.draftKind === "journal" ? svg("check", 13, 2.4) : svg("edit", 13)} Journal entry</button>`}</div>
 ${S.draftKind === "journal" ? `<p class="muted small">Start with your day. Gratitude, self-awareness, character and your tasks follow, one step at a time.</p>` : ""}
 ${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
-<label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">${S.draftKind === "tasks" ? "What do you need to do?" : "What’s on your mind and heart today?"}</label>
+<label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">${S.draftKind === "tasks" ? "What do you need to do?" : S.draftKind === "local" ? "What are you looking for near you?" : "What’s on your mind and heart today?"}</label>
+${S.draftKind === "local" ? `<p class="muted small">Change the question in any way you like, then send it. The answer comes from a search of the web, with a map and the details of each place.</p>` : ""}
 ${S.draftKind === "tasks" ? `<p class="muted small">One task on each line. Under a task you can write more about it. If you also write about your day, your Companion starts a journal entry with these tasks already in it.</p>` : ""}
 <div class="cbox">
   <textarea id="w-text" placeholder="${S.draftKind === "tasks" ? "1. Your first task" : "Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion."}">${esc(S.draft)}</textarea>
@@ -58,7 +59,7 @@ ${S.draftKind === "tasks" ? `<p class="muted small">One task on each line. Under
     <button class="send" data-act="save" aria-label="Send"${S.dict ? ' style="margin-left:4px"' : ""}>${svg("send", 20, 2)}</button></div>
 </div>
 <p id="mic-partial" class="muted" aria-live="polite"></p>
-<div${S.draftKind === "tasks" ? " hidden" : ""}><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
+<div${S.draftKind === "tasks" || S.draftKind === "local" ? " hidden" : ""}><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
 ${S.wctx && S.wctx.prompts ? `<div class="chips" style="margin-bottom:8px">${S.wctx.prompts.map(p => `<button class="chip gold" data-act="wctx-prompt" data-p="${esc(p)}">${esc(p.replace(/[:\s]+$/, ""))}</button>`).join("")}</div>` : ""}
 <div class="chips">${[["What happened today", "Today "], ["I’m grateful for…", "I’m grateful for "], ["I’m struggling with…", "I’m struggling with "], ["I noticed in myself…", "I noticed in myself "], ["Tomorrow I want to…", "Tomorrow I want to "], ["A question for my Companion", "My question is: "], ["Ask the Qur’an", "What does the Qur’an say about "], ["Ask the book", "What does Entrusted say about "], ["Define a term", "What does the book mean by "]].map(([l, p]) => `<button class="chip" data-act="insert" data-p="${esc(p)}">${esc(l)}</button>`).join("")}</div></div>
 <p class="note" style="text-align:left;display:flex;align-items:center;gap:6px">${svg("lock", 14)} Private to you</p>`;
@@ -88,7 +89,7 @@ function viewEntry(e) {
   }
   const r = e.reflection;
   /* the conversation in the order it happened: what was said before the reflection, the reflection and its steps, then what followed */
-  const msgHTML = m => m.role === "user" ? userBubble(e, m, m === lastUserMsg(e)) : (x => bubble(`<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}`) + msgBar(e, m))(splitTags(m.content));
+  const msgHTML = m => m.role === "user" ? userBubble(e, m, m === lastUserMsg(e)) : (x => bubble(`${typeof localMap === "function" ? localMap(e, m) : ""}<div class="ans">${ansHTML(x.body, e, m)}</div>${tagChips(x.tags)}${typeof localCards === "function" ? localCards(e, m) : ""}`) + msgBar(e, m))(splitTags(m.content));
   /* every reflection or plan stays where it was offered; a new one is added at the end, never in place of an earlier one */
   const line = thread.map(m => ({ m }));
   for (const x of [...(e.refls || []).map(o => ({ o })), ...(r ? [{ cur: 1 }] : [])]) {
@@ -98,7 +99,7 @@ function viewEntry(e) {
     line.splice(i, 0, { ...x, at });
   }
   const lastItem = line[line.length - 1], lastMode = lastItem && !lastItem.m ? ((lastItem.cur ? r : lastItem.o.reflection).mode || "reflect") : "";
-  const canAsk = e.status === "ready" && S.sample && !busy && e.kind !== "identity" && e.kind !== "crisis" && !isJournal(e) && !(S.edit && S.edit.id === e.id) && (r || thread.some(m => m.role === "assistant"));
+  const canAsk = e.status === "ready" && S.sample && !busy && e.mode !== "local" && e.kind !== "identity" && e.kind !== "crisis" && !isJournal(e) && !(S.edit && S.edit.id === e.id) && (r || thread.some(m => m.role === "assistant"));
   return `${sessionNotes(e)}${e.kind === "identity" ? identityHeader(e) : `<article class="card" style="display:flex;flex-direction:column;gap:8px">
   <div class="row" style="align-items:center;gap:6px"><p class="note sp" style="text-align:left">${esc(new Date(e.created).toLocaleDateString(undefined, { month: "short", day: "numeric" }))} · ${esc(fmtTime(e.created))}${e.archived ? " · Archived" : ""}</p>${entryIcons(e)}<button class="ib sm" data-act="c-more" data-id="${e.id}" aria-label="Rename, file, share, archive or delete this chat">${svg("dots", 18)}</button></div>
   ${ctxBack(e)}
@@ -113,7 +114,7 @@ ${comp}
 ${line.map(x => x.m ? msgHTML(x.m) : x.cur ? reflectionHTML(e) : reflectionHTML(e, x.o, (e.refls || []).indexOf(x.o))).join("")}
 ${busy === "reflect" ? bubble(`<p class="dots">Reflecting with you</p>`) : ""}
 ${canAsk ? `<div class="chips" id="ask-next" style="margin-left:40px">${lastMode === "reflect" ? "" : `<button class="chip" data-act="reflect" data-id="${e.id}">${svg("leaf", 13)} Reflect with me</button>`}${lastMode === "plan" ? "" : `<button class="chip" data-act="plan" data-id="${e.id}">${svg("check", 13, 2.2)} Help me plan a faithful step</button>`}</div>` : ""}
-${busy === "chat" ? bubble(`<div class="ans" id="stream">${S.streaming && S.streaming.text ? ansHTML(splitTags(S.streaming.text).body) : `<p class="dots">Thinking</p>`}</div>`) : ""}
+${busy === "chat" ? bubble(`<div class="ans" id="stream">${S.streaming && S.streaming.text ? ansHTML(splitTags(S.streaming.text).body) : `<p class="dots">${e.mode === "local" ? "Searching near you" : "Thinking"}</p>`}</div>`) : ""}
 ${e.kind === "identity" && !thread.some(m => m.role === "user") && !busy && S.sample ? `<div class="chips" style="margin-left:40px">${["I’d say my job or my title", "A father, a mother, a husband, a wife", "Honestly, I don’t know", "I’m not sure who I am anymore"].map(p => `<button class="chip" data-act="id-quick" data-id="${e.id}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""}
 ${isJournal(e) && (e.status === "ready" || e.status === "nocomp") ? journalBar(e) : ""}
 ${e.status === "ready" && S.sample && !(S.jstep && S.jstep.id === e.id) && !(S.edit && S.edit.id === e.id) && (r || thread.length || e.dismissed || e.kind === "crisis" || isJournal(e)) ? `<div style="height:70px"></div><form class="reply" data-id="${e.id}" onsubmit="return false">
@@ -342,6 +343,7 @@ function viewProfile() {
 /* ---------- events ---------- */
 function wire(r) {
   wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r);
+  if (typeof wireCommunity === "function") { if (r === "community") wireCommunity(); else commLoad(); }
   if (S.loaded && SHAREABLE.test(r) && !$("#onb")) clearSharedReturn();
   if (r !== "terms") ackSheet();
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
@@ -362,6 +364,7 @@ document.addEventListener("click", async ev => {
     case "save": {
       const text = ($("#w-text").value || "").trim(); if (!text) { toast(PHOTO.pending.length ? "Add a few words to go with your pictures." : "Write a few words first."); return; }
       if (S.draftKind === "tasks") { await saveTasks(text); break; }
+      if (S.draftKind === "local") { await saveLocal(text); break; }
       if (PHOTO.busy) { toast("One moment. Your pictures are still being prepared."); return; }
       if (S.saving) return; /* a second tap while the first save is still on its way */
       const same = S.entries.find(x => x.text === text && Date.now() - x.created < 10 * 60 * 1000);

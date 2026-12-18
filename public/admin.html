@@ -20,6 +20,7 @@ main{display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.4fr);ga
 .stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .stat b{display:block;font-size:26px;font-weight:600;color:var(--ol800)}.stat span{color:var(--muted);font-size:13px}
 .kick{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:var(--gold)}
+#news input:not([type=checkbox]),#charity input:not([type=search]){padding:10px 12px;border-radius:10px;border:1.5px solid #C9D1B4;font:inherit}
 input[type=search]{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #C9D1B4;font:inherit;margin-bottom:10px}
 table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{cursor:pointer}tr.u:hover{background:var(--ol50)}tr.sel{background:var(--ol100)}
@@ -80,6 +81,16 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
     catch (e) { return gate(e.status === 401 ? "Sign in first." : "Couldn't reach the server."); }
     $("#root").innerHTML = `<main><section class="stats" id="stats"></section>
       <section class="card" id="fb" style="grid-column:1/-1"><p class="kick">Feedback from members</p><div id="fblist"><p class="empty">Loading…</p></div></section>
+      <section class="card" id="news" style="grid-column:1/-1"><p class="kick">News and announcements</p>
+        <p class="muted small" style="margin:0 0 10px">What you publish here shows to every member under Community → News and announcements, newest first. A pinned one stays on top.</p>
+        <div style="display:grid;gap:8px;max-width:720px"><input id="nw-title" placeholder="Title" maxlength="140" aria-label="Title"><textarea id="nw-body" rows="4" placeholder="The announcement. Leave an empty line between paragraphs." maxlength="4000" aria-label="Announcement" style="font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid #C9D1B4"></textarea>
+          <input id="nw-link" type="url" placeholder="A link to open (optional), https://…" aria-label="Link">
+          <div class="row" style="justify-content:flex-start;gap:14px"><label class="small"><input type="checkbox" id="nw-pin"> Pin to the top</label><button class="btn pri" id="nw-send">Publish</button><button class="btn" id="nw-clear" hidden>Cancel the edit</button><span class="muted small" id="nw-msg"></span></div></div>
+        <div id="nwlist" style="margin-top:14px"><p class="empty">Loading…</p></div></section>
+      <section class="card" id="charity" style="grid-column:1/-1"><p class="kick">Charities to support (LaunchGood)</p>
+        <p class="muted small" style="margin:0 0 10px">Search LaunchGood, or paste a campaign’s link, and add the campaigns you want members to see under Community → Give to charity. Members give on LaunchGood’s own site.</p>
+        <div class="row" style="justify-content:flex-start;gap:8px;max-width:720px"><input type="search" id="ch-q" placeholder="Search campaigns, or paste a launchgood.com link" aria-label="Search LaunchGood" style="flex:1"><button class="btn pri" id="ch-go">Search</button></div>
+        <div id="chres" style="margin-top:10px"></div><p class="kick" style="margin-top:14px">Showing to members now</p><div id="chlist"><p class="empty">Loading…</p></div></section>
       <section class="card" id="act" style="grid-column:1/-1"><div class="row" style="justify-content:space-between"><p class="kick" style="margin:0">What people open, play and listen to</p>
         <select id="actdays" aria-label="Period" style="font:inherit;padding:6px 8px;border-radius:10px;border:1.5px solid #C9D1B4"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="3650">All time</option></select></div>
         <p class="muted small" style="margin:6px 0 10px">Time on a page counts only while the app is in front and being used. Listening time counts only while the video is actually playing inside the app. Taps on “Open YouTube” count as a play, but time spent in the YouTube app can’t be seen. Counting began when this version went live.</p>
@@ -88,7 +99,53 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
       <section class="card" id="detail"><p class="empty">Choose a person to see their journal and conversations.</p></section></main>`;
     let t; $("#q").oninput = () => { clearTimeout(t); t = setTimeout(loadUsers, 250); };
     $("#actdays").onchange = loadActivity;
-    loadStats(); loadUsers(); loadFeedback(); loadActivity();
+    loadStats(); loadUsers(); loadFeedback(); loadActivity(); loadNews(); loadCharity();
+    $("#nw-send").onclick = saveNews; $("#nw-clear").onclick = () => editNews(null);
+    $("#ch-go").onclick = searchCharity; $("#ch-q").onkeydown = ev => { if (ev.key === "Enter") searchCharity(); };
+  }
+  /* ---------- announcements ---------- */
+  let newsEdit = null, newsAll = [];
+  function editNews(x) { newsEdit = x; $("#nw-title").value = x ? x.title : ""; $("#nw-body").value = x ? x.body : ""; $("#nw-link").value = x ? x.link : ""; $("#nw-pin").checked = !!(x && x.pinned); $("#nw-send").textContent = x ? "Save the change" : "Publish"; $("#nw-clear").hidden = !x; $("#nw-msg").textContent = ""; }
+  async function saveNews() {
+    const b = { id: newsEdit && newsEdit.id, title: $("#nw-title").value.trim(), body: $("#nw-body").value.trim(), link: $("#nw-link").value.trim(), pinned: $("#nw-pin").checked, published: newsEdit ? newsEdit.published : true };
+    if (!b.title) { $("#nw-msg").textContent = "Give it a title first."; return; }
+    try { await api("POST", "/api/admin/news", b); editNews(null); $("#nw-msg").textContent = "Published."; loadNews(); } catch (e) { $("#nw-msg").textContent = "That didn’t work: " + e.message; }
+  }
+  async function loadNews() {
+    try { newsAll = (await api("GET", "/api/admin/news")).news || []; } catch (e) { $("#nwlist").innerHTML = `<p class="empty">Couldn’t load the announcements.</p>`; return; }
+    $("#nwlist").innerHTML = newsAll.length ? `<table><thead><tr><th>When</th><th>Announcement</th><th>Showing</th><th></th></tr></thead><tbody>${newsAll.map(x => `<tr style="${x.published ? "" : "opacity:.5"}"><td class="small">${when(x.at)}</td><td><b>${esc(x.title)}</b>${x.pinned ? " · pinned" : ""}<div class="small" style="max-width:560px;white-space:pre-wrap">${esc(x.body)}</div>${x.link ? `<div class="small"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.link)}</a></div>` : ""}</td><td>${x.published ? "Yes" : "Hidden"}</td>
+      <td style="white-space:nowrap"><button class="btn" data-nw="edit" data-id="${x.id}">Edit</button> <button class="btn" data-nw="hide" data-id="${x.id}">${x.published ? "Hide" : "Show"}</button> <button class="btn" data-nw="del" data-id="${x.id}">Delete</button></td></tr>`).join("")}</tbody></table>` : `<p class="empty">Nothing published yet.</p>`;
+    document.querySelectorAll("[data-nw]").forEach(b => b.onclick = async () => { const x = newsAll.find(y => String(y.id) === b.dataset.id); if (!x) return;
+      if (b.dataset.nw === "edit") { editNews(x); $("#news").scrollIntoView({ behavior: "smooth" }); return; }
+      if (b.dataset.nw === "hide") await api("POST", "/api/admin/news", { ...x, published: !x.published });
+      if (b.dataset.nw === "del") { if (!confirm(`Delete “${x.title}”? Members will no longer see it.`)) return; await api("DELETE", "/api/admin/news/" + x.id); }
+      loadNews(); });
+  }
+  /* ---------- charities (LaunchGood) ---------- */
+  const money = (v, c) => { try { return new Intl.NumberFormat(undefined, { style: "currency", currency: c || "USD", maximumFractionDigits: 0 }).format(v); } catch (e) { return n(v); } };
+  const campRow = (x, btn) => `<tr><td>${x.image ? `<img src="${esc(x.image)}" alt="" style="width:84px;height:56px;object-fit:cover;border-radius:8px">` : ""}</td><td><a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.name)}</b></a><div class="small">${esc([x.org, x.country, x.zakat ? "Zakat-verified" : "", x.status].filter(Boolean).join(" · "))}</div><div class="small">${esc(x.tagline || "")}</div></td><td class="small" style="white-space:nowrap">${x.goal ? `${money(x.raised, x.currency)} of ${money(x.goal, x.currency)}` : ""}${x.daysLeft != null ? `<br>${n(x.daysLeft)} days left` : ""}</td><td style="white-space:nowrap">${btn}</td></tr>`;
+  let chFound = [];
+  async function searchCharity() {
+    const q = $("#ch-q").value.trim(); if (q.length < 2) return; $("#chres").innerHTML = `<p class="empty">Searching LaunchGood…</p>`;
+    try { const j = await api("GET", "/api/admin/charity/search?q=" + encodeURIComponent(q)); chFound = j.campaigns || [];
+      $("#chres").innerHTML = j.connected === false ? `<p class="empty">${esc(j.message)}</p>` : chFound.length ? `<table><tbody>${chFound.map(x => campRow(x, `<button class="btn pri" data-ch="add" data-id="${x.id}">Add</button>`)).join("")}</tbody></table>` : `<p class="empty">No campaigns found for that.</p>`;
+      bindCharity();
+    } catch (e) { $("#chres").innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+  }
+  async function loadCharity() {
+    try { const j = await api("GET", "/api/admin/charity"); const c = j.campaigns || [];
+      $("#chlist").innerHTML = (j.connected ? "" : `<p class="empty">LaunchGood isn’t connected yet. Add LG_CLIENT_ID and LG_CLIENT_SECRET in Replit Secrets, then restart.</p>`) + (c.length ? `<table><tbody>${c.map(x => campRow(x, `<input data-note="${x.id}" value="${esc(x.note || "")}" placeholder="A line on why (optional)" maxlength="240" style="width:220px"> <button class="btn" data-ch="note" data-id="${x.id}">Save note</button> <button class="btn" data-ch="del" data-id="${x.id}">Remove</button>`)).join("")}</tbody></table>` : j.connected ? `<p class="empty">No campaigns chosen yet.</p>` : "");
+      bindCharity();
+    } catch (e) { $("#chlist").innerHTML = `<p class="empty">Couldn’t load the campaigns.</p>`; }
+  }
+  function bindCharity() {
+    document.querySelectorAll("[data-ch]").forEach(b => b.onclick = async () => { const id = +b.dataset.id;
+      try {
+        if (b.dataset.ch === "add") { b.disabled = true; await api("POST", "/api/admin/charity", { id }); b.textContent = "Added"; }
+        if (b.dataset.ch === "note") await api("POST", "/api/admin/charity", { id, note: (document.querySelector(`[data-note="${id}"]`) || {}).value || "" });
+        if (b.dataset.ch === "del") await api("DELETE", "/api/admin/charity/" + id);
+        loadCharity();
+      } catch (e) { alert("That didn’t work: " + e.message); b.disabled = false; } });
   }
   /* ---------- activity ---------- */
   const dur = s => { s = +s || 0; if (!s) return "—"; if (s < 60) return s + "s"; const m = Math.round(s / 60); return m < 60 ? m + "m" : Math.floor(m / 60) + "h " + (m % 60) + "m"; };
