@@ -135,7 +135,7 @@ select.jsel{display:block;width:100%;min-height:48px;border:1px solid var(--line
 .flist .swp,.flist .swp-del{border-radius:0}
 .tn{display:block;font-size:13px;line-height:1.35;color:var(--muted);margin-top:1px;text-decoration:none}
 @media (max-width:420px){header.top h1.long{font-size:16px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;letter-spacing:0}}
-.markrow{justify-content:flex-end;gap:8px;flex-wrap:wrap}.markrow .mini,.mini[aria-pressed=true]{display:inline-flex;align-items:center;gap:5px}.mini[aria-pressed=true]{background:var(--ol100);border-color:transparent}
+.markrow{justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:-4px}a.med{color:inherit}.markrow .mini,.mini[aria-pressed=true]{display:inline-flex;align-items:center;gap:5px}.mini[aria-pressed=true]{background:var(--ol100);border-color:transparent}
 .cbox{border:1px solid var(--line);background:var(--surf);border-radius:20px;display:flex;flex-direction:column}.cbox:focus-within{border-color:var(--ol600)}
 .cbox textarea{display:block;width:100%;min-height:250px;border:0;background:transparent;border-radius:20px 20px 0 0;padding:16px 16px 8px;font-size:16px;line-height:1.55;resize:none;outline:none}
 .cbox .phs{padding:2px 12px 6px}.cbox .cfold{margin:0 12px 6px;align-self:flex-start}
@@ -352,7 +352,7 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="cf2c55f68f9f";</script>
+<script>window.BUILD_ID="fc804c81b97c";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=14bc24ac77"></script>
 <script>
@@ -910,7 +910,7 @@ function render() {
   catch (err) { console.error(err); [title, back, tab, html] = ["Companion", "#chat", "", `<div class="card fcol"><p>This screen couldn’t open.</p><p class="muted small">${esc(String(err && err.message || err))}</p><a class="btn" href="#chat">Go to your journal</a></div>`]; }
   $("#top").innerHTML = topHTML(title, back); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
-  if (typeof markRow === "function") html = markRow(r) + html;
+  if (typeof markRow === "function") html = (typeof pinnedTop === "function" ? pinnedTop(r) : "") + markRow(r) + html;
   if (typeof carryPaint === "function" && S.med != null && document.getElementById("carry-sheet")) carryPaint();
   if (typeof myReflections === "function") html += myReflections(r);
   if (S.loaded && SHAREABLE.test(r) && shareFor(r)) html += `<div class="row" style="margin-top:6px">${shareButton(r, r.startsWith("virtue-") ? "Share this virtue" : r.startsWith("truth-") ? "Share this truth" : "Share this study")}</div>`;
@@ -959,6 +959,8 @@ function page(r) {
   if (r === "truths") return ["Journey", "", "Entrusted", viewTruths()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "folders") return ["Folders", "#chat", "", viewFolders()];
+  if (r.startsWith("pl-") && typeof viewListenItem === "function") { const x = listenItem(r.slice(3)); return [x ? x.short : "Prayers", "#remember", "Prayers", viewListenItem(r.slice(3))]; }
+  if (r.startsWith("pg-") && typeof viewGuided === "function") { const g = GUIDED.find(y => y.id === r.slice(3)); return [g ? "Guided" : "Prayers", "#remember", "Prayers", viewGuided(r.slice(3))]; }
   if (r.startsWith("folder-")) return [fName(r.slice(7)), "#folders", "", viewFolder(r.slice(7))];
   if (r === "glossary") return ["Glossary", "#search", "", viewGlossary()];
   if (r === "profile") return ["Profile", "#chat", "", viewProfile()];
@@ -1073,7 +1075,7 @@ function viewEntry(e) {
   const lastItem = line[line.length - 1], lastMode = lastItem && !lastItem.m ? ((lastItem.cur ? r : lastItem.o.reflection).mode || "reflect") : "";
   const canAsk = e.status === "ready" && S.sample && !busy && e.kind !== "identity" && e.kind !== "crisis" && !isJournal(e) && !(S.edit && S.edit.id === e.id) && (r || thread.some(m => m.role === "assistant"));
   return `${sessionNotes(e)}${e.kind === "identity" ? identityHeader(e) : `<article class="card" style="display:flex;flex-direction:column;gap:8px">
-  <div class="row" style="align-items:center;gap:6px"><p class="note sp" style="text-align:left">${esc(new Date(e.created).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))} · ${esc(fmtTime(e.created))}${e.archived ? " · Archived" : ""}</p>${pinButton(e)}<button class="ib sm" data-act="c-more" data-id="${e.id}" aria-label="Rename, file, share, archive or delete this chat">${svg("dots", 18)}</button></div>
+  <div class="row" style="align-items:center;gap:6px"><p class="note sp" style="text-align:left">${esc(new Date(e.created).toLocaleDateString(undefined, { month: "short", day: "numeric" }))} · ${esc(fmtTime(e.created))}${e.archived ? " · Archived" : ""}</p>${entryIcons(e)}<button class="ib sm" data-act="c-more" data-id="${e.id}" aria-label="Rename, file, share, archive or delete this chat">${svg("dots", 18)}</button></div>
   ${ctxBack(e)}
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   ${entryBody(e)}
@@ -1843,13 +1845,20 @@ var GUIDED = [
   { id: "GM6", yt: "06oj2Ge9RlU", name: "At a meal · eating with attention", time: "10:41", when: "At a meal, when you tend to eat fast or with your mind somewhere else.", about: "Brings your attention to the food in front of you as provision from God, so that you eat with presence and gratitude.", video: "Guided Meditation | Mindful Eating" }
 ];
 function guidedItem(g) {
+  return `<a class="med" href="#pg-${g.id}" style="text-decoration:none"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(g.name)}</span><span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(g.when)}</span><span class="muted small">Sheikh Javad · ${esc(g.time)}</span></span>${svg("chev", 18)}</a>`;
+}
+function viewGuided(id) {
+  const g = GUIDED.find(y => y.id === id); if (!g) return `<p class="empty">This guided sitting isn’t here anymore.</p><a class="btn sec" href="#remember">Back to Prayers</a>`;
   const key = "G:" + g.id;
-  return `<details class="truth gvid"${VID.key === key ? " open" : ""}><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(g.name)}</span><span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(g.when)}</span><span class="muted small">Sheikh Javad · ${esc(g.time)}</span></span>${svg("chev", 16)}</summary>
-    <div class="fcol" style="gap:10px;padding-bottom:14px"><p>${esc(g.about)}</p>
-      ${VID.key === key ? vidPlayer(key, g.yt, 0, g.name, false, "guided:" + g.id) : ""}
-      <div class="row">${vidButton(key, g.yt, 0, g.name, "Watch and listen", { cls: "btn sp", split: 1, track: "guided:" + g.id })}</div>
-      <p class="muted small">Video: “${esc(g.video)}”, Ela Meditation & Wisdom.</p>
-      <div class="chips"><button class="chip" data-act="writeprompt" data-p="${esc("Reflecting after the guided sitting “" + g.name + "”: ")}">Reflect on it</button></div></div></details>`;
+  return `<section class="card fcol" style="gap:12px">
+    <div><p class="kick">Guided Remembrance and Meditations</p><p class="serif" style="font-size:25px;line-height:1.2;color:var(--ink);margin-top:4px">${esc(g.name)}</p><p class="muted small" style="margin-top:2px">Sheikh Javad · ${esc(g.time)}</p></div>
+    <p style="color:var(--ink)">${esc(g.when)}</p>
+    ${VID.key === key ? vidPlayer(key, g.yt, 0, g.name, false, "guided:" + g.id) : ""}
+    ${vidButton(key, g.yt, 0, g.name, "Watch and listen", { cls: "btn", split: 1, track: "guided:" + g.id })}
+    <p>${esc(g.about)}</p>
+    <p class="muted small">Video: “${esc(g.video)}”, Ela Meditation & Wisdom. Remembrance comes first; this sitting helps you give God your presence and attention.</p>
+    <div class="chips"><button class="chip" data-act="writeprompt" data-p="${esc("Reflecting after the guided sitting “" + g.name + "”: ")}">Reflect on it</button></div>
+  </section>`;
 }
 function carryRow(x) { return `<button class="med" data-act="med-open" data-k="${x.k}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title || x.en)} · <span class="serif" style="font-weight:500">${esc(x.tr)}</span></span><span class="muted small">${esc(x.when || x.en)}</span></span>${svg("chev", 18)}</button>`; }
 /* the detail sheet opens over whatever page you are on: Prayers, a reading day, or a folder */
@@ -1862,8 +1871,7 @@ function carryPaint() {
   const r = "word-" + m.k, has = (S.profile.marks || []).find(x => x.r === r), f = has && has.folder && typeof fGet === "function" ? fGet(has.folder) : null, b = m.book; const n = carryTarget(m.k);
   d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(m.title || m.en)}">
     <div class="row" style="align-items:center;gap:8px"><p class="kick sp">${esc(m.title || "Words to carry")}</p>
-      ${has ? `<button class="ib" data-act="f-file" data-mark="${r}" aria-label="${f ? "In the folder " + esc(f.name) + ". Move it" : "Add to a folder"}"${f ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("folder", 18)}</button>` : ""}
-      <button class="ib" data-act="f-mark" data-r="${r}" aria-pressed="${has ? "true" : "false"}" aria-label="${has ? "Saved for later. Tap to remove" : "Save for later"}"${has ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("bookmark", 18)}</button>
+      ${typeof markIcons === "function" ? markIcons(r) : ""}
       <button class="ib" data-act="med-close" aria-label="Close">${svg("x")}</button></div>
     <div class="csay" data-act="med-listen" data-k="${m.k}" role="button" tabindex="0" aria-label="Listen to ${esc(m.tr)}">
       <p lang="ar" dir="rtl" class="serif" style="font-size:${m.ar.length > 30 ? 28 : 38}px;line-height:1.5;color:var(--ink)">${esc(m.ar)}</p>
@@ -2238,25 +2246,34 @@ var OPENING = { yt: "k6OeZUYOI_Q", virtue: 8, truth: 1,
   lessons: "Begin and end your day here. The Opening reminds you each time whom you serve and where you are asking to be guided. The last two chapters are a refuge: when fear, envy or anxious whispers come, you do not face them alone. You seek refuge in the Lord of the daybreak and the Lord of people, and you leave the outcome with Him.",
   reads: [["Al-Fātiḥah", 1], ["Al-Kāfirūn", 109], ["Al-Ikhlāṣ", 112], ["Al-Falaq", 113], ["An-Nās", 114]],
   prompt: "After listening to al-Fātiḥah and the Quls, what I want to seek God’s guidance and protection for today: " };
-function featItem(x, readHTML) {
-  const v = VIRT.find(y => y.n === x.virtue);
-  const vk = "F:" + x.name;
-  return `<details class="truth" data-name="${esc(x.name)}"${VID.key === vk ? " open" : ""}><summary>${plainSummary(x.name, x.ar)}</summary>
-    <div class="fcol" style="gap:10px;padding-bottom:14px">
-      <p>${refLinks(esc(x.summary))}</p>
-      <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(x.lessons)}</p></div>
-      ${vidButton(vk, x.yt, 0, x.name, "Watch and listen")}
-      ${readHTML}
-      <div class="chips">${v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${esc(v.en)}</a>` : ""}<a class="chip" href="#truth-${x.truth}">${svg("scroll", 13)} Truth ${x.truth}</a>
-        <button class="chip" data-act="writeprompt" data-p="${esc(x.prompt)}">Reflect on it</button></div></div></details>`;
+/* Every prayer, passage and guided sitting opens on a screen of its own (#pl-<id>, #pg-<id>), so it can be
+   saved for later, filed in a folder and pinned to the top of Prayers. */
+function listenItems() {
+  if (!KB) return []; const plain = n => DUA_PLAIN[n] || [n, ""];
+  const mk = (id, x, vk, t, extra) => ({ id, name: x.name, title: plain(x.name)[0], short: plain(x.name)[0].split(" · ")[0], why: plain(x.name)[1], ar: x.ar, x, vk, t: t || 0, ...extra });
+  const first = KB.duas.filter(d => /Kurs/.test(d.name)), rest = KB.duas.filter(d => !/Kurs/.test(d.name));
+  return [...first.map(d => mk(d.id, d, d.id, d.t)), mk("opening", OPENING, "F:" + OPENING.name, 0, { feat: "opening" }), mk("rahman", RAHMAN, "F:" + RAHMAN.name, 0, { feat: "rahman" }), ...rest.map(d => mk(d.id, d, d.id, d.t))];
 }
-function rahmanItem() {
-  return featItem({ ...RAHMAN, prompt: "After listening to Sūrat ar-Raḥmān, the favors I don’t want to deny: " },
-    `<div class="row"><a class="btn sec sp" href="#surah-55">Read along</a><a class="btn sec sp" href="#study-55">Study it</a></div>`);
-}
-function openingItem() {
-  return featItem(OPENING, `<p class="kick" style="color:var(--ol800);margin-bottom:-4px">Read along or study each one</p>
-      <div class="chips">${OPENING.reads.map(([n, s]) => `<a class="chip" href="#surah-${s}">${esc(n)}</a>`).join("")}<a class="chip" href="#study-1">${svg("quran", 13)} Study al-Fātiḥah</a></div>`);
+function listenItem(id) { return listenItems().find(y => String(y.id) === String(id)) || null; }
+function listenRow(it) { return `<a class="med" href="#pl-${esc(String(it.id))}" style="text-decoration:none"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(it.title)}</span>${it.why ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(it.why)}</span>` : ""}<span lang="ar" class="muted" style="font-size:15px">${esc(it.ar || "")}</span></span>${svg("chev", 18)}</a>`; }
+function viewListenItem(id) {
+  const it = listenItem(id); if (!it) return `<p class="empty">This prayer isn’t here anymore.</p><a class="btn sec" href="#remember">Back to Prayers</a>`;
+  const x = it.x, v = VIRT.find(y => y.n === x.virtue), truth = x.truthId || x.truth;
+  const read = it.feat === "rahman" ? `<div class="row"><a class="btn sec sp" href="#surah-55">Read along</a><a class="btn sec sp" href="#study-55">Study it</a></div>`
+    : it.feat === "opening" ? `<p class="kick" style="color:var(--ol800);margin-bottom:-4px">Read along or study each one</p><div class="chips">${OPENING.reads.map(([n, s]) => `<a class="chip" href="#surah-${s}">${esc(n)}</a>`).join("")}<a class="chip" href="#study-1">${svg("quran", 13)} Study al-Fātiḥah</a></div>`
+    : x.focus ? `<button class="btn sec" data-act="goverse" data-r="${esc(x.focus)}">Read ${esc(x.focus)}</button>` : "";
+  const prompt = it.feat === "rahman" ? "After listening to Sūrat ar-Raḥmān, the favors I don’t want to deny: " : x.prompt || "Reflecting after " + x.name + ": ";
+  return `<section class="card fcol" style="gap:12px">
+    <div><p class="serif" style="font-size:25px;line-height:1.2;color:var(--ink)">${esc(it.title)}</p>${it.ar ? `<p lang="ar" class="muted" style="font-size:18px;margin-top:2px">${esc(it.ar)}</p>` : ""}</div>
+    ${it.why ? `<p style="color:var(--ink)">${esc(it.why)}</p>` : ""}
+    ${VID.key === it.vk ? vidPlayer(it.vk, x.yt, it.t, x.name) : ""}
+    ${vidButton(it.vk, x.yt, it.t, x.name, "Watch and listen", { cls: "btn", split: 1 })}
+    ${read}
+    <p>${typeof refLinks === "function" ? refLinks(esc(x.summary || "")) : esc(x.summary || "")}</p>
+    ${x.lessons ? `<div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(x.lessons)}</p></div>` : ""}
+    ${x.thinkers ? `<p class="muted small">${esc(x.thinkers)}</p>` : ""}
+    <div class="chips">${v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${esc(v.en)}</a>` : ""}${truth ? `<a class="chip" href="#truth-${truth}">${svg("scroll", 13)} Truth ${truth}</a>` : ""}<button class="chip" data-act="writeprompt" data-p="${esc(prompt)}">Reflect on it</button></div>
+  </section>`;
 }
 /* Plain words for what each one is for, so anyone (a child, a friend of another faith) can pick one. */
 var DUA_PLAIN = {
@@ -2271,25 +2288,10 @@ var DUA_PLAIN = {
   "Final two verses of Al-Baqarah": ["The last two verses of al-Baqarah · Before sleep", "A short prayer of faith asking God to forgive us and not to give us more than we can carry. Many say it before bed."],
   "Duʿāʾ Kumayl": ["Duʿāʾ Kumayl · The Prayer of Kumayl", "A long, heartfelt prayer taught by Imam ʿAlī, asking God for forgiveness and mercy. Many recite it on Thursday nights."],
 };
-function plainSummary(name, ar) {
-  const [title, why] = DUA_PLAIN[name] || [name, ""];
-  return `<span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(title)}</span>${why ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(why)}</span>` : ""}<span lang="ar" class="muted" style="font-size:15px">${esc(ar)}</span></span>${svg("chev", 16)}`;
-}
-function duaItem(d) {
-  return `<details class="truth" data-name="${esc(d.name)}"${VID.key === d.id ? " open" : ""}><summary>${plainSummary(d.name, d.ar)}</summary>
-    <div class="fcol" style="gap:10px;padding-bottom:14px">
-      <p>${esc(d.summary)}</p>
-      <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(d.lessons)}</p></div>
-      <p class="muted small">${esc(d.thinkers)}</p>
-      ${VID.key === d.id ? vidPlayer(d.id, d.yt, d.t, d.name) : ""}
-      <div class="row">${vidButton(d.id, d.yt, d.t, d.name, "Watch and listen", { cls: "btn sp", split: 1 })}${d.focus ? `<button class="btn sec sp" data-act="goverse" data-r="${esc(d.focus)}">Read ${esc(d.focus)}</button>` : ""}</div>
-      <div class="chips">${VIRT.find(v => v.n === d.virtue) ? `<a class="chip" href="#virtue-${d.virtue}">${svg("leaf", 13)} ${esc(VIRT.find(v => v.n === d.virtue).en)}</a>` : ""}${d.truthId ? `<a class="chip" href="#truth-${d.truthId}">${svg("scroll", 13)} Truth ${d.truthId}</a>` : ""}${recById(d.rec) ? `<button class="chip" data-act="rec-open" data-id="${d.rec}">${svg("beads", 13)} ${esc(recById(d.rec).name)}</button>` : ""}
-        <button class="chip" data-act="writeprompt" data-p="${esc("Reflecting after " + d.name + ": ")}">Reflect on it</button></div></div></details>`;
-}
 function duasSection() {
   if (!KB || !KB.duas.length) return "";
-  return `<section class="card"><p class="kick">Prayers and passages to listen to</p><p class="muted small" style="margin:4px 0 6px">Each one says what it’s for, so you can pick the one that fits your day. Tap to listen, read along, and carry the words with you.</p>
-  ${(() => { const first = KB.duas.filter(d => /Kurs/.test(d.name)), rest = KB.duas.filter(d => !/Kurs/.test(d.name)); return [...first.map(duaItem), openingItem(), rahmanItem(), ...rest.map(duaItem)].join(""); })()}
+  return `<section class="card"><p class="kick">Prayers and passages to listen to</p><p class="muted small" style="margin:4px 0 6px">Each one says what it’s for, so you can pick the one that fits your day. Open one to listen, read along, save it or pin it to the top.</p>
+  ${listenItems().map(listenRow).join("")}
 </section>`;
 }
 
@@ -3607,7 +3609,7 @@ function entryBody(e) {
 }
 function entryTools(e) {
   if (e.kind === "identity" || (S.edit && S.edit.id === e.id)) return "";
-  return `<div class="row etools">${canEditEntry(e) ? `<button class="mini" data-act="edit-entry" data-id="${e.id}">${svg("edit", 13)} Edit</button>` : ""}<button class="mini" data-act="keep" data-id="${e.id}" aria-pressed="${e.saved ? "true" : "false"}">${svg("bookmark", 13)} ${e.saved ? "Saved" : "Save for later"}</button><button class="mini" data-act="f-file" data-id="${e.id}" aria-pressed="${e.folder && fGet(e.folder) ? "true" : "false"}">${svg("folder", 13)} ${e.folder && fGet(e.folder) ? esc(fGet(e.folder).name) : "Add to folder"}</button>${e.edited ? `<span class="muted small sp" style="text-align:right">Edited</span>` : ""}</div>`;
+  return `<div class="row etools">${canEditEntry(e) ? `<button class="mini" data-act="edit-entry" data-id="${e.id}">${svg("edit", 13)} Edit</button>` : ""}${e.edited ? `<span class="muted small sp" style="text-align:right">Edited</span>` : ""}</div>`;
 }
 function userBubble(e, m, last) {
   if (S.edit && S.edit.id === e.id && String(S.edit.t) === String(m.t)) return editBox(e, m.content, m.step && JSTEP[m.step] ? JSTEP[m.step].t.toLowerCase() : "your message");
@@ -3784,6 +3786,12 @@ async function saveTasks(text) {
     }
   } catch (err) { toast("Couldn’t save. Please try again."); }
   finally { S.saving = false; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = false; b.removeAttribute("aria-busy"); }); }
+}
+
+/* a chat's card carries the same three icons as every page: pin to the top, folder, save for later */
+function entryIcons(e) {
+  const on = ' style="color:var(--ol800);background:var(--ol100)"', f = e.folder && typeof fGet === "function" ? fGet(e.folder) : null;
+  return `<button class="ib sm" data-act="pin" data-id="${e.id}" aria-pressed="${e.pinned ? "true" : "false"}" aria-label="${e.pinned ? "Pinned to the top. Tap to unpin" : "Pin to the top"}"${e.pinned ? on : ""}>${svg("tack", 17)}</button><button class="ib sm" data-act="f-file" data-id="${e.id}" aria-label="${f ? "In the folder " + esc(f.name) + ". Move it" : "Add to a folder"}"${f ? on : ""}>${svg("folder", 17)}</button><button class="ib sm" data-act="keep" data-id="${e.id}" aria-pressed="${e.saved ? "true" : "false"}" aria-label="${e.saved ? "Saved for later. Tap to remove" : "Save for later"}"${e.saved ? on : ""}>${svg("bookmark", 17)}</button>`;
 }
 
 /* ---------- wide screens: one codebase that adapts ----------
@@ -4364,7 +4372,7 @@ function fRow(e, key, manual, i, n) {
 }
 function fMarkRow(m, key) {
   const lab = { quran: "Qur’an", book: "Entrusted Book", virtues: "Virtue", prayer: "Prayers" }[m.kind] || "Page", f = m.folder && !String(key).startsWith("f-") ? fGet(m.folder) : null;
-  const word = /^word-/.test(m.r), inner = `<span class="k">${svg("bookmark", 11)} Bookmark · ${esc(word ? "Words to carry" : lab)} · ${esc(fShort(m.at))}${f ? " · " + esc(f.name) : ""}</span><span class="t">${esc(m.label)}</span>`;
+  const word = /^word-/.test(m.r), inner = `<span class="k">${svg("bookmark", 11)} Bookmark · ${esc(word ? "Words to carry" : lab)} · ${esc(fShort(m.at))}${m.pinned ? " · Pinned" : ""}${f ? " · " + esc(f.name) : ""}</span><span class="t">${esc(m.label)}</span>`;
   return `<div class="row fl-m">${word ? `<button class="res sp" data-act="med-open" data-k="${esc(m.r.slice(5))}" style="border:0;background:none;text-align:left;font:inherit;cursor:pointer">${inner}</button>` : `<a class="res sp" href="#${esc(m.r)}">${inner}</a>`}<button class="ib xs" data-act="f-file" data-mark="${esc(m.r)}" aria-label="Add this bookmark to a folder">${svg("folder", 16)}</button><button class="ib xs" data-act="f-mark" data-r="${esc(m.r)}" aria-label="Remove this bookmark">${svg("x", 16)}</button></div>`;
 }
 function fSortCtl(key) {
@@ -4372,7 +4380,7 @@ function fSortCtl(key) {
   return `<div class="seg" role="group" aria-label="Sort chats by"><button data-act="f-csort" data-key="${esc(key)}" data-m="date" aria-pressed="${m === "date"}">Last updated</button><button data-act="f-csort" data-key="${esc(key)}" data-m="manual" aria-pressed="${m === "manual"}">Manual order</button></div>`;
 }
 function fList(key, empty) {
-  const es = fSorted(key, fEntries(key)), ms = fMarks(key).slice().sort((a, b) => b.at - a.at), manual = fSortMode(key) === "manual";
+  const es = fSorted(key, fEntries(key)), ms = fMarks(key).slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at), manual = fSortMode(key) === "manual";
   if (!es.length && !ms.length) return `<p class="empty">${empty}</p>`;
   return `${es.length > 1 ? `<div class="row" style="align-items:center"><span class="muted small sp">${es.length} chat${es.length === 1 ? "" : "s"}${manual ? " · use the arrows to arrange them" : ""}</span>${fSortCtl(key)}</div>` : ""}
     ${ms.length ? `<section class="fcol" style="gap:0"><p class="kick" style="color:var(--muted)">Bookmarks · ${ms.length}</p>${ms.map(m => fMarkRow(m, key)).join("")}</section>` : ""}
@@ -4435,15 +4443,26 @@ function markFor(r) {
   if ((m = /^day-(\d+)$/.exec(r))) { const d = DAYS.find(x => String(x.day) === m[1]); return d && { r, kind: "book", label: `Day ${d.day} · ${d.title}` }; }
   if ((m = /^truth-(\d+)$/.exec(r))) { const t = TRUTHS.find(x => +x.number === +m[1]); return t && { r, kind: "book", label: `Truth ${t.number} · ${t.title}` }; }
   if ((m = /^(study|surah|watch)-(\d+)$/.exec(r))) { const s = typeof sName === "function" && typeof QURAN !== "undefined" && QURAN ? sName(+m[2]) : null; return { r, kind: "quran", label: `${{ study: "Qur’an study", surah: "Surah", watch: "Watch and reflect" }[m[1]]} · ${s ? s[2] : m[2]}` }; }
+  if ((m = /^pl-(.+)$/.exec(r))) { const x = typeof listenItem === "function" ? listenItem(m[1]) : null; return x && { r, kind: "prayer", label: x.title }; }
+  if ((m = /^pg-(.+)$/.exec(r))) { const g = typeof GUIDED !== "undefined" ? GUIDED.find(y => y.id === m[1]) : null; return g && { r, kind: "prayer", label: "Guided · " + g.name }; }
   if ((m = /^word-([a-z]+)$/.exec(r))) { const w = typeof carryList === "function" ? carryList().find(x => x.k === m[1]) : null; return w && { r, kind: "prayer", label: `${w.tr} · ${w.en}` }; }
   const P = { "learn-J": "How to pray", "learn-H": "How to pray", "pray-J": "Pray along", "pray-H": "Pray along", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer", prayer: "Prayer times" }[r];
   if (P) return { r, kind: "prayer", label: P + (/-J$/.test(r) ? " · Jaʿfarī" : /-H$/.test(r) ? " · Ḥanafī" : "") };
   return null;
 }
-function markRow(r) {
-  if (!S.loaded) return ""; const mk = markFor(r); if (!mk) return "";
-  const has = fMarksAll().find(x => x.r === r), f = has && has.folder ? fGet(has.folder) : null;
-  return `<div class="row markrow"><button class="mini" data-act="f-mark" data-r="${esc(r)}" aria-pressed="${has ? "true" : "false"}">${svg("bookmark", 13)} ${has ? "Saved" : "Save for later"}</button>${has ? `<button class="mini" data-act="f-file" data-mark="${esc(r)}">${svg("folder", 13)} ${f ? esc(f.name) : "Add to folder"}</button>` : ""}</div>`;
+/* The three icons that travel together everywhere: pin to the top, add to a folder (shown once saved), save for later. */
+var MARK_HOME = { prayer: ["remember", "Prayers"], virtues: ["virtues", "Virtues"], quran: ["quran", "the Qur’an page"], book: ["book", "the book page"] };
+function markIcons(r, cls) {
+  const mk = markFor(r); if (!mk) return ""; cls = cls || "";
+  const has = fMarksAll().find(x => x.r === r), f = has && has.folder ? fGet(has.folder) : null, on = ' style="color:var(--ol800);background:var(--ol100)"', home = (MARK_HOME[mk.kind] || ["", "its page"])[1];
+  return `<button class="ib${cls}" data-act="f-pinmark" data-r="${esc(r)}" aria-pressed="${has && has.pinned ? "true" : "false"}" aria-label="${has && has.pinned ? "Pinned to the top of " + home + ". Tap to unpin" : "Pin to the top of " + home}"${has && has.pinned ? on : ""}>${svg("tack", 18)}</button>${has ? `<button class="ib${cls}" data-act="f-file" data-mark="${esc(r)}" aria-label="${f ? "In the folder " + esc(f.name) + ". Move it" : "Add to a folder"}"${f ? on : ""}>${svg("folder", 18)}</button>` : ""}<button class="ib${cls}" data-act="f-mark" data-r="${esc(r)}" aria-pressed="${has ? "true" : "false"}" aria-label="${has ? "Saved for later. Tap to remove" : "Save for later"}"${has ? on : ""}>${svg("bookmark", 18)}</button>`;
+}
+function markRow(r) { if (!S.loaded) return ""; const ic = markIcons(r, " sm"); return ic ? `<div class="row markrow">${ic}</div>` : ""; }
+/* what a person pinned shows first on that part of the app: Prayers, Virtues, the Qur'an page, the book page */
+function pinnedTop(r) {
+  if (!S.loaded) return ""; const kind = Object.keys(MARK_HOME).find(k => MARK_HOME[k][0] === r); if (!kind) return "";
+  const ms = fMarksAll().filter(m => m.pinned && m.kind === kind).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0)); if (!ms.length) return "";
+  return `<section class="card" aria-label="Pinned"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${ms.map(m => { const word = /^word-/.test(m.r), inner = `<span class="sp" style="font-weight:600;color:var(--ink)">${esc(m.label)}</span>${svg("chev", 18)}`; return word ? `<button class="med" data-act="med-open" data-k="${esc(m.r.slice(5))}">${inner}</button>` : `<a class="med" href="#${esc(m.r)}" style="text-decoration:none">${inner}</a>`; }).join("")}</section>`;
 }
 
 /* ---------- filing: add to a folder, move, remove ---------- */
@@ -4537,6 +4556,9 @@ document.addEventListener("click", async ev => {
   else if (a === "f-fmove" && f) { const fs = fUserSorted(), i = fs.findIndex(x => x.id === f.id), j = i + +b.dataset.d; if (j < 0 || j >= fs.length) return; [fs[i], fs[j]] = [fs[j], fs[i]]; await Store.putProfile({ folders: fs, fsort: "manual" }); }
   else if (a === "f-csort") { const key = b.dataset.key, m = b.dataset.m; const co = { ...(S.profile.corder || {}) }; if (m === "manual" && !(co[key] || []).length) co[key] = fSorted(key, fEntries(key)).map(x => x.id); await Store.putProfile({ csort: { ...(S.profile.csort || {}), [key]: m }, corder: co }); }
   else if (a === "f-move") { const key = b.dataset.key, ids = fSorted(key, fEntries(key)).map(x => x.id), i = ids.indexOf(b.dataset.id), j = i + +b.dataset.d; if (i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; await Store.putProfile({ corder: { ...(S.profile.corder || {}), [key]: ids } }); }
+  else if (a === "f-pinmark") { const r = b.dataset.r, ms = fMarksAll(), has = ms.find(x => x.r === r), now = Date.now();
+    if (has) { await Store.putProfile({ marks: ms.map(x => x.r === r ? { ...x, pinned: !x.pinned, pinnedAt: x.pinned ? null : now } : x) }); toast(has.pinned ? "Unpinned." : "Pinned to the top."); }
+    else { const mk = markFor(r); if (!mk) return; await Store.putProfile({ marks: ms.concat([{ ...mk, at: now, folder: null, pinned: true, pinnedAt: now }]).slice(-500) }); toast("Pinned to the top, and saved for later."); } }
   else if (a === "f-mark") { const r = b.dataset.r, ms = fMarksAll(), has = ms.some(x => x.r === r); if (has) { await Store.putProfile({ marks: ms.filter(x => x.r !== r) }); toast("Bookmark removed."); } else { const mk = markFor(r); if (!mk) return; await Store.putProfile({ marks: ms.concat([{ ...mk, at: Date.now(), folder: null }]).slice(-500) }); toast("Saved for later. Find it in Folders."); } }
   else if (a === "f-arch" && e) { close("cm-sheet"); e.archived = !e.archived; e.archivedAt = e.archived ? Date.now() : null; if (e.archived) e.pinned = false; await Store.putEntry(e); toast(e.archived ? "Archived. Find it in Folders, under Archived Chats." : "Back in your Chat list."); if (e.archived && route() === "entry-" + e.id) location.hash = "#chat"; }
   else if (a === "f-title-open" && e) { close("cm-sheet"); openRename(e); }

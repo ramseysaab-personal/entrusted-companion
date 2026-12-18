@@ -96,13 +96,20 @@ var GUIDED = [
   { id: "GM6", yt: "06oj2Ge9RlU", name: "At a meal · eating with attention", time: "10:41", when: "At a meal, when you tend to eat fast or with your mind somewhere else.", about: "Brings your attention to the food in front of you as provision from God, so that you eat with presence and gratitude.", video: "Guided Meditation | Mindful Eating" }
 ];
 function guidedItem(g) {
+  return `<a class="med" href="#pg-${g.id}" style="text-decoration:none"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(g.name)}</span><span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(g.when)}</span><span class="muted small">Sheikh Javad · ${esc(g.time)}</span></span>${svg("chev", 18)}</a>`;
+}
+function viewGuided(id) {
+  const g = GUIDED.find(y => y.id === id); if (!g) return `<p class="empty">This guided sitting isn’t here anymore.</p><a class="btn sec" href="#remember">Back to Prayers</a>`;
   const key = "G:" + g.id;
-  return `<details class="truth gvid"${VID.key === key ? " open" : ""}><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(g.name)}</span><span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(g.when)}</span><span class="muted small">Sheikh Javad · ${esc(g.time)}</span></span>${svg("chev", 16)}</summary>
-    <div class="fcol" style="gap:10px;padding-bottom:14px"><p>${esc(g.about)}</p>
-      ${VID.key === key ? vidPlayer(key, g.yt, 0, g.name, false, "guided:" + g.id) : ""}
-      <div class="row">${vidButton(key, g.yt, 0, g.name, "Watch and listen", { cls: "btn sp", split: 1, track: "guided:" + g.id })}</div>
-      <p class="muted small">Video: “${esc(g.video)}”, Ela Meditation & Wisdom.</p>
-      <div class="chips"><button class="chip" data-act="writeprompt" data-p="${esc("Reflecting after the guided sitting “" + g.name + "”: ")}">Reflect on it</button></div></div></details>`;
+  return `<section class="card fcol" style="gap:12px">
+    <div><p class="kick">Guided Remembrance and Meditations</p><p class="serif" style="font-size:25px;line-height:1.2;color:var(--ink);margin-top:4px">${esc(g.name)}</p><p class="muted small" style="margin-top:2px">Sheikh Javad · ${esc(g.time)}</p></div>
+    <p style="color:var(--ink)">${esc(g.when)}</p>
+    ${VID.key === key ? vidPlayer(key, g.yt, 0, g.name, false, "guided:" + g.id) : ""}
+    ${vidButton(key, g.yt, 0, g.name, "Watch and listen", { cls: "btn", split: 1, track: "guided:" + g.id })}
+    <p>${esc(g.about)}</p>
+    <p class="muted small">Video: “${esc(g.video)}”, Ela Meditation & Wisdom. Remembrance comes first; this sitting helps you give God your presence and attention.</p>
+    <div class="chips"><button class="chip" data-act="writeprompt" data-p="${esc("Reflecting after the guided sitting “" + g.name + "”: ")}">Reflect on it</button></div>
+  </section>`;
 }
 function carryRow(x) { return `<button class="med" data-act="med-open" data-k="${x.k}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title || x.en)} · <span class="serif" style="font-weight:500">${esc(x.tr)}</span></span><span class="muted small">${esc(x.when || x.en)}</span></span>${svg("chev", 18)}</button>`; }
 /* the detail sheet opens over whatever page you are on: Prayers, a reading day, or a folder */
@@ -115,8 +122,7 @@ function carryPaint() {
   const r = "word-" + m.k, has = (S.profile.marks || []).find(x => x.r === r), f = has && has.folder && typeof fGet === "function" ? fGet(has.folder) : null, b = m.book; const n = carryTarget(m.k);
   d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(m.title || m.en)}">
     <div class="row" style="align-items:center;gap:8px"><p class="kick sp">${esc(m.title || "Words to carry")}</p>
-      ${has ? `<button class="ib" data-act="f-file" data-mark="${r}" aria-label="${f ? "In the folder " + esc(f.name) + ". Move it" : "Add to a folder"}"${f ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("folder", 18)}</button>` : ""}
-      <button class="ib" data-act="f-mark" data-r="${r}" aria-pressed="${has ? "true" : "false"}" aria-label="${has ? "Saved for later. Tap to remove" : "Save for later"}"${has ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("bookmark", 18)}</button>
+      ${typeof markIcons === "function" ? markIcons(r) : ""}
       <button class="ib" data-act="med-close" aria-label="Close">${svg("x")}</button></div>
     <div class="csay" data-act="med-listen" data-k="${m.k}" role="button" tabindex="0" aria-label="Listen to ${esc(m.tr)}">
       <p lang="ar" dir="rtl" class="serif" style="font-size:${m.ar.length > 30 ? 28 : 38}px;line-height:1.5;color:var(--ink)">${esc(m.ar)}</p>

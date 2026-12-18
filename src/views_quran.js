@@ -192,25 +192,34 @@ var OPENING = { yt: "k6OeZUYOI_Q", virtue: 8, truth: 1,
   lessons: "Begin and end your day here. The Opening reminds you each time whom you serve and where you are asking to be guided. The last two chapters are a refuge: when fear, envy or anxious whispers come, you do not face them alone. You seek refuge in the Lord of the daybreak and the Lord of people, and you leave the outcome with Him.",
   reads: [["Al-Fātiḥah", 1], ["Al-Kāfirūn", 109], ["Al-Ikhlāṣ", 112], ["Al-Falaq", 113], ["An-Nās", 114]],
   prompt: "After listening to al-Fātiḥah and the Quls, what I want to seek God’s guidance and protection for today: " };
-function featItem(x, readHTML) {
-  const v = VIRT.find(y => y.n === x.virtue);
-  const vk = "F:" + x.name;
-  return `<details class="truth" data-name="${esc(x.name)}"${VID.key === vk ? " open" : ""}><summary>${plainSummary(x.name, x.ar)}</summary>
-    <div class="fcol" style="gap:10px;padding-bottom:14px">
-      <p>${refLinks(esc(x.summary))}</p>
-      <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(x.lessons)}</p></div>
-      ${vidButton(vk, x.yt, 0, x.name, "Watch and listen")}
-      ${readHTML}
-      <div class="chips">${v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${esc(v.en)}</a>` : ""}<a class="chip" href="#truth-${x.truth}">${svg("scroll", 13)} Truth ${x.truth}</a>
-        <button class="chip" data-act="writeprompt" data-p="${esc(x.prompt)}">Reflect on it</button></div></div></details>`;
+/* Every prayer, passage and guided sitting opens on a screen of its own (#pl-<id>, #pg-<id>), so it can be
+   saved for later, filed in a folder and pinned to the top of Prayers. */
+function listenItems() {
+  if (!KB) return []; const plain = n => DUA_PLAIN[n] || [n, ""];
+  const mk = (id, x, vk, t, extra) => ({ id, name: x.name, title: plain(x.name)[0], short: plain(x.name)[0].split(" · ")[0], why: plain(x.name)[1], ar: x.ar, x, vk, t: t || 0, ...extra });
+  const first = KB.duas.filter(d => /Kurs/.test(d.name)), rest = KB.duas.filter(d => !/Kurs/.test(d.name));
+  return [...first.map(d => mk(d.id, d, d.id, d.t)), mk("opening", OPENING, "F:" + OPENING.name, 0, { feat: "opening" }), mk("rahman", RAHMAN, "F:" + RAHMAN.name, 0, { feat: "rahman" }), ...rest.map(d => mk(d.id, d, d.id, d.t))];
 }
-function rahmanItem() {
-  return featItem({ ...RAHMAN, prompt: "After listening to Sūrat ar-Raḥmān, the favors I don’t want to deny: " },
-    `<div class="row"><a class="btn sec sp" href="#surah-55">Read along</a><a class="btn sec sp" href="#study-55">Study it</a></div>`);
-}
-function openingItem() {
-  return featItem(OPENING, `<p class="kick" style="color:var(--ol800);margin-bottom:-4px">Read along or study each one</p>
-      <div class="chips">${OPENING.reads.map(([n, s]) => `<a class="chip" href="#surah-${s}">${esc(n)}</a>`).join("")}<a class="chip" href="#study-1">${svg("quran", 13)} Study al-Fātiḥah</a></div>`);
+function listenItem(id) { return listenItems().find(y => String(y.id) === String(id)) || null; }
+function listenRow(it) { return `<a class="med" href="#pl-${esc(String(it.id))}" style="text-decoration:none"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(it.title)}</span>${it.why ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(it.why)}</span>` : ""}<span lang="ar" class="muted" style="font-size:15px">${esc(it.ar || "")}</span></span>${svg("chev", 18)}</a>`; }
+function viewListenItem(id) {
+  const it = listenItem(id); if (!it) return `<p class="empty">This prayer isn’t here anymore.</p><a class="btn sec" href="#remember">Back to Prayers</a>`;
+  const x = it.x, v = VIRT.find(y => y.n === x.virtue), truth = x.truthId || x.truth;
+  const read = it.feat === "rahman" ? `<div class="row"><a class="btn sec sp" href="#surah-55">Read along</a><a class="btn sec sp" href="#study-55">Study it</a></div>`
+    : it.feat === "opening" ? `<p class="kick" style="color:var(--ol800);margin-bottom:-4px">Read along or study each one</p><div class="chips">${OPENING.reads.map(([n, s]) => `<a class="chip" href="#surah-${s}">${esc(n)}</a>`).join("")}<a class="chip" href="#study-1">${svg("quran", 13)} Study al-Fātiḥah</a></div>`
+    : x.focus ? `<button class="btn sec" data-act="goverse" data-r="${esc(x.focus)}">Read ${esc(x.focus)}</button>` : "";
+  const prompt = it.feat === "rahman" ? "After listening to Sūrat ar-Raḥmān, the favors I don’t want to deny: " : x.prompt || "Reflecting after " + x.name + ": ";
+  return `<section class="card fcol" style="gap:12px">
+    <div><p class="serif" style="font-size:25px;line-height:1.2;color:var(--ink)">${esc(it.title)}</p>${it.ar ? `<p lang="ar" class="muted" style="font-size:18px;margin-top:2px">${esc(it.ar)}</p>` : ""}</div>
+    ${it.why ? `<p style="color:var(--ink)">${esc(it.why)}</p>` : ""}
+    ${VID.key === it.vk ? vidPlayer(it.vk, x.yt, it.t, x.name) : ""}
+    ${vidButton(it.vk, x.yt, it.t, x.name, "Watch and listen", { cls: "btn", split: 1 })}
+    ${read}
+    <p>${typeof refLinks === "function" ? refLinks(esc(x.summary || "")) : esc(x.summary || "")}</p>
+    ${x.lessons ? `<div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(x.lessons)}</p></div>` : ""}
+    ${x.thinkers ? `<p class="muted small">${esc(x.thinkers)}</p>` : ""}
+    <div class="chips">${v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${esc(v.en)}</a>` : ""}${truth ? `<a class="chip" href="#truth-${truth}">${svg("scroll", 13)} Truth ${truth}</a>` : ""}<button class="chip" data-act="writeprompt" data-p="${esc(prompt)}">Reflect on it</button></div>
+  </section>`;
 }
 /* Plain words for what each one is for, so anyone (a child, a friend of another faith) can pick one. */
 var DUA_PLAIN = {
@@ -225,25 +234,10 @@ var DUA_PLAIN = {
   "Final two verses of Al-Baqarah": ["The last two verses of al-Baqarah · Before sleep", "A short prayer of faith asking God to forgive us and not to give us more than we can carry. Many say it before bed."],
   "Duʿāʾ Kumayl": ["Duʿāʾ Kumayl · The Prayer of Kumayl", "A long, heartfelt prayer taught by Imam ʿAlī, asking God for forgiveness and mercy. Many recite it on Thursday nights."],
 };
-function plainSummary(name, ar) {
-  const [title, why] = DUA_PLAIN[name] || [name, ""];
-  return `<span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(title)}</span>${why ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(why)}</span>` : ""}<span lang="ar" class="muted" style="font-size:15px">${esc(ar)}</span></span>${svg("chev", 16)}`;
-}
-function duaItem(d) {
-  return `<details class="truth" data-name="${esc(d.name)}"${VID.key === d.id ? " open" : ""}><summary>${plainSummary(d.name, d.ar)}</summary>
-    <div class="fcol" style="gap:10px;padding-bottom:14px">
-      <p>${esc(d.summary)}</p>
-      <div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(d.lessons)}</p></div>
-      <p class="muted small">${esc(d.thinkers)}</p>
-      ${VID.key === d.id ? vidPlayer(d.id, d.yt, d.t, d.name) : ""}
-      <div class="row">${vidButton(d.id, d.yt, d.t, d.name, "Watch and listen", { cls: "btn sp", split: 1 })}${d.focus ? `<button class="btn sec sp" data-act="goverse" data-r="${esc(d.focus)}">Read ${esc(d.focus)}</button>` : ""}</div>
-      <div class="chips">${VIRT.find(v => v.n === d.virtue) ? `<a class="chip" href="#virtue-${d.virtue}">${svg("leaf", 13)} ${esc(VIRT.find(v => v.n === d.virtue).en)}</a>` : ""}${d.truthId ? `<a class="chip" href="#truth-${d.truthId}">${svg("scroll", 13)} Truth ${d.truthId}</a>` : ""}${recById(d.rec) ? `<button class="chip" data-act="rec-open" data-id="${d.rec}">${svg("beads", 13)} ${esc(recById(d.rec).name)}</button>` : ""}
-        <button class="chip" data-act="writeprompt" data-p="${esc("Reflecting after " + d.name + ": ")}">Reflect on it</button></div></div></details>`;
-}
 function duasSection() {
   if (!KB || !KB.duas.length) return "";
-  return `<section class="card"><p class="kick">Prayers and passages to listen to</p><p class="muted small" style="margin:4px 0 6px">Each one says what it’s for, so you can pick the one that fits your day. Tap to listen, read along, and carry the words with you.</p>
-  ${(() => { const first = KB.duas.filter(d => /Kurs/.test(d.name)), rest = KB.duas.filter(d => !/Kurs/.test(d.name)); return [...first.map(duaItem), openingItem(), rahmanItem(), ...rest.map(duaItem)].join(""); })()}
+  return `<section class="card"><p class="kick">Prayers and passages to listen to</p><p class="muted small" style="margin:4px 0 6px">Each one says what it’s for, so you can pick the one that fits your day. Open one to listen, read along, save it or pin it to the top.</p>
+  ${listenItems().map(listenRow).join("")}
 </section>`;
 }
 

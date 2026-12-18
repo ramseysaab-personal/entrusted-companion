@@ -116,7 +116,7 @@ select.jsel{display:block;width:100%;min-height:48px;border:1px solid var(--line
 .flist .swp,.flist .swp-del{border-radius:0}
 .tn{display:block;font-size:13px;line-height:1.35;color:var(--muted);margin-top:1px;text-decoration:none}
 @media (max-width:420px){header.top h1.long{font-size:16px;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;letter-spacing:0}}
-.markrow{justify-content:flex-end;gap:8px;flex-wrap:wrap}.markrow .mini,.mini[aria-pressed=true]{display:inline-flex;align-items:center;gap:5px}.mini[aria-pressed=true]{background:var(--ol100);border-color:transparent}
+.markrow{justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:-4px}a.med{color:inherit}.markrow .mini,.mini[aria-pressed=true]{display:inline-flex;align-items:center;gap:5px}.mini[aria-pressed=true]{background:var(--ol100);border-color:transparent}
 .cbox{border:1px solid var(--line);background:var(--surf);border-radius:20px;display:flex;flex-direction:column}.cbox:focus-within{border-color:var(--ol600)}
 .cbox textarea{display:block;width:100%;min-height:250px;border:0;background:transparent;border-radius:20px 20px 0 0;padding:16px 16px 8px;font-size:16px;line-height:1.55;resize:none;outline:none}
 .cbox .phs{padding:2px 12px 6px}.cbox .cfold{margin:0 12px 6px;align-self:flex-start}
@@ -616,7 +616,7 @@ function render() {
   catch (err) { console.error(err); [title, back, tab, html] = ["Companion", "#chat", "", `<div class="card fcol"><p>This screen couldn’t open.</p><p class="muted small">${esc(String(err && err.message || err))}</p><a class="btn" href="#chat">Go to your journal</a></div>`]; }
   $("#top").innerHTML = topHTML(title, back); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
-  if (typeof markRow === "function") html = markRow(r) + html;
+  if (typeof markRow === "function") html = (typeof pinnedTop === "function" ? pinnedTop(r) : "") + markRow(r) + html;
   if (typeof carryPaint === "function" && S.med != null && document.getElementById("carry-sheet")) carryPaint();
   if (typeof myReflections === "function") html += myReflections(r);
   if (S.loaded && SHAREABLE.test(r) && shareFor(r)) html += `<div class="row" style="margin-top:6px">${shareButton(r, r.startsWith("virtue-") ? "Share this virtue" : r.startsWith("truth-") ? "Share this truth" : "Share this study")}</div>`;
@@ -665,6 +665,8 @@ function page(r) {
   if (r === "truths") return ["Journey", "", "Entrusted", viewTruths()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "folders") return ["Folders", "#chat", "", viewFolders()];
+  if (r.startsWith("pl-") && typeof viewListenItem === "function") { const x = listenItem(r.slice(3)); return [x ? x.short : "Prayers", "#remember", "Prayers", viewListenItem(r.slice(3))]; }
+  if (r.startsWith("pg-") && typeof viewGuided === "function") { const g = GUIDED.find(y => y.id === r.slice(3)); return [g ? "Guided" : "Prayers", "#remember", "Prayers", viewGuided(r.slice(3))]; }
   if (r.startsWith("folder-")) return [fName(r.slice(7)), "#folders", "", viewFolder(r.slice(7))];
   if (r === "glossary") return ["Glossary", "#search", "", viewGlossary()];
   if (r === "profile") return ["Profile", "#chat", "", viewProfile()];

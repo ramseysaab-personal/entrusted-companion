@@ -100,7 +100,7 @@ function viewEntry(e) {
   const lastItem = line[line.length - 1], lastMode = lastItem && !lastItem.m ? ((lastItem.cur ? r : lastItem.o.reflection).mode || "reflect") : "";
   const canAsk = e.status === "ready" && S.sample && !busy && e.kind !== "identity" && e.kind !== "crisis" && !isJournal(e) && !(S.edit && S.edit.id === e.id) && (r || thread.some(m => m.role === "assistant"));
   return `${sessionNotes(e)}${e.kind === "identity" ? identityHeader(e) : `<article class="card" style="display:flex;flex-direction:column;gap:8px">
-  <div class="row" style="align-items:center;gap:6px"><p class="note sp" style="text-align:left">${esc(new Date(e.created).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }))} · ${esc(fmtTime(e.created))}${e.archived ? " · Archived" : ""}</p>${pinButton(e)}<button class="ib sm" data-act="c-more" data-id="${e.id}" aria-label="Rename, file, share, archive or delete this chat">${svg("dots", 18)}</button></div>
+  <div class="row" style="align-items:center;gap:6px"><p class="note sp" style="text-align:left">${esc(new Date(e.created).toLocaleDateString(undefined, { month: "short", day: "numeric" }))} · ${esc(fmtTime(e.created))}${e.archived ? " · Archived" : ""}</p>${entryIcons(e)}<button class="ib sm" data-act="c-more" data-id="${e.id}" aria-label="Rename, file, share, archive or delete this chat">${svg("dots", 18)}</button></div>
   ${ctxBack(e)}
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   ${entryBody(e)}

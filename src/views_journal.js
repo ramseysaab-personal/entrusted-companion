@@ -85,7 +85,7 @@ function entryBody(e) {
 }
 function entryTools(e) {
   if (e.kind === "identity" || (S.edit && S.edit.id === e.id)) return "";
-  return `<div class="row etools">${canEditEntry(e) ? `<button class="mini" data-act="edit-entry" data-id="${e.id}">${svg("edit", 13)} Edit</button>` : ""}<button class="mini" data-act="keep" data-id="${e.id}" aria-pressed="${e.saved ? "true" : "false"}">${svg("bookmark", 13)} ${e.saved ? "Saved" : "Save for later"}</button><button class="mini" data-act="f-file" data-id="${e.id}" aria-pressed="${e.folder && fGet(e.folder) ? "true" : "false"}">${svg("folder", 13)} ${e.folder && fGet(e.folder) ? esc(fGet(e.folder).name) : "Add to folder"}</button>${e.edited ? `<span class="muted small sp" style="text-align:right">Edited</span>` : ""}</div>`;
+  return `<div class="row etools">${canEditEntry(e) ? `<button class="mini" data-act="edit-entry" data-id="${e.id}">${svg("edit", 13)} Edit</button>` : ""}${e.edited ? `<span class="muted small sp" style="text-align:right">Edited</span>` : ""}</div>`;
 }
 function userBubble(e, m, last) {
   if (S.edit && S.edit.id === e.id && String(S.edit.t) === String(m.t)) return editBox(e, m.content, m.step && JSTEP[m.step] ? JSTEP[m.step].t.toLowerCase() : "your message");
@@ -262,4 +262,10 @@ async function saveTasks(text) {
     }
   } catch (err) { toast("Couldn’t save. Please try again."); }
   finally { S.saving = false; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = false; b.removeAttribute("aria-busy"); }); }
+}
+
+/* a chat's card carries the same three icons as every page: pin to the top, folder, save for later */
+function entryIcons(e) {
+  const on = ' style="color:var(--ol800);background:var(--ol100)"', f = e.folder && typeof fGet === "function" ? fGet(e.folder) : null;
+  return `<button class="ib sm" data-act="pin" data-id="${e.id}" aria-pressed="${e.pinned ? "true" : "false"}" aria-label="${e.pinned ? "Pinned to the top. Tap to unpin" : "Pin to the top"}"${e.pinned ? on : ""}>${svg("tack", 17)}</button><button class="ib sm" data-act="f-file" data-id="${e.id}" aria-label="${f ? "In the folder " + esc(f.name) + ". Move it" : "Add to a folder"}"${f ? on : ""}>${svg("folder", 17)}</button><button class="ib sm" data-act="keep" data-id="${e.id}" aria-pressed="${e.saved ? "true" : "false"}" aria-label="${e.saved ? "Saved for later. Tap to remove" : "Save for later"}"${e.saved ? on : ""}>${svg("bookmark", 17)}</button>`;
 }

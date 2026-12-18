@@ -111,7 +111,7 @@ function fRow(e, key, manual, i, n) {
 }
 function fMarkRow(m, key) {
   const lab = { quran: "Qur’an", book: "Entrusted Book", virtues: "Virtue", prayer: "Prayers" }[m.kind] || "Page", f = m.folder && !String(key).startsWith("f-") ? fGet(m.folder) : null;
-  const word = /^word-/.test(m.r), inner = `<span class="k">${svg("bookmark", 11)} Bookmark · ${esc(word ? "Words to carry" : lab)} · ${esc(fShort(m.at))}${f ? " · " + esc(f.name) : ""}</span><span class="t">${esc(m.label)}</span>`;
+  const word = /^word-/.test(m.r), inner = `<span class="k">${svg("bookmark", 11)} Bookmark · ${esc(word ? "Words to carry" : lab)} · ${esc(fShort(m.at))}${m.pinned ? " · Pinned" : ""}${f ? " · " + esc(f.name) : ""}</span><span class="t">${esc(m.label)}</span>`;
   return `<div class="row fl-m">${word ? `<button class="res sp" data-act="med-open" data-k="${esc(m.r.slice(5))}" style="border:0;background:none;text-align:left;font:inherit;cursor:pointer">${inner}</button>` : `<a class="res sp" href="#${esc(m.r)}">${inner}</a>`}<button class="ib xs" data-act="f-file" data-mark="${esc(m.r)}" aria-label="Add this bookmark to a folder">${svg("folder", 16)}</button><button class="ib xs" data-act="f-mark" data-r="${esc(m.r)}" aria-label="Remove this bookmark">${svg("x", 16)}</button></div>`;
 }
 function fSortCtl(key) {
@@ -119,7 +119,7 @@ function fSortCtl(key) {
   return `<div class="seg" role="group" aria-label="Sort chats by"><button data-act="f-csort" data-key="${esc(key)}" data-m="date" aria-pressed="${m === "date"}">Last updated</button><button data-act="f-csort" data-key="${esc(key)}" data-m="manual" aria-pressed="${m === "manual"}">Manual order</button></div>`;
 }
 function fList(key, empty) {
-  const es = fSorted(key, fEntries(key)), ms = fMarks(key).slice().sort((a, b) => b.at - a.at), manual = fSortMode(key) === "manual";
+  const es = fSorted(key, fEntries(key)), ms = fMarks(key).slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at), manual = fSortMode(key) === "manual";
   if (!es.length && !ms.length) return `<p class="empty">${empty}</p>`;
   return `${es.length > 1 ? `<div class="row" style="align-items:center"><span class="muted small sp">${es.length} chat${es.length === 1 ? "" : "s"}${manual ? " · use the arrows to arrange them" : ""}</span>${fSortCtl(key)}</div>` : ""}
     ${ms.length ? `<section class="fcol" style="gap:0"><p class="kick" style="color:var(--muted)">Bookmarks · ${ms.length}</p>${ms.map(m => fMarkRow(m, key)).join("")}</section>` : ""}
@@ -182,15 +182,26 @@ function markFor(r) {
   if ((m = /^day-(\d+)$/.exec(r))) { const d = DAYS.find(x => String(x.day) === m[1]); return d && { r, kind: "book", label: `Day ${d.day} · ${d.title}` }; }
   if ((m = /^truth-(\d+)$/.exec(r))) { const t = TRUTHS.find(x => +x.number === +m[1]); return t && { r, kind: "book", label: `Truth ${t.number} · ${t.title}` }; }
   if ((m = /^(study|surah|watch)-(\d+)$/.exec(r))) { const s = typeof sName === "function" && typeof QURAN !== "undefined" && QURAN ? sName(+m[2]) : null; return { r, kind: "quran", label: `${{ study: "Qur’an study", surah: "Surah", watch: "Watch and reflect" }[m[1]]} · ${s ? s[2] : m[2]}` }; }
+  if ((m = /^pl-(.+)$/.exec(r))) { const x = typeof listenItem === "function" ? listenItem(m[1]) : null; return x && { r, kind: "prayer", label: x.title }; }
+  if ((m = /^pg-(.+)$/.exec(r))) { const g = typeof GUIDED !== "undefined" ? GUIDED.find(y => y.id === m[1]) : null; return g && { r, kind: "prayer", label: "Guided · " + g.name }; }
   if ((m = /^word-([a-z]+)$/.exec(r))) { const w = typeof carryList === "function" ? carryList().find(x => x.k === m[1]) : null; return w && { r, kind: "prayer", label: `${w.tr} · ${w.en}` }; }
   const P = { "learn-J": "How to pray", "learn-H": "How to pray", "pray-J": "Pray along", "pray-H": "Pray along", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer", prayer: "Prayer times" }[r];
   if (P) return { r, kind: "prayer", label: P + (/-J$/.test(r) ? " · Jaʿfarī" : /-H$/.test(r) ? " · Ḥanafī" : "") };
   return null;
 }
-function markRow(r) {
-  if (!S.loaded) return ""; const mk = markFor(r); if (!mk) return "";
-  const has = fMarksAll().find(x => x.r === r), f = has && has.folder ? fGet(has.folder) : null;
-  return `<div class="row markrow"><button class="mini" data-act="f-mark" data-r="${esc(r)}" aria-pressed="${has ? "true" : "false"}">${svg("bookmark", 13)} ${has ? "Saved" : "Save for later"}</button>${has ? `<button class="mini" data-act="f-file" data-mark="${esc(r)}">${svg("folder", 13)} ${f ? esc(f.name) : "Add to folder"}</button>` : ""}</div>`;
+/* The three icons that travel together everywhere: pin to the top, add to a folder (shown once saved), save for later. */
+var MARK_HOME = { prayer: ["remember", "Prayers"], virtues: ["virtues", "Virtues"], quran: ["quran", "the Qur’an page"], book: ["book", "the book page"] };
+function markIcons(r, cls) {
+  const mk = markFor(r); if (!mk) return ""; cls = cls || "";
+  const has = fMarksAll().find(x => x.r === r), f = has && has.folder ? fGet(has.folder) : null, on = ' style="color:var(--ol800);background:var(--ol100)"', home = (MARK_HOME[mk.kind] || ["", "its page"])[1];
+  return `<button class="ib${cls}" data-act="f-pinmark" data-r="${esc(r)}" aria-pressed="${has && has.pinned ? "true" : "false"}" aria-label="${has && has.pinned ? "Pinned to the top of " + home + ". Tap to unpin" : "Pin to the top of " + home}"${has && has.pinned ? on : ""}>${svg("tack", 18)}</button>${has ? `<button class="ib${cls}" data-act="f-file" data-mark="${esc(r)}" aria-label="${f ? "In the folder " + esc(f.name) + ". Move it" : "Add to a folder"}"${f ? on : ""}>${svg("folder", 18)}</button>` : ""}<button class="ib${cls}" data-act="f-mark" data-r="${esc(r)}" aria-pressed="${has ? "true" : "false"}" aria-label="${has ? "Saved for later. Tap to remove" : "Save for later"}"${has ? on : ""}>${svg("bookmark", 18)}</button>`;
+}
+function markRow(r) { if (!S.loaded) return ""; const ic = markIcons(r, " sm"); return ic ? `<div class="row markrow">${ic}</div>` : ""; }
+/* what a person pinned shows first on that part of the app: Prayers, Virtues, the Qur'an page, the book page */
+function pinnedTop(r) {
+  if (!S.loaded) return ""; const kind = Object.keys(MARK_HOME).find(k => MARK_HOME[k][0] === r); if (!kind) return "";
+  const ms = fMarksAll().filter(m => m.pinned && m.kind === kind).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0)); if (!ms.length) return "";
+  return `<section class="card" aria-label="Pinned"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${ms.map(m => { const word = /^word-/.test(m.r), inner = `<span class="sp" style="font-weight:600;color:var(--ink)">${esc(m.label)}</span>${svg("chev", 18)}`; return word ? `<button class="med" data-act="med-open" data-k="${esc(m.r.slice(5))}">${inner}</button>` : `<a class="med" href="#${esc(m.r)}" style="text-decoration:none">${inner}</a>`; }).join("")}</section>`;
 }
 
 /* ---------- filing: add to a folder, move, remove ---------- */
@@ -284,6 +295,9 @@ document.addEventListener("click", async ev => {
   else if (a === "f-fmove" && f) { const fs = fUserSorted(), i = fs.findIndex(x => x.id === f.id), j = i + +b.dataset.d; if (j < 0 || j >= fs.length) return; [fs[i], fs[j]] = [fs[j], fs[i]]; await Store.putProfile({ folders: fs, fsort: "manual" }); }
   else if (a === "f-csort") { const key = b.dataset.key, m = b.dataset.m; const co = { ...(S.profile.corder || {}) }; if (m === "manual" && !(co[key] || []).length) co[key] = fSorted(key, fEntries(key)).map(x => x.id); await Store.putProfile({ csort: { ...(S.profile.csort || {}), [key]: m }, corder: co }); }
   else if (a === "f-move") { const key = b.dataset.key, ids = fSorted(key, fEntries(key)).map(x => x.id), i = ids.indexOf(b.dataset.id), j = i + +b.dataset.d; if (i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; await Store.putProfile({ corder: { ...(S.profile.corder || {}), [key]: ids } }); }
+  else if (a === "f-pinmark") { const r = b.dataset.r, ms = fMarksAll(), has = ms.find(x => x.r === r), now = Date.now();
+    if (has) { await Store.putProfile({ marks: ms.map(x => x.r === r ? { ...x, pinned: !x.pinned, pinnedAt: x.pinned ? null : now } : x) }); toast(has.pinned ? "Unpinned." : "Pinned to the top."); }
+    else { const mk = markFor(r); if (!mk) return; await Store.putProfile({ marks: ms.concat([{ ...mk, at: now, folder: null, pinned: true, pinnedAt: now }]).slice(-500) }); toast("Pinned to the top, and saved for later."); } }
   else if (a === "f-mark") { const r = b.dataset.r, ms = fMarksAll(), has = ms.some(x => x.r === r); if (has) { await Store.putProfile({ marks: ms.filter(x => x.r !== r) }); toast("Bookmark removed."); } else { const mk = markFor(r); if (!mk) return; await Store.putProfile({ marks: ms.concat([{ ...mk, at: Date.now(), folder: null }]).slice(-500) }); toast("Saved for later. Find it in Folders."); } }
   else if (a === "f-arch" && e) { close("cm-sheet"); e.archived = !e.archived; e.archivedAt = e.archived ? Date.now() : null; if (e.archived) e.pinned = false; await Store.putEntry(e); toast(e.archived ? "Archived. Find it in Folders, under Archived Chats." : "Back in your Chat list."); if (e.archived && route() === "entry-" + e.id) location.hash = "#chat"; }
   else if (a === "f-title-open" && e) { close("cm-sheet"); openRename(e); }
