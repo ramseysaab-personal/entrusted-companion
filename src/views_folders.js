@@ -111,7 +111,8 @@ function fRow(e, key, manual, i, n) {
 }
 function fMarkRow(m, key) {
   const lab = { quran: "Qur’an", book: "Entrusted Book", virtues: "Virtue", prayer: "Prayers" }[m.kind] || "Page", f = m.folder && !String(key).startsWith("f-") ? fGet(m.folder) : null;
-  return `<div class="row fl-m"><a class="res sp" href="#${esc(m.r)}"><span class="k">${svg("bookmark", 11)} Bookmark · ${esc(lab)} · ${esc(fShort(m.at))}${f ? " · " + esc(f.name) : ""}</span><span class="t">${esc(m.label)}</span></a><button class="ib xs" data-act="f-file" data-mark="${esc(m.r)}" aria-label="Add this bookmark to a folder">${svg("folder", 16)}</button><button class="ib xs" data-act="f-mark" data-r="${esc(m.r)}" aria-label="Remove this bookmark">${svg("x", 16)}</button></div>`;
+  const word = /^word-/.test(m.r), inner = `<span class="k">${svg("bookmark", 11)} Bookmark · ${esc(word ? "Words to carry" : lab)} · ${esc(fShort(m.at))}${f ? " · " + esc(f.name) : ""}</span><span class="t">${esc(m.label)}</span>`;
+  return `<div class="row fl-m">${word ? `<button class="res sp" data-act="med-open" data-k="${esc(m.r.slice(5))}" style="border:0;background:none;text-align:left;font:inherit;cursor:pointer">${inner}</button>` : `<a class="res sp" href="#${esc(m.r)}">${inner}</a>`}<button class="ib xs" data-act="f-file" data-mark="${esc(m.r)}" aria-label="Add this bookmark to a folder">${svg("folder", 16)}</button><button class="ib xs" data-act="f-mark" data-r="${esc(m.r)}" aria-label="Remove this bookmark">${svg("x", 16)}</button></div>`;
 }
 function fSortCtl(key) {
   const m = fSortMode(key);
@@ -180,6 +181,7 @@ function markFor(r) {
   if ((m = /^day-(\d+)$/.exec(r))) { const d = DAYS.find(x => String(x.day) === m[1]); return d && { r, kind: "book", label: `Day ${d.day} · ${d.title}` }; }
   if ((m = /^truth-(\d+)$/.exec(r))) { const t = TRUTHS.find(x => +x.number === +m[1]); return t && { r, kind: "book", label: `Truth ${t.number} · ${t.title}` }; }
   if ((m = /^(study|surah|watch)-(\d+)$/.exec(r))) { const s = typeof sName === "function" && typeof QURAN !== "undefined" && QURAN ? sName(+m[2]) : null; return { r, kind: "quran", label: `${{ study: "Qur’an study", surah: "Surah", watch: "Watch and reflect" }[m[1]]} · ${s ? s[2] : m[2]}` }; }
+  if ((m = /^word-([a-z]+)$/.exec(r))) { const w = typeof carryList === "function" ? carryList().find(x => x.k === m[1]) : null; return w && { r, kind: "prayer", label: `${w.tr} · ${w.en}` }; }
   const P = { "learn-J": "How to pray", "learn-H": "How to pray", "pray-J": "Pray along", "pray-H": "Pray along", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer", prayer: "Prayer times" }[r];
   if (P) return { r, kind: "prayer", label: P + (/-J$/.test(r) ? " · Jaʿfarī" : /-H$/.test(r) ? " · Ḥanafī" : "") };
   return null;

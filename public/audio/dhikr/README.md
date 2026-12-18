@@ -11,3 +11,5 @@ allahuakbar, alhamdulillah, subhanallah, lailahaillaallah, hasbunallahuwanimalwa
 astaghfirullahwaatubuilayh, hasbiyallah, rabbizidniilma, rabbiishrahlisadri,
 rabbiinnilimaanzaltailayyaminkhayrinfaqir, innalillahiwainnailayhirajiun, astaghfirullah,
 innamaashkubaththiwahuzniilaallah, lailahaillaantasubhanakainnikuntuminazzalimin
+
+Added with the book's sayings: subhanakalailmalanaillamaallamtana, yahayyuyaqayyum, yadhaaljalalwalikram, subhanarabbiyalalawabihamdih

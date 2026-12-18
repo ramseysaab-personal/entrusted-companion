@@ -45,12 +45,30 @@ function sugPrayerCard() {
 /* ---------- Remembrance with a counter (tasbīḥ) and the words to carry, as one list ----------
    Each item opens the same sheet: the Arabic, how to say it, what it means, when to say it, a Listen button
    that plays a recorded reading of the Arabic words (audio/dhikr/<key>.mp3), and a counter to 33. */
-var CARRY_ORDER = ["allahuakbar", "alhamdulillah", "subhanallah", "lailahaillaallah", "hasbunallahuwanimalwakil", "bismillah"];
+var CARRY_ORDER = ["allahuakbar", "alhamdulillah", "subhanallah", "lailahaillaallah", "hasbunallahuwanimalwakil", "bismillah",
+  "subhanakalailmalanaillamaallamtana", "rabbizidniilma", "hasbiyallah", "astaghfirullahwaatubuilayh", "yahayyuyaqayyum", "yadhaaljalalwalikram", "subhanarabbiyalalawabihamdih"];
+/* Where each saying stands in the book Entrusted (Chapters 25 and 26, read on Day 7), with the author's own lines beside it. */
+var CARRY_BOOK = {
+  allahuakbar: { ch: 25, at: "Chamber One · Desire: “I want it.”", lines: ["Not “God is great” as a distant compliment, but greater than this specific pull, right now.", "God is greater than my fears and desires."] },
+  alhamdulillah: { ch: 25, at: "Chamber Two · Wealth and Possessions: “I need enough to be secure.”", lines: ["This provision, ability, or opportunity did not originate with me.", "It is entrusted, not owned.", "I am grateful and patient with the present."] },
+  subhanallah: { ch: 25, at: "Chamber Three · Power, Knowledge, and Accomplishments: “I need control to be safe.”", lines: ["Glory be to God, whose wisdom is larger than my understanding.", "The past and future belong to God."] },
+  hasbunallahuwanimalwakil: { ch: 25, at: "Chamber Three · Power, Knowledge, and Accomplishments: “I need control to be safe.”", lines: ["God is sufficient for us, and He is the Disposer of affairs.", "The past and future belong to God."] },
+  subhanakalailmalanaillamaallamtana: { ch: 25, at: "Chamber Three · Knowledge", lines: ["Knowledge is a trust, not a throne."] },
+  rabbizidniilma: { ch: 25, at: "Chamber Three · Knowledge", lines: ["Knowledge is a trust, not a throne."] },
+  hasbiyallah: { ch: 25, at: "Chamber Four · Validation: “I need them to approve of me.”", lines: ["Neither my approval nor theirs creates my worth.", "Their rejection is not my ruin. Their praise is not my proof.", "God sees me and is always with me."] },
+  astaghfirullahwaatubuilayh: { ch: 25, at: "Unifying the Heart", lines: ["My desires, my possessions, my responsibilities, and my need to be seen all come back before God."] },
+  lailahaillaallah: { ch: 25, at: "Unifying the Heart", lines: ["My desires, my possessions, my responsibilities, and my need to be seen all come back before God."] },
+  yahayyuyaqayyum: { ch: 25, at: "Unifying the Heart", lines: ["My desires, my possessions, my responsibilities, and my need to be seen all come back before God."] },
+  yadhaaljalalwalikram: { ch: 25, at: "Unifying the Heart", lines: ["My desires, my possessions, my responsibilities, and my need to be seen all come back before God."] },
+  bismillah: { ch: 25, at: "Four Chambers, One Center", lines: ["I say Bismillāh to remember whom I serve, then ask, “What would please God here?”"] },
+  subhanarabbiyalalawabihamdih: { ch: 26, at: "Prayer and the Surrendered Heart", lines: ["When I place my forehead on the ground in prayer, I say subḥāna rabbiyal-aʿlā wa biḥamdih."] }
+};
 var ckey = s => fold(s).replace(/[^a-z]/g, "");
 function carryList() {
   const out = [], by = {};
-  for (const m of MEDS) { const k = ckey(m.translit); by[k] = { k, title: m.title, ar: m.arabic, tr: m.translit, en: m.meaning, script: m.script }; out.push(by[k]); }
-  for (const w of (KB ? KB.words : [])) { if (!w.ar) continue; const k = ckey(w.w); let x = by[k]; if (!x) { x = by[k] = { k, title: "", ar: w.ar, tr: w.w, en: w.en }; out.push(x); } x.when = WORD_WHEN[w.w] || ""; x.use = w.use; x.ref = w.ref; }
+  for (const m of MEDS) { const k = ckey(m.translit); by[k] = { k, title: m.title, ar: m.arabic, tr: m.translit, en: m.meaning, script: m.script, when: m.when || "", ref: m.ref || "" }; out.push(by[k]); }
+  for (const w of (KB ? KB.words : [])) { if (!w.ar) continue; const k = ckey(w.w); let x = by[k]; if (!x) { x = by[k] = { k, title: "", ar: w.ar, tr: w.w, en: w.en }; out.push(x); } x.when = WORD_WHEN[w.w] || x.when || ""; x.use = w.use; x.ref = w.ref || x.ref; }
+  for (const x of out) x.book = CARRY_BOOK[x.k] || null;
   const pos = k => { const p = CARRY_ORDER.indexOf(k); return p < 0 ? 99 : p; };
   return out.map((x, n) => [x, n]).sort((a, b) => pos(a[0].k) - pos(b[0].k) || a[1] - b[1]).map(a => a[0]);
 }
@@ -86,27 +104,48 @@ function guidedItem(g) {
       <p class="muted small">Video: “${esc(g.video)}”, Ela Meditation & Wisdom.</p>
       <div class="chips"><button class="chip" data-act="writeprompt" data-p="${esc("Reflecting after the guided sitting “" + g.name + "”: ")}">Reflect on it</button></div></div></details>`;
 }
-function viewRemember() {
-  const list = carryList(), m = S.med != null ? list.find(x => x.k === S.med) : null;
-  return `${prayerCard()}
-  ${sugPrayerCard()}
-  ${duasSection()}
-  <section class="card"><p class="kick">Remembrance with a counter</p><p class="muted small" style="margin:4px 0 6px">Tasbīḥ and short words to carry through your day. Open one to hear how it is said, and count as you say it.</p>
-  ${list.map(x => `<button class="med" data-act="med-open" data-k="${x.k}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title || x.en)} · <span class="serif" style="font-weight:500">${esc(x.tr)}</span></span><span class="muted small">${esc(x.when || x.en)}</span></span>${svg("chev", 18)}</button>`).join("")}</section>
-  <section class="card"><p class="kick">Guided Remembrance and Meditations</p><p class="muted small" style="margin:4px 0 6px">Remembrance comes first. These guided sittings with Sheikh Javad help you give God your presence and attention. Choose the one that fits where you are.</p>
-  ${GUIDED.map(guidedItem).join("")}</section>
-  ${learnSection()}
-  <p class="note">These support your daily prayers. They never replace them.</p>
-  ${m ? `<div class="sheet" data-act="med-close-bg"><div role="dialog" aria-modal="true" aria-label="${esc(m.title || m.en)}">
+function carryRow(x) { return `<button class="med" data-act="med-open" data-k="${x.k}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title || x.en)} · <span class="serif" style="font-weight:500">${esc(x.tr)}</span></span><span class="muted small">${esc(x.when || x.en)}</span></span>${svg("chev", 18)}</button>`; }
+/* the detail sheet opens over whatever page you are on: Prayers, a reading day, or a folder */
+function openCarry(k) { if (!carryList().find(x => x.k === k)) return; carryStop(); S.med = k; S.count = 0; carryPaint(); }
+function closeCarry() { carryStop(); S.med = null; const d = $("#carry-sheet"); if (d) d.remove(); }
+function carryPaint() {
+  const m = S.med != null ? carryList().find(x => x.k === S.med) : null; let d = $("#carry-sheet");
+  if (!m) { if (d) d.remove(); return; }
+  if (!d) { d = document.createElement("div"); d.className = "sheet"; d.id = "carry-sheet"; d.dataset.act = "med-close-bg"; document.body.append(d); }
+  const r = "word-" + m.k, has = (S.profile.marks || []).find(x => x.r === r), f = has && has.folder && typeof fGet === "function" ? fGet(has.folder) : null, b = m.book;
+  d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(m.title || m.en)}">
     <div class="row"><p class="kick sp">${esc(m.title || "Words to carry")}</p><button class="ib" data-act="med-close" aria-label="Close">${svg("x")}</button></div>
     <p lang="ar" dir="rtl" class="serif" style="font-size:${m.ar.length > 30 ? 28 : 38}px;line-height:1.5;text-align:center;color:var(--ink)">${esc(m.ar)}</p>
     <p class="serif" style="font-size:21px;text-align:center;color:var(--ol800)">${esc(m.tr)}</p><p class="muted" style="text-align:center">${esc(m.en)}</p>
     ${m.when ? `<p style="line-height:1.55;color:var(--ink)">${esc(m.when)}</p>` : ""}
+    ${b ? `<div class="soft fcol" style="gap:4px"><p class="kick" style="color:var(--ol800)">In the book <i>Entrusted</i> · Chapter ${b.ch}</p><p class="small" style="font-weight:600;color:var(--ink)">${esc(b.at)}</p>${b.lines.map(l => `<p class="serif" style="font-size:18px;line-height:1.4;color:var(--ink)">${esc(l)}</p>`).join("")}</div>` : ""}
     ${m.script ? `<p style="line-height:1.6">${esc(m.script)}</p>` : ""}
-    ${m.use ? `<p class="${m.script ? "muted small" : ""}" style="line-height:1.55">${esc(m.use)}${m.ref ? ` <span style="white-space:nowrap">Qur’an <button class="vref" data-act="verse" data-r="${esc(m.ref)}">${esc(m.ref)}</button></span>` : ""}</p>` : ""}
+    ${m.use || m.ref ? `<p class="${m.script || b ? "muted small" : ""}" style="line-height:1.55">${esc(m.use || "")}${m.ref ? ` <span style="white-space:nowrap">Qur’an <button class="vref" data-act="verse" data-r="${esc(m.ref)}">${esc(m.ref)}</button></span>` : ""}</p>` : ""}
     <button class="btn sec" data-act="med-listen" data-k="${m.k}">${svg(CARRY_AUDIO ? "stop" : "play", 16)} ${CARRY_AUDIO ? "Stop" : "Listen"}</button>
     <button class="counter" data-act="med-count" aria-label="Count one remembrance"><b>${S.count || 0}</b><span>of 33 · tap to count</span></button>
-    <button class="btn ghost" data-act="med-reset">Reset count</button></div></div>` : ""}`;
+    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="mini" data-act="f-mark" data-r="${r}" aria-pressed="${has ? "true" : "false"}">${svg("bookmark", 13)} ${has ? "Saved" : "Save for later"}</button>${has ? `<button class="mini" data-act="f-file" data-mark="${r}">${svg("folder", 13)} ${f ? esc(f.name) : "Add to folder"}</button>` : ""}<button class="mini" data-act="med-reset">Reset count</button></div>
+    ${has ? `<p class="note">Saved in Folders, under Prayers, Remembrance, and Meditations.</p>` : ""}</div>`;
+}
+/* Day 7 reads Chapters 25 and 26: the sayings of those chapters, in the book's order, to practise */
+function dayWords(day) {
+  if (+day !== 7) return ""; const L = carryList(), get = k => L.find(x => x.k === k);
+  const groups = [["Chamber One · Desire", ["allahuakbar"]], ["Chamber Two · Wealth and Possessions", ["alhamdulillah"]], ["Chamber Three · Power, Knowledge, and Accomplishments", ["subhanallah", "hasbunallahuwanimalwakil", "subhanakalailmalanaillamaallamtana", "rabbizidniilma"]], ["Chamber Four · Validation", ["hasbiyallah"]], ["Unifying the Heart", ["astaghfirullahwaatubuilayh", "lailahaillaallah", "yahayyuyaqayyum", "yadhaaljalalwalikram"]], ["In prayer · Chapter 26", ["bismillah", "subhanarabbiyalalawabihamdih"]]];
+  return `<section class="card" id="day-words"><p class="kick">Words to Carry</p><p class="muted small" style="margin:4px 0 6px">The remembrances of Chapters 25 and 26. Open one to hear how it is said, and count as you say it.</p>
+    ${groups.map(([t, ks]) => `<p class="small" style="font-weight:600;color:var(--ol800);margin:10px 0 2px">${esc(t)}</p>${ks.map(get).filter(Boolean).map(carryRow).join("")}`).join("")}
+    <div class="soft" style="margin-top:12px"><p class="kick" style="color:var(--ol800)">Tasbīḥ of Fāṭimah</p><p style="margin-top:4px">Subḥān Allāh thirty-three times, al-ḥamdu lillāh thirty-three times, and Allāhu akbar thirty-four times (Muslim 2728a).</p>
+      <div class="chips" style="margin-top:8px">${["subhanallah", "alhamdulillah", "allahuakbar"].map(get).filter(Boolean).map(x => `<button class="chip" data-act="med-open" data-k="${x.k}">${esc(x.tr)}</button>`).join("")}</div></div></section>`;
+}
+function viewRemember() {
+  const list = carryList();
+  return `${prayerCard()}
+  ${sugPrayerCard()}
+  ${duasSection()}
+  <section class="card"><p class="kick">Remembrance with a counter</p><p class="muted small" style="margin:4px 0 6px">Tasbīḥ and short words to carry through your day. Open one to hear how it is said, and count as you say it.</p>
+  ${list.map(carryRow).join("")}</section>
+  <section class="card"><p class="kick">Guided Remembrance and Meditations</p><p class="muted small" style="margin:4px 0 6px">Remembrance comes first. These guided sittings with Sheikh Javad help you give God your presence and attention. Choose the one that fits where you are.</p>
+  ${GUIDED.map(guidedItem).join("")}</section>
+  ${learnSection()}
+  <p class="note">These support your daily prayers. They never replace them.</p>`;
 }
 
 /* a guided remembrance opens over any screen, so the Companion can offer one in chat */

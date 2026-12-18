@@ -177,6 +177,7 @@ function viewDay(d) {
   ${YT[d.day] ? dayAudio(d) : `<div>${d.segments.map(s => `<div class="seg"><time>${esc(s.start)}</time><span class="sp">${esc(s.title.replace(/\\/g, ""))}</span><span class="muted">${esc(s.length)}</span></div>`).join("")}</div>`}</div>
   ${d.before_you_begin ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Before you begin</p><p style="margin-top:6px">${esc(d.before_you_begin)}</p></div>` : ""}
   <section class="card"><p class="kick">Carry these lessons</p>${d.lessons.map(l => `<div class="lesson"><b>${esc(l.title)}.</b> ${esc(l.text)}</div>`).join("")}</section>
+  ${typeof dayWords === "function" ? dayWords(d.day) : ""}
   ${verse}</div><div class="rd-side">
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Ask yourself</p>
   ${d.questions.map(q => `<div class="row" style="align-items:flex-start"><p class="sp">${esc(q)}</p><button class="mini" data-act="writeprompt" data-p="${esc(q)}">Write</button></div>`).join("")}</section>
@@ -393,10 +394,10 @@ document.addEventListener("click", async ev => {
     case "int-done": { const i = S.intentions.find(x => x.id === id); if (i) { i.status = "done"; i.doneAt = Date.now(); await Store.putIntention(i); toast("Al-ḥamdu lillāh."); } break; }
     case "int-later": { const i = S.intentions.find(x => x.id === id); if (i) { i.due = tomorrow(); await Store.putIntention(i); toast("It will be here tomorrow."); } break; }
     case "vstep": S.vsteps = S.vsteps || {}; S.vsteps[b.dataset.n] = Math.max(0, Math.min(4, +b.dataset.i)); render(); break;
-    case "med-open": S.med = b.dataset.k; S.count = 0; render(); break;
-    case "med-close": case "med-close-bg": S.med = null; carryStop(); render(); break;
+    case "med-open": openCarry(b.dataset.k); break;
+    case "med-close": case "med-close-bg": closeCarry(); break;
     case "med-count": { S.count = (S.count || 0) + 1; if (S.count === 33) toast("Thirty-three. Rest here a moment."); const c = $(".counter b"); if (c) c.textContent = S.count; break; }
-    case "med-reset": S.count = 0; render(); break;
+    case "med-reset": { S.count = 0; const c = $(".counter b"); if (c) c.textContent = "0"; break; }
     case "med-listen": carryPlay(b.dataset.k); break;
     case "sign": await Store.putProfile({ signed: Date.now() }); toast("Signed. Bismillāh."); break;
     case "forget": case "remember": if (e) { e.hidden = a === "forget"; await Store.putEntry(e); } break;

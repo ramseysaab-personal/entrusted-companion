@@ -164,6 +164,7 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 ## Remembrance with a counter, and recorded words
 
 - "Remembrance with a counter" and "Words to carry" are one list on the Prayers page (`carryList` in `src/views_kb.js`): the six counter phrases from `src/build.py` (`meds`) first, in tasbīḥ order, then the words to carry from the master sheet. Every item opens the same sheet with a Listen button and a counter to 33.
+- The sayings of Chapters 25 and 26 of the book are all here, with the book's wording and lines (`CARRY_BOOK`), and again on the Day 7 reading page under "Words to Carry" (`dayWords`). The detail sheet opens over any page and can be bookmarked (`word-<key>`), which files it under Prayers, Remembrance, and Meditations.
 - Listen plays a recording of the Arabic words only: `public/audio/dhikr/<key>.mp3`, where the key is the transliteration in plain lower-case letters (`allahuakbar`, `alhamdulillah`, `hasbunallahuwanimalwakil`). The server serves that folder as it is, so hosting a recording means adding the file and republishing. If a file is missing, the device's own voice reads the words.
 
 ## Guided Remembrance and Meditations
