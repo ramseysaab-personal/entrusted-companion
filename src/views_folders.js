@@ -93,9 +93,9 @@ function viewFolders() {
   const std = sec => Object.entries(FSTD).filter(([, f]) => f.sec === sec);
   const mine = fUserSorted(), manual = S.profile.fsort === "manual";
   return `<p class="muted" style="font-size:15px">Everything you have written, asked, saved and added, in one place. Come back here to find it.</p>
-  <section class="card fl" aria-label="My Life"><p class="kick">My Life</p>${std(1).map(([k, f]) => fHomeRow(k, f.name, f.icon)).join("")}</section>
-  <section class="card fl" aria-label="Reflections, questions and bookmarks"><p class="kick">Reflections, Questions and Bookmarks</p>${std(2).map(([k, f]) => fHomeRow(k, f.name, f.icon)).join("")}</section>
-  <section class="card fl" aria-label="My Folders"><div class="row" style="align-items:center"><p class="kick sp">My Folders</p>${mine.length > 1 ? `<button class="mini" data-act="f-fsort" aria-label="Sort my folders">${svg("sort", 14)} ${manual ? "Manual order" : "Last filed"}</button>` : ""}</div>
+  <section class="card fls" aria-label="My Life"><p class="kick">My Life</p>${std(1).map(([k, f]) => fHomeRow(k, f.name, f.icon)).join("")}</section>
+  <section class="card fls" aria-label="Reflections, questions and bookmarks"><p class="kick">Reflections, Questions and Bookmarks</p>${std(2).map(([k, f]) => fHomeRow(k, f.name, f.icon)).join("")}</section>
+  <section class="card fls" aria-label="My Folders"><div class="row" style="align-items:center"><p class="kick sp">My Folders</p>${mine.length > 1 ? `<button class="mini" data-act="f-fsort" aria-label="Sort my folders">${svg("sort", 14)} ${manual ? "Manual order" : "Last filed"}</button>` : ""}</div>
     ${fHomeRow("saved", FSTD.saved.name, "bookmark")}
     ${mine.map((f, i) => `<div class="row fl-u">${fHomeRow("f-" + f.id, f.name, "folder", f.pinned ? `<span class="fl-pin" aria-label="Pinned">${svg("tack", 13)}</span>` : "")}${manual ? `<button class="ib xs" data-act="f-fmove" data-f="${f.id}" data-d="-1" aria-label="Move ${esc(f.name)} up"${i === 0 || !!mine[i - 1].pinned !== !!f.pinned ? " disabled" : ""}>${svg("up", 16)}</button><button class="ib xs" data-act="f-fmove" data-f="${f.id}" data-d="1" aria-label="Move ${esc(f.name)} down"${i === mine.length - 1 || !!mine[i + 1].pinned !== !!f.pinned ? " disabled" : ""}>${svg("down", 16)}</button>` : ""}<button class="ib xs" data-act="f-menu" data-f="${f.id}" aria-label="Rename, pin or delete ${esc(f.name)}">${svg("dots", 16)}</button></div>`).join("")}
     <button class="fl-row fl-new" data-act="f-new"><span class="fl-ic">${svg("plus", 18)}</span><span class="sp fl-n">New folder</span></button>
@@ -126,7 +126,7 @@ function fList(key, empty) {
 }
 function fStepCard(x) {
   const st = JSTEP[x.m.step];
-  return `<article class="card fcol" style="gap:6px"><div class="row" style="align-items:center"><p class="kick sp">${esc(st ? st.t : "Journal")} · ${esc(fmtDate(x.m.t))}</p></div>${noteHtml(x.m.content, x.e.id, x.m.t)}<a class="srcl" href="#entry-${x.e.id}" style="align-self:flex-start">${svg("back", 13)}<span>Open the journal entry</span></a></article>`;
+  return `<article class="card fcol" style="gap:6px"><div class="row" style="align-items:center"><p class="kick sp">${esc(st ? st.t : "Journal")} · ${esc(fmtDate(x.m.t))}</p></div>${x.m.virtue && VIRT.find(v => v.n === x.m.virtue) ? `<a class="chip" href="#virtue-${x.m.virtue}" style="align-self:flex-start">${svg("leaf", 13)} ${esc(stepTheme(x.m))}</a>` : x.m.theme ? `<span class="chip out" style="align-self:flex-start">${esc(x.m.theme)}</span>` : ""}${noteHtml(x.m.content, x.e.id, x.m.t)}<a class="srcl" href="#entry-${x.e.id}" style="align-self:flex-start">${svg("back", 13)}<span>Open the journal entry</span></a></article>`;
 }
 function fIntRow(i) {
   const done = i.status === "done";

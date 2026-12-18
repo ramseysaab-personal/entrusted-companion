@@ -73,7 +73,7 @@ function checkRows(e, lastJ) {
   const scan = (text, key) => String(text || "").split("\n").forEach((l, i) => {
     const m = l.match(NOTE_RX.check); if (!m) return; const on = m[1] !== " ", ck = key + "|" + m[2];
     if (hide[ck] || (on && !((at[ck] || 0) > lastJ))) return;
-    rows.push({ done: on, html: `<div class="jt${on ? " done" : ""}"><input type="checkbox" data-nchk="${i}" data-id="${e.id}" data-k="${esc(String(key))}"${on ? " checked" : ""} aria-label="${esc(m[2])}"><a class="sp tt" href="#entry-${e.id}">${noteInline(m[2])}</a><button class="jx" data-act="chk-hide" data-id="${e.id}" data-ck="${esc(ck)}" aria-label="Take this off My tasks">${svg("x", 14)}</button></div>` });
+    rows.push({ done: on, html: `<div class="jt${on ? " done" : ""}"><input type="checkbox" data-nchk="${i}" data-id="${e.id}" data-k="${esc(String(key))}"${on ? " checked" : ""} aria-label="${esc(m[2])}"><a class="sp tt" href="#entry-${e.id}">${noteInline(m[2])}</a><button class="jx" data-act="chk-edit" data-id="${e.id}" data-k="${esc(String(key))}" data-line="${i}" data-text="${esc(m[2])}" aria-label="Edit this task">${svg("edit", 14)}</button><button class="jx" data-act="chk-hide" data-id="${e.id}" data-ck="${esc(ck)}" aria-label="Take this off My tasks">${svg("x", 14)}</button></div>` });
   });
   scan(e.text, "entry"); (e.thread || []).forEach(m => { if (m.role === "user" && !m.syn) scan(m.content, m.t); });
   return rows;

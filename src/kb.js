@@ -6,7 +6,7 @@ const kbReady = fetch("data/kb.json").then(r => r.json()).then(d => {
     + d.words.map(w => `${w.w}${w.ar ? " (" + w.ar + ")" : ""}: ${w.en}${w.ref ? " [" + w.ref + "]" : ""}. ${w.use}`).join("\n")
     + "\n\nTHE SEVEN TRUTHS, GROUNDED (truth | Qur'an | core virtue | intention):\n"
     + d.truths.map(t => `${t.n}. ${t.truth} | ${t.verse}${t.further ? ", " + t.further : ""} | #${t.virtue} ${t.vname} | ${t.intention}`).join("\n")
-    + "\n\nGUIDED REMEMBRANCES IN THE APP (id: name, for when):\n" + d.recordings.map(r => `${r.id}: ${r.name}, for ${r.sit.toLowerCase()}`).join("\n");
+    + (d.recordings.length ? "\n\nGUIDED REMEMBRANCES IN THE APP (id: name, for when):\n" + d.recordings.map(r => `${r.id}: ${r.name}, for ${r.sit.toLowerCase()}`).join("\n") : "");
   if (typeof render === "function" && S.loaded) render();
 }).catch(() => { KB = { situations: [], quotes: [], words: [], truths: [], recordings: [] }; });
 const STOP = new Set("i me my myself we our you your he she they them it its a an the and or but if so to of in on at for with about as is am are was were be been being have has had do does did not no can could would should will just really very that this these those what when where why how who whom which there here than then too also from into out up down over again more most some any all feel feeling felt like know want think get got keep still even now today im ive dont cant".split(" "));
@@ -42,7 +42,7 @@ const sitById = id => KB && KB.situations.find(s => s.id === id);
 function sitBlock(text) {
   const ms = matchSituations(text, 3); if (!ms.length) return "";
   return "SITUATION MAP MATCHES (editorial guidance from the Entrusted team; adapt to their words, never paste. If a priority says safety, follow it first):\n" + ms.map(s =>
-    `${s.id} "${s.w}" · priority: ${s.pri} · virtue #${s.v}${s.v2 ? " (also #" + s.v2 + ")" : ""} · practice: ${s.how} · remembrance: ${s.rem} · anchor: ${s.anchor} · 5R: ${s.r5}\n  sample reply: ${s.reply}\n  follow-up: ${s.next}${s.rec ? "\n  guided remembrance: " + s.rec : ""}${s.ch ? "\n  in the book: " + s.ch : ""}`).join("\n");
+    `${s.id} "${s.w}" · priority: ${s.pri} · virtue #${s.v}${s.v2 ? " (also #" + s.v2 + ")" : ""} · practice: ${s.how} · remembrance: ${s.rem} · anchor: ${s.anchor} · 5R: ${s.r5}\n  sample reply: ${s.reply}\n  follow-up: ${s.next}${s.rec && recById(s.rec) ? "\n  guided remembrance: " + s.rec : ""}${s.ch ? "\n  in the book: " + s.ch : ""}`).join("\n");
 }
 
 /* ---------- the Bible (World English Bible, public domain) ---------- */

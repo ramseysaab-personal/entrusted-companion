@@ -161,3 +161,18 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - Picture, folder, bulleted list, numbered list (left) and dictation and the send arrow (right) sit inside the text box.
 - When the on-screen keyboard opens, `kbFit` resizes the box to the space left so the send arrow stays just above the keyboard, and the bottom tabs are hidden while typing.
 
+## Remembrance with a counter, and recorded words
+
+- "Remembrance with a counter" and "Words to carry" are one list on the Prayers page (`carryList` in `src/views_kb.js`): the six counter phrases from `src/build.py` (`meds`) first, in tasbīḥ order, then the words to carry from the master sheet. Every item opens the same sheet with a Listen button and a counter to 33.
+- Listen plays a recording of the Arabic words only: `public/audio/dhikr/<key>.mp3`, where the key is the transliteration in plain lower-case letters (`allahuakbar`, `alhamdulillah`, `hasbunallahuwanimalwakil`). The server serves that folder as it is, so hosting a recording means adding the file and republishing. If a file is missing, the device's own voice reads the words.
+
+## Guided Remembrance and Meditations
+
+- Six guided sittings by Sheikh Javad (Ela Meditation & Wisdom), played inside the app with the same player as the prayers (`GUIDED` in `src/views_kb.js`).
+- The author's own guided remembrance scripts are withdrawn while he rewrites them: `SHOW_RECORDINGS = False` in `src/build_kb.py` ships none of them and removes every link to them (study pages, situations, verse index, Companion suggestions). The master sheet is untouched. Set it to True to bring them back.
+
+## Tasks and Step 4
+
+- Every task row has a pencil (Chat home, a journal entry, My Tasks). Editing a task also changes the line it came from in the entry.
+- Journal Step 4 is "One character or virtue theme to work on", with an optional list of the Forty Entrusted Virtues (English and Arabic) or "Other (my own)". The choice is saved with the step (`m.virtue` or `m.theme`) and shown beside it.
+

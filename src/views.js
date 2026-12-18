@@ -393,11 +393,11 @@ document.addEventListener("click", async ev => {
     case "int-done": { const i = S.intentions.find(x => x.id === id); if (i) { i.status = "done"; i.doneAt = Date.now(); await Store.putIntention(i); toast("Al-ḥamdu lillāh."); } break; }
     case "int-later": { const i = S.intentions.find(x => x.id === id); if (i) { i.due = tomorrow(); await Store.putIntention(i); toast("It will be here tomorrow."); } break; }
     case "vstep": S.vsteps = S.vsteps || {}; S.vsteps[b.dataset.n] = Math.max(0, Math.min(4, +b.dataset.i)); render(); break;
-    case "med-open": S.med = +b.dataset.i; S.count = 0; render(); break;
-    case "med-close": case "med-close-bg": S.med = null; if (S.tts && S.speaking) S.tts.stop(); render(); break;
+    case "med-open": S.med = b.dataset.k; S.count = 0; render(); break;
+    case "med-close": case "med-close-bg": S.med = null; carryStop(); render(); break;
     case "med-count": { S.count = (S.count || 0) + 1; if (S.count === 33) toast("Thirty-three. Rest here a moment."); const c = $(".counter b"); if (c) c.textContent = S.count; break; }
     case "med-reset": S.count = 0; render(); break;
-    case "med-listen": { if (!S.tts) return; if (S.speaking) { S.tts.stop(); return; } const m = MEDS[+b.dataset.i]; S.tts.speak(`${m.translit}. ${m.meaning}. ${m.script}`, { rate: 0.9 }).catch(() => {}); break; }
+    case "med-listen": carryPlay(b.dataset.k); break;
     case "sign": await Store.putProfile({ signed: Date.now() }); toast("Signed. Bismillāh."); break;
     case "forget": case "remember": if (e) { e.hidden = a === "forget"; await Store.putEntry(e); } break;
     case "export": if (S.downloads) { try { await S.downloads.save({ filename: "entrusted-journal-" + today() + ".json", data: JSON.stringify({ exported: new Date().toISOString(), entries: S.entries, intentions: S.intentions }, null, 2) }); } catch (x) { toast("The download didn’t start."); } } break;

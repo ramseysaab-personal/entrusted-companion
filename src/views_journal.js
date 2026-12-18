@@ -9,7 +9,7 @@ var JSTEPS = [
   { k: "day", n: 1, t: "My day" },
   { k: "gratitude", n: 2, t: "Gratitude", head: "I am grateful to God for:", help: ["Include at least three things that required no achievement, no leadership and no impressing."], ph: "1. \n2. \n3. " },
   { k: "aware", n: 3, t: "Self-awareness", head: "Witness, not to fix", help: ["What is true right now, without judgment?", "Where did I override my limits? Where did I honor them?", "Where did I confuse effort with worth?", "Body sensations, emotions, what I avoided, the signals I noticed.", "Where did I act from alignment rather than validation?", "Where did I choose presence over image?", "Where did I tell the truth instead of curating myself?"], rule: "No fixing, optimizing or judging language here. Only noticing.", ph: "I noticed…" },
-  { k: "character", n: 4, t: "Character", head: "One direction: from performance living to being present", help: ["One or two intentions ahead, shaped by the virtues, the book, the Qur’an and the recentering of your heart. One per line."], ph: "This week I intend to…" },
+  { k: "character", n: 4, t: "Character", head: "One character or virtue theme to work on", help: ["One or two intentions to work on developing your character ahead, shaped by the virtues, the book, the Qur’an and the recentering of your heart. One per line."], ph: "This week I intend to…", pick: true },
   { k: "tasks", n: 5, t: "My tasks", head: "My tasks for the week", help: ["These tasks are expressions of who I already am, not requirements for my worth.", "Work and life, insha’Allah. One task per line; you can return and check them off."], foot: "If only half of this gets done, I am still aligned.", ph: "One task per line" }
 ];
 var JSTEP = Object.fromEntries(JSTEPS.map(s => [s.k, s]));
@@ -32,6 +32,9 @@ function stepComposer(e, s) {
     <label for="j-text" class="serif" style="font-size:21px;line-height:1.25;color:var(--ink)">${esc(s.head)}</label>
     ${s.help.length > 1 ? `<ul class="jhelp">${s.help.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : `<p class="muted" style="font-size:15px">${esc(s.help[0])}</p>`}
     ${s.rule ? `<p class="small" style="color:var(--ol800)"><b>Rule:</b> ${esc(s.rule)}</p>` : ""}
+    ${s.pick ? `<div class="fcol" style="gap:6px"><label class="fl" for="j-virtue" style="margin-top:0">A virtue to work on <span class="muted" style="font-weight:400">(optional, for ideas)</span></label>
+      <select id="j-virtue" class="jsel"><option value="">Choose one of the Forty Entrusted Virtues…</option>${VIRT.map(v => `<option value="${v.n}">${v.n}. ${esc(v.en)} · ${esc(v.ar)}</option>`).join("")}<option value="other">Other (my own)</option></select>
+      <div id="j-vhint" class="jvh"></div></div>` : ""}
     ${fmtBar("j-text")}
     <textarea id="j-text" class="big" style="min-height:170px" placeholder="${esc(s.ph || "")}"></textarea>
     ${s.foot ? `<p class="serif" style="font-style:italic;color:var(--ol800)">${esc(s.foot)}</p>` : ""}
@@ -45,7 +48,7 @@ function tasksCard(e) {
     <p class="serif" style="font-style:italic;color:var(--ol800);margin-top:4px">If only half of this gets done, I am still aligned.</p>
     <button class="mini" data-act="jstep" data-id="${e.id}" data-k="tasks" style="align-self:flex-start">${svg("plus", 13)} Add tasks</button></section>`;
 }
-const taskRow = (e, t, i, home) => `<div class="jt${t.done ? " done" : ""}"><input type="checkbox" data-jtask="${i}" data-id="${e.id}"${t.done ? " checked" : ""} aria-label="${esc(t.text)}">${home ? `<a class="sp tt" href="#entry-${e.id}">${esc(t.text)}</a>` : `<span class="sp tt">${esc(t.text)}</span>`}<button class="jx" data-act="jtask-del" data-id="${e.id}" data-i="${i}" aria-label="Delete this task">${svg("x", 14)}</button></div>`;
+const taskRow = (e, t, i, home) => `<div class="jt${t.done ? " done" : ""}"><input type="checkbox" data-jtask="${i}" data-id="${e.id}"${t.done ? " checked" : ""} aria-label="${esc(t.text)}">${home ? `<a class="sp tt" href="#entry-${e.id}">${esc(t.text)}</a>` : `<span class="sp tt">${esc(t.text)}</span>`}<button class="jx" data-act="jtask-edit" data-id="${e.id}" data-i="${i}" aria-label="Edit this task">${svg("edit", 14)}</button><button class="jx" data-act="jtask-del" data-id="${e.id}" data-i="${i}" aria-label="Delete this task">${svg("x", 14)}</button></div>`;
 /* Home: open tasks from recent journal entries */
 function homeTasks() {
   /* Open tasks from every recent entry. A finished task stays, crossed off, until a new journal entry is started. */
@@ -60,9 +63,11 @@ function homeTasks() {
 function journalLine(e) {
   if (!isJournal(e)) return "";
   const done = JSTEPS.filter(s => jDone(e, s.k)).map(s => s.t), left = JSTEPS.filter(s => !jDone(e, s.k)).map(s => s.t);
-  return `JOURNAL ENTRY: This is a journal entry the person is writing in their own five-step practice: 1 My day (the entry itself); 2 Gratitude (what they are grateful to God for, especially things that required no achievement, no leadership and no impressing); 3 Self-awareness (witness, not to fix: what is true right now, without judgment); 4 Character (one direction, from performance living to being present: one or two intentions ahead); 5 My tasks (expressions of who they already are, not requirements for their worth). Written so far: ${done.join(", ")}. Not yet written: ${left.join(", ") || "none"}. A message marked [Journal step: …] is them writing that step, not asking you something. Receive it like a friend reading over their shoulder: two to five sentences, specific to what they wrote and building on the whole entry so far. When it truly fits, add one verse or a short Qur'anic reflection. For Self-awareness, only notice with them: no fixing, no optimizing, no advice, no judgment. For Character, you may name one Entrusted Virtue that fits their intention (end with its [[virtue:N]] tag). For My tasks, do not add or reorder tasks. Then, in one short line, invite one step not yet written (they may take the steps in any order); if all are written, close with a word of release. Keep these replies short: the TEACHING MOMENT and length guidance do not apply to step messages. If their message is a question or anything else, answer that well first; the steps can wait.`;
+  return `JOURNAL ENTRY: This is a journal entry the person is writing in their own five-step practice: 1 My day (the entry itself); 2 Gratitude (what they are grateful to God for, especially things that required no achievement, no leadership and no impressing); 3 Self-awareness (witness, not to fix: what is true right now, without judgment); 4 Character (one character or virtue theme to work on: one or two intentions for developing their character ahead; they may name one of the Forty Entrusted Virtues or a theme of their own); 5 My tasks (expressions of who they already are, not requirements for their worth). Written so far: ${done.join(", ")}. Not yet written: ${left.join(", ") || "none"}. A message marked [Journal step: …] is them writing that step, not asking you something. Receive it like a friend reading over their shoulder: two to five sentences, specific to what they wrote and building on the whole entry so far. When it truly fits, add one verse or a short Qur'anic reflection. For Self-awareness, only notice with them: no fixing, no optimizing, no advice, no judgment. For Character, you may name one Entrusted Virtue that fits their intention (end with its [[virtue:N]] tag). For My tasks, do not add or reorder tasks. Then, in one short line, invite one step not yet written (they may take the steps in any order); if all are written, close with a word of release. Keep these replies short: the TEACHING MOMENT and length guidance do not apply to step messages. If their message is a question or anything else, answer that well first; the steps can wait.`;
 }
-const turnText = m => m.step && JSTEP[m.step] ? `[Journal step: ${JSTEP[m.step].t}]\n${m.content}` : m.content;
+/* the virtue or theme chosen with a Character step: "Patience · Ṣabr", or the person's own words */
+const stepTheme = m => { const v = m && m.virtue ? VIRT.find(x => x.n === m.virtue) : null; return v ? `${v.en} · ${v.ar}` : (m && m.theme) || ""; };
+const turnText = m => m.step && JSTEP[m.step] ? `[Journal step: ${JSTEP[m.step].t}${stepTheme(m) ? " · theme they chose to work on: " + stepTheme(m) + (m.virtue ? " (Entrusted Virtue " + m.virtue + ")" : "") : ""}]\n${m.content}` : m.content;
 
 /* ----- editing the last thing they wrote ----- */
 const lastUserMsg = e => [...(e.thread || [])].reverse().find(m => m.role === "user" && !m.syn);
@@ -85,7 +90,7 @@ function entryTools(e) {
 function userBubble(e, m, last) {
   if (S.edit && S.edit.id === e.id && String(S.edit.t) === String(m.t)) return editBox(e, m.content, m.step && JSTEP[m.step] ? JSTEP[m.step].t.toLowerCase() : "your message");
   const st = m.step && JSTEP[m.step];
-  return `<div class="me">${st ? `<span class="me-k">${esc(st.t)}</span>` : ""}${noteHtml(m.content, e.id, m.t)}</div>${last && !S.busy[e.id] && e.kind !== "crisis" ? `<div class="me-bar"><button class="mini" data-act="edit-msg" data-id="${e.id}" data-t="${m.t}">${svg("edit", 13)} Edit</button></div>` : ""}`;
+  return `<div class="me">${st ? `<span class="me-k">${esc(st.t)}${stepTheme(m) ? " · " + esc(stepTheme(m)) : ""}</span>` : ""}${noteHtml(m.content, e.id, m.t)}</div>${last && !S.busy[e.id] && e.kind !== "crisis" ? `<div class="me-bar"><button class="mini" data-act="edit-msg" data-id="${e.id}" data-t="${m.t}">${svg("edit", 13)} Edit</button></div>` : ""}`;
 }
 function syncStep(e, m) { /* after a step message is written or edited, keep the checklist in step with it */
   if (m.step !== "tasks") return;
@@ -120,7 +125,9 @@ document.addEventListener("click", async ev => {
     case "jstep-save": {
       const t = document.querySelector("#j-text"); const v = (t && t.value || "").trim(); if (!e) return; if (!v) { toast("Write a few words first."); return; }
       const k = b.dataset.k, now = Date.now(); e.j = e.j || {}; e.j[k] = { t: now }; e.thread = e.thread || [];
-      const m = { role: "user", content: v, t: now, step: k }; e.thread.push(m); syncStep(e, m);
+      const m = { role: "user", content: v, t: now, step: k };
+      if (k === "character") { const sel = document.querySelector("#j-virtue"), own = document.querySelector("#j-vown"); if (sel && +sel.value) m.virtue = +sel.value; else if (sel && sel.value === "other" && own && own.value.trim()) m.theme = own.value.trim().slice(0, 80); }
+      e.thread.push(m); syncStep(e, m);
       if (k === "character") { const due = tomorrow(); for (const text of jLines(v).slice(0, 3)) await Store.putIntention({ id: uid(), created: now, entryId: e.id, kind: "Intention", text, due, status: "open" }); }
       S.jstep = null;
       if (S.sample) chat(e, null); else await Store.putEntry(e);
@@ -157,4 +164,41 @@ document.addEventListener("change", async ev => {
   const c = ev.target.closest("input[data-jtask]"); if (!c) return;
   const e = byId(c.dataset.id); const t = e && (e.tasks || [])[+c.dataset.jtask]; if (!t) return;
   t.done = c.checked; t.doneAt = c.checked ? Date.now() : null; await Store.putEntry(e); render();
+});
+
+/* ----- Step 4: choosing a virtue shows what it is and one way to practise it, without touching what was typed ----- */
+document.addEventListener("change", ev => {
+  const sel = ev.target; if (!sel || sel.id !== "j-virtue") return; const box = document.querySelector("#j-vhint"); if (!box) return;
+  const v = +sel.value ? VIRT.find(x => x.n === +sel.value) : null;
+  box.innerHTML = v ? `<div class="soft fcol" style="gap:4px"><p><b style="color:var(--ink)">${esc(v.en)} · ${esc(v.ar)}.</b> ${esc(v.def || "")}</p>${v.practice ? `<p class="small"><b style="color:var(--ol800)">One way to practise it:</b> ${esc(v.practice)}</p>` : ""}</div>`
+    : sel.value === "other" ? `<label for="j-vown" style="position:absolute;left:-9999px">Your own theme</label><input id="j-vown" class="search" style="margin:0" type="text" maxlength="80" placeholder="Name your own theme, in a word or two">` : "";
+  if (sel.value === "other") { const o = document.querySelector("#j-vown"); if (o) o.focus(); }
+});
+/* ----- editing a task: on the Chat home list, in a journal entry, and in My Tasks ----- */
+function openTaskEdit(e, text, data) {
+  sheet("te-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">Edit this task</h2>${closeX("te-sheet")}</div>
+    <label for="te-text" style="position:absolute;left:-9999px">Task</label><input id="te-text" class="search" style="margin:0" type="text" maxlength="200" autocomplete="off" value="${esc(text)}">
+    <button class="btn" data-act="jtask-save" data-id="${e.id}" ${data}>Save</button>`);
+  setTimeout(() => { const i = document.querySelector("#te-text"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 60);
+}
+document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target && ev.target.id === "te-text") { ev.preventDefault(); const b = document.querySelector("#te-sheet [data-act=jtask-save]"); if (b) b.click(); } });
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act=jtask-edit],[data-act=chk-edit],[data-act=jtask-save]"); if (!b) return; ev.preventDefault();
+  const e = byId(b.dataset.id); if (!e) return; const a = b.dataset.act;
+  if (a === "jtask-edit") { const t = (e.tasks || [])[+b.dataset.i]; if (t) openTaskEdit(e, t.text, `data-i="${+b.dataset.i}"`); return; }
+  if (a === "chk-edit") { openTaskEdit(e, b.dataset.text || "", `data-k="${esc(b.dataset.k)}" data-line="${+b.dataset.line}"`); return; }
+  const v = (document.querySelector("#te-text").value || "").replace(/\s+/g, " ").trim().slice(0, 200); if (!v) { toast("Type the task first."); return; }
+  const d = document.querySelector("#te-sheet"); if (d) d.remove();
+  /* the line a task came from is changed too, so the entry and the list keep saying the same thing */
+  const swapLine = (text, was) => String(text || "").split("\n").map(l => { const m = l.match(/^(\s*(?:(?:[-*•▢☐□○]|\d+[.)])\s*)?(?:\[[ xX]?\]\s*)?)(.*)$/); return m && m[2].trim() === was ? m[1] + v : l; }).join("\n");
+  if (b.dataset.i != null) {
+    const t = (e.tasks || [])[+b.dataset.i]; if (!t) return; const was = t.text; t.text = v;
+    const m = (e.thread || []).find(x => x.t === t.src && x.step === "tasks"); if (m) m.content = swapLine(m.content, was);
+  } else {
+    const k = b.dataset.k, i = +b.dataset.line, fix = text => { const L = String(text || "").split("\n"); const mm = L[i] && L[i].match(NOTE_RX.check); if (!mm) return text; const was = k + "|" + mm[2], now = k + "|" + v;
+      for (const map of [e.chkAt, e.chkHide]) if (map && map[was] != null) { map[now] = map[was]; delete map[was]; }
+      L[i] = L[i].slice(0, L[i].length - mm[2].length) + v; return L.join("\n"); };
+    if (k === "entry") e.text = fix(e.text); else { const m = (e.thread || []).find(x => String(x.t) === k); if (m) m.content = fix(m.content); }
+  }
+  await Store.putEntry(e); toast("Task updated."); render();
 });

@@ -42,28 +42,69 @@ function sugPrayerCard() {
     <div class="row" style="gap:8px;flex-wrap:wrap">${vidButton(sk, x.yt, st, title, "Listen", { style: "background:var(--bg);color:var(--ink);width:auto", dark: 1, split: 1, track: tk })}
       <button class="btn" style="background:transparent;color:var(--bg);border:1px solid color-mix(in srgb,var(--bg) 45%,transparent);width:auto" data-act="sug-open" data-n="${esc(x.name)}">Read about it</button></div></article>`;
 }
+/* ---------- Remembrance with a counter (tasbīḥ) and the words to carry, as one list ----------
+   Each item opens the same sheet: the Arabic, how to say it, what it means, when to say it, a Listen button
+   that plays a recorded reading of the Arabic words (audio/dhikr/<key>.mp3), and a counter to 33. */
+var CARRY_ORDER = ["allahuakbar", "alhamdulillah", "subhanallah", "lailahaillaallah", "hasbunallahuwanimalwakil", "bismillah"];
+var ckey = s => fold(s).replace(/[^a-z]/g, "");
+function carryList() {
+  const out = [], by = {};
+  for (const m of MEDS) { const k = ckey(m.translit); by[k] = { k, title: m.title, ar: m.arabic, tr: m.translit, en: m.meaning, script: m.script }; out.push(by[k]); }
+  for (const w of (KB ? KB.words : [])) { if (!w.ar) continue; const k = ckey(w.w); let x = by[k]; if (!x) { x = by[k] = { k, title: "", ar: w.ar, tr: w.w, en: w.en }; out.push(x); } x.when = WORD_WHEN[w.w] || ""; x.use = w.use; x.ref = w.ref; }
+  const pos = k => { const p = CARRY_ORDER.indexOf(k); return p < 0 ? 99 : p; };
+  return out.map((x, n) => [x, n]).sort((a, b) => pos(a[0].k) - pos(b[0].k) || a[1] - b[1]).map(a => a[0]);
+}
+var CARRY_AUDIO = null;
+function carryStop() { if (CARRY_AUDIO) { try { CARRY_AUDIO.pause(); } catch (e) {} CARRY_AUDIO = null; } if (S.tts && S.speaking) { try { S.tts.stop(); } catch (e) {} } carryBtn(); }
+function carryBtn() { const b = document.querySelector("[data-act=med-listen]"); if (b) b.innerHTML = `${svg(CARRY_AUDIO ? "stop" : "play", 16)} ${CARRY_AUDIO ? "Stop" : "Listen"}`; }
+function carryPlay(k) {
+  if (CARRY_AUDIO) { carryStop(); return; }
+  const x = carryList().find(y => y.k === k); if (!x) return;
+  const a = new Audio("audio/dhikr/" + k + ".mp3"); CARRY_AUDIO = a; carryBtn();
+  const done = () => { if (CARRY_AUDIO === a) { CARRY_AUDIO = null; carryBtn(); } };
+  /* until the recording is on the server, the device's own voice reads the words */
+  const miss = () => { if (CARRY_AUDIO !== a) return; done(); if (S.tts) S.tts.speak(x.tr, { rate: 0.85 }).catch(() => {}); else toast("The recording isn’t available yet."); };
+  a.addEventListener("ended", done); a.addEventListener("error", miss);
+  const p = a.play(); if (p && p.catch) p.catch(miss);
+  if (typeof trk === "function") trk("video", "dhikr:" + k, "Words to carry · " + x.tr, { plays: 1 });
+}
+/* ---------- Guided remembrance and meditations: Sheikh Javad's guided sittings, played inside the app ---------- */
+var GUIDED = [
+  { id: "GM1", yt: "3CUCPpjZxso", name: "Gratitude · Al-ḥamdu lillāh", time: "8:25", when: "When the day feels heavy, or you catch yourself counting what is missing.", about: "A guided sitting on gratitude. You bring to mind what you have been given and return it to the Giver with al-ḥamdu lillāh.", video: "Guided Meditation | Gratitude (Alhamdulilah)" },
+  { id: "GM2", yt: "yj70BQZoR2s", name: "Morning · Murāqabah", time: "7:17", when: "When you wake, before email and the news.", about: "Sets the tone and the intentions of your day. It includes murāqabah: remembering that God sees you and is with you in everything the day holds.", video: "Guided Morning Meditation | Muraqabah" },
+  { id: "GM3", yt: "sIDzkNwAt5c", name: "Evening, before sleep · Muḥāsabah", time: "6:34", when: "At night, when the day is still running through your mind.", about: "Quiets the mind and turns the heart to God before sleep. It includes muḥāsabah: taking account of your day before Him, then resting in His mercy.", video: "Guided Evening Meditation | Pre-Sleep Muhasabah" },
+  { id: "GM4", yt: "9spfgvtlDcQ", name: "Dhikr · the remembrance of God", time: "14:52", when: "When your attention is scattered, or the words of remembrance have become only words.", about: "The longest of the six. It explains what dhikr means, how attention works, and how to turn it toward God.", video: "Guided Dhikr Meditation | ذكر" },
+  { id: "GM5", yt: "9z8sAh6QMY8", name: "Before ṣalāh", time: "8:34", when: "A few minutes before a prayer, when you want to arrive with presence of heart.", about: "Prepares you to stand before God. It draws on the adhān and on the verses of al-Fātiḥah recited in the prayer.", video: "Guided Pre-Salah Meditation | صلاة" },
+  { id: "GM6", yt: "06oj2Ge9RlU", name: "At a meal · eating with attention", time: "10:41", when: "At a meal, when you tend to eat fast or with your mind somewhere else.", about: "Brings your attention to the food in front of you as provision from God, so that you eat with presence and gratitude.", video: "Guided Meditation | Mindful Eating" }
+];
+function guidedItem(g) {
+  const key = "G:" + g.id;
+  return `<details class="truth gvid"${VID.key === key ? " open" : ""}><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(g.name)}</span><span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(g.when)}</span><span class="muted small">Sheikh Javad · ${esc(g.time)}</span></span>${svg("chev", 16)}</summary>
+    <div class="fcol" style="gap:10px;padding-bottom:14px"><p>${esc(g.about)}</p>
+      ${VID.key === key ? vidPlayer(key, g.yt, 0, g.name, false, "guided:" + g.id) : ""}
+      <div class="row">${vidButton(key, g.yt, 0, g.name, "Watch and listen", { cls: "btn sp", split: 1, track: "guided:" + g.id })}</div>
+      <p class="muted small">Video: “${esc(g.video)}”, Ela Meditation & Wisdom.</p>
+      <div class="chips"><button class="chip" data-act="writeprompt" data-p="${esc("Reflecting after the guided sitting “" + g.name + "”: ")}">Reflect on it</button></div></div></details>`;
+}
 function viewRemember() {
-  const m = S.med != null ? MEDS[S.med] : null;
-  const groups = []; for (const r of (KB ? KB.recordings : [])) { let g = groups.find(x => x[0] === r.coll); if (!g) groups.push(g = [r.coll, []]); g[1].push(r); }
+  const list = carryList(), m = S.med != null ? list.find(x => x.k === S.med) : null;
   return `${prayerCard()}
   ${sugPrayerCard()}
   ${duasSection()}
-  ${KB && KB.words.length ? `<section class="card"><p class="kick">Words to carry</p><p class="muted small" style="margin:4px 0 6px">Short words to say to God through your day, and when to say them.</p>
-    ${KB.words.filter(w => w.ar).map(w => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(w.en)}</span>${WORD_WHEN[w.w] ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(WORD_WHEN[w.w])}</span>` : ""}<span class="muted small">${esc(w.w)}</span></span>${svg("chev", 16)}</summary>
-      <p lang="ar" dir="rtl" class="serif" style="font-size:28px;color:var(--ink);text-align:center">${esc(w.ar)}</p><p style="margin:6px 0">${esc(w.use)}</p>${w.ref ? `<p class="small">Qur’an <button class="vref" data-act="verse" data-r="${esc(w.ref)}">${esc(w.ref)}</button></p>` : ""}<div style="height:8px"></div></details>`).join("")}</section>` : ""}
-  <section class="card"><p class="kick">Remembrance with a counter</p>
-  ${MEDS.map((x, i) => `<button class="med" data-act="med-open" data-i="${i}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title)} · <span class="serif" style="font-weight:500">${esc(x.translit)}</span></span><span class="muted small">${esc(x.meaning)}</span></span>${svg("chev", 18)}</button>`).join("")}</section>
-  <section class="card"><p class="kick">Guided remembrance</p><p class="muted small" style="margin:4px 0 6px">Short pauses with God for the moments of a real day. Choose the one that fits where you are.</p>
-  ${groups.length ? groups.map(([g, rs]) => `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink)">${esc(g)}</span><span class="muted small">${rs.length}</span>${svg("chev", 16)}</summary>
-    ${rs.map(r => `<button class="med" data-act="rec-open" data-id="${r.id}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(r.name)}</span><span class="muted small">${esc(r.sit)} · ${esc(r.when)} · ${esc(r.time)}</span></span>${svg("play", 16)}</button>`).join("")}</details>`).join("") : `<p class="muted dots">Loading</p>`}</section>
+  <section class="card"><p class="kick">Remembrance with a counter</p><p class="muted small" style="margin:4px 0 6px">Tasbīḥ and short words to carry through your day. Open one to hear how it is said, and count as you say it.</p>
+  ${list.map(x => `<button class="med" data-act="med-open" data-k="${x.k}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title || x.en)} · <span class="serif" style="font-weight:500">${esc(x.tr)}</span></span><span class="muted small">${esc(x.when || x.en)}</span></span>${svg("chev", 18)}</button>`).join("")}</section>
+  <section class="card"><p class="kick">Guided Remembrance and Meditations</p><p class="muted small" style="margin:4px 0 6px">Remembrance comes first. These guided sittings with Sheikh Javad help you give God your presence and attention. Choose the one that fits where you are.</p>
+  ${GUIDED.map(guidedItem).join("")}</section>
   ${learnSection()}
   <p class="note">These support your daily prayers. They never replace them.</p>
-  ${m ? `<div class="sheet" data-act="med-close-bg"><div role="dialog" aria-modal="true" aria-label="${esc(m.title)}">
-    <div class="row"><p class="kick sp">${esc(m.title)}</p><button class="ib" data-act="med-close" aria-label="Close">${svg("x")}</button></div>
-    <p lang="ar" class="serif" style="font-size:38px;text-align:center;color:var(--ink)">${esc(m.arabic)}</p>
-    <p class="serif" style="font-size:21px;text-align:center;color:var(--ol800)">${esc(m.translit)}</p><p class="muted" style="text-align:center">${esc(m.meaning)}</p>
-    <p style="line-height:1.6">${esc(m.script)}</p>
-    ${S.tts ? `<button class="btn sec" data-act="med-listen" data-i="${S.med}">${svg(S.speaking ? "stop" : "play", 16)} ${S.speaking ? "Stop" : "Listen"}</button>` : ""}
+  ${m ? `<div class="sheet" data-act="med-close-bg"><div role="dialog" aria-modal="true" aria-label="${esc(m.title || m.en)}">
+    <div class="row"><p class="kick sp">${esc(m.title || "Words to carry")}</p><button class="ib" data-act="med-close" aria-label="Close">${svg("x")}</button></div>
+    <p lang="ar" dir="rtl" class="serif" style="font-size:${m.ar.length > 30 ? 28 : 38}px;line-height:1.5;text-align:center;color:var(--ink)">${esc(m.ar)}</p>
+    <p class="serif" style="font-size:21px;text-align:center;color:var(--ol800)">${esc(m.tr)}</p><p class="muted" style="text-align:center">${esc(m.en)}</p>
+    ${m.when ? `<p style="line-height:1.55;color:var(--ink)">${esc(m.when)}</p>` : ""}
+    ${m.script ? `<p style="line-height:1.6">${esc(m.script)}</p>` : ""}
+    ${m.use ? `<p class="${m.script ? "muted small" : ""}" style="line-height:1.55">${esc(m.use)}${m.ref ? ` <span style="white-space:nowrap">Qur’an <button class="vref" data-act="verse" data-r="${esc(m.ref)}">${esc(m.ref)}</button></span>` : ""}</p>` : ""}
+    <button class="btn sec" data-act="med-listen" data-k="${m.k}">${svg(CARRY_AUDIO ? "stop" : "play", 16)} ${CARRY_AUDIO ? "Stop" : "Listen"}</button>
     <button class="counter" data-act="med-count" aria-label="Count one remembrance"><b>${S.count || 0}</b><span>of 33 · tap to count</span></button>
     <button class="btn ghost" data-act="med-reset">Reset count</button></div></div>` : ""}`;
 }

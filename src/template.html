@@ -103,7 +103,9 @@ textarea.big{width:100%;min-height:320px;border-radius:18px;border:1px solid var
 #ph-view{position:fixed;inset:0;z-index:60;background:rgba(20,24,18,.94);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:16px}#ph-view img{max-width:100%;max-height:76vh;border-radius:10px;background:#222;min-width:120px;min-height:120px;object-fit:contain}
 header.top .ib[aria-current]{background:var(--ol100);border-color:transparent;color:var(--ol800)}
 @media (max-width:420px){header.top{gap:7px;padding-left:12px;padding-right:12px}header.top .ib{width:40px;height:40px}header.top h1{font-size:21px}}
-.fl{display:flex;flex-direction:column;gap:0}.fl>.kick{margin-bottom:4px}
+.fls{display:flex;flex-direction:column;gap:0}.fls>.kick{margin-bottom:4px}
+select.jsel{display:block;width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;background:var(--surf);padding:0 12px;font:inherit;font-size:16px;color:var(--ink)}select.jsel:focus{outline:2px solid var(--ol600);outline-offset:1px}.jvh{font-size:15px;line-height:1.5}
+.gvid .gk{display:block;font-size:13px;color:var(--muted)}
 .fl-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 2px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font:inherit;color:var(--ink);text-decoration:none;cursor:pointer}
 .fl-row>svg{color:var(--muted);flex:none}.fl-ic{width:34px;height:34px;border-radius:10px;background:var(--ol50);color:var(--ol800);display:inline-flex;align-items:center;justify-content:center;flex:none}
 .fl-n{font-size:16px;font-weight:500;min-width:0}.fl-c{font-size:13px;color:var(--muted);flex:none}.fl-pin{color:var(--gold);display:inline-flex;flex:none}.fl-new .fl-n{color:var(--ol800)}
@@ -448,7 +450,7 @@ HARD VERSES: when a verse is often taken out of context (for example 4:34, the p
 VERSES IN LIFE: when they reflect on a verse, help them hear what it asks of them today, name the virtue it forms, and find one faithful response.
 QUOTES: at most one famous quote in a reply, only when it illuminates a real choice and another voice would be welcome. Use find_quote results or lines you are certain of; name the speaker and the work. The Qur'an stays primary.
 SITUATION MAP: when SITUATION MAP MATCHES are given, they are the Entrusted team's guidance for similar moments. Follow their priority first, then their virtue, remembrance and follow-up, in your own words.
-LINKS IN THE APP: when it would help, end with at most two tags on their own last line: [[virtue:N]] for an Entrusted Virtue, [[truth:N]] for one of the Seven Truths, [[remember:RNN]] for a guided remembrance from GUIDED REMEMBRANCES. The app turns them into buttons; never mention or explain the tags.
+LINKS IN THE APP: when it would help, end with at most two tags on their own last line: [[virtue:N]] for an Entrusted Virtue, [[truth:N]] for one of the Seven Truths. The app turns them into buttons; never mention or explain the tags. Do not offer or name a guided remembrance recording; the app has none right now.
 TONE: warm, personal, specific and calm, like a real person who cares, in plain words and short paragraphs. No preaching, flattery or hype; psychological terms only when you explain them. Arabic terms with their English meaning. Point away from the author and the app, toward God.`;
 const TRUTHS_TXT = TRUTHS.map(t => `${t.number}. ${t.title}`).join("\n");
 const CORPUS0 = `SEVEN TRUTHS:\n${TRUTHS_TXT}\n\nTHE FOUR CHAMBERS (from the book):\n${CHAMBERS}\n\nVERSES (ref | text):\n${VERSES.map(v => v.ref + " | " + v.text).join("\n")}\n\nHADITH AND SAYINGS (text | reference):\n${HADITH.map(h => h.text + " | " + h.ref + (h.paraphrase ? " (book's description)" : "")).join("\n")}\n\nTHE BOOK'S APPENDIX (the Declaration, frameworks, glossary of terms, people and sources). Use it to define any term the person asks about, in the book's own words:\n${APPENDIX}`;

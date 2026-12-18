@@ -162,7 +162,16 @@ for x in study:
     if t_ and t_["virtue"]: c[t_["virtue"]] += 2         # the truth's core virtue
     c.pop(None, None)
     x["virtues"] = [n for n, _ in c.most_common(5)]
-kb = {"situations": sit, "quotes": quotes, "words": words, "truths": [truths[k] for k in sorted(truths)], "recordings": recs, "study": study, "duas": duas, "vindex": vix, "notes": notes}
+# The guided remembrance scripts are being rewritten by the author. Until he says so, none of them is shipped:
+# the app shows no entry, no link and no Companion suggestion for them. Set this to True to bring them back.
+SHOW_RECORDINGS = False
+if not SHOW_RECORDINGS:
+    for _x in sit: _x["rec"] = ""
+    for _x in study: _x["rec"] = ""; _x["recName"] = ""
+    for _x in duas: _x["rec"] = ""
+    for _x in vix.values() if isinstance(vix, dict) else []:
+        if isinstance(_x, dict) and "r" in _x: _x["r"] = []
+kb = {"situations": sit, "quotes": quotes, "words": words, "truths": [truths[k] for k in sorted(truths)], "recordings": [] if not SHOW_RECORDINGS else recs, "study": study, "duas": duas, "vindex": vix, "notes": notes}
 # --- guard: nothing from Eastern, pagan or mythological traditions may reach the app (Ramsey, Dec 2026) ---
 BANNED = re.compile(r"Bhagavad|\bGita\b|Hindu|Upanishad|Krishna|bhakti|\bkarma|dharma|\byoga|mantra|chakra|namaste|Buddh|\bZen\b|Thich|Dalai|mett[aā]\b|vipassan|nirvana|Kabat|[Mm]indfulness|\bTao\b|Taois|Lao Tzu|wu wei|Confuci|Analects|Naikan|Kintsugi|wabi|Shinto|kaizen|tai chi|Sikh|Gandhi|Tagore|Tibetan|Homer\b|Iliad|Odyss|Virgil|Aeneid|Sophocles|Antigone|Oedipus|Euripides|Aeschylus|Zeus|[Gg]oddess|mytholog|amor fati|body scan|loving-kindness|Eastern parallel|Ulysses|Comus|Hungry Ghosts|Tolle")
 _blob = json.dumps(virtues, ensure_ascii=False) + json.dumps(kb, ensure_ascii=False)
