@@ -274,6 +274,7 @@ button.lday.on{background:var(--ol50)}
 .swp-del{position:absolute;top:0;right:0;bottom:0;width:104px;border:0;margin:0;border-radius:0 18px 18px 0;background:var(--gold);color:#fff;font:inherit;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
 .swp.conf .swp-del{background:#8a3b2a}
 .res{display:block;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--body)}
+button.res{background:none;border:0;border-top:1px solid var(--line);border-radius:0;font:inherit;cursor:pointer;width:100%;text-align:left}button.res:hover .t{text-decoration:underline}
 .res .k{font-size:11px;font-weight:600;letter-spacing:.8px;color:var(--gold);text-transform:uppercase}
 .res .t{display:block;font-weight:600;color:var(--ink)}
 .res .x{display:block;font-size:13px;color:var(--muted)}
@@ -370,7 +371,7 @@ const IC = {
   image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17l4.8-4.6 3.4 3.2 2.8-2.6 4 3.8"/>',
   home: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 3.2 2.6 12H5v8.6h14V12h2.4L18.2 9V4.6h-2.6v1.97zM10 20.6v-4.4a2 2 0 0 1 4 0v4.4z"/>',
   folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
-  people: '<circle cx="12" cy="6" r="2.4"/><circle cx="5.3" cy="7.6" r="1.9"/><circle cx="18.7" cy="7.6" r="1.9"/><path d="M8.1 13.4v-.9a3.9 3.9 0 0 1 7.8 0v.9M2.4 17v-2.5a2.9 2.9 0 0 1 4.3-2.6M21.6 17v-2.5a2.9 2.9 0 0 0-4.3-2.6"/><path d="M12 21.4l-3.3-3.2a2.15 2.15 0 0 1 3-3.1l.3.3.3-.3a2.15 2.15 0 0 1 3 3.1z"/>',
+  people: '<circle cx="12" cy="8.4" r="3.1"/><path d="M6.2 19.4v-.9a5.8 5.8 0 0 1 11.6 0v.9"/><circle cx="4.9" cy="9.9" r="2.1"/><path d="M1.3 17.4v-.5a3.6 3.6 0 0 1 3.1-3.6"/><circle cx="19.1" cy="9.9" r="2.1"/><path d="M22.7 17.4v-.5a3.6 3.6 0 0 0-3.1-3.6"/>',
   archive: '<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2"/><path d="M5 9v8.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',
   up: '<path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/>',
   down: '<path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/>',
