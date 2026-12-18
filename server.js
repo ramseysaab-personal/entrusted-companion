@@ -433,12 +433,29 @@ app.delete("/api/share/:entryId", requireUser, async (req, res, next) => {
   try { await q("DELETE FROM app_shares WHERE user_id = $1 AND entry_id = $2", [req.user.id, req.params.entryId]); res.json({ ok: true }); }
   catch (e) { next(e); }
 });
+/* Optional: an email to the team each time feedback arrives.
+   Turned on by two Replit Secrets: RESEND_API_KEY (from resend.com) and FEEDBACK_EMAIL (where to send it).
+   FEEDBACK_FROM is optional; without a verified domain Resend only delivers to the address the account was opened with.
+   The email carries the rating, the kind of problem and the person's own note to the team. It never carries the
+   Companion's reply or anything from a journal: those stay in the admin console. */
+async function notifyFeedback(req, b) {
+  const key = env.RESEND_API_KEY, to = env.FEEDBACK_EMAIL; if (!key || !to) return;
+  try {
+    const page = String(b.entryId || "").startsWith("page:"), up = b.rating === "up", u = req.user || {};
+    const where = page ? clip(b.excerpt, 140) : "a Companion reply";
+    const text = [`${up ? "Thumbs up" : "Thumbs down"} on ${where}.`, b.category && !up ? `About: ${clip(b.category, 80)}` : "", b.note ? `Their note: ${clip(b.note, 4000)}` : "They left no note.", `From: ${[u.name, u.email].filter(Boolean).join(" · ") || "a signed-in reader"}`, "", `Read it in the admin console: ${publicOrigin(req)}/admin`].filter(x => x !== "").join("\n");
+    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({ from: env.FEEDBACK_FROM || "Entrusted Companion <onboarding@resend.dev>", to: String(to).split(",").map(x => x.trim()).filter(Boolean), subject: `Entrusted feedback: ${up ? "👍" : "👎"} ${where}`.slice(0, 120), text }), signal: AbortSignal.timeout(8000) });
+    if (!r.ok) console.error("feedback email was not accepted:", r.status, (await r.text()).slice(0, 200));
+  } catch (e) { console.error("feedback email failed:", e.message); }
+}
 app.post("/api/feedback", requireUser, async (req, res, next) => {
   const b = req.body || {};
   try {
     await q(`INSERT INTO app_feedback (user_id, entry_id, msg_t, rating, category, note, excerpt, question) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
       [req.user.id, clip(b.entryId, 100), Number.isFinite(+b.t) ? +b.t : null, b.rating === "up" ? "up" : "down", clip(b.category, 80), clip(b.note, 4000), clip(b.excerpt, 4000), clip(b.question, 2000)]);
     res.json({ ok: true });
+    notifyFeedback(req, b); /* not awaited: a slow mail service must never hold up the person */
   } catch (e) { next(e); }
 });
 /* The public page for a shared conversation. Everything is escaped; nothing from the account is shown but the messages. */

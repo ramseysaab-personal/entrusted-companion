@@ -122,9 +122,25 @@ function carryPaint() {
     ${m.script ? `<p style="line-height:1.6">${esc(m.script)}</p>` : ""}
     ${m.use || m.ref ? `<p class="${m.script || b ? "muted small" : ""}" style="line-height:1.55">${esc(m.use || "")}${m.ref ? ` <span style="white-space:nowrap">Qur’an <button class="vref" data-act="verse" data-r="${esc(m.ref)}">${esc(m.ref)}</button></span>` : ""}</p>` : ""}
     <button class="btn sec" data-act="med-listen" data-k="${m.k}">${svg(CARRY_AUDIO ? "stop" : "play", 16)} ${CARRY_AUDIO ? "Stop" : "Listen"}</button>
-    <button class="counter" data-act="med-count" aria-label="Count one remembrance"><b>${S.count || 0}</b><span>of 33 · tap to count</span></button>
+    <button class="counter${S.count ? "" : " idle"}" data-act="med-count" aria-label="Count one remembrance"><b>${S.count || 0}</b><span>of 33 · tap to count</span></button>
     <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="mini" data-act="f-mark" data-r="${r}" aria-pressed="${has ? "true" : "false"}">${svg("bookmark", 13)} ${has ? "Saved" : "Save for later"}</button>${has ? `<button class="mini" data-act="f-file" data-mark="${r}">${svg("folder", 13)} ${f ? esc(f.name) : "Add to folder"}</button>` : ""}<button class="mini" data-act="med-reset">Reset count</button></div>
     ${has ? `<p class="note">Saved in Folders, under Prayers, Remembrance, and Meditations.</p>` : ""}</div>`;
+}
+/* each tap: one ripple, a very quiet click, and a short buzz on phones that allow it */
+var CARRY_CTX = null;
+function carryTap(btn) {
+  const k = btn && btn.closest ? btn.closest(".counter") : null;
+  if (k) { k.classList.remove("idle", "tap"); void k.offsetWidth; k.classList.add("tap"); }
+  try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+  if (CARRY_AUDIO) return; /* stay silent while the recording is playing */
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ctx = CARRY_CTX || (CARRY_CTX = new AC()); if (ctx.state === "suspended") ctx.resume();
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(920, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.05);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.08);
+  } catch (e) {}
 }
 /* Day 7 reads Chapters 25 and 26: the sayings of those chapters, in the book's order, to practise */
 function dayWords(day) {

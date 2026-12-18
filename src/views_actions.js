@@ -181,3 +181,32 @@ document.addEventListener("click", async ev => {
   w.style.transition = "opacity .2s"; w.style.opacity = "0";
   await Store.delEntry(id); toast("Deleted."); setTimeout(() => render(), 180);
 }, true);
+
+/* ----- feedback on a page of the book: the same form as on a reply, sent to the same place ----- */
+var FB_PAGE_CATS = ["Something is unclear", "A reference or a fact looks wrong", "A typo or the wording", "The audio or the player", "An idea for sharing the book or app", "Something else"];
+function pageFbRow(ref, label) {
+  const mine = ((S.profile && S.profile.pageFb) || {})[ref];
+  const btn = (r, ic, t) => `<button class="ib" data-act="pfb-open" data-ref="${esc(ref)}" data-label="${esc(label)}" data-r="${r}" aria-label="${t}" aria-pressed="${mine === r}"${mine === r ? ` style="color:var(--${r === "up" ? "ol800" : "gold"});background:var(--ol100)"` : ""}>${svg(ic, 18)}</button>`;
+  return `<section class="card row" style="align-items:center;gap:10px" aria-label="Feedback"><p class="sp" style="font-size:15px;line-height:1.45"><b style="color:var(--ink)">Was this helpful?</b><span class="muted" style="display:block;font-size:14px">Tell us what helped, what to fix, or an idea for sharing.</span></p>${btn("up", "tup", "This was helpful")}${btn("down", "tdown", "Report a problem or give feedback")}</section>`;
+}
+function openPageFeedback(ref, label, rating) {
+  sheet("fb-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">${rating === "up" ? "What helped?" : "Tell us what went wrong"}</h2>${closeX("fb-sheet")}</div>
+    <p class="muted small">${esc(label)}. Your note goes to the Entrusted team. Thank you for helping shape the book and the app.</p>
+    ${rating === "down" ? `<div class="chips" role="radiogroup" aria-label="What kind of problem">${FB_PAGE_CATS.map((c, i) => `<button class="chip" role="radio" aria-checked="${i === 0 ? "true" : "false"}" data-act="fb-cat" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
+    <label class="fl" for="fb-note">${rating === "up" ? "Your note, or an idea for sharing the book and app (optional)" : "What should change? (optional)"}</label><textarea id="fb-note" class="fi" rows="4"></textarea>
+    <button class="btn" data-act="pfb-send" data-ref="${esc(ref)}" data-label="${esc(label)}" data-r="${rating}">Send feedback</button>`);
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act=pfb-open],[data-act=pfb-send]"); if (!b) return; ev.preventDefault();
+  if (b.dataset.act === "pfb-open") { openPageFeedback(b.dataset.ref, b.dataset.label, b.dataset.r); return; }
+  const cat = (document.querySelector("#fb-sheet [data-act=fb-cat][aria-checked=true]") || {}).dataset, note = ($("#fb-note").value || "").trim(), r = b.dataset.r;
+  const payload = { entryId: "page:" + b.dataset.ref, t: null, rating: r, category: r === "down" && cat ? cat.c : "", note, excerpt: b.dataset.label, question: "" };
+  b.disabled = true;
+  try {
+    if (window.APP_PLATFORM) await APP_PLATFORM.api("POST", "/api/feedback", payload);
+    else await Store.putProfile({ feedback: (S.profile.feedback || []).slice(-49).concat([{ ...payload, at: Date.now() }]) });
+    const d = $("#fb-sheet"); if (d) d.remove();
+    await Store.putProfile({ pageFb: { ...(S.profile.pageFb || {}), [b.dataset.ref]: r } });
+    toast(r === "up" ? "Thank you." : "Thank you. The Entrusted team will read this.");
+  } catch (x) { b.disabled = false; toast("Couldn’t send feedback. Please try again."); }
+});

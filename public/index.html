@@ -184,6 +184,11 @@ button.wv.on{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 
 .med{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
 .counter{width:180px;height:180px;margin:4px auto;border-radius:50%;border:0;background:var(--ol50);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:inset 0 0 0 6px var(--ol100)}
 .counter b{font-size:44px;color:var(--ink);line-height:1}.counter span{font-size:13px;color:var(--muted)}
+.counter{position:relative;margin:30px auto;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .09s ease;touch-action:manipulation}.counter:active{transform:scale(.965)}
+.counter::before,.counter::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--ol600);opacity:0;pointer-events:none}
+.counter.idle::before{animation:halo 2.6s ease-out infinite}.counter.idle::after{animation:halo 2.6s ease-out 1.3s infinite}.counter.tap::before{animation:halo .55s ease-out 1}
+@keyframes halo{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.36);opacity:0}}
+@media (prefers-reduced-motion:reduce){.counter.idle::before,.counter.idle::after,.counter.tap::before{animation:none}.counter{transition:none}}
 .truth{border-top:1px solid var(--line)}.truth summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer}
 .truth summary::-webkit-details-marker{display:none}
 .wch summary::-webkit-details-marker{display:none}.gl summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px}.gl summary::-webkit-details-marker{display:none}.gl[open] .t{color:var(--ol800)}.wch .chev{flex:none;color:var(--muted);transition:transform .15s}.wch[open] .chev{transform:rotate(90deg)}.wch[open]>summary{border-bottom:0}
@@ -341,7 +346,7 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="2b8641bd60c6";</script>
+<script>window.BUILD_ID="6f6cf9deca26";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=14bc24ac77"></script>
 <script>
@@ -1118,10 +1123,11 @@ function viewBook() {
   return `${BOOK_SEG("book")}<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
   <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. Reflect with us for 10 days. Each session is less than an hour, ending with a verse to hold, a few honest questions, and one small practice.</p>
   <p class="muted small" style="margin-top:8px">${svg("play", 12, 2)} Open a day and tap any chapter to listen in the app.</p></div>
-  <div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, its audiobook and this app are still being formed. Thank you for reading early. Your reflections shape what comes next.</p></div>
+  <div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, its audiobook and this app are still in draft mode. Thank you for reading early. Please provide feedback and your ideas to share the book and app.</p></div>
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
   <span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.title)}</span><span class="muted small">Day ${d.day} · Listen ${esc(d.listen || "")}</span></span>${svg("chev", 18)}</a>`).join("")}
   <section class="card" style="padding-top:6px;padding-bottom:6px">${tvHelp(null, 0)}</section>
+  ${pageFbRow("book", "The book’s main page")}
   <p class="note">Missed a day? Return is the practice. Pick up where you are.</p>`;
 }
 const YT = {0:"JtGx3W1f_NM",1:"dapuFSnXCHE",2:"vbig9ngHb3s",3:"L9xRTdPcnS4",4:"qpdBHpHj2II",5:"ZIMcmNySkaE",6:"YZ4dfabt--o",7:"4mxoj5svo1c",8:"KzP4ATbZDZI",9:"Fi2YUWiMAX4",10:"tsuXzFhjCWI"}; /* day → video in the "Entrusted Book" playlist */
@@ -1143,6 +1149,7 @@ function viewDay(d) {
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Ask yourself</p>
   ${d.questions.map(q => `<div class="row" style="align-items:flex-start"><p class="sp">${esc(q)}</p><button class="mini" data-act="writeprompt" data-p="${esc(q)}">Write</button></div>`).join("")}</section>
   <div class="soft"><p class="kick" style="color:var(--ol800)">Practice today</p><p style="margin-top:6px">${esc(d.practice)}</p></div>
+  ${pageFbRow("day-" + d.day, `Day ${d.day} · ${d.title}`)}
   ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}</div></div>`;
 }
 
@@ -1357,8 +1364,8 @@ document.addEventListener("click", async ev => {
     case "vstep": S.vsteps = S.vsteps || {}; S.vsteps[b.dataset.n] = Math.max(0, Math.min(4, +b.dataset.i)); render(); break;
     case "med-open": openCarry(b.dataset.k); break;
     case "med-close": case "med-close-bg": closeCarry(); break;
-    case "med-count": { S.count = (S.count || 0) + 1; if (S.count === 33) toast("Thirty-three. Rest here a moment."); const c = $(".counter b"); if (c) c.textContent = S.count; break; }
-    case "med-reset": { S.count = 0; const c = $(".counter b"); if (c) c.textContent = "0"; break; }
+    case "med-count": { S.count = (S.count || 0) + 1; if (S.count === 33) toast("Thirty-three. Rest here a moment."); const c = $(".counter b"); if (c) c.textContent = S.count; carryTap(b); break; }
+    case "med-reset": { S.count = 0; const c = $(".counter b"); if (c) c.textContent = "0"; const k = $(".counter"); if (k) { k.classList.remove("tap"); k.classList.add("idle"); } break; }
     case "med-listen": carryPlay(b.dataset.k); break;
     case "sign": await Store.putProfile({ signed: Date.now() }); toast("Signed. Bismillāh."); break;
     case "forget": case "remember": if (e) { e.hidden = a === "forget"; await Store.putEntry(e); } break;
@@ -1853,9 +1860,25 @@ function carryPaint() {
     ${m.script ? `<p style="line-height:1.6">${esc(m.script)}</p>` : ""}
     ${m.use || m.ref ? `<p class="${m.script || b ? "muted small" : ""}" style="line-height:1.55">${esc(m.use || "")}${m.ref ? ` <span style="white-space:nowrap">Qur’an <button class="vref" data-act="verse" data-r="${esc(m.ref)}">${esc(m.ref)}</button></span>` : ""}</p>` : ""}
     <button class="btn sec" data-act="med-listen" data-k="${m.k}">${svg(CARRY_AUDIO ? "stop" : "play", 16)} ${CARRY_AUDIO ? "Stop" : "Listen"}</button>
-    <button class="counter" data-act="med-count" aria-label="Count one remembrance"><b>${S.count || 0}</b><span>of 33 · tap to count</span></button>
+    <button class="counter${S.count ? "" : " idle"}" data-act="med-count" aria-label="Count one remembrance"><b>${S.count || 0}</b><span>of 33 · tap to count</span></button>
     <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="mini" data-act="f-mark" data-r="${r}" aria-pressed="${has ? "true" : "false"}">${svg("bookmark", 13)} ${has ? "Saved" : "Save for later"}</button>${has ? `<button class="mini" data-act="f-file" data-mark="${r}">${svg("folder", 13)} ${f ? esc(f.name) : "Add to folder"}</button>` : ""}<button class="mini" data-act="med-reset">Reset count</button></div>
     ${has ? `<p class="note">Saved in Folders, under Prayers, Remembrance, and Meditations.</p>` : ""}</div>`;
+}
+/* each tap: one ripple, a very quiet click, and a short buzz on phones that allow it */
+var CARRY_CTX = null;
+function carryTap(btn) {
+  const k = btn && btn.closest ? btn.closest(".counter") : null;
+  if (k) { k.classList.remove("idle", "tap"); void k.offsetWidth; k.classList.add("tap"); }
+  try { if (navigator.vibrate) navigator.vibrate(6); } catch (e) {}
+  if (CARRY_AUDIO) return; /* stay silent while the recording is playing */
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ctx = CARRY_CTX || (CARRY_CTX = new AC()); if (ctx.state === "suspended") ctx.resume();
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(920, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.05);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.08);
+  } catch (e) {}
 }
 /* Day 7 reads Chapters 25 and 26: the sayings of those chapters, in the book's order, to practise */
 function dayWords(day) {
@@ -2891,6 +2914,35 @@ document.addEventListener("click", async ev => {
   w.style.transition = "opacity .2s"; w.style.opacity = "0";
   await Store.delEntry(id); toast("Deleted."); setTimeout(() => render(), 180);
 }, true);
+
+/* ----- feedback on a page of the book: the same form as on a reply, sent to the same place ----- */
+var FB_PAGE_CATS = ["Something is unclear", "A reference or a fact looks wrong", "A typo or the wording", "The audio or the player", "An idea for sharing the book or app", "Something else"];
+function pageFbRow(ref, label) {
+  const mine = ((S.profile && S.profile.pageFb) || {})[ref];
+  const btn = (r, ic, t) => `<button class="ib" data-act="pfb-open" data-ref="${esc(ref)}" data-label="${esc(label)}" data-r="${r}" aria-label="${t}" aria-pressed="${mine === r}"${mine === r ? ` style="color:var(--${r === "up" ? "ol800" : "gold"});background:var(--ol100)"` : ""}>${svg(ic, 18)}</button>`;
+  return `<section class="card row" style="align-items:center;gap:10px" aria-label="Feedback"><p class="sp" style="font-size:15px;line-height:1.45"><b style="color:var(--ink)">Was this helpful?</b><span class="muted" style="display:block;font-size:14px">Tell us what helped, what to fix, or an idea for sharing.</span></p>${btn("up", "tup", "This was helpful")}${btn("down", "tdown", "Report a problem or give feedback")}</section>`;
+}
+function openPageFeedback(ref, label, rating) {
+  sheet("fb-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">${rating === "up" ? "What helped?" : "Tell us what went wrong"}</h2>${closeX("fb-sheet")}</div>
+    <p class="muted small">${esc(label)}. Your note goes to the Entrusted team. Thank you for helping shape the book and the app.</p>
+    ${rating === "down" ? `<div class="chips" role="radiogroup" aria-label="What kind of problem">${FB_PAGE_CATS.map((c, i) => `<button class="chip" role="radio" aria-checked="${i === 0 ? "true" : "false"}" data-act="fb-cat" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
+    <label class="fl" for="fb-note">${rating === "up" ? "Your note, or an idea for sharing the book and app (optional)" : "What should change? (optional)"}</label><textarea id="fb-note" class="fi" rows="4"></textarea>
+    <button class="btn" data-act="pfb-send" data-ref="${esc(ref)}" data-label="${esc(label)}" data-r="${rating}">Send feedback</button>`);
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act=pfb-open],[data-act=pfb-send]"); if (!b) return; ev.preventDefault();
+  if (b.dataset.act === "pfb-open") { openPageFeedback(b.dataset.ref, b.dataset.label, b.dataset.r); return; }
+  const cat = (document.querySelector("#fb-sheet [data-act=fb-cat][aria-checked=true]") || {}).dataset, note = ($("#fb-note").value || "").trim(), r = b.dataset.r;
+  const payload = { entryId: "page:" + b.dataset.ref, t: null, rating: r, category: r === "down" && cat ? cat.c : "", note, excerpt: b.dataset.label, question: "" };
+  b.disabled = true;
+  try {
+    if (window.APP_PLATFORM) await APP_PLATFORM.api("POST", "/api/feedback", payload);
+    else await Store.putProfile({ feedback: (S.profile.feedback || []).slice(-49).concat([{ ...payload, at: Date.now() }]) });
+    const d = $("#fb-sheet"); if (d) d.remove();
+    await Store.putProfile({ pageFb: { ...(S.profile.pageFb || {}), [b.dataset.ref]: r } });
+    toast(r === "up" ? "Thank you." : "Thank you. The Entrusted team will read this.");
+  } catch (x) { b.disabled = false; toast("Couldn’t send feedback. Please try again."); }
+});
 
 /* ================= Learn the 5 daily prayers =================
    Master content: Ramsey's "Entrusted Companion • Prayer Knowledge Base" sheet (src/content/prayer_kb.md → data/prayer.json).

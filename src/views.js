@@ -157,10 +157,11 @@ function viewBook() {
   return `${BOOK_SEG("book")}<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
   <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. Reflect with us for 10 days. Each session is less than an hour, ending with a verse to hold, a few honest questions, and one small practice.</p>
   <p class="muted small" style="margin-top:8px">${svg("play", 12, 2)} Open a day and tap any chapter to listen in the app.</p></div>
-  <div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, its audiobook and this app are still being formed. Thank you for reading early. Your reflections shape what comes next.</p></div>
+  <div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, its audiobook and this app are still in draft mode. Thank you for reading early. Please provide feedback and your ideas to share the book and app.</p></div>
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
   <span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.title)}</span><span class="muted small">Day ${d.day} · Listen ${esc(d.listen || "")}</span></span>${svg("chev", 18)}</a>`).join("")}
   <section class="card" style="padding-top:6px;padding-bottom:6px">${tvHelp(null, 0)}</section>
+  ${pageFbRow("book", "The book’s main page")}
   <p class="note">Missed a day? Return is the practice. Pick up where you are.</p>`;
 }
 const YT = {0:"JtGx3W1f_NM",1:"dapuFSnXCHE",2:"vbig9ngHb3s",3:"L9xRTdPcnS4",4:"qpdBHpHj2II",5:"ZIMcmNySkaE",6:"YZ4dfabt--o",7:"4mxoj5svo1c",8:"KzP4ATbZDZI",9:"Fi2YUWiMAX4",10:"tsuXzFhjCWI"}; /* day → video in the "Entrusted Book" playlist */
@@ -182,6 +183,7 @@ function viewDay(d) {
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Ask yourself</p>
   ${d.questions.map(q => `<div class="row" style="align-items:flex-start"><p class="sp">${esc(q)}</p><button class="mini" data-act="writeprompt" data-p="${esc(q)}">Write</button></div>`).join("")}</section>
   <div class="soft"><p class="kick" style="color:var(--ol800)">Practice today</p><p style="margin-top:6px">${esc(d.practice)}</p></div>
+  ${pageFbRow("day-" + d.day, `Day ${d.day} · ${d.title}`)}
   ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}</div></div>`;
 }
 
@@ -396,8 +398,8 @@ document.addEventListener("click", async ev => {
     case "vstep": S.vsteps = S.vsteps || {}; S.vsteps[b.dataset.n] = Math.max(0, Math.min(4, +b.dataset.i)); render(); break;
     case "med-open": openCarry(b.dataset.k); break;
     case "med-close": case "med-close-bg": closeCarry(); break;
-    case "med-count": { S.count = (S.count || 0) + 1; if (S.count === 33) toast("Thirty-three. Rest here a moment."); const c = $(".counter b"); if (c) c.textContent = S.count; break; }
-    case "med-reset": { S.count = 0; const c = $(".counter b"); if (c) c.textContent = "0"; break; }
+    case "med-count": { S.count = (S.count || 0) + 1; if (S.count === 33) toast("Thirty-three. Rest here a moment."); const c = $(".counter b"); if (c) c.textContent = S.count; carryTap(b); break; }
+    case "med-reset": { S.count = 0; const c = $(".counter b"); if (c) c.textContent = "0"; const k = $(".counter"); if (k) { k.classList.remove("tap"); k.classList.add("idle"); } break; }
     case "med-listen": carryPlay(b.dataset.k); break;
     case "sign": await Store.putProfile({ signed: Date.now() }); toast("Signed. Bismillāh."); break;
     case "forget": case "remember": if (e) { e.hidden = a === "forget"; await Store.putEntry(e); } break;

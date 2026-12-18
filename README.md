@@ -177,3 +177,8 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - Every task row has a pencil (Chat home, a journal entry, My Tasks). Editing a task also changes the line it came from in the entry.
 - Journal Step 4 is "One character or virtue theme to work on", with an optional list of the Forty Entrusted Virtues (English and Arabic) or "Other (my own)". The choice is saved with the step (`m.virtue` or `m.theme`) and shown beside it.
 
+## Feedback
+
+- Thumbs up and down sit under every Companion reply, on the book's main page and at the end of each reading day (`pageFbRow`). All of it goes to `POST /api/feedback` and the `app_feedback` table, and is read in the admin console (`/admin`, Feedback), where each item can be marked done.
+- Email on new feedback is optional: set `RESEND_API_KEY` and `FEEDBACK_EMAIL` in Replit Secrets (`notifyFeedback` in `server.js`). The email carries the rating, the kind of problem and the person's note, never a reply or journal text.
+
