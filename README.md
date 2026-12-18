@@ -212,6 +212,7 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 
 ## Feedback and share on guide pages
 
-- The feedback form ("Was this helpful?") is on the book page, every day, every virtue, each of the Seven Truths, every Qur'an study guide and each "Learn the 5 daily prayers" page. The share link sits under it on all of those but the book page (`pageFoot` in `src/views_share.js`).
+- Every screen of the book, the virtues, the Qur'an and the prayers ends the same way: the feedback form ("Was this helpful?") and, right under it, a link that shares that screen ("Share this day", "Share this surah", "Share the prayers"…). `SHAREABLE`, `SHARE_WORD`, `shareFor` and `pageFoot` in `src/views_share.js` hold the list, the button words and what each shared message says. A person's own screens (journal, folders, profile, search, prayer times) carry neither.
+- A shared link opens that screen in the app, after sign-in for someone new.
 - On Prayers, pinned items sit under "Suggested now" so the prayer times and the suggestion stay first.
 

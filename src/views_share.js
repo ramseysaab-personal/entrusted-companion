@@ -1,8 +1,11 @@
 /* ================= Sharing: invite someone, or share a virtue, a truth or a surah's study ================= */
 /* Links always point at the published app, even from Claude's preview. */
 var APP_URL = window.APP_CONFIG ? location.origin : "https://entrustedliving.replit.app";
-var SHAREABLE = /^(virtue|truth|study|day)-\d+$|^learn-(J|H|talk|why|niyyah|words)$/;
-var FB_PAGES = /^(virtue|truth|study)-\d+$|^learn-(J|H|talk|why|niyyah|words)$/; /* a day carries its feedback inside the page */
+/* Every screen of the book, the virtues, the Qur'an and the prayers can be shared and can take feedback. A person's own screens (journal, folders, profile, search) cannot. */
+var SHAREABLE = /^(book|truths|virtues|quran|quran-read|remember|glossary)$|^(virtue|truth|study|day|surah)-\d+$|^learn-(J|H|talk|why|niyyah|words)$|^pray-(J|H)$|^p[lg]-\w+$/;
+var SHARE_WORD = { book: "Share this journey", truths: "Share the Seven Truths", virtues: "Share the virtues", quran: "Share the Qur’an study guides", "quran-read": "Share the Qur’an", remember: "Share the prayers", glossary: "Share the glossary",
+  virtue: "Share this virtue", truth: "Share this truth", study: "Share this study", day: "Share this day", surah: "Share this surah", learn: "Share this guide", pray: "Share this guide", pl: "Share this prayer", pg: "Share this sitting" };
+var shareKey = r => (/^listen(-|$)/.test(r) ? "book" : r); /* the Listen page is the book's own page */
 function shareLink(hash) { return APP_URL + "/" + (hash ? "#" + hash : ""); }
 function clip(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; }
 
@@ -20,6 +23,31 @@ function shareFor(r) {
   if (r.startsWith("truth-")) {
     const n = +r.slice(6), t = TRUTHS.find(x => +x.number === n); if (!t) return null;
     return { title: `Truth ${n}: ${t.title}`, text: `${t.title}. ${t.subtitle}\n\nTruth ${n} of the Seven Truths of Entrusted Living, from the Entrusted Companion App.`, url: shareLink(r), label: `Truth ${n}: ${t.title}` };
+  }
+  const from = "\n\nFrom the Entrusted Companion App.";
+  if (r === "book") return { title: "Entrusted · 10-Day Reading and Listening Journey", text: "Read or listen to Entrusted: A Journey and Guide to Faithful Living over 10 days. Each session ends with a verse to hold, a few honest questions, and one small practice." + from, url: shareLink(r), label: "The book’s main page" };
+  if (r === "truths") return { title: "The Seven Truths of Entrusted Living", text: "The Seven Truths of Entrusted Living:\n" + TRUTHS.map(t => `${t.number}. ${t.title}.`).join("\n") + from, url: shareLink(r), label: "The Seven Truths" };
+  if (r === "virtues") return { title: "The Forty Entrusted Virtues", text: "The Forty Entrusted Virtues: forty lessons for forming character before God. Take one a day for forty days, or open any of them whenever life calls for it." + from, url: shareLink(r), label: "The Forty Entrusted Virtues" };
+  if (r === "quran") return { title: "Qur’an Study and Reflection", text: "A study guide for every surah of the Qur’an: listen, read along, and bring it into your life. What it teaches, the virtue it forms, and the truth it holds." + from, url: shareLink(r), label: "Qur’an study guides" };
+  if (r === "quran-read") return { title: "Read the Qur’an", text: "Read and listen to the Qur’an, surah by surah, in Arabic and English." + from, url: shareLink(r), label: "The Qur’an reader" };
+  if (r === "remember") return { title: "Prayers, Remembrance, and Meditations", text: "Prayers and passages to listen to, words of remembrance with a counter, guided sittings, and a step-by-step guide to the five daily prayers." + from, url: shareLink(r), label: "The Prayers page" };
+  if (r === "glossary") return { title: "Entrusted · Glossary", text: "The key terms, Arabic words, and the people and sources named in the book Entrusted." + from, url: shareLink(r), label: "The glossary" };
+  if (r.startsWith("surah-")) {
+    const n = +r.slice(6), sn = typeof sName === "function" && sName(n); if (!(n >= 1 && n <= 114)) return null;
+    const name = sn ? `Surah ${sn[2]}${sn[3] ? " (" + sn[3] + ")" : ""}` : `Surah ${n}`;
+    return { title: `${name} · The Qur’an`, text: `${name}: read it and listen to it, in Arabic and English.` + from, url: shareLink(r), label: name };
+  }
+  if (r.startsWith("pl-")) {
+    const it = typeof listenItem === "function" && listenItem(r.slice(3)); if (!it) return null;
+    return { title: it.title, text: `${it.title}.${it.why ? " " + it.why : ""}\n\nListen and read along in the Entrusted Companion App.`, url: shareLink(r), label: `Prayer: ${it.title}` };
+  }
+  if (r.startsWith("pg-")) {
+    const g = typeof GUIDED !== "undefined" && GUIDED.find(y => y.id === r.slice(3)); if (!g) return null;
+    return { title: `${g.name} · Guided Remembrance and Meditations`, text: `${g.name}. ${g.about}\n\nA guided sitting with Sheikh Javad, in the Entrusted Companion App.`, url: shareLink(r), label: `Guided sitting: ${g.name}` };
+  }
+  if (r.startsWith("pray-")) {
+    const P = typeof PATHS !== "undefined" && PATHS[r.slice(5)]; if (!P) return null;
+    return { title: `Pray along · ${P.name}`, text: `Pray along · ${P.name}. A rehearsal of the dawn prayer, one movement at a time, with the words in Arabic, transliteration and English.\n\nFrom “Learn the 5 daily prayers” in the Entrusted Companion App.`, url: shareLink(r), label: `Pray along: ${P.name}` };
   }
   if (r.startsWith("day-")) {
     const d = DAYS.find(x => String(x.day) === r.slice(4)); if (!d) return null;
@@ -71,11 +99,11 @@ async function copyText(t) {
 
 /* Buttons the views use. */
 function shareButton(r, label) { return `<button class="btn sec" data-act="share" data-r="${esc(r)}">${svg("share", 16)} ${esc(label)}</button>`; }
-/* The foot of a guide page: the feedback form, then the link to share it. */
-function pageFoot(r) {
-  const s = SHAREABLE.test(r) || FB_PAGES.test(r) ? shareFor(r) : null; if (!s) return "";
-  const word = r.startsWith("virtue-") ? "virtue" : r.startsWith("truth-") ? "truth" : r.startsWith("study-") ? "study" : r.startsWith("day-") ? "day" : "guide";
-  return `${FB_PAGES.test(r) && typeof pageFbRow === "function" ? pageFbRow(r, s.label) : ""}${SHAREABLE.test(r) ? `<div class="row" style="margin-top:6px">${shareButton(r, "Share this " + word)}</div>` : ""}`;
+/* The foot of every shareable screen: the feedback form, and the link to share that screen right under it. */
+function pageFoot(r0) {
+  const r = shareKey(r0); if (!SHAREABLE.test(r)) return ""; const s = shareFor(r); if (!s) return "";
+  const beta = r === "book" ? `<div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, its audiobook and this app are still in draft mode. Thank you for reading early. Please provide feedback and your ideas to share the book and app.</p></div>` : "";
+  return `${beta}${typeof pageFbRow === "function" ? pageFbRow(r, s.label) : ""}<div class="row">${shareButton(r, SHARE_WORD[r] || SHARE_WORD[r.split("-")[0]] || "Share this page")}</div>`;
 }
 function inviteCard() {
   return `<section class="card fcol"><h2>Share Entrusted</h2>

@@ -161,8 +161,6 @@ function viewBook() {
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
   <span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.title)}</span><span class="muted small">Day ${d.day} · Listen ${esc(d.listen || "")}</span></span>${svg("chev", 18)}</a>`).join("")}
   <section class="card" style="padding-top:6px;padding-bottom:6px">${tvHelp(null, 0)}</section>
-  <div class="soft row" style="align-items:flex-start;gap:12px">${svg("info", 18)}<p class="sp" style="font-size:14px;line-height:1.5"><b style="color:var(--ink)">This is a beta.</b> The book <i>Entrusted</i>, its audiobook and this app are still in draft mode. Thank you for reading early. Please provide feedback and your ideas to share the book and app.</p></div>
-  ${pageFbRow("book", "The book’s main page")}
   <p class="note">Missed a day? Return is the practice. Pick up where you are.</p>`;
 }
 const YT = {0:"JtGx3W1f_NM",1:"dapuFSnXCHE",2:"vbig9ngHb3s",3:"L9xRTdPcnS4",4:"qpdBHpHj2II",5:"ZIMcmNySkaE",6:"YZ4dfabt--o",7:"4mxoj5svo1c",8:"KzP4ATbZDZI",9:"Fi2YUWiMAX4",10:"tsuXzFhjCWI"}; /* day → video in the "Entrusted Book" playlist */
@@ -185,7 +183,6 @@ function viewDay(d) {
   ${d.questions.map(q => `<div class="row" style="align-items:flex-start"><p class="sp">${esc(q)}</p><button class="mini" data-act="writeprompt" data-p="${esc(q)}">Write</button></div>`).join("")}</section>
   <div class="soft"><p class="kick" style="color:var(--ol800)">Practice today</p><p style="margin-top:6px">${esc(d.practice)}</p></div>
   ${typeof dayRefs === "function" ? dayRefs(d.day) : ""}
-  ${pageFbRow("day-" + d.day, `Day ${d.day} · ${d.title}`)}
   ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}</div></div>`;
 }
 
