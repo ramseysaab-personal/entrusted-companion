@@ -16,7 +16,7 @@ var FSTD = {
   tasks: { sec: 1, name: "My Tasks", icon: "check" },
   intent: { sec: 1, name: "My Intentions", icon: "flag" },
   media: { sec: 1, name: "My Media and Images", icon: "image" },
-  streaks: { sec: 1, name: "My Streaks", icon: "days", href: "streaks" }, /* opens the streaks page, not a folder */
+  streaks: { sec: 1, name: "My Streaks and Prayer Beads", icon: "days", href: "streaks" }, /* opens the streaks page, not a folder */
   pins: { sec: 1, name: "My Pins", icon: "tack" },
   quran: { sec: 2, name: "Qur’an", icon: "quran" },
   book: { sec: 2, name: "Entrusted Book", icon: "book" },
@@ -75,7 +75,7 @@ function fCount(key) {
   if (key === "tasks") { const n = fTaskCount(); return n ? n + " open" : ""; }
   if (key === "intent") { const n = S.intentions.filter(i => i.status === "open").length; return n ? n + " open" : ""; }
   if (key === "media") return fPhotos().length;
-  if (key === "streaks") { const n = typeof stOf === "function" ? Math.max(0, ...ST_G.map(([g]) => stOf(g).cur)) : 0; return n ? n + (n === 1 ? " day" : " days") : ""; } /* the longest of the three running now */
+  if (key === "streaks") return ""; /* its name, "My Streaks and Prayer Beads", needs the whole line on a phone */
   return fEntries(key).length + fMarks(key).length + (typeof vIn === "function" ? vIn(key).length : 0);
 }
 var fSortMode = key => (S.profile.csort || {})[key] === "manual" ? "manual" : "date";

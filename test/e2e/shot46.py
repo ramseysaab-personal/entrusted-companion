@@ -62,7 +62,7 @@ async def run(b, name, vp):
     await pg.fill("#r-text", "What about orphans?"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(3000)
     check(name, "6 a follow-up looks for the cause named", "care for orphans" in await J(T + "(document.querySelector('#view'))"))
     await go("#folders"); fl = await J("[...document.querySelectorAll('#view section')].map(s=>[...s.querySelectorAll('.fl-n')].map(x=>x.innerText))")
-    check(name, "7 My Life names and order", fl[0] == ["Journal Entries", "My Gratitude Lists", "Self-Awareness", "My Tasks", "My Intentions", "My Media and Images", "My Streaks", "My Pins"], str(fl[0]))
+    check(name, "7 My Life names and order", fl[0] == ["Journal Entries", "My Gratitude Lists", "Self-Awareness", "My Tasks", "My Intentions", "My Media and Images", "My Streaks and Prayer Beads", "My Pins"], str(fl[0]))
     check(name, "7 the two new folders", fl[1][-2:] == ["My Community and Events", "Giving and Charity"], str(fl[1]))
     await wide("Folders"); await shot("folders", True)
     await go("#folder-community"); t = await J(T + "(document.querySelector('#view'))"); check(name, "8 My Community and Events holds the saved parts", "My mosque · programs and events" in t and "Find events and activities" in t, t[:300])

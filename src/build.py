@@ -33,7 +33,7 @@ book = json.load(open(os.path.join(ROOT, "public/data/book.json")))
 ch = [c for c in book if c["c"].startswith("Chapter 25")]
 chambers = "\n".join((f"[{c['s']}] " if c["s"] else "") + c["t"] for c in ch).replace("\\[image\\]", "")[:9000]
 meds = [
- {"title": "Greater", "arabic": "اللّٰهُ أَكْبَرُ", "translit": "Allāhu akbar", "meaning": "God is greater",
+ {"title": "God is Greater", "arabic": "اللّٰهُ أَكْبَرُ", "translit": "Allāhu akbar", "meaning": "God is greater", "when": "When you need courage, when you are afraid, or when you are struggling with your desires.",
   "script": "Name what feels biggest right now: the deadline, the fear, someone’s opinion, your own plan. Breathe in. As you breathe out, say: Allāhu akbar. God is greater than what I fear and greater than what I want. Let it take its true size before Him."},
  {"title": "Return", "arabic": "أَسْتَغْفِرُ اللّٰهَ وَأَتُوبُ إِلَيْهِ", "translit": "Astaghfirullāh wa atūbu ilayh", "meaning": "I seek God’s forgiveness and turn back to Him",
   "script": "Sit comfortably and let your shoulders drop. Breathe in slowly, and let the breath go. Bring to mind one place today where your heart drifted. You don’t need to fix it right now; simply turn back. With each breath out, say quietly: Astaghfirullāh wa atūbu ilayh. The door has not closed. Return is the practice."},

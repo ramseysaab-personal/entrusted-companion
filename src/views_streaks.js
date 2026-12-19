@@ -9,7 +9,14 @@
    with return. The days are kept on the profile in the person's own calendar days:
      profile.days  = { quran: ["2026-12-19", …], learn: […], app: […] }   (800 a list at most)
      profile.visit = { at, prev, seen }   this visit began, the visit before it was last active, last active now
-   Time totals on the streaks page come from the server (GET /api/activity/me); the preview has none. */
+   Time totals on the streaks page come from the server (GET /api/activity/me); the preview has none.
+
+   Prayer beads (Dec 19 2026, third session): every tap on a counter, on the Tasbih page or on any word of remembrance,
+   is one prayer bead. They are added up for each day and kept on the profile:
+     profile.beads = { d: { "2026-12-19": 133, … }, w: { subhanallah: 400, … }, n: 5321 }
+       d  beads for each calendar day (800 days at most)   w  beads for each word, in all   n  every bead ever counted
+   Three more numbers stand beside the three streaks: days in a row counting beads, today's total, and the beads counted
+   in the days of that streak. Resetting a circle never takes beads away. Like the streaks they are information. */
 var ST = { day: "", sec: { quran: 0, learn: 0 }, n: 0, qfAt: 0, stats: null, statsAt: 0, busy: false, memo: null };
 var ST_G = [["quran", "Qur’an", "with the Qur’an"], ["learn", "Reading and study", "of reading and study"], ["app", "Returning", "of returning here"]];
 var ST_MILE = [3, 7, 14, 21, 30, 40, 60, 100, 150, 200, 300, 365];
@@ -73,6 +80,40 @@ setInterval(stTick, 5000);
 (function stBoot() { if (S.loaded) stTick(); else setTimeout(stBoot, 250); })(); /* the visit and the day are noted as soon as the person's own data has opened */
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.loaded) stVisit(); });
 
+/* ---------- prayer beads ---------- */
+var BD = { add: 0, w: {}, day: "", t: 0 }; /* beads tapped and not yet written to the profile */
+var bdNum = n => Number(n || 0).toLocaleString();
+var bdWord = n => `${bdNum(n)} prayer bead${n === 1 ? "" : "s"}`;
+function beadSave() {
+  clearTimeout(BD.t); if (!BD.add || !S.loaded) return;
+  const b = S.profile.beads || {}, d = { ...(b.d || {}) }, w = { ...(b.w || {}) }, day = BD.day || today();
+  d[day] = (d[day] || 0) + BD.add; for (const k in BD.w) w[k] = (w[k] || 0) + BD.w[k];
+  const keys = Object.keys(d).sort(); for (const x of keys.slice(0, Math.max(0, keys.length - 800))) delete d[x];
+  const n = (b.n || 0) + BD.add; BD.add = 0; BD.w = {}; BD.day = ""; ST.memo = null;
+  Store.saveProfile({ beads: { d, w, n } });
+}
+/* one tap on a counter. Written a few seconds after the last tap, and when the page is left, so counting stays quick. */
+function beadAdd(k) {
+  if (!S.loaded) return; const t = today(); if (BD.add && BD.day !== t) beadSave();
+  BD.day = t; BD.add++; if (k) BD.w[k] = (BD.w[k] || 0) + 1;
+  clearTimeout(BD.t); BD.t = setTimeout(beadSave, 4000);
+  const n = beadToday(); document.querySelectorAll(".bd-today").forEach(el => { el.textContent = bdWord(n) + " today"; el.hidden = false; });
+}
+function beadToday() { const t = today(); return (((S.profile.beads || {}).d || {})[t] || 0) + (BD.day === t ? BD.add : 0); }
+window.addEventListener("pagehide", beadSave);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") beadSave(); });
+window.addEventListener("hashchange", beadSave);
+/* the numbers: the streak of days with a bead, today's beads, the beads of that streak, and the wider totals */
+function bdStat() {
+  const b = S.profile.beads || {}, d = { ...(b.d || {}) }, w = { ...(b.w || {}) }, t = today();
+  if (BD.add) { const k = BD.day || t; d[k] = (d[k] || 0) + BD.add; for (const x in BD.w) w[x] = (w[x] || 0) + BD.w[x]; }
+  const c = stCalc(new Set(Object.keys(d).filter(k => d[k] > 0)));
+  let run = 0, x = c.today ? t : stShift(t, -1); for (let i = 0; i < c.cur; i++) { run += d[x] || 0; x = stShift(x, -1); }
+  const sum = n => { let s = 0; for (let i = 0; i < n; i++) s += d[stShift(t, -i)] || 0; return s; };
+  const kept = Object.values(d).reduce((a, n) => a + n, 0);
+  return { ...c, d, w, now: d[t] || 0, run, week: sum(7), month: sum(30), all: Math.max(kept, (b.n || 0) + BD.add) };
+}
+
 var stPraise = () => (/^(christian|jewish)$/.test(persona().faith || "") ? "Thanks be to God." : "Alhamdulillah.");
 var stN = n => `${n} day${n === 1 ? "" : "s"}`;
 function stAgo(ms) {
@@ -90,11 +131,15 @@ function homeDays() {
   return `<a class="soft daysrow${mile ? " gold" : ""}" href="#streaks" id="home-days" aria-label="Your streaks"><span class="sp"><b style="display:block;color:var(--ink);font-size:16px">${esc(head)}</b>
     <span class="muted small" style="display:block;margin-top:2px">${v.prev ? `Your last visit was ${esc(stAgo(v.prev))}.` : ""}${rest.length ? ` Also ${esc(rest.join(", and "))}.` : ""}</span></span>${svg("chev", 18)}</a>`;
 }
-var stTiles = link => `<div class="st3">${ST_G.map(([g, name]) => { const s = stOf(g); return `<${link ? 'a href="#streaks"' : "div"}><b>${s.cur}</b><span>day${s.cur === 1 ? "" : "s"} in a row</span><span class="k">${esc(name)}</span></${link ? "a" : "div"}>`; }).join("")}</div>`;
-var ST_WHY = `A streak is information, not a verdict. It shows where your attention has been. It does not measure your worth, your sincerity, or your standing before God, which only He knows.`;
+function stTiles(link) {
+  const tag = link ? 'a href="#streaks"' : "div", end = link ? "a" : "div", b = bdStat();
+  const tile = (n, a, k, id) => `<${tag}${id ? ` id="${id}"` : ""}><b>${n}</b><span>${a}</span><span class="k">${esc(k)}</span></${end}>`;
+  return `<div class="st3">${ST_G.map(([g, name]) => { const s = stOf(g); return tile(s.cur, `day${s.cur === 1 ? "" : "s"} in a row`, name); }).join("")}${tile(b.cur, `day${b.cur === 1 ? "" : "s"} in a row`, "Counting beads", "bd-days")}${tile(bdNum(b.now), "today’s total", "Bead counts", "bd-now")}${tile(bdNum(b.run), "streaked total", "Beads in streak", "bd-run")}</div>`;
+}
+var ST_WHY = `Streaks and prayer bead counts are information, not a verdict on your performance. They show where your attention has been. They do not measure your worth, your sincerity, or your standing before God, which only He knows.`;
 function profileDays() {
   if (!S.loaded) return ""; const v = S.profile.visit || {};
-  return `<section class="card fcol" id="my-streaks" style="gap:10px"><h2>My streaks</h2>${stTiles(true)}
+  return `<section class="card fcol" id="my-streaks" style="gap:10px"><h2>My Streaks and Prayer Beads</h2>${stTiles(true)}
     <p class="small">${ST_WHY} If a day is missed, begin again: there is no arrival, only return.</p>
     ${v.prev ? `<p class="muted small">Your last visit was ${esc(stAgo(v.prev))}.</p>` : ""}
     <a class="btn sec" href="#streaks">See the details</a></section>`;
@@ -119,11 +164,22 @@ function viewStreaks() {
   const by = (ST.stats && ST.stats.by) || {}, sec = k => (by[k] || {}).seconds || 0, sec30 = k => (by[k] || {}).seconds30 || 0;
   const lastAct = Math.max(lastW, ST.stats && ST.stats.last ? Date.parse(ST.stats.last) || 0 : 0, ...ST_G.map(([g]) => { const l = stOf(g).last; return l ? +stDate(l) : 0; }));
   const praise = ST_G.map(([g]) => stOf(g)).some(s => s.cur >= 2);
-  return `<section class="card fcol" style="gap:10px"><p class="kick">Days in a row</p>${stTiles(false)}
+  /* prayer beads: the same four weeks, the totals, and the words counted */
+  const bd = bdStat(), bdots = []; for (let i = 27; i >= 0; i--) { const d = stShift(t, -i); bdots.push(`<i class="${bd.d[d] > 0 ? "on" : ""}${i === 0 ? " now" : ""}" title="${bd.d[d] || 0}"></i>`); }
+  const L = typeof carryList === "function" ? carryList() : [], words = Object.entries(bd.w).filter(x => x[1] > 0).sort((a, c) => c[1] - a[1]).slice(0, 12).map(([k, n]) => [(L.find(y => y.k === k) || {}).tr || k, n]);
+  const day = s => s ? esc(stDate(s).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: stDate(s).getFullYear() === new Date().getFullYear() ? undefined : "numeric" })) : "not yet";
+  const beads = `<section class="card fcol" id="st-beads" style="gap:10px"><div class="row" style="align-items:baseline;gap:8px"><h2 class="sp">Prayer beads</h2><span class="serif" style="font-size:26px;color:var(--ink)">${bdNum(bd.now)}</span><span class="muted small">today</span></div>
+      <div class="stdots" role="img" aria-label="The last four weeks: beads were counted on ${[...Array(28)].filter((_, i) => bd.d[stShift(t, -i)] > 0).length} of 28 days">${bdots.join("")}</div><p class="muted small">The last four weeks. A square is filled on a day you counted beads. Today is outlined.</p>
+      <div>${stat("Today’s total", bdNum(bd.now))}${stat("Days in a row counting beads", stN(bd.cur))}${stat("Beads in this streak", bdNum(bd.run))}${stat("Last 7 days", bdNum(bd.week))}${stat("Last 30 days", bdNum(bd.month))}${stat("Beads in all", bdNum(bd.all))}${stat("Longest run of days", stN(bd.best))}${stat("Days with beads, in all", String(bd.total))}${stat("Last day", day(bd.last))}</div>
+      ${words.length ? `<p class="kick" style="margin-top:6px">By word, in all</p><div>${words.map(([w, n]) => stat(esc(w), bdNum(n))).join("")}</div>` : ""}
+      <p class="muted small">Each tap on a counter is one prayer bead: on the Tasbīḥ page, and on any word of remembrance in Prayers. They are added up for each day. Resetting a circle does not take beads away from your day.</p>
+      <a class="btn sec" href="#tasbih">${svg("beads", 16)} Open the prayer bead counter</a></section>`;
+  return `<section class="card fcol" style="gap:10px"><p class="kick">Days in a row, and prayer beads</p>${stTiles(false)}
     <p>${praise ? esc(stPraise()) + " Each of these days was given to you." : "Each day you return is a day given to you."}</p></section>
   <section class="soft fcol" style="gap:8px"><p style="font-weight:600;color:var(--ink)">How to read this</p><p class="small">${ST_WHY}</p>
-    <p class="small">Let a long streak move you to gratitude, not to pride. Let a broken one move you back, not into blame. If a day is missed, nothing is lost that return cannot recover: there is no arrival, only return.</p></section>
+    <p class="small">Let a long streak or a full string of beads move you to gratitude, not to pride. Let a broken one move you back, not into blame. If a day is missed, nothing is lost that return cannot recover: there is no arrival, only return.</p></section>
   ${cards}
+  ${beads}
   <section class="card fcol" id="st-visit" style="gap:6px"><h2>Your visits</h2>
     ${stat("This visit began", v.at ? esc(new Date(v.at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) : "now")}
     ${stat("Your last visit", v.prev ? esc(new Date(v.prev).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) : "this is your first")}

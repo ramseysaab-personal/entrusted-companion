@@ -130,6 +130,7 @@ function carryPaint() {
       <p class="muted">${esc(m.en)}</p></div>
     ${m.when ? `<p style="line-height:1.5;color:var(--ink);text-align:center">${esc(m.when)}</p>` : ""}
     <button class="counter${S.count ? "" : " idle"}" data-act="med-count" data-n="${n}" aria-label="Count one remembrance">${carryBeads(n, S.count || 0)}<b>${S.count || 0}</b><span>${carryLabel(n, S.count || 0)}</span></button>
+    <p class="small bd-today" style="text-align:center;color:var(--ink);font-weight:600;margin-top:-10px"${typeof beadToday === "function" && beadToday() ? "" : " hidden"}>${typeof beadToday === "function" ? bdWord(beadToday()) + " today" : ""}</p>
     <button class="btn ghost" data-act="med-reset" style="min-height:34px;padding:2px 12px;width:auto;align-self:center;margin-top:-8px">Reset count</button>
     ${b ? `<div class="soft fcol" style="gap:4px"><p class="kick" style="color:var(--ol800)">In the book <i>Entrusted</i> · Chapter ${b.ch}</p><p class="small" style="font-weight:600;color:var(--ink)">${esc(b.at)}</p>${b.lines.map(l => `<p class="serif" style="font-size:18px;line-height:1.4;color:var(--ink)">${esc(l)}</p>`).join("")}</div>` : ""}
     ${m.script ? `<p style="line-height:1.6">${esc(m.script)}</p>` : ""}
@@ -157,6 +158,7 @@ function carryBuzz(ms) {
 function carryTap(btn) {
   const k = btn && btn.closest ? btn.closest(".counter") : null; if (!k) return; const n = +k.dataset.n || 33;
   S.count = (S.count || 0) + 1; const f = carryFilled(n, S.count), done = S.count % n === 0;
+  if (typeof beadAdd === "function") beadAdd(S.med); /* every tap is one prayer bead, added to the day's total */
   k.querySelector("b").textContent = S.count; k.querySelector("span").textContent = carryLabel(n, S.count);
   k.querySelectorAll(".bead").forEach((b, i) => b.classList.toggle("on", i < f));
   k.classList.remove("idle", "tap", "full"); void k.offsetWidth; k.classList.add(done ? "full" : "tap");
@@ -180,7 +182,8 @@ function viewRemember() {
   ${sugPrayerCard()}
   ${typeof pinnedTop === "function" ? pinnedTop("remember") : ""}
   ${duasSection()}
-  <section class="card"><p class="kick">Remembrance with a counter</p><p class="muted small" style="margin:4px 0 6px">Tasbīḥ and short words to carry through your day. Open one to hear how it is said, and count as you say it.</p>
+  <section class="card" id="carry-list"><p class="kick">Remembrance with a prayer bead counter</p><p class="muted small" style="margin:4px 0 6px">Tasbīḥ and short words to carry through your day. Open one to hear how it is said, and count as you say it. Each tap is one prayer bead.</p>
+  <a class="med" href="#tasbih" id="carry-tasbih" style="text-decoration:none"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">Tasbīḥ of Fāṭimah · <span class="serif" style="font-weight:500">33 · 33 · 34</span></span><span class="muted small">Subḥān Allāh, al-ḥamdu lillāh and Allāhu akbar: one hundred prayer beads, after prayer or any time.</span></span>${svg("chev", 18)}</a>
   ${list.map(carryRow).join("")}</section>
   <section class="card"><p class="kick">Guided Remembrance and Meditations</p><p class="muted small" style="margin:4px 0 6px">Remembrance comes first. These guided sittings with Sheikh Javad help you give God your presence and attention. Choose the one that fits where you are.</p>
   ${GUIDED.map(guidedItem).join("")}</section>

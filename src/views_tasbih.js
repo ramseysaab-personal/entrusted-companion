@@ -48,7 +48,7 @@ function tzCard() {
   const g = tzGoal(k), n = tzN(k), set = tzIn(k), shown = set ? Math.min(n, g) : n, all = set && tzTotal() >= 100;
   return `<section class="card fcol" id="tz-card" style="gap:12px">
     <div><p class="kick">${set ? "Tasbīḥ of Fāṭimah" : "Words of remembrance"}</p>
-      <p class="muted small" style="margin-top:4px">${set ? "Three words, one hundred in all. Tap the circle as you say each one." : "Tap the circle as you say it. Each round is thirty-three."}</p></div>
+      <p class="muted small" style="margin-top:4px">${set ? "Three words, one hundred in all. Tap the circle as you say each one. Each tap is one prayer bead." : "Tap the circle as you say it. Each tap is one prayer bead, and each round is thirty-three."}</p></div>
     ${tzSteps()}
     <div class="csay" data-act="tz-listen" data-k="${m.k}" role="button" tabindex="0" aria-label="Listen to ${esc(m.tr)}">
       <p lang="ar" dir="rtl" class="serif" style="font-size:${m.ar.length > 30 ? 28 : 38}px;line-height:1.5;color:var(--ink)">${esc(m.ar)}</p>
@@ -56,6 +56,7 @@ function tzCard() {
       <p class="muted">${esc(m.en)}</p></div>
     <button class="counter${shown ? (set && n >= g ? " full" : "") : " idle"}" data-act="tz-count" data-n="${g}" aria-label="Count one ${esc(m.tr)}">${carryBeads(g, shown)}<b>${shown}</b><span>${carryLabel(g, shown)}</span></button>
     <p class="small" id="tz-total" style="text-align:center;color:var(--ink);font-weight:600;margin-top:-10px" aria-live="polite">${esc(tzTotalLine())}</p>
+    <p class="small muted bd-today" style="text-align:center;margin-top:-8px"${typeof beadToday === "function" && beadToday() ? "" : " hidden"}>${typeof beadToday === "function" ? bdWord(beadToday()) + " today" : ""}</p>
     ${all ? `<p class="serif" style="font-size:19px;line-height:1.4;text-align:center;color:var(--ink)">Alhamdulillah. Rest here a moment, then bring Him what you are carrying, in your own words.</p>` : ""}
     <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">${all ? `<button class="btn" data-act="tz-again" style="width:auto">Count it again</button>` : ""}<button class="btn ghost" data-act="tz-one" style="width:auto;min-height:38px">Reset this word</button>${!all && (set ? tzTotal() : 0) ? `<button class="btn ghost" data-act="tz-again" style="width:auto;min-height:38px">Start again</button>` : ""}${set ? "" : `<button class="btn ghost" data-act="tz-pick" data-k="" style="width:auto;min-height:38px">Back to Tasbīḥ of Fāṭimah</button>`}</div>
   </section>`;
@@ -66,6 +67,7 @@ function tzTap(btn) {
   if (set && tzN(k) >= g) { /* this word is complete: go on to the next one, or say that all three are done */
     const nx = tzSet().find(x => tzN(x) < tzGoal(x)); if (nx) { TZ.k = nx; tzPaint(); } else toast("All one hundred are counted. Tap Count it again to begin once more."); return; }
   TZ.c[k] = tzN(k) + 1; const n = TZ.c[k], f = carryFilled(g, n), done = n % g === 0;
+  if (typeof beadAdd === "function") beadAdd(k); /* every tap is one prayer bead, added to the day's total */
   el.querySelector("b").textContent = n; el.querySelector("span").textContent = carryLabel(g, n);
   el.querySelectorAll(".bead").forEach((b, i) => b.classList.toggle("on", i < f));
   el.classList.remove("idle", "tap", "full"); void el.offsetWidth; el.classList.add(done ? "full" : "tap");
@@ -102,11 +104,11 @@ function viewTasbih() {
 /* the card on the Prayers page, right under the prayer times */
 function tasbihCard() {
   tzLoad(); const t = tzTotal(), w = tzSet().map(tzWord).filter(Boolean);
-  return `<section class="card fcol" id="tasbih-card" style="gap:10px"><div><p class="kick">Tasbīḥ practice · with a counter</p>
-      <p class="serif" style="font-size:24px;line-height:1.2;color:var(--ink);margin-top:4px">Tasbīḥ of Fāṭimah</p>
+  return `<section class="card fcol" id="tasbih-card" style="gap:10px"><div><p class="kick">Remembrance with a prayer bead counter</p>
+      <p class="serif" style="font-size:24px;line-height:1.2;color:var(--ink);margin-top:4px">Tasbīḥ of Fāṭimah and Other Prayers</p>
       <p class="muted small" style="margin-top:4px">${esc(w.map(x => x.tr).join(" · "))}. One hundred words of remembrance, and the other words to carry, on one screen.</p></div>
-    <a class="btn" href="#tasbih">${svg("beads", 16)} ${t > 0 && t < 100 ? `Continue counting · ${t} of 100` : "Open the counter"}</a>
-    ${TZ.done ? `<p class="muted small">Completed ${tzTimes(TZ.done)} today. Alhamdulillah.</p>` : ""}</section>`;
+    <a class="btn" href="#tasbih">${svg("beads", 16)} ${t > 0 && t < 100 ? `Continue counting · ${t} of 100` : "Open the prayer bead counter"}</a>
+    ${(nb => nb || TZ.done ? `<p class="muted small">${nb ? `<a class="vref" href="#streaks">${bdWord(nb)} today</a>.` : ""}${TZ.done ? ` Tasbīḥ of Fāṭimah completed ${tzTimes(TZ.done)} today. Alhamdulillah.` : ""}</p>` : "")(typeof beadToday === "function" ? beadToday() : 0)}</section>`;
 }
 document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='tz-']"); if (!b) return; const a = b.dataset.act;
