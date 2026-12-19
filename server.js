@@ -7,6 +7,7 @@ import pg from "pg";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
+import { mountTafsir } from "./tafsir/server.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -1399,6 +1400,10 @@ app.get("/api/tafsir", requireUser, async (req, res) => {
 });
 // Open this to check the tafsir connection: it shows no keys or text, only the state.
 app.get("/api/tafsir/status", (req, res) => res.json({ provider: "Quran Foundation Content API", configured: qfState.status !== "off", scope: TAF.scope || "(none granted yet)", state: TAF.state, scholars: (TAF.list || []).map(t => t.name) }));
+
+/* ---------------- Explore the Qur'an: the Sunni and Shia tafsir knowledge base (tafsir/) ----------------
+   Private staging, review and release rules. Every flag starts off; nothing reaches members without the three approvals. */
+await mountTafsir({ app, admin, q, pool, requireUser, isAdmin, env, root: __dirname });
 
 app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (/\.html$|platform\.js$|version\.json$|manifest\.webmanifest$/.test(p)) res.set("Cache-Control", "no-cache"); } }));
 app.use("/api", (req, res) => res.status(404).json({ error: "not_found" }));

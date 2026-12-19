@@ -285,6 +285,7 @@ function viewVirtue(v) {
       ${x.land.map(l => `<p class="serif" style="font-size:20px;font-style:italic;color:var(--ink);text-align:center;margin-top:12px">${esc(l)}</p>`).join("")}`).join("")}
   </article>` : ""}
   ${typeof virtueConnect === "function" ? virtueConnect(v) : ""}
+  <div id="v-verses"></div>
   ${typeof virtueRefs === "function" ? virtueRefs(v) : ""}
   ${virtueExtras(v)}
   ${(() => { const cs = (v.watch || []).map(w => ({ ...CHAP[w.n], sec: w.sec, q: w.q })).filter(c => c.n && ytLink(c.day, c.start)); return cs.length ? `<article class="card" style="display:flex;flex-direction:column;gap:4px"><p class="kick">Watch for it in the book</p>
@@ -357,7 +358,7 @@ function viewProfile() {
 
 /* ---------- events ---------- */
 function wire(r) {
-  wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r);
+  wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r); if (typeof wireExplore === "function") wireExplore(r);
   if (typeof wireCommunity === "function") { if (/^community(-|$)/.test(r)) wireCommunity(); else commLoad(); }
   if (typeof wireCenters === "function") wireCenters(r);
   if (typeof wireQuranId === "function") wireQuranId(r);
@@ -393,7 +394,7 @@ document.addEventListener("click", async ev => {
       S.saving = true; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = true; b.setAttribute("aria-busy", "true"); });
       try {
       if (S.listening && S.dict) { try { await S.dict.stop(); } catch (x) {} }
-      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [] } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : {}) };
+      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [], ...(S.wctx.x ? { x: S.wctx.x } : {}) } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : {}) };
       if (PHOTO.pending.length) { S.draft = text; const ps = await photoSave(en.id); if (ps.length) en.photos = ps; }
       if (S.draftFolder && fGet(S.draftFolder)) { en.folder = S.draftFolder; en.filedAt = Date.now(); } S.draftFolder = "";
       S.wctx = null; S.draftKind = "";

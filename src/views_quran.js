@@ -106,7 +106,7 @@ function viewSurah(n) {
     <p lang="ar" dir="rtl" class="arv">${esc(v[2])}</p>
     <p class="ven">${esc(v[3])}</p>${typeof qidNote === "function" ? qidNote(n, v[1]) : ""}
     ${verseLinks(n, v[1])}
-    <div class="chips"><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="What this verse asks of me today: ">Reflect</button><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="My question about this verse: ">Ask</button><a class="chip out" href="https://quran.com/${n}/${v[1]}" target="_blank" rel="noopener">Tafsir</a></div></article>`).join("")}</div>
+    <div class="chips"><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="What this verse asks of me today: ">Reflect</button><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="My question about this verse: ">Ask</button>${window.APP_PLATFORM ? `<button class="chip out" data-act="explore" data-r="${n}:${v[1]}" data-v="understand" aria-label="Tafsir and more on verse ${v[1]}">Tafsir</button>` : `<a class="chip out" href="https://quran.com/${n}/${v[1]}" target="_blank" rel="noopener">Tafsir</a>`}</div></article>`).join("")}</div>
   ${arrows}
   <p class="note">Recitation: ${esc((RECITERS.find(r => r[0] === reciter()) || [])[1])}, via EveryAyah. ${QURAN && /Quran Foundation/.test(QURAN.source || "") ? "Qur’an text and Saheeh International translation from Quran Foundation." : "English: Saheeh International."}</p>`;
 }

@@ -8,7 +8,8 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node server.js",
-    "dev": "DEV_AUTH=1 node server.js"
+    "dev": "DEV_AUTH=1 node server.js",
+    "test:tafsir": "node --test test/tafsir/core.test.mjs test/tafsir/sheets.test.mjs"
   },
   "dependencies": {
     "@clerk/express": "^2.1.105",
