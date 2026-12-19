@@ -938,6 +938,155 @@ app.get("/api/charity", requireUser, async (req, res, next) => {
 // Open this to check the Community connections: it shows states only, never keys.
 app.get("/api/community/status", (req, res) => res.json({ localSearch: { tool: SEARCH_TOOL, model: MODELS.default, companionConnected: !!env.ANTHROPIC_API_KEY, state: LOCAL.state, dailyLimitPerPerson: LOCAL_DAILY }, launchGood: { connected: !!(LG.id && LG.secret), state: LG.state } }));
 
+/* ---------------- Quran ID: a member connects their own Quran.com account ----------------
+   OAuth2 Authorization Code with PKCE, as a confidential (server) client. The member presses "Sign in with Quran ID",
+   approves on Quran.com's own screen, and comes back to /api/quran-id/callback. Their tokens are kept encrypted in
+   app_qf_links and never reach the browser. With them the server reads what the member approved (bookmarks,
+   collections, notes, reading place, streak) and sends back where and how long they read here.
+   QF_USER_SCOPES (optional) is the list asked for; it must match what the Quran Foundation console has granted.
+   QF_REDIRECT_URI (optional) fixes the return address; otherwise it is this app's own address + /api/quran-id/callback. */
+const QID = {
+  scopes: (env.QF_USER_SCOPES || "openid offline_access user bookmark collection reading_session activity_day streak note").split(/[\s,]+/).filter(Boolean),
+  redirect: env.QF_REDIRECT_URI || "", key: crypto.createHash("sha256").update("quran-id-tokens:" + QF.secret).digest(),
+  busy: new Map(), sync: new Map(), state: "not used yet", lastRedirect: "",
+};
+const qidReady = q(`
+  CREATE TABLE IF NOT EXISTS app_cache (key text PRIMARY KEY, value jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now());
+  CREATE TABLE IF NOT EXISTS app_qf_links (
+    user_id text PRIMARY KEY, sub text, name text, scopes text NOT NULL DEFAULT '', access_enc text, refresh_enc text, expires_at timestamptz,
+    connected_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), last_error text);
+`).catch(e => console.error("Quran ID tables:", e.message));
+const b64u = b => Buffer.from(b).toString("base64url");
+const seal = t => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv("aes-256-gcm", QID.key, iv), b = Buffer.concat([c.update(String(t), "utf8"), c.final()]); return [iv, c.getAuthTag(), b].map(b64u).join("."); };
+const unseal = v => { try { const [iv, tag, b] = String(v || "").split(".").map(x => Buffer.from(x, "base64url")), d = crypto.createDecipheriv("aes-256-gcm", QID.key, iv); d.setAuthTag(tag); return Buffer.concat([d.update(b), d.final()]).toString("utf8"); } catch (e) { return ""; } };
+const qidOrigin = req => (String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() || (IS_DEPLOYED ? "https" : req.protocol)) + "://" + (String(req.headers["x-forwarded-host"] || "").split(",")[0].trim() || req.headers.host);
+const qidHas = (scopes, name) => String(scopes || "").split(/\s+/).some(x => x === name || x.startsWith(name + "."));
+async function qidToken(params) {
+  const r = await fetch(QF.auth + "/oauth2/token", { method: "POST", signal: AbortSignal.timeout(12000),
+    headers: { Authorization: "Basic " + Buffer.from(QF.id + ":" + QF.secret).toString("base64"), "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, body: new URLSearchParams(params).toString() });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) { const e = new Error(`token ${r.status} ${j.error || ""} ${tidy(j.error_description, 120)}`.trim()); e.code = j.error || "failed"; throw e; }
+  return j;
+}
+async function qidSave(userId, j, who) {
+  /* refresh tokens rotate: the new one replaces the old one every time */
+  await q(`INSERT INTO app_qf_links (user_id, sub, name, scopes, access_enc, refresh_enc, expires_at, last_error, updated_at) VALUES ($1, $2, $3, $4, $5, $6, now() + ($7 || ' seconds')::interval, NULL, now())
+    ON CONFLICT (user_id) DO UPDATE SET sub = COALESCE($2, app_qf_links.sub), name = COALESCE($3, app_qf_links.name), scopes = CASE WHEN $4 = '' THEN app_qf_links.scopes ELSE $4 END,
+      access_enc = $5, refresh_enc = COALESCE($6, app_qf_links.refresh_enc), expires_at = now() + ($7 || ' seconds')::interval, last_error = NULL, updated_at = now()`,
+    [userId, (who && who.sub) || null, (who && who.name) || null, tidy(j.scope, 600), seal(j.access_token), j.refresh_token ? seal(j.refresh_token) : null, String(Math.max(60, +j.expires_in || 3600))]);
+}
+/* a valid access token for this member, refreshed when it is about to run out; null when they need to connect again */
+async function qidAccess(userId) {
+  await qidReady;
+  const { rows } = await q(`SELECT * FROM app_qf_links WHERE user_id = $1`, [userId]); const r = rows[0];
+  if (!r || (!r.access_enc && !r.refresh_enc)) return null;
+  if (r.access_enc && r.expires_at && new Date(r.expires_at).getTime() - Date.now() > 90_000) { const t = unseal(r.access_enc); if (t) return { token: t, row: r }; }
+  if (!QID.busy.has(userId)) QID.busy.set(userId, (async () => {
+    try { const rt = unseal(r.refresh_enc); if (!rt) { const e = new Error("no refresh token"); e.code = "invalid_grant"; throw e; } const j = await qidToken({ grant_type: "refresh_token", refresh_token: rt }); await qidSave(userId, j, null); return j.access_token; }
+    finally { QID.busy.delete(userId); }
+  })());
+  try { return { token: await QID.busy.get(userId), row: r }; }
+  catch (e) {
+    if (e.code === "invalid_grant" || e.code === "invalid_client") { await q(`UPDATE app_qf_links SET access_enc = NULL, refresh_enc = NULL, last_error = $2, updated_at = now() WHERE user_id = $1`, [userId, "reconnect: " + tidy(e.message, 160)]); return null; }
+    throw e;
+  }
+}
+async function qidApi(userId, method, p, { body, tz, base = "/auth/v1" } = {}) {
+  for (let i = 0; ; i++) {
+    const a = await qidAccess(userId); if (!a) { const e = new Error("not connected"); e.gone = true; throw e; }
+    const r = await fetch(QF.api + base + p, { method, signal: AbortSignal.timeout(12000), body: body ? JSON.stringify(body) : undefined,
+      headers: { "x-auth-token": a.token, "x-client-id": QF.id, Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}), ...(tz ? { "x-timezone": tz } : {}) } });
+    if (r.status === 401 && i === 0) { await q(`UPDATE app_qf_links SET expires_at = now() WHERE user_id = $1`, [userId]); continue; } /* refresh once, then try again */
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(`${method} ${p.split("?")[0]} → ${r.status} ${tidy(j.message || j.type || "", 120)}`.trim()); e.status = r.status; throw e; }
+    return j;
+  }
+}
+const qidPublic = r => ({ configured: !!(QF.id && QF.secret), connected: !!(r && (r.access_enc || r.refresh_enc)), reconnect: !!(r && !r.access_enc && !r.refresh_enc), name: (r && r.name) || "", since: r ? r.connected_at : null, scopes: r ? r.scopes.split(/\s+/).filter(Boolean) : [], asks: QID.scopes });
+app.get("/api/quran-id", requireUser, async (req, res, next) => { try { await qidReady; const { rows } = await q(`SELECT * FROM app_qf_links WHERE user_id = $1`, [req.user.id]); res.json(qidPublic(rows[0])); } catch (e) { next(e); } });
+app.post("/api/quran-id/start", requireUser, async (req, res, next) => {
+  try {
+    if (!QF.id || !QF.secret) return res.status(503).json({ error: "not_configured", message: "Quran.com isn’t set up on this copy of the app yet." });
+    await qidReady;
+    const state = b64u(crypto.randomBytes(24)), verifier = b64u(crypto.randomBytes(48)), nonce = b64u(crypto.randomBytes(16)), redirect = QID.redirect || qidOrigin(req) + "/api/quran-id/callback";
+    QID.lastRedirect = redirect;
+    await q(`DELETE FROM app_cache WHERE key LIKE 'qid_state_%' AND updated_at < now() - interval '15 minutes'`);
+    await q(`INSERT INTO app_cache (key, value, updated_at) VALUES ($1, $2, now())`, ["qid_state_" + state, JSON.stringify({ user: req.user.id, verifier, nonce, redirect })]);
+    const url = QF.auth + "/oauth2/auth?" + new URLSearchParams({ response_type: "code", client_id: QF.id, redirect_uri: redirect, scope: QID.scopes.join(" "), state, nonce,
+      code_challenge: b64u(crypto.createHash("sha256").update(verifier).digest()), code_challenge_method: "S256" }).toString();
+    res.json({ url });
+  } catch (e) { next(e); }
+});
+/* Quran.com sends the member back here. The state it carries says which member began, and is used once. */
+app.get("/api/quran-id/callback", async (req, res) => {
+  const back = why => res.redirect(302, "/?qid=" + encodeURIComponent(why) + "#quranid");
+  try {
+    await qidReady;
+    const state = String(req.query.state || "").slice(0, 80); if (!state) return back("failed");
+    const { rows } = await q(`DELETE FROM app_cache WHERE key = $1 RETURNING value, updated_at`, ["qid_state_" + state]); const st = rows[0];
+    if (!st || Date.now() - new Date(st.updated_at).getTime() > 10 * 60e3) return back("expired");
+    if (req.query.error) { const err = String(req.query.error); QID.state = `${err}: ${tidy(req.query.error_description, 200)}`; return back(err === "access_denied" ? "cancelled" : err === "invalid_scope" ? "scope" : "failed"); }
+    const code = String(req.query.code || ""); if (!code) return back("failed");
+    const j = await qidToken({ grant_type: "authorization_code", code, redirect_uri: st.value.redirect, code_verifier: st.value.verifier });
+    let who = {};
+    if (j.id_token) { try { const c = JSON.parse(Buffer.from(String(j.id_token).split(".")[1], "base64url").toString("utf8")); if (c.nonce && c.nonce !== st.value.nonce) { QID.state = "nonce mismatch"; return back("failed"); } who = { sub: tidy(c.sub, 80), name: tidy(c.name || [c.first_name || c.given_name, c.last_name || c.family_name].filter(Boolean).join(" ") || c.preferred_username || c.username || c.email, 80) }; } catch (e) {} }
+    await q(`DELETE FROM app_qf_links WHERE user_id = $1`, [st.value.user]);
+    await qidSave(st.value.user, j, who); QID.sync.delete(st.value.user); QID.state = "working";
+    back("ok");
+  } catch (e) { QID.state = String(e.message || e).slice(0, 240); console.warn("Quran ID callback:", QID.state); back(e.code === "invalid_scope" ? "scope" : "failed"); }
+});
+app.post("/api/quran-id/disconnect", requireUser, async (req, res, next) => {
+  try {
+    await qidReady; const { rows } = await q(`DELETE FROM app_qf_links WHERE user_id = $1 RETURNING refresh_enc, access_enc`, [req.user.id]); QID.sync.delete(req.user.id);
+    const t = rows[0] && (unseal(rows[0].refresh_enc) || unseal(rows[0].access_enc));
+    if (t) fetch(QF.auth + "/oauth2/revoke", { method: "POST", signal: AbortSignal.timeout(8000), headers: { Authorization: "Basic " + Buffer.from(QF.id + ":" + QF.secret).toString("base64"), "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: t }).toString() }).catch(() => {});
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+/* what the member has on Quran.com, in the shape the app shows. Each part is asked for only if they approved it, and one part failing never hides the others. */
+app.get("/api/quran-id/sync", requireUser, async (req, res, next) => {
+  try {
+    await qidReady; const uid = req.user.id, { rows } = await q(`SELECT * FROM app_qf_links WHERE user_id = $1`, [uid]), row = rows[0];
+    if (!row || (!row.access_enc && !row.refresh_enc)) return res.json({ connected: false, reconnect: !!row });
+    const hit = QID.sync.get(uid); if (hit && !req.query.fresh && Date.now() - hit.at < 3 * 60e3) return res.json(hit.v);
+    const tz = tzSafe(String(req.query.tz || "")) === String(req.query.tz || "") ? String(req.query.tz || "") : "", has = n => qidHas(row.scopes, n), errors = {};
+    const ask = async (name, scope, p) => { if (!has(scope)) return null; try { return await qidApi(uid, "GET", p, { tz }); } catch (e) { if (e.gone) throw e; errors[name] = String(e.message).slice(0, 160); return null; } };
+    const [last, streak, ayahs, surahs, cols, notes] = await Promise.all([
+      ask("last", "reading_session", "/reading-sessions?first=1"), ask("streak", "streak", "/streaks?type=QURAN&status=ACTIVE&first=1"),
+      ask("bookmarks", "bookmark", "/bookmarks?mushafId=4&type=ayah&first=20"), ask("surahs", "bookmark", "/bookmarks?mushafId=4&type=surah&first=20"),
+      ask("collections", "collection", "/collections?first=20&sortBy=recentlyUpdated"), ask("notes", "note", "/notes?limit=20&sortBy=newest") ]);
+    const list = j => (j && Array.isArray(j.data) ? j.data : []), n114 = v => (+v >= 1 && +v <= 114 ? +v : 0), L = list(last)[0], S0 = list(streak)[0];
+    const v = { connected: true, name: row.name || "",
+      last: L && n114(L.chapterNumber) ? { s: n114(L.chapterNumber), a: +L.verseNumber || 1, at: L.updatedAt || null } : null,
+      streak: S0 && +S0.days > 0 ? { days: +S0.days } : null,
+      bookmarks: [...list(ayahs).map(b => ({ s: n114(b.key), a: +b.verseNumber || 0, at: b.createdAt || null })), ...list(surahs).map(b => ({ s: n114(b.key), a: 0, at: b.createdAt || null }))].filter(b => b.s).sort((x, y) => String(y.at || "").localeCompare(String(x.at || ""))).slice(0, 40),
+      collections: list(cols).map(c => ({ id: tidy(c.id, 60), name: tidy(c.name, 80), count: +(c.bookmarksCount ?? c.count ?? 0) || 0, url: httpUrl(c.url), isDefault: !!c.isDefault })).filter(c => c.name),
+      notes: list(notes).map(x => ({ id: tidy(x.id, 60), body: tafEnt(String(x.body || "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 600), ranges: (Array.isArray(x.ranges) ? x.ranges : []).filter(t => /^\d+:\d+-\d+:\d+$/.test(t)).slice(0, 3), at: x.createdAt || null })).filter(x => x.body),
+      parts: { last: has("reading_session"), streak: has("streak"), bookmarks: has("bookmark"), collections: has("collection"), notes: has("note"), send: has("reading_session") || has("activity_day") }, errors, at: Date.now() };
+    QID.sync.set(uid, { at: Date.now(), v }); if (QID.sync.size > 5000) QID.sync.clear();
+    if (Object.keys(errors).length) QID.state = Object.values(errors)[0]; else QID.state = "working";
+    res.json(v);
+  } catch (e) { if (e.gone) return res.json({ connected: false, reconnect: true }); next(e); }
+});
+/* the member read here: tell Quran.com where they are (reading session) and what they read for how long (activity day) */
+app.post("/api/quran-id/read", requireUser, async (req, res, next) => {
+  try {
+    await qidReady; const b = req.body || {}, s = +b.s, from = Math.max(1, +b.from || 1), to = Math.max(from, +b.to || from), seconds = Math.min(3600, Math.round(+b.seconds || 0));
+    if (!(s >= 1 && s <= 114) || to > 286) return res.status(400).json({ error: "bad_range" });
+    const { rows } = await q(`SELECT scopes, access_enc, refresh_enc FROM app_qf_links WHERE user_id = $1`, [req.user.id]), row = rows[0];
+    if (!row || (!row.access_enc && !row.refresh_enc)) return res.json({ connected: false });
+    const tz = tzSafe(String(b.tz || "")) === String(b.tz || "") ? String(b.tz || "") : "", out = { connected: true, place: false, activity: false, errors: {} };
+    if (qidHas(row.scopes, "reading_session")) try { await qidApi(req.user.id, "POST", "/reading-sessions", { body: { chapterNumber: s, verseNumber: to } }); out.place = true; } catch (e) { if (e.gone) return res.json({ connected: false }); out.errors.place = String(e.message).slice(0, 160); }
+    if (seconds >= 30 && qidHas(row.scopes, "activity_day")) try { await qidApi(req.user.id, "POST", "/activity-days", { tz, body: { type: "QURAN", seconds, ranges: [`${s}:${from}-${s}:${to}`], mushafId: 4 } }); out.activity = true; } catch (e) { if (e.gone) return res.json({ connected: false }); out.errors.activity = String(e.message).slice(0, 160); }
+    if (out.place || out.activity) QID.sync.delete(req.user.id);
+    if (Object.keys(out.errors).length) QID.state = Object.values(out.errors)[0];
+    res.json(out);
+  } catch (e) { next(e); }
+});
+// Open this to check the Quran ID connection. It shows the return address to register in the Quran Foundation console, and states only: no keys, no member data.
+app.get("/api/quran-id/status", (req, res) => res.json({ configured: !!(QF.id && QF.secret), environment: QF.prelive ? "prelive" : "production", signIn: QF.auth + "/oauth2/auth",
+  returnAddressToRegister: QID.redirect || QID.lastRedirect || qidOrigin(req) + "/api/quran-id/callback", permissionsAskedFor: QID.scopes, state: QID.state }));
+
 /* ---------------- Tafsir from Quran Foundation (Content API) ----------------
    The Qur'an study guides show a few lines of a scholar's commentary on the guide's focus verse.
    The server asks the Content API for it (GET /tafsirs/{id}/by_ayah/{verse}), keeps only a short

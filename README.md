@@ -251,3 +251,23 @@ The header runs Home, Folders, Community, Search, Profile. Community (`#communit
 - To refresh the copy after the sheet changes: download the sheet as .xlsx and run `python3 src/build_centers.py path/to/the.xlsx`, then build and push. The .xlsx is not kept in this repository.
 - Search is by name, other listed name and city (a US state can be typed in full). Postal codes are not searched. The "Tradition" column is not shown, because most of its entries rest on the listing name alone.
 
+## Quran ID: a member's own Quran.com account
+
+A member can connect their Quran.com account from Profile → Quran.com (`#quranid`, `src/views_quranid.js`). Sign-in to the app itself is unchanged.
+
+**How it works.** OAuth2 Authorization Code with PKCE, with this server as a confidential client. "Sign in with Quran ID" → Quran.com's own screen → back to `/api/quran-id/callback`. The member's tokens are kept encrypted in `app_qf_links` (AES-256-GCM, key derived from `QF_CLIENT_SECRET`) and never reach the browser. Access tokens are refreshed when they run out; refresh tokens rotate and the new one replaces the old.
+
+**What comes in** (`GET /api/quran-id/sync`, each only if the member approved it): where they left off, the days they have read in a row, bookmarks (verses and surahs), collections, notes. Shown in "From your Quran.com" at the top of the Qur'an pages; each bookmark and note opens its verse in the reader.
+
+**What goes back** (`POST /api/quran-id/read`): when a connected member reads in the Qur'an reader for 30 seconds or more, the server sends their place (`/reading-sessions`) and the verses that were on screen with the time the page was in view (`/activity-days`). The member can switch this off. Journal entries and chats are never sent.
+
+**Not built yet:** writing bookmarks or notes to Quran.com, collection contents, goals, and posting to QuranReflect.
+
+**Set-up in the Quran Foundation console**
+
+1. Open `/api/quran-id/status` on the app. `returnAddressToRegister` is the address to add under Redirect URIs.
+2. Under Permissions, the app needs: `openid`, `offline_access`, `user`, `bookmark`, `collection`, `reading_session`, `activity_day`, `streak`, `note`. If only some are granted, set `QF_USER_SCOPES` in Replit Secrets to exactly the granted list (space-separated); asking for one that is not granted makes the sign-in fail.
+3. Optional: `QF_REDIRECT_URI` fixes the return address (useful once the app has its own domain).
+
+**Rules from Quran Foundation that the app follows:** the button reads exactly "Sign in with Quran ID"; the entry card uses their approved wording; each permission's purpose is explained before consent; "Quran data provided by Quran Foundation" is shown on the connection page; the reading-days line is a plain fact with no pressure. Their kit asks for their own button artwork, which still needs to be added.
+

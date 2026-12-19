@@ -66,6 +66,9 @@ function profileCards() {
   <a class="card pcard" href="#community"><span class="sp"><span class="kick">Your ${typeof cWord === "function" ? esc(cWord()) : "place of worship"}</span>
     <span class="pl">${S.profile.center && S.profile.center.name ? esc(S.profile.center.name) : "Choose your primary " + (typeof cWord === "function" ? esc(cWord()) : "place of worship")}</span>
     <span class="muted small">${S.profile.center && S.profile.center.address ? esc(S.profile.center.address) : "Its directions, programs and events, in Community"}</span></span>${svg("chev", 18)}</a>
+  ${window.APP_PLATFORM && typeof QIDC !== "undefined" && QIDC.me && QIDC.me.configured ? `<a class="card pcard" href="#quranid"><span class="sp"><span class="kick">Quran.com</span>
+    <span class="pl">${QIDC.me.connected ? "Connected" + (QIDC.me.name ? " as " + esc(QIDC.me.name) : "") : "Sign in with Quran ID"}</span>
+    <span class="muted small">${QIDC.me.connected ? "Your bookmarks, notes and reading place" : "Bring your bookmarks, notes and reading place"}</span></span>${svg("chev", 18)}</a>` : ""}
   <a class="card pcard" href="#purpose"><span class="sp"><span class="kick">Your Entrusted identity and purpose</span>
     ${pu && pu.statement ? `<span class="pl serif" style="font-weight:500;font-size:18px">${esc(pu.identity || "I am an entrusted servant of God.")}</span><span class="muted small">Revisit it as your season changes</span>` : `<span class="pl">Write your purpose statement</span><span class="muted small">Who you answer to, how you’ll respond, and what’s in your hands now</span>`}</span>${svg("chev", 18)}</a>`;
 }

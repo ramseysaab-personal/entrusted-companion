@@ -344,6 +344,7 @@ function viewProfile() {
 function wire(r) {
   wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r);
   if (typeof wireCommunity === "function") { if (r === "community") wireCommunity(); else commLoad(); }
+  if (typeof wireQuranId === "function") wireQuranId(r);
   if (S.loaded && SHAREABLE.test(r) && !$("#onb")) clearSharedReturn();
   if (r !== "terms") ackSheet();
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
