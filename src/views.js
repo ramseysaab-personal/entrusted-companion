@@ -274,7 +274,6 @@ function viewVirtue(v) {
      <p class="serif" style="font-size:20px;color:var(--ink)">${esc(v.question)}</p>
      <button class="btn" data-act="writeprompt" data-p="${esc(v.en + " (" + v.ar + "): " + v.question)}">Write tonight’s line</button>`
   ];
-  const deeper = [["Shared prophetic stories", v.lesson ? "" : v.stories], ["Torah, Psalms and Gospel", wantsBible() ? v.bible : ""], ["Harvard Classics and Western thinkers", [v.classics, v.franklin].filter(Boolean).join("\n\n")], ["Christian voices", v.christian && wantsBible() ? v.christian : ""], ["Modern psychology", v.psych], ["Islamic psychology", v.ipsych], ["The Seven Truths", v.truths]].filter(x => x[1]);
   return `<div class="rd-grid"><div class="rd-side"><article class="card" style="display:flex;flex-direction:column;gap:12px">
     <div><p class="kick">Virtue ${v.n} of 40 · ${esc(v.fam)}</p><h3 style="margin-top:4px">${esc(v.en)}</h3><p class="muted" style="font-size:16px">${esc(v.ar)}</p></div>
     ${VSTEPS.map((s, i) => `<section class="rstep" aria-label="${s}"><p class="rk"><span class="rn">${i + 1}</span>${s}</p><div style="display:flex;flex-direction:column;gap:10px">${body[i]}</div></section>`).join("")}
@@ -285,15 +284,14 @@ function viewVirtue(v) {
       ${x.life.length ? `<p class="kick" style="color:var(--ol800);margin-top:10px">The life that shows it</p>${x.life.map(p => `<p>${rich(p)}</p>`).join("")}` : ""}
       ${x.land.map(l => `<p class="serif" style="font-size:20px;font-style:italic;color:var(--ink);text-align:center;margin-top:12px">${esc(l)}</p>`).join("")}`).join("")}
   </article>` : ""}
+  ${typeof virtueConnect === "function" ? virtueConnect(v) : ""}
   ${typeof virtueRefs === "function" ? virtueRefs(v) : ""}
   ${virtueExtras(v)}
   ${(() => { const cs = (v.watch || []).map(w => ({ ...CHAP[w.n], sec: w.sec, q: w.q })).filter(c => c.n && ytLink(c.day, c.start)); return cs.length ? `<article class="card" style="display:flex;flex-direction:column;gap:4px"><p class="kick">Watch for it in the book</p>
     <div>${cs.map(c => `<details class="wch"><summary class="seg" style="align-items:center;cursor:pointer;list-style:none"><span class="sp"><b style="font-weight:600;color:var(--ink)">Chapter ${c.n}</b> · ${esc(c.t)}${c.sec ? `<span class="muted small" style="display:block">${esc(c.sec)}</span>` : ""}</span><span class="muted small">Day ${c.day}</span><span class="chev" aria-hidden="true">${svg("chev", 14)}</span></summary>
       <div class="reading" style="display:flex;flex-direction:column;gap:10px;padding:4px 0 14px">${c.q.map(q => `<blockquote style="margin:0;padding-left:12px;border-left:2px solid var(--ol100)"><p>${rich(q)}</p></blockquote>`).join("")}
       <button class="btn sec" data-act="listen-at" data-d="${c.day}" data-t="${secs(c.start)}" style="align-self:flex-start;width:auto">${svg("play", 14)} Listen to Chapter ${c.n} · Day ${c.day}, ${esc(c.start)}</button></div></details>`).join("")}</div></article>` : ""; })()}
-  <button class="btn sec" data-act="writeprompt" data-p="${esc("Talking through " + v.en.toLowerCase() + " with my Companion: ")}">Talk it through with your Companion</button>
-  <section class="card"><h2 style="margin-bottom:4px">Go deeper</h2>
-  ${deeper.map(([h, x]) => `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink)">${esc(h)}</span>${svg("chev", 16)}</summary><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">${lines(x).map(l => `<p style="font-size:15px">${esc(l)}</p>`).join("")}</div></details>`).join("")}</section>
+  ${typeof virtueDeeper === "function" ? virtueDeeper(v) : ""}
   <div class="row">${prev ? `<a class="btn sec" style="flex:1" href="#virtue-${prev.n}">${svg("back", 16)} ${esc(prev.en)}</a>` : ""}${next ? `<a class="btn sec" style="flex:1" href="#virtue-${next.n}">${esc(next.en)} ${svg("chev", 16)}</a>` : ""}</div></div></div>`;
 }
 

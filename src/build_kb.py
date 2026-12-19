@@ -35,6 +35,63 @@ for v in virtues:
               "practice": plain(l["practice"]), "question": l["question"], "life": plain(l["life"][0])})
     v["lesson"] = {"god": l["god"] if isinstance(l["god"], list) else [l["god"]], "life": l["life"], "mine": l.get("mine"), "line": l.get("line", ""),
                    "wisdom": l["wisdom"], "book": l.get("book", [])}
+# "Go deeper" on a virtue page: one lesson a line, each with a link, in six parts.
+#   Torah, Psalms and Gospel: read from the "Bible & Torah" cell of the Virtues tab (one passage a line, "Reference — lesson").
+#   Classics, Christian voices, modern psychology, Islamic psychology: the "Go deeper" tab (one row a lesson; the sheet builds the link from the Wikipedia title).
+#   The Seven Truths: the "Seven Truths" cell of the Virtues tab; these open inside the app.
+# "Virtue connections": where a virtue is lived inside the app (a heading, a few paragraphs, one or two buttons).
+REF = re.compile(r"^((?:Torah · )?(?:[123] )?[A-Z][A-Za-z]+(?: of [A-Z][a-z]+)? \d+(?::\d+(?:[–-]\d+)?)?(?:, \d+(?:[–-]\d+)?)*(?:; \d+:\d+(?:[–-]\d+)?)*(?: and (?:(?:[123] )?[A-Z][a-z]+ )?\d+:\d+(?:[–-]\d+)?)*)\s*(.*)$")
+def bible_lessons(cell):
+    """The 'Bible & Torah' cell of the Virtues tab, as [reference, lesson, link] rows. Lines that name no passage are left out."""
+    out = []
+    for ln in cell.split("\n"):
+        parts = [ln] if " — " in ln else re.split(r"(?<=[.?!])\s+(?=(?:Torah · )?(?:[123] )?[A-Z][a-z]+ \d)", ln)
+        for p in parts:
+            p = re.sub(r"\s*\([^()]*\)\.?\s*$", "", p.strip())  # a closing aside in brackets is a note for the agent, not part of the lesson
+            if not p: continue
+            ref, sep, txt = p.partition(" — ")
+            if not sep:
+                m = REF.match(p.rstrip("."))
+                if not m: continue
+                ref, txt = m.group(1), m.group(2)
+            ref = ref.strip().rstrip("."); txt = txt.strip()
+            if not REF.match(ref): continue
+            if txt:
+                txt = txt[0].upper() + txt[1:]
+                if txt[-1] not in ".?!”’)": txt += "."
+            else: txt = "Read the passage."
+            q = re.split(r"[,;]| and ", ref.replace("Torah · ", ""))[0].replace("–", "-").replace(" ", "+")
+            out.append([ref, txt, "https://www.biblegateway.com/passage/?search=" + q + "&version=WEB"])
+    return out
+def truth_lessons(cell):
+    out = []
+    for ln in cell.split("\n"):
+        m = re.match(r"^\s*(\d)\.\s*(.+?)\s*$", ln)
+        if m:
+            t = m.group(2); out.append(["Truth " + m.group(1), t if t[-1] in ".?!" else t + ".", "#truth-" + m.group(1)])
+    return out
+DEEP = ["Harvard Classics and Western thinkers", "Christian voices", "Modern psychology", "Islamic psychology"]
+WIKI = lambda t: "https://en.wikipedia.org/wiki/Special:Search?go=Go&search=" + t.replace(" ", "+")
+GD = rows("Go deeper") if "Go deeper" in T else []
+assert all(r["Section"].strip() in DEEP for r in GD), "Go deeper: a Section is not one of " + ", ".join(DEEP)
+VROW = {r["#"].strip(): r for r in rows("Virtues")}
+for v in virtues:
+    vr = VROW.get(str(v["n"]), {}); groups = []
+    b = [[clean(a), clean(x), l, "Bible Gateway"] for a, x, l in bible_lessons(vr.get("Bible & Torah") or "")]
+    if b: groups.append(["Torah, Psalms and Gospel", b])
+    for k in DEEP:
+        g = []
+        for r in GD:
+            if r["Virtue #"].strip() != str(v["n"]) or r["Section"].strip() != k: continue
+            link = clean(r.get("Link")) or WIKI(clean(r["Wikipedia title"]))   # a blank Link falls back to the Wikipedia title
+            g.append([clean(r["Who or what"]), clean(r["The lesson"]), link, "YouTube" if "youtu" in link else "Wikipedia" if "wikipedia.org" in link else "the web"])
+        if g: groups.append([k, g])
+    t = [[a, clean(x), l, "In the app"] for a, x, l in truth_lessons(vr.get("Seven Truths") or "")]
+    if t: groups.append(["The Seven Truths", t])
+    v["deep"] = groups
+    c = next((r for r in (rows("Virtue connections") if "Virtue connections" in T else []) if r["Virtue #"].strip() == str(v["n"])), None)
+    if c: v["connect"] = {"h": clean(c["Heading"]), "x": [clean(p) for p in c["Text (one paragraph per line)"].split("\n") if p.strip()], "label": clean(c["Button label"]), "to": clean(c["Button opens"]),
+                          "label2": clean(c["Second link label"]), "to2": clean(c["Second link opens"])}
 json.dump(virtues, open(OUT + "virtues.json", "w"), ensure_ascii=False, separators=(",", ":"))
 
 # --- situation map ---
@@ -52,7 +109,8 @@ quotes = []
 for r in rows("Famous quotes"):
     if not r["Quote ID"].startswith("Q"): continue
     quotes.append({"id": r["Quote ID"], "q": clean(r["Quotation or excerpt"]), "by": clean(r["Speaker or author"]), "kind": clean(r["Kind of source"]), "work": clean(r["Work, location and edition"]),
-        "url": clean(r["Source URL"]), "v": int(r["Virtue #"]) if r["Virtue #"].strip().isdigit() else None, "chat": clean(r["Example chat ID"]), "use": clean(r["When to use it"]), "more": str(r.get("Longer passage") or "").strip()})
+        "url": clean(r["Source URL"]), "v": int(r["Virtue #"]) if r["Virtue #"].strip().isdigit() else None, "chat": clean(r["Example chat ID"]), "use": clean(r["When to use it"]), "more": str(r.get("Longer passage") or "").strip(),
+        "learn": clean(r.get("Learn more link")), "about": clean(r.get("Learn more about")), "watch": clean(r.get("Watch or listen link"))})
 
 # --- words of remembrance ---
 h, *rs = T["Remembrance words"]

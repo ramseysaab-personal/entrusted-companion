@@ -207,6 +207,8 @@ button.wv.on{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 
 .tzs .n{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:10px;background:var(--ol50);color:var(--ol800);font-size:11px;font-weight:700}
 .tzs.on{border-color:var(--ol600);background:var(--ol50)}.tzs.on .n{background:var(--surf)}.tzs.done .n{background:var(--ol600);color:#fff}
 .med.tzw.on{background:var(--ol50);border-radius:12px;padding-left:10px;padding-right:10px}
+.dps{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}a.dp{display:block;padding:10px 12px;border-radius:14px;background:var(--ol50);text-decoration:none;color:var(--body)}a.dp:hover{background:var(--ol100)}
+.dp-t{display:block;font-weight:600;color:var(--ink);font-size:15px;line-height:1.35}.dp-x{display:block;font-size:15px;line-height:1.5;margin-top:3px}.dp-w{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ol600);margin-top:6px}
 .cplay{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:15px;background:var(--ol100);color:var(--ol800);vertical-align:middle;margin-left:4px}
 @media (prefers-reduced-motion:reduce){.counter.idle::before,.counter.idle::after,.counter.tap::before,.counter.full::before,.counter.full::after{animation:none}.counter{transition:none}}
 .truth{border-top:1px solid var(--line)}.truth summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer}
@@ -406,7 +408,7 @@ a.daysrow.gold{background:color-mix(in srgb,var(--gold) 12%,var(--surf));border:
 
 </script>
 
-<script>window.BUILD_ID="0f1f1be6fa36";</script>
+<script>window.BUILD_ID="10818b4dfcf1";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=14bc24ac77"></script>
 <script>
@@ -1325,7 +1327,6 @@ function viewVirtue(v) {
      <p class="serif" style="font-size:20px;color:var(--ink)">${esc(v.question)}</p>
      <button class="btn" data-act="writeprompt" data-p="${esc(v.en + " (" + v.ar + "): " + v.question)}">Write tonight’s line</button>`
   ];
-  const deeper = [["Shared prophetic stories", v.lesson ? "" : v.stories], ["Torah, Psalms and Gospel", wantsBible() ? v.bible : ""], ["Harvard Classics and Western thinkers", [v.classics, v.franklin].filter(Boolean).join("\n\n")], ["Christian voices", v.christian && wantsBible() ? v.christian : ""], ["Modern psychology", v.psych], ["Islamic psychology", v.ipsych], ["The Seven Truths", v.truths]].filter(x => x[1]);
   return `<div class="rd-grid"><div class="rd-side"><article class="card" style="display:flex;flex-direction:column;gap:12px">
     <div><p class="kick">Virtue ${v.n} of 40 · ${esc(v.fam)}</p><h3 style="margin-top:4px">${esc(v.en)}</h3><p class="muted" style="font-size:16px">${esc(v.ar)}</p></div>
     ${VSTEPS.map((s, i) => `<section class="rstep" aria-label="${s}"><p class="rk"><span class="rn">${i + 1}</span>${s}</p><div style="display:flex;flex-direction:column;gap:10px">${body[i]}</div></section>`).join("")}
@@ -1336,15 +1337,14 @@ function viewVirtue(v) {
       ${x.life.length ? `<p class="kick" style="color:var(--ol800);margin-top:10px">The life that shows it</p>${x.life.map(p => `<p>${rich(p)}</p>`).join("")}` : ""}
       ${x.land.map(l => `<p class="serif" style="font-size:20px;font-style:italic;color:var(--ink);text-align:center;margin-top:12px">${esc(l)}</p>`).join("")}`).join("")}
   </article>` : ""}
+  ${typeof virtueConnect === "function" ? virtueConnect(v) : ""}
   ${typeof virtueRefs === "function" ? virtueRefs(v) : ""}
   ${virtueExtras(v)}
   ${(() => { const cs = (v.watch || []).map(w => ({ ...CHAP[w.n], sec: w.sec, q: w.q })).filter(c => c.n && ytLink(c.day, c.start)); return cs.length ? `<article class="card" style="display:flex;flex-direction:column;gap:4px"><p class="kick">Watch for it in the book</p>
     <div>${cs.map(c => `<details class="wch"><summary class="seg" style="align-items:center;cursor:pointer;list-style:none"><span class="sp"><b style="font-weight:600;color:var(--ink)">Chapter ${c.n}</b> · ${esc(c.t)}${c.sec ? `<span class="muted small" style="display:block">${esc(c.sec)}</span>` : ""}</span><span class="muted small">Day ${c.day}</span><span class="chev" aria-hidden="true">${svg("chev", 14)}</span></summary>
       <div class="reading" style="display:flex;flex-direction:column;gap:10px;padding:4px 0 14px">${c.q.map(q => `<blockquote style="margin:0;padding-left:12px;border-left:2px solid var(--ol100)"><p>${rich(q)}</p></blockquote>`).join("")}
       <button class="btn sec" data-act="listen-at" data-d="${c.day}" data-t="${secs(c.start)}" style="align-self:flex-start;width:auto">${svg("play", 14)} Listen to Chapter ${c.n} · Day ${c.day}, ${esc(c.start)}</button></div></details>`).join("")}</div></article>` : ""; })()}
-  <button class="btn sec" data-act="writeprompt" data-p="${esc("Talking through " + v.en.toLowerCase() + " with my Companion: ")}">Talk it through with your Companion</button>
-  <section class="card"><h2 style="margin-bottom:4px">Go deeper</h2>
-  ${deeper.map(([h, x]) => `<details class="truth"><summary><span class="sp" style="font-weight:600;color:var(--ink)">${esc(h)}</span>${svg("chev", 16)}</summary><div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">${lines(x).map(l => `<p style="font-size:15px">${esc(l)}</p>`).join("")}</div></details>`).join("")}</section>
+  ${typeof virtueDeeper === "function" ? virtueDeeper(v) : ""}
   <div class="row">${prev ? `<a class="btn sec" style="flex:1" href="#virtue-${prev.n}">${svg("back", 16)} ${esc(prev.en)}</a>` : ""}${next ? `<a class="btn sec" style="flex:1" href="#virtue-${next.n}">${esc(next.en)} ${svg("chev", 16)}</a>` : ""}</div></div></div>`;
 }
 
@@ -2127,7 +2127,7 @@ function quoteCard(q) {
       ${q.more ? `<p class="serif" style="white-space:pre-line;font-size:17px;line-height:1.5;color:var(--ink)">${esc(q.more)}</p>` : ""}
       ${r.quran || r.bible ? `<div class="qmore fcol" style="gap:6px" data-quran="${r.quran || ""}" data-bible="${esc(r.bible || "")}"><p class="muted small dots">Opening the passage</p></div>` : ""}
       <p class="muted small">${esc(q.work)}</p>
-      <div class="chips">${r.quran ? `<button class="chip" data-act="verse" data-r="${r.quran}">${svg("book", 13)} Open in the Qur’an</button>` : ""}${link ? `<a class="chip" href="${esc(link)}" target="_blank" rel="noopener">Read the source</a>` : ""}<button class="chip" data-act="writeprompt" data-p="${esc("“" + q.q + "” (" + q.by + "). ")}">Reflect on this</button></div>
+      <div class="chips">${r.quran ? `<button class="chip" data-act="verse" data-r="${r.quran}">${svg("book", 13)} Open in the Qur’an</button>` : ""}${link ? `<a class="chip" href="${esc(link)}" target="_blank" rel="noopener">${svg("link", 13)} Read the source</a>` : ""}${q.learn ? `<a class="chip" href="${esc(q.learn)}" target="_blank" rel="noopener">${svg("book", 13)} About ${esc(q.about || q.by)}</a>` : ""}${q.watch ? `<a class="chip" href="${esc(q.watch)}" target="_blank" rel="noopener">${svg("play", 13)} Watch and listen</a>` : ""}<button class="chip" data-act="writeprompt" data-p="${esc("“" + q.q + "” (" + q.by + "). ")}">Reflect on this</button></div>
     </div></details>`;
 }
 async function quoteContext(qr, bb) {
@@ -2138,19 +2138,36 @@ async function quoteContext(qr, bb) {
   return "";
 }
 document.addEventListener("toggle", async ev => { const d = ev.target; if (!d.classList || !d.classList.contains("qx") || !d.open) return; const box = d.querySelector(".qmore"); if (!box || box.dataset.done) return; box.dataset.done = "1"; try { box.innerHTML = await quoteContext(box.dataset.quran, box.dataset.bible); } catch (e) { box.innerHTML = ""; } }, true);
+/* Where a virtue is lived inside the app: a heading, a few paragraphs and one or two buttons (the "Virtue connections" tab) */
+function virtueConnect(v) {
+  const c = v.connect; if (!c) return "";
+  const btn = (label, to, cls, icon) => !label || !to ? "" : to.startsWith("act:") ? `<button class="btn${cls}" data-act="${esc(to.slice(4))}">${icon}${esc(label)}</button>` : `<a class="btn${cls}" href="${esc(to)}">${icon}${esc(label)}</a>`;
+  return `<article class="card fcol" id="v-connect" style="gap:10px"><p class="kick">Live it with the Companion</p><h2 style="font-size:20px;line-height:1.25">${esc(c.h)}</h2>
+    ${c.x.map(p => `<p>${esc(p)}</p>`).join("")}${btn(c.label, c.to, "", "")}${btn(c.label2, c.to2, " sec", "")}</article>`;
+}
+/* Go deeper: each line is one lesson with a link to learn more (the "Go deeper" tab) */
+function virtueDeeper(v) {
+  const groups = (v.deep || []).filter(([h]) => wantsBible() || !/^(Torah|Christian)/.test(h)); if (!groups.length) return "";
+  const where = w => (w === "In the app" ? "Open it in the app" : w === "Bible Gateway" ? "Read the passage" : "Learn more on " + (w || "the web"));
+  return `<section class="card" id="deeper"><p class="kick">Go deeper</p><p class="muted small" style="margin:4px 0 6px">A short shelf of teachers for this virtue. Each line is one lesson. Tap it to learn more.</p>
+  ${groups.map(([h, items]) => `<details class="truth"><summary><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(h)}</span><span class="muted small" style="display:block">${items.length} lesson${items.length === 1 ? "" : "s"}</span></span>${svg("chev", 16)}</summary>
+    <div class="dps">${items.map(([t, x, u, w]) => `<a class="dp" href="${esc(u)}"${u.startsWith("#") ? "" : ' target="_blank" rel="noopener"'}><span class="dp-t">${esc(t)}</span><span class="dp-x">${esc(x)}</span><span class="dp-w">${esc(where(w))} ${svg(u.startsWith("#") ? "chev" : "link", 12)}</span></a>`).join("")}</div></details>`).join("")}</section>`;
+}
 function virtueExtras(v) {
   if (!KB) return "";
   /* nothing on this page twice: a quote already told in the reading is left out here */
   const nrm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ");
   const blob = v.lesson ? nrm(JSON.stringify([v.lesson.god, v.lesson.life, v.lesson.wisdom, v.lesson.mine && v.lesson.mine.text, v.quran])) : "";
   const dup = q => { if (!blob) return false; const t = nrm(q.q).trim().slice(0, 36); if (t.length > 14 && blob.includes(t)) return true; const r = quoteRefs(q); const ref = r.quran ? " " + nrm(r.quran) + " " : r.bible ? " " + nrm(r.bible).trim() + " " : ""; return !!ref && blob.includes(ref); };
-  const qs = (v.quotes || []).map(quoteById).filter(q => q && !dup(q));
+  /* Words from others are other people's words: the Qur'an has its own part of the page and is not listed here (Ramsey, Dec 19 2026) */
+  const qs = (v.quotes || []).map(quoteById).filter(q => q && !/Qur’an/.test(q.kind || "") && !dup(q));
   const cs = (v.chats || []).map(sitById).filter(Boolean).slice(0, 5);
-  return `${qs.length ? `<article class="card fcol" style="gap:0"><p class="kick">Words from others</p><p class="muted small" style="margin:4px 0 6px">Tap a line to read more of it.</p>${qs.map(quoteCard).join("")}</article>` : ""}
+  return `${qs.length ? `<article class="card fcol" style="gap:0"><p class="kick">Words from others</p><p class="muted small" style="margin:4px 0 6px">Poets, teachers and scripture on this virtue. Tap a line to read more of it and to learn about who said it.</p>${qs.map(quoteCard).join("")}</article>` : ""}
   ${cs.length ? `<article class="card fcol"><p class="kick">In real moments</p><p class="muted small">What this virtue can sound like when someone brings their day to the Companion.</p>
     ${cs.map(c => `<details class="truth"><summary><span class="sp serif" style="font-size:17px;color:var(--ink)">“${esc(c.w)}”</span>${svg("chev", 16)}</summary>
       <div class="fcol" style="gap:8px;padding-bottom:12px"><p>${esc(c.reply)}</p>${c.next ? `<p class="muted small">If you want to keep going: ${esc(c.next)}</p>` : ""}
-      <div class="chips">${c.rec && recById(c.rec) ? `<button class="chip" data-act="rec-open" data-id="${c.rec}">${svg("play", 13)} ${esc(recById(c.rec).name)}</button>` : ""}<button class="chip" data-act="writeprompt" data-p="${esc(c.w + " ")}">This is me today</button></div></div></details>`).join("")}</article>` : ""}`;
+      <div class="chips">${c.rec && recById(c.rec) ? `<button class="chip" data-act="rec-open" data-id="${c.rec}">${svg("play", 13)} ${esc(recById(c.rec).name)}</button>` : ""}<button class="chip" data-act="writeprompt" data-p="${esc(c.w + " ")}">This is me today</button></div></div></details>`).join("")}</article>` : ""}
+  <button class="btn" id="v-reflect" data-act="writeprompt" data-p="${esc("Reflecting on " + v.en.toLowerCase() + " with my Companion: ")}">${svg("chat", 16)} Reflect on this Virtue with your Companion</button>`;
 }
 
 /* ---------- events ---------- */
