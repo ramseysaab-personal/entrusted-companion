@@ -22,6 +22,8 @@ http.createServer((req, res) => {
     if (u.pathname === "/v1/messages") {
       const b = JSON.parse(body || "{}"); calls.push({ api: "anthropic", key: !!req.headers["x-api-key"], model: b.model, tool: b.tools && b.tools[0], system: (b.system || "").slice(0, 400), messages: b.messages.map(m => ({ role: m.role, content: typeof m.content === "string" ? m.content.slice(0, 160) : "[blocks:" + m.content.length + "]" })) });
       const usage = { input_tokens: 1200, output_tokens: 300 };
+      /* the giving search asks the quick model for search terms only (no tools) */
+      if (!b.tools && /search terms for a fundraising site/.test(b.system || "")) { const t = String(b.messages[b.messages.length - 1].content || ""); return send(200, { content: [{ type: "text", text: JSON.stringify({ terms: /orphan/i.test(t) ? ["orphans"] : /zzz/i.test(t) ? ["zzz nothing"] : [] }) }], stop_reason: "end_turn", usage: { input_tokens: 200, output_tokens: 20 } }); }
       if (!b.tools || !/^web_search/.test(b.tools[0].type)) return send(400, { type: "error", error: { message: "this stand-in only answers local searches" } });
       if (mode === "off") return send(400, { type: "error", error: { type: "invalid_request_error", message: "Web search is not enabled for this organization." } });
       if (mode === "busy") return send(529, { type: "error", error: { message: "overloaded" } });
@@ -40,7 +42,7 @@ http.createServer((req, res) => {
       calls.push({ api: "lg", path: u.pathname + u.search });
       const id = +(u.pathname.split("/")[2] || 0);
       if (id) { const c = CAMPS.find(x => x.id === id); return c ? send(200, { data: { ...c, raised: c.raised + 500 } }) : send(404, { error: "not_found" }); }
-      const slug = u.searchParams.get("slug"); return send(200, { data: slug ? CAMPS.filter(c => c.slug === slug) : CAMPS, meta: { hasMore: false } });
+      const slug = u.searchParams.get("slug"), text = u.searchParams.get("q") || ""; return send(200, { data: slug ? CAMPS.filter(c => c.slug === slug) : /nothing/i.test(text) ? [] : /orphan/i.test(text) ? [{ ...CAMPS[0], id: 103, slug: "standin-orphans", url: "https://www.launchgood.com/v4/campaign/standin-orphans", name: "Stand-in campaign: care for orphans" }] : CAMPS, meta: { hasMore: false } });
     }
     send(404, { message: "not found" });
   });

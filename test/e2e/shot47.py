@@ -1,0 +1,39 @@
+# Dec 19: the same changes in the Claude preview (no server). Serve the preview build on 8771 with data/, appendix/ and
+# logo.svg beside it (see CLAUDE.md, Testing). Run from test/e2e:  python3 shot47.py
+import asyncio, os, sys
+from playwright.async_api import async_playwright
+STUB = open("shot2.py").read().split('STUB = """')[1].split('"""')[0].replace('faith:"muslim"}', 'faith:"muslim"},loc:{name:"Canton",admin1:"Michigan",country:"United States",cc:"US",lat:42.3087,lng:-83.4822,mode:"manual"}')
+OK = []; BAD = []
+def check(name, what, ok, detail=""):
+    (OK if ok else BAD).append(f"{name} {what}"); print(("  ok   " if ok else "  FAIL ") + f"{name} {what}" + (f"  [{detail}]" if detail and not ok else ""))
+async def run(b, name, vp):
+    ctx = await b.new_context(viewport=vp, device_scale_factor=2 if vp["width"] < 500 else 1); pg = await ctx.new_page(); await pg.add_init_script(STUB)
+    errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300])); J = lambda js: pg.evaluate(js)
+    async def go(h, w=900): await pg.evaluate(f"location.hash='{h}'"); await pg.wait_for_timeout(w)
+    async def wide(where): check(name, f"no sideways scroll on {where}", not await J("document.documentElement.scrollWidth>innerWidth+1"))
+    T = "(s=>s?s.innerText.replace(/\\n+/g,' / '):'')"
+    await pg.goto("http://127.0.0.1:8771/index.html#chat"); await pg.wait_for_timeout(3500)
+    chips = await J("[...document.querySelectorAll('.composer .chips .chip')].map(c=>c.innerText.trim())"); check(name, "home chips", chips[-8:] == ["Gratitude reflection", "Self-awareness", "Ask the Qur’an", "Ask the book Entrusted", "Define a term", "Ask anything", "Community events", "Ways to give"], str(chips)); await wide("Home")
+    await go("#community", 2500); t = await J(T + "(document.querySelector('#view'))"); check(name, "Community opens without a server", "Find charities and causes to give to" in t and "My primary mosque".lower() in t.lower(), t[:200]); await wide("Community")
+    await pg.fill("#comm-q", "Muslim Community of Western"); await pg.wait_for_timeout(600); await pg.click("#comm-res [data-act=comm-kpick]"); await pg.wait_for_timeout(900)
+    check(name, "a chosen place says lookups need the published app", "looked up in the published app" in await J(T + "(document.querySelector('#cinfo'))"))
+    await pg.click("#give [data-act=comm-give]"); await pg.wait_for_timeout(700); await pg.click("[data-act=save]"); await pg.wait_for_timeout(1500)
+    check(name, "the giving chat says so too, and keeps the question", "works in the published app" in await J(T + "(document.querySelector('#view'))"))
+    await go("#folders"); t = await J(T + "(document.querySelector('#view'))"); check(name, "folders", all(x in t for x in ["My Intentions", "My Media and Images", "My Pins", "My Community and Events", "Giving and Charity"]) and "Today’s Intentions" not in t, t[:300]); await wide("Folders")
+    await go("#folder-giving"); check(name, "the giving chat is filed under Giving and Charity", "Ways to give near Canton" in await J(T + "(document.querySelector('#view'))"))
+    await go("#search"); await pg.click("[data-act=s-filter][data-f=centers]"); await pg.wait_for_timeout(1500); await pg.fill("#s-q", "dearborn"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(1500)
+    n = await J("document.querySelectorAll('#view a.res[href^=\"#center-\"]').length"); check(name, "centers found in Search", n > 3, str(n)); await pg.click("#view a.res[href^='#center-']"); await pg.wait_for_timeout(1200)
+    t = await J(T + "(document.querySelector('#view'))"); check(name, "a center page", "Ask a question about it" in t and "Make this my primary mosque" in t, t[:200]); await wide("a center page")
+    await go("#appendix-visuals"); check(name, "appendix visuals", await J("document.querySelectorAll('#view a.aprow').length") == 12); await wide("Appendix")
+    await go("#ap-equation", 1500); check(name, "the picture loads beside the page", await J("(i=>!!i&&i.complete&&i.naturalWidth>0)(document.querySelector('.apimg img'))")); await wide("a visual"); await pg.screenshot(path=f"shots/pv_equation_{name}.png")
+    await go("#appendix-sources"); await pg.click("[data-act=ap-people]"); await pg.wait_for_timeout(900); check(name, "People and sources opens the glossary at that part", await J("location.hash==='#appendix'&&(r=>r.top<300&&r.top>-5)(document.querySelector('#gl-people-and-sources').getBoundingClientRect())"), str(await J("(e=>e?e.getBoundingClientRect().top:'missing')(document.querySelector('#gl-people-and-sources'))")))
+    c = await J("window.__ec.corpus()"); check(name, "the Companion is told the pages and what the pictures say", "APPENDIX PAGES THE APP CAN OPEN" in c and "ledger | Visual | What Is Mine to Carry" in c and "Almost everything that has ever cost me sleep" in c and "[[page:id]]" not in c[:0])
+    check(name, "no page errors", not errs, str(errs)); await ctx.close()
+async def main():
+    os.makedirs("shots", exist_ok=True)
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        for name, vp in (("phone", {"width": 390, "height": 844}), ("desk", {"width": 1440, "height": 900})): await run(b, name, vp)
+        await b.close()
+    print(f"\n{len(OK)} passed, {len(BAD)} failed"); [print("  FAILED:", x) for x in BAD]; sys.exit(1 if BAD else 0)
+asyncio.run(main())

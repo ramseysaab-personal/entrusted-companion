@@ -22,7 +22,11 @@ function trkRoute(r) {
   if (r === "remember" || r === "prayer" || /^(learn|pray)-/.test(r)) return ["prayer", r, { remember: "Prayers (home)", prayer: "Prayer times", "learn-J": "How to pray · Shia", "learn-H": "How to pray · Sunni", "pray-J": "Pray along · Shia", "pray-H": "Pray along · Sunni", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer" }[r] || r];
   if ((m = r.match(/^truth-(\d+)$/))) return ["truth", r, "Truth " + m[1]];
   if (r === "truths") return ["truth", "truths", "Seven Truths (the list)"];
-  if (r === "glossary" || r === "search") return ["screen", r, r === "glossary" ? "Glossary" : "Search"];
+  if (r === "search") return ["screen", r, "Search"];
+  if (r === "glossary" || r === "appendix" || r.startsWith("appendix-")) return ["screen", "appendix", "Appendix"];
+  if ((m = r.match(/^ap-(.+)$/))) { const p = typeof apGet === "function" ? apGet(m[1]) : null; return p ? ["screen", r, `Appendix · ${p.title}`] : null; }
+  if (r === "community" || r.startsWith("community-")) return ["screen", "community", "Community"];
+  if (r.startsWith("center-")) return ["screen", "center", "A religious center"];
   return null;
 }
 function trkOpen() { const t = trkRoute(route()); TRK.cur = t; if (t) trk(t[0], t[1], t[2], { opens: 1 }); }

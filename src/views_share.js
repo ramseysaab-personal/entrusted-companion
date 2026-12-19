@@ -2,10 +2,10 @@
 /* Links always point at the published app, even from Claude's preview. */
 var APP_URL = window.APP_CONFIG ? location.origin : "https://entrustedliving.replit.app";
 /* Every screen of the book, the virtues, the Qur'an and the prayers can be shared and can take feedback. A person's own screens (journal, folders, profile, search) cannot. */
-var SHAREABLE = /^(book|truths|virtues|quran|quran-read|remember|glossary)$|^(virtue|truth|study|day|surah)-\d+$|^learn-(J|H|talk|why|niyyah|words)$|^pray-(J|H)$|^p[lg]-\w+$/;
-var SHARE_WORD = { book: "Share this journey", truths: "Share the Seven Truths", virtues: "Share the virtues", quran: "Share the Qur’an study guides", "quran-read": "Share the Qur’an", remember: "Share the prayers", glossary: "Share the glossary",
+var SHAREABLE = /^(book|truths|virtues|quran|quran-read|remember|glossary|appendix|appendix-(visuals|frameworks|sources))$|^(virtue|truth|study|day|surah)-\d+$|^learn-(J|H|talk|why|niyyah|words)$|^pray-(J|H)$|^p[lg]-\w+$|^ap-[a-z-]+$/;
+var SHARE_WORD = { book: "Share this journey", truths: "Share the Seven Truths", virtues: "Share the virtues", quran: "Share the Qur’an study guides", "quran-read": "Share the Qur’an", remember: "Share the prayers", glossary: "Share the appendix", appendix: "Share the appendix", ap: "Share this page",
   virtue: "Share this virtue", truth: "Share this truth", study: "Share this study", day: "Share this day", surah: "Share this surah", learn: "Share this guide", pray: "Share this guide", pl: "Share this prayer", pg: "Share this sitting" };
-var shareKey = r => (/^listen(-|$)/.test(r) ? "book" : r); /* the Listen page is the book's own page */
+var shareKey = r => (/^listen(-|$)/.test(r) ? "book" : r === "glossary" || /^appendix(-|$)/.test(r) ? "appendix" : r); /* the Listen page is the book's own page; the Appendix is one page with four parts */
 function shareLink(hash) { return APP_URL + "/" + (hash ? "#" + hash : ""); }
 function clip(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; }
 
@@ -31,7 +31,11 @@ function shareFor(r) {
   if (r === "quran") return { title: "Qur’an Study and Reflection", text: "A study guide for every surah of the Qur’an: listen, read along, and bring it into your life. What it teaches, the virtue it forms, and the truth it holds." + from, url: shareLink(r), label: "Qur’an study guides" };
   if (r === "quran-read") return { title: "Read the Qur’an", text: "Read and listen to the Qur’an, surah by surah, in Arabic and English." + from, url: shareLink(r), label: "The Qur’an reader" };
   if (r === "remember") return { title: "Prayers, Remembrance, and Meditations", text: "Prayers and passages to listen to, words of remembrance with a counter, guided sittings, and a step-by-step guide to the five daily prayers." + from, url: shareLink(r), label: "The Prayers page" };
-  if (r === "glossary") return { title: "Entrusted · Glossary", text: "The key terms, Arabic words, and the people and sources named in the book Entrusted." + from, url: shareLink(r), label: "The glossary" };
+  if (r === "glossary" || r === "appendix") return { title: "Entrusted · Appendix", text: "The appendix of the book Entrusted: its glossary of terms and Arabic words, its visuals and charts, its frameworks, and its sources." + from, url: shareLink("appendix"), label: "The appendix" };
+  if (r.startsWith("ap-")) {
+    const p = typeof apGet === "function" && apGet(r.slice(3)); if (!p) return null;
+    return { title: `${p.title} · Entrusted`, text: `${p.title}. ${p.sum}\n\nFrom the appendix of the book Entrusted: A Journey and Guide to Faithful Living, in the Entrusted Companion App.`, url: shareLink(r), label: `${AP_ONE[p.sec]}: ${p.title}` };
+  }
   if (r.startsWith("surah-")) {
     const n = +r.slice(6), sn = typeof sName === "function" && sName(n); if (!(n >= 1 && n <= 114)) return null;
     const name = sn ? `Surah ${sn[2]}${sn[3] ? " (" + sn[3] + ")" : ""}` : `Surah ${n}`;

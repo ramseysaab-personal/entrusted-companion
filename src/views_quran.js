@@ -160,6 +160,7 @@ function ctxFor(r) {
   if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); if (d) return { kind: "day", n: d.day, label: `Reading guide · Day ${d.day} · ${d.title}`, text: "", prompts: [`What stayed with me from Day ${d.day}: `, "A question from today’s reading: ", "One thing I want to practice: "] }; }
   if (r === "quran" || r === "quran-read") return { kind: "quran", label: "The Qur’an", text: "", prompts: ["What does the Qur’an say about ", "A verse I keep thinking about: "] };
   if (/^(learn|pray)-/.test(r)) { const P = r.endsWith("-J") ? "J" : r.endsWith("-H") ? "H" : ""; return { kind: "prayer", label: P ? `Learning to pray · ${PATHS[P].name}` : "Learning to pray", text: "", prompts: ["A question about prayer: ", "Something I don’t understand about prayer: ", "After praying today, I noticed "] }; }
+  if (r.startsWith("ap-") && typeof apCtx === "function") return apCtx(r.slice(3));
   if (r === "book" || r === "truths") return { kind: "book", label: "The book Entrusted", text: "", prompts: ["What does the book say about ", "A part of the book that stayed with me: "] };
   return null;
 }

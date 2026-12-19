@@ -91,6 +91,9 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
         <p class="muted small" style="margin:0 0 10px">Search LaunchGood, or paste a campaign’s link, and add the campaigns you want members to see under Community → Give to charity. Members give on LaunchGood’s own site.</p>
         <div class="row" style="justify-content:flex-start;gap:8px;max-width:720px"><input type="search" id="ch-q" placeholder="Search campaigns, or paste a launchgood.com link" aria-label="Search LaunchGood" style="flex:1"><button class="btn pri" id="ch-go">Search</button></div>
         <div id="chres" style="margin-top:10px"></div><p class="kick" style="margin-top:14px">Showing to members now</p><div id="chlist"><p class="empty">Loading…</p></div></section>
+      <section class="card" id="centers" style="grid-column:1/-1"><p class="kick">Mosques and centers: programs and events (the master list)</p>
+        <p class="muted small" style="margin:0 0 10px">One saved record for each place a member chose or looked up. Members see this record without a new search. A refresh searches the web again for that one place and uses the Companion’s AI. A member can refresh a place once in <span id="ct-hours">24</span> hours; here there is no wait.</p>
+        <div id="ctlist"><p class="empty">Loading…</p></div></section>
       <section class="card" id="act" style="grid-column:1/-1"><div class="row" style="justify-content:space-between"><p class="kick" style="margin:0">What people open, play and listen to</p>
         <select id="actdays" aria-label="Period" style="font:inherit;padding:6px 8px;border-radius:10px;border:1.5px solid #C9D1B4"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="3650">All time</option></select></div>
         <p class="muted small" style="margin:6px 0 10px">Time on a page counts only while the app is in front and being used. Listening time counts only while the video is actually playing inside the app. Taps on “Open YouTube” count as a play, but time spent in the YouTube app can’t be seen. Counting began when this version went live.</p>
@@ -99,7 +102,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
       <section class="card" id="detail"><p class="empty">Choose a person to see their journal and conversations.</p></section></main>`;
     let t; $("#q").oninput = () => { clearTimeout(t); t = setTimeout(loadUsers, 250); };
     $("#actdays").onchange = loadActivity;
-    loadStats(); loadUsers(); loadFeedback(); loadActivity(); loadNews(); loadCharity();
+    loadStats(); loadUsers(); loadFeedback(); loadActivity(); loadNews(); loadCharity(); loadCenters();
     $("#nw-send").onclick = saveNews; $("#nw-clear").onclick = () => editNews(null);
     $("#ch-go").onclick = searchCharity; $("#ch-q").onkeydown = ev => { if (ev.key === "Enter") searchCharity(); };
   }
@@ -120,6 +123,18 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
       if (b.dataset.nw === "hide") await api("POST", "/api/admin/news", { ...x, published: !x.published });
       if (b.dataset.nw === "del") { if (!confirm(`Delete “${x.title}”? Members will no longer see it.`)) return; await api("DELETE", "/api/admin/news/" + x.id); }
       loadNews(); });
+  }
+  /* ---------- the master list of places: what was last found for each, and a refresh ---------- */
+  async function loadCenters() {
+    try { const j = await api("GET", "/api/admin/centers"), c = j.centers || []; $("#ct-hours").textContent = j.refreshHours;
+      $("#ctlist").innerHTML = c.length ? `<table><thead><tr><th>Place</th><th>Chosen by</th><th>Last checked</th><th>Programs</th><th></th></tr></thead><tbody>${c.map(x => `<tr><td><b>${esc(x.name)}</b><div class="small">${esc(x.address || "")}${x.id ? " · directory " + esc(x.id) : " · typed in by a member"}</div>${x.error ? `<div class="small" style="color:#B4532A">Last try: ${esc(x.error)}</div>` : ""}</td><td>${n(x.tagged)}</td><td class="small" style="white-space:nowrap">${x.checkedAt ? new Date(x.checkedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "not yet"}</td><td>${n(x.programs)}</td><td style="white-space:nowrap"><button class="btn" data-ct="refresh" data-key="${esc(x.key)}">Refresh</button> <button class="btn" data-ct="del" data-key="${esc(x.key)}">Remove</button></td></tr>`).join("")}</tbody></table>` : `<p class="empty">No place has been chosen or looked up yet.</p>`;
+      document.querySelectorAll("[data-ct]").forEach(b => b.onclick = async () => { const key = b.dataset.key;
+        try {
+          if (b.dataset.ct === "refresh") { b.disabled = true; b.textContent = "Searching…"; const r = await api("POST", "/api/admin/centers/refresh", { key }); if (!r.ok) alert(r.message || "Nothing new was found."); }
+          if (b.dataset.ct === "del") { if (!confirm("Remove the saved record for this place? Members who chose it keep it; its programs are looked up again the next time someone opens it.")) return; await api("DELETE", "/api/admin/centers/" + encodeURIComponent(key)); }
+        } catch (e) { alert(e.message || "That didn’t work."); }
+        loadCenters(); });
+    } catch (e) { $("#ctlist").innerHTML = `<p class="empty">Couldn’t load the list.</p>`; }
   }
   /* ---------- charities (LaunchGood) ---------- */
   const money = (v, c) => { try { return new Intl.NumberFormat(undefined, { style: "currency", currency: c || "USD", maximumFractionDigits: 0 }).format(v); } catch (e) { return n(v); } };

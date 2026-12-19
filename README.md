@@ -110,13 +110,35 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - **Admin page** (`public/admin.html`): "What people open, play and listen to" for everyone (7, 30, 90 days or all time), the same tables for one person, and time totals in the People list. Queries are in `server.js` under `admin.get("/activity")`.
 - The app's privacy text (`termsBody` in `src/views_trust.js`) tells members these totals are kept.
 
+## The chips beside the entry box (December 19)
+
+`starterChips` in `src/views.js`, on Home and under the box on the New entry screen: Journal entry, Add new task or to do, Gratitude reflection (opens today's journal entry at step 2), Self-awareness (step 3), Ask the Qur’an, Ask the book Entrusted, Define a term, Ask anything, Community events (the Community question), Ways to give (the giving question). "Who am I?" still shows first until the person has done it.
+
+## Appendix: Glossary, Visuals, Frameworks, Sources (December 19)
+
+`#appendix` (`src/views_appendix.js`) replaces the Glossary screen; `#glossary` still opens it. Four parts:
+
+- **Glossary**: as before, each term opens in place.
+- **Visuals**: the six of the book's "Visuals and Charts", the Seven Truths page, and the five pictures inside the chapters (6, 11, 24, 25, 27).
+- **Frameworks**: The Whole Book in One Movement, Write Your Entrusted Purpose Statement, The Five Stages of Awakening to Reality.
+- **Sources**: A Note on Sources and Traditions, The Islamic sources I draw from, Other writers and voices; and a link to the Glossary's People and Sources.
+
+Each visual, framework and source has its own page (`#ap-<id>`) with the pin, folder and save icons, feedback and share, "Ask your Companion about this" (the page travels with the question), and a link to its chapter.
+
+- **Words.** `src/content/appendix_pages.json`. `body` is the manuscript's own text, word for word. `words` writes out what is inside a picture ("In words"), so it can be read on a phone and found by search; it was typed from the pictures. `src/build_appendix.py` rebuilds the file from an export of the manuscript (see its first lines). To change one entry by hand, edit the JSON and run `python3 src/build.py`.
+- **Pictures.** `public/appendix/<id>.webp` (about 1500 px wide) and `t-<id>.webp` (the small one in lists). Tapping a picture opens it large; "Larger" lets it be moved around.
+- **Tables.** A real table on a wide screen. On a phone each row becomes a small block with the column names above the values.
+- **Search.** The "Appendix" filter finds pages by title and by the words inside them, with the glossary terms after.
+- **The Companion** is told the list of pages and what each picture says (`apCorpus`), and can end a reply with `[[page:<id>]]`, which the app turns into a button.
+- **Left out on purpose:** the "Forty Entrusted Virtues" picture in Chapter 12 (it has the old numbering and "Racing to the Good"; the Virtues screen is the list), and two citations in "Other writers and voices" whose titles name what the app never draws on (a BMJ study with "Yoga Mantras" in its title, and the NCCIH page "Meditation and Mindfulness"). `src/build.py` stops if an appendix page carries a name from the `BANNED` list in `src/build_kb.py`.
+
 ## Search (December 16)
 
 `src/views_search.js`. Search runs when the Search button or Return is pressed, not as you type.
 
 - **Word search, on the device.** Words in any order and in their other forms (`sstem`: "traces" finds "trace", "left" finds "leave", "God" finds "Allah"), ranked by how much of the query is present, how close the words sit, and an exact-phrase bonus (`sscore`). The Qur'an is indexed once per visit (`quranIndex`).
 - **Best matches, by meaning.** One quick-tier AI call (`searchAI`) returns verse references, related words, virtue numbers and chapter numbers. Only the typed words are sent. References are checked against the app's Qur'an and the verse text shown is always the app's own. Related words widen the word search (shown as "related words"), which is how journal entries are found by meaning without leaving the device. The call counts toward the person's daily Companion limit.
-- **Filters.** All, Qur'an, Book, Journal and chats, Virtues, Glossary (`S.sf`).
+- **Filters.** All, Qur'an, Book, Journal and chats, Virtues, Appendix, Religious centers (`S.sf`).
 - **When nothing is close**, a card offers a new entry that asks the Companion to find it, with the question already written. The same offer sits at the bottom of every result list.
 
 ## Pictures on an entry
@@ -146,8 +168,8 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 
 - The folder button in the header (right of Search) opens Folders (`src/views_folders.js`).
 - Standard folders cannot be changed and are worked out from what already exists:
-  - My Life: journal entries, gratitude lists (journal step 2), self-awareness (steps 3 and 4), tasks (step 5, with finished ones), intentions and faithful responses, media (every picture, linked to its entry).
-  - Reflections, Questions and Bookmarks: Qur'an, Entrusted Book, Virtues, Prayers, Remembrance, and Meditations. A chat lands here from the page it was written on (`fDomain`).
+  - My Life: Journal Entries, My Gratitude Lists (journal step 2), Self-Awareness (steps 3 and 4), My Tasks (step 5, with finished ones), My Intentions, My Media and Images (every picture, linked to its entry), and last, My Pins: everything pinned anywhere in the app, chats and pages alike.
+  - Reflections, Questions and Bookmarks: Qur'an, Entrusted Book, Virtues, Prayers, Remembrance, and Meditations, My Community and Events, Giving and Charity. A chat lands here from the page it was written on (`fDomain`): a Community search under My Community and Events, a giving chat under Giving and Charity. Saved campaigns, places and parts of Community land in the same two folders; saved appendix pages land in Entrusted Book.
 - My Folders: Saved for Later, the person's own folders, Archived Chats.
   - A chat sits in one folder at a time (`e.folder`). File it from the folder icon under a reply, the "Add to folder" button on the entry card, the three-dot menu, or the folder button in the New entry box.
   - Folders can be renamed, pinned, deleted (their chats are kept) and ordered by last filed or by hand.
@@ -220,10 +242,33 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 
 The header runs Home, Folders, Community, Search, Profile. Community (`#community`, `src/views_community.js`) has four parts.
 
-1. **My primary mosque** (or church, synagogue, place of worship, by the person's faith). For Muslims, and for people who have not set a faith, it comes from the app's own directory (`public/data/centers.json`, 13,522 mosques, Islamic centers and schools): up to five within about 25 miles of the place in the profile are suggested, and one box searches by name, other listed name or city as the person types. The by-hand form shows only when nothing matches. Other faiths search by name or address through OpenStreetMap (`GET /api/community/places`), or add theirs by hand. Kept in the profile as `center`, and shown at the top of the page and in the Profile. "See its programs and events" looks them up when asked (`POST /api/community/center`) and keeps the answer three days for everyone who chose that place.
+1. **My primary mosque** (or church, synagogue, place of worship, by the person's faith). For Muslims, and for people who have not set a faith, it comes from the app's own directory (`public/data/centers.json`, 13,522 mosques, Islamic centers and schools): up to five within about 25 miles of the place in the profile are suggested, and one box searches by name, other listed name or city as the person types. The by-hand form shows only when nothing matches. Other faiths search by name or address through OpenStreetMap (`GET /api/community/places`), or add theirs by hand. Kept in the profile as `center`, and shown at the top of the page and in the Profile. Its programs, events and activities show under it without a tap (see "The master list of places" below).
 2. **News and announcements.** Written in `/admin.html`, stored in `app_news`, read at `GET /api/news`. A dot on the Community button shows until the person has opened the page.
 3. **Find events and activities in your community.** A short call from the Qur'an to take part, then a button that opens the entry box with the question already written. Sending it makes a chat entry (`mode: "local"`) that is answered by `POST /api/community/find`: a map first, a few plain sentences, then a card for each place with address, phone, hours, Friday prayer, programs, and Map, Website, Call and Give links. Follow-up questions go to the same search.
-4. **Give to charity.** The person's own mosque (its donation page when the lookup found one), then the LaunchGood campaigns an admin chose in `/admin.html` (`app_charity`). Giving happens on the organisation's page or on LaunchGood, never in the app.
+4. **Give to charity.** The person's own mosque (its donation page when the lookup found one), a button "Find charities and causes to give to" (see "Ways to give" below), then the LaunchGood campaigns an admin chose in `/admin.html` (`app_charity`). Giving happens on the organisation's page or on LaunchGood, never in the app.
+
+Each of the four parts, and each campaign card, carries the pin and save icons. A saved part opens Community at that part (`#community-center`, `#community-news`, `#community-find`, `#community-give`). Pinned ones show in a "Pinned" card under the person's own place.
+
+### The master list of places (December 19)
+
+What was found about a place (its programs, events and activities) is kept once for everyone, in the table `app_centers`: one row per place, keyed by its directory id (`kb:<id>`) or, for a place typed in by hand, by its name and address.
+
+- **Reading costs nothing.** Opening Community or a place's page reads the row (`GET /api/community/center`). No search, no AI.
+- **The web is searched only** when a place has no row yet (the first time anyone chooses it or asks for its programs), when a member presses Refresh, and when an admin refreshes it. `POST /api/community/center` does this; two people opening the same new place share one search.
+- **Choosing a place looks it up at once**, with no second tap, and says what it is doing: "Checking the latest events, programs and activities at …".
+- **Refresh and the date** sit at the top of what was found ("Revised Dec 19, 2026"). A member can refresh a place once in `CENTER_REFRESH_HOURS` (24 by default); a second try the same day shows the saved record and says when it can be checked again. A search counts toward the person's daily local-search limit.
+- **Admin page**: "Mosques and centers: programs and events (the master list)" lists every row with how many times it was chosen, when it was last checked, and Refresh and Remove buttons (`/api/admin/centers`). There is no automatic weekly refresh yet: nothing spends AI unless someone asks.
+- The person's own place also keeps the newest record on their profile (`center.info`), so it shows the moment the page opens.
+
+### Ways to give (December 19)
+
+"Find charities and causes to give to" (Community, and the "Ways to give" chip on Home) opens the entry box with the question written. Sending it makes a chat (`mode: "give"`) answered by `POST /api/community/give`:
+
+1. The person's own place first, then up to five others near the place in their profile, from the app's directory, each with its Give link when the directory has one, its website, and a link to its page in the app.
+2. Campaigns from LaunchGood's search: for the causes the person named, and on the first question also for their own place's name and their town.
+3. The campaigns the Entrusted team chose in `/admin.html`.
+
+Nothing in the answer is written from memory. The quick AI model is used only to turn the person's words into one to three search terms (their own words are used if the AI is unavailable). Follow-up questions ("what about orphans?") search LaunchGood again. These chats are filed under Giving and Charity.
 
 ### What the local search needs
 
@@ -240,6 +285,12 @@ The header runs Home, Folders, Community, Search, Profile. Community (`#communit
 ### Checking
 
 `/api/community/status` shows whether local search and LaunchGood are connected and the last error from each. No keys.
+
+### A place's own page (December 19)
+
+Search has a "Religious centers" filter. Before anything is typed it lists the places near the profile's location; typing searches the directory by name, other listed name or city. A result opens `#center-<id>` (`viewCenter` in `src/views_centers.js`): directions, website, call, email (when the directory has one), events calendar, give; its saved programs and events, or a button to look them up; "Ask a question about it" (a Community chat with the place named); "Make this my primary mosque"; and the pin, folder and save icons. A center search uses no AI.
+
+The directory has no email column today. `src/build_centers.py` reads a column named Email, Email address or Contact email when the sheet has one.
 
 ### Prayers
 

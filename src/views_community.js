@@ -3,6 +3,7 @@
    and giving. Announcements, place search, local search and campaigns all come from this app's server;
    Claude's preview has no server, so those parts say so there. */
 var COMM = { news: null, newsAt: 0, charity: null, res: null, msg: "", busy: "", form: false, info: null };
+var cOn = () => /^community(-|$)/.test(route());
 var cFaith = () => persona().faith || "";
 var cWord = () => ({ muslim: "mosque", christian: "church", jewish: "synagogue" })[cFaith()] || "place of worship";
 var cPl = () => ({ muslim: "mosques", christian: "churches", jewish: "synagogues" })[cFaith()] || "places of worship";
@@ -14,19 +15,22 @@ var cWhen = t => new Date(t).toLocaleDateString(undefined, { month: "short", day
 var cHost = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return "website"; } };
 
 /* ---------- the directory of mosques, Islamic centers and schools (public/data/centers.json, built from the knowledge-base sheet) ---------- */
-var CENTERS = null, CENTERS_BUSY = false;
+var CENTERS = null, CENTERS_BUSY = null;
 /* so "Canton Michigan" finds what the directory lists under MI */
 var US_ST = { AL: "alabama", AK: "alaska", AZ: "arizona", AR: "arkansas", CA: "california", CO: "colorado", CT: "connecticut", DE: "delaware", DC: "district of columbia washington", FL: "florida", GA: "georgia", HI: "hawaii", ID: "idaho", IL: "illinois", IN: "indiana", IA: "iowa", KS: "kansas", KY: "kentucky", LA: "louisiana", ME: "maine", MD: "maryland", MA: "massachusetts", MI: "michigan", MN: "minnesota", MS: "mississippi", MO: "missouri", MT: "montana", NE: "nebraska", NV: "nevada", NH: "new hampshire", NJ: "new jersey", NM: "new mexico", NY: "new york", NC: "north carolina", ND: "north dakota", OH: "ohio", OK: "oklahoma", OR: "oregon", PA: "pennsylvania", RI: "rhode island", SC: "south carolina", SD: "south dakota", TN: "tennessee", TX: "texas", UT: "utah", VT: "vermont", VA: "virginia", WA: "washington", WV: "west virginia", WI: "wisconsin", WY: "wyoming" };
 var cKB = () => cFaith() === "muslim" || !cFaith(); /* the directory holds Muslim places; other faiths search the map service or add theirs by hand */
 var cFold = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
-async function loadCenters() {
-  if (CENTERS || CENTERS_BUSY) return; CENTERS_BUSY = true;
-  try {
-    const d = await (await fetch("data/centers.json")).json(), T = d.types || [];
-    CENTERS = d.rows.map(r => ({ id: r[0], name: r[1], alt: r[2], city: r[3], region: r[4], cc: r[5], kind: T[r[6]] || "", lat: r[7], lng: r[8], street: r[9], postal: r[10], website: r[11], phone: r[12], donate: r[13], events: r[14],
-      n: cFold(r[1]), a: cFold(r[2]), key: cFold([r[1], r[2], r[3], r[4], r[5] === "US" ? US_ST[r[4]] || "" : ""].join(" ")) }));
-  } catch (e) { CENTERS = []; }
-  CENTERS_BUSY = false; if (route() === "community") render();
+function loadCenters() {
+  if (CENTERS) return Promise.resolve(CENTERS); if (CENTERS_BUSY) return CENTERS_BUSY;
+  return (CENTERS_BUSY = (async () => {
+    try {
+      const d = await (await fetch("data/centers.json")).json(), T = d.types || [];
+      CENTERS = d.rows.map(r => ({ id: r[0], name: r[1], alt: r[2], city: r[3], region: r[4], cc: r[5], kind: T[r[6]] || "", lat: r[7], lng: r[8], street: r[9], postal: r[10], website: r[11], phone: r[12], donate: r[13], events: r[14], email: r[15] || "",
+        n: cFold(r[1]), a: cFold(r[2]), key: cFold([r[1], r[2], r[3], r[4], r[5] === "US" ? US_ST[r[4]] || "" : ""].join(" ")) }));
+    } catch (e) { CENTERS = []; }
+    CENTERS_BUSY = null; if (cOn() || /^center-/.test(route()) || (route() === "search" && S.sf === "centers" && !S.sq)) render();
+    return CENTERS;
+  })());
 }
 function cKm(a, b) { const R = 6371, t = Math.PI / 180, dLat = (b.lat - a.lat) * t, dLng = (b.lng - a.lng) * t, x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
 var cHere = () => { const l = S.profile.loc; return l && l.lat != null && l.lng != null ? { lat: +l.lat, lng: +l.lng } : null; };
@@ -64,33 +68,31 @@ async function commLoad(force) {
   if (force || !COMM.news || Date.now() - COMM.newsAt > 10 * 60e3) {
     COMM.loading = true;
     try { COMM.news = (await APP_PLATFORM.api("GET", "/api/news")).news || []; } catch (e) { COMM.news = COMM.news || []; }
-    COMM.newsAt = Date.now(); COMM.loading = false; commDot(); if (route() === "community") render();
+    COMM.newsAt = Date.now(); COMM.loading = false; commDot(); if (cOn()) render();
   }
 }
 async function commCharity() {
   if (!window.APP_PLATFORM || COMM.charity || COMM.cbusy) return; COMM.cbusy = true;
   try { COMM.charity = (await APP_PLATFORM.api("GET", "/api/charity")).campaigns || []; } catch (e) { COMM.charity = []; }
-  if (route() === "community") render();
+  if (cOn()) render();
 }
 var commUnread = () => { const n = COMM.news && COMM.news[0] && Math.max(...COMM.news.map(x => +new Date(x.at))); return !!n && n > (S.profile.newsSeen || 0); };
 function commDot() { const b = document.querySelector('header.top a[href="#community"]'); if (b) b.classList.toggle("dot", commUnread()); }
 function wireCommunity() {
   commLoad(); commCharity(); if (cKB() && (!S.profile.center || COMM.form)) loadCenters();
-  if (commUnread()) { const n = Math.max(...COMM.news.map(x => +new Date(x.at))); setTimeout(() => { if (route() === "community") { S.profile.newsSeen = n; Store.putProfile({ newsSeen: n }).catch(() => {}); commDot(); } }, 2500); }
+  const mine = S.profile.center; if (mine && mine.name && !COMM.form) cInfoGet(mine, { auto: true, mine: true });
+  if (!COMM.opened) { COMM.opened = true; const sec = (route().match(/^community-(\w+)$/) || [])[1]; if (sec) cJump(sec); } /* a section's own address, opened from a link: later moves are handled on hashchange */
+  if (commUnread()) { const n = Math.max(...COMM.news.map(x => +new Date(x.at))); setTimeout(() => { if (cOn()) { S.profile.newsSeen = n; Store.putProfile({ newsSeen: n }).catch(() => {}); commDot(); } }, 2500); }
 }
 
 /* ---------- 2. my primary place of worship (the header of the page) ---------- */
 function centerCard() {
   const c = S.profile.center, w = cWord();
   if (c && c.name && !COMM.form) {
-    const info = c.info, stale = !info || Date.now() - info.at > 3 * 864e5;
-    return `<section class="card fcol" id="center" style="gap:10px"><div class="row" style="align-items:flex-start"><span class="sp"><span class="kick">My primary ${esc(w)}</span>
-      <span class="serif" style="display:block;font-size:24px;line-height:1.2;color:var(--ink);margin-top:2px">${esc(c.name)}</span>${c.address ? `<span class="muted small" style="display:block;margin-top:2px">${esc(c.address)}</span>` : ""}</span>
-      <button class="mini" data-act="comm-change">Change</button></div>
-      <div class="chips"><a class="chip" href="${esc(cMapLink([c.name, c.address].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">${svg("pin", 13)} Directions</a>${c.website ? `<a class="chip" href="${esc(c.website)}" target="_blank" rel="noopener">Website</a>` : ""}${c.phone ? `<a class="chip" href="tel:${esc(c.phone.replace(/[^\d+]/g, ""))}">Call</a>` : ""}${c.events ? `<a class="chip" href="${esc(c.events)}" target="_blank" rel="noopener">Events calendar</a>` : ""}${c.donate ? `<a class="chip gold" href="${esc(c.donate)}" target="_blank" rel="noopener">Give</a>` : ""}</div>
-      ${info ? centerInfo(info) : ""}
-      ${COMM.busy === "center" ? `<p class="muted dots">Looking up what is happening there</p>` : window.APP_PLATFORM ? `<button class="btn sec" data-act="comm-events">${info ? (stale ? "Check again for programs and events" : "Refresh") : "See its programs and events"}</button>` : `<p class="muted small">Programs and events are looked up in the published app, not in this preview.</p>`}
-      ${COMM.msg && COMM.busy !== "center" ? `<p class="muted small">${esc(COMM.msg)}</p>` : ""}</section>`;
+    return `<section class="card fcol csec" id="center" style="gap:10px"><div class="row" style="align-items:center;gap:4px"><p class="kick sp">My primary ${esc(w)}</p>${markIcons("community-center", " sm")}</div>
+      <div><span class="serif" style="display:block;font-size:24px;line-height:1.2;color:var(--ink)">${esc(c.name)}</span>${c.address ? `<span class="muted small" style="display:block;margin-top:2px">${esc(c.address)}</span>` : ""}</div>
+      <div class="chips">${placeChips(c)}<button class="chip out" data-act="comm-change">Change</button></div>
+      ${centerInfoBox(c, true)}</section>`;
   }
   const keep = S.profile.center && COMM.form ? `<button class="mini" data-act="comm-cancel" style="align-self:flex-start">Keep ${esc(S.profile.center.name)}</button>` : "";
   if (cKB()) {
@@ -111,12 +113,6 @@ function centerCard() {
     ${!window.APP_PLATFORM || (res && !res.length) ? `${res ? `<p class="muted small">${esc(COMM.msg || "Nothing was found under that name. Try the street address, or add yours here.")}</p>` : ""}${manualForm("")}` : ""}
     ${keep}</section>`;
 }
-function centerInfo(info) {
-  const p = info.place || {};
-  if (!info.text && !p.friday && !p.hours && !(p.programs || []).length) return "";
-  return `<div class="soft fcol" style="gap:6px">${info.text ? `<p>${esc(info.text)}</p>` : ""}${placeFacts(p)}
-    <p class="muted small">Looked up on the web ${esc(cWhen(info.at))}. Details can change, so call or check the website before you go.</p></div>`;
-}
 function placeFacts(p) {
   const row = (k, v) => v ? `<p class="small"><b style="color:var(--ink)">${k}</b> ${v}</p>` : "";
   return `${row("Friday prayer", esc(p.friday || ""))}${row("Hours", esc(p.hours || ""))}${(p.programs || []).length ? `<div><p class="small"><b style="color:var(--ink)">Programs and events</b></p><ul class="small" style="margin:4px 0 0;padding-left:18px">${p.programs.map(g => `<li>${esc(g.what)}${g.when ? ` <span class="muted">· ${esc(g.when)}</span>` : ""}</li>`).join("")}</ul></div>` : ""}`;
@@ -125,7 +121,7 @@ function placeFacts(p) {
 /* ---------- 1. news and announcements ---------- */
 function newsSection() {
   const n = COMM.news;
-  return `<section class="card fcol" id="news" style="gap:4px"><p class="kick">News and announcements</p><p class="muted small" style="margin-bottom:6px">Updates on Entrusted and this app from the team.</p>
+  return `<section class="card fcol csec" id="news" style="gap:4px"><div class="row" style="align-items:center;gap:4px"><p class="kick sp">News and announcements</p>${markIcons("community-news", " sm")}</div><p class="muted small" style="margin-bottom:6px">Updates on Entrusted and this app from the team.</p>
     ${!window.APP_PLATFORM ? `<p class="muted small">Announcements show in the published app.</p>` : !n ? `<p class="muted dots">Opening</p>` : !n.length ? `<p class="muted small">Nothing new yet. Announcements will appear here.</p>`
       : n.map(x => `<article style="border-top:1px solid var(--line);padding:10px 0"><p class="muted small">${x.pinned ? "Pinned · " : ""}${esc(cWhen(x.at))}</p><p style="font-weight:600;color:var(--ink);margin-top:2px">${esc(x.title)}</p>
         ${String(x.body || "").split(/\n{2,}/).filter(t => t.trim()).map(t => `<p style="margin-top:6px">${esc(t.trim()).replace(/\n/g, "<br>")}</p>`).join("")}
@@ -139,7 +135,7 @@ function localPrompt() {
 }
 function findSection() {
   const near = cNear();
-  return `<section class="card fcol" id="find" style="gap:10px"><p class="kick">Find events and activities in your community</p>
+  return `<section class="card fcol csec" id="find" style="gap:10px"><div class="row" style="align-items:center;gap:4px"><p class="kick sp">Find events and activities in your community</p>${markIcons("community-find", " sm")}</div>
     <p>Faith is lived with people. The Qur’an tells us to hold together and not divide (3:103), to help one another in what is good (5:2), and to come to know one another (49:13). So go. Show up, meet people, and serve beside them. Ask your Companion what is happening near you and where to begin.</p>
     <button class="btn" data-act="comm-find">${svg("search", 16)} Find events and activities in your community</button>
     <p class="muted small">This opens a chat with the question already written. Change anything you like before you send it. ${near ? "" : `<a class="vref" href="#place">Add your location</a> so it can look near you. `}Like any chat, you can keep asking, save it, file it and share it.</p></section>`;
@@ -147,31 +143,28 @@ function findSection() {
 
 /* ---------- 4. give to charity ---------- */
 function charitySection() {
-  const c = S.profile.center, list = COMM.charity, w = cWord();
-  const money = (v, cur) => { try { return new Intl.NumberFormat(undefined, { style: "currency", currency: cur || "USD", maximumFractionDigits: 0 }).format(v); } catch (e) { return Math.round(v).toLocaleString(); } };
-  return `<section class="card fcol" id="give" style="gap:10px"><div><p class="kick">Give to charity</p>
+  const c = S.profile.center, list = COMM.charity, w = cWord(), near = cNear();
+  return `<section class="card fcol csec" id="give" style="gap:10px"><div><div class="row" style="align-items:center;gap:4px"><p class="kick sp">Give to charity</p>${markIcons("community-give", " sm")}</div>
     <p style="margin-top:4px">What we have been given is a trust, and part of carrying it is giving from it. The Qur’an ties faith to giving again and again (2:177, 2:261).</p></div>
     <div class="soft fcol" style="gap:6px"><p style="font-weight:600;color:var(--ink)">Your ${esc(w)}</p>
-      ${c && c.name ? (c.donate ? `<p class="small">Give to ${esc(c.name)} on its own donation page.</p><a class="btn sec" href="${esc(c.donate)}" target="_blank" rel="noopener">Give to ${esc(c.name)}</a>` : c.website ? `<p class="small">Open ${esc(c.name)}’s website to find its donation page.${window.APP_PLATFORM ? " “See its programs and events” above also looks for it." : ""}</p><a class="btn sec" href="${esc(c.website)}" target="_blank" rel="noopener">Open ${esc(cHost(c.website))}</a>` : `<p class="small">Use “See its programs and events” above to look for ${esc(c.name)}’s donation page.</p>`)
+      ${c && c.name ? (c.donate ? `<p class="small">Give to ${esc(c.name)} on its own donation page.</p><a class="btn sec" href="${esc(c.donate)}" target="_blank" rel="noopener">Give to ${esc(c.name)}</a>` : c.website ? `<p class="small">Open ${esc(c.name)}’s website to find its donation page.</p><a class="btn sec" href="${esc(c.website)}" target="_blank" rel="noopener">Open ${esc(cHost(c.website))}</a>` : `<p class="small">No donation page is listed for ${esc(c.name)} yet. Refresh its programs and events above and it will be linked here if one is found.</p>`)
         : `<p class="small">Choose your ${esc(w)} at the top of this page, and its donation page will be linked here when it can be found.</p>`}</div>
+    <button class="btn" data-act="comm-give">${svg("search", 16)} Find charities and causes to give to</button>
+    <p class="muted small">This opens a chat with the question already written. Change anything you like before you send it. ${near ? "" : `<a class="vref" href="#place">Add your location</a> so it can start with the ${esc(cPl())} near you. `}It lists your ${esc(w)}, others near you, and campaigns on LaunchGood. Name a cause and it will look for that.</p>
     <div><p style="font-weight:600;color:var(--ink)">Campaigns we are supporting</p>
     ${!window.APP_PLATFORM ? `<p class="muted small" style="margin-top:4px">Campaigns from LaunchGood show in the published app.</p>` : !list ? `<p class="muted dots">Opening</p>` : !list.length ? `<p class="muted small" style="margin-top:4px">No campaigns have been chosen yet.</p>`
-      : `<div class="fcol" style="gap:10px;margin-top:8px">${list.map(x => `<article class="lgc">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy">` : ""}<div class="fcol" style="gap:4px;padding:12px">
-          <p style="font-weight:600;color:var(--ink)">${esc(x.name)}</p>${x.org ? `<p class="muted small">${esc(x.org)}${x.country ? " · " + esc(x.country) : ""}${x.zakat ? " · Zakat-verified" : ""}</p>` : ""}
-          ${x.tagline ? `<p class="small">${esc(x.tagline)}</p>` : ""}${x.note ? `<p class="small" style="color:var(--ol800)">${esc(x.note)}</p>` : ""}
-          ${x.goal ? `<div class="lgbar" role="img" aria-label="${Math.min(100, x.pct == null ? Math.round(x.raised / x.goal * 100) : x.pct)} percent funded"><span style="width:${Math.min(100, x.pct == null ? Math.round(x.raised / x.goal * 100) : x.pct)}%"></span></div><p class="muted small">${esc(money(x.raised, x.currency))} raised of ${esc(money(x.goal, x.currency))}${x.daysLeft != null && x.daysLeft >= 0 ? ` · ${x.daysLeft} day${x.daysLeft === 1 ? "" : "s"} left` : ""}</p>` : ""}
-          <a class="btn sec" href="${esc(x.url)}" target="_blank" rel="noopener" style="margin-top:4px">Give on LaunchGood</a></div></article>`).join("")}</div>`}</div>
+      : `<div class="fcol" style="gap:10px;margin-top:8px">${list.map(x => lgCard(x)).join("")}</div>`}</div>
     <p class="muted small">You give on the organisation’s own page or on LaunchGood. Entrusted never handles your payment.</p></section>`;
 }
 function viewCommunity() {
-  return `${centerCard()}${newsSection()}${findSection()}${charitySection()}`;
+  return `${centerCard()}${typeof pinnedTop === "function" ? pinnedTop("community") : ""}${newsSection()}${findSection()}${charitySection()}`;
 }
 
 /* ---------- the local chat: an entry like any other, answered by a web search ---------- */
 async function saveLocal(text) {
   const near = cNear();
-  const en = { id: uid(), created: Date.now(), text, prompt: null, ctx: null, status: "ready", kind: "question", mode: "local", auto: true, themes: [], thread: [], title: `Events and activities${near ? " near " + (S.profile.loc.name || near) : " in my community"}`.slice(0, 80) };
-  S.draft = ""; S.draftPrompt = ""; S.draftKind = ""; S.wctx = null;
+  const en = { id: uid(), created: Date.now(), text, prompt: null, ctx: null, status: "ready", kind: "question", mode: "local", auto: true, themes: [], thread: [], title: (S.localTitle || `Events and activities${near ? " near " + (S.profile.loc.name || near) : " in my community"}`).slice(0, 80) };
+  S.draft = ""; S.draftPrompt = ""; S.draftKind = ""; S.wctx = null; S.localTitle = "";
   await Store.putEntry(en); location.hash = "#entry-" + en.id; localChat(en, null);
 }
 async function localChat(e, text) {
@@ -189,13 +182,14 @@ async function localChat(e, text) {
 }
 /* the map first, then the answer, then each place with what is needed to get there */
 function localMap(e, m) {
-  if (!m.places || !m.places.length) return "";
+  if (e.mode !== "local" || !m.places || !m.places.length) return "";
   const q = m.map || [m.places[0].name, m.places[0].address].filter(Boolean).join(", "), last = (e.thread || []).filter(x => x.places && x.places.length).pop() === m;
   const key = (window.APP_CONFIG || {}).mapsKey;
   return `<div class="lmapbox">${window.APP_PLATFORM && last ? `<iframe class="lmap" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map: ${esc(q)}" src="${key ? `https://www.google.com/maps/embed/v1/search?key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}` : `https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed`}"></iframe>` : ""}
     <a class="vref" href="${esc(cMapLink(q))}" target="_blank" rel="noopener">${svg("pin", 14)} Open this map in Google Maps</a></div>`;
 }
 function localCards(e, m) {
+  if (e.mode === "give") return giveCards(e, m);
   if (m.failed) return `<button class="mini" data-act="local-retry" data-id="${e.id}" style="margin-top:8px">Try again</button>`;
   if (!m.places || !m.places.length) return "";
   const mine = S.profile.center && S.profile.center.name;
@@ -212,8 +206,10 @@ var centerFrom = p => ({ name: p.name, address: p.address || "", website: p.webs
 
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='comm-'],[data-act='local-retry']"); if (!b || b.tagName === "FORM") return; const a = b.dataset.act; ev.preventDefault();
-  const re = () => { if (route() === "community") render(); };
-  if (a === "comm-find") { S.draftKind = "local"; S.draftPrompt = ""; S.wctx = null; S.draft = localPrompt(); S.jfresh = true; location.hash = "#write"; }
+  const re = () => { if (cOn()) render(); };
+  const chosen = msg => { toast(msg); const c = S.profile.center; if (c) cInfoLookup(c, { primary: true, mine: true }); re(); };
+  if (a === "comm-find") { const w = $("#w-text"); S.draftKind = "local"; S.draftPrompt = ""; S.wctx = null; S.localTitle = ""; S.draft = localPrompt(); if (route() === "write") { if (w) w.value = S.draft; render(); } else { S.jfresh = true; location.hash = "#write"; } }
+  else if (a === "comm-give") { const w = $("#w-text"); S.draftKind = "give"; S.draftPrompt = ""; S.wctx = null; S.draft = givePrompt(); if (route() === "write") { if (w) w.value = S.draft; render(); } else { S.jfresh = true; location.hash = "#write"; } }
   else if (a === "comm-change") { COMM.form = true; COMM.res = null; COMM.msg = ""; COMM.q = ""; re(); }
   else if (a === "comm-cancel") { COMM.form = false; COMM.res = null; re(); }
   else if (a === "comm-search") {
@@ -225,30 +221,20 @@ document.addEventListener("click", async ev => {
   }
   else if (a === "comm-kpick") {
     const c = (CENTERS || []).find(x => x.id === b.dataset.id); if (!c) return; COMM.form = false; COMM.q = ""; COMM.msg = "";
-    await Store.putProfile({ center: centerFrom({ ...c, address: [c.street, c.city, [c.region, c.postal].filter(Boolean).join(" ")].filter(Boolean).join(", ") }) }); toast(`${c.name} is now your ${cWord()}.`); re();
+    await Store.putProfile({ center: centerFrom(centerPlace(c)) }); chosen(`${c.name} is now your ${cWord()}.`);
   }
-  else if (a === "comm-pick") { const p = (COMM.res || [])[+b.dataset.i]; if (!p) return; COMM.form = false; COMM.res = null; COMM.msg = ""; await Store.putProfile({ center: centerFrom(p) }); toast(`${p.name} is now your ${cWord()}.`); re(); }
+  else if (a === "comm-pick") { const p = (COMM.res || [])[+b.dataset.i]; if (!p) return; COMM.form = false; COMM.res = null; COMM.msg = ""; await Store.putProfile({ center: centerFrom(p) }); chosen(`${p.name} is now your ${cWord()}.`); }
   else if (a === "comm-manual") {
     const name = (($("#comm-name") || {}).value || "").trim().slice(0, 120), addr = (($("#comm-addr") || {}).value || "").trim().slice(0, 200); let web = (($("#comm-web") || {}).value || "").trim();
     if (!name) { toast("Give it a name first."); return; }
     if (web && !/^https?:\/\//i.test(web)) web = "https://" + web; try { web = web ? new URL(web).href : ""; } catch (e) { web = ""; }
-    COMM.form = false; COMM.res = null; COMM.q = ""; await Store.putProfile({ center: centerFrom({ name, address: addr, website: web }) }); toast(`${name} is now your ${cWord()}.`); re();
+    COMM.form = false; COMM.res = null; COMM.q = ""; await Store.putProfile({ center: centerFrom({ name, address: addr, website: web }) }); chosen(`${name} is now your ${cWord()}.`);
   }
   else if (a === "comm-mine") {
     const e = S.entries.find(x => x.id === b.dataset.id), m = e && (e.thread || []).find(x => String(x.t) === b.dataset.t), p = m && (m.places || [])[+b.dataset.i]; if (!p) return;
-    await Store.putProfile({ center: { ...centerFrom(p), info: { at: m.t, text: "", place: { friday: p.friday, hours: p.hours, programs: p.programs || [] } } } }); toast(`${p.name} is now your ${cWord()}. It is at the top of Community.`); render();
+    await Store.putProfile({ center: { ...centerFrom(p), info: { at: m.t, text: "", place: { friday: p.friday, hours: p.hours, programs: p.programs || [] } } } }); toast(`${p.name} is now your ${cWord()}. It is at the top of Community.`); cInfoLookup(S.profile.center, { primary: true, mine: true }); render();
   }
-  else if (a === "comm-events") {
-    const c = S.profile.center; if (!c || COMM.busy) return; COMM.busy = "center"; COMM.msg = ""; re();
-    try {
-      const p = persona(), d = await APP_PLATFORM.api("POST", "/api/community/center", { name: c.name, address: c.address, website: c.website, loc: cLoc(), faith: (FAITHS.find(f => f[0] === p.faith) || [])[1] || "", branch: p.branch && p.branch !== p.faith ? p.branch : "" });
-      const pl = (d.places || []).find(x => x.name.toLowerCase().includes(c.name.toLowerCase().slice(0, 12)) || c.name.toLowerCase().includes(x.name.toLowerCase().slice(0, 12))) || (d.places || [])[0];
-      if (pl) await Store.putProfile({ center: { ...c, website: c.website || pl.website || "", phone: c.phone || pl.phone || "", address: c.address || pl.address || "", donate: pl.donate || c.donate || "", info: { at: Date.now(), text: d.text || "", place: { friday: pl.friday, hours: pl.hours, programs: pl.programs || [] } } } });
-      else COMM.msg = d.text || "Nothing certain was found for it on the web. Its website is the best place to look.";
-    } catch (e) { COMM.msg = (e && e.message) || "The lookup couldn’t be finished just now."; }
-    COMM.busy = ""; re();
-  }
-  else if (a === "local-retry") { const e = S.entries.find(x => x.id === b.dataset.id); if (!e || S.busy[e.id]) return; e.thread = (e.thread || []).filter(m => !m.failed); localChat(e, null); }
+  else if (a === "local-retry") { const e = S.entries.find(x => x.id === b.dataset.id); if (!e || S.busy[e.id]) return; e.thread = (e.thread || []).filter(m => !m.failed); (e.mode === "give" ? giveChat : localChat)(e, null); }
 });
 /* the directory is on the device, so it answers as the person types */
 document.addEventListener("input", ev => { if (!ev.target || ev.target.id !== "comm-q" || !cKB()) return; COMM.q = ev.target.value; clearTimeout(COMM.t); COMM.t = setTimeout(() => { const box = $("#comm-res"); if (box) box.innerHTML = centerResults(); }, 140); });

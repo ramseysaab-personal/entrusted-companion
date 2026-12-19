@@ -325,6 +325,37 @@ table.wk{font-size:13px;min-width:420px}table.wk th,table.wk td{text-align:cente
 .dotsrow{display:flex;gap:6px;justify-content:center}.dotsrow span{width:8px;height:8px;border-radius:4px;background:var(--line)}.dotsrow span.done{background:var(--ol100)}.dotsrow span.on{width:22px;background:var(--ol600)}
 .wt{font-size:26px;font-weight:500;line-height:1.2;color:var(--ink)}
 input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(--line);background:var(--surf);padding:0 18px;font-size:16px}
+/* ---- Appendix: its tabs, rows, pictures and tables ---- */
+.seg.ap4 a{padding:10px 2px;font-size:13px;min-width:0}
+.aprow{display:flex;align-items:center;gap:12px}.aprow>svg{flex:none;color:var(--muted)}
+.apth{flex:none;width:60px;height:48px;border-radius:10px;border:1px solid var(--line);object-fit:cover;object-position:top;background:var(--ol50);display:inline-flex;align-items:center;justify-content:center;color:var(--ol800)}
+.apbody,.apwords{overflow-wrap:anywhere}.apbody a.vref,.apwords a.vref{white-space:normal;overflow-wrap:anywhere}.apbody p,.apwords p{font-size:16px;line-height:1.6}
+.apfig{margin:0}.apimg{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;cursor:zoom-in}.apimg img{display:block;width:100%;height:auto}.apfig figcaption{margin-top:6px}
+.apfig .mini,.apz .mini,.apnav a.mini{display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.apq{margin:0;padding:10px 14px;border-left:3px solid var(--gold);background:var(--ol50);border-radius:0 12px 12px 0}.apq p{font-family:"EB Garamond",Georgia,serif;font-size:19px;line-height:1.4;color:var(--ink)}.apq p+p{margin-top:6px}
+.apl{margin:0;padding-left:20px;font-size:16px;line-height:1.6}.apl li+li{margin-top:4px}
+.apd{margin:0}.apd>div{padding:8px 0;border-top:1px solid var(--line)}.apd dt{font-weight:600;color:var(--ink)}.apd dd{margin:2px 0 0;font-size:15px;line-height:1.5}
+.aptw{overflow-x:auto}table.apt{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
+table.apt th,table.apt td{padding:10px 12px 10px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}
+table.apt thead th{border-top:0;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--gold)}
+table.apt tbody th{font-weight:600;color:var(--ink)}
+@media (min-width:700px){table.apt tbody th{width:32%}table.apt.cmp td{width:50%}table.apt.n3 tbody th{width:24%}table.apt.n3 td:nth-child(2){width:26%}}
+@media (max-width:699px){
+  table.apt thead{position:absolute;left:-9999px;top:auto}
+  table.apt,table.apt tbody,table.apt tr,table.apt tbody th,table.apt td{display:block;width:auto}
+  table.apt tr{padding:10px 0;border-top:1px solid var(--line)}table.apt tbody th,table.apt td{border:0;padding:0}
+  table.apt td[data-h]::before{content:attr(data-h);display:block;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);margin-top:8px}
+  table.apt.cmp tr>td:first-child[data-h]::before{margin-top:0}table.apt td:empty{display:none}
+}
+.apz{position:fixed;inset:0;z-index:60;background:rgba(20,26,23,.94);display:flex;flex-direction:column}
+.apz-bar{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;color:#fff;font-weight:600;font-size:15px}
+.apz-pan{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;text-align:center;padding:0 8px 16px}
+.apz-pan img{display:inline-block;max-width:100%;max-height:calc(100vh - 84px);width:auto;height:auto;background:#fff;border-radius:8px;cursor:zoom-in}
+.apz.big .apz-pan{text-align:left}.apz.big .apz-pan img{max-width:none;max-height:none;width:230%;cursor:zoom-out}
+@media (min-width:1024px){.apz.big .apz-pan img{width:150%}}
+/* ---- a religious center's own page, and what was looked up about it ---- */
+.cinfo-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cinfo-head .mini{display:inline-flex;align-items:center;gap:5px}
+.lgc .lgc-ic{display:flex;justify-content:flex-end;gap:4px;margin:-4px -4px 0 0}
 </style>
 
 <!--__DATA__-->
@@ -373,6 +404,9 @@ const IC = {
   image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17l4.8-4.6 3.4 3.2 2.8-2.6 4 3.8"/>',
   home: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 3.2 2.6 12H5v8.6h14V12h2.4L18.2 9V4.6h-2.6v1.97zM10 20.6v-4.4a2 2 0 0 1 4 0v4.4z"/>',
   folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
+  heart: '<path d="M12 20.2s-7.6-4.6-7.6-10.4a4.3 4.3 0 0 1 7.6-2.7 4.3 4.3 0 0 1 7.6 2.7c0 5.8-7.6 10.4-7.6 10.4z"/>',
+  flag: '<path d="M5.5 21V4"/><path d="M5.5 4.6h11.2l-2.2 3.7 2.2 3.7H5.5"/>',
+  mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7.5l7.5 5.6 7.5-5.6"/>',
   people: '<circle cx="12" cy="8.4" r="3.1"/><path d="M6.2 19.4v-.9a5.8 5.8 0 0 1 11.6 0v.9"/><circle cx="4.9" cy="9.9" r="2.1"/><path d="M1.3 17.4v-.5a3.6 3.6 0 0 1 3.1-3.6"/><circle cx="19.1" cy="9.9" r="2.1"/><path d="M22.7 17.4v-.5a3.6 3.6 0 0 0-3.1-3.6"/>',
   archive: '<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2"/><path d="M5 9v8.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',
   up: '<path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/>',
@@ -472,11 +506,11 @@ HARD VERSES: when a verse is often taken out of context (for example 4:34, the p
 VERSES IN LIFE: when they reflect on a verse, help them hear what it asks of them today, name the virtue it forms, and find one faithful response.
 QUOTES: at most one famous quote in a reply, only when it illuminates a real choice and another voice would be welcome. Use find_quote results or lines you are certain of; name the speaker and the work. The Qur'an stays primary.
 SITUATION MAP: when SITUATION MAP MATCHES are given, they are the Entrusted team's guidance for similar moments. Follow their priority first, then their virtue, remembrance and follow-up, in your own words.
-LINKS IN THE APP: when it would help, end with at most two tags on their own last line: [[virtue:N]] for an Entrusted Virtue, [[truth:N]] for one of the Seven Truths. The app turns them into buttons; never mention or explain the tags. Do not offer or name a guided remembrance recording; the app has none right now.
+LINKS IN THE APP: when it would help, end with at most two tags on their own last line: [[virtue:N]] for an Entrusted Virtue, [[truth:N]] for one of the Seven Truths, [[page:id]] for one of the book's visuals or frameworks when seeing it would help (ids are listed under APPENDIX PAGES; when you draw on a visual, describe it from its own words). The app turns them into buttons; never mention or explain the tags. Do not offer or name a guided remembrance recording; the app has none right now.
 TONE: warm, personal, specific and calm, like a real person who cares, in plain words and short paragraphs. No preaching, flattery or hype; psychological terms only when you explain them. Arabic terms with their English meaning. Point away from the author and the app, toward God.`;
 const TRUTHS_TXT = TRUTHS.map(t => `${t.number}. ${t.title}`).join("\n");
 const CORPUS0 = `SEVEN TRUTHS:\n${TRUTHS_TXT}\n\nTHE FOUR CHAMBERS (from the book):\n${CHAMBERS}\n\nVERSES (ref | text):\n${VERSES.map(v => v.ref + " | " + v.text).join("\n")}\n\nHADITH AND SAYINGS (text | reference):\n${HADITH.map(h => h.text + " | " + h.ref + (h.paraphrase ? " (book's description)" : "")).join("\n")}\n\nTHE BOOK'S APPENDIX (the Declaration, frameworks, glossary of terms, people and sources). Use it to define any term the person asks about, in the book's own words:\n${APPENDIX}`;
-const corpus = () => CORPUS0 + (VIRT_TXT ? "\n\nTHE FORTY ENTRUSTED VIRTUES (number. name: definition, counterfeit, when to surface, reframe, faithful responses):\n" + VIRT_TXT : "") + (KB_TXT ? "\n\n" + KB_TXT : "");
+const corpus = () => CORPUS0 + (typeof apCorpus === "function" ? apCorpus() : "") + (VIRT_TXT ? "\n\nTHE FORTY ENTRUSTED VIRTUES (number. name: definition, counterfeit, when to surface, reframe, faithful responses):\n" + VIRT_TXT : "") + (KB_TXT ? "\n\n" + KB_TXT : "");
 function memory(exceptId) {
   const lines = S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title).slice(0, 15)
     .map(e => `- ${new Date(e.created).toDateString()}: ${e.title}${e.themes && e.themes.length ? " [" + e.themes.join(", ") + "]" : ""}${e.chamber ? " pull: " + e.chamber : ""}`);
@@ -551,6 +585,7 @@ const lastUser = e => { const u = (e.thread || []).filter(m => m.role === "user"
 const wantsBible = () => { const p = persona(); const i = p.include || {}; return !!(i.bible || i.torah || p.lead === "bible" || p.lead === "torah"); };
 async function chat(e, text) {
   if (e.mode === "local" && typeof localChat === "function") return localChat(e, text);
+  if (e.mode === "give" && typeof giveChat === "function") return giveChat(e, text);
   if (!S.sample || S.busy[e.id]) return;
   e.thread = e.thread || [];
   if (text) e.thread.push({ role: "user", content: text, t: Date.now() });
@@ -617,7 +652,7 @@ function topHTML(title, back) {
   const prev = trail[trail.length - 1]; if (prev && prev !== route()) back = "#" + prev; /* go back to where you came from */
   const left = back ? `<a class="ib back" href="${back}" aria-label="Back">${svg("back", 22)}</a>` : `<img src="${LOGO}" alt="Entrusted">`;
   const on = re => (re.test(route()) ? ' aria-current="page"' : "");
-  return `${left}<h1${String(title).length > 9 ? ' class="long"' : ""}>${esc(title)}</h1><a class="ib fill" href="#chat" aria-label="Home">${svg("home", 25)}</a><a class="ib" href="#folders" aria-label="Folders"${on(/^folders?(-|$)/)}>${svg("folder")}</a><a class="ib${typeof commUnread === "function" && commUnread() ? " dot" : ""}" href="#community" aria-label="Community"${on(/^community$/)}>${svg("people", 23)}</a><a class="ib" href="#search" aria-label="Search"${on(/^search$/)}>${svg("search")}</a><a class="ib av" href="#profile" aria-label="Profile">${esc(initials)}</a>`;
+  return `${left}<h1${String(title).length > 9 ? ' class="long"' : ""}>${esc(title)}</h1><a class="ib fill" href="#chat" aria-label="Home">${svg("home", 25)}</a><a class="ib" href="#folders" aria-label="Folders"${on(/^folders?(-|$)/)}>${svg("folder")}</a><a class="ib${typeof commUnread === "function" && commUnread() ? " dot" : ""}" href="#community" aria-label="Community"${on(/^(community(-\w+)?|lg-.+)$/)}>${svg("people", 23)}</a><a class="ib" href="#search" aria-label="Search"${on(/^(search|appendix(-\w+)?|glossary|ap-.+|center-.+)$/)}>${svg("search")}</a><a class="ib av" href="#profile" aria-label="Profile">${esc(initials)}</a>`;
 }
 function route() { const h = (location.hash || "#chat").slice(1); return h || "chat"; }
 let lastRoute = "";
@@ -628,7 +663,7 @@ function render() {
   catch (err) { console.error(err); [title, back, tab, html] = ["Companion", "#chat", "", `<div class="card fcol"><p>This screen couldn’t open.</p><p class="muted small">${esc(String(err && err.message || err))}</p><a class="btn" href="#chat">Go to your journal</a></div>`]; }
   $("#top").innerHTML = topHTML(title, back); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
-  if (typeof markRow === "function") html = (typeof pinnedTop === "function" && r !== "remember" ? pinnedTop(r) : "") + markRow(r) + html;
+  if (typeof markRow === "function") html = (typeof pinnedTop === "function" && r !== "remember" && !/^community/.test(r) ? pinnedTop(r) : "") + markRow(r) + html;
   if ((r === "quran" || r === "quran-read") && typeof qidPanel === "function") html = qidPanel() + html;
   if (typeof carryPaint === "function" && S.med != null && document.getElementById("carry-sheet")) carryPaint();
   if (typeof myReflections === "function") html += myReflections(r);
@@ -644,7 +679,7 @@ function render() {
 let trail = [], navTab = false; const scrolls = {};
 document.addEventListener("click", ev => { if (ev.target.closest("#tabs a")) navTab = true; }, true);
 window.addEventListener("hashchange", () => {
-  if (location.hash === "#write") { if (!S.jfresh) { if (S.draftKind === "local") S.draft = ""; S.draftKind = ""; if (/^\s*1\.?\s*$/.test(S.draft || "")) S.draft = ""; } S.jfresh = false; }
+  if (location.hash === "#write") { if (!S.jfresh) { if (S.draftKind === "local" || S.draftKind === "give") S.draft = ""; S.draftKind = ""; if (/^\s*1\.?\s*$/.test(S.draft || "")) S.draft = ""; } S.jfresh = false; }
   const cur = route(), prev = lastRoute; S.restoreY = null;
   if (prev) scrolls[prev] = window.scrollY;
   if (navTab) trail = [];
@@ -678,12 +713,15 @@ function page(r) {
   if (r === "truths") return ["Journey", "", "Entrusted", viewTruths()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "folders") return ["Folders", "#chat", "", viewFolders()];
-  if (r === "community") return ["Community", "#chat", "", viewCommunity()];
+  if (r === "community" || /^community-(center|news|find|give)$/.test(r)) return ["Community", "#chat", "", viewCommunity()];
   if (r === "quranid") return ["Quran.com", "#profile", "", viewQuranId()];
   if (r.startsWith("pl-") && typeof viewListenItem === "function") { const x = listenItem(r.slice(3)); return [x ? x.short : "Prayers", "#remember", "Prayers", viewListenItem(r.slice(3))]; }
   if (r.startsWith("pg-") && typeof viewGuided === "function") { const g = GUIDED.find(y => y.id === r.slice(3)); return [g ? "Guided" : "Prayers", "#remember", "Prayers", viewGuided(r.slice(3))]; }
   if (r.startsWith("folder-")) return [fName(r.slice(7)), "#folders", "", viewFolder(r.slice(7))];
-  if (r === "glossary") return ["Glossary", "#search", "", viewGlossary()];
+  if (r === "glossary" || r === "appendix" || r.startsWith("appendix-")) return ["Appendix", "#search", "", viewAppendix(r === "glossary" ? "glossary" : r.slice(9))];
+  if (r.startsWith("ap-")) { const p = apGet(r.slice(3)); return [p ? AP_ONE[p.sec] : "Appendix", "#appendix" + (p ? "-" + p.sec : ""), "", viewApPage(r.slice(3))]; }
+  if (r.startsWith("center-")) return ["Religious center", "#search", "", viewCenter(r.slice(7))];
+  if (r.startsWith("lg-")) return ["Giving", "#community", "", viewCampaign(r.slice(3))];
   if (r === "profile") return ["Profile", "#chat", "", viewProfile()];
   if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Entrusted", viewTruth(+r.slice(6))];
   if (r === "about") return ["About you", "#profile", "", viewAbout()];

@@ -66,7 +66,7 @@ function srank(items, Q, textOf, n) {
   return direct.concat(out.filter(x => x.rel).slice(0, 5)).slice(0, n);
 }
 async function searchLocal(q, extra) {
-  const ix = await quranIndex(); const Q = squery(q, extra, ix); const res = { Q, quran: [], book: [], journal: [], virtues: [], glossary: [] };
+  const ix = await quranIndex(); const Q = squery(q, extra, ix); const res = { Q, quran: [], book: [], journal: [], virtues: [], glossary: [], appx: [], centers: [] };
   /* the Qur'an: a reference typed as 36:12, a surah by name, then verses by their words */
   if (ix) {
     const m = String(q).match(/^\s*(\d{1,3})\s*:\s*(\d{1,3})\s*$/); const got = m && QURAN.map.get(+m[1] + ":" + +m[2]);
@@ -91,6 +91,9 @@ async function searchLocal(q, extra) {
   const seen = new Set();
   GLOSS.map(g => { const ft = fold(g.t); return [ft === fq ? 4 : wb.test(ft) ? 3 : ft.includes(fq) ? 2 : 0, g]; }).filter(x => x[0]).sort((x, y) => y[0] - x[0]).forEach(([r, g]) => { seen.add(g); res.glossary.push({ g, s: 20 + r, open: r >= 3 }); });
   srank(GLOSS.filter(g => !seen.has(g)), Q, g => g.t + " " + g.d, 25).forEach(x => res.glossary.push({ g: x.it, s: x.s, rel: x.rel }));
+  /* the appendix's visuals, frameworks and sources, and the directory of religious centers (by name, other listed name or city) */
+  if (typeof apSearch === "function") res.appx = apSearch(Q, q);
+  if (typeof centersFind === "function" && CENTERS) res.centers = centersFind(q, 20);
   return res;
 }
 /* the Companion's suggestions from the meaning of the words. Verse references only: the text shown is the app's own. */
@@ -116,17 +119,26 @@ Write no verse text and no explanation.`;
 }
 function startSearch(q) {
   q = String(q || "").trim(); S.q = q; if (q.length < 2) { S.sq = null; render(); return; }
-  const id = Date.now() + Math.random(), useAI = !!(S.sample && S.sample.json) && !/^\s*\d{1,3}\s*:\s*\d{1,3}\s*$/.test(q);
+  const id = Date.now() + Math.random(), useAI = !!(S.sample && S.sample.json) && !/^\s*\d{1,3}\s*:\s*\d{1,3}\s*$/.test(q) && S.sf !== "centers"; /* a search for a place needs no AI */
   S.sq = { q, id, busy: true, res: null, ai: null, aiBusy: useAI };
   if (typeof trk === "function") trk("screen", "search", "Search", { plays: 1 });
   render(); const mine = () => S.sq && S.sq.id === id && route() === "search";
+  if (typeof loadCenters === "function" && !CENTERS) loadCenters().then(() => { if (S.sq && S.sq.id === id && S.sq.res) { S.sq.res.centers = centersFind(q, 20); if (mine()) render(); } });
   searchLocal(q, []).then(res => { if (S.sq && S.sq.id === id && !S.sq.res) { S.sq.res = res; S.sq.busy = false; if (mine()) render(); } }).catch(() => { if (S.sq && S.sq.id === id) { S.sq.busy = false; if (mine()) render(); } });
   if (useAI) searchAI(q).then(async ai => { if (!S.sq || S.sq.id !== id) return; S.sq.ai = ai;
       if (ai.words.length) { try { const res = await searchLocal(q, ai.words); if (S.sq && S.sq.id === id) { S.sq.res = res; S.sq.busy = false; } } catch (e) {} }
       S.sq.aiBusy = false; if (mine()) render(); })
     .catch(() => { if (S.sq && S.sq.id === id) { S.sq.aiBusy = false; if (mine()) render(); } });
 }
-var SRCH_F = [["all", "All"], ["quran", "Qur’an"], ["book", "Book"], ["journal", "Journal and chats"], ["virtues", "Virtues"], ["glossary", "Glossary"]];
+var SRCH_F = [["all", "All"], ["quran", "Qur’an"], ["book", "Book"], ["journal", "Journal and chats"], ["virtues", "Virtues"], ["glossary", "Appendix"], ["centers", "Religious centers"]];
+var centerRes = c => `<a class="res" href="#center-${esc(c.id)}"><span class="k">${esc([c.kind || "Religious center", cFar(c)].filter(Boolean).join(" · "))}${S.profile.center && S.profile.center.id === c.id ? " · My " + esc(cWord()) : ""}</span><span class="t">${esc(c.name)}</span><span class="x">${esc([c.street, c.city, c.region, c.cc && c.cc !== "US" ? c.cc : ""].filter(Boolean).join(", "))}</span></a>`;
+/* before anything is typed under "Religious centers": the ones near the place in the profile */
+function centersStart() {
+  if (!CENTERS) { loadCenters(); return `<p class="muted dots">Opening the directory</p>`; }
+  const near = centersNear(8), l = S.profile.loc;
+  return `<p class="muted">Search ${CENTERS.length.toLocaleString()} mosques, Islamic centers and schools by name or city. Open one to see its programs and events, ask a question about it, call, give, or make it your own.</p>
+    ${near.length ? `<section><h2 class="kick" style="color:var(--muted)">Near ${esc((l && l.name) || "you")} · ${near.length}</h2>${near.map(centerRes).join("")}</section>` : `<p class="muted small"><a class="vref" href="#place">Add your location</a> to see the ones near you.</p>`}`;
+}
 function searchAsk(q, strong) {
   const p = `Help me find this: “${q}”. Which verses of the Qur’an, or which part of the book, speak to it?`;
   return `<article class="card fcol" style="gap:8px${strong ? ";border-color:var(--ol600)" : ""}"><p class="kick">${strong ? "Nothing close yet" : "Not what you were looking for?"}</p>
@@ -139,16 +151,17 @@ function viewSearch() {
     <input id="s-q" class="search sp" type="search" enterkeyhint="search" placeholder="Search by words or by meaning" value="${esc(S.q || "")}" autocomplete="off" style="min-width:0">
     <button class="btn" type="submit" style="width:auto;flex:none;padding:0 16px">${svg("search", 16)} Search</button></form>
   <div class="chips" role="group" aria-label="Where to search">${SRCH_F.map(([k, l]) => `<button class="chip" data-act="s-filter" data-f="${k}" aria-pressed="${f === k}"${f === k ? ' style="background:var(--ol800);color:#fff"' : ""}>${l}</button>`).join("")}</div>`;
-  if (!sq) return `${head}${savedSection()}<p class="muted">Type a word, a phrase, or what you remember of a verse, then press Search. It looks through the whole Qur’an, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Seven Truths, the glossary, and everything you’ve written and talked through. Your own writing is searched on your device.</p>
-  <a class="card" href="#glossary" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span class="sp"><span class="kick">Glossary</span><br><b style="color:var(--ink);font-size:17px">Every term in the book</b><br><span class="muted small">${GLOSS.length} entries: the book’s language, Arabic words, people and sources</span></span>${svg("chev", 18)}</a>`;
+  if (!sq && f === "centers") return `${head}${centersStart()}`;
+  if (!sq) return `${head}${savedSection()}<p class="muted">Type a word, a phrase, or what you remember of a verse, then press Search. It looks through the whole Qur’an, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Seven Truths, the appendix, the directory of religious centers, and everything you’ve written and talked through. Your own writing is searched on your device.</p>
+  <a class="card" href="#appendix" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span class="sp"><span class="kick">Appendix</span><br><b style="color:var(--ink);font-size:17px">Glossary, Visuals, Frameworks, Sources</b><br><span class="muted small">${GLOSS.length} terms, ${apIn("visuals").length} visuals, ${apIn("frameworks").length} frameworks, and where the book’s teaching comes from</span></span>${svg("chev", 18)}</a>`;
   const res = sq.res, Q = res && res.Q, one = f !== "all", show = k => !one || f === k;
   const verseRow = (v, why) => `<button class="res" data-act="goverse" data-r="${v[0]}:${v[1]}" style="text-align:left;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;cursor:pointer"><span class="k">Qur’an ${v[0]}:${v[1]} · ${esc((sName(v[0]) || [])[2] || "")}${why ? " · " + why : ""}</span><span class="t" style="font-weight:500">${Q ? smark(v[3], Q) : esc(v[3])}</span></button>`;
   const grp = (k, label, rows, total, cap) => { if (!show(k) || !rows.length) return ""; const lim = one ? 40 : cap; const more = !one && rows.length > lim;
     return `<section><h2 class="kick" style="color:var(--muted)">${label} · ${total || rows.length}</h2>${rows.slice(0, lim).join("")}${more ? `<button class="chip" style="margin-top:8px" data-act="s-filter" data-f="${k}">Show all ${Math.min(rows.length, 40)} in ${label}</button>` : ""}</section>`; };
   let out = "";
   /* best matches, from the meaning */
-  const ai = sq.ai, aiV = ai && show("quran") ? ai.verses : [], aiVir = ai && (f === "all" || f === "virtues") ? ai.virtues : [], aiCh = ai && (f === "all" || f === "book") ? ai.chapters : [];
-  if (sq.aiBusy) out += `<section class="card fcol" style="gap:6px"><p class="kick">Best matches</p><p class="muted dots">Looking for the meaning of your words</p></section>`;
+  const ai = f === "centers" ? null : sq.ai, aiV = ai && show("quran") ? ai.verses : [], aiVir = ai && (f === "all" || f === "virtues") ? ai.virtues : [], aiCh = ai && (f === "all" || f === "book") ? ai.chapters : [];
+  if (sq.aiBusy && f !== "centers") out += `<section class="card fcol" style="gap:6px"><p class="kick">Best matches</p><p class="muted dots">Looking for the meaning of your words</p></section>`;
   else if (aiV.length || aiVir.length || aiCh.length) out += `<section class="card fcol" style="gap:4px"><p class="kick">Best matches</p>
       ${aiV.map(v => verseRow(v)).join("")}
       ${aiVir.length || aiCh.length ? `<div class="chips" style="margin-top:8px">${aiVir.map(n => { const v = VIRT.find(x => x.n === n); return `<a class="chip" href="#virtue-${n}">${svg("leaf", 13)} ${esc(v.en)}</a>`; }).join("")}${aiCh.map(n => `<a class="chip" href="#day-${CHAP[n].day}" data-act="listen-at" data-d="${CHAP[n].day}" data-t="${secs(CHAP[n].start)}">${svg("book", 13)} Ch. ${n} · ${esc(CHAP[n].t)}</a>`).join("")}</div>` : ""}
@@ -158,7 +171,7 @@ function viewSearch() {
   else {
     const dup = new Set(aiV.map(v => v[0] + ":" + v[1]));
     const qr = res.quran.filter(x => x.k !== "v" || !dup.has(x.v[0] + ":" + x.v[1]));
-    direct = [res.quran, res.book, res.journal, res.virtues, res.glossary].reduce((n, a, i) => n + (show(SRCH_F[i + 1][0]) ? a.filter(x => !x.rel).length : 0), 0);
+    direct = [res.quran, res.book, res.journal, res.virtues, res.glossary.concat(res.appx)].reduce((n, a, i) => n + (show(SRCH_F[i + 1][0]) ? a.filter(x => !x.rel).length : 0), 0) + (f === "centers" ? res.centers.length : 0);
     out += grp("quran", "The Qur’an", qr.map(x => x.k === "s" ? `<a class="res" href="#surah-${x.sur[0]}"><span class="k">Surah ${x.sur[0]}</span><span class="t">${esc(x.sur[2])} · ${esc(x.sur[3])}</span></a>` : verseRow(x.v, x.rel ? "related words" : "")), res.quranAll > 40 ? res.quranAll : 0, 6)
       + grp("book", "The book", res.book.map(x => {
           if (x.k === "b") { const m = String(x.c.c).match(/Chapter (\d+)/), ch = m && CHAP[+m[1]]; const body = `<span class="k">${esc(x.c.c)}${x.rel ? " · related words" : ""}</span>${x.c.s ? `<span class="t">${esc(x.c.s)}</span>` : ""}<span class="x">${smark(x.c.t, Q, 34)}</span>`; return ch ? `<a class="res" href="#day-${ch.day}">${body}</a>` : `<div class="res">${body}</div>`; }
@@ -168,13 +181,15 @@ function viewSearch() {
       + grp("journal", "Your journal and chats", res.journal.map(x => { const e = x.e; const body = [e.text].concat((e.thread || []).map(m => m.content)).join(" \n ");
           return swipeRow(e.id, `<a class="res" href="#entry-${e.id}"><span class="k">${esc(KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}${x.rel ? " · related words" : ""}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${smark(body, Q, 30)}</span></a>`); }), 0, 5)
       + grp("virtues", "Virtues", res.virtues.map(x => `<a class="res" href="#virtue-${x.v.n}"><span class="k">Virtue ${x.v.n}${x.rel ? " · related words" : ""}</span><span class="t">${esc(x.v.en)} · ${esc(x.v.ar)}</span><span class="x">${esc(x.v.def)}</span></a>`), 0, 4)
-      + grp("glossary", "Glossary", res.glossary.map((x, i) => glossItem(x.g, !!x.open && i < 2)), 0, 5);
+      + grp("glossary", "Appendix", res.appx.map(x => apRow(x.p, AP_ONE[x.p.sec] + (x.rel ? " · related words" : ""))).concat(res.glossary.map((x, i) => glossItem(x.g, !!x.open && i < 2))), 0, 6)
+      + grp("centers", "Religious centers", res.centers.map(centerRes), 0, 4);
+    if (f === "centers" && !res.centers.length) out += !CENTERS ? `<p class="muted dots">Opening the directory</p>` : `<p class="muted">No mosque, Islamic center or school in the directory matches “${esc(sq.q)}”. Try its city, or part of its name.</p>`;
   }
-  const done = res && !sq.aiBusy, weak = done && !direct && !aiV.length;
-  return `${head}${weak ? searchAsk(sq.q, true) : ""}${out}${done && !weak ? searchAsk(sq.q, false) : ""}`;
+  const done = res && !sq.aiBusy, weak = done && !direct && !aiV.length && f !== "centers";
+  return `${head}${weak ? searchAsk(sq.q, true) : ""}${out}${done && !weak && f !== "centers" ? searchAsk(sq.q, false) : ""}`;
 }
 document.addEventListener("click", ev => {
-  const fb = ev.target.closest("[data-act=s-filter]"); if (fb) { ev.preventDefault(); S.sf = fb.dataset.f; render(); window.scrollTo(0, 0); return; }
+  const fb = ev.target.closest("[data-act=s-filter]"); if (fb) { ev.preventDefault(); const was = S.sf; S.sf = fb.dataset.f; if (S.sq && was === "centers" && S.sf !== "centers" && !S.sq.ai && !S.sq.aiBusy) startSearch(S.sq.q); else render(); window.scrollTo(0, 0); return; }
   const ab = ev.target.closest("[data-act=s-ask]"); if (ab) { ev.preventDefault(); S.draftPrompt = ""; S.draft = ab.dataset.p; S.wctx = null; location.hash = "#write"; }
 });
 document.addEventListener("submit", ev => { if (ev.target && ev.target.id === "s-form") { ev.preventDefault(); const i = document.getElementById("s-q"); if (i) { i.blur(); startSearch(i.value); } } });

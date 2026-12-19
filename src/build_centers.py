@@ -16,6 +16,11 @@ def url(v):
     v = str(v or "").strip()
     return v if v.lower().startswith(("http://", "https://")) and " " not in v and len(v) < 300 else ""
 
+def email(v):
+    """an address from a column named Email, Email address or Contact email, when the sheet has one"""
+    v = str(v or "").strip()
+    return v if 5 < len(v) < 120 and v.count("@") == 1 and " " not in v and "." in v.split("@")[1] else ""
+
 def text(v, n=160):
     return " ".join(str(v if v is not None else "").split())[:n]
 
@@ -39,9 +44,9 @@ def main(path):
         alt = text(d.get("Other listed names"), 200)
         out.append([cid, name, "" if alt.lower() == name.lower() else alt, text(d.get("City or locality"), 80), text(d.get("Region"), 60), text(d.get("Country"), 4).upper(),
                     TYPES.index(t), num(d.get("Latitude")), num(d.get("Longitude")), text(d.get("Street"), 120), text(d.get("Listed postal code"), 16),
-                    url(d.get("Homepage")), text(d.get("Phone"), 24), url(d.get("Donation page • check")), url(d.get("Events or calendar"))])
+                    url(d.get("Homepage")), text(d.get("Phone"), 24), url(d.get("Donation page • check")), url(d.get("Events or calendar")), email(d.get("Email") or d.get("Email address") or d.get("Contact email"))])
     data = {"v": 1, "at": datetime.date.today().isoformat(), "types": TYPES,
-            "cols": ["id", "name", "alt", "city", "region", "cc", "type", "lat", "lng", "street", "postal", "web", "phone", "donate", "events"], "rows": out}
+            "cols": ["id", "name", "alt", "city", "region", "cc", "type", "lat", "lng", "street", "postal", "web", "phone", "donate", "events", "email"], "rows": out}
     with open(OUT, "w", encoding="utf-8") as f: json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     print(f"{len(out)} centers → {os.path.relpath(OUT)} ({os.path.getsize(OUT):,} bytes)")
 

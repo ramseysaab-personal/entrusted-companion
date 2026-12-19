@@ -725,6 +725,10 @@ const commReady = q(`
   CREATE TABLE IF NOT EXISTS app_charity (
     campaign_id bigint PRIMARY KEY, data jsonb NOT NULL, note text NOT NULL DEFAULT '', position integer NOT NULL DEFAULT 0,
     created_at timestamptz NOT NULL DEFAULT now(), refreshed_at timestamptz NOT NULL DEFAULT now());
+  CREATE TABLE IF NOT EXISTS app_centers (
+    key text PRIMARY KEY, center_id text, name text NOT NULL, address text NOT NULL DEFAULT '', website text NOT NULL DEFAULT '',
+    data jsonb NOT NULL DEFAULT '{}'::jsonb, checked_at timestamptz, tagged integer NOT NULL DEFAULT 0, last_error text,
+    created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
 `).catch(e => console.error("Community tables:", e.message));
 const tidy = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
 const httpUrl = v => { try { const u = new URL(String(v || "").trim()); return /^https?:$/.test(u.protocol) ? u.href.slice(0, 500) : ""; } catch (e) { return ""; } };
@@ -868,14 +872,79 @@ app.post("/api/community/find", requireUser, async (req, res, next) => {
     await localRun(req, res, { system: localSystem(b), messages, loc, mustSearch: !turns.length, cacheKey: turns.length ? "" : "local_" + hashKey(MODELS.default, first.toLowerCase(), place, tidy(b.faith, 40), tidy(b.branch, 40)) });
   } catch (e) { next(e); }
 });
-/* what is happening at one place: asked when the person opens it, kept three days and shared by everyone who chose that place */
-app.post("/api/community/center", requireUser, async (req, res, next) => {
+/* What is happening at one place: its programs, events and activities.
+   One record per place is kept in app_centers (the master list). Opening Community reads that record and costs nothing.
+   The web is searched only when a place has no record yet, when a member presses Refresh (no more than once every
+   CENTER_REFRESH_HOURS for a place, 24 by default), or when an admin refreshes it in /admin.html. */
+const CENTER_REFRESH_MS = Math.max(0, +(env.CENTER_REFRESH_HOURS || 24)) * 3600e3;
+const centerKey = (id, name, address) => (tidy(id, 60) ? "kb:" + tidy(id, 60) : "h:" + hashKey(tidy(name, 120).toLowerCase(), tidy(address, 200).toLowerCase()));
+const centerInfo = r => (r && r.checked_at && r.data && (r.data.text || r.data.place) ? { at: new Date(r.checked_at).getTime(), text: r.data.text || "", place: r.data.place || {}, sources: r.data.sources || [] } : null);
+const centerAsk = (name, address, site) => `Tell me what is happening at ${name}${address ? " (" + address + ")" : ""}${site ? ", website " + site : ""}. I want its regular weekly programs with days and times (Friday prayer if it is a mosque, classes, youth and family programs), any special events and activities in the coming weeks, its phone number and opening hours, and its own donation page if it has one. List only this one place.`;
+const centerBusy = new Map(); /* key → the search under way, so two people opening the same new place share one search */
+function centerSearch(row, b, userId) {
+  const had = centerBusy.get(row.key); if (had) return had;
+  const p = centerSearch1(row, b, userId).finally(() => centerBusy.delete(row.key)); centerBusy.set(row.key, p); return p;
+}
+async function centerSearch1(row, b, userId) {
+  const out = await localSearch(localSystem(b), [{ role: "user", content: centerAsk(row.name, row.address, row.website) }], b.loc || {});
+  if (userId) countUsage(userId, out.inTok, out.outTok);
+  LOCAL.state = out.searches ? "working" : "answered without searching";
+  const n = row.name.toLowerCase(), pl = out.places.find(x => x.name.toLowerCase().includes(n.slice(0, 12)) || n.includes(x.name.toLowerCase().slice(0, 12))) || out.places[0];
+  if (!out.searches || !pl) { await q(`UPDATE app_centers SET last_error = $2, updated_at = now() WHERE key = $1`, [row.key, out.searches ? "nothing certain found" : "the search did not run"]); return { found: false, text: out.searches ? out.text : "" }; }
+  const data = { text: out.text, sources: out.sources, place: { friday: pl.friday, hours: pl.hours, programs: pl.programs, phone: pl.phone, website: pl.website, donate: pl.donate, address: pl.address, note: pl.note } };
+  const { rows } = await q(`UPDATE app_centers SET data = $2, checked_at = now(), last_error = NULL, updated_at = now() WHERE key = $1 RETURNING *`, [row.key, JSON.stringify(data)]);
+  return { found: true, row: rows[0] };
+}
+async function centerRow(b, primary) {
+  const name = tidy(b.name, 120), address = tidy(b.address, 200), site = httpUrl(b.website), key = centerKey(b.id, name, address);
+  const { rows } = await q(`INSERT INTO app_centers (key, center_id, name, address, website, tagged) VALUES ($1, $2, $3, $4, $5, $6)
+    ON CONFLICT (key) DO UPDATE SET name = EXCLUDED.name, address = CASE WHEN EXCLUDED.address <> '' THEN EXCLUDED.address ELSE app_centers.address END,
+      website = CASE WHEN EXCLUDED.website <> '' THEN EXCLUDED.website ELSE app_centers.website END, tagged = app_centers.tagged + EXCLUDED.tagged RETURNING *`,
+    [key, tidy(b.id, 60) || null, name, address, site, primary ? 1 : 0]);
+  return rows[0];
+}
+/* read the saved record: no search, no cost */
+app.get("/api/community/center", requireUser, async (req, res, next) => {
   try {
-    const b = req.body || {}, name = tidy(b.name, 120), address = tidy(b.address, 200), site = httpUrl(b.website); if (!name) return res.status(400).json({ error: "no_name" });
-    const ask = `Tell me what is happening at ${name}${address ? " (" + address + ")" : ""}${site ? ", website " + site : ""}. I want its regular weekly programs with days and times (Friday prayer if it is a mosque, classes, youth and family programs), any special events in the coming weeks, its phone number and opening hours, and its own donation page if it has one. List only this one place.`;
-    await localRun(req, res, { system: localSystem(b), messages: [{ role: "user", content: ask }], loc: b.loc || {}, mustSearch: true, cacheKey: "center_" + hashKey(MODELS.default, name.toLowerCase(), address.toLowerCase()) });
+    await commReady; const name = tidy(req.query.name, 120); if (!name && !tidy(req.query.id, 60)) return res.status(400).json({ error: "no_name" });
+    const { rows } = await q(`SELECT * FROM app_centers WHERE key = $1`, [centerKey(req.query.id, name, req.query.address)]);
+    res.json({ info: centerInfo(rows[0]) });
   } catch (e) { next(e); }
 });
+app.post("/api/community/center", requireUser, async (req, res, next) => {
+  try {
+    const b = req.body || {}; if (!tidy(b.name, 120)) return res.status(400).json({ error: "no_name" });
+    await commReady; const row = await centerRow(b, !!b.primary), have = centerInfo(row);
+    if (have && !b.refresh) return res.json({ info: have, stored: true });
+    if (have && b.refresh && !isAdmin(req.user) && Date.now() - have.at < CENTER_REFRESH_MS) return res.json({ info: have, stored: true, fresh: true, message: `This was checked ${Date.now() - have.at < 3600e3 ? "within the last hour" : "earlier today"}. It can be checked again tomorrow.` });
+    const useKey = await localGuard(req, res); if (!useKey) return;
+    try {
+      const r = await centerSearch(row, b, req.user.id);
+      localUse.set(useKey, (localUse.get(useKey) || 0) + 1); if (localUse.size > 20000) localUse.clear();
+      if (r.found) return res.json({ info: centerInfo(r.row) });
+      res.json(have ? { info: have, stored: true, message: "Nothing new could be confirmed on the web just now, so this is what was found last time." } : { info: null, message: r.text || "Nothing certain was found for it on the web. Its website is the best place to look." });
+    } catch (e) {
+      LOCAL.state = String(e.message || e).slice(0, 300); console.warn("Center lookup:", LOCAL.state);
+      if (have) return res.json({ info: have, stored: true, message: "The lookup couldn't be finished just now, so this is what was found last time." });
+      res.status(e.busy ? 503 : 502).json(e.off ? { error: "search_off", message: "Local search isn't switched on for this app yet." } : { error: "ai_error", message: e.busy ? "The Companion is busy. Try again in a moment." : "The lookup couldn't be finished just now." });
+    }
+  } catch (e) { next(e); }
+});
+/* the master list, for the admin page: every place a member chose or looked up, when it was last checked, and a refresh */
+admin.get("/centers", async (req, res, next) => {
+  try { await commReady; const { rows } = await q(`SELECT key, center_id, name, address, website, tagged, checked_at, last_error, data FROM app_centers ORDER BY tagged DESC, checked_at DESC NULLS LAST, name LIMIT 500`);
+    res.json({ centers: rows.map(r => ({ key: r.key, id: r.center_id || "", name: r.name, address: r.address, website: r.website, tagged: r.tagged, checkedAt: r.checked_at, error: r.last_error || "", programs: ((r.data && r.data.place && r.data.place.programs) || []).length })), refreshHours: CENTER_REFRESH_MS / 3600e3 });
+  } catch (e) { next(e); }
+});
+admin.post("/centers/refresh", async (req, res, next) => {
+  try {
+    await commReady; if (!env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "ai_off", message: "The Companion isn't connected yet." });
+    const { rows } = await q(`SELECT * FROM app_centers WHERE key = $1`, [tidy((req.body || {}).key, 120)]); if (!rows[0]) return res.status(404).json({ error: "not_found" });
+    try { const r = await centerSearch(rows[0], { loc: {} }, req.user.id); res.json(r.found ? { ok: true, info: centerInfo(r.row) } : { ok: false, message: "Nothing certain was found for it this time. What was saved before is kept." }); }
+    catch (e) { LOCAL.state = String(e.message || e).slice(0, 300); res.status(502).json({ error: "ai_error", message: "The lookup couldn't be finished: " + LOCAL.state.slice(0, 160) }); }
+  } catch (e) { next(e); }
+});
+admin.delete("/centers/:key", async (req, res, next) => { try { await commReady; await q(`DELETE FROM app_centers WHERE key = $1`, [String(req.params.key || "")]); res.json({ ok: true }); } catch (e) { next(e); } });
 
 /* --- 4. charity: campaigns an admin picked on LaunchGood --- */
 const LG = { id: env.LG_CLIENT_ID || "", secret: env.LG_CLIENT_SECRET || "", api: (env.LG_API_URL || "https://api2.launchgood.com").replace(/\/$/, ""), token: null, state: "not used yet" };
@@ -933,6 +1002,59 @@ app.get("/api/charity", requireUser, async (req, res, next) => {
       catch (e) { LG.state = String(e.message).slice(0, 240); await q(`UPDATE app_charity SET refreshed_at = now() WHERE campaign_id = $1`, [r.campaign_id]).catch(() => {}); }
     }
     res.json({ campaigns: rows.map(charityRow).filter(c => c.status !== "ended" || c.raised) });
+  } catch (e) { next(e); }
+});
+/* Ways to give, as a chat. Nothing here is written from memory: the places come from the app's own directory (sent by the
+   app, with the links the directory holds) and the campaigns come from LaunchGood's search. The quick model only turns the
+   person's words into search terms; without it, their own words are used. Giving happens on each organisation's page. */
+const GIVE_STOP = new Set("a an and are as at be but by can for from give giving gift donate donation donations find me my i we our us to the of in on or near with what where which who how please show list more some any other others also too local charity charities cause causes ways way place places mosque mosques masjid islamic center centers church churches synagogue synagogues campaign campaigns launchgood support help that this those these would like want looking about there is it".split(" "));
+function giveTermsPlain(text) {
+  const w = String(text || "").toLowerCase().replace(/[^\p{L}\p{N}\s'-]/gu, " ").split(/\s+/).filter(x => x.length > 2 && !GIVE_STOP.has(x));
+  return w.length ? [w.slice(0, 4).join(" ")] : [];
+}
+async function giveTerms(userId, text, where) {
+  if (!env.ANTHROPIC_API_KEY) return giveTermsPlain(text);
+  try {
+    const r = await fetch(AI_URL, { method: "POST", signal: AbortSignal.timeout(20000), headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: MODELS.quick, max_tokens: 200, system: `You turn a person's request about giving to charity into search terms for a fundraising site. Reply with JSON only: {"terms": ["…"]}. Give 1 to 3 short terms (1 to 3 words each) naming the causes, places or needs they asked about, most important first. If they named no cause, give [] and nothing else. Never add a cause they did not ask for. Do not include words such as charity, donate or campaign.${where ? ` They live near ${where}; add the place only if they asked for local causes.` : ""}`,
+        messages: [{ role: "user", content: String(text).slice(0, 1500) }] }) });
+    if (!r.ok) throw new Error("Anthropic " + r.status);
+    const j = await r.json(); countUsage(userId, (j.usage && j.usage.input_tokens) || 0, (j.usage && j.usage.output_tokens) || 0);
+    const m = (j.content || []).map(c => c.text || "").join("").match(/\{[\s\S]*\}/), t = m ? JSON.parse(m[0]).terms : null;
+    return Array.isArray(t) ? t.map(x => tidy(x, 40)).filter(Boolean).slice(0, 3) : giveTermsPlain(text);
+  } catch (e) { return giveTermsPlain(text); }
+}
+app.post("/api/community/give", requireUser, async (req, res, next) => {
+  try {
+    await commReady; const b = req.body || {}, first = tidy(b.q, 2000); if (!first) return res.status(400).json({ error: "no_question" });
+    const turns = (Array.isArray(b.turns) ? b.turns : []).filter(m => m && m.role === "user").map(m => tidy(m.content, 1500)).filter(Boolean), ask = turns.length ? turns[turns.length - 1] : first;
+    const loc = b.loc || {}, where = [tidy(loc.name, 60), tidy(loc.admin1, 60)].filter(Boolean).join(", ");
+    const place = p => ({ id: tidy(p.id, 60), name: tidy(p.name, 120), address: tidy(p.address, 200), website: httpUrl(p.website), donate: httpUrl(p.donate), far: tidy(p.far, 16), mine: !!p.mine });
+    const mosques = turns.length ? [] : (Array.isArray(b.near) ? b.near : []).slice(0, 8).map(place).filter(p => p.name);
+    const { rows } = await q(`SELECT * FROM app_charity ORDER BY position, created_at DESC LIMIT 24`);
+    const chosen = rows.map(charityRow).filter(c => c.status !== "ended" || c.raised), seen = new Set(), found = [];
+    /* what to look for on LaunchGood: the causes the person named; on the first question, also their own place and their town */
+    let terms = [], lgState = LG.id && LG.secret ? "ok" : "off";
+    if (lgState === "ok") {
+      const { rows: use } = await q("SELECT calls FROM app_ai_usage WHERE user_id = $1 AND day = current_date", [req.user.id]);
+      terms = use[0] && use[0].calls >= DAILY_AI_LIMIT ? giveTermsPlain(ask) : await giveTerms(req.user.id, ask, where);
+      if (!turns.length) for (const t of [tidy(b.centerName, 80), where]) if (t && !terms.some(x => x.toLowerCase() === t.toLowerCase())) terms.push(t);
+      terms = terms.slice(0, 4); const hit = [];
+      for (const t of terms) {
+        try { let n = 0; for (const c of lgList(await lgGet(`/campaigns?q=${encodeURIComponent(t)}&limit=6`)).map(lgClean)) if (c.id && c.name && c.url && c.status !== "ended") { n++; if (!seen.has(c.id) && found.length < 9) { seen.add(c.id); found.push(c); } } if (n) hit.push(t); }
+        catch (e) { LG.state = String(e.message).slice(0, 240); lgState = "error"; }
+      }
+      terms = found.length ? hit : terms;
+    }
+    const team = turns.length ? [] : chosen.filter(c => !seen.has(c.id)).slice(0, 8), said = terms.map(t => "“" + t + "”");
+    const parts = [];
+    if (mosques.length) parts.push(mosques.some(m => m.mine) ? `Your own ${tidy(b.word, 30) || "place of worship"} comes first, then others ${where ? "near " + where : "near you"} from the app’s directory.` : `These are listed ${where ? "near " + where : "near you"} in the app’s directory.`);
+    if (found.length) parts.push(`On LaunchGood, these campaigns match ${said.join(said.length > 2 ? ", " : " and ")}.`);
+    else if (turns.length) parts.push(lgState === "off" ? "LaunchGood isn’t connected to this app yet, so I can’t look for campaigns." : lgState === "error" ? "LaunchGood couldn’t be reached just now. Please try again in a moment." : `LaunchGood had nothing open for ${said.length ? said.join(" or ") : "that"}. Try naming the cause or the place in other words.`);
+    if (team.length) parts.push(found.length ? "After them are the campaigns the Entrusted team is supporting." : "These are campaigns the Entrusted team is supporting on LaunchGood.");
+    if (!parts.length) parts.push("Nothing could be listed just now. Add your location in your profile so places near you can be shown, and try again.");
+    if (found.length || team.length || mosques.length) parts.push("You give on each organisation’s own page or on LaunchGood. Entrusted never handles your payment. Name a cause or a place and I’ll look for it.");
+    res.json({ text: parts.join(" "), mosques, campaigns: found, chosen: team, terms, launchGood: lgState });
   } catch (e) { next(e); }
 });
 // Open this to check the Community connections: it shows states only, never keys.
