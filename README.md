@@ -261,7 +261,18 @@ A member can connect their Quran.com account from Profile → Quran.com (`#quran
 
 **What goes back** (`POST /api/quran-id/read`): when a connected member reads in the Qur'an reader for 30 seconds or more, the server sends their place (`/reading-sessions`) and the verses that were on screen with the time the page was in view (`/activity-days`). The member can switch this off. Journal entries and chats are never sent.
 
-**Not built yet:** writing bookmarks or notes to Quran.com, collection contents, goals, and posting to QuranReflect.
+**Saved verses are one list in two places.** Each verse in the reader has a bookmark (`v-mark`, `src/views_quran.js`); saved verses live in `profile.verses` and show in Folders → Qur’an and Saved for Later, with or without a Quran.com account. With an account connected (`qidMerge` in `src/views_quranid.js`):
+
+- *In:* every verse saved on Quran.com is saved here. The server reads each list to its end (20 bookmarks or 50 notes a page, up to a ceiling) and says whether it got the whole list (`marksAll`).
+- *Out:* a verse saved or removed here is saved or removed there (`POST /api/quran-id/bookmark`), only while "Keep Quran.com up to date from here" is on. A verse saved while Quran.com was unreachable, or while the switch was off, goes up at the next reading.
+- *Removed there:* it is removed here only when the whole list was read, two readings in a row agree, and the verse was last known to be there more than ten minutes ago. A short list, an error or one odd answer never removes anything.
+- *Kept there:* Quran.com does not delete a bookmark that sits in one of the member's collections. The app leaves it, tells the member, and remembers not to bring it back (`profile.qfGone`).
+
+**When Quran.com is read.** Without a tap: when the app opens, when the Qur’an pages or the folders are opened, and when the app comes back into view (no more than once every 3 minutes on those pages, 15 elsewhere). Refresh on the Quran.com page reads at once.
+
+**Notes** written on Quran.com are read, never changed: they show in Folders → Qur’an and under their verse in the reader.
+
+**Not built yet:** writing notes to Quran.com, page bookmarks (a surah or study guide) going to Quran.com, collection contents, goals, and posting to QuranReflect.
 
 **Set-up in the Quran Foundation console**
 

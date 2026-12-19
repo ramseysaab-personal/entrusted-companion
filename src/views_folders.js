@@ -65,7 +65,7 @@ function fCount(key) {
   if (key === "tasks") { const n = fTaskCount(); return n ? n + " open" : ""; }
   if (key === "intent") { const n = S.intentions.filter(i => i.status === "open").length; return n ? n + " open" : ""; }
   if (key === "media") return fPhotos().length;
-  return fEntries(key).length + fMarks(key).length;
+  return fEntries(key).length + fMarks(key).length + ((key === "quran" || key === "saved") && typeof vSaved === "function" ? vSaved().length : 0);
 }
 var fSortMode = key => (S.profile.csort || {})[key] === "manual" ? "manual" : "date";
 function fSorted(key, es) {
@@ -120,9 +120,10 @@ function fSortCtl(key) {
 }
 function fList(key, empty) {
   const es = fSorted(key, fEntries(key)), ms = fMarks(key).slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at), manual = fSortMode(key) === "manual";
-  if (!es.length && !ms.length) return `<p class="empty">${empty}</p>`;
+  const vsec = typeof fVerseSec === "function" ? fVerseSec(key) : "";
+  if (!es.length && !ms.length) return vsec || `<p class="empty">${empty}</p>`;
   return `${es.length > 1 ? `<div class="row" style="align-items:center"><span class="muted small sp">${es.length} chat${es.length === 1 ? "" : "s"}${manual ? " · use the arrows to arrange them" : ""}</span>${fSortCtl(key)}</div>` : ""}
-    ${ms.length ? `<section class="fcol" style="gap:0"><p class="kick" style="color:var(--muted)">Bookmarks · ${ms.length}</p>${ms.map(m => fMarkRow(m, key)).join("")}</section>` : ""}
+    ${ms.length ? `<section class="fcol" style="gap:0"><p class="kick" style="color:var(--muted)">Bookmarks · ${ms.length}</p>${ms.map(m => fMarkRow(m, key)).join("")}</section>` : ""}${vsec}
     ${es.length ? `<section class="fcol flist" style="gap:0">${ms.length ? `<p class="kick" style="color:var(--muted);margin-top:8px">Chats and reflections · ${es.length}</p>` : ""}${es.map((e, i) => fRow(e, key, manual, i, es.length)).join("")}</section>` : ""}`;
 }
 function fStepCard(x) {
@@ -168,9 +169,9 @@ function viewFolder(key) {
       out += `<a class="ph" href="#entry-${x.e.id}" aria-label="Picture from ${esc(fmtDate(x.e.created))}. Open its entry."><img ${x.p.data ? `src="${x.p.data}"` : `data-photo="${esc(x.p.id)}" data-thumb="1"`} alt=""></a>`; }
     return `${head("Every picture you have added to an entry, newest first. Tap one to open the entry it belongs to.")}${ps.length ? out + "</div>" : `<p class="empty">No pictures yet. Add one from the picture button when you write an entry.</p>`}`;
   }
-  if (key === "saved") return `${head("Chats and pages you marked to return to.")}${fList(key, "Nothing saved yet. Tap <b>Save for later</b> on any chat or study page.")}`;
+  if (key === "saved") return `${head("Chats, pages and verses you marked to return to.")}${fList(key, "Nothing saved yet. Tap <b>Save for later</b> on any chat or study page, or the bookmark on a verse.")}`;
   if (key === "archived") return `${head("Chats you put away. They are kept, and left out of your Chat list.")}${fList(key, "No archived chats. Open a chat, tap the three dots, then Archive.")}`;
-  if (FSTD[key]) return `${head({ quran: "What you wrote or asked while reading the Qur’an, and the Qur’an pages you bookmarked.", book: "What you wrote or asked from the book <i>Entrusted</i>, its reading days and its terms, and the pages you bookmarked.", virtues: "What you wrote or asked on a virtue, and the virtues you bookmarked.", prayer: "What you wrote or asked about prayer, and the prayer pages you bookmarked." }[key])}${fList(key, "Nothing here yet. Tap the Chat button on a page to reflect on it, or <b>Save for later</b> to bookmark it.")}`;
+  if (FSTD[key]) return `${head({ quran: "What you wrote or asked while reading the Qur’an, the pages you bookmarked and the verses you saved.", book: "What you wrote or asked from the book <i>Entrusted</i>, its reading days and its terms, and the pages you bookmarked.", virtues: "What you wrote or asked on a virtue, and the virtues you bookmarked.", prayer: "What you wrote or asked about prayer, and the prayer pages you bookmarked." }[key])}${fList(key, "Nothing here yet. Tap the Chat button on a page to reflect on it, or <b>Save for later</b> to bookmark it.")}`;
   const f = fGet(String(key).slice(2)); if (!f) return `<p class="empty">This folder isn’t here anymore.</p>`;
   return `<div class="row" style="align-items:center;gap:8px"><span class="muted sp" style="font-size:15px">${f.pinned ? "Pinned folder. " : ""}A chat sits in one folder at a time.</span><button class="mini" data-act="f-menu" data-f="${f.id}">${svg("dots", 14)} Edit</button></div>${fList(key, "This folder is empty. Open any chat and tap the folder button to file it here.")}`;
 }

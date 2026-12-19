@@ -135,7 +135,9 @@ select.jsel{display:block;width:100%;min-height:48px;border:1px solid var(--line
 .fl-row>svg{color:var(--muted);flex:none}.fl-ic{width:34px;height:34px;border-radius:10px;background:var(--ol50);color:var(--ol800);display:inline-flex;align-items:center;justify-content:center;flex:none}
 .fl-n{font-size:16px;font-weight:500;min-width:0}.fl-c{font-size:13px;color:var(--muted);flex:none}.fl-pin{color:var(--gold);display:inline-flex;flex:none}.fl-new .fl-n{color:var(--ol800)}
 .fl-u{align-items:center;gap:0;border-top:1px solid var(--line)}.fl-u>.fl-row{border-top:0;flex:1;min-width:0}.fl-row[aria-pressed=true]{color:var(--ol800)}
-.fl-m{align-items:center;gap:2px}.fl-m .ib.xs[disabled]{opacity:.3}.fl-u .ib.xs[disabled]{opacity:.3}
+.fl-m{align-items:center;gap:2px}
+details.fl-v{border-top:1px solid var(--line);margin-top:8px}details.fl-v summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--ink);font-size:15px}details.fl-v .res .x{display:block}
+.qnote{border-left:3px solid var(--ol600);background:var(--ol50);border-radius:0 10px 10px 0;padding:8px 12px}.qnote .kick{font-size:11px}.qnote p{font-size:15px;white-space:pre-wrap;margin-top:2px}.fl-m .ib.xs[disabled]{opacity:.3}.fl-u .ib.xs[disabled]{opacity:.3}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:18px;overflow:hidden;flex:none}.seg button{border:0;background:var(--surf);padding:0 12px;min-height:34px;font:600 13px/1 inherit;color:var(--muted)}.seg button[aria-pressed=true]{background:var(--ol100);color:var(--ol800)}
 .fl-media .ph{width:calc((100% - 16px)/3);height:auto;aspect-ratio:1}
 .flist .swp,.flist .swp-del{border-radius:0}
@@ -359,7 +361,7 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 
 </script>
 
-<script>window.BUILD_ID="c6e1bda5f2e6";</script>
+<script>window.BUILD_ID="4d0d3fbb5208";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=14bc24ac77"></script>
 <script>
@@ -2181,9 +2183,9 @@ function viewSurah(n) {
   <div class="fcol" style="gap:10px">${vs.map(v => `<article class="card vcard${playing && S.qa.a === v[1] ? " now" : ""}" id="v-${n}-${v[1]}">
     <div class="row" style="align-items:center"><span class="vnum">${n}:${v[1]}</span><span class="sp"></span>
       <button class="ib sm" data-act="qplay" data-s="${n}" data-a="${v[1]}" aria-label="Play from verse ${v[1]}">${svg("play", 16)}</button>
-      <button class="ib sm" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="" aria-label="Reflect on verse ${v[1]}">${svg("chat", 16)}</button></div>
+      <button class="ib sm" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="" aria-label="Reflect on verse ${v[1]}">${svg("chat", 16)}</button>${vBtn(n, v[1])}</div>
     <p lang="ar" dir="rtl" class="arv">${esc(v[2])}</p>
-    <p class="ven">${esc(v[3])}</p>
+    <p class="ven">${esc(v[3])}</p>${typeof qidNote === "function" ? qidNote(n, v[1]) : ""}
     ${verseLinks(n, v[1])}
     <div class="chips"><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="What this verse asks of me today: ">Reflect</button><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="My question about this verse: ">Ask</button><a class="chip out" href="https://quran.com/${n}/${v[1]}" target="_blank" rel="noopener">Tafsir</a></div></article>`).join("")}</div>
   ${arrows}
@@ -2365,6 +2367,47 @@ function wireQuran(r) {
   if (r.startsWith("surah-")) setTimeout(scrollVerse, 30);
 
 }
+
+/* ---------- saved verses: a bookmark on one verse. They are kept in the Qur'an folder and in Saved for Later,
+   and with a Quran.com account connected they are the same list as the saved verses there (views_quranid.js).
+   S.profile.verses = [{ k: "17:70", at, qf }]   qf is set once the verse is known to be on Quran.com
+   S.profile.qfGone = ["17:70", "=2:255"]         taken off here and not yet seen gone from Quran.com; "=" means it stays there in a collection ---------- */
+/* a list the person opened or closed stays that way when the screen is drawn again (a reading from Quran.com can redraw it at any moment) */
+var DOPEN = {};
+var dOpen = (id, def) => ` data-keep="${id}"${(id in DOPEN ? DOPEN[id] : def) ? " open" : ""}`;
+document.addEventListener("toggle", ev => { const d = ev.target; if (d && d.dataset && d.dataset.keep) DOPEN[d.dataset.keep] = d.open; }, true);
+var vSaved = () => S.profile.verses || [];
+var vHas = k => vSaved().some(v => v.k === k);
+var vGone = () => (S.profile.qfGone || []).map(x => String(x).replace(/^=/, ""));
+var vName = n => typeof qidSurah === "function" ? qidSurah(n) : (sName(n) || [])[2] || "Surah " + n;
+var vBtn = (s, a) => { const on = S.loaded && vHas(s + ":" + a); return `<button class="ib sm" data-act="v-mark" data-r="${s}:${a}" aria-pressed="${on}" aria-label="${on ? `Verse ${a} is saved. Tap to remove it` : `Save verse ${a} for later`}"${on ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("bookmark", 16)}</button>`; };
+async function vSet(k, on) {
+  const was = vSaved().find(v => v.k === k), live = typeof qidLive === "function" && qidLive();
+  const vs = vSaved().filter(v => v.k !== k), gone = (S.profile.qfGone || []).filter(x => String(x).replace(/^=/, "") !== k);
+  if (on) vs.push({ k, at: Date.now() }); else if (was && (was.qf || live)) gone.push(k);
+  await Store.putProfile({ verses: vs, qfGone: gone });
+  if (!live) return toast(on ? "Verse saved. It is in your Qur’an folder." : "Saved verse removed.");
+  const d = await qidMark(k, on);
+  toast(on ? (d && d.ok ? "Verse saved here and on Quran.com." : "Verse saved here. Quran.com couldn’t be reached, so it will be sent next time.")
+    : d && d.ok ? (d.kept ? "Removed here. On Quran.com it stays in the collection you filed it in." : "Removed here and on Quran.com.") : "Removed here. Quran.com couldn’t be reached, so it will be tried again.");
+}
+function vRow(v) {
+  const m = v.k.split(":"), t = QURAN && QURAN.map ? QURAN.map.get(v.k) : null, txt = t ? String(t[3]) : "";
+  return `<div class="row fl-m"><button class="res sp" data-act="goverse" data-r="${esc(v.k)}"><span class="k">${svg("bookmark", 11)} Verse · ${esc(fShort(v.at))}${v.qf ? " · on Quran.com" : ""}</span><span class="t">${esc(vName(+m[0]))} ${esc(v.k)}</span>${txt ? `<span class="x">${esc(txt.length > 110 ? txt.slice(0, 110).replace(/\s+\S*$/, "") + "…" : txt)}</span>` : ""}</button><button class="ib xs" data-act="v-mark" data-r="${esc(v.k)}" aria-label="Remove this saved verse">${svg("x", 16)}</button></div>`;
+}
+/* in the Qur'an folder and Saved for Later: the saved verses, and in the Qur'an folder the notes written on Quran.com */
+function fVerseSec(key) {
+  if (key !== "quran" && key !== "saved") return "";
+  const vs = vSaved().slice().sort((a, b) => b.at - a.at);
+  /* the first words of each verse are shown once the text of the Qur'an has been fetched; it is fetched once, here, if it has not been yet */
+  if (vs.length && !QURAN && !DOPEN.asked) { DOPEN.asked = true; loadQuran().then(() => { if (/^folder-(quran|saved)$/.test(route())) render(); }).catch(() => {}); }
+  return (vs.length ? `<details class="fl-v"${dOpen("f-verses", vs.length <= 8)}><summary>Saved verses · ${vs.length}</summary>${vs.map(vRow).join("")}</details>` : "") + (key === "quran" && typeof qidNotesSec === "function" ? qidNotesSec() : "");
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act='v-mark']"); if (!b) return; ev.preventDefault();
+  const k = b.dataset.r; if (!S.loaded || !/^\d{1,3}:\d{1,3}$/.test(k) || b.disabled) return; b.disabled = true;
+  vSet(k, !vHas(k)).catch(() => {}).finally(() => { b.disabled = false; });
+});
 
 /* ================= Watch and reflect (test): YouTube recitation with a running notepad ================= */
 var YTP = null, YT_READY = null;
@@ -4397,7 +4440,7 @@ function fCount(key) {
   if (key === "tasks") { const n = fTaskCount(); return n ? n + " open" : ""; }
   if (key === "intent") { const n = S.intentions.filter(i => i.status === "open").length; return n ? n + " open" : ""; }
   if (key === "media") return fPhotos().length;
-  return fEntries(key).length + fMarks(key).length;
+  return fEntries(key).length + fMarks(key).length + ((key === "quran" || key === "saved") && typeof vSaved === "function" ? vSaved().length : 0);
 }
 var fSortMode = key => (S.profile.csort || {})[key] === "manual" ? "manual" : "date";
 function fSorted(key, es) {
@@ -4452,9 +4495,10 @@ function fSortCtl(key) {
 }
 function fList(key, empty) {
   const es = fSorted(key, fEntries(key)), ms = fMarks(key).slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at), manual = fSortMode(key) === "manual";
-  if (!es.length && !ms.length) return `<p class="empty">${empty}</p>`;
+  const vsec = typeof fVerseSec === "function" ? fVerseSec(key) : "";
+  if (!es.length && !ms.length) return vsec || `<p class="empty">${empty}</p>`;
   return `${es.length > 1 ? `<div class="row" style="align-items:center"><span class="muted small sp">${es.length} chat${es.length === 1 ? "" : "s"}${manual ? " · use the arrows to arrange them" : ""}</span>${fSortCtl(key)}</div>` : ""}
-    ${ms.length ? `<section class="fcol" style="gap:0"><p class="kick" style="color:var(--muted)">Bookmarks · ${ms.length}</p>${ms.map(m => fMarkRow(m, key)).join("")}</section>` : ""}
+    ${ms.length ? `<section class="fcol" style="gap:0"><p class="kick" style="color:var(--muted)">Bookmarks · ${ms.length}</p>${ms.map(m => fMarkRow(m, key)).join("")}</section>` : ""}${vsec}
     ${es.length ? `<section class="fcol flist" style="gap:0">${ms.length ? `<p class="kick" style="color:var(--muted);margin-top:8px">Chats and reflections · ${es.length}</p>` : ""}${es.map((e, i) => fRow(e, key, manual, i, es.length)).join("")}</section>` : ""}`;
 }
 function fStepCard(x) {
@@ -4500,9 +4544,9 @@ function viewFolder(key) {
       out += `<a class="ph" href="#entry-${x.e.id}" aria-label="Picture from ${esc(fmtDate(x.e.created))}. Open its entry."><img ${x.p.data ? `src="${x.p.data}"` : `data-photo="${esc(x.p.id)}" data-thumb="1"`} alt=""></a>`; }
     return `${head("Every picture you have added to an entry, newest first. Tap one to open the entry it belongs to.")}${ps.length ? out + "</div>" : `<p class="empty">No pictures yet. Add one from the picture button when you write an entry.</p>`}`;
   }
-  if (key === "saved") return `${head("Chats and pages you marked to return to.")}${fList(key, "Nothing saved yet. Tap <b>Save for later</b> on any chat or study page.")}`;
+  if (key === "saved") return `${head("Chats, pages and verses you marked to return to.")}${fList(key, "Nothing saved yet. Tap <b>Save for later</b> on any chat or study page, or the bookmark on a verse.")}`;
   if (key === "archived") return `${head("Chats you put away. They are kept, and left out of your Chat list.")}${fList(key, "No archived chats. Open a chat, tap the three dots, then Archive.")}`;
-  if (FSTD[key]) return `${head({ quran: "What you wrote or asked while reading the Qur’an, and the Qur’an pages you bookmarked.", book: "What you wrote or asked from the book <i>Entrusted</i>, its reading days and its terms, and the pages you bookmarked.", virtues: "What you wrote or asked on a virtue, and the virtues you bookmarked.", prayer: "What you wrote or asked about prayer, and the prayer pages you bookmarked." }[key])}${fList(key, "Nothing here yet. Tap the Chat button on a page to reflect on it, or <b>Save for later</b> to bookmark it.")}`;
+  if (FSTD[key]) return `${head({ quran: "What you wrote or asked while reading the Qur’an, the pages you bookmarked and the verses you saved.", book: "What you wrote or asked from the book <i>Entrusted</i>, its reading days and its terms, and the pages you bookmarked.", virtues: "What you wrote or asked on a virtue, and the virtues you bookmarked.", prayer: "What you wrote or asked about prayer, and the prayer pages you bookmarked." }[key])}${fList(key, "Nothing here yet. Tap the Chat button on a page to reflect on it, or <b>Save for later</b> to bookmark it.")}`;
   const f = fGet(String(key).slice(2)); if (!f) return `<p class="empty">This folder isn’t here anymore.</p>`;
   return `<div class="row" style="align-items:center;gap:8px"><span class="muted sp" style="font-size:15px">${f.pinned ? "Pinned folder. " : ""}A chat sits in one folder at a time.</span><button class="mini" data-act="f-menu" data-f="${f.id}">${svg("dots", 14)} Edit</button></div>${fList(key, "This folder is empty. Open any chat and tap the folder button to file it here.")}`;
 }
@@ -5018,28 +5062,87 @@ document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target
    Signing in happens on Quran.com's screen; the tokens stay on this app's server. Here: the page that explains
    and connects (#quranid), the "From your Quran.com" panel on the Qur'an pages, and the quiet record of what was
    read here, sent back so "continue reading" and reading days match in both places. */
-var QIDC = { me: null, sync: null, busy: "", msg: "", loading: false, syncing: false };
+var QIDC = { me: null, sync: null, busy: "", msg: "", loading: false, syncing: false, merging: false, lost: null, tried: new Set(), nmap: null };
 var QTRK = null;
 var qidOn = () => !!(QIDC.me && QIDC.me.connected);
 var qidSurah = n => { const s = typeof sName === "function" && sName(n); if (s) return s[2]; const k = typeof KB !== "undefined" && KB && (KB.study || []).find(x => +x.surah === +n); return k ? String(k.name).replace(/\s*\(.*$/, "") : "Surah " + n; };
 async function qidLoad(force) {
   if (!window.APP_PLATFORM || !S.loaded || QIDC.loading || (QIDC.me && !force)) return; QIDC.loading = true;
   try { QIDC.me = await APP_PLATFORM.api("GET", "/api/quran-id"); } catch (e) { QIDC.me = QIDC.me || { configured: false }; }
-  QIDC.loading = false; if (/^(quranid|quran|quran-read|profile)$/.test(route())) render();
+  QIDC.loading = false; if (/^(quranid|quran|quran-read|profile)$/.test(route())) render(); else if (qidOn()) qidSync(false, 15);
 }
-async function qidSync(fresh) {
-  if (!qidOn() || QIDC.syncing || (QIDC.sync && !fresh && Date.now() - QIDC.sync.at < 3 * 60e3)) return; QIDC.syncing = true;
-  try { const d = await APP_PLATFORM.api("GET", `/api/quran-id/sync?tz=${encodeURIComponent(placeTZ(S.profile.loc))}${fresh ? "&fresh=1" : ""}`); if (d.connected) QIDC.sync = d; else { QIDC.sync = null; QIDC.me = { ...QIDC.me, connected: false, reconnect: !!d.reconnect }; } }
-  catch (e) { QIDC.sync = QIDC.sync || { connected: true, bookmarks: [], collections: [], notes: [], parts: {}, errors: { all: "unreachable" }, at: Date.now() }; }
-  QIDC.syncing = false; if (/^(quranid|quran|quran-read)$/.test(route())) render();
+/* What is on Quran.com is read without being asked for: when the app opens, when the Qur'an or the folders are opened, and when the app comes back
+   into view. "mins" is how old the last reading may be before it is read again. Refresh on the Quran.com page reads it at once. */
+var QID_SHOWS = r => /^(quranid|quran|quran-read|folders|folder-quran|folder-saved)$/.test(r);
+async function qidSync(fresh, mins = 3) {
+  if (!qidOn() || !S.loaded || QIDC.syncing || (QIDC.sync && !fresh && Date.now() - QIDC.sync.at < mins * 60e3)) return; QIDC.syncing = true; const first = !QIDC.sync;
+  let d = null;
+  try { d = await APP_PLATFORM.api("GET", `/api/quran-id/sync?tz=${encodeURIComponent(placeTZ(S.profile.loc))}${fresh ? "&fresh=1" : ""}`); if (d.connected) { QIDC.sync = d; QIDC.nmap = null; } else { QIDC.sync = null; QIDC.me = { ...QIDC.me, connected: false, reconnect: !!d.reconnect }; d = null; } }
+  catch (e) { d = null; QIDC.sync = QIDC.sync || { connected: true, bookmarks: [], collections: [], notes: [], parts: {}, errors: { all: "unreachable" }, at: Date.now() }; }
+  QIDC.syncing = false; let again = false;
+  if (d) try { again = await qidMerge(d); } catch (e) { console.warn(e); }
+  const r = route(); if (QID_SHOWS(r) || (first && d && /^surah-\d+$/.test(r) && (d.notes || []).some(x => (x.ranges[0] || "").startsWith(r.slice(6) + ":")))) render();
+  if (again) qidSync(true);
+}
+/* ---------- saved verses are one list in two places ----------
+   In:   a verse saved on Quran.com is saved here.
+   Out:  a verse saved here is saved on Quran.com (only while "Keep Quran.com up to date" is on).
+   Gone: a verse taken off on Quran.com is taken off here, but only when the whole list was read, two readings in a row agree,
+         and the verse was last known to be there more than ten minutes ago. A list cut short or a slow answer never removes anything. */
+var qidLive = () => qidOn() && S.profile.qfSend !== false && !!window.APP_PLATFORM && !!(QIDC.me.scopes || []).some(x => x === "bookmark" || x.startsWith("bookmark."));
+async function qidMark(k, on) {
+  const [s, a] = k.split(":").map(Number);
+  try {
+    const d = await APP_PLATFORM.api("POST", "/api/quran-id/bookmark", { s, a, on }); if (!d || !d.ok) return d || null;
+    if (on && vSaved().some(v => v.k === k && !v.qf)) await Store.putProfile({ verses: vSaved().map(v => v.k === k ? { ...v, qf: d.at } : v) });
+    if (!on && d.kept) await Store.putProfile({ qfGone: (S.profile.qfGone || []).map(x => x === k ? "=" + k : x) });
+    return d;
+  } catch (e) { return null; }
+}
+async function qidMerge(d) {
+  if (QIDC.merging || !d.parts || !d.parts.bookmarks || (d.errors && (d.errors.bookmarks || d.errors.all)) || typeof vSaved !== "function") return false; QIDC.merging = true;
+  let again = false;
+  try {
+    const remote = new Map((d.bookmarks || []).map(b => [b.s + ":" + b.a, b])); let vs = vSaved().slice(), gone = (S.profile.qfGone || []).slice(), ch = false;
+    const bare = x => String(x).replace(/^=/, "");
+    const have = new Set(vs.map(v => v.k)), hidden = new Set(gone.map(bare));
+    for (const [k, b] of remote) { if (have.has(k) || hidden.has(k)) continue; vs.push({ k, at: Date.parse(b.at) || d.at, qf: d.at }); have.add(k); ch = true; }
+    vs = vs.map(v => !v.qf && remote.has(v.k) ? (ch = true, { ...v, qf: d.at }) : v);
+    const lost = d.marksAll ? vs.filter(v => v.qf && !remote.has(v.k) && d.at - v.qf > 10 * 60e3).map(v => v.k) : [], over = d.marksAll ? gone.filter(x => !remote.has(bare(x))) : [];
+    if (!lost.length && !over.length) QIDC.lost = null;
+    else if (!QIDC.lost) { QIDC.lost = { at: d.at, ks: lost, ts: over }; again = true; }
+    else if (QIDC.lost.at !== d.at) { const sure = lost.filter(k => QIDC.lost.ks.includes(k)), done = over.filter(x => QIDC.lost.ts.includes(x));
+      if (sure.length) { vs = vs.filter(v => !sure.includes(v.k)); ch = true; } if (done.length) { gone = gone.filter(x => !done.includes(x)); ch = true; } QIDC.lost = null; }
+    if (vs.length > 2000) vs = vs.sort((x, y) => y.at - x.at).slice(0, 2000);
+    if (ch) await Store.putProfile({ verses: vs, qfGone: gone });
+    if (qidLive()) {
+      for (const v of vSaved().filter(v => !v.qf && !remote.has(v.k)).slice(0, 15)) { const r = await qidMark(v.k, true); if (!r || !r.ok) break; }
+      for (const x of (S.profile.qfGone || []).filter(x => x[0] !== "=" && remote.has(x) && !QIDC.tried.has(x)).slice(0, 10)) { QIDC.tried.add(x); await qidMark(x, false); }
+    }
+  } finally { QIDC.merging = false; }
+  return again;
+}
+/* ---------- notes written on Quran.com: shown in the Qur'an folder and under their verse in the reader. They are read, never changed, from here. ---------- */
+var qidNoteRef = x => { const m = ((x.ranges || [])[0] || "").match(/^(\d+):(\d+)-(\d+):(\d+)$/); return m ? { s: +m[1], a: +m[2], label: m[1] === m[3] && m[2] !== m[4] ? `${m[1]}:${m[2]}-${m[4]}` : `${m[1]}:${m[2]}` } : null; };
+function qidNotesSec() {
+  const ns = qidOn() && QIDC.sync ? QIDC.sync.notes || [] : []; if (!ns.length) return "";
+  return `<details class="fl-v"${dOpen("f-notes", ns.length <= 4)}><summary>Your notes on Quran.com · ${ns.length}${QIDC.sync.notesAll === false ? "+" : ""}</summary>
+    <p class="muted small" style="padding:0 0 8px">Written on Quran.com and shown here beside your reading. To change one, open it on Quran.com.</p>
+    ${ns.map(x => { const r = qidNoteRef(x), body = `<span class="x" style="white-space:pre-wrap">${esc(x.body)}</span>`; return r ? `<button class="res" data-act="goverse" data-r="${r.s}:${r.a}"><span class="k">Note${x.at ? " · " + esc(fShort(Date.parse(x.at) || Date.now())) : ""}</span><span class="t">${esc(qidSurah(r.s))} ${r.label}</span>${body}</button>` : `<div class="res"><span class="k">Note</span>${body}</div>`; }).join("")}</details>`;
+}
+function qidNote(s, a) {
+  if (!qidOn() || !QIDC.sync || !(QIDC.sync.notes || []).length) return "";
+  if (!QIDC.nmap) { QIDC.nmap = new Map(); for (const x of QIDC.sync.notes) { const r = qidNoteRef(x); if (!r) continue; const k = r.s + ":" + r.a; QIDC.nmap.set(k, (QIDC.nmap.get(k) || []).concat([x])); } }
+  const xs = QIDC.nmap.get(s + ":" + a); if (!xs) return "";
+  return xs.map(x => `<div class="qnote"><span class="kick">Your note on Quran.com</span><p>${esc(x.body)}</p></div>`).join("");
 }
 /* Quran Foundation asks that this button carry exactly these words. */
 var qidButton = (cls = "btn") => `<button class="${cls}" data-act="qid-connect"${QIDC.busy === "connect" ? " disabled" : ""}>${QIDC.busy === "connect" ? "Opening Quran.com…" : "Sign in with Quran ID"}</button>`;
 var QID_WHY = [
   ["user", "Your name on Quran.com", "to show which account is connected"],
-  ["bookmark", "Your bookmarks", "to show them here and open each one in the reader"],
+  ["bookmark", "Your bookmarks", "so the verses you save are the same here and on Quran.com"],
   ["collection", "Your collections", "to list them here"],
-  ["note", "Your notes", "to show them here beside their verses"],
+  ["note", "Your notes", "to show them in your Qur’an folder and under their verses"],
   ["reading_session", "Your reading place", "to show where you left off, and to keep it up to date when you read here"],
   ["streak", "Your reading days", "to show the days you have read in a row"],
   ["activity_day", "The time you read here", "to add it to your reading days and goals on Quran.com"],
@@ -5055,8 +5158,8 @@ function viewQuranId() {
     return `${flash}<section class="card fcol" style="gap:10px"><div><p class="kick">Quran.com</p><p class="serif" style="font-size:24px;line-height:1.2;color:var(--ink);margin-top:2px">Connected${me.name ? " as " + esc(me.name) : ""}</p>
       ${me.since ? `<p class="muted small" style="margin-top:2px">Since ${esc(new Date(me.since).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }))}</p>` : ""}</div>
       <div><p style="font-weight:600;color:var(--ink)">What you approved</p><ul class="small" style="margin:6px 0 0;padding-left:18px">${QID_WHY.filter(w => has(w[0])).map(w => `<li><b style="color:var(--ink)">${w[1]}</b>, ${w[2]}.</li>`).join("")}</ul></div>
-      ${d ? `<p class="muted small">${[(n => n ? `${n} saved verse${n === 1 ? "" : "s"} and reading bookmark${n === 1 ? "" : "s"}` : "")(d.bookmarks.length + (d.reading || []).length), (n => n ? `${n} collection${n === 1 ? "" : "s"}` : "")(d.collections.filter(c => c.count || !c.isDefault).length), d.notes.length ? `${d.notes.length} note${d.notes.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ") || "Nothing is saved on your Quran.com account yet"}. What you have there shows on the <a class="vref" href="#quran-read">Qur’an page</a>.${Object.keys(d.errors || {}).length ? " Some parts couldn’t be read just now." : ""}</p>` : `<p class="muted dots">Reading from Quran.com</p>`}
-      ${has("reading_session") || has("activity_day") ? `<label class="row" style="gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="qid-send" data-act="qid-send"${S.profile.qfSend === false ? "" : " checked"} style="margin-top:4px;width:18px;height:18px;flex:none"><span class="sp"><b style="color:var(--ink)">Send my reading here to Quran.com</b><span class="muted small" style="display:block">Where you stopped and how long you read in this app’s Qur’an reader. Your journal and chats are never sent.</span></span></label>` : ""}
+      ${d ? `<p class="muted small">${[(n => n ? `${n} saved verse${n === 1 ? "" : "s"} and reading bookmark${n === 1 ? "" : "s"}` : "")(vSaved().length + (d.reading || []).length), (n => n ? `${n} collection${n === 1 ? "" : "s"}` : "")(d.collections.filter(c => c.count || !c.isDefault).length), d.notes.length ? `${d.notes.length} note${d.notes.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ") || "Nothing is saved on your Quran.com account yet"}. What you have there shows on the <a class="vref" href="#quran-read">Qur’an page</a> and in your <a class="vref" href="#folder-quran">Qur’an folder</a>. The app reads Quran.com by itself when you open it; Refresh does it now.${Object.keys(d.errors || {}).length ? " Some parts couldn’t be read just now." : ""}</p>` : `<p class="muted dots">Reading from Quran.com</p>`}
+      ${has("reading_session") || has("activity_day") ? `<label class="row" style="gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="qid-send" data-act="qid-send"${S.profile.qfSend === false ? "" : " checked"} style="margin-top:4px;width:18px;height:18px;flex:none"><span class="sp"><b style="color:var(--ink)">Keep Quran.com up to date from here</b><span class="muted small" style="display:block">Where you stopped, how long you read, and the verses you save or remove in this app’s Qur’an reader. Your journal and chats are never sent.</span></span></label>` : ""}
       <div class="row" style="gap:8px"><button class="btn sec sp" data-act="qid-refresh">${QIDC.syncing ? "Reading…" : "Refresh"}</button><button class="btn sec sp" data-act="qid-disconnect">${QIDC.busy === "off" ? "Disconnecting…" : "Disconnect"}</button></div>
       <p class="muted small">Disconnecting removes the connection from this app. What you have on Quran.com stays there.</p></section>${credit}`;
   }
@@ -5076,15 +5179,15 @@ function qidPanel() {
     <span class="muted small" style="display:block">Bring your bookmarks, notes and reading place from Quran.com.</span></span><button class="mini" data-act="qid-hide" aria-label="Hide this">Not now</button></div><a class="btn sec" href="#quranid">See how it works</a></section>`;
   const d = QIDC.sync; if (!d) return `<section class="card" id="qid-panel"><p class="kick">From your Quran.com</p><p class="muted dots" style="margin-top:6px">Reading from Quran.com</p></section>`;
   const ref = (s, a, sub) => `<button class="res" data-act="goverse" data-r="${s}:${a || 1}"><span class="t">${esc(qidSurah(s))}${a ? ` <span class="muted" style="font-weight:400">${s}:${a}</span>` : ""}</span>${sub ? `<span class="x">${sub}</span>` : ""}</button>`;
-  const marks = d.bookmarks || [], notes = d.notes || [], cols = (d.collections || []).filter(c => c.count || !c.isDefault), slots = d.reading || [];
+  const marks = vSaved().slice().sort((x, y) => y.at - x.at).map(v => ({ s: +v.k.split(":")[0], a: +v.k.split(":")[1] })), notes = d.notes || [], cols = (d.collections || []).filter(c => c.count || !c.isDefault), slots = d.reading || [];
   if (!d.last && !d.streak && !marks.length && !notes.length && !cols.length && !slots.length) return `<section class="card" id="qid-panel"><p class="kick">From your Quran.com</p><p class="muted small" style="margin-top:6px">Nothing is saved on your Quran.com account yet. What you read here will be kept there from now on.</p></section>`;
   return `<section class="card fcol" id="qid-panel" style="gap:10px"><div class="row"><p class="kick sp">From your Quran.com</p><a class="mini" href="#quranid">Manage</a></div>
     ${d.last ? `<button class="btn" data-act="goverse" data-r="${d.last.s}:${d.last.a}">Continue ${esc(qidSurah(d.last.s))} ${d.last.s}:${d.last.a}</button>` : ""}
     ${d.streak ? `<p class="muted small">You have read ${d.streak.days} day${d.streak.days === 1 ? "" : "s"} in a row on Quran.com.</p>` : ""}
     ${slots.length ? `<div><p style="font-weight:600;color:var(--ink)">Reading bookmarks</p><div style="margin-top:4px">${slots.map(x => ref(x.s, x.a, esc(x.name || "Reading bookmark " + x.slot))).join("")}</div></div>` : ""}
-    ${marks.length ? `<details${marks.length <= 6 ? " open" : ""}><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Saved verses <span class="muted" style="font-weight:400">· ${marks.length}</span></summary><div style="margin-top:6px">${marks.map(b => ref(b.s, b.a, "")).join("")}</div></details>` : ""}
-    ${notes.length ? `<details><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Notes <span class="muted" style="font-weight:400">· ${notes.length}</span></summary><div style="margin-top:6px">${notes.map(x => { const m = (x.ranges[0] || "").match(/^(\d+):(\d+)/); return m ? ref(+m[1], +m[2], esc(x.body.length > 180 ? x.body.slice(0, 180).replace(/\s+\S*$/, "") + "…" : x.body)) : `<p class="small" style="border-top:1px solid var(--line);padding:10px 0">${esc(x.body.slice(0, 180))}</p>`; }).join("")}</div></details>` : ""}
-    ${cols.length ? `<details><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Collections <span class="muted" style="font-weight:400">· ${cols.length}</span></summary><div style="margin-top:6px">${cols.map(c => `<${c.url ? `a href="${esc(c.url)}" target="_blank" rel="noopener"` : "div"} class="res"><span class="t">${esc(c.name)}</span><span class="x">${c.count} saved${c.url ? " · opens on Quran.com" : ""}</span></${c.url ? "a" : "div"}>`).join("")}</div></details>` : ""}</section>`;
+    ${marks.length ? `<details${dOpen("p-verses", true)}><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Saved verses <span class="muted" style="font-weight:400">· ${marks.length}</span></summary><div style="margin-top:6px">${marks.slice(0, 5).map(b => ref(b.s, b.a, "")).join("")}${marks.length > 5 ? `<a class="res" href="#folder-quran"><span class="t" style="color:var(--ol800)">See all ${marks.length} saved verses</span></a>` : ""}</div></details>` : ""}
+    ${notes.length ? `<details${dOpen("p-notes", false)}><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Notes <span class="muted" style="font-weight:400">· ${notes.length}</span></summary><div style="margin-top:6px">${notes.slice(0, 3).map(x => { const m = (x.ranges[0] || "").match(/^(\d+):(\d+)/); return m ? ref(+m[1], +m[2], esc(x.body.length > 180 ? x.body.slice(0, 180).replace(/\s+\S*$/, "") + "…" : x.body)) : `<p class="small" style="border-top:1px solid var(--line);padding:10px 0">${esc(x.body.slice(0, 180))}</p>`; }).join("")}${notes.length > 3 ? `<a class="res" href="#folder-quran"><span class="t" style="color:var(--ol800)">See all ${notes.length} notes</span></a>` : ""}</div></details>` : ""}
+    ${cols.length ? `<details${dOpen("p-cols", false)}><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Collections <span class="muted" style="font-weight:400">· ${cols.length}</span></summary><div style="margin-top:6px">${cols.map(c => `<${c.url ? `a href="${esc(c.url)}" target="_blank" rel="noopener"` : "div"} class="res"><span class="t">${esc(c.name)}</span><span class="x">${c.count} saved${c.url ? " · opens on Quran.com" : ""}</span></${c.url ? "a" : "div"}>`).join("")}</div></details>` : ""}</section>`;
 }
 /* ---------- what was read here goes back to Quran.com: the verses that were on screen, and the time the page was in view ---------- */
 function qidFlush() {
@@ -5105,8 +5208,9 @@ document.addEventListener("visibilitychange", () => { if (!QTRK) return; if (doc
 window.addEventListener("pagehide", qidFlush);
 function wireQuranId(r) {
   qidLoad(); qidTrack(r);
-  if (qidOn() && /^(quranid|quran|quran-read)$/.test(r)) qidSync();
+  if (qidOn()) qidSync(false, QID_SHOWS(r) || /^surah-\d+$/.test(r) ? 3 : 15);
 }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && qidOn()) qidSync(false, 5); });
 /* coming back from Quran.com: the address carries how it went */
 (function () {
   const m = /[?&]qid=([\w-]+)/.exec(location.search); if (!m) return;
@@ -5127,7 +5231,7 @@ document.addEventListener("click", async ev => {
     try { await APP_PLATFORM.api("POST", "/api/quran-id/disconnect", {}); QIDC.sync = null; QIDC.msg = "Disconnected. What you have on Quran.com is still there."; await qidLoad(true); } catch (e) { QIDC.msg = "That didn’t work just now. Please try again."; }
     QIDC.busy = ""; render();
   }
-  else if (a === "qid-refresh") { QIDC.msg = ""; await qidSync(true); render(); }
+  else if (a === "qid-refresh") { QIDC.msg = ""; QIDC.tried.clear(); await qidSync(true); render(); }
   else if (a === "qid-hide") { await Store.putProfile({ qfHide: true }); render(); }
 });
 

@@ -104,9 +104,9 @@ function viewSurah(n) {
   <div class="fcol" style="gap:10px">${vs.map(v => `<article class="card vcard${playing && S.qa.a === v[1] ? " now" : ""}" id="v-${n}-${v[1]}">
     <div class="row" style="align-items:center"><span class="vnum">${n}:${v[1]}</span><span class="sp"></span>
       <button class="ib sm" data-act="qplay" data-s="${n}" data-a="${v[1]}" aria-label="Play from verse ${v[1]}">${svg("play", 16)}</button>
-      <button class="ib sm" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="" aria-label="Reflect on verse ${v[1]}">${svg("chat", 16)}</button></div>
+      <button class="ib sm" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="" aria-label="Reflect on verse ${v[1]}">${svg("chat", 16)}</button>${vBtn(n, v[1])}</div>
     <p lang="ar" dir="rtl" class="arv">${esc(v[2])}</p>
-    <p class="ven">${esc(v[3])}</p>
+    <p class="ven">${esc(v[3])}</p>${typeof qidNote === "function" ? qidNote(n, v[1]) : ""}
     ${verseLinks(n, v[1])}
     <div class="chips"><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="What this verse asks of me today: ">Reflect</button><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="My question about this verse: ">Ask</button><a class="chip out" href="https://quran.com/${n}/${v[1]}" target="_blank" rel="noopener">Tafsir</a></div></article>`).join("")}</div>
   ${arrows}
@@ -288,3 +288,44 @@ function wireQuran(r) {
   if (r.startsWith("surah-")) setTimeout(scrollVerse, 30);
 
 }
+
+/* ---------- saved verses: a bookmark on one verse. They are kept in the Qur'an folder and in Saved for Later,
+   and with a Quran.com account connected they are the same list as the saved verses there (views_quranid.js).
+   S.profile.verses = [{ k: "17:70", at, qf }]   qf is set once the verse is known to be on Quran.com
+   S.profile.qfGone = ["17:70", "=2:255"]         taken off here and not yet seen gone from Quran.com; "=" means it stays there in a collection ---------- */
+/* a list the person opened or closed stays that way when the screen is drawn again (a reading from Quran.com can redraw it at any moment) */
+var DOPEN = {};
+var dOpen = (id, def) => ` data-keep="${id}"${(id in DOPEN ? DOPEN[id] : def) ? " open" : ""}`;
+document.addEventListener("toggle", ev => { const d = ev.target; if (d && d.dataset && d.dataset.keep) DOPEN[d.dataset.keep] = d.open; }, true);
+var vSaved = () => S.profile.verses || [];
+var vHas = k => vSaved().some(v => v.k === k);
+var vGone = () => (S.profile.qfGone || []).map(x => String(x).replace(/^=/, ""));
+var vName = n => typeof qidSurah === "function" ? qidSurah(n) : (sName(n) || [])[2] || "Surah " + n;
+var vBtn = (s, a) => { const on = S.loaded && vHas(s + ":" + a); return `<button class="ib sm" data-act="v-mark" data-r="${s}:${a}" aria-pressed="${on}" aria-label="${on ? `Verse ${a} is saved. Tap to remove it` : `Save verse ${a} for later`}"${on ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("bookmark", 16)}</button>`; };
+async function vSet(k, on) {
+  const was = vSaved().find(v => v.k === k), live = typeof qidLive === "function" && qidLive();
+  const vs = vSaved().filter(v => v.k !== k), gone = (S.profile.qfGone || []).filter(x => String(x).replace(/^=/, "") !== k);
+  if (on) vs.push({ k, at: Date.now() }); else if (was && (was.qf || live)) gone.push(k);
+  await Store.putProfile({ verses: vs, qfGone: gone });
+  if (!live) return toast(on ? "Verse saved. It is in your Qur’an folder." : "Saved verse removed.");
+  const d = await qidMark(k, on);
+  toast(on ? (d && d.ok ? "Verse saved here and on Quran.com." : "Verse saved here. Quran.com couldn’t be reached, so it will be sent next time.")
+    : d && d.ok ? (d.kept ? "Removed here. On Quran.com it stays in the collection you filed it in." : "Removed here and on Quran.com.") : "Removed here. Quran.com couldn’t be reached, so it will be tried again.");
+}
+function vRow(v) {
+  const m = v.k.split(":"), t = QURAN && QURAN.map ? QURAN.map.get(v.k) : null, txt = t ? String(t[3]) : "";
+  return `<div class="row fl-m"><button class="res sp" data-act="goverse" data-r="${esc(v.k)}"><span class="k">${svg("bookmark", 11)} Verse · ${esc(fShort(v.at))}${v.qf ? " · on Quran.com" : ""}</span><span class="t">${esc(vName(+m[0]))} ${esc(v.k)}</span>${txt ? `<span class="x">${esc(txt.length > 110 ? txt.slice(0, 110).replace(/\s+\S*$/, "") + "…" : txt)}</span>` : ""}</button><button class="ib xs" data-act="v-mark" data-r="${esc(v.k)}" aria-label="Remove this saved verse">${svg("x", 16)}</button></div>`;
+}
+/* in the Qur'an folder and Saved for Later: the saved verses, and in the Qur'an folder the notes written on Quran.com */
+function fVerseSec(key) {
+  if (key !== "quran" && key !== "saved") return "";
+  const vs = vSaved().slice().sort((a, b) => b.at - a.at);
+  /* the first words of each verse are shown once the text of the Qur'an has been fetched; it is fetched once, here, if it has not been yet */
+  if (vs.length && !QURAN && !DOPEN.asked) { DOPEN.asked = true; loadQuran().then(() => { if (/^folder-(quran|saved)$/.test(route())) render(); }).catch(() => {}); }
+  return (vs.length ? `<details class="fl-v"${dOpen("f-verses", vs.length <= 8)}><summary>Saved verses · ${vs.length}</summary>${vs.map(vRow).join("")}</details>` : "") + (key === "quran" && typeof qidNotesSec === "function" ? qidNotesSec() : "");
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act='v-mark']"); if (!b) return; ev.preventDefault();
+  const k = b.dataset.r; if (!S.loaded || !/^\d{1,3}:\d{1,3}$/.test(k) || b.disabled) return; b.disabled = true;
+  vSet(k, !vHas(k)).catch(() => {}).finally(() => { b.disabled = false; });
+});

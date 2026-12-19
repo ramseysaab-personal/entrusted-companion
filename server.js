@@ -961,6 +961,8 @@ const seal = t => { const iv = crypto.randomBytes(12), c = crypto.createCipheriv
 const unseal = v => { try { const [iv, tag, b] = String(v || "").split(".").map(x => Buffer.from(x, "base64url")), d = crypto.createDecipheriv("aes-256-gcm", QID.key, iv); d.setAuthTag(tag); return Buffer.concat([d.update(b), d.final()]).toString("utf8"); } catch (e) { return ""; } };
 const qidOrigin = req => (String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() || (IS_DEPLOYED ? "https" : req.protocol)) + "://" + (String(req.headers["x-forwarded-host"] || "").split(",")[0].trim() || req.headers.host);
 const qidHas = (scopes, name) => String(scopes || "").split(/\s+/).some(x => x === name || x.startsWith(name + "."));
+/* the scripts (mushafs) a bookmark can be filed under on Quran.com, most common first: 5 KFGQPC Hafs, 1 QCF V2, 4 Uthmani Hafs, 2 QCF V1, 3 IndoPak */
+const QID_MUSHAFS = [5, 1, 4, 2, 3]; QID.home = new Map();
 async function qidToken(params) {
   const r = await fetch(QF.auth + "/oauth2/token", { method: "POST", signal: AbortSignal.timeout(12000),
     headers: { Authorization: "Basic " + Buffer.from(QF.id + ":" + QF.secret).toString("base64"), "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, body: new URLSearchParams(params).toString() });
@@ -1053,14 +1055,21 @@ app.get("/api/quran-id/sync", requireUser, async (req, res, next) => {
     const ask = async (name, scope, p) => { if (!has(scope)) return null; try { return await qidApi(uid, "GET", p, { tz }); } catch (e) { if (e.gone) throw e; errors[name] = String(e.message).slice(0, 160); return null; } };
     /* Quran.com files a bookmark under the script (mushaf) the member was reading in, and lists them one script at a time.
        So the common scripts are each asked, and the answers are joined: 5 KFGQPC Hafs, 1 QCF V2, 4 Uthmani Hafs, 2 QCF V1, 3 IndoPak. */
-    const MUSHAFS = [5, 1, 4, 2, 3];
+    const MUSHAFS = QID_MUSHAFS;
+    /* A long list comes a page at a time (20 bookmarks, 50 notes). Each list is read to its end, up to a ceiling; "whole" says the end was reached.
+       Only a whole list may be trusted to say that something is no longer on Quran.com. */
+    const pages = async (name, scope, p, cur, max) => { const out = []; let c = "", whole = has(scope);
+      for (let i = 0; whole && i < max; i++) { const j = await ask(name, scope, p + (c ? `&${cur}=${encodeURIComponent(c)}` : "")); if (!j || !Array.isArray(j.data)) { whole = false; break; }
+        out.push(...j.data); const pg = j.pagination || {}; if (!pg.hasNextPage || !pg.endCursor || !j.data.length) break; c = String(pg.endCursor); if (i === max - 1) whole = false; }
+      return { out, whole }; };
     const [last, streak, cols, notes, marks, slots] = await Promise.all([
       ask("last", "reading_session", "/reading-sessions?first=1"), ask("streak", "streak", "/streaks?type=QURAN&status=ACTIVE&first=1"),
-      ask("collections", "collection", "/collections?first=20&sortBy=recentlyUpdated"), ask("notes", "note", "/notes?limit=20&sortBy=newest"),
-      Promise.all(MUSHAFS.map(m => ask("bookmarks", "bookmark", `/bookmarks?mushafId=${m}&type=ayah&first=20`))),
+      ask("collections", "collection", "/collections?first=20&sortBy=recentlyUpdated"), pages("notes", "note", "/notes?limit=50&sortBy=newest", "cursor", 4),
+      Promise.all(MUSHAFS.map(m => pages("bookmarks", "bookmark", `/bookmarks?mushafId=${m}&type=ayah&first=20`, "after", 15))),
       Promise.all(MUSHAFS.slice(0, 3).map(m => ask("reading", "bookmark", `/reading-bookmarks?mushafId=${m}`))) ]);
-    const byScript = MUSHAFS.map((m, i) => `${m}:${marks[i] && Array.isArray(marks[i].data) ? marks[i].data.length : "-"}`).join(" ");
-    const ayahs = { data: marks.flatMap(j => (j && Array.isArray(j.data) ? j.data : [])) }, surahs = null;
+    const byScript = MUSHAFS.map((m, i) => `${m}:${marks[i].whole || marks[i].out.length ? marks[i].out.length : "-"}`).join(" ");
+    const ayahs = { data: marks.flatMap(x => x.out) }, marksAll = has("bookmark") && marks.every(x => x.whole) && ayahs.data.length <= 1500;
+    QID.home.set(uid, MUSHAFS[Math.max(0, marks.findIndex(x => x.out.length))]); if (QID.home.size > 5000) QID.home.clear();
     const seenSlot = new Set(), reading = slots.flatMap(j => (j && Array.isArray(j.data) ? j.data : [])).filter(x => x && x.key && (x.type === "ayah" || x.type === "surah") && +x.key >= 1 && +x.key <= 114 && !seenSlot.has(x.slot) && seenSlot.add(x.slot))
       .sort((x, y) => x.slot - y.slot).map(x => ({ slot: +x.slot || 0, name: tidy(x.name, 60), s: +x.key, a: x.type === "ayah" ? +x.verseNumber || 0 : 0 }));
     const list = j => (j && Array.isArray(j.data) ? j.data : []), n114 = v => (+v >= 1 && +v <= 114 ? +v : 0), L = list(last)[0], S0 = list(streak)[0];
@@ -1068,12 +1077,13 @@ app.get("/api/quran-id/sync", requireUser, async (req, res, next) => {
       last: L && n114(L.chapterNumber) ? { s: n114(L.chapterNumber), a: +L.verseNumber || 1, at: L.updatedAt || null } : null,
       streak: S0 && +S0.days > 0 ? { days: +S0.days } : null,
       reading,
-      bookmarks: (seen => list(ayahs).map(b => ({ s: n114(b.key), a: +b.verseNumber || 0, at: b.createdAt || null })).filter(b => b.s && !seen.has(b.s + ":" + b.a) && seen.add(b.s + ":" + b.a)))(new Set()).sort((x, y) => String(y.at || "").localeCompare(String(x.at || ""))).slice(0, 60),
+      bookmarks: (seen => list(ayahs).map(b => ({ s: n114(b.key), a: +b.verseNumber || 0, at: b.createdAt || null })).filter(b => b.s && b.a >= 1 && b.a <= 286 && !seen.has(b.s + ":" + b.a) && seen.add(b.s + ":" + b.a)))(new Set()).sort((x, y) => String(y.at || "").localeCompare(String(x.at || ""))).slice(0, 1500),
+      marksAll, notesAll: notes.whole,
       collections: list(cols).map(c => ({ id: tidy(c.id, 60), name: tidy(c.name, 80), count: +(c.bookmarksCount ?? c.count ?? 0) || 0, url: httpUrl(c.url), isDefault: !!c.isDefault })).filter(c => c.name),
-      notes: list(notes).map(x => ({ id: tidy(x.id, 60), body: tafEnt(String(x.body || "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 600), ranges: (Array.isArray(x.ranges) ? x.ranges : []).filter(t => /^\d+:\d+-\d+:\d+$/.test(t)).slice(0, 3), at: x.createdAt || null })).filter(x => x.body),
+      notes: notes.out.map(x => ({ id: tidy(x.id, 60), body: tafEnt(String(x.body || "")).replace(/\r/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 1500), ranges: (Array.isArray(x.ranges) ? x.ranges : []).filter(t => /^\d+:\d+-\d+:\d+$/.test(t)).slice(0, 3), at: x.createdAt || null })).filter(x => x.body),
       parts: { last: has("reading_session"), streak: has("streak"), bookmarks: has("bookmark"), collections: has("collection"), notes: has("note"), send: has("reading_session") || has("activity_day") }, errors, at: Date.now() };
     QID.sync.set(uid, { at: Date.now(), v }); if (QID.sync.size > 5000) QID.sync.clear();
-    QID.state = (Object.keys(errors).length ? Object.entries(errors).map(([k, e]) => k + ": " + e).join(" | ") : "working") + ` · bookmarks found per script (${byScript}) · reading bookmarks ${reading.length}`;
+    QID.state = (Object.keys(errors).length ? Object.entries(errors).map(([k, e]) => k + ": " + e).join(" | ") : "working") + ` · bookmarks found per script (${byScript})${marksAll ? "" : ", list not read to its end"} · reading bookmarks ${reading.length} · notes ${v.notes.length}`;
     res.json(v);
   } catch (e) { if (e.gone) return res.json({ connected: false, reconnect: true }); next(e); }
 });
@@ -1090,6 +1100,31 @@ app.post("/api/quran-id/read", requireUser, async (req, res, next) => {
     if (out.place || out.activity) QID.sync.delete(req.user.id);
     if (Object.keys(out.errors).length) QID.state = Object.values(out.errors)[0];
     res.json(out);
+  } catch (e) { next(e); }
+});
+/* A verse saved here is saved on Quran.com, and one taken off here is taken off there.
+   Quran.com keeps a bookmark that sits in one of the member's collections, so that one is left where they filed it and the app is told. */
+app.post("/api/quran-id/bookmark", requireUser, async (req, res, next) => {
+  try {
+    await qidReady; const b = req.body || {}, s = +b.s, a = +b.a, on = b.on !== false, uid = req.user.id;
+    if (!(Number.isInteger(s) && s >= 1 && s <= 114 && Number.isInteger(a) && a >= 1 && a <= 286)) return res.status(400).json({ error: "bad_verse" });
+    const { rows } = await q(`SELECT scopes, access_enc, refresh_enc FROM app_qf_links WHERE user_id = $1`, [uid]), row = rows[0];
+    if (!row || (!row.access_enc && !row.refresh_enc)) return res.json({ connected: false });
+    if (!qidHas(row.scopes, "bookmark")) return res.json({ connected: true, ok: false, error: "Quran.com has not approved bookmarks for this app." });
+    try {
+      if (on) {
+        await qidApi(uid, "POST", "/bookmarks", { body: { key: s, type: "ayah", verseNumber: a, mushafId: QID.home.get(uid) || QID_MUSHAFS[0] } });
+        QID.sync.delete(uid); return res.json({ connected: true, ok: true, at: Date.now() });
+      }
+      const found = [];
+      await Promise.all(QID_MUSHAFS.map(async m => { let c = "";
+        for (let i = 0; i < 8; i++) { const j = await qidApi(uid, "GET", `/bookmarks?mushafId=${m}&type=ayah&key=${s}&first=20${c ? "&after=" + encodeURIComponent(c) : ""}`), d = Array.isArray(j.data) ? j.data : [];
+          d.forEach(x => { if (x && x.id && +x.key === s && +x.verseNumber === a && !found.some(y => y.id === x.id)) found.push(x); });
+          const pg = j.pagination || {}; if (!pg.hasNextPage || !pg.endCursor || !d.length) break; c = String(pg.endCursor); } }));
+      const held = found.filter(x => x.isInDefaultCollection || +x.collectionsCount > 0), free = found.filter(x => !held.includes(x));
+      for (const x of free) await qidApi(uid, "DELETE", "/bookmarks/" + encodeURIComponent(String(x.id)));
+      QID.sync.delete(uid); res.json({ connected: true, ok: true, removed: free.length, kept: held.length > 0, at: Date.now() });
+    } catch (e) { if (e.gone) return res.json({ connected: false }); QID.state = String(e.message).slice(0, 160); res.json({ connected: true, ok: false, error: String(e.message).slice(0, 160) }); }
   } catch (e) { next(e); }
 });
 // Open this to check the Quran ID connection. It shows the return address to register in the Quran Foundation console, and states only: no keys, no member data.
