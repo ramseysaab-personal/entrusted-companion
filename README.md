@@ -217,6 +217,29 @@ Each visual, framework and source has its own page (`#ap-<id>`) with the pin, fo
 - Pinned pages show first on their part of the app: Prayers, Virtues, the Qur'an page, the book page (`pinnedTop`). A pinned chat still shows first on the Chat home.
 - Every prayer, passage and guided sitting opens on its own screen (`#pl-<id>`, `#pg-<id>`) so it can be saved, filed and pinned.
 
+## Continue Reading and My Qur'an (December 19)
+
+`src/views_myquran.js`. The Qur'an module has three tabs: Study Guide (`#quran`), Read/Listen (`#quran-read`), My Qur’an (`#quran-my`).
+
+- **Continue Reading** heads all three tabs, with or without a Quran.com account: the title, one button ("Continue Al-Isra 17:69"), and the Qur'an streak as one plain line. Someone who has not read yet sees "Begin with Al-Fatihah 1:1".
+- **Where a person is** is kept on their profile, so it is there next week and on another device: `profile.qplace = { s, a, at }` and `profile.qrecent` (one per surah, the verse reached, 30 at most). It is noted when a verse is played (`qLoad` in `src/views_quran.js` calls `qPlaceNote`), and when reading without sound rests on a verse for a moment. It is written at most twice a minute and when the page is left (`Store.saveProfile`, which does not redraw the screen).
+- **Which place wins:** the more recent of this app's place and the newest reading session on Quran.com (`qPlaceOf`). The server now asks Quran.com for the last 20 sessions and sorts them itself, newest first (`recent` in `GET /api/quran-id/sync`), instead of trusting the first one returned.
+- **Going back to Quran.com:** when a connected member leaves a surah, the verse sent as their place is the one they were hearing or reading (`place` in `POST /api/quran-id/read`), not the last verse that crossed the screen.
+- **My Qur’an** has three parts: *My bookmarks and saved verses* (bookmarked surahs and study guides, Quran.com reading bookmarks, saved verses, Quran.com collections, in one list); *Recently read* (one row per surah with the verse reached and the date, from this app and Quran.com together, like Quran.com's Recent); *My chats, notes and reflections* (what was written on the Qur'an, and notes from Quran.com). The Quran.com connection is managed from the bottom of this tab. The old "From your Quran.com" panel is gone.
+
+## Streaks (December 19)
+
+`src/views_streaks.js`. Ramsey's decision of Dec 19, which replaces the earlier "no streaks" rule: three streaks, shown as information and met with gratitude.
+
+- **Qur'an:** a day counts after about half a minute reading, studying or listening (the reader, a study guide, a recitation), or when a reflection is written on a verse. With a Quran.com account, the days of the streak there are merged in (`stQf`), and reading in this app's reader is already added to the reading days on Quran.com.
+- **Reading and study:** the same half minute on the book and its audiobook, a virtue, the Seven Truths, the appendix and its terms, or a reflection written on one of them.
+- **Returning:** a day the app was opened.
+- **Where they are kept:** on the profile, in the person's own calendar days: `profile.days = { quran: [...], learn: [...], app: [...] }` (800 a list at most) and `profile.visit = { at, prev, seen }`. So they work in the preview and need no server.
+- **Home:** one line above the entry box (`homeDays`): the longest current streak with "Alhamdulillah." (or "Thanks be to God." for Christian and Jewish members), the other streaks, and when the last visit was. Milestone days (3, 7, 14, 21, 30, 40, 60, 100…) are tinted gold. After a break of two days or more it says "Welcome back. There is no arrival, only return." and names no streak.
+- **Profile:** "My streaks" with the three numbers and how to read them. **`#streaks`:** each streak with the last four weeks as squares, longest, days in all and last day; visits (this one, the last one, days since); and time and engagement from the server (`GET /api/activity/me`: time in the Qur'an, reading and studying, listening, prayers; chats on the Qur'an and in all).
+- **What it never does:** no scores, no ranks, no levels, no warning about losing a streak, nothing sent to anyone else. The wording stays "information, not a verdict". Quran Foundation's rule that reading days are shown as a plain fact with no pressure still holds for any line that carries their number.
+- The virtue lesson on Upright Consistency names "streak-keeping, where the record becomes the point and one missed day feels like a verdict" as a counterfeit. The streak screens are written against that reading.
+
 ## Qur'an references
 
 - Each reading day lists every Qur'an verse its chapters cite, by chapter, and the surahs the book names as a whole (`src/views_refs.js`, data in `src/content/day_refs.json`). The list is verse numbers only; it was produced from the manuscript on 18 December 2026 and should be regenerated when the book changes.
@@ -308,7 +331,7 @@ A member can connect their Quran.com account from Profile → Quran.com (`#quran
 
 **How it works.** OAuth2 Authorization Code with PKCE, with this server as a confidential client. "Sign in with Quran ID" → Quran.com's own screen → back to `/api/quran-id/callback`. The member's tokens are kept encrypted in `app_qf_links` (AES-256-GCM, key derived from `QF_CLIENT_SECRET`) and never reach the browser. Access tokens are refreshed when they run out; refresh tokens rotate and the new one replaces the old.
 
-**What comes in** (`GET /api/quran-id/sync`, each only if the member approved it): where they left off, the days they have read in a row, bookmarks (verses and surahs), collections, notes. Shown in "From your Quran.com" at the top of the Qur'an pages; each bookmark and note opens its verse in the reader.
+**What comes in** (`GET /api/quran-id/sync`, each only if the member approved it): their recent reading sessions (where they left off), the days they have read in a row, bookmarks (verses and surahs), collections, notes. These are merged into Continue Reading and the My Qur’an tab (see "Continue Reading and My Qur'an"); each bookmark and note opens its verse in the reader.
 
 **What goes back** (`POST /api/quran-id/read`): when a connected member reads in the Qur'an reader for 30 seconds or more, the server sends their place (`/reading-sessions`) and the verses that were on screen with the time the page was in view (`/activity-days`). The member can switch this off. Journal entries and chats are never sent.
 

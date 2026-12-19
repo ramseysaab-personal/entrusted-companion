@@ -27,6 +27,12 @@ async def run(b, name, vp):
     await go("#appendix-visuals"); check(name, "appendix visuals", await J("document.querySelectorAll('#view a.aprow').length") == 12); await wide("Appendix")
     await go("#ap-equation", 1500); check(name, "the picture loads beside the page", await J("(i=>!!i&&i.complete&&i.naturalWidth>0)(document.querySelector('.apimg img'))")); await wide("a visual"); await pg.screenshot(path=f"shots/pv_equation_{name}.png")
     await go("#appendix-sources"); await pg.click("[data-act=ap-people]"); await pg.wait_for_timeout(900); check(name, "People and sources opens the glossary at that part", await J("location.hash==='#appendix'&&(r=>r.top<300&&r.top>-5)(document.querySelector('#gl-people-and-sources').getBoundingClientRect())"), str(await J("(e=>e?e.getBoundingClientRect().top:'missing')(document.querySelector('#gl-people-and-sources'))")))
+    # Dec 19 (later): Continue Reading, My Qur'an and streaks need no server
+    await go("#quran", 1500); check(name, "Continue Reading heads the Qur'an page", await J("document.querySelector('#view > *').id") == "q-continue" and await J("[...document.querySelectorAll('nav.seg a')].map(a=>a.innerText).join('|')") == "Study Guide|Read/Listen|My Qur’an")
+    await go("#surah-1", 2000); await pg.click("#v-1-5 [data-act=qplay]"); await pg.wait_for_timeout(2500); await go("#quran-my", 1500); t = await J(T + "(document.querySelector('#view'))")
+    check(name, "the verse heard is kept and shows in Continue and Recently read", "Continue Al-Fatihah 1:5" in t and "Al-Fatihah 1:5" in await J(T + "(document.querySelector('#myq-recent'))"), t[:300]); await wide("My Qur'an")
+    await go("#streaks", 1500); t = await J(T + "(document.querySelector('#view'))"); check(name, "the streaks page opens without a server", "How to read this" in t and "Time totals show in the published app" in t and "A streak is information, not a verdict" in t, t[:200]); await wide("the streaks page")
+    await go("#profile", 1200); check(name, "Profile has the streaks summary", await J("!!document.querySelector('#my-streaks .st3')"))
     c = await J("window.__ec.corpus()"); check(name, "the Companion is told the pages and what the pictures say", "APPENDIX PAGES THE APP CAN OPEN" in c and "ledger | Visual | What Is Mine to Carry" in c and "Almost everything that has ever cost me sleep" in c and "[[page:id]]" not in c[:0])
     check(name, "no page errors", not errs, str(errs)); await ctx.close()
 async def main():

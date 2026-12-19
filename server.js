@@ -516,6 +516,18 @@ app.post("/api/activity", requireUser, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+/* a person's own totals, for their streaks page: time by part of the app, the days it covers, and when they were last active */
+app.get("/api/activity/me", requireUser, async (req, res, next) => {
+  try {
+    const { rows } = await q(`SELECT CASE WHEN kind = 'quran' THEN 'quran' WHEN kind IN ('book', 'virtue', 'truth') OR (kind = 'screen' AND (ref = 'appendix' OR ref LIKE 'ap-%')) THEN 'learn'
+        WHEN kind = 'listen' THEN 'listen' WHEN kind IN ('prayer', 'video') THEN 'prayer' ELSE 'other' END AS g,
+        COALESCE(sum(seconds), 0)::int AS s, COALESCE(sum(seconds) FILTER (WHERE day >= current_date - 29), 0)::int AS s30, count(DISTINCT day)::int AS days, max(last_at) AS last
+      FROM app_activity WHERE user_id = $1 GROUP BY 1`, [req.user.id]);
+    const by = {}; let last = null; for (const r of rows) { by[r.g] = { seconds: r.s, seconds30: r.s30, days: r.days, last: r.last }; if (r.last && (!last || r.last > last)) last = r.last; }
+    res.json({ by, last });
+  } catch (e) { next(e); }
+});
+
 /* ---------------- admin ---------------- */
 const admin = express.Router();
 admin.use(requireUser, requireAdmin);
@@ -1185,7 +1197,7 @@ app.get("/api/quran-id/sync", requireUser, async (req, res, next) => {
         out.push(...j.data); const pg = j.pagination || {}; if (!pg.hasNextPage || !pg.endCursor || !j.data.length) break; c = String(pg.endCursor); if (i === max - 1) whole = false; }
       return { out, whole }; };
     const [last, streak, cols, notes, marks, slots] = await Promise.all([
-      ask("last", "reading_session", "/reading-sessions?first=1"), ask("streak", "streak", "/streaks?type=QURAN&status=ACTIVE&first=1"),
+      ask("last", "reading_session", "/reading-sessions?first=20"), ask("streak", "streak", "/streaks?type=QURAN&status=ACTIVE&first=1"),
       ask("collections", "collection", "/collections?first=20&sortBy=recentlyUpdated"), pages("notes", "note", "/notes?limit=50&sortBy=newest", "cursor", 4),
       Promise.all(MUSHAFS.map(m => pages("bookmarks", "bookmark", `/bookmarks?mushafId=${m}&type=ayah&first=20`, "after", 15))),
       Promise.all(MUSHAFS.slice(0, 3).map(m => ask("reading", "bookmark", `/reading-bookmarks?mushafId=${m}`))) ]);
@@ -1194,10 +1206,13 @@ app.get("/api/quran-id/sync", requireUser, async (req, res, next) => {
     QID.home.set(uid, MUSHAFS[Math.max(0, marks.findIndex(x => x.out.length))]); if (QID.home.size > 5000) QID.home.clear();
     const seenSlot = new Set(), reading = slots.flatMap(j => (j && Array.isArray(j.data) ? j.data : [])).filter(x => x && x.key && (x.type === "ayah" || x.type === "surah") && +x.key >= 1 && +x.key <= 114 && !seenSlot.has(x.slot) && seenSlot.add(x.slot))
       .sort((x, y) => x.slot - y.slot).map(x => ({ slot: +x.slot || 0, name: tidy(x.name, 60), s: +x.key, a: x.type === "ayah" ? +x.verseNumber || 0 : 0 }));
-    const list = j => (j && Array.isArray(j.data) ? j.data : []), n114 = v => (+v >= 1 && +v <= 114 ? +v : 0), L = list(last)[0], S0 = list(streak)[0];
+    const list = j => (j && Array.isArray(j.data) ? j.data : []), n114 = v => (+v >= 1 && +v <= 114 ? +v : 0), S0 = list(streak)[0], ymd = v => (/^\d{4}-\d{2}-\d{2}/.test(String(v || "")) ? String(v).slice(0, 10) : "");
+    /* the reading sessions, newest first whatever order they arrive in: one per surah, with the verse reached */
+    const recent = (seen => list(last).filter(x => x && n114(x.chapterNumber)).map(x => ({ s: n114(x.chapterNumber), a: Math.max(1, +x.verseNumber || 1), at: x.updatedAt || x.createdAt || null }))
+      .sort((x, y) => (Date.parse(y.at || "") || 0) - (Date.parse(x.at || "") || 0)).filter(x => !seen.has(x.s) && seen.add(x.s)))(new Set()).slice(0, 20), L = recent[0];
     const v = { connected: true, name: row.name || "",
-      last: L && n114(L.chapterNumber) ? { s: n114(L.chapterNumber), a: +L.verseNumber || 1, at: L.updatedAt || null } : null,
-      streak: S0 && +S0.days > 0 ? { days: +S0.days } : null,
+      last: L || null, recent,
+      streak: S0 && +S0.days > 0 ? { days: +S0.days, start: ymd(S0.startDate), end: ymd(S0.endDate) } : null,
       reading,
       bookmarks: (seen => list(ayahs).map(b => ({ s: n114(b.key), a: +b.verseNumber || 0, at: b.createdAt || null })).filter(b => b.s && b.a >= 1 && b.a <= 286 && !seen.has(b.s + ":" + b.a) && seen.add(b.s + ":" + b.a)))(new Set()).sort((x, y) => String(y.at || "").localeCompare(String(x.at || ""))).slice(0, 1500),
       marksAll, notesAll: notes.whole,
@@ -1217,7 +1232,7 @@ app.post("/api/quran-id/read", requireUser, async (req, res, next) => {
     const { rows } = await q(`SELECT scopes, access_enc, refresh_enc FROM app_qf_links WHERE user_id = $1`, [req.user.id]), row = rows[0];
     if (!row || (!row.access_enc && !row.refresh_enc)) return res.json({ connected: false });
     const tz = tzSafe(String(b.tz || "")) === String(b.tz || "") ? String(b.tz || "") : "", out = { connected: true, place: false, activity: false, errors: {} };
-    if (qidHas(row.scopes, "reading_session")) try { await qidApi(req.user.id, "POST", "/reading-sessions", { body: { chapterNumber: s, verseNumber: to } }); out.place = true; } catch (e) { if (e.gone) return res.json({ connected: false }); out.errors.place = String(e.message).slice(0, 160); }
+    if (qidHas(row.scopes, "reading_session")) try { await qidApi(req.user.id, "POST", "/reading-sessions", { body: { chapterNumber: s, verseNumber: +b.place >= 1 && +b.place <= 286 ? Math.round(+b.place) : to } }); out.place = true; } catch (e) { if (e.gone) return res.json({ connected: false }); out.errors.place = String(e.message).slice(0, 160); }
     if (seconds >= 30 && qidHas(row.scopes, "activity_day")) try { await qidApi(req.user.id, "POST", "/activity-days", { tz, body: { type: "QURAN", seconds, ranges: [`${s}:${from}-${s}:${to}`], mushafId: 4 } }); out.activity = true; } catch (e) { if (e.gone) return res.json({ connected: false }); out.errors.activity = String(e.message).slice(0, 160); }
     if (out.place || out.activity) QID.sync.delete(req.user.id);
     if (Object.keys(out.errors).length) QID.state = Object.values(out.errors)[0];

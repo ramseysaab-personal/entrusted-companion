@@ -2,7 +2,7 @@
 
 var seg = (items, cur) => `<nav class="seg" aria-label="Sections">${items.map(([h, l]) => `<a href="#${h}"${h === cur ? ' aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</nav>`;
 var BOOK_SEG = cur => seg([["book", "Study Guide and Audiobook"], ["truths", "Seven Truths"]], cur);
-var QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read the Qur’an"]], cur);
+var QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read/Listen"], ["quran-my", "My Qur’an"]], cur);
 var studyBySurah = n => KB && KB.study.find(x => x.surah === n);
 var firstSentences = (t, n = 2) => (String(t || "").match(/[^.!?]+[.!?]+["”’)]*\s*/g) || [t]).slice(0, n).join("").trim();
 var ytUrl = (id, t) => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}${t ? "&t=" + t + "s" : ""}`;
@@ -72,7 +72,6 @@ function viewQuranRead() {
   const f = fold(S.qf2 || "");
   const list = QURAN.surahs.filter(s => !f || fold(s.join(" ")).includes(f));
   return `${QURAN_SEG("quran-read")}
-  ${S.qlast ? `<a class="card pcard" href="#surah-${S.qlast.s}" data-act="goverse" data-r="${S.qlast.s}:${S.qlast.a}"><span style="color:var(--ol600)">${svg("book", 20)}</span><span class="sp"><span class="kick">Continue reading</span><span class="pl">${esc(SURAH_EN(S.qlast.s))} · āyah ${S.qlast.a}</span></span>${svg("chev", 18)}</a>` : ""}
   <input id="q-filter2" class="search" type="search" placeholder="Find a surah by name or number" value="${esc(S.qf2 || "")}" autocomplete="off" aria-label="Find a surah">
   <div class="card" style="padding:4px 16px">${list.map(s => `<a class="sl" href="#surah-${s[0]}"><span class="n">${s[0]}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(s[2])}</span><span class="muted small">${esc(s[3])} · ${s[4]} āyāt</span></span><span lang="ar" class="arn">${esc(s[1])}</span></a>`).join("")}</div>
   <p class="note">Arabic: Uthmani text. English: Saheeh International. Recitation audio from EveryAyah.</p>`;
@@ -132,7 +131,7 @@ function qPlay(s, a) {
 function qLoad() {
   const q = S.qa; const src = q.bism ? `https://everyayah.com/data/${reciter()}/001001.mp3` : `https://everyayah.com/data/${reciter()}/${pad3(q.s)}${pad3(q.a)}.mp3`;
   QA.src = src; QA.play().catch(() => { toast("Recitation couldn’t play here. Check your connection."); q.on = false; qBar(); });
-  if (!q.bism) { S.qlast = { s: q.s, a: q.a }; document.querySelectorAll(".vcard.now").forEach(e => e.classList.remove("now")); const el = $(`#v-${q.s}-${q.a}`); if (el) { el.classList.add("now"); el.scrollIntoView({ block: "center", behavior: "smooth" }); } }
+  if (!q.bism) { S.qlast = { s: q.s, a: q.a }; if (typeof qPlaceNote === "function") qPlaceNote(q.s, q.a); /* the verse being heard is where the person is */ document.querySelectorAll(".vcard.now").forEach(e => e.classList.remove("now")); const el = $(`#v-${q.s}-${q.a}`); if (el) { el.classList.add("now"); el.scrollIntoView({ block: "center", behavior: "smooth" }); } }
   qBar();
 }
 if (QA) {
@@ -322,7 +321,7 @@ function fVerseSec(key) {
   if (key !== "quran" && key !== "saved") return "";
   const vs = vSaved().slice().sort((a, b) => b.at - a.at);
   /* the first words of each verse are shown once the text of the Qur'an has been fetched; it is fetched once, here, if it has not been yet */
-  if (vs.length && !QURAN && !DOPEN.asked) { DOPEN.asked = true; loadQuran().then(() => { if (/^folder-(quran|saved)$/.test(route())) render(); }).catch(() => {}); }
+  if (vs.length && !QURAN && !DOPEN.asked) { DOPEN.asked = true; loadQuran().then(() => { if (/^(folder-(quran|saved)|quran-my)$/.test(route())) render(); }).catch(() => {}); }
   return (vs.length ? `<details class="fl-v"${dOpen("f-verses", vs.length <= 8)}><summary>Saved verses · ${vs.length}</summary>${vs.map(vRow).join("")}</details>` : "") + (key === "quran" && typeof qidNotesSec === "function" ? qidNotesSec() : "");
 }
 document.addEventListener("click", ev => {

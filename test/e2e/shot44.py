@@ -23,11 +23,11 @@ async def main():
         ks=keys(); chk("1 import: all 46 saved verses came in across three pages and two scripts", len(ks)==46 and "36:58" in ks and "3:42" in ks, f"{len(ks)}")
         chk("1b each imported verse is marked as on Quran.com", all(v.get("qf") for v in prof().get("verses",[])))
         print("   summary:", await J("(document.querySelector('#view .muted.small a.vref')||{parentElement:{innerText:'-'}}).parentElement.innerText"))
-        await go("#quran",2500)
-        pt=await J("(p=>p?p.innerText.replace(/\\n+/g,' / '):'missing')(document.querySelector('#qid-panel'))"); print("   panel:",pt[:420])
-        chk("2 panel shows newest five and a way to all", "Saved verses · 46" in pt and "See all 46 saved verses" in pt and pt.count("Al-Isra 17:70")==2 and "Ali Imran 3:" in pt, pt[-260:])
-        await J("document.querySelectorAll('#qid-panel details').forEach(d=>d.open=true)"); pt=await J("document.querySelector('#qid-panel').innerText")
-        chk("2b panel notes: three and a way to all 60", "Notes · 60" in pt and "See all 60 notes" in pt)
+        await go("#quran-my",2500)   # Dec 19: what came from Quran.com now sits in My Qur'an, merged with the app's own
+        await J("document.querySelectorAll('#view details').forEach(d=>d.open=true)"); pt=await J("document.querySelector('#myq-saved').innerText.replace(/\\n+/g,' / ')"); print("   saved:",pt[:300])
+        chk("2 My Qur'an lists every saved verse with the reading bookmark", "Saved verses · 46" in pt and pt.count("Al-Isra 17:70")==2 and "Imran 3:" in pt and "reading bookmark" in pt.lower(), pt[:260])
+        nt=await J("document.querySelector('#myq-chats').innerText")
+        chk("2b its notes from Quran.com are with the chats", "Your notes on Quran.com · 60" in nt, nt[:200])
         chk("2c no sideways scroll", not await J("document.documentElement.scrollWidth>innerWidth+1")); await pg.screenshot(path="shots/s44_panel_phone.png")
         await go("#folders",1500); ft=await J("document.querySelector('#view').innerText.replace(/\\n+/g,' / ')")
         import re

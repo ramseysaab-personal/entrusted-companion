@@ -56,8 +56,10 @@ http.createServer((req, res) => {
         if (x.isInDefaultCollection || x.collectionsCount > 0) x.isReading = false; else marks = marks.filter(y => y !== x);
         return send(200, { success: true, data: {}, message: "bookmark deleted" }, { "X-Mutation-At": String(Date.now()) }); }
       log.push({ at: "api", method: "GET", p: p + u.search });
-      if (p === "/reading-sessions") return send(200, { success: true, data: [{ id: "rs1", updatedAt: "2026-12-17T10:00:00Z", chapterNumber: 18, verseNumber: 10 }], pagination: page });
-      if (p === "/streaks") return mode === "streakdown" ? send(500, { message: "boom", success: false }) : send(200, { success: true, data: [{ id: "s1", startDate: "2026-12-06T00:00:00Z", endDate: "2026-12-17T00:00:00Z", type: "QURAN", status: "ACTIVE", days: 12 }], pagination: page });
+      /* dates are counted back from now, so the checks hold on any day. The sessions come out of order on purpose: the app must pick the newest. */
+      const ago = (d, h = 0) => new Date(Date.now() - d * 864e5 - h * 36e5).toISOString(), day0 = d => ago(d).slice(0, 10) + "T00:00:00Z";
+      if (p === "/reading-sessions") return send(200, { success: true, data: [{ id: "rs2", updatedAt: ago(3), chapterNumber: 2, verseNumber: 261 }, { id: "rs1", updatedAt: ago(1, 2), chapterNumber: 18, verseNumber: 10 }, { id: "rs3", updatedAt: ago(9), chapterNumber: 1, verseNumber: 1 }], pagination: page });
+      if (p === "/streaks") return mode === "streakdown" ? send(500, { message: "boom", success: false }) : send(200, { success: true, data: [{ id: "s1", startDate: day0(12), endDate: day0(1), type: "QURAN", status: "ACTIVE", days: 12 }], pagination: page });
       if (p === "/reading-bookmarks") return send(200, { success: true, data: u.searchParams.get("mushafId") === "5" ? [{ id: "r1", slot: 1, name: null, mushafId: 5, type: "ayah", group: "x", key: 17, verseNumber: 70, metadata: null, createdAt: "2026-12-18T00:00:00Z", updatedAt: "2026-12-18T00:00:00Z" }, { id: "r2", slot: 2, name: null, mushafId: null, type: null, group: null, key: null, verseNumber: null }] : [] });
       if (p === "/bookmarks") { const q = u.searchParams; if (!q.get("mushafId")) return send(422, { message: "mushafId required", success: false }); if (mode === "marksdown") return send(503, { message: "busy", success: false });
         if (q.get("type") !== "ayah") return send(200, { success: true, data: [], pagination: page });

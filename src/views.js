@@ -15,6 +15,7 @@ function viewHome() {
   const ints = due();
   return `${S.local ? `<p class="note">${esc(S.localMsg)}</p>` : ""}
 ${S.welcomed ? homeWelcome() : `<p class="serif" style="font-size:24px;line-height:1.2;color:var(--ink)">${esc(greeting())}</p>`}
+${typeof homeDays === "function" ? homeDays() : ""}
 ${personalizeNudge()}
 ${installTip()}
 <div class="card composer">
@@ -333,6 +334,7 @@ function viewProfile() {
   const rem = S.entries.filter(e => e.title);
   return `<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
+  ${typeof profileDays === "function" ? profileDays() : ""}
   ${whoCard()}
   ${profileCards()}
   ${inviteCard()}

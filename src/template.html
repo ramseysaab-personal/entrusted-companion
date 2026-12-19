@@ -356,6 +356,14 @@ table.apt tbody th{font-weight:600;color:var(--ink)}
 /* ---- a religious center's own page, and what was looked up about it ---- */
 .cinfo-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cinfo-head .mini{display:inline-flex;align-items:center;gap:5px}
 .lgc .lgc-ic{display:flex;justify-content:flex-end;gap:4px;margin:-4px -4px 0 0}
+/* ---- streaks: the line on Home, the three numbers, the four weeks of days ---- */
+a.daysrow{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;padding:12px 14px}a.daysrow>svg{flex:none;color:var(--muted)}
+a.daysrow.gold{background:color-mix(in srgb,var(--gold) 12%,var(--surf));border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line))}
+.st3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.st3>div,.st3>a{background:var(--ol50);border-radius:14px;padding:10px 8px;text-align:center;text-decoration:none;color:inherit}
+.st3 b{display:block;font-family:"EB Garamond",Georgia,serif;font-size:30px;line-height:1.1;font-weight:500;color:var(--ink)}.st3 span{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.st3 .k{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--gold);margin-top:4px}
+.stdots{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}.stdots i{display:block;aspect-ratio:1;border-radius:4px;background:var(--line);max-width:22px}.stdots i.on{background:var(--ol600)}.stdots i.now{outline:2px solid var(--gold);outline-offset:1px}
+.stat{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.stat span:first-child{flex:1;color:var(--body)}.stat b{color:var(--ink);font-weight:600;text-align:right}
 </style>
 
 <!--__DATA__-->
@@ -442,7 +450,9 @@ const Store = {
   async putIntention(i) { upsert(S.intentions, i); if (S.local) lsSave(); else { try { await col("intentions").doc(i.id).set(strip(i)); } catch (err) { flag(err); } } render(); },
   async delEntry(id) { S.entries = S.entries.filter(e => e.id !== id); if (S.local) lsSave(); else { try { await col("entries").doc(id).delete(); } catch (err) { flag(err); } } },
   async delIntention(id) { S.intentions = S.intentions.filter(e => e.id !== id); if (S.local) lsSave(); else { try { await col("intentions").doc(id).delete(); } catch (err) { flag(err); } } },
-  async putProfile(p) { Object.assign(S.profile, p); if (S.local) lsSave(); else { try { await S.db.doc(`data/users/${S.uid}/profile`).set(strip(S.profile)); } catch (err) { flag(err); } } render(); }
+  async putProfile(p) { Object.assign(S.profile, p); if (S.local) lsSave(); else { try { await S.db.doc(`data/users/${S.uid}/profile`).set(strip(S.profile)); } catch (err) { flag(err); } } render(); },
+  /* the same, without drawing the screen again: for small records kept while a person reads or listens (their place, the day) */
+  async saveProfile(p) { Object.assign(S.profile, p); if (S.local) lsSave(); else { try { await S.db.doc(`data/users/${S.uid}/profile`).set(strip(S.profile)); } catch (err) { console.warn(err); } } }
 };
 const strip = o => JSON.parse(JSON.stringify(o));
 function upsert(arr, o) { const i = arr.findIndex(x => x.id === o.id); if (i < 0) arr.push(o); else arr[i] = o; }
@@ -664,7 +674,7 @@ function render() {
   $("#top").innerHTML = topHTML(title, back); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
   if (typeof markRow === "function") html = (typeof pinnedTop === "function" && r !== "remember" && !/^community/.test(r) ? pinnedTop(r) : "") + markRow(r) + html;
-  if ((r === "quran" || r === "quran-read") && typeof qidPanel === "function") html = qidPanel() + html;
+  if (/^quran(-read|-my)?$/.test(r) && typeof qContinue === "function") html = qContinue() + html;
   if (typeof carryPaint === "function" && S.med != null && document.getElementById("carry-sheet")) carryPaint();
   if (typeof myReflections === "function") html += myReflections(r);
   if (S.loaded && typeof pageFoot === "function") html += pageFoot(r);
@@ -698,6 +708,8 @@ function page(r) {
   if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
+  if (r === "quran-my") return ["The Qur’an", "", "Qur’an", viewMyQuran()];
+  if (r === "streaks") return ["My streaks", "#profile", "", viewStreaks()];
   if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
   if (r.startsWith("surah-")) { const n = +r.slice(6); return [QURAN && sName(n) ? sName(n)[2] : "The Qur’an", "#quran-read", "Qur’an", viewSurah(n)]; }
   if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Journey", "#book", "Entrusted", d ? viewDay(d) : ""]; }

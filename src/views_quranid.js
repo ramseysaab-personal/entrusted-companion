@@ -9,11 +9,11 @@ var qidSurah = n => { const s = typeof sName === "function" && sName(n); if (s) 
 async function qidLoad(force) {
   if (!window.APP_PLATFORM || !S.loaded || QIDC.loading || (QIDC.me && !force)) return; QIDC.loading = true;
   try { QIDC.me = await APP_PLATFORM.api("GET", "/api/quran-id"); } catch (e) { QIDC.me = QIDC.me || { configured: false }; }
-  QIDC.loading = false; if (/^(quranid|quran|quran-read|profile)$/.test(route())) render(); else if (qidOn()) qidSync(false, 15);
+  QIDC.loading = false; if (/^(quranid|quran|quran-read|quran-my|profile)$/.test(route())) render(); else if (qidOn()) qidSync(false, 15);
 }
 /* What is on Quran.com is read without being asked for: when the app opens, when the Qur'an or the folders are opened, and when the app comes back
    into view. "mins" is how old the last reading may be before it is read again. Refresh on the Quran.com page reads it at once. */
-var QID_SHOWS = r => /^(quranid|quran|quran-read|folders|folder-quran|folder-saved)$/.test(r);
+var QID_SHOWS = r => /^(quranid|quran|quran-read|quran-my|streaks|folders|folder-quran|folder-saved)$/.test(r);
 async function qidSync(fresh, mins = 3) {
   if (!qidOn() || !S.loaded || QIDC.syncing || (QIDC.sync && !fresh && Date.now() - QIDC.sync.at < mins * 60e3)) return; QIDC.syncing = true; const first = !QIDC.sync;
   let d = null;
@@ -112,34 +112,20 @@ function viewQuranId() {
     ${qidButton()}
     <p class="muted small">A free account from Quran Foundation, the non-profit behind Quran.com.</p></section>${credit}`;
 }
-/* on the Qur'an pages: where they left off, their bookmarks, collections and notes */
-function qidPanel() {
-  if (!window.APP_PLATFORM || !QIDC.me || !QIDC.me.configured) return "";
-  if (!qidOn()) return S.profile.qfHide ? "" : `<section class="card fcol" id="qid-invite" style="gap:8px"><div class="row" style="align-items:flex-start"><span class="sp"><span class="kick">Quran.com</span><span style="display:block;font-weight:600;color:var(--ink);margin-top:2px">Take your Quran everywhere you go</span>
-    <span class="muted small" style="display:block">Bring your bookmarks, notes and reading place from Quran.com.</span></span><button class="mini" data-act="qid-hide" aria-label="Hide this">Not now</button></div><a class="btn sec" href="#quranid">See how it works</a></section>`;
-  const d = QIDC.sync; if (!d) return `<section class="card" id="qid-panel"><p class="kick">From your Quran.com</p><p class="muted dots" style="margin-top:6px">Reading from Quran.com</p></section>`;
-  const ref = (s, a, sub) => `<button class="res" data-act="goverse" data-r="${s}:${a || 1}"><span class="t">${esc(qidSurah(s))}${a ? ` <span class="muted" style="font-weight:400">${s}:${a}</span>` : ""}</span>${sub ? `<span class="x">${sub}</span>` : ""}</button>`;
-  const marks = vSaved().slice().sort((x, y) => y.at - x.at).map(v => ({ s: +v.k.split(":")[0], a: +v.k.split(":")[1] })), notes = d.notes || [], cols = (d.collections || []).filter(c => c.count || !c.isDefault), slots = d.reading || [];
-  if (!d.last && !d.streak && !marks.length && !notes.length && !cols.length && !slots.length) return `<section class="card" id="qid-panel"><p class="kick">From your Quran.com</p><p class="muted small" style="margin-top:6px">Nothing is saved on your Quran.com account yet. What you read here will be kept there from now on.</p></section>`;
-  return `<section class="card fcol" id="qid-panel" style="gap:10px"><div class="row"><p class="kick sp">From your Quran.com</p><a class="mini" href="#quranid">Manage</a></div>
-    ${d.last ? `<button class="btn" data-act="goverse" data-r="${d.last.s}:${d.last.a}">Continue ${esc(qidSurah(d.last.s))} ${d.last.s}:${d.last.a}</button>` : ""}
-    ${d.streak ? `<p class="muted small">You have read ${d.streak.days} day${d.streak.days === 1 ? "" : "s"} in a row on Quran.com.</p>` : ""}
-    ${slots.length ? `<div><p style="font-weight:600;color:var(--ink)">Reading bookmarks</p><div style="margin-top:4px">${slots.map(x => ref(x.s, x.a, esc(x.name || "Reading bookmark " + x.slot))).join("")}</div></div>` : ""}
-    ${marks.length ? `<details${dOpen("p-verses", true)}><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Saved verses <span class="muted" style="font-weight:400">· ${marks.length}</span></summary><div style="margin-top:6px">${marks.slice(0, 5).map(b => ref(b.s, b.a, "")).join("")}${marks.length > 5 ? `<a class="res" href="#folder-quran"><span class="t" style="color:var(--ol800)">See all ${marks.length} saved verses</span></a>` : ""}</div></details>` : ""}
-    ${notes.length ? `<details${dOpen("p-notes", false)}><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Notes <span class="muted" style="font-weight:400">· ${notes.length}</span></summary><div style="margin-top:6px">${notes.slice(0, 3).map(x => { const m = (x.ranges[0] || "").match(/^(\d+):(\d+)/); return m ? ref(+m[1], +m[2], esc(x.body.length > 180 ? x.body.slice(0, 180).replace(/\s+\S*$/, "") + "…" : x.body)) : `<p class="small" style="border-top:1px solid var(--line);padding:10px 0">${esc(x.body.slice(0, 180))}</p>`; }).join("")}${notes.length > 3 ? `<a class="res" href="#folder-quran"><span class="t" style="color:var(--ol800)">See all ${notes.length} notes</span></a>` : ""}</div></details>` : ""}
-    ${cols.length ? `<details${dOpen("p-cols", false)}><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Collections <span class="muted" style="font-weight:400">· ${cols.length}</span></summary><div style="margin-top:6px">${cols.map(c => `<${c.url ? `a href="${esc(c.url)}" target="_blank" rel="noopener"` : "div"} class="res"><span class="t">${esc(c.name)}</span><span class="x">${c.count} saved${c.url ? " · opens on Quran.com" : ""}</span></${c.url ? "a" : "div"}>`).join("")}</div></details>` : ""}</section>`;
-}
+/* The Qur'an pages show "Continue Reading" and "My Qur'an" (views_myquran.js). What comes from Quran.com is merged into those:
+   the reading place, the reading days, reading bookmarks, saved verses, collections and notes. */
 /* ---------- what was read here goes back to Quran.com: the verses that were on screen, and the time the page was in view ---------- */
 function qidFlush() {
   const t = QTRK; QTRK = null; if (!t) return; if (t.io) t.io.disconnect();
   const ms = t.ms + (t.on ? Date.now() - t.t : 0), seconds = Math.round(ms / 1000);
   if (!t.lo || seconds < 30 || !qidOn() || S.profile.qfSend === false || !window.APP_PLATFORM) return;
-  APP_PLATFORM.api("POST", "/api/quran-id/read", { s: t.s, from: t.lo, to: t.hi, seconds: Math.min(seconds, 3600), tz: placeTZ(S.profile.loc) }).then(d => { if (d && (d.place || d.activity) && QIDC.sync) QIDC.sync.at = 0; }).catch(() => {});
+  const pl = S.profile.qplace, at = pl && pl.s === t.s && pl.at >= t.t0 ? pl.a : 0;
+  APP_PLATFORM.api("POST", "/api/quran-id/read", { s: t.s, from: Math.min(t.lo, at || t.lo), to: Math.max(t.hi, at), place: at, seconds: Math.min(seconds, 3600), tz: placeTZ(S.profile.loc) }).then(d => { if (d && (d.place || d.activity) && QIDC.sync) QIDC.sync.at = 0; }).catch(() => {});
 }
 function qidTrack(r) {
   const s = r.startsWith("surah-") ? +r.slice(6) : 0;
   if (!s || !qidOn() || S.profile.qfSend === false || typeof IntersectionObserver === "undefined") { qidFlush(); return; }
-  if (!QTRK || QTRK.s !== s) { qidFlush(); QTRK = { s, lo: 0, hi: 0, ms: 0, t: Date.now(), on: document.visibilityState === "visible" }; }
+  if (!QTRK || QTRK.s !== s) { qidFlush(); QTRK = { s, lo: 0, hi: 0, ms: 0, t: Date.now(), t0: Date.now(), on: document.visibilityState === "visible" }; }
   if (QTRK.io) QTRK.io.disconnect();
   QTRK.io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting || !QTRK) return; const a = +String(e.target.id).split("-")[2]; if (a) { QTRK.lo = QTRK.lo ? Math.min(QTRK.lo, a) : a; QTRK.hi = Math.max(QTRK.hi, a); } }), { threshold: 0.25 });
   setTimeout(() => { if (QTRK && QTRK.io) document.querySelectorAll(".vcard").forEach(el => QTRK.io.observe(el)); }, 300);
