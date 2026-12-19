@@ -1051,20 +1051,29 @@ app.get("/api/quran-id/sync", requireUser, async (req, res, next) => {
     const hit = QID.sync.get(uid); if (hit && !req.query.fresh && Date.now() - hit.at < 3 * 60e3) return res.json(hit.v);
     const tz = tzSafe(String(req.query.tz || "")) === String(req.query.tz || "") ? String(req.query.tz || "") : "", has = n => qidHas(row.scopes, n), errors = {};
     const ask = async (name, scope, p) => { if (!has(scope)) return null; try { return await qidApi(uid, "GET", p, { tz }); } catch (e) { if (e.gone) throw e; errors[name] = String(e.message).slice(0, 160); return null; } };
-    const [last, streak, ayahs, surahs, cols, notes] = await Promise.all([
+    /* Quran.com files a bookmark under the script (mushaf) the member was reading in, and lists them one script at a time.
+       So the common scripts are each asked, and the answers are joined: 5 KFGQPC Hafs, 1 QCF V2, 4 Uthmani Hafs, 2 QCF V1, 3 IndoPak. */
+    const MUSHAFS = [5, 1, 4, 2, 3];
+    const [last, streak, cols, notes, marks, slots] = await Promise.all([
       ask("last", "reading_session", "/reading-sessions?first=1"), ask("streak", "streak", "/streaks?type=QURAN&status=ACTIVE&first=1"),
-      ask("bookmarks", "bookmark", "/bookmarks?mushafId=4&type=ayah&first=20"), ask("surahs", "bookmark", "/bookmarks?mushafId=4&type=surah&first=20"),
-      ask("collections", "collection", "/collections?first=20&sortBy=recentlyUpdated"), ask("notes", "note", "/notes?limit=20&sortBy=newest") ]);
+      ask("collections", "collection", "/collections?first=20&sortBy=recentlyUpdated"), ask("notes", "note", "/notes?limit=20&sortBy=newest"),
+      Promise.all(MUSHAFS.map(m => ask("bookmarks", "bookmark", `/bookmarks?mushafId=${m}&type=ayah&first=20`))),
+      Promise.all(MUSHAFS.slice(0, 3).map(m => ask("reading", "bookmark", `/reading-bookmarks?mushafId=${m}`))) ]);
+    const byScript = MUSHAFS.map((m, i) => `${m}:${marks[i] && Array.isArray(marks[i].data) ? marks[i].data.length : "-"}`).join(" ");
+    const ayahs = { data: marks.flatMap(j => (j && Array.isArray(j.data) ? j.data : [])) }, surahs = null;
+    const seenSlot = new Set(), reading = slots.flatMap(j => (j && Array.isArray(j.data) ? j.data : [])).filter(x => x && x.key && (x.type === "ayah" || x.type === "surah") && +x.key >= 1 && +x.key <= 114 && !seenSlot.has(x.slot) && seenSlot.add(x.slot))
+      .sort((x, y) => x.slot - y.slot).map(x => ({ slot: +x.slot || 0, name: tidy(x.name, 60), s: +x.key, a: x.type === "ayah" ? +x.verseNumber || 0 : 0 }));
     const list = j => (j && Array.isArray(j.data) ? j.data : []), n114 = v => (+v >= 1 && +v <= 114 ? +v : 0), L = list(last)[0], S0 = list(streak)[0];
     const v = { connected: true, name: row.name || "",
       last: L && n114(L.chapterNumber) ? { s: n114(L.chapterNumber), a: +L.verseNumber || 1, at: L.updatedAt || null } : null,
       streak: S0 && +S0.days > 0 ? { days: +S0.days } : null,
-      bookmarks: [...list(ayahs).map(b => ({ s: n114(b.key), a: +b.verseNumber || 0, at: b.createdAt || null })), ...list(surahs).map(b => ({ s: n114(b.key), a: 0, at: b.createdAt || null }))].filter(b => b.s).sort((x, y) => String(y.at || "").localeCompare(String(x.at || ""))).slice(0, 40),
+      reading,
+      bookmarks: (seen => list(ayahs).map(b => ({ s: n114(b.key), a: +b.verseNumber || 0, at: b.createdAt || null })).filter(b => b.s && !seen.has(b.s + ":" + b.a) && seen.add(b.s + ":" + b.a)))(new Set()).sort((x, y) => String(y.at || "").localeCompare(String(x.at || ""))).slice(0, 60),
       collections: list(cols).map(c => ({ id: tidy(c.id, 60), name: tidy(c.name, 80), count: +(c.bookmarksCount ?? c.count ?? 0) || 0, url: httpUrl(c.url), isDefault: !!c.isDefault })).filter(c => c.name),
       notes: list(notes).map(x => ({ id: tidy(x.id, 60), body: tafEnt(String(x.body || "")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 600), ranges: (Array.isArray(x.ranges) ? x.ranges : []).filter(t => /^\d+:\d+-\d+:\d+$/.test(t)).slice(0, 3), at: x.createdAt || null })).filter(x => x.body),
       parts: { last: has("reading_session"), streak: has("streak"), bookmarks: has("bookmark"), collections: has("collection"), notes: has("note"), send: has("reading_session") || has("activity_day") }, errors, at: Date.now() };
     QID.sync.set(uid, { at: Date.now(), v }); if (QID.sync.size > 5000) QID.sync.clear();
-    if (Object.keys(errors).length) QID.state = Object.values(errors)[0]; else QID.state = "working";
+    QID.state = (Object.keys(errors).length ? Object.entries(errors).map(([k, e]) => k + ": " + e).join(" | ") : "working") + ` · bookmarks found per script (${byScript}) · reading bookmarks ${reading.length}`;
     res.json(v);
   } catch (e) { if (e.gone) return res.json({ connected: false, reconnect: true }); next(e); }
 });
