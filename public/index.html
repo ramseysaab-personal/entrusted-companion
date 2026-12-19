@@ -439,7 +439,7 @@ a.daysrow.gold{background:color-mix(in srgb,var(--gold) 12%,var(--surf));border:
 
 </script>
 
-<script>window.BUILD_ID="4d1eb618ee3e";</script>
+<script>window.BUILD_ID="14cd4345ba39";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=14bc24ac77"></script>
 <script>
@@ -6433,23 +6433,26 @@ async function exStudyLoad() {
 /* the stored works that can be opened in the study guide of this chapter: those with a reading of the focus verse or an account of the chapter */
 function exStudyWorks(key) {
   const n = +key.split(":")[0], sur = EXSUR[n] || { context: [], sources: {} }, d = EX.data[key] || { pairs: [] }, out = new Map();
-  for (const p of d.pairs) for (const r of p.payload.readings) out.set(r.source, { id: r.source, src: p.payload.sources[r.source], reading: r });
-  for (const c of sur.context || []) { const o = out.get(c.source) || { id: c.source, src: (sur.sources || {})[c.source] }; if (o.src) { o.ctx = c; out.set(c.source, o); } }
-  /* a stored edition that is the Quran.com text itself is already on the row as its Quran.com tab; its summary is in Explore the Qur’an */
-  return [...out.values()].filter(w => !/(^|\.)quran\.com\//i.test(((w.reading || w.ctx || {}).url || "").replace(/^https?:\/\//, ""))).sort((a, b) => (a.src.tradition === "Sunni" ? 0 : 1) - (b.src.tradition === "Sunni" ? 0 : 1));
+  /* one tab for a work, however many editions are stored. Each part below names the edition it comes from, so no edition stands in for another unseen. */
+  const slot = src => { const k = src.tradition + "|" + src.work; if (!out.has(k)) out.set(k, { id: src.id, src, ids: [] }); const o = out.get(k); if (!o.ids.includes(src.id)) o.ids.push(src.id); return o; };
+  const qf = u => /(^|\.)quran\.com\//i.test(String(u || "").replace(/^https?:\/\//, ""));   /* the Quran.com text itself is already on the row as its Quran.com tab */
+  for (const p of d.pairs) for (const r of p.payload.readings) { const src = p.payload.sources[r.source]; if (src && !qf(r.url)) { const o = slot(src); if (!o.reading) { o.reading = r; o.readingSrc = src; } } }
+  for (const c of sur.context || []) { const src = (sur.sources || {})[c.source]; if (src && !qf(c.url)) { const o = slot(src); if (!o.ctx) { o.ctx = c; o.ctxSrc = src; } } }
+  return [...out.values()].sort((a, b) => (a.src.tradition === "Sunni" ? 0 : 1) - (b.src.tradition === "Sunni" ? 0 : 1));
 }
 function exStudyChips(key) {
   const sel = EXT[key] || "";
-  return exStudyWorks(key).map(w => `<button class="chip${sel === w.id ? "" : " out"}" role="radio" aria-checked="${sel === w.id}" data-act="taf-db" data-id="${esc(w.id)}" data-key="${key}">${esc(exShort(w.src))} · ${esc(w.src.tradition)}</button>`).join("");
+  return exStudyWorks(key).map(w => `<button class="chip${w.ids.includes(sel) ? "" : " out"}" role="radio" aria-checked="${w.ids.includes(sel)}" data-act="taf-db" data-id="${esc(w.id)}" data-key="${key}">${esc(exShort(w.src))} · ${esc(w.src.tradition)}</button>`).join("");
 }
 function exStudyBody(key) {
-  const w = exStudyWorks(key).find(x => x.id === EXT[key]); if (!w) return "";
+  const w = exStudyWorks(key).find(x => x.ids.includes(EXT[key])); if (!w) return "";
   const n = +key.split(":")[0], sur = EXSUR[n] || {}, c = w.ctx, r = w.reading, also = (sur.verses || []).filter(a => `${n}:${a}` !== key).slice(0, 12);
+  const two = w.ctxSrc && w.readingSrc && w.ctxSrc.id !== w.readingSrc.id, ed = s => `<p class="muted small"><b>Edition.</b> ${esc(s.edition)}${s.translator ? ` · <b>Translator.</b> ${esc(s.translator)}` : ""}</p>`;
   const rows = c ? [["Period", c.period], ["Timing and order", c.timing], ["Occasion reported for the chapter", c.occasion], ["Central theme", c.theme]].filter(x => x[1]) : [];
   return `${sur.draft || (EX.data[key] || {}).draft ? `<p class="xp-draft" role="note">${esc(sur.label || EX.data[key].label)}</p>` : ""}
-    <div><p class="pl" style="font-weight:600;color:var(--ink)">${esc(w.src.work)}</p><p class="muted small">${esc(w.src.scholar)}${w.src.dates ? " · " + esc(w.src.dates) : ""}</p><p class="muted small">${esc(w.src.edition)}</p></div>
-    ${rows.length ? `<div class="fcol" style="gap:4px"><p class="kick">The chapter, in this work</p><dl class="xp-dl">${rows.map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("")}</dl>${c.url ? `<a class="vref" href="${esc(c.url)}" target="_blank" rel="noopener" style="align-self:flex-start">${esc(c.locator || "View Source")}</a>` : ""}</div>` : ""}
-    ${r ? `<div class="fcol" style="gap:4px"><p class="kick">The focus verse · ${esc(key)}</p><p class="xp-range">${r.grouped ? `This commentary addresses verses ${esc(r.passage)} together.` : `On Qur’an ${esc(r.passage)}.`}</p><p class="reading">${esc(r.summary)}</p><p class="small muted">${esc(r.locator)}</p>
+    <div><p class="pl" style="font-weight:600;color:var(--ink)">${esc(w.src.work)}</p><p class="muted small">${esc(w.src.scholar)}${w.src.dates ? " · " + esc(w.src.dates) : ""}</p>${two ? `<p class="muted small">Two English editions are used below. Each part names its own.</p>` : ed(w.readingSrc || w.ctxSrc || w.src)}</div>
+    ${rows.length ? `<div class="fcol" style="gap:4px"><p class="kick">The chapter, in this work</p>${two ? ed(w.ctxSrc) : ""}<dl class="xp-dl">${rows.map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join("")}</dl>${c.url ? `<a class="vref" href="${esc(c.url)}" target="_blank" rel="noopener" style="align-self:flex-start">${esc(c.locator || "View Source")}</a>` : ""}</div>` : ""}
+    ${r ? `<div class="fcol" style="gap:4px"><p class="kick">The focus verse · ${esc(key)}</p>${two ? ed(w.readingSrc) : ""}<p class="xp-range">${r.grouped ? `This commentary addresses verses ${esc(r.passage)} together.` : `On Qur’an ${esc(r.passage)}.`}</p><p class="reading">${esc(r.summary)}</p><p class="small muted">${esc(r.locator)}</p>
       ${r.url ? `<a class="vref" href="${esc(r.url)}" target="_blank" rel="noopener" style="align-self:flex-start">View Source</a>` : ""}</div>` : `<p class="muted small">This work has no stored reading of the focus verse yet.</p>`}
     ${r ? `<button class="btn sec" data-act="explore" data-r="${key}" data-v="understand" id="taf-explore">Study this verse with both traditions</button>` : ""}
     ${also.length ? `<div class="fcol" style="gap:6px"><p class="muted small">Other verses of this chapter you can explore</p><div class="chips">${also.map(a => `<button class="chip out" data-act="explore" data-r="${n}:${a}" data-v="understand">${n}:${a}</button>`).join("")}</div></div>` : ""}`;
