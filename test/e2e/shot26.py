@@ -1,0 +1,41 @@
+import asyncio
+from playwright.async_api import async_playwright
+src=open("shot23.py").read().split("async def run")[0]; exec(src)
+PLAT="window.FBS=[];window.APP_PLATFORM={api:async(m,u,b)=>{ if(u==='/api/feedback'){FBS.push(b);return {ok:true}} return {}; }};"
+async def run(b,name,vp,plat):
+    ctx=await b.new_context(viewport=vp); pg=await ctx.new_page(); await pg.add_init_script(ST+(PLAT if plat else ""))
+    errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)[:300]))
+    J=lambda js: pg.evaluate(js); T=lambda: J("document.querySelector('#view').innerText")
+    async def go(h,w=700): await pg.evaluate(f"location.hash='{h}'"); await pg.wait_for_timeout(w)
+    ovf=lambda: J("document.documentElement.scrollWidth>innerWidth+1")
+    await pg.goto("http://localhost:8771/index.html#remember"); await pg.wait_for_timeout(2800)
+    await pg.click("[data-act=med-open][data-k=subhanallah]"); await pg.wait_for_timeout(400)
+    st=lambda: J("(()=>{const c=document.querySelector('#carry-sheet .counter');const a=getComputedStyle(c,'::before');return {cls:c.className,anim:a.animationName,iter:a.animationIterationCount,n:c.querySelector('b').innerText}})()")
+    print(name,"1 before a tap:",await st()); await pg.screenshot(path=f"shots/halo_{name}.png")
+    await pg.click("#carry-sheet .counter"); await pg.wait_for_timeout(120); print(name,"  after one tap:",await st())
+    for _ in range(5): await pg.click("#carry-sheet .counter")
+    print(name,"  after six:",(await st())["n"],"| sheet scrolls sideways:",await J("(()=>{const d=document.querySelector('#carry-sheet [role=dialog]');return d.scrollWidth>d.clientWidth+1})()"))
+    await pg.click("#carry-sheet [data-act=med-reset]"); await pg.wait_for_timeout(100); print(name,"  after reset:",await st())
+    await pg.click("#carry-sheet [data-act=med-close]")
+    await go("#book"); t=await T()
+    print(name,"2 beta note:", [l for l in t.split("\n") if "beta" in l.lower()][:1])
+    print(name,"  feedback row on the book page:",await J("[...document.querySelectorAll('#view [data-act=pfb-open]')].map(b=>b.getAttribute('aria-label')).join(' | ')"),"| overflow:",await ovf())
+    await pg.click("#view [data-act=pfb-open][data-r=up]"); await pg.wait_for_timeout(300)
+    print(name,"  up form:",await J("document.querySelector('#fb-sheet').innerText.replace(/\\n+/g,' | ').slice(0,260)"))
+    await pg.fill("#fb-note","IDEA share it with my masjid youth group"); await pg.click("[data-act=pfb-send]"); await pg.wait_for_timeout(700)
+    print(name,"  sent; thumb now pressed:",await J("document.querySelector('#view [data-act=pfb-open][data-r=up]').getAttribute('aria-pressed')"))
+    await pg.screenshot(path=f"shots/fb_book_{name}.png",full_page=True)
+    await go("#day-3",900); print(name,"3 day page row:",await J("document.querySelectorAll('#view [data-act=pfb-open]').length"),"| label:",await J("document.querySelector('#view [data-act=pfb-open]').dataset.label"))
+    await pg.click("#view [data-act=pfb-open][data-r=down]"); await pg.wait_for_timeout(300)
+    print(name,"  down form chips:",await J("[...document.querySelectorAll('#fb-sheet [data-act=fb-cat]')].map(c=>c.innerText).join(' | ')"))
+    await pg.click("#fb-sheet [data-act=fb-cat]:nth-child(3)"); await pg.fill("#fb-note","Second paragraph repeats a word."); await pg.screenshot(path=f"shots/fb_day_{name}.png"); await pg.click("[data-act=pfb-send]"); await pg.wait_for_timeout(700)
+    if plat: print(name,"  what the server received:",await J("JSON.stringify(FBS)"))
+    else: print(name,"  kept locally in the preview:",await J("document.querySelector('#view [data-act=pfb-open][data-r=down]').getAttribute('aria-pressed')"))
+    for d in ["#day-0","#day-10"]:
+        await go(d,600); print(name,"  ",d,"feedback buttons:",await J("document.querySelectorAll('#view [data-act=pfb-open]').length"))
+    await go("#entry-e1"); print(name,"4 chat reply thumbs still there:",await J("document.querySelectorAll('#view [data-act=m-up]').length"))
+    print(name,"errors:",errs); await ctx.close()
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(); await run(b,"phone",{"width":390,"height":844},False); await run(b,"desk",{"width":1440,"height":900},True); await b.close()
+asyncio.run(main())

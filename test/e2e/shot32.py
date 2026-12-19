@@ -1,0 +1,47 @@
+import asyncio, json
+from playwright.async_api import async_playwright
+src=open("shot23.py").read().split("async def run")[0]; exec(src)
+async def run(b,name,vp):
+    ctx=await b.new_context(viewport=vp); pg=await ctx.new_page(); await pg.add_init_script(ST)
+    errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)[:300])); J=lambda js: pg.evaluate(js)
+    async def go(h,w=1100): await pg.evaluate(f"location.hash='{h}'"); await pg.wait_for_timeout(w)
+    ovf=lambda: J("document.documentElement.scrollWidth>innerWidth+1")
+    ORDER="(sel)=>[...document.querySelectorAll(sel)].map(e=>(e.getAttribute('aria-label')||(e.querySelector('.kick,h2,b')||e).innerText||'').trim().split('\\n')[0].slice(0,38))"
+    await pg.goto("http://localhost:8771/index.html#pl-rahman"); await pg.wait_for_timeout(3600)
+    await pg.click("[data-act=f-pinmark]"); await pg.wait_for_timeout(500)
+    await go("#virtue-27"); await pg.click("[data-act=f-pinmark]"); await pg.wait_for_timeout(400)
+    await go("#remember",1600)
+    print(name,"1 Prayers order:",await J("[...document.querySelectorAll('#view > *')].slice(0,5).map(e=>(e.getAttribute('aria-label')||(e.querySelector('.kick')||e).innerText||'').trim().split('\\n')[0].slice(0,34))"),"| overflow",await ovf())
+    await pg.screenshot(path=f"shots/n_pray_{name}.png")
+    await go("#virtues",1200); print(name,"  Virtues first card:",await J("(document.querySelector('#view > *')||{}).getAttribute&&document.querySelector('#view > *').getAttribute('aria-label')"),"| lists the new name:",await J("document.querySelector('#view').innerText.includes('Racing to do Good')"),"| old name anywhere:",await J("document.querySelector('#view').innerText.includes('Racing to the Good')"))
+    await go("#virtue-27",1500)
+    print(name,"2 virtue 27:",await J("document.querySelector('#top h1').innerText"),"|",await J("document.querySelector('#view h3').innerText"),"| foot:",await J("[...document.querySelectorAll('#view > *')].slice(-2).map(e=>(e.getAttribute('aria-label')||e.innerText).trim().split('\\n')[0].slice(0,30))"))
+    await pg.click("#view > section[aria-label=Feedback] [data-r=up]"); await pg.wait_for_timeout(400)
+    print(name,"  sheet:",await J("document.querySelector('#fb-sheet h2').innerText"),"|",await J("document.querySelector('#fb-sheet .muted').innerText.slice(0,60)"))
+    await pg.fill("#fb-note","Test note"); await pg.click("#fb-sheet [data-act=pfb-send]"); await pg.wait_for_timeout(700)
+    print(name,"  sent:",await J("document.querySelector('#view > section[aria-label=Feedback] [data-r=up]').getAttribute('aria-pressed')"),"| sheet closed:",await J("!document.querySelector('#fb-sheet')"))
+    await pg.evaluate("window.scrollTo(0,document.body.scrollHeight)"); await pg.wait_for_timeout(200); await pg.screenshot(path=f"shots/n_virt_{name}.png")
+    await go("#book",1200)
+    print(name,"3 book page tail:",await J("[...document.querySelectorAll('#view > *')].slice(-4).map(e=>(e.getAttribute('aria-label')||e.innerText).trim().split('\\n')[0].slice(0,32))"),"| note under the intro gone:",await J("!(document.querySelectorAll('#view > *')[2].innerText||'').includes('This is a beta')"))
+    await pg.evaluate("window.scrollTo(0,document.body.scrollHeight)"); await pg.wait_for_timeout(200); await pg.screenshot(path=f"shots/n_book_{name}.png")
+    await go("#day-1",1500)
+    print(name,"4 day side column:",await J("[...document.querySelectorAll('.rd-side > *')].map(e=>(e.getAttribute('aria-label')||(e.querySelector('.kick')||e).innerText||'').trim().split('\\n')[0].slice(0,36))"))
+    print(name,"  day main column:",await J("[...document.querySelectorAll('.rd-main > *')].map(e=>((e.querySelector('.kick')||e).innerText||'').trim().split('\\n')[0].slice(0,26))"),"| last on page:",await J("document.querySelector('#view > *:last-child').innerText.trim()"),"| overflow",await ovf())
+    await pg.evaluate("document.querySelector('#day-quran').scrollIntoView()"); await pg.wait_for_timeout(200); await pg.screenshot(path=f"shots/n_day_{name}.png")
+    await pg.click("#view [data-act=share]"); await pg.wait_for_timeout(500)
+    print(name,"  share:",await J("(document.querySelector('#share-sheet .soft')||{innerText:'(phone share sheet)'}).innerText.replace(/\\n+/g,' / ').slice(0,230)"))
+    await J("document.querySelector('#share-sheet')&&document.querySelector('#share-sheet').remove()")
+    for h in ["learn-talk","learn-why","learn-words","learn-J","learn-H","learn-niyyah","truth-1","study-2"]:
+        await go("#"+h,1300)
+        foot=await J("[...document.querySelectorAll('#view > *')].slice(-2).map(e=>(e.getAttribute('aria-label')||e.innerText).trim().split('\\n')[0].slice(0,24))")
+        await pg.click("#view [data-act=share]"); await pg.wait_for_timeout(350)
+        sh=await J("(document.querySelector('#share-sheet .soft')||{innerText:''}).innerText.replace(/\\n+/g,' / ')"); await J("document.querySelector('#share-sheet')&&document.querySelector('#share-sheet').remove()")
+        print(name,f"5 {h}:",foot,"|",sh[:70],"…",sh[-48:],"| overflow",await ovf())
+    print(name,"6 study guide in the preview:",await J("document.querySelector('#tafsir').innerText.replace(/\\n+/g,' / ').slice(0,330)"))
+    print(name,"  feedback kept on this device:",await J("JSON.stringify(((window.__store||{}).profile||{}).me||{}).length>0")) if False else None
+    print(name,"errors:",errs); await ctx.close()
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch()
+        await run(b,"phone",{"width":390,"height":844}); await run(b,"desk",{"width":1440,"height":900}); await b.close()
+asyncio.run(main())
