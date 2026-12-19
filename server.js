@@ -528,9 +528,33 @@ app.get("/api/activity/me", requireUser, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+/* --- the list for the published book: a member raises a hand to be told when the book and e-book are released ---
+   One row per member, with the email and name of the account at that moment (the admin list shows the account's
+   current ones). Taking the hand down deletes the row, and so does deleting the account. */
+await q(`CREATE TABLE IF NOT EXISTS app_book_list (
+  user_id     text PRIMARY KEY,
+  email       text,
+  name        text,
+  created_at  timestamptz NOT NULL DEFAULT now()
+)`);
+app.get("/api/book-list", requireUser, async (req, res, next) => {
+  try { const { rows } = await q(`SELECT created_at FROM app_book_list WHERE user_id = $1`, [req.user.id]); res.json({ on: !!rows.length, at: rows.length ? rows[0].created_at : null }); } catch (e) { next(e); }
+});
+app.post("/api/book-list", requireUser, async (req, res, next) => {
+  try {
+    const on = !(req.body && req.body.on === false), u = req.user;
+    if (on) await q(`INSERT INTO app_book_list (user_id, email, name) VALUES ($1, $2, $3) ON CONFLICT (user_id) DO UPDATE SET email = EXCLUDED.email, name = EXCLUDED.name`, [u.id, u.email || "", u.name || ""]);
+    else await q(`DELETE FROM app_book_list WHERE user_id = $1`, [u.id]);
+    res.json({ ok: true, on });
+  } catch (e) { next(e); }
+});
+
 /* ---------------- admin ---------------- */
 const admin = express.Router();
 admin.use(requireUser, requireAdmin);
+admin.get("/book-list", async (req, res, next) => {
+  try { const { rows } = await q(`SELECT b.user_id, COALESCE(NULLIF(u.email, ''), b.email) AS email, COALESCE(NULLIF(u.name, ''), b.name) AS name, b.created_at FROM app_book_list b LEFT JOIN app_users u ON u.id = b.user_id ORDER BY b.created_at DESC LIMIT 5000`); res.json({ list: rows }); } catch (e) { next(e); }
+});
 admin.get("/stats", async (req, res, next) => {
   try {
     const { rows } = await q(`SELECT
@@ -625,6 +649,7 @@ admin.delete("/users/:id", async (req, res, next) => {
     if (req.params.id === req.user.id) return res.status(400).json({ error: "self" });
     if (clerk && !req.params.id.startsWith("dev_")) { try { await clerk.client.users.deleteUser(req.params.id); } catch (e) { console.warn("Clerk delete failed", e.message); } }
     await q("DELETE FROM app_users WHERE id = $1", [req.params.id]);
+    await q("DELETE FROM app_book_list WHERE user_id = $1", [req.params.id]);
     userCache.delete(req.params.id); res.json({ ok: true });
   } catch (e) { next(e); }
 });

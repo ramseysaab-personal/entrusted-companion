@@ -74,7 +74,7 @@ function carryList() {
 }
 var CARRY_AUDIO = null;
 function carryStop() { if (CARRY_AUDIO) { try { CARRY_AUDIO.pause(); } catch (e) {} CARRY_AUDIO = null; } if (S.tts && S.speaking) { try { S.tts.stop(); } catch (e) {} } carryBtn(); }
-function carryBtn() { const b = document.querySelector("#carry-sheet .cplay"); if (b) { b.innerHTML = svg(CARRY_AUDIO ? "stop" : "play", 15, 2.2); b.setAttribute("aria-label", CARRY_AUDIO ? "Stop" : "Listen"); } }
+function carryBtn() { document.querySelectorAll(".cplay").forEach(b => { b.innerHTML = svg(CARRY_AUDIO ? "stop" : "play", 15, 2.2); b.setAttribute("aria-label", CARRY_AUDIO ? "Stop" : "Listen"); }); }
 function carryPlay(k) {
   if (CARRY_AUDIO) { carryStop(); return; }
   const x = carryList().find(y => y.k === k); if (!x) return;
@@ -171,11 +171,12 @@ function dayWords(day) {
   return `<section class="card" id="day-words"><p class="kick">Words to Carry</p><p class="muted small" style="margin:4px 0 6px">The remembrances of Chapters 25 and 26. Open one to hear how it is said, and count as you say it.</p>
     ${groups.map(([t, ks]) => `<p class="small" style="font-weight:600;color:var(--ol800);margin:10px 0 2px">${esc(t)}</p>${ks.map(get).filter(Boolean).map(carryRow).join("")}`).join("")}
     <div class="soft" style="margin-top:12px"><p class="kick" style="color:var(--ol800)">Tasbīḥ of Fāṭimah</p><p style="margin-top:4px">Subḥān Allāh thirty-three times, al-ḥamdu lillāh thirty-three times, and Allāhu akbar thirty-four times (Muslim 2728a).</p>
-      <div class="chips" style="margin-top:8px">${["subhanallah", "alhamdulillah", "allahuakbar"].map(get).filter(Boolean).map(x => `<button class="chip" data-act="med-open" data-k="${x.k}">${esc(x.tr)}</button>`).join("")}</div></div></section>`;
+      <div class="chips" style="margin-top:8px">${["subhanallah", "alhamdulillah", "allahuakbar"].map(get).filter(Boolean).map(x => `<button class="chip" data-act="med-open" data-k="${x.k}">${esc(x.tr)}</button>`).join("")}<a class="chip gold" href="#tasbih">${svg("beads", 13)} Count all three</a></div></div></section>`;
 }
 function viewRemember() {
   const list = carryList();
   return `${prayerCard()}
+  ${typeof tasbihCard === "function" ? tasbihCard() : ""}
   ${sugPrayerCard()}
   ${typeof pinnedTop === "function" ? pinnedTop("remember") : ""}
   ${duasSection()}

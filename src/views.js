@@ -7,7 +7,8 @@ function starterChips(home) {
   return `${home ? `<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button><button class="chip gold" data-act="tasks-new">${svg("check", 13, 2.2)} Add new task or to do</button>` : ""}<button class="chip" data-act="f-step" data-k="gratitude">Gratitude reflection</button><button class="chip" data-act="f-step" data-k="aware">Self-awareness</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="${home ? "start" : "insert"}" data-p="${esc(p)}">${esc(l)}</button>`).join("")}<button class="chip" data-act="comm-find">Community events</button><button class="chip" data-act="comm-give">Ways to give</button>`;
 }
 const KIND = { journal: "Journal", question: "Asked", journal_with_question: "Journal", crisis: "Care", identity: "Who am I?" };
-function greeting() { const h = new Date().getHours(); return (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + (S.name ? `, ${S.name}.` : "."); }
+/* Home greets with peace at every hour (Ramsey, Dec 19 2026), in place of Good morning / afternoon / evening. */
+function greeting() { return "Salam" + (S.name ? `, ${S.name}.` : "."); }
 const due = () => S.intentions.filter(i => i.status === "open" && i.due <= today()).sort((a, b) => a.created - b.created);
 
 function viewHome() {
@@ -167,6 +168,7 @@ function viewBook() {
   return `${BOOK_SEG("book")}<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
   <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. Reflect with us for 10 days. Each session is less than an hour, ending with a verse to hold, a few honest questions, and one small practice.</p>
   <p class="muted small" style="margin-top:8px">${svg("play", 12, 2)} Open a day and tap any chapter to listen in the app.</p></div>
+  ${typeof bookAskCard === "function" ? bookAskCard() : ""}
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
   <span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.title)}</span><span class="muted small">Day ${d.day} · Listen ${esc(d.listen || "")}</span></span>${svg("chev", 18)}</a>`).join("")}
   <section class="card" style="padding-top:6px;padding-bottom:6px">${tvHelp(null, 0)}</section>
@@ -233,15 +235,20 @@ const lines = t => String(t || "").split(/\n+/).map(x => x.trim()).filter(Boolea
 function viewVirtues() {
   if (!VIRT.length) return `<p class="muted dots">Opening the Forty Entrusted Virtues</p>`;
   const seen = vseenNow();
-  const next = VIRT.find(v => !seen[v.n]) || VIRT[0];
   const fams = [...new Set(VIRT.map(v => v.fam))];
-  const count = Object.keys(seen).length;
+  /* The card shows the virtue opened last (Ramsey, Dec 19 2026; it used to show the first one not yet opened).
+     Accounts from before profile.vlast was kept: the one first opened most recently, the higher number on a tie. */
+  const vl = S.profile.vlast, old = Object.entries(seen).sort((a, b) => (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0) || +b[0] - +a[0])[0];
+  const last = (vl && VIRT.find(v => v.n === +vl.n)) || (old && VIRT.find(v => v.n === +old[0])) || null, cur = last || VIRT[0];
+  const after = last ? VIRT.find(v => v.n === last.n + 1) : null;
   return `<p class="muted">Forty lessons for forming character before God. Take one a day for forty days, or open any of them whenever life calls for it. They are meant to be studied, practiced and returned to, again and again.</p>
-  <a class="card" href="#virtue-${next.n}" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
-    <p class="kick">${count >= VIRT.length ? "Return to the beginning" : count ? "Your next virtue" : "Begin here"} · Virtue ${next.n} of 40</p>
-    <h3>${esc(next.en)}</h3><p style="font-size:16px;color:var(--muted)">${esc(next.ar)}</p>
-    <p class="serif" style="font-size:19px;line-height:1.3;color:var(--ink)">${esc(next.def)}</p>
-    <span class="btn" style="margin-top:6px">${count >= VIRT.length ? "Study it again" : "Open today’s virtue"}</span></a>
+  <section class="card fcol" id="v-recent" style="gap:6px">
+    <a href="#virtue-${cur.n}" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
+    <p class="kick">${last ? "Your most recent virtue" : "Begin here"} · Virtue ${cur.n} of 40</p>
+    <h3>${esc(cur.en)}</h3><p style="font-size:16px;color:var(--muted)">${esc(cur.ar)}</p>
+    <p class="serif" style="font-size:19px;line-height:1.3;color:var(--ink)">${esc(cur.def)}</p>
+    <span class="btn" style="margin-top:6px">${last ? "Return to this virtue" : "Open the first virtue"}</span></a>
+    ${after ? `<a class="vref" href="#virtue-${after.n}" style="align-self:center;margin-top:6px;white-space:normal;text-align:center">Next · Virtue ${after.n} · ${esc(after.en)}</a>` : ""}</section>
   ${fams.map((f, fi) => `<section class="card"><p class="kick">Family ${fi + 1}</p><h2 style="margin:2px 0 6px">${esc(f)}</h2>
     ${VIRT.filter(v => v.fam === f).map(v => `<a class="day${seen[v.n] ? " seen" : ""}" href="#virtue-${v.n}" style="border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px">
       <span class="n">${seen[v.n] ? svg("check", 16, 2.4) : v.n}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(v.en)}</span><span class="muted small">${esc(v.ar)}</span></span>${svg("chev", 18)}</a>`).join("")}</section>`).join("")}
@@ -361,8 +368,11 @@ function wire(r) {
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
   const rt = $("#r-text"); if (rt) { rt.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("[data-act=send]") && $("[data-act=send]").click(); } }); rt.addEventListener("input", () => { rt.style.height = "auto"; rt.style.height = Math.min(rt.scrollHeight, 140) + "px"; }); }
   const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; }); if (!S.sq && !S.q) sq.focus(); }
-  if (r.startsWith("virtue-") && VIRT.length) { const n = r.slice(7); const vs = vseenNow(); if (!vs[n]) Store.putProfile({ vseen: { ...vs, [n]: today() }, vids2: 1 }); }
-  if (r.startsWith("day-")) { const n = r.slice(4); const seen = S.profile.seen || {}; if (!seen[n]) Store.putProfile({ seen: { ...seen, [n]: today() } }); }
+  if (r.startsWith("virtue-") && VIRT.length) { const n = r.slice(7); const vs = vseenNow();
+    /* the virtue opened last heads the Virtues page (profile.vlast), kept quietly so the page is not drawn twice */
+    const vl = S.profile.vlast; if (VIRT.some(v => String(v.n) === n) && (!vl || String(vl.n) !== n || Date.now() - vl.at > 60e3)) Store.saveProfile({ vlast: { n: +n, at: Date.now() } });
+    if (!vs[n]) Store.putProfile({ vseen: { ...vs, [n]: today() }, vids2: 1 }); }
+  if (r.startsWith("day-")) { const n = r.slice(4); const seen = S.profile.seen || {}; if (typeof bkOpen === "function") bkOpen(+n); if (!seen[n]) Store.putProfile({ seen: { ...seen, [n]: today() } }); }
 }
 const byId = id => S.entries.find(e => e.id === id);
 document.addEventListener("click", async ev => {

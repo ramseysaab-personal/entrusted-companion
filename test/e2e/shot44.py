@@ -1,7 +1,7 @@
-import asyncio, json, subprocess, urllib.request, sys
+import asyncio, json, os, subprocess, urllib.request, sys
 from playwright.async_api import async_playwright
 def mock(p): return json.loads(urllib.request.urlopen("http://127.0.0.1:8793"+p, timeout=5).read().decode())
-def sql(q): return subprocess.run(["psql","-h","127.0.0.1","-U","ec","ectest","-Atc",q],env={"PGPASSWORD":"ec","PATH":"/usr/bin:/bin"},capture_output=True,text=True).stdout.strip()
+def sql(q): return subprocess.run(["psql","-h","127.0.0.1","-U","ec","ectest","-Atc",q],env={"PGPASSWORD":"ec","PATH":"/usr/bin:/bin","PGPORT":os.environ.get("PGPORT","5432")},capture_output=True,text=True).stdout.strip()
 def prof(): return json.loads(sql("select data from app_docs where user_id='dev_test_example_com' and coll='profile' and id='me'") or "{}")
 ok=[];bad=[]
 def chk(name,cond,extra=""):

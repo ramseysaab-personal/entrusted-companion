@@ -201,6 +201,12 @@ button.wv.on{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 
 .counter.full::before{animation:halo .9s ease-out 2}.counter.full::after{animation:halo .9s ease-out .3s 2}.counter.full{box-shadow:inset 0 0 0 6px var(--ol600)}
 @keyframes halo{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.22);opacity:0}}
 .csay{text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;gap:2px;user-select:none;-webkit-user-select:none}.csay p{text-decoration:none}.csay:active{opacity:.75}
+.tzsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tzs{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--surf);color:var(--body);font:inherit;cursor:pointer;min-width:0}
+.tzs b{font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:16px;color:var(--ink);line-height:1.2;text-align:center}.tzs .c{font-size:12px;color:var(--muted)}
+.tzs .n{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:10px;background:var(--ol50);color:var(--ol800);font-size:11px;font-weight:700}
+.tzs.on{border-color:var(--ol600);background:var(--ol50)}.tzs.on .n{background:var(--surf)}.tzs.done .n{background:var(--ol600);color:#fff}
+.med.tzw.on{background:var(--ol50);border-radius:12px;padding-left:10px;padding-right:10px}
 .cplay{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:15px;background:var(--ol100);color:var(--ol800);vertical-align:middle;margin-left:4px}
 @media (prefers-reduced-motion:reduce){.counter.idle::before,.counter.idle::after,.counter.tap::before,.counter.full::before,.counter.full::after{animation:none}.counter{transition:none}}
 .truth{border-top:1px solid var(--line)}.truth summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer}
@@ -317,7 +323,6 @@ details.qs{padding:12px 14px}details.qs summary{list-style:none;display:flex;ali
 .qs .n,.sl .n,.pcard .num{flex:none;width:34px;height:34px;border-radius:17px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
 a.sl{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--body)}a.sl:first-child{border-top:0}
 #qbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:6px;padding:8px 10px 8px 12px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.12);z-index:30}
-.tabs a.center.ctx .sq{box-shadow:0 0 0 5px var(--bg),0 0 0 7px var(--ol100)}
 .row>.btn{min-width:0}.sheet>div{overflow-x:hidden}
 #onb.s0{align-items:stretch}#onb.s0>div{max-height:none;height:100%;height:100dvh;border-radius:0;padding:0;gap:0;overflow:hidden}
 .w0{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:max(18px,env(safe-area-inset-top)) 20px 12px}.w0top{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
@@ -401,7 +406,7 @@ a.daysrow.gold{background:color-mix(in srgb,var(--gold) 12%,var(--surf));border:
 
 </script>
 
-<script>window.BUILD_ID="711350af93f2";</script>
+<script>window.BUILD_ID="82d528a24566";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=14bc24ac77"></script>
 <script>
@@ -450,6 +455,7 @@ const IC = {
   folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
   heart: '<path d="M12 20.2s-7.6-4.6-7.6-10.4a4.3 4.3 0 0 1 7.6-2.7 4.3 4.3 0 0 1 7.6 2.7c0 5.8-7.6 10.4-7.6 10.4z"/>',
   flag: '<path d="M5.5 21V4"/><path d="M5.5 4.6h11.2l-2.2 3.7 2.2 3.7H5.5"/>',
+  days: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M9 15l2.2 2.2 4-4.4"/>',
   mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7.5l7.5 5.6 7.5-5.6"/>',
   people: '<circle cx="12" cy="8.4" r="3.1"/><path d="M6.2 19.4v-.9a5.8 5.8 0 0 1 11.6 0v.9"/><circle cx="4.9" cy="9.9" r="2.1"/><path d="M1.3 17.4v-.5a3.6 3.6 0 0 1 3.1-3.6"/><circle cx="19.1" cy="9.9" r="2.1"/><path d="M22.7 17.4v-.5a3.6 3.6 0 0 0-3.1-3.6"/>',
   archive: '<rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2"/><path d="M5 9v8.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',
@@ -971,6 +977,7 @@ function render() {
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
   if (typeof markRow === "function") html = (typeof pinnedTop === "function" && r !== "remember" && !/^community/.test(r) ? pinnedTop(r) : "") + markRow(r) + html;
   if (/^quran(-read|-my)?$/.test(r) && typeof qContinue === "function") html = qContinue() + html;
+  if ((r === "book" || r === "truths" || /^listen(-|$)/.test(r)) && typeof bookContinue === "function") html = bookContinue() + html;
   if (typeof carryPaint === "function" && S.med != null && document.getElementById("carry-sheet")) carryPaint();
   if (typeof myReflections === "function") html += myReflections(r);
   if (S.loaded && typeof pageFoot === "function") html += pageFoot(r);
@@ -1012,6 +1019,7 @@ function page(r) {
   if (r === "virtues") return ["Virtues", "", "Virtues", viewVirtues()];
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Virtues", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
   if (r === "remember") return ["Prayers", "", "Prayers", viewRemember()];
+  if (r === "tasbih") return ["Tasbīḥ", "#remember", "Prayers", viewTasbih()];
   if (r === "learn-J" || r === "learn-H") return ["How to pray", "#remember", "Prayers", viewLearnPath(r.slice(6))];
   if (r === "pray-J" || r === "pray-H") return ["Pray along", "#learn-" + r.slice(5), "Prayers", viewPrayAlong(r.slice(5))];
   if (r === "learn-talk") return ["Talk to God", "#remember", "Prayers", viewLearnTalk()];
@@ -1025,6 +1033,7 @@ function page(r) {
   if (r === "quranid") return ["Quran.com", "#profile", "", viewQuranId()];
   if (r.startsWith("pl-") && typeof viewListenItem === "function") { const x = listenItem(r.slice(3)); return [x ? x.short : "Prayers", "#remember", "Prayers", viewListenItem(r.slice(3))]; }
   if (r.startsWith("pg-") && typeof viewGuided === "function") { const g = GUIDED.find(y => y.id === r.slice(3)); return [g ? "Guided" : "Prayers", "#remember", "Prayers", viewGuided(r.slice(3))]; }
+  if (r === "folder-streaks") return ["My streaks", "#folders", "", viewStreaks()];
   if (r.startsWith("folder-")) return [fName(r.slice(7)), "#folders", "", viewFolder(r.slice(7))];
   if (r === "glossary" || r === "appendix" || r.startsWith("appendix-")) return ["Appendix", "#search", "", viewAppendix(r === "glossary" ? "glossary" : r.slice(9))];
   if (r.startsWith("ap-")) { const p = apGet(r.slice(3)); return [p ? AP_ONE[p.sec] : "Appendix", "#appendix" + (p ? "-" + p.sec : ""), "", viewApPage(r.slice(3))]; }
@@ -1049,7 +1058,8 @@ function starterChips(home) {
   return `${home ? `<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button><button class="chip gold" data-act="tasks-new">${svg("check", 13, 2.2)} Add new task or to do</button>` : ""}<button class="chip" data-act="f-step" data-k="gratitude">Gratitude reflection</button><button class="chip" data-act="f-step" data-k="aware">Self-awareness</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="${home ? "start" : "insert"}" data-p="${esc(p)}">${esc(l)}</button>`).join("")}<button class="chip" data-act="comm-find">Community events</button><button class="chip" data-act="comm-give">Ways to give</button>`;
 }
 const KIND = { journal: "Journal", question: "Asked", journal_with_question: "Journal", crisis: "Care", identity: "Who am I?" };
-function greeting() { const h = new Date().getHours(); return (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") + (S.name ? `, ${S.name}.` : "."); }
+/* Home greets with peace at every hour (Ramsey, Dec 19 2026), in place of Good morning / afternoon / evening. */
+function greeting() { return "Salam" + (S.name ? `, ${S.name}.` : "."); }
 const due = () => S.intentions.filter(i => i.status === "open" && i.due <= today()).sort((a, b) => a.created - b.created);
 
 function viewHome() {
@@ -1209,6 +1219,7 @@ function viewBook() {
   return `${BOOK_SEG("book")}<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
   <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. Reflect with us for 10 days. Each session is less than an hour, ending with a verse to hold, a few honest questions, and one small practice.</p>
   <p class="muted small" style="margin-top:8px">${svg("play", 12, 2)} Open a day and tap any chapter to listen in the app.</p></div>
+  ${typeof bookAskCard === "function" ? bookAskCard() : ""}
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
   <span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.title)}</span><span class="muted small">Day ${d.day} · Listen ${esc(d.listen || "")}</span></span>${svg("chev", 18)}</a>`).join("")}
   <section class="card" style="padding-top:6px;padding-bottom:6px">${tvHelp(null, 0)}</section>
@@ -1275,15 +1286,20 @@ const lines = t => String(t || "").split(/\n+/).map(x => x.trim()).filter(Boolea
 function viewVirtues() {
   if (!VIRT.length) return `<p class="muted dots">Opening the Forty Entrusted Virtues</p>`;
   const seen = vseenNow();
-  const next = VIRT.find(v => !seen[v.n]) || VIRT[0];
   const fams = [...new Set(VIRT.map(v => v.fam))];
-  const count = Object.keys(seen).length;
+  /* The card shows the virtue opened last (Ramsey, Dec 19 2026; it used to show the first one not yet opened).
+     Accounts from before profile.vlast was kept: the one first opened most recently, the higher number on a tie. */
+  const vl = S.profile.vlast, old = Object.entries(seen).sort((a, b) => (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0) || +b[0] - +a[0])[0];
+  const last = (vl && VIRT.find(v => v.n === +vl.n)) || (old && VIRT.find(v => v.n === +old[0])) || null, cur = last || VIRT[0];
+  const after = last ? VIRT.find(v => v.n === last.n + 1) : null;
   return `<p class="muted">Forty lessons for forming character before God. Take one a day for forty days, or open any of them whenever life calls for it. They are meant to be studied, practiced and returned to, again and again.</p>
-  <a class="card" href="#virtue-${next.n}" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
-    <p class="kick">${count >= VIRT.length ? "Return to the beginning" : count ? "Your next virtue" : "Begin here"} · Virtue ${next.n} of 40</p>
-    <h3>${esc(next.en)}</h3><p style="font-size:16px;color:var(--muted)">${esc(next.ar)}</p>
-    <p class="serif" style="font-size:19px;line-height:1.3;color:var(--ink)">${esc(next.def)}</p>
-    <span class="btn" style="margin-top:6px">${count >= VIRT.length ? "Study it again" : "Open today’s virtue"}</span></a>
+  <section class="card fcol" id="v-recent" style="gap:6px">
+    <a href="#virtue-${cur.n}" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
+    <p class="kick">${last ? "Your most recent virtue" : "Begin here"} · Virtue ${cur.n} of 40</p>
+    <h3>${esc(cur.en)}</h3><p style="font-size:16px;color:var(--muted)">${esc(cur.ar)}</p>
+    <p class="serif" style="font-size:19px;line-height:1.3;color:var(--ink)">${esc(cur.def)}</p>
+    <span class="btn" style="margin-top:6px">${last ? "Return to this virtue" : "Open the first virtue"}</span></a>
+    ${after ? `<a class="vref" href="#virtue-${after.n}" style="align-self:center;margin-top:6px;white-space:normal;text-align:center">Next · Virtue ${after.n} · ${esc(after.en)}</a>` : ""}</section>
   ${fams.map((f, fi) => `<section class="card"><p class="kick">Family ${fi + 1}</p><h2 style="margin:2px 0 6px">${esc(f)}</h2>
     ${VIRT.filter(v => v.fam === f).map(v => `<a class="day${seen[v.n] ? " seen" : ""}" href="#virtue-${v.n}" style="border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px">
       <span class="n">${seen[v.n] ? svg("check", 16, 2.4) : v.n}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(v.en)}</span><span class="muted small">${esc(v.ar)}</span></span>${svg("chev", 18)}</a>`).join("")}</section>`).join("")}
@@ -1403,8 +1419,11 @@ function wire(r) {
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
   const rt = $("#r-text"); if (rt) { rt.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("[data-act=send]") && $("[data-act=send]").click(); } }); rt.addEventListener("input", () => { rt.style.height = "auto"; rt.style.height = Math.min(rt.scrollHeight, 140) + "px"; }); }
   const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; }); if (!S.sq && !S.q) sq.focus(); }
-  if (r.startsWith("virtue-") && VIRT.length) { const n = r.slice(7); const vs = vseenNow(); if (!vs[n]) Store.putProfile({ vseen: { ...vs, [n]: today() }, vids2: 1 }); }
-  if (r.startsWith("day-")) { const n = r.slice(4); const seen = S.profile.seen || {}; if (!seen[n]) Store.putProfile({ seen: { ...seen, [n]: today() } }); }
+  if (r.startsWith("virtue-") && VIRT.length) { const n = r.slice(7); const vs = vseenNow();
+    /* the virtue opened last heads the Virtues page (profile.vlast), kept quietly so the page is not drawn twice */
+    const vl = S.profile.vlast; if (VIRT.some(v => String(v.n) === n) && (!vl || String(vl.n) !== n || Date.now() - vl.at > 60e3)) Store.saveProfile({ vlast: { n: +n, at: Date.now() } });
+    if (!vs[n]) Store.putProfile({ vseen: { ...vs, [n]: today() }, vids2: 1 }); }
+  if (r.startsWith("day-")) { const n = r.slice(4); const seen = S.profile.seen || {}; if (typeof bkOpen === "function") bkOpen(+n); if (!seen[n]) Store.putProfile({ seen: { ...seen, [n]: today() } }); }
 }
 const byId = id => S.entries.find(e => e.id === id);
 document.addEventListener("click", async ev => {
@@ -1911,7 +1930,7 @@ function carryList() {
 }
 var CARRY_AUDIO = null;
 function carryStop() { if (CARRY_AUDIO) { try { CARRY_AUDIO.pause(); } catch (e) {} CARRY_AUDIO = null; } if (S.tts && S.speaking) { try { S.tts.stop(); } catch (e) {} } carryBtn(); }
-function carryBtn() { const b = document.querySelector("#carry-sheet .cplay"); if (b) { b.innerHTML = svg(CARRY_AUDIO ? "stop" : "play", 15, 2.2); b.setAttribute("aria-label", CARRY_AUDIO ? "Stop" : "Listen"); } }
+function carryBtn() { document.querySelectorAll(".cplay").forEach(b => { b.innerHTML = svg(CARRY_AUDIO ? "stop" : "play", 15, 2.2); b.setAttribute("aria-label", CARRY_AUDIO ? "Stop" : "Listen"); }); }
 function carryPlay(k) {
   if (CARRY_AUDIO) { carryStop(); return; }
   const x = carryList().find(y => y.k === k); if (!x) return;
@@ -2008,11 +2027,12 @@ function dayWords(day) {
   return `<section class="card" id="day-words"><p class="kick">Words to Carry</p><p class="muted small" style="margin:4px 0 6px">The remembrances of Chapters 25 and 26. Open one to hear how it is said, and count as you say it.</p>
     ${groups.map(([t, ks]) => `<p class="small" style="font-weight:600;color:var(--ol800);margin:10px 0 2px">${esc(t)}</p>${ks.map(get).filter(Boolean).map(carryRow).join("")}`).join("")}
     <div class="soft" style="margin-top:12px"><p class="kick" style="color:var(--ol800)">Tasbīḥ of Fāṭimah</p><p style="margin-top:4px">Subḥān Allāh thirty-three times, al-ḥamdu lillāh thirty-three times, and Allāhu akbar thirty-four times (Muslim 2728a).</p>
-      <div class="chips" style="margin-top:8px">${["subhanallah", "alhamdulillah", "allahuakbar"].map(get).filter(Boolean).map(x => `<button class="chip" data-act="med-open" data-k="${x.k}">${esc(x.tr)}</button>`).join("")}</div></div></section>`;
+      <div class="chips" style="margin-top:8px">${["subhanallah", "alhamdulillah", "allahuakbar"].map(get).filter(Boolean).map(x => `<button class="chip" data-act="med-open" data-k="${x.k}">${esc(x.tr)}</button>`).join("")}<a class="chip gold" href="#tasbih">${svg("beads", 13)} Count all three</a></div></div></section>`;
 }
 function viewRemember() {
   const list = carryList();
   return `${prayerCard()}
+  ${typeof tasbihCard === "function" ? tasbihCard() : ""}
   ${sugPrayerCard()}
   ${typeof pinnedTop === "function" ? pinnedTop("remember") : ""}
   ${duasSection()}
@@ -2168,7 +2188,7 @@ function viewQuranStudy() {
 }
 function viewStudy(n) {
   const x = studyBySurah(n); if (!x) return `<p class="muted dots">Opening the study</p>`;
-  const t = TRUTHS.find(y => +y.number === x.truthId); const rec = recById(x.rec); const q = quoteById(x.quote); const sit = sitById(x.chat);
+  const t = TRUTHS.find(y => +y.number === x.truthId); const rec = recById(x.rec); const q = quoteById(x.quote); /* "In a real moment" was taken out of the study guide on Dec 19 2026, until the knowledge base is revisited */
   const vs = (x.virtues && x.virtues.length ? x.virtues : [x.virtue]).map(k => VIRT.find(y => y.n === k)).filter(Boolean);
   const chm = String(x.theme).match(/Ch\.\s*(\d+)/); const ch = chm && CHAP[+chm[1]];
   const arrows = `<div class="row">${n > 1 ? `<a class="btn ghost sp" href="#study-${n - 1}">← ${esc((studyBySurah(n - 1) || {}).name ? studyBySurah(n - 1).name.split(" (")[0] : n - 1)}</a>` : `<span class="sp"></span>`}${n < 114 ? `<a class="btn ghost sp" href="#study-${n + 1}">${esc((studyBySurah(n + 1) || {}).name ? studyBySurah(n + 1).name.split(" (")[0] : n + 1)} →</a>` : `<span class="sp"></span>`}</div>`;
@@ -2196,7 +2216,6 @@ function viewStudy(n) {
       ${x.practice ? `<p class="small"><b style="color:var(--ol800)">Practice:</b> ${esc(x.practice)} · ${esc(x.r5)}</p>` : ""}
       ${x.rem ? `<p class="small"><b style="color:var(--ol800)">Words to carry:</b> ${esc(x.rem)}</p>` : ""}
       ${rec ? `<button class="pcard" data-act="rec-open" data-id="${rec.id}" style="border:0;background:none;text-align:left;font:inherit;width:100%;cursor:pointer"><span style="color:var(--ol600)">${svg("beads", 20)}</span><span class="sp"><span class="muted small">Guided remembrance</span><span class="pl">${esc(rec.name)}</span></span>${svg("play", 16)}</button>` : ""}
-      ${sit ? `<div class="soft fcol" style="gap:6px"><p class="kick" style="color:var(--ol800)">In a real moment</p><p style="font-weight:500;color:var(--ink)">“${esc(sit.w)}”</p><p>${esc(sit.reply)}</p></div>` : ""}
     </div></section>
   <section class="card fcol"><h2>Reflect on ${esc(x.name.split(" (")[0])}</h2><p class="muted">Write what this surah stirs in you, or ask your Companion about it.</p>
     <div class="chips">${studyPrompts(x).map(p => `<button class="chip" data-act="ctx-write" data-kind="study" data-n="${x.surah}" data-p="${esc(p)}">${esc(p.replace(/[:…]?\s*$/, "…"))}</button>`).join("")}</div>
@@ -2434,7 +2453,9 @@ function wireQuran(r) {
 
 /* ---------- saved verses: a bookmark on one verse. They are kept in the Qur'an folder and in Saved for Later,
    and with a Quran.com account connected they are the same list as the saved verses there (views_quranid.js).
-   S.profile.verses = [{ k: "17:70", at, qf }]   qf is set once the verse is known to be on Quran.com
+   S.profile.verses = [{ k: "17:70", at, qf, pinned, pinnedAt, folder, filedAt }]
+       qf is set once the verse is known to be on Quran.com. A saved verse can be pinned (it then heads the Qur'an pages
+       and sits in My Pins) and filed in one of the person's own folders, like a bookmarked page. Pinning a verse saves it.
    S.profile.qfGone = ["17:70", "=2:255"]         taken off here and not yet seen gone from Quran.com; "=" means it stays there in a collection ---------- */
 /* a list the person opened or closed stays that way when the screen is drawn again (a reading from Quran.com can redraw it at any moment) */
 var DOPEN = {};
@@ -2444,33 +2465,44 @@ var vSaved = () => S.profile.verses || [];
 var vHas = k => vSaved().some(v => v.k === k);
 var vGone = () => (S.profile.qfGone || []).map(x => String(x).replace(/^=/, ""));
 var vName = n => typeof qidSurah === "function" ? qidSurah(n) : (sName(n) || [])[2] || "Surah " + n;
-var vBtn = (s, a) => { const on = S.loaded && vHas(s + ":" + a); return `<button class="ib sm" data-act="v-mark" data-r="${s}:${a}" aria-pressed="${on}" aria-label="${on ? `Verse ${a} is saved. Tap to remove it` : `Save verse ${a} for later`}"${on ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("bookmark", 16)}</button>`; };
-async function vSet(k, on) {
-  const was = vSaved().find(v => v.k === k), live = typeof qidLive === "function" && qidLive();
+/* on a verse: pin to the top, add to a folder (once it is saved), save for later. The same three that travel together on a study page. */
+var vBtn = (s, a) => { const k = s + ":" + a, v = S.loaded ? vSaved().find(x => x.k === k) : null, on = !!v, lit = ' style="color:var(--ol800);background:var(--ol100)"', f = v && v.folder && typeof fGet === "function" ? fGet(v.folder) : null;
+  return `<button class="ib sm" data-act="v-pin" data-r="${k}" aria-pressed="${!!(v && v.pinned)}" aria-label="${v && v.pinned ? `Verse ${a} is pinned to the top of the Qur’an page. Tap to unpin it` : `Pin verse ${a} to the top of the Qur’an page`}"${v && v.pinned ? lit : ""}>${svg("tack", 16)}</button>${on ? `<button class="ib sm" data-act="f-file" data-verse="${k}" aria-label="${f ? `Verse ${a} is in the folder ${esc(f.name)}. Move it` : `Add verse ${a} to a folder`}"${f ? lit : ""}>${svg("folder", 16)}</button>` : ""}<button class="ib sm" data-act="v-mark" data-r="${k}" aria-pressed="${on}" aria-label="${on ? `Verse ${a} is saved. Tap to remove it` : `Save verse ${a} for later`}"${on ? lit : ""}>${svg("bookmark", 16)}</button>`; };
+/* the saved verses that belong under a folder key: all of them in the Qur'an folder and Saved for Later, the pinned ones in My Pins, and the ones filed in a folder of the person's own */
+var vIn = key => key === "quran" || key === "saved" ? vSaved() : key === "pins" ? vSaved().filter(v => v.pinned) : String(key).startsWith("f-") ? vSaved().filter(v => v.folder === String(key).slice(2)) : [];
+var vSort = vs => vs.slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at);
+async function vSet(k, on, pin) {
+  const was = vSaved().find(v => v.k === k), live = typeof qidLive === "function" && qidLive(), now = Date.now();
   const vs = vSaved().filter(v => v.k !== k), gone = (S.profile.qfGone || []).filter(x => String(x).replace(/^=/, "") !== k);
-  if (on) vs.push({ k, at: Date.now() }); else if (was && (was.qf || live)) gone.push(k);
+  if (on) vs.push(pin ? { k, at: now, pinned: true, pinnedAt: now } : { k, at: now }); else if (was && (was.qf || live)) gone.push(k);
   await Store.putProfile({ verses: vs, qfGone: gone });
-  if (!live) return toast(on ? "Verse saved. It is in your Qur’an folder." : "Saved verse removed.");
+  const saved = pin ? "Verse pinned to the top of the Qur’an page, and saved" : "Verse saved";
+  if (!live) return toast(on ? saved + ". It is in your Qur’an folder." : "Saved verse removed.");
   const d = await qidMark(k, on);
-  toast(on ? (d && d.ok ? "Verse saved here and on Quran.com." : "Verse saved here. Quran.com couldn’t be reached, so it will be sent next time.")
+  toast(on ? (d && d.ok ? saved + " here and on Quran.com." : saved + " here. Quran.com couldn’t be reached, so it will be sent next time.")
     : d && d.ok ? (d.kept ? "Removed here. On Quran.com it stays in the collection you filed it in." : "Removed here and on Quran.com.") : "Removed here. Quran.com couldn’t be reached, so it will be tried again.");
 }
 function vRow(v) {
   const m = v.k.split(":"), t = QURAN && QURAN.map ? QURAN.map.get(v.k) : null, txt = t ? String(t[3]) : "";
-  return `<div class="row fl-m"><button class="res sp" data-act="goverse" data-r="${esc(v.k)}"><span class="k">${svg("bookmark", 11)} Verse · ${esc(fShort(v.at))}${v.qf ? " · on Quran.com" : ""}</span><span class="t">${esc(vName(+m[0]))} ${esc(v.k)}</span>${txt ? `<span class="x">${esc(txt.length > 110 ? txt.slice(0, 110).replace(/\s+\S*$/, "") + "…" : txt)}</span>` : ""}</button><button class="ib xs" data-act="v-mark" data-r="${esc(v.k)}" aria-label="Remove this saved verse">${svg("x", 16)}</button></div>`;
+  const f = v.folder && typeof fGet === "function" && !/^folder-f-/.test(route()) ? fGet(v.folder) : null;
+  return `<div class="row fl-m"><button class="res sp" data-act="goverse" data-r="${esc(v.k)}"><span class="k">${svg("bookmark", 11)} Verse · ${esc(fShort(v.at))}${v.pinned ? " · Pinned" : ""}${f ? " · " + esc(f.name) : ""}${v.qf ? " · on Quran.com" : ""}</span><span class="t">${esc(vName(+m[0]))} ${esc(v.k)}</span>${txt ? `<span class="x">${esc(txt.length > 110 ? txt.slice(0, 110).replace(/\s+\S*$/, "") + "…" : txt)}</span>` : ""}</button><button class="ib xs" data-act="v-pin" data-r="${esc(v.k)}" aria-pressed="${!!v.pinned}" aria-label="${v.pinned ? "Pinned. Tap to unpin this verse" : "Pin this verse to the top of the Qur’an page"}"${v.pinned ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("tack", 16)}</button><button class="ib xs" data-act="f-file" data-verse="${esc(v.k)}" aria-label="Add this verse to a folder">${svg("folder", 16)}</button><button class="ib xs" data-act="v-mark" data-r="${esc(v.k)}" aria-label="Remove this saved verse">${svg("x", 16)}</button></div>`;
 }
 /* in the Qur'an folder and Saved for Later: the saved verses, and in the Qur'an folder the notes written on Quran.com */
 function fVerseSec(key) {
-  if (key !== "quran" && key !== "saved") return "";
-  const vs = vSaved().slice().sort((a, b) => b.at - a.at);
+  const std = key === "quran" || key === "saved"; if (!std && key !== "pins" && !String(key).startsWith("f-")) return "";
+  const vs = vSort(vIn(key));
   /* the first words of each verse are shown once the text of the Qur'an has been fetched; it is fetched once, here, if it has not been yet */
-  if (vs.length && !QURAN && !DOPEN.asked) { DOPEN.asked = true; loadQuran().then(() => { if (/^(folder-(quran|saved)|quran-my)$/.test(route())) render(); }).catch(() => {}); }
-  return (vs.length ? `<details class="fl-v"${dOpen("f-verses", vs.length <= 8)}><summary>Saved verses · ${vs.length}</summary>${vs.map(vRow).join("")}</details>` : "") + (key === "quran" && typeof qidNotesSec === "function" ? qidNotesSec() : "");
+  if (vs.length && !QURAN && !DOPEN.asked) { DOPEN.asked = true; loadQuran().then(() => { if (/^(folder-.+|quran-my)$/.test(route())) render(); }).catch(() => {}); }
+  return (vs.length ? `<details class="fl-v"${dOpen("f-verses-" + key, !std || vs.length <= 8)}><summary>${key === "pins" ? "Pinned verses" : std ? "Saved verses" : "Verses"} · ${vs.length}</summary>${vs.map(vRow).join("")}</details>` : "") + (key === "quran" && typeof qidNotesSec === "function" ? qidNotesSec() : "");
 }
 document.addEventListener("click", ev => {
-  const b = ev.target.closest && ev.target.closest("[data-act='v-mark']"); if (!b) return; ev.preventDefault();
+  const b = ev.target.closest && ev.target.closest("[data-act='v-mark'],[data-act='v-pin']"); if (!b) return; ev.preventDefault();
   const k = b.dataset.r; if (!S.loaded || !/^\d{1,3}:\d{1,3}$/.test(k) || b.disabled) return; b.disabled = true;
-  vSet(k, !vHas(k)).catch(() => {}).finally(() => { b.disabled = false; });
+  const v = vSaved().find(x => x.k === k), now = Date.now();
+  const job = b.dataset.act === "v-mark" ? vSet(k, !v)
+    : !v ? vSet(k, true, true) /* pinning a verse saves it */
+    : Store.putProfile({ verses: vSaved().map(x => x.k === k ? { ...x, pinned: !x.pinned, pinnedAt: x.pinned ? null : now } : x) }).then(() => toast(v.pinned ? "Unpinned. The verse is still saved." : "Pinned to the top of the Qur’an page."));
+  Promise.resolve(job).catch(() => {}).finally(() => { b.disabled = false; });
 });
 
 /* ================= Watch and reflect (test): YouTube recitation with a running notepad ================= */
@@ -2589,8 +2621,8 @@ function sessionNotes(e) {
 /* Links always point at the published app, even from Claude's preview. */
 var APP_URL = window.APP_CONFIG ? location.origin : "https://entrustedliving.replit.app";
 /* Every screen of the book, the virtues, the Qur'an and the prayers can be shared and can take feedback. A person's own screens (journal, folders, profile, search) cannot. */
-var SHAREABLE = /^(book|truths|virtues|quran|quran-read|remember|glossary|appendix|appendix-(visuals|frameworks|sources))$|^(virtue|truth|study|day|surah)-\d+$|^learn-(J|H|talk|why|niyyah|words)$|^pray-(J|H)$|^p[lg]-\w+$|^ap-[a-z-]+$/;
-var SHARE_WORD = { book: "Share this journey", truths: "Share the Seven Truths", virtues: "Share the virtues", quran: "Share the Qur’an study guides", "quran-read": "Share the Qur’an", remember: "Share the prayers", glossary: "Share the appendix", appendix: "Share the appendix", ap: "Share this page",
+var SHAREABLE = /^(book|truths|virtues|quran|quran-read|remember|glossary|appendix|appendix-(visuals|frameworks|sources))$|^(virtue|truth|study|day|surah)-\d+$|^tasbih$|^learn-(J|H|talk|why|niyyah|words)$|^pray-(J|H)$|^p[lg]-\w+$|^ap-[a-z-]+$/;
+var SHARE_WORD = { book: "Share this journey", truths: "Share the Seven Truths", virtues: "Share the virtues", quran: "Share the Qur’an study guides", "quran-read": "Share the Qur’an", remember: "Share the prayers", tasbih: "Share the Tasbīḥ counter", glossary: "Share the appendix", appendix: "Share the appendix", ap: "Share this page",
   virtue: "Share this virtue", truth: "Share this truth", study: "Share this study", day: "Share this day", surah: "Share this surah", learn: "Share this guide", pray: "Share this guide", pl: "Share this prayer", pg: "Share this sitting" };
 var shareKey = r => (/^listen(-|$)/.test(r) ? "book" : r === "glossary" || /^appendix(-|$)/.test(r) ? "appendix" : r); /* the Listen page is the book's own page; the Appendix is one page with four parts */
 function shareLink(hash) { return APP_URL + "/" + (hash ? "#" + hash : ""); }
@@ -2618,6 +2650,7 @@ function shareFor(r) {
   if (r === "quran") return { title: "Qur’an Study and Reflection", text: "A study guide for every surah of the Qur’an: listen, read along, and bring it into your life. What it teaches, the virtue it forms, and the truth it holds." + from, url: shareLink(r), label: "Qur’an study guides" };
   if (r === "quran-read") return { title: "Read the Qur’an", text: "Read and listen to the Qur’an, surah by surah, in Arabic and English." + from, url: shareLink(r), label: "The Qur’an reader" };
   if (r === "remember") return { title: "Prayers, Remembrance, and Meditations", text: "Prayers and passages to listen to, words of remembrance with a counter, guided sittings, and a step-by-step guide to the five daily prayers." + from, url: shareLink(r), label: "The Prayers page" };
+  if (r === "tasbih") return { title: "Tasbīḥ of Fāṭimah · a counter for the words of remembrance", text: "Tasbīḥ of Fāṭimah: Subḥān Allāh, al-ḥamdu lillāh and Allāhu akbar, one hundred in all, with a counter and the story as the book Entrusted tells it." + from, url: shareLink(r), label: "The Tasbīḥ counter" };
   if (r === "glossary" || r === "appendix") return { title: "Entrusted · Appendix", text: "The appendix of the book Entrusted: its glossary of terms and Arabic words, its visuals and charts, its frameworks, and its sources." + from, url: shareLink("appendix"), label: "The appendix" };
   if (r.startsWith("ap-")) {
     const p = typeof apGet === "function" && apGet(r.slice(3)); if (!p) return null;
@@ -3283,7 +3316,7 @@ function modHTML(m, P, open) {
   const cards = m.cards.filter(c => !(c.type === "Teaching" && /^How to read the counts/.test(c.h)) || true);
   const heart = m.heart ? `<p class="serif" style="font-size:17px;line-height:1.45;color:var(--ink)"><i>${esc(m.heart)}</i></p>` : "";
   const qref = m.q ? `<button class="vref" data-act="verse" data-r="${esc(m.q)}">Qur’an ${esc(m.q)}</button>` : "";
-  const extra = /04$/.test(m.id) ? callsHTML(P) : "";
+  const extra = /04$/.test(m.id) ? callsHTML(P) : /12$/.test(m.id) ? `<a class="btn sec" href="#tasbih">${svg("beads", 16)} Open the Tasbīḥ counter</a>` : "";
   return `<div class="fcol" style="gap:10px;padding-bottom:14px">${heart}<p class="small">${qref}${m.day ? ` · ${dayLink(m.day)}` : ""}</p>
     ${glossLinks(cards.map(c => cardHTML(c, P, m)).join("") + extra)}${srcLinks(m.src)}</div>`;
 }
@@ -3367,7 +3400,7 @@ function viewPrayAlong(P) {
   else if (s.kind === "move") body = `${figure("stand", 120)}<p class="serif" style="font-size:22px;color:var(--ink)">${esc(s.h)}</p>`;
   else if (s.kind === "done") body = `${figure("salam", 120, "Closing greeting")}<h2 class="serif" style="font-size:26px;font-weight:500">Your prayer is complete.</h2>
     <p>Stay seated a moment if you like. Remember God with the Tasbīḥ of Fāṭimah, then bring Him what you are carrying in your own words.</p>
-    <div class="chips"><a class="chip" href="#learn-${P}">${svg("bulb", 13)} After prayer</a><button class="chip" data-act="writeprompt" data-p="After praying today, what I want to carry into my day: ">${svg("chat", 13)} Reflect</button><a class="chip" href="#learn-why">${svg("book", 13)} Why we pray</a></div>`;
+    <div class="chips"><a class="chip" href="#tasbih">${svg("beads", 13)} Tasbīḥ counter</a><a class="chip" href="#learn-${P}">${svg("bulb", 13)} After prayer</a><button class="chip" data-act="writeprompt" data-p="After praying today, what I want to carry into my day: ">${svg("chat", 13)} Reflect</button><a class="chip" href="#learn-why">${svg("book", 13)} Why we pray</a></div>`;
   else body = `${figure(s.pose, 120, s.h)}<p class="kick" style="color:var(--ol800)">${esc(s.h.replace(/\s+/g, " "))}</p>
     <p class="serif" style="font-size:${s.tr.length > 120 ? 20 : 25}px;line-height:1.4;color:var(--ink)">${esc(s.tr)}</p>${s.en ? `<p>${esc(s.en)}</p>` : ""}
     ${s.listen ? `<button class="btn sec" data-act="qplay" data-s="${s.listen}" data-a="1" style="width:auto">${svg("play", 16)} Listen</button>` : ""}`;
@@ -4126,7 +4159,7 @@ function trkRoute(r) {
   if (r === "virtues") return ["virtue", "virtues", "Virtues (the list)"];
   if ((m = r.match(/^(study|surah|watch)-(\d+)$/))) { const st = typeof studyBySurah === "function" && typeof KB !== "undefined" && KB ? studyBySurah(+m[2]) : null; const nm = st && st.name ? st.name.split(" (")[0] : typeof sName === "function" && typeof QURAN !== "undefined" && QURAN && sName(+m[2]) ? sName(+m[2])[2] : ""; return ["quran", r, `${m[1] === "study" ? "Study" : m[1] === "surah" ? "Reading" : "Watch"} · ${m[2]}${nm ? " " + nm : ""}`]; }
   if (r === "quran" || r === "quran-read") return ["quran", r, r === "quran" ? "Qur’an study (the list)" : "Qur’an reading (the list)"];
-  if (r === "remember" || r === "prayer" || /^(learn|pray)-/.test(r)) return ["prayer", r, { remember: "Prayers (home)", prayer: "Prayer times", "learn-J": "How to pray · Shia", "learn-H": "How to pray · Sunni", "pray-J": "Pray along · Shia", "pray-H": "Pray along · Sunni", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer" }[r] || r];
+  if (r === "remember" || r === "prayer" || r === "tasbih" || /^(learn|pray)-/.test(r)) return ["prayer", r, { remember: "Prayers (home)", prayer: "Prayer times", tasbih: "Tasbīḥ counter", "learn-J": "How to pray · Shia", "learn-H": "How to pray · Sunni", "pray-J": "Pray along · Shia", "pray-H": "Pray along · Sunni", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer" }[r] || r];
   if ((m = r.match(/^truth-(\d+)$/))) return ["truth", r, "Truth " + m[1]];
   if (r === "truths") return ["truth", "truths", "Seven Truths (the list)"];
   if (r === "search") return ["screen", r, "Search"];
@@ -4463,8 +4496,8 @@ document.addEventListener("keydown", ev => { if (ev.key === "Escape") photoClose
 /* ================= Folders =================
    One place to come back to: everything a person has written, asked, saved and uploaded, filed.
    1. Standard folders (cannot be changed) are worked out from what already exists:
-        My Life: journal entries, gratitude lists, self-awareness, tasks, intentions, media, and My Pins
-        (everything pinned anywhere in the app: chats and pages).
+        My Life: journal entries, gratitude lists, self-awareness, tasks, intentions, media, My Streaks (a link to
+        the streaks page), and My Pins (everything pinned anywhere in the app: chats, pages and verses).
         Reflections, questions and bookmarks: Qur'an, the book, virtues, prayers, community and events, giving.
    2. My Folders: Saved for Later, the person's own folders, Archived Chats.
       A chat sits in one folder at a time (e.folder). Study pages can be bookmarked (S.profile.marks).
@@ -4478,6 +4511,7 @@ var FSTD = {
   tasks: { sec: 1, name: "My Tasks", icon: "check" },
   intent: { sec: 1, name: "My Intentions", icon: "flag" },
   media: { sec: 1, name: "My Media and Images", icon: "image" },
+  streaks: { sec: 1, name: "My Streaks", icon: "days", href: "streaks" }, /* opens the streaks page, not a folder */
   pins: { sec: 1, name: "My Pins", icon: "tack" },
   quran: { sec: 2, name: "Qur’an", icon: "quran" },
   book: { sec: 2, name: "Entrusted Book", icon: "book" },
@@ -4536,7 +4570,8 @@ function fCount(key) {
   if (key === "tasks") { const n = fTaskCount(); return n ? n + " open" : ""; }
   if (key === "intent") { const n = S.intentions.filter(i => i.status === "open").length; return n ? n + " open" : ""; }
   if (key === "media") return fPhotos().length;
-  return fEntries(key).length + fMarks(key).length + ((key === "quran" || key === "saved") && typeof vSaved === "function" ? vSaved().length : 0);
+  if (key === "streaks") { const n = typeof stOf === "function" ? Math.max(0, ...ST_G.map(([g]) => stOf(g).cur)) : 0; return n ? n + (n === 1 ? " day" : " days") : ""; } /* the longest of the three running now */
+  return fEntries(key).length + fMarks(key).length + (typeof vIn === "function" ? vIn(key).length : 0);
 }
 var fSortMode = key => (S.profile.csort || {})[key] === "manual" ? "manual" : "date";
 function fSorted(key, es) {
@@ -4546,7 +4581,7 @@ function fSorted(key, es) {
   }
   return es.slice().sort((a, b) => (!!b.pinned - !!a.pinned) || fUpd(b) - fUpd(a));
 }
-var fLast = f => Math.max(f.created || 0, ...S.entries.filter(e => e.folder === f.id).map(e => e.filedAt || 0), ...fMarksAll().filter(m => m.folder === f.id).map(m => m.filedAt || 0));
+var fLast = f => Math.max(f.created || 0, ...S.entries.filter(e => e.folder === f.id).map(e => e.filedAt || 0), ...fMarksAll().filter(m => m.folder === f.id).map(m => m.filedAt || 0), ...(typeof vSaved === "function" ? vSaved() : []).filter(v => v.folder === f.id).map(v => v.filedAt || 0));
 function fUserSorted() {
   const fs = fUser().slice();
   if (S.profile.fsort !== "manual") fs.sort((a, b) => fLast(b) - fLast(a));
@@ -4557,8 +4592,8 @@ var fSnip = (t, n = 120) => { t = String(t || "").replace(/^\s*(?:#{1,2}\s+|(?:[
 
 /* ---------- the Folders home ---------- */
 function fHomeRow(key, name, icon, extra) {
-  const c = fCount(key);
-  return `<a class="fl-row" href="#folder-${key}"><span class="fl-ic">${svg(icon, 18)}</span><span class="sp fl-n">${esc(name)}</span>${extra || ""}${c ? `<span class="fl-c">${esc(String(c))}</span>` : ""}${svg("chev", 16)}</a>`;
+  const c = fCount(key), to = FSTD[key] && FSTD[key].href ? FSTD[key].href : "folder-" + key;
+  return `<a class="fl-row" href="#${to}"><span class="fl-ic">${svg(icon, 18)}</span><span class="sp fl-n">${esc(name)}</span>${extra || ""}${c ? `<span class="fl-c">${esc(String(c))}</span>` : ""}${svg("chev", 16)}</a>`;
 }
 function viewFolders() {
   const std = sec => Object.entries(FSTD).filter(([, f]) => f.sec === sec);
@@ -4641,7 +4676,7 @@ function viewFolder(key) {
     return `${head("Every picture you have added to an entry, newest first. Tap one to open the entry it belongs to.")}${ps.length ? out + "</div>" : `<p class="empty">No pictures yet. Add one from the picture button when you write an entry.</p>`}`;
   }
   if (key === "saved") return `${head("Chats, pages and verses you marked to return to.")}${fList(key, "Nothing saved yet. Tap <b>Save for later</b> on any chat or study page, or the bookmark on a verse.")}`;
-  if (key === "pins") return `${head("Everything you pinned, in one place: chats, study pages, visuals, places and campaigns. Tap the pin on anything to keep it here.")}${fList(key, "Nothing pinned yet. Tap the pin on any chat or page and it will be kept here.", "Pinned pages")}`;
+  if (key === "pins") return `${head("Everything you pinned, in one place: chats, study pages, verses, visuals, places and campaigns. Tap the pin on anything to keep it here.")}${fList(key, "Nothing pinned yet. Tap the pin on any chat or page and it will be kept here.", "Pinned pages")}`;
   if (key === "archived") return `${head("Chats you put away. They are kept, and left out of your Chat list.")}${fList(key, "No archived chats. Open a chat, tap the three dots, then Archive.")}`;
   if (FSTD[key]) return `${head({ quran: "What you wrote or asked while reading the Qur’an, the pages you bookmarked and the verses you saved.", book: "What you wrote or asked from the book <i>Entrusted</i>, its reading days and its terms, and the pages you bookmarked.", virtues: "What you wrote or asked on a virtue, and the virtues you bookmarked.", prayer: "What you wrote or asked about prayer, and the prayer pages you bookmarked.",
     community: "What you asked about events and activities near you, and the places and parts of Community you saved.", giving: "The campaigns and places to give that you saved, and what you asked about giving." }[key])}${fList(key, key === "community" ? "Nothing here yet. Ask about events near you from <a class=\"vref\" href=\"#community\">Community</a>, or tap the bookmark on a place." : key === "giving" ? "Nothing here yet. Tap the bookmark on a campaign in <a class=\"vref\" href=\"#community-give\">Give to charity</a> and it will be kept here." : "Nothing here yet. Tap the Chat button on a page to reflect on it, or <b>Save for later</b> to bookmark it.")}`;
@@ -4663,7 +4698,7 @@ function markFor(r) {
   if ((m = /^center-(.+)$/.exec(r))) { const c = typeof centerById === "function" ? centerById(m[1]) : null; return c && { r, kind: "community", label: [c.name, [c.city, c.region].filter(Boolean).join(", ")].filter(Boolean).join(" · ") }; }
   if ((m = /^lg-(\d+)$/.exec(r))) { const c = typeof lgFind === "function" ? lgFind(m[1]) : null; return c && { r, kind: "giving", label: c.name, url: c.url, img: c.image || "", org: c.org || "", tagline: c.tagline || "" }; }
   if ((m = /^community-(center|news|find|give)$/.exec(r))) return { r, kind: m[1] === "give" ? "giving" : "community", label: { center: `My ${typeof cWord === "function" ? cWord() : "place of worship"} · programs and events`, news: "News and announcements", find: "Find events and activities in your community", give: "Give to charity" }[m[1]] };
-  const P = { "learn-J": "How to pray", "learn-H": "How to pray", "pray-J": "Pray along", "pray-H": "Pray along", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer", prayer: "Prayer times" }[r];
+  const P = { "learn-J": "How to pray", "learn-H": "How to pray", "pray-J": "Pray along", "pray-H": "Pray along", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer", prayer: "Prayer times", tasbih: "Tasbīḥ of Fāṭimah · the counter" }[r];
   if (P) return { r, kind: "prayer", label: P + (/-J$/.test(r) ? " · Jaʿfarī" : /-H$/.test(r) ? " · Ḥanafī" : "") };
   return null;
 }
@@ -4677,14 +4712,17 @@ function markIcons(r, cls) {
 function markRow(r) { if (!S.loaded || /^community/.test(r)) return ""; const ic = markIcons(r, " sm"); return ic ? `<div class="row markrow">${ic}</div>` : ""; }
 /* what a person pinned shows first on that part of the app: Prayers, Virtues, the Qur'an page, the book page */
 function pinnedTop(r) {
-  if (!S.loaded) return ""; const kinds = Object.keys(MARK_HOME).filter(k => MARK_HOME[k][0] === r); if (!kinds.length) return "";
-  const ms = fMarksAll().filter(m => m.pinned && kinds.includes(m.kind)).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0)); if (!ms.length) return "";
-  return `<section class="card" aria-label="Pinned"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${ms.map(m => { const word = /^word-/.test(m.r), inner = `<span class="sp" style="font-weight:600;color:var(--ink)">${esc(m.label)}</span>${svg("chev", 18)}`; return word ? `<button class="med" data-act="med-open" data-k="${esc(m.r.slice(5))}">${inner}</button>` : `<a class="med" href="#${esc(m.r)}" style="text-decoration:none">${inner}</a>`; }).join("")}</section>`;
+  if (!S.loaded) return ""; if (/^quran-(read|my)$/.test(r)) r = "quran"; /* the three Qur'an tabs share one head */
+  const kinds = Object.keys(MARK_HOME).filter(k => MARK_HOME[k][0] === r); if (!kinds.length) return "";
+  const ms = fMarksAll().filter(m => m.pinned && kinds.includes(m.kind)).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0));
+  const pv = r === "quran" && typeof vSaved === "function" ? vSaved().filter(v => v.pinned).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0)) : [];
+  if (!ms.length && !pv.length) return "";
+  return `<section class="card" id="pinned-top" aria-label="Pinned"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pv.map(v => `<button class="med" data-act="goverse" data-r="${esc(v.k)}"><span class="sp" style="font-weight:600;color:var(--ink)">${esc(vName(+v.k.split(":")[0]))} ${esc(v.k)}</span>${svg("chev", 18)}</button>`).join("")}${ms.map(m => { const word = /^word-/.test(m.r), inner = `<span class="sp" style="font-weight:600;color:var(--ink)">${esc(m.label)}</span>${svg("chev", 18)}`; return word ? `<button class="med" data-act="med-open" data-k="${esc(m.r.slice(5))}">${inner}</button>` : `<a class="med" href="#${esc(m.r)}" style="text-decoration:none">${inner}</a>`; }).join("")}</section>`;
 }
 
 /* ---------- filing: add to a folder, move, remove ---------- */
-var FF = null; /* what is being filed: { id } a chat, { mark } a bookmarked page, { draft } the entry being written */
-function ffCurrent() { if (!FF) return ""; if (FF.draft) return S.draftFolder || ""; if (FF.mark) return (fMarksAll().find(x => x.r === FF.mark) || {}).folder || ""; return (byId(FF.id) || {}).folder || ""; }
+var FF = null; /* what is being filed: { id } a chat, { mark } a bookmarked page, { verse } a saved verse, { draft } the entry being written */
+function ffCurrent() { if (!FF) return ""; if (FF.draft) return S.draftFolder || ""; if (FF.verse) return (vSaved().find(x => x.k === FF.verse) || {}).folder || ""; if (FF.mark) return (fMarksAll().find(x => x.r === FF.mark) || {}).folder || ""; return (byId(FF.id) || {}).folder || ""; }
 function openFile(t) {
   FF = t; const cur = ffCurrent();
   sheet("ff-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">${cur ? "Move to another folder" : "Add to a folder"}</h2>${closeX("ff-sheet")}</div>
@@ -4703,6 +4741,7 @@ function ffPaint() {
 async function ffSet(fid) {
   const t = FF; if (!t) return; const f = fid ? fGet(fid) : null, d = $("#ff-sheet"); if (d) d.remove(); const m = $("#cm-sheet"); if (m) m.remove();
   if (t.draft) { const w = $("#w-text"); if (w) S.draft = w.value; S.draftFolder = fid || ""; render(); }
+  else if (t.verse) await Store.putProfile({ verses: vSaved().map(x => x.k === t.verse ? { ...x, folder: fid || null, filedAt: fid ? Date.now() : null } : x) });
   else if (t.mark) { const ms = fMarksAll().map(x => x.r === t.mark ? { ...x, folder: fid || null, filedAt: fid ? Date.now() : null } : x); await Store.putProfile({ marks: ms }); }
   else { const e = byId(t.id); if (!e) return; e.folder = fid || null; e.filedAt = fid ? Date.now() : null; await Store.putEntry(e); }
   toast(f ? `Filed in ${f.name}.` : "Removed from the folder.");
@@ -4750,7 +4789,7 @@ document.addEventListener("click", async ev => {
   if (!/^(f-|ff-|fn-)/.test(a)) return;
   const f = b.dataset.f ? fGet(b.dataset.f) : null, e = b.dataset.id ? byId(b.dataset.id) : null;
   const close = id => { const d = $("#" + id); if (d) d.remove(); };
-  if (a === "f-file") { ev.preventDefault(); close("cm-sheet"); openFile(b.dataset.draft ? { draft: 1 } : b.dataset.mark ? { mark: b.dataset.mark } : { id: b.dataset.id }); }
+  if (a === "f-file") { ev.preventDefault(); close("cm-sheet"); openFile(b.dataset.draft ? { draft: 1 } : b.dataset.verse ? { verse: b.dataset.verse } : b.dataset.mark ? { mark: b.dataset.mark } : { id: b.dataset.id }); }
   else if (a === "ff-pick") await ffSet(b.dataset.f);
   else if (a === "ff-remove" || a === "f-unfile") { if (a === "f-unfile") FF = { id: b.dataset.id }; await ffSet(""); }
   else if (a === "ff-new") { const q = ($("#ff-q").value || "").trim(); if (!q) { $("#ff-q").focus(); toast("Type a name for the folder."); return; } const nf = await fCreate(q); if (nf) await ffSet(nf.id); }
@@ -4766,7 +4805,7 @@ document.addEventListener("click", async ev => {
     S.confirmFDel = null; close("fm-sheet");
     for (const x of S.entries.filter(x => x.folder === f.id)) { x.folder = null; x.filedAt = null; await Store.putEntry(x); }
     const co = { ...(S.profile.corder || {}) }, cs = { ...(S.profile.csort || {}) }; delete co["f-" + f.id]; delete cs["f-" + f.id];
-    await Store.putProfile({ folders: fUser().filter(x => x.id !== f.id), marks: fMarksAll().map(m => m.folder === f.id ? { ...m, folder: null } : m), corder: co, csort: cs });
+    await Store.putProfile({ folders: fUser().filter(x => x.id !== f.id), marks: fMarksAll().map(m => m.folder === f.id ? { ...m, folder: null } : m), verses: (S.profile.verses || []).map(v => v.folder === f.id ? { ...v, folder: null, filedAt: null } : v), corder: co, csort: cs });
     toast("Folder deleted. Its chats are still in your Chat list."); if (route() === "folder-f-" + f.id) location.hash = "#folders";
   }
   else if (a === "f-fsort") await Store.putProfile({ fsort: S.profile.fsort === "manual" ? "date" : "manual", folders: S.profile.fsort === "manual" ? fUser() : fUserSorted() });
@@ -5660,7 +5699,7 @@ function qAccount() {
 }
 function viewMyQuran() {
   if (!QURAN && !MYQ.asked) { MYQ.asked = true; loadQuran().then(() => { if (route() === "quran-my") render(); }).catch(() => {}); }
-  const d = qQf(), marks = fMarks("quran").slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at), vs = vSaved().slice().sort((a, b) => b.at - a.at);
+  const d = qQf(), marks = fMarks("quran").slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at), vs = vSort(vSaved());
   const slots = (d && d.reading) || [], cols = ((d && d.collections) || []).filter(c => c.count || !c.isDefault), recent = qRecent(), chats = fSorted("quran", fEntries("quran")), notes = (d && d.notes) || [];
   const ar = n => { const s = typeof sName === "function" && sName(n); return s ? `<span lang="ar" class="arn" style="font-size:22px;line-height:1.2;flex:none">${esc(s[1])}</span>` : ""; };
   const nSaved = marks.length + vs.length + slots.length, shown = MYQ.all ? recent : recent.slice(0, 6);
@@ -5819,6 +5858,202 @@ function viewStreaks() {
     ${stat("Chats and reflections on the Qur’an", String(qc))}${stat("Chats, reflections and journal entries in all", String(es.length))}
     <p class="muted small">Time counts only while the app is in front of you and in use, or something is playing. Your journal and chat screens are never timed.</p></section>`;
 }
+
+/* ================= Tasbīḥ practice (#tasbih): one screen to count the main words =================
+   The key entry of the Prayers page, right under the prayer times, so a person can keep coming back to the counter.
+   1. Tasbīḥ of Fāṭimah: three words counted in turn on one string of beads (33, 33 and 34: one hundred in all).
+      The counter moves to the next word by itself when a word is complete.
+   2. The other words of remembrance sit on the same screen: tap one and the same counter counts it, in rounds of 33.
+   3. The story as the book tells it (Chapter 26, "Remembrance in Ordinary Life", read on Day 7), with links to Day 7
+      and to the chapter in the audiobook.
+   The order of the three words follows the person's tradition (profile), and can be changed on the page:
+     "S" Subḥān Allāh first, as the book and Muslim 2728a have it;  "A" Allāhu akbar first, as taught in the Shia tradition.
+   Counts are kept for the day on this device only (localStorage, which can be empty or refuse): nothing here is a
+   score, and nothing is sent to the server but the usual "screen opened" total. */
+var TZ = { day: "", k: "", c: {}, done: 0 }, TZ_T = 0;
+var TZ_SETS = { S: ["subhanallah", "alhamdulillah", "allahuakbar"], A: ["allahuakbar", "alhamdulillah", "subhanallah"] };
+/* The passage, word for word from the manuscript (Chapter 26, "Remembrance in Ordinary Life"). */
+var TZ_STORY = [
+  "The practice of *Tasbīḥ of Fāṭimah* brings my heart back into that alignment. The Prophet’s daughter came to him worn down by household work and asked for a servant. He taught her a remembrance for bedtime: [[subḥān Allāh (glory be to God) thirty-three times, al-ḥamdu lillāh (praise and gratitude to God) thirty-three times, and Allāhu akbar (God is greater) thirty-four times, describing it as better for her than a servant]] (Muslim 2728a).",
+  "I hear in that gift a way to carry a real burden while remembering the One greater than it.",
+  "I use these words of remembrance, Tasbīḥ of Fāṭimah, and greetings often — during and after prayer, while jogging, waiting in line, or anytime I want to recenter my heart on God."
+];
+var tzKey = () => "entrusted-tasbih" + (S.uid ? "-" + S.uid : "");
+function tzLoad() {
+  if (TZ.day === today()) return; TZ = { day: today(), k: "", c: {}, done: 0 };
+  try { const j = JSON.parse(localStorage.getItem(tzKey()) || "null"); if (j && j.day === TZ.day) { TZ.k = j.k || ""; TZ.c = j.c || {}; TZ.done = +j.done || 0; } } catch (e) {}
+}
+function tzKeep() { try { localStorage.setItem(tzKey(), JSON.stringify(TZ)); } catch (e) {} }
+var tzOrder = () => (S.profile.tzOrder === "A" || S.profile.tzOrder === "S") ? S.profile.tzOrder : (typeof myPath === "function" && myPath() === "J" ? "A" : "S");
+var tzSet = () => TZ_SETS[tzOrder()];
+var tzIn = k => TZ_SETS.S.includes(k);
+var tzGoal = k => (tzIn(k) ? carryTarget(k) : 33);
+var tzWord = k => carryList().find(x => x.k === k);
+var tzN = k => TZ.c[k] || 0;
+/* the word on the counter now: the one chosen, or the first of the three not yet complete */
+function tzCur() { if (TZ.k && tzWord(TZ.k)) return TZ.k; const s = tzSet(); return s.find(k => tzN(k) < tzGoal(k)) || s[0]; }
+var tzTotal = () => tzSet().reduce((n, k) => n + Math.min(tzN(k), tzGoal(k)), 0);
+var tzTimes = n => (n === 1 ? "once" : n === 2 ? "twice" : n + " times");
+function tzSteps() {
+  const cur = tzCur();
+  return `<div class="tzsteps" role="group" aria-label="The three words, in order">${tzSet().map((k, i) => { const w = tzWord(k), n = tzN(k), g = tzGoal(k), done = n >= g;
+    return `<button class="tzs${k === cur ? " on" : ""}${done ? " done" : ""}" data-act="tz-pick" data-k="${k}" aria-pressed="${k === cur}" aria-label="${esc(w ? w.tr : k)}, ${n} of ${g}"><span class="n">${done ? svg("check", 13, 2.6) : i + 1}</span><b>${esc(w ? w.tr : k)}</b><span class="c">${Math.min(n, g)} of ${g}</span></button>`; }).join("")}</div>`;
+}
+function tzTotalLine() {
+  const k = tzCur(), t = tzTotal(), all = t >= 100;
+  if (tzIn(k) && all) return "One hundred. The Tasbīḥ of Fāṭimah is complete." + (TZ.done > 1 ? ` That is ${tzTimes(TZ.done)} today.` : "");
+  return (tzIn(k) ? `${t} of 100` : `${tzN(k)} counted`) + (TZ.done ? ` · Completed ${tzTimes(TZ.done)} today` : "");
+}
+function tzCard() {
+  const k = tzCur(), m = tzWord(k); if (!m) return `<section class="card" id="tz-card"><p class="dots muted">Opening the counter</p></section>`;
+  const g = tzGoal(k), n = tzN(k), set = tzIn(k), shown = set ? Math.min(n, g) : n, all = set && tzTotal() >= 100;
+  return `<section class="card fcol" id="tz-card" style="gap:12px">
+    <div><p class="kick">${set ? "Tasbīḥ of Fāṭimah" : "Words of remembrance"}</p>
+      <p class="muted small" style="margin-top:4px">${set ? "Three words, one hundred in all. Tap the circle as you say each one." : "Tap the circle as you say it. Each round is thirty-three."}</p></div>
+    ${tzSteps()}
+    <div class="csay" data-act="tz-listen" data-k="${m.k}" role="button" tabindex="0" aria-label="Listen to ${esc(m.tr)}">
+      <p lang="ar" dir="rtl" class="serif" style="font-size:${m.ar.length > 30 ? 28 : 38}px;line-height:1.5;color:var(--ink)">${esc(m.ar)}</p>
+      <p class="serif" style="font-size:21px;color:var(--ol800)"><span>${esc(m.tr)}</span> <span class="cplay" aria-label="${CARRY_AUDIO ? "Stop" : "Listen"}">${svg(CARRY_AUDIO ? "stop" : "play", 15, 2.2)}</span></p>
+      <p class="muted">${esc(m.en)}</p></div>
+    <button class="counter${shown ? (set && n >= g ? " full" : "") : " idle"}" data-act="tz-count" data-n="${g}" aria-label="Count one ${esc(m.tr)}">${carryBeads(g, shown)}<b>${shown}</b><span>${carryLabel(g, shown)}</span></button>
+    <p class="small" id="tz-total" style="text-align:center;color:var(--ink);font-weight:600;margin-top:-10px" aria-live="polite">${esc(tzTotalLine())}</p>
+    ${all ? `<p class="serif" style="font-size:19px;line-height:1.4;text-align:center;color:var(--ink)">Alhamdulillah. Rest here a moment, then bring Him what you are carrying, in your own words.</p>` : ""}
+    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">${all ? `<button class="btn" data-act="tz-again" style="width:auto">Count it again</button>` : ""}<button class="btn ghost" data-act="tz-one" style="width:auto;min-height:38px">Reset this word</button>${!all && (set ? tzTotal() : 0) ? `<button class="btn ghost" data-act="tz-again" style="width:auto;min-height:38px">Start again</button>` : ""}${set ? "" : `<button class="btn ghost" data-act="tz-pick" data-k="" style="width:auto;min-height:38px">Back to Tasbīḥ of Fāṭimah</button>`}</div>
+  </section>`;
+}
+function tzPaint() { const el = $("#tz-card"); if (!el) return; const box = document.createElement("div"); box.innerHTML = tzCard(); el.replaceWith(box.firstElementChild); document.querySelectorAll(".tzw").forEach(b => { const on = b.dataset.k === tzCur(); b.setAttribute("aria-pressed", String(on)); b.classList.toggle("on", on); }); }
+function tzTap(btn) {
+  const k = tzCur(), g = tzGoal(k), set = tzIn(k), el = btn.closest(".counter"); if (!el) return;
+  if (set && tzN(k) >= g) { /* this word is complete: go on to the next one, or say that all three are done */
+    const nx = tzSet().find(x => tzN(x) < tzGoal(x)); if (nx) { TZ.k = nx; tzPaint(); } else toast("All one hundred are counted. Tap Count it again to begin once more."); return; }
+  TZ.c[k] = tzN(k) + 1; const n = TZ.c[k], f = carryFilled(g, n), done = n % g === 0;
+  el.querySelector("b").textContent = n; el.querySelector("span").textContent = carryLabel(g, n);
+  el.querySelectorAll(".bead").forEach((b, i) => b.classList.toggle("on", i < f));
+  el.classList.remove("idle", "tap", "full"); void el.offsetWidth; el.classList.add(done ? "full" : "tap");
+  carryBuzz(done ? [18, 60, 18] : 7);
+  const tl = $("#tz-total"); if (tl) tl.textContent = tzTotalLine();
+  const st = document.querySelector(`.tzs[data-k="${k}"] .c`); if (st) st.textContent = `${Math.min(n, g)} of ${g}`;
+  if (done && set) {
+    const nx = tzSet().find(x => tzN(x) < tzGoal(x));
+    if (!nx) { TZ.done++; TZ.k = k; if (typeof trk === "function") trk("prayer", "tasbih", "Tasbīḥ practice", { plays: 1 }); }
+    clearTimeout(TZ_T); TZ_T = setTimeout(() => { if (route() !== "tasbih") return; if (nx) TZ.k = nx; tzPaint(); if (nx) { const w = tzWord(nx); toast(`${g === 34 ? "Thirty-four" : "Thirty-three"}. Now ${w ? w.tr : "the next word"}.`); } }, 650);
+  } else if (done) toast(n === g ? "Thirty-three. The circle is complete." : `Round ${n / g} complete.`);
+  tzKeep();
+}
+var tzRow = x => `<button class="med tzw${x.k === tzCur() ? " on" : ""}" data-act="tz-pick" data-k="${x.k}" aria-pressed="${x.k === tzCur()}"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.tr)}</span><span class="muted small">${esc(x.en)}${tzN(x.k) ? " · " + tzN(x.k) + " counted today" : ""}</span></span>${svg("chev", 18)}</button>`;
+function viewTasbih() {
+  tzLoad(); const L = carryList(), more = L.filter(x => !tzIn(x.k)), ord = tzOrder();
+  const P = typeof defPath === "function" ? defPath() : "H";
+  return `${tzCard()}
+  <section class="card fcol" id="tz-more" style="gap:8px"><p class="kick">More words to count</p>
+    <p class="muted small">Tap one and the counter above counts it, in rounds of thirty-three. Tap its Arabic to hear how it is said.</p>
+    <div class="fcol" style="gap:0">${more.map(tzRow).join("")}</div></section>
+  <section class="card fcol" id="tz-story" style="gap:10px"><p class="kick">The story, from the book <i>Entrusted</i></p>
+    <p class="muted small">Chapter 26, Prayer and the Surrendered Heart · “Remembrance in Ordinary Life”</p>
+    <div class="reading"><aside class="mine" style="margin-top:0" aria-label="From the book Entrusted">${TZ_STORY.map(p => `<p>${rich(p)}</p>`).join("")}</aside></div>
+    <p class="muted small">This passage is read on Day 7 of the journey, in Part Three, “Calibration”.</p>
+    <div class="row" style="flex-wrap:wrap"><a class="btn sec sp" href="#day-7">${svg("book", 16)} Open Day 7</a><a class="btn sec sp" href="#day-7" data-act="listen-at" data-d="7" data-t="${CH[26][0]}">${svg("play", 16)} Listen to Chapter 26</a></div></section>
+  <section class="card fcol" id="tz-how" style="gap:10px"><p class="kick">How to practice</p>
+    ${[["Say each word slowly.", "Let the meaning land before the next one. Glory be to God. All praise and gratitude belong to God. God is greater."], ["Count on your fingers, on beads, or here.", "Losing count does not undo anything. Begin again where you think you were."], ["When.", "After each of the daily prayers, at bedtime as the Prophet ﷺ taught his daughter, and any time you want to bring your heart back: walking, waiting in line, before a hard conversation."]].map(([a, b], i) => `<div class="row" style="gap:12px;align-items:flex-start"><span class="chip gold" style="min-width:32px;justify-content:center">${i + 1}</span><p class="sp"><b style="color:var(--ink)">${a}</b> ${b}</p></div>`).join("")}
+    <div class="soft fcol" style="gap:8px"><p class="small"><b style="color:var(--ink)">The order of the three words.</b> The book gives it as it is reported in Ṣaḥīḥ Muslim (2728a): Subḥān Allāh, al-ḥamdu lillāh, then Allāhu akbar. In the Shia tradition it begins with Allāhu akbar, then al-ḥamdu lillāh, then Subḥān Allāh. Choose the order you were taught.</p>
+      <nav class="seg" aria-label="Order of the three words">${[["S", "Subḥān Allāh first"], ["A", "Allāhu akbar first"]].map(([o, l]) => `<a href="#tasbih" data-act="tz-order" data-o="${o}"${ord === o ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav></div>
+    <div class="chips"><a class="chip" href="#learn-${P}">${svg("bulb", 13)} After prayer, in the prayer guide</a><a class="chip" href="#learn-why">${svg("book", 13)} Why we pray</a><button class="chip" data-act="writeprompt" data-p="After remembering God with the Tasbīḥ of Fāṭimah, what I want to bring to Him: ">${svg("chat", 13)} Reflect</button></div>
+    <p class="note" style="text-align:left">Hadith numbers are given as the book gives them and are still being checked against their editions. This supports your daily prayers. It never replaces them.</p></section>`;
+}
+/* the card on the Prayers page, right under the prayer times */
+function tasbihCard() {
+  tzLoad(); const t = tzTotal(), w = tzSet().map(tzWord).filter(Boolean);
+  return `<section class="card fcol" id="tasbih-card" style="gap:10px"><div><p class="kick">Tasbīḥ practice · with a counter</p>
+      <p class="serif" style="font-size:24px;line-height:1.2;color:var(--ink);margin-top:4px">Tasbīḥ of Fāṭimah</p>
+      <p class="muted small" style="margin-top:4px">${esc(w.map(x => x.tr).join(" · "))}. One hundred words of remembrance, and the other words to carry, on one screen.</p></div>
+    <a class="btn" href="#tasbih">${svg("beads", 16)} ${t > 0 && t < 100 ? `Continue counting · ${t} of 100` : "Open the counter"}</a>
+    ${TZ.done ? `<p class="muted small">Completed ${tzTimes(TZ.done)} today. Alhamdulillah.</p>` : ""}</section>`;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act^='tz-']"); if (!b) return; const a = b.dataset.act;
+  if (a === "tz-count") { ev.preventDefault(); tzTap(b); return; }
+  if (a === "tz-listen") { ev.preventDefault(); carryPlay(b.dataset.k); return; }
+  if (a === "tz-pick") { ev.preventDefault(); carryStop(); clearTimeout(TZ_T); const k = b.dataset.k || ""; TZ.k = k; if (!k) { const s = tzSet(); TZ.k = s.find(x => tzN(x) < tzGoal(x)) || s[0]; } tzKeep(); tzPaint(); if (b.closest("#tz-more")) { const c = $("#tz-card"); if (c) c.scrollIntoView({ block: "start", behavior: "smooth" }); } return; }
+  if (a === "tz-one") { ev.preventDefault(); clearTimeout(TZ_T); delete TZ.c[tzCur()]; tzKeep(); tzPaint(); return; }
+  if (a === "tz-again") { ev.preventDefault(); clearTimeout(TZ_T); for (const k of TZ_SETS.S) delete TZ.c[k]; TZ.k = tzSet()[0]; tzKeep(); tzPaint(); return; }
+  if (a === "tz-order") { ev.preventDefault(); const o = b.dataset.o === "A" ? "A" : "S"; if (o === tzOrder()) return; clearTimeout(TZ_T); if (tzIn(TZ.k)) TZ.k = ""; Store.putProfile({ tzOrder: o }).catch(() => {}); }
+});
+document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches("[data-act='tz-listen']")) { ev.preventDefault(); carryPlay(ev.target.dataset.k); } });
+window.addEventListener("hashchange", () => { if (route() !== "tasbih") { clearTimeout(TZ_T); if (typeof carryStop === "function" && !document.getElementById("carry-sheet")) carryStop(); } });
+
+/* ================= The Entrusted module: pick up where you left off, and the list for the published book =================
+   1. Where a person is in the 10-day journey is kept on their profile, so it is there next week and on another device:
+        profile.bplace = { day, t, at }    the day last opened, the place in its recording (seconds; 0 when only read), and when
+      It is noted when a day is opened, when a chapter is played, and every half minute while the recording plays.
+      "Pick up where you left off" heads both tabs of the module (the journey and the Seven Truths), with the same green
+      button as Continue Reading on the Qur'an. It is shown only once the journey has been started.
+   2. "Raise my hand": one tap puts the person on the list to be told when the book and e-book are published
+      (POST /api/book-list; the list is in /admin). The profile keeps profile.bookAsk = { at } so the card can show it.
+      Without a server (the Claude preview) the button says it works in the live app and saves nothing. */
+function bkSeg(d, t) { let i = 0; (d.segments || []).forEach((s, j) => { if (secs(s.start) <= t + 1) i = j; }); const s = (d.segments || [])[i]; return s ? { title: String(s.title).replace(/\\/g, ""), start: secs(s.start) } : null; }
+var bkClock = t => { t = Math.max(0, Math.floor(t)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0"); };
+function bkNote(day, t, force) {
+  if (!S.loaded || !DAYS.some(x => x.day === day)) return;
+  const cur = S.profile.bplace, now = Date.now(), p = { day, t: Math.max(0, Math.floor(t || 0)), at: now };
+  if (!force && cur && cur.day === p.day && Math.abs((cur.t || 0) - p.t) < 20 && now - cur.at < 60e3) return;
+  Store.saveProfile({ bplace: p });
+}
+/* a day was opened: keep the place in its recording if this is the day they were on */
+function bkOpen(day) { const cur = S.profile.bplace; bkNote(day, cur && cur.day === day ? cur.t : 0); }
+function bkPlace() {
+  const p = S.profile.bplace; if (p && DAYS.some(x => x.day === p.day)) return p;
+  /* accounts from before this was kept: the last day opened (a date only) or listened to */
+  const c = [];
+  for (const [d, ymd] of Object.entries(S.profile.seen || {})) { const at = Date.parse(ymd + "T12:00:00"); if (at) c.push({ day: +d, t: 0, at, rough: true, ymd }); }
+  for (const [d, at] of Object.entries((S.profile.listen || {}).days || {})) if (+at) c.push({ day: +d, t: 0, at: +at, ymd: typeof stYmd === "function" ? stYmd(+at) : new Date(+at).toISOString().slice(0, 10) });
+  c.sort((a, b) => (a.ymd < b.ymd ? 1 : a.ymd > b.ymd ? -1 : 0) || (!!a.rough - !!b.rough) || b.at - a.at || b.day - a.day);
+  return c.find(x => DAYS.some(y => y.day === x.day)) || null;
+}
+function bookContinue() {
+  if (!S.loaded) return ""; const p = bkPlace(); if (!p) return "";
+  const d = DAYS.find(x => x.day === p.day);
+  /* the chapter they were in; when the day was only opened, the first chapter of that day */
+  const first = (d.segments || []).map(s => String(s.title).replace(/\\/g, "")).find(t => /^Chapter \d+/.test(t)) || "";
+  const sg = p.t > 0 ? bkSeg(d, p.t) : first ? { title: first } : null, ch = sg && (sg.title.match(/^Chapter \d+/) || [])[0];
+  const dt = new Date(p.at), when = dt.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + (p.rough ? "" : " at " + dt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
+  const label = `Continue Day ${d.day}${ch ? " · " + ch : ""}${p.t > 0 ? " · " + bkClock(p.t) : ""}`;
+  const line = p.t > 0 && sg ? `${sg.title}, at ${bkClock(p.t)} in the recording.` : `Day ${d.day}: ${d.title}.${sg ? " " + sg.title + "." : ""}`;
+  return `<section class="card fcol" id="b-continue" style="gap:10px"><p class="kick">Pick up where you left off</p>
+    <a class="btn" href="#day-${d.day}"${p.t > 0 ? ` data-act="listen-at" data-d="${d.day}" data-t="${p.t}"` : ""}>${esc(label)}</a>
+    <p class="muted small">${esc(line)} You were last here ${esc(when)}.</p></section>`;
+}
+/* the card on the journey page */
+function bookAskCard() {
+  if (!S.loaded) return ""; const on = S.profile.bookAsk && S.profile.bookAsk.at;
+  if (on) return `<section class="soft fcol" id="book-ask" style="gap:6px"><div class="row" style="align-items:flex-start;gap:10px"><span style="color:var(--ol600);flex:none">${svg("check", 20, 2.4)}</span><p class="sp" style="font-size:15px;line-height:1.5"><b style="color:var(--ink)">Your hand is raised for the book and e‑book.</b> We will write to the email on your account when <i>Entrusted</i> is published and tell you how to get your copy.</p></div>
+    <button class="mini" data-act="bk-unask" style="align-self:flex-start">Take me off the list</button></section>`;
+  return `<section class="card fcol" id="book-ask" style="gap:8px"><p class="kick">The book and e-book</p>
+    <p class="serif" style="font-size:22px;line-height:1.25;color:var(--ink)">Want a copy of <i>Entrusted</i> when it is published?</p>
+    <p class="muted" style="font-size:15px">Raise your hand. We will write to you when the book and e-book are released to the public, and tell you how to get your copy.</p>
+    <button class="btn" data-act="bk-ask">${svg("book", 16)} Raise my hand for the Book and E-Book</button>
+    <p class="note" style="text-align:left">One tap. Your email is used for this only.</p></section>`;
+}
+async function bkAsk(on, b) {
+  const P = window.APP_PLATFORM;
+  if (!P || !P.api) { toast("Raising your hand works in the live app, where you are signed in."); return; }
+  if (b) b.disabled = true;
+  try { const d = await P.api("POST", "/api/book-list", { on }); if (!d || !d.ok) throw new Error("refused");
+    await Store.putProfile({ bookAsk: on ? { at: Date.now() } : null });
+    toast(on ? "Your hand is raised. We will write to you when Entrusted is published." : "You are off the list."); }
+  catch (e) { if (b) b.disabled = false; toast("That didn’t go through. Please try again in a moment."); }
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+  if (a === "bk-ask" || a === "bk-unask") { ev.preventDefault(); bkAsk(a === "bk-ask", b); return; }
+  if (a === "listen-day" || a === "listen-at") bkNote(+b.dataset.d, b.dataset.t ? +b.dataset.t : 0, true); /* a chapter was played */
+});
+/* while the recording plays, its place is kept every half minute (YouTube reports the position to views_track.js) */
+setInterval(() => {
+  if (!S.loaded || typeof TRK === "undefined" || TRK.yt.state !== 1 || Date.now() - TRK.yt.at > 20000) return;
+  const f = document.querySelector("#lp-host iframe"); if (!f) return;
+  const vid = TRK.yt.vid || String(f.dataset.key || "").split("|")[0], day = Object.keys(YT).find(k => YT[k] === vid);
+  if (day != null && TRK.yt.t > 0) bkNote(+day, TRK.yt.t);
+}, 30000);
 
 }
 </script>

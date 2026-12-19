@@ -91,6 +91,9 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
         <p class="muted small" style="margin:0 0 10px">Search LaunchGood, or paste a campaign’s link, and add the campaigns you want members to see under Community → Give to charity. Members give on LaunchGood’s own site.</p>
         <div class="row" style="justify-content:flex-start;gap:8px;max-width:720px"><input type="search" id="ch-q" placeholder="Search campaigns, or paste a launchgood.com link" aria-label="Search LaunchGood" style="flex:1"><button class="btn pri" id="ch-go">Search</button></div>
         <div id="chres" style="margin-top:10px"></div><p class="kick" style="margin-top:14px">Showing to members now</p><div id="chlist"><p class="empty">Loading…</p></div></section>
+      <section class="card" id="booklist" style="grid-column:1/-1"><div class="row" style="justify-content:space-between"><p class="kick" style="margin:0">The book and e-book: members who raised a hand <span id="bl-n"></span></p><button class="btn" id="bl-copy" hidden>Copy the emails</button></div>
+        <p class="muted small" style="margin:6px 0 10px">Members tap “Raise my hand for the Book and E-Book” on the Entrusted page to be told when the book is published. Write to them yourself when it is; the app sends nothing.</p>
+        <div id="bllist"><p class="empty">Loading…</p></div></section>
       <section class="card" id="centers" style="grid-column:1/-1"><p class="kick">Mosques and centers: programs and events (the master list)</p>
         <p class="muted small" style="margin:0 0 10px">One saved record for each place a member chose or looked up. Members see this record without a new search. A refresh searches the web again for that one place and uses the Companion’s AI. A member can refresh a place once in <span id="ct-hours">24</span> hours; here there is no wait.</p>
         <div id="ctlist"><p class="empty">Loading…</p></div></section>
@@ -102,7 +105,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
       <section class="card" id="detail"><p class="empty">Choose a person to see their journal and conversations.</p></section></main>`;
     let t; $("#q").oninput = () => { clearTimeout(t); t = setTimeout(loadUsers, 250); };
     $("#actdays").onchange = loadActivity;
-    loadStats(); loadUsers(); loadFeedback(); loadActivity(); loadNews(); loadCharity(); loadCenters();
+    loadStats(); loadUsers(); loadFeedback(); loadActivity(); loadNews(); loadCharity(); loadCenters(); loadBookList();
     $("#nw-send").onclick = saveNews; $("#nw-clear").onclick = () => editNews(null);
     $("#ch-go").onclick = searchCharity; $("#ch-q").onkeydown = ev => { if (ev.key === "Enter") searchCharity(); };
   }
@@ -123,6 +126,14 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
       if (b.dataset.nw === "hide") await api("POST", "/api/admin/news", { ...x, published: !x.published });
       if (b.dataset.nw === "del") { if (!confirm(`Delete “${x.title}”? Members will no longer see it.`)) return; await api("DELETE", "/api/admin/news/" + x.id); }
       loadNews(); });
+  }
+  /* ---------- the list for the published book ---------- */
+  async function loadBookList() {
+    try { const j = await api("GET", "/api/admin/book-list"), L = j.list || [], emails = L.map(x => x.email).filter(Boolean);
+      $("#bl-n").textContent = L.length ? "· " + L.length : "";
+      $("#bllist").innerHTML = L.length ? `<table><thead><tr><th>Name</th><th>Email</th><th>Raised a hand</th></tr></thead><tbody>${L.map(x => `<tr><td>${esc(x.name || "")}</td><td>${esc(x.email || "")}</td><td class="small" style="white-space:nowrap">${new Date(x.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">No one yet.</p>`;
+      const b = $("#bl-copy"); b.hidden = !emails.length; b.onclick = async () => { try { await navigator.clipboard.writeText(emails.join(", ")); b.textContent = "Copied"; } catch (e) { prompt("Copy the emails:", emails.join(", ")); } setTimeout(() => { b.textContent = "Copy the emails"; }, 2000); };
+    } catch (e) { $("#bllist").innerHTML = `<p class="empty">Couldn’t load the list.</p>`; }
   }
   /* ---------- the master list of places: what was last found for each, and a refresh ---------- */
   async function loadCenters() {

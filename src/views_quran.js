@@ -25,7 +25,7 @@ function viewQuranStudy() {
 }
 function viewStudy(n) {
   const x = studyBySurah(n); if (!x) return `<p class="muted dots">Opening the study</p>`;
-  const t = TRUTHS.find(y => +y.number === x.truthId); const rec = recById(x.rec); const q = quoteById(x.quote); const sit = sitById(x.chat);
+  const t = TRUTHS.find(y => +y.number === x.truthId); const rec = recById(x.rec); const q = quoteById(x.quote); /* "In a real moment" was taken out of the study guide on Dec 19 2026, until the knowledge base is revisited */
   const vs = (x.virtues && x.virtues.length ? x.virtues : [x.virtue]).map(k => VIRT.find(y => y.n === k)).filter(Boolean);
   const chm = String(x.theme).match(/Ch\.\s*(\d+)/); const ch = chm && CHAP[+chm[1]];
   const arrows = `<div class="row">${n > 1 ? `<a class="btn ghost sp" href="#study-${n - 1}">← ${esc((studyBySurah(n - 1) || {}).name ? studyBySurah(n - 1).name.split(" (")[0] : n - 1)}</a>` : `<span class="sp"></span>`}${n < 114 ? `<a class="btn ghost sp" href="#study-${n + 1}">${esc((studyBySurah(n + 1) || {}).name ? studyBySurah(n + 1).name.split(" (")[0] : n + 1)} →</a>` : `<span class="sp"></span>`}</div>`;
@@ -53,7 +53,6 @@ function viewStudy(n) {
       ${x.practice ? `<p class="small"><b style="color:var(--ol800)">Practice:</b> ${esc(x.practice)} · ${esc(x.r5)}</p>` : ""}
       ${x.rem ? `<p class="small"><b style="color:var(--ol800)">Words to carry:</b> ${esc(x.rem)}</p>` : ""}
       ${rec ? `<button class="pcard" data-act="rec-open" data-id="${rec.id}" style="border:0;background:none;text-align:left;font:inherit;width:100%;cursor:pointer"><span style="color:var(--ol600)">${svg("beads", 20)}</span><span class="sp"><span class="muted small">Guided remembrance</span><span class="pl">${esc(rec.name)}</span></span>${svg("play", 16)}</button>` : ""}
-      ${sit ? `<div class="soft fcol" style="gap:6px"><p class="kick" style="color:var(--ol800)">In a real moment</p><p style="font-weight:500;color:var(--ink)">“${esc(sit.w)}”</p><p>${esc(sit.reply)}</p></div>` : ""}
     </div></section>
   <section class="card fcol"><h2>Reflect on ${esc(x.name.split(" (")[0])}</h2><p class="muted">Write what this surah stirs in you, or ask your Companion about it.</p>
     <div class="chips">${studyPrompts(x).map(p => `<button class="chip" data-act="ctx-write" data-kind="study" data-n="${x.surah}" data-p="${esc(p)}">${esc(p.replace(/[:…]?\s*$/, "…"))}</button>`).join("")}</div>
@@ -291,7 +290,9 @@ function wireQuran(r) {
 
 /* ---------- saved verses: a bookmark on one verse. They are kept in the Qur'an folder and in Saved for Later,
    and with a Quran.com account connected they are the same list as the saved verses there (views_quranid.js).
-   S.profile.verses = [{ k: "17:70", at, qf }]   qf is set once the verse is known to be on Quran.com
+   S.profile.verses = [{ k: "17:70", at, qf, pinned, pinnedAt, folder, filedAt }]
+       qf is set once the verse is known to be on Quran.com. A saved verse can be pinned (it then heads the Qur'an pages
+       and sits in My Pins) and filed in one of the person's own folders, like a bookmarked page. Pinning a verse saves it.
    S.profile.qfGone = ["17:70", "=2:255"]         taken off here and not yet seen gone from Quran.com; "=" means it stays there in a collection ---------- */
 /* a list the person opened or closed stays that way when the screen is drawn again (a reading from Quran.com can redraw it at any moment) */
 var DOPEN = {};
@@ -301,31 +302,42 @@ var vSaved = () => S.profile.verses || [];
 var vHas = k => vSaved().some(v => v.k === k);
 var vGone = () => (S.profile.qfGone || []).map(x => String(x).replace(/^=/, ""));
 var vName = n => typeof qidSurah === "function" ? qidSurah(n) : (sName(n) || [])[2] || "Surah " + n;
-var vBtn = (s, a) => { const on = S.loaded && vHas(s + ":" + a); return `<button class="ib sm" data-act="v-mark" data-r="${s}:${a}" aria-pressed="${on}" aria-label="${on ? `Verse ${a} is saved. Tap to remove it` : `Save verse ${a} for later`}"${on ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("bookmark", 16)}</button>`; };
-async function vSet(k, on) {
-  const was = vSaved().find(v => v.k === k), live = typeof qidLive === "function" && qidLive();
+/* on a verse: pin to the top, add to a folder (once it is saved), save for later. The same three that travel together on a study page. */
+var vBtn = (s, a) => { const k = s + ":" + a, v = S.loaded ? vSaved().find(x => x.k === k) : null, on = !!v, lit = ' style="color:var(--ol800);background:var(--ol100)"', f = v && v.folder && typeof fGet === "function" ? fGet(v.folder) : null;
+  return `<button class="ib sm" data-act="v-pin" data-r="${k}" aria-pressed="${!!(v && v.pinned)}" aria-label="${v && v.pinned ? `Verse ${a} is pinned to the top of the Qur’an page. Tap to unpin it` : `Pin verse ${a} to the top of the Qur’an page`}"${v && v.pinned ? lit : ""}>${svg("tack", 16)}</button>${on ? `<button class="ib sm" data-act="f-file" data-verse="${k}" aria-label="${f ? `Verse ${a} is in the folder ${esc(f.name)}. Move it` : `Add verse ${a} to a folder`}"${f ? lit : ""}>${svg("folder", 16)}</button>` : ""}<button class="ib sm" data-act="v-mark" data-r="${k}" aria-pressed="${on}" aria-label="${on ? `Verse ${a} is saved. Tap to remove it` : `Save verse ${a} for later`}"${on ? lit : ""}>${svg("bookmark", 16)}</button>`; };
+/* the saved verses that belong under a folder key: all of them in the Qur'an folder and Saved for Later, the pinned ones in My Pins, and the ones filed in a folder of the person's own */
+var vIn = key => key === "quran" || key === "saved" ? vSaved() : key === "pins" ? vSaved().filter(v => v.pinned) : String(key).startsWith("f-") ? vSaved().filter(v => v.folder === String(key).slice(2)) : [];
+var vSort = vs => vs.slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at);
+async function vSet(k, on, pin) {
+  const was = vSaved().find(v => v.k === k), live = typeof qidLive === "function" && qidLive(), now = Date.now();
   const vs = vSaved().filter(v => v.k !== k), gone = (S.profile.qfGone || []).filter(x => String(x).replace(/^=/, "") !== k);
-  if (on) vs.push({ k, at: Date.now() }); else if (was && (was.qf || live)) gone.push(k);
+  if (on) vs.push(pin ? { k, at: now, pinned: true, pinnedAt: now } : { k, at: now }); else if (was && (was.qf || live)) gone.push(k);
   await Store.putProfile({ verses: vs, qfGone: gone });
-  if (!live) return toast(on ? "Verse saved. It is in your Qur’an folder." : "Saved verse removed.");
+  const saved = pin ? "Verse pinned to the top of the Qur’an page, and saved" : "Verse saved";
+  if (!live) return toast(on ? saved + ". It is in your Qur’an folder." : "Saved verse removed.");
   const d = await qidMark(k, on);
-  toast(on ? (d && d.ok ? "Verse saved here and on Quran.com." : "Verse saved here. Quran.com couldn’t be reached, so it will be sent next time.")
+  toast(on ? (d && d.ok ? saved + " here and on Quran.com." : saved + " here. Quran.com couldn’t be reached, so it will be sent next time.")
     : d && d.ok ? (d.kept ? "Removed here. On Quran.com it stays in the collection you filed it in." : "Removed here and on Quran.com.") : "Removed here. Quran.com couldn’t be reached, so it will be tried again.");
 }
 function vRow(v) {
   const m = v.k.split(":"), t = QURAN && QURAN.map ? QURAN.map.get(v.k) : null, txt = t ? String(t[3]) : "";
-  return `<div class="row fl-m"><button class="res sp" data-act="goverse" data-r="${esc(v.k)}"><span class="k">${svg("bookmark", 11)} Verse · ${esc(fShort(v.at))}${v.qf ? " · on Quran.com" : ""}</span><span class="t">${esc(vName(+m[0]))} ${esc(v.k)}</span>${txt ? `<span class="x">${esc(txt.length > 110 ? txt.slice(0, 110).replace(/\s+\S*$/, "") + "…" : txt)}</span>` : ""}</button><button class="ib xs" data-act="v-mark" data-r="${esc(v.k)}" aria-label="Remove this saved verse">${svg("x", 16)}</button></div>`;
+  const f = v.folder && typeof fGet === "function" && !/^folder-f-/.test(route()) ? fGet(v.folder) : null;
+  return `<div class="row fl-m"><button class="res sp" data-act="goverse" data-r="${esc(v.k)}"><span class="k">${svg("bookmark", 11)} Verse · ${esc(fShort(v.at))}${v.pinned ? " · Pinned" : ""}${f ? " · " + esc(f.name) : ""}${v.qf ? " · on Quran.com" : ""}</span><span class="t">${esc(vName(+m[0]))} ${esc(v.k)}</span>${txt ? `<span class="x">${esc(txt.length > 110 ? txt.slice(0, 110).replace(/\s+\S*$/, "") + "…" : txt)}</span>` : ""}</button><button class="ib xs" data-act="v-pin" data-r="${esc(v.k)}" aria-pressed="${!!v.pinned}" aria-label="${v.pinned ? "Pinned. Tap to unpin this verse" : "Pin this verse to the top of the Qur’an page"}"${v.pinned ? ' style="color:var(--ol800);background:var(--ol100)"' : ""}>${svg("tack", 16)}</button><button class="ib xs" data-act="f-file" data-verse="${esc(v.k)}" aria-label="Add this verse to a folder">${svg("folder", 16)}</button><button class="ib xs" data-act="v-mark" data-r="${esc(v.k)}" aria-label="Remove this saved verse">${svg("x", 16)}</button></div>`;
 }
 /* in the Qur'an folder and Saved for Later: the saved verses, and in the Qur'an folder the notes written on Quran.com */
 function fVerseSec(key) {
-  if (key !== "quran" && key !== "saved") return "";
-  const vs = vSaved().slice().sort((a, b) => b.at - a.at);
+  const std = key === "quran" || key === "saved"; if (!std && key !== "pins" && !String(key).startsWith("f-")) return "";
+  const vs = vSort(vIn(key));
   /* the first words of each verse are shown once the text of the Qur'an has been fetched; it is fetched once, here, if it has not been yet */
-  if (vs.length && !QURAN && !DOPEN.asked) { DOPEN.asked = true; loadQuran().then(() => { if (/^(folder-(quran|saved)|quran-my)$/.test(route())) render(); }).catch(() => {}); }
-  return (vs.length ? `<details class="fl-v"${dOpen("f-verses", vs.length <= 8)}><summary>Saved verses · ${vs.length}</summary>${vs.map(vRow).join("")}</details>` : "") + (key === "quran" && typeof qidNotesSec === "function" ? qidNotesSec() : "");
+  if (vs.length && !QURAN && !DOPEN.asked) { DOPEN.asked = true; loadQuran().then(() => { if (/^(folder-.+|quran-my)$/.test(route())) render(); }).catch(() => {}); }
+  return (vs.length ? `<details class="fl-v"${dOpen("f-verses-" + key, !std || vs.length <= 8)}><summary>${key === "pins" ? "Pinned verses" : std ? "Saved verses" : "Verses"} · ${vs.length}</summary>${vs.map(vRow).join("")}</details>` : "") + (key === "quran" && typeof qidNotesSec === "function" ? qidNotesSec() : "");
 }
 document.addEventListener("click", ev => {
-  const b = ev.target.closest && ev.target.closest("[data-act='v-mark']"); if (!b) return; ev.preventDefault();
+  const b = ev.target.closest && ev.target.closest("[data-act='v-mark'],[data-act='v-pin']"); if (!b) return; ev.preventDefault();
   const k = b.dataset.r; if (!S.loaded || !/^\d{1,3}:\d{1,3}$/.test(k) || b.disabled) return; b.disabled = true;
-  vSet(k, !vHas(k)).catch(() => {}).finally(() => { b.disabled = false; });
+  const v = vSaved().find(x => x.k === k), now = Date.now();
+  const job = b.dataset.act === "v-mark" ? vSet(k, !v)
+    : !v ? vSet(k, true, true) /* pinning a verse saves it */
+    : Store.putProfile({ verses: vSaved().map(x => x.k === k ? { ...x, pinned: !x.pinned, pinnedAt: x.pinned ? null : now } : x) }).then(() => toast(v.pinned ? "Unpinned. The verse is still saved." : "Pinned to the top of the Qur’an page."));
+  Promise.resolve(job).catch(() => {}).finally(() => { b.disabled = false; });
 });

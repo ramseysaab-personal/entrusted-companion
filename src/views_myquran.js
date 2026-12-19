@@ -63,7 +63,7 @@ function qAccount() {
 }
 function viewMyQuran() {
   if (!QURAN && !MYQ.asked) { MYQ.asked = true; loadQuran().then(() => { if (route() === "quran-my") render(); }).catch(() => {}); }
-  const d = qQf(), marks = fMarks("quran").slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at), vs = vSaved().slice().sort((a, b) => b.at - a.at);
+  const d = qQf(), marks = fMarks("quran").slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at), vs = vSort(vSaved());
   const slots = (d && d.reading) || [], cols = ((d && d.collections) || []).filter(c => c.count || !c.isDefault), recent = qRecent(), chats = fSorted("quran", fEntries("quran")), notes = (d && d.notes) || [];
   const ar = n => { const s = typeof sName === "function" && sName(n); return s ? `<span lang="ar" class="arn" style="font-size:22px;line-height:1.2;flex:none">${esc(s[1])}</span>` : ""; };
   const nSaved = marks.length + vs.length + slots.length, shown = MYQ.all ? recent : recent.slice(0, 6);

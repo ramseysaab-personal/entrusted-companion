@@ -128,7 +128,7 @@ function modHTML(m, P, open) {
   const cards = m.cards.filter(c => !(c.type === "Teaching" && /^How to read the counts/.test(c.h)) || true);
   const heart = m.heart ? `<p class="serif" style="font-size:17px;line-height:1.45;color:var(--ink)"><i>${esc(m.heart)}</i></p>` : "";
   const qref = m.q ? `<button class="vref" data-act="verse" data-r="${esc(m.q)}">Qur’an ${esc(m.q)}</button>` : "";
-  const extra = /04$/.test(m.id) ? callsHTML(P) : "";
+  const extra = /04$/.test(m.id) ? callsHTML(P) : /12$/.test(m.id) ? `<a class="btn sec" href="#tasbih">${svg("beads", 16)} Open the Tasbīḥ counter</a>` : "";
   return `<div class="fcol" style="gap:10px;padding-bottom:14px">${heart}<p class="small">${qref}${m.day ? ` · ${dayLink(m.day)}` : ""}</p>
     ${glossLinks(cards.map(c => cardHTML(c, P, m)).join("") + extra)}${srcLinks(m.src)}</div>`;
 }
@@ -212,7 +212,7 @@ function viewPrayAlong(P) {
   else if (s.kind === "move") body = `${figure("stand", 120)}<p class="serif" style="font-size:22px;color:var(--ink)">${esc(s.h)}</p>`;
   else if (s.kind === "done") body = `${figure("salam", 120, "Closing greeting")}<h2 class="serif" style="font-size:26px;font-weight:500">Your prayer is complete.</h2>
     <p>Stay seated a moment if you like. Remember God with the Tasbīḥ of Fāṭimah, then bring Him what you are carrying in your own words.</p>
-    <div class="chips"><a class="chip" href="#learn-${P}">${svg("bulb", 13)} After prayer</a><button class="chip" data-act="writeprompt" data-p="After praying today, what I want to carry into my day: ">${svg("chat", 13)} Reflect</button><a class="chip" href="#learn-why">${svg("book", 13)} Why we pray</a></div>`;
+    <div class="chips"><a class="chip" href="#tasbih">${svg("beads", 13)} Tasbīḥ counter</a><a class="chip" href="#learn-${P}">${svg("bulb", 13)} After prayer</a><button class="chip" data-act="writeprompt" data-p="After praying today, what I want to carry into my day: ">${svg("chat", 13)} Reflect</button><a class="chip" href="#learn-why">${svg("book", 13)} Why we pray</a></div>`;
   else body = `${figure(s.pose, 120, s.h)}<p class="kick" style="color:var(--ol800)">${esc(s.h.replace(/\s+/g, " "))}</p>
     <p class="serif" style="font-size:${s.tr.length > 120 ? 20 : 25}px;line-height:1.4;color:var(--ink)">${esc(s.tr)}</p>${s.en ? `<p>${esc(s.en)}</p>` : ""}
     ${s.listen ? `<button class="btn sec" data-act="qplay" data-s="${s.listen}" data-a="1" style="width:auto">${svg("play", 16)} Listen</button>` : ""}`;

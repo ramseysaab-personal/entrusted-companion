@@ -1,8 +1,8 @@
 /* ================= Folders =================
    One place to come back to: everything a person has written, asked, saved and uploaded, filed.
    1. Standard folders (cannot be changed) are worked out from what already exists:
-        My Life: journal entries, gratitude lists, self-awareness, tasks, intentions, media, and My Pins
-        (everything pinned anywhere in the app: chats and pages).
+        My Life: journal entries, gratitude lists, self-awareness, tasks, intentions, media, My Streaks (a link to
+        the streaks page), and My Pins (everything pinned anywhere in the app: chats, pages and verses).
         Reflections, questions and bookmarks: Qur'an, the book, virtues, prayers, community and events, giving.
    2. My Folders: Saved for Later, the person's own folders, Archived Chats.
       A chat sits in one folder at a time (e.folder). Study pages can be bookmarked (S.profile.marks).
@@ -16,6 +16,7 @@ var FSTD = {
   tasks: { sec: 1, name: "My Tasks", icon: "check" },
   intent: { sec: 1, name: "My Intentions", icon: "flag" },
   media: { sec: 1, name: "My Media and Images", icon: "image" },
+  streaks: { sec: 1, name: "My Streaks", icon: "days", href: "streaks" }, /* opens the streaks page, not a folder */
   pins: { sec: 1, name: "My Pins", icon: "tack" },
   quran: { sec: 2, name: "Qur’an", icon: "quran" },
   book: { sec: 2, name: "Entrusted Book", icon: "book" },
@@ -74,7 +75,8 @@ function fCount(key) {
   if (key === "tasks") { const n = fTaskCount(); return n ? n + " open" : ""; }
   if (key === "intent") { const n = S.intentions.filter(i => i.status === "open").length; return n ? n + " open" : ""; }
   if (key === "media") return fPhotos().length;
-  return fEntries(key).length + fMarks(key).length + ((key === "quran" || key === "saved") && typeof vSaved === "function" ? vSaved().length : 0);
+  if (key === "streaks") { const n = typeof stOf === "function" ? Math.max(0, ...ST_G.map(([g]) => stOf(g).cur)) : 0; return n ? n + (n === 1 ? " day" : " days") : ""; } /* the longest of the three running now */
+  return fEntries(key).length + fMarks(key).length + (typeof vIn === "function" ? vIn(key).length : 0);
 }
 var fSortMode = key => (S.profile.csort || {})[key] === "manual" ? "manual" : "date";
 function fSorted(key, es) {
@@ -84,7 +86,7 @@ function fSorted(key, es) {
   }
   return es.slice().sort((a, b) => (!!b.pinned - !!a.pinned) || fUpd(b) - fUpd(a));
 }
-var fLast = f => Math.max(f.created || 0, ...S.entries.filter(e => e.folder === f.id).map(e => e.filedAt || 0), ...fMarksAll().filter(m => m.folder === f.id).map(m => m.filedAt || 0));
+var fLast = f => Math.max(f.created || 0, ...S.entries.filter(e => e.folder === f.id).map(e => e.filedAt || 0), ...fMarksAll().filter(m => m.folder === f.id).map(m => m.filedAt || 0), ...(typeof vSaved === "function" ? vSaved() : []).filter(v => v.folder === f.id).map(v => v.filedAt || 0));
 function fUserSorted() {
   const fs = fUser().slice();
   if (S.profile.fsort !== "manual") fs.sort((a, b) => fLast(b) - fLast(a));
@@ -95,8 +97,8 @@ var fSnip = (t, n = 120) => { t = String(t || "").replace(/^\s*(?:#{1,2}\s+|(?:[
 
 /* ---------- the Folders home ---------- */
 function fHomeRow(key, name, icon, extra) {
-  const c = fCount(key);
-  return `<a class="fl-row" href="#folder-${key}"><span class="fl-ic">${svg(icon, 18)}</span><span class="sp fl-n">${esc(name)}</span>${extra || ""}${c ? `<span class="fl-c">${esc(String(c))}</span>` : ""}${svg("chev", 16)}</a>`;
+  const c = fCount(key), to = FSTD[key] && FSTD[key].href ? FSTD[key].href : "folder-" + key;
+  return `<a class="fl-row" href="#${to}"><span class="fl-ic">${svg(icon, 18)}</span><span class="sp fl-n">${esc(name)}</span>${extra || ""}${c ? `<span class="fl-c">${esc(String(c))}</span>` : ""}${svg("chev", 16)}</a>`;
 }
 function viewFolders() {
   const std = sec => Object.entries(FSTD).filter(([, f]) => f.sec === sec);
@@ -179,7 +181,7 @@ function viewFolder(key) {
     return `${head("Every picture you have added to an entry, newest first. Tap one to open the entry it belongs to.")}${ps.length ? out + "</div>" : `<p class="empty">No pictures yet. Add one from the picture button when you write an entry.</p>`}`;
   }
   if (key === "saved") return `${head("Chats, pages and verses you marked to return to.")}${fList(key, "Nothing saved yet. Tap <b>Save for later</b> on any chat or study page, or the bookmark on a verse.")}`;
-  if (key === "pins") return `${head("Everything you pinned, in one place: chats, study pages, visuals, places and campaigns. Tap the pin on anything to keep it here.")}${fList(key, "Nothing pinned yet. Tap the pin on any chat or page and it will be kept here.", "Pinned pages")}`;
+  if (key === "pins") return `${head("Everything you pinned, in one place: chats, study pages, verses, visuals, places and campaigns. Tap the pin on anything to keep it here.")}${fList(key, "Nothing pinned yet. Tap the pin on any chat or page and it will be kept here.", "Pinned pages")}`;
   if (key === "archived") return `${head("Chats you put away. They are kept, and left out of your Chat list.")}${fList(key, "No archived chats. Open a chat, tap the three dots, then Archive.")}`;
   if (FSTD[key]) return `${head({ quran: "What you wrote or asked while reading the Qur’an, the pages you bookmarked and the verses you saved.", book: "What you wrote or asked from the book <i>Entrusted</i>, its reading days and its terms, and the pages you bookmarked.", virtues: "What you wrote or asked on a virtue, and the virtues you bookmarked.", prayer: "What you wrote or asked about prayer, and the prayer pages you bookmarked.",
     community: "What you asked about events and activities near you, and the places and parts of Community you saved.", giving: "The campaigns and places to give that you saved, and what you asked about giving." }[key])}${fList(key, key === "community" ? "Nothing here yet. Ask about events near you from <a class=\"vref\" href=\"#community\">Community</a>, or tap the bookmark on a place." : key === "giving" ? "Nothing here yet. Tap the bookmark on a campaign in <a class=\"vref\" href=\"#community-give\">Give to charity</a> and it will be kept here." : "Nothing here yet. Tap the Chat button on a page to reflect on it, or <b>Save for later</b> to bookmark it.")}`;
@@ -201,7 +203,7 @@ function markFor(r) {
   if ((m = /^center-(.+)$/.exec(r))) { const c = typeof centerById === "function" ? centerById(m[1]) : null; return c && { r, kind: "community", label: [c.name, [c.city, c.region].filter(Boolean).join(", ")].filter(Boolean).join(" · ") }; }
   if ((m = /^lg-(\d+)$/.exec(r))) { const c = typeof lgFind === "function" ? lgFind(m[1]) : null; return c && { r, kind: "giving", label: c.name, url: c.url, img: c.image || "", org: c.org || "", tagline: c.tagline || "" }; }
   if ((m = /^community-(center|news|find|give)$/.exec(r))) return { r, kind: m[1] === "give" ? "giving" : "community", label: { center: `My ${typeof cWord === "function" ? cWord() : "place of worship"} · programs and events`, news: "News and announcements", find: "Find events and activities in your community", give: "Give to charity" }[m[1]] };
-  const P = { "learn-J": "How to pray", "learn-H": "How to pray", "pray-J": "Pray along", "pray-H": "Pray along", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer", prayer: "Prayer times" }[r];
+  const P = { "learn-J": "How to pray", "learn-H": "How to pray", "pray-J": "Pray along", "pray-H": "Pray along", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer", prayer: "Prayer times", tasbih: "Tasbīḥ of Fāṭimah · the counter" }[r];
   if (P) return { r, kind: "prayer", label: P + (/-J$/.test(r) ? " · Jaʿfarī" : /-H$/.test(r) ? " · Ḥanafī" : "") };
   return null;
 }
@@ -215,14 +217,17 @@ function markIcons(r, cls) {
 function markRow(r) { if (!S.loaded || /^community/.test(r)) return ""; const ic = markIcons(r, " sm"); return ic ? `<div class="row markrow">${ic}</div>` : ""; }
 /* what a person pinned shows first on that part of the app: Prayers, Virtues, the Qur'an page, the book page */
 function pinnedTop(r) {
-  if (!S.loaded) return ""; const kinds = Object.keys(MARK_HOME).filter(k => MARK_HOME[k][0] === r); if (!kinds.length) return "";
-  const ms = fMarksAll().filter(m => m.pinned && kinds.includes(m.kind)).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0)); if (!ms.length) return "";
-  return `<section class="card" aria-label="Pinned"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${ms.map(m => { const word = /^word-/.test(m.r), inner = `<span class="sp" style="font-weight:600;color:var(--ink)">${esc(m.label)}</span>${svg("chev", 18)}`; return word ? `<button class="med" data-act="med-open" data-k="${esc(m.r.slice(5))}">${inner}</button>` : `<a class="med" href="#${esc(m.r)}" style="text-decoration:none">${inner}</a>`; }).join("")}</section>`;
+  if (!S.loaded) return ""; if (/^quran-(read|my)$/.test(r)) r = "quran"; /* the three Qur'an tabs share one head */
+  const kinds = Object.keys(MARK_HOME).filter(k => MARK_HOME[k][0] === r); if (!kinds.length) return "";
+  const ms = fMarksAll().filter(m => m.pinned && kinds.includes(m.kind)).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0));
+  const pv = r === "quran" && typeof vSaved === "function" ? vSaved().filter(v => v.pinned).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0)) : [];
+  if (!ms.length && !pv.length) return "";
+  return `<section class="card" id="pinned-top" aria-label="Pinned"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pv.map(v => `<button class="med" data-act="goverse" data-r="${esc(v.k)}"><span class="sp" style="font-weight:600;color:var(--ink)">${esc(vName(+v.k.split(":")[0]))} ${esc(v.k)}</span>${svg("chev", 18)}</button>`).join("")}${ms.map(m => { const word = /^word-/.test(m.r), inner = `<span class="sp" style="font-weight:600;color:var(--ink)">${esc(m.label)}</span>${svg("chev", 18)}`; return word ? `<button class="med" data-act="med-open" data-k="${esc(m.r.slice(5))}">${inner}</button>` : `<a class="med" href="#${esc(m.r)}" style="text-decoration:none">${inner}</a>`; }).join("")}</section>`;
 }
 
 /* ---------- filing: add to a folder, move, remove ---------- */
-var FF = null; /* what is being filed: { id } a chat, { mark } a bookmarked page, { draft } the entry being written */
-function ffCurrent() { if (!FF) return ""; if (FF.draft) return S.draftFolder || ""; if (FF.mark) return (fMarksAll().find(x => x.r === FF.mark) || {}).folder || ""; return (byId(FF.id) || {}).folder || ""; }
+var FF = null; /* what is being filed: { id } a chat, { mark } a bookmarked page, { verse } a saved verse, { draft } the entry being written */
+function ffCurrent() { if (!FF) return ""; if (FF.draft) return S.draftFolder || ""; if (FF.verse) return (vSaved().find(x => x.k === FF.verse) || {}).folder || ""; if (FF.mark) return (fMarksAll().find(x => x.r === FF.mark) || {}).folder || ""; return (byId(FF.id) || {}).folder || ""; }
 function openFile(t) {
   FF = t; const cur = ffCurrent();
   sheet("ff-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">${cur ? "Move to another folder" : "Add to a folder"}</h2>${closeX("ff-sheet")}</div>
@@ -241,6 +246,7 @@ function ffPaint() {
 async function ffSet(fid) {
   const t = FF; if (!t) return; const f = fid ? fGet(fid) : null, d = $("#ff-sheet"); if (d) d.remove(); const m = $("#cm-sheet"); if (m) m.remove();
   if (t.draft) { const w = $("#w-text"); if (w) S.draft = w.value; S.draftFolder = fid || ""; render(); }
+  else if (t.verse) await Store.putProfile({ verses: vSaved().map(x => x.k === t.verse ? { ...x, folder: fid || null, filedAt: fid ? Date.now() : null } : x) });
   else if (t.mark) { const ms = fMarksAll().map(x => x.r === t.mark ? { ...x, folder: fid || null, filedAt: fid ? Date.now() : null } : x); await Store.putProfile({ marks: ms }); }
   else { const e = byId(t.id); if (!e) return; e.folder = fid || null; e.filedAt = fid ? Date.now() : null; await Store.putEntry(e); }
   toast(f ? `Filed in ${f.name}.` : "Removed from the folder.");
@@ -288,7 +294,7 @@ document.addEventListener("click", async ev => {
   if (!/^(f-|ff-|fn-)/.test(a)) return;
   const f = b.dataset.f ? fGet(b.dataset.f) : null, e = b.dataset.id ? byId(b.dataset.id) : null;
   const close = id => { const d = $("#" + id); if (d) d.remove(); };
-  if (a === "f-file") { ev.preventDefault(); close("cm-sheet"); openFile(b.dataset.draft ? { draft: 1 } : b.dataset.mark ? { mark: b.dataset.mark } : { id: b.dataset.id }); }
+  if (a === "f-file") { ev.preventDefault(); close("cm-sheet"); openFile(b.dataset.draft ? { draft: 1 } : b.dataset.verse ? { verse: b.dataset.verse } : b.dataset.mark ? { mark: b.dataset.mark } : { id: b.dataset.id }); }
   else if (a === "ff-pick") await ffSet(b.dataset.f);
   else if (a === "ff-remove" || a === "f-unfile") { if (a === "f-unfile") FF = { id: b.dataset.id }; await ffSet(""); }
   else if (a === "ff-new") { const q = ($("#ff-q").value || "").trim(); if (!q) { $("#ff-q").focus(); toast("Type a name for the folder."); return; } const nf = await fCreate(q); if (nf) await ffSet(nf.id); }
@@ -304,7 +310,7 @@ document.addEventListener("click", async ev => {
     S.confirmFDel = null; close("fm-sheet");
     for (const x of S.entries.filter(x => x.folder === f.id)) { x.folder = null; x.filedAt = null; await Store.putEntry(x); }
     const co = { ...(S.profile.corder || {}) }, cs = { ...(S.profile.csort || {}) }; delete co["f-" + f.id]; delete cs["f-" + f.id];
-    await Store.putProfile({ folders: fUser().filter(x => x.id !== f.id), marks: fMarksAll().map(m => m.folder === f.id ? { ...m, folder: null } : m), corder: co, csort: cs });
+    await Store.putProfile({ folders: fUser().filter(x => x.id !== f.id), marks: fMarksAll().map(m => m.folder === f.id ? { ...m, folder: null } : m), verses: (S.profile.verses || []).map(v => v.folder === f.id ? { ...v, folder: null, filedAt: null } : v), corder: co, csort: cs });
     toast("Folder deleted. Its chats are still in your Chat list."); if (route() === "folder-f-" + f.id) location.hash = "#folders";
   }
   else if (a === "f-fsort") await Store.putProfile({ fsort: S.profile.fsort === "manual" ? "date" : "manual", folders: S.profile.fsort === "manual" ? fUser() : fUserSorted() });

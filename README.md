@@ -168,7 +168,7 @@ Each visual, framework and source has its own page (`#ap-<id>`) with the pin, fo
 
 - The folder button in the header (right of Search) opens Folders (`src/views_folders.js`).
 - Standard folders cannot be changed and are worked out from what already exists:
-  - My Life: Journal Entries, My Gratitude Lists (journal step 2), Self-Awareness (steps 3 and 4), My Tasks (step 5, with finished ones), My Intentions, My Media and Images (every picture, linked to its entry), and last, My Pins: everything pinned anywhere in the app, chats and pages alike.
+  - My Life: Journal Entries, My Gratitude Lists (journal step 2), Self-Awareness (steps 3 and 4), My Tasks (step 5, with finished ones), My Intentions, My Media and Images (every picture, linked to its entry), My Streaks (a link to the streaks page, `#streaks`, with the longest streak running now beside it), and last, My Pins: everything pinned anywhere in the app: chats, pages and verses.
   - Reflections, Questions and Bookmarks: Qur'an, Entrusted Book, Virtues, Prayers, Remembrance, and Meditations, My Community and Events, Giving and Charity. A chat lands here from the page it was written on (`fDomain`): a Community search under My Community and Events, a giving chat under Giving and Charity. Saved campaigns, places and parts of Community land in the same two folders; saved appendix pages land in Entrusted Book.
 - My Folders: Saved for Later, the person's own folders, Archived Chats.
   - A chat sits in one folder at a time (`e.folder`). File it from the folder icon under a reply, the "Add to folder" button on the entry card, the three-dot menu, or the folder button in the New entry box.
@@ -176,6 +176,7 @@ Each visual, framework and source has its own page (`#ap-<id>`) with the pin, fo
   - Inside a folder, chats sort by last updated (pinned first) or in a manual order.
 - Study pages (book days, truths, virtues, Qur'an studies and surahs, prayer lessons) have a Save for later bookmark (`markRow`, stored in `S.profile.marks`). A bookmark shows in Saved for Later and in its standard folder, and can be filed in one of the person's folders.
 - The three-dot menu on a chat: rename, pin, add to or move folder, remove from folder, save for later, copy, share, archive, delete. Archived chats leave the Chat list and stay in Archived Chats.
+- A saved verse can be filed in one of the person's own folders and pinned, like a bookmarked page (December 19). Both are kept on the verse itself in `S.profile.verses` (`folder`, `filedAt`, `pinned`, `pinnedAt`), so the list that syncs with Quran.com is still the one list. Pinning a verse that is not saved saves it. A pinned verse heads all three Qur'an tabs (`pinnedTop`) and sits in My Pins; a filed verse shows inside its folder (`vIn`, `fVerseSec` in `src/views_quran.js`). Removing the bookmark removes the pin and the filing with it.
 - Nothing here needs the server: folders, order and bookmarks live on the profile; `folder`, `filedAt` and `archived` live on the entry.
 
 ## New entry box
@@ -216,6 +217,32 @@ Each visual, framework and source has its own page (`#ap-<id>`) with the pin, fo
 - Every study page, prayer screen, word of remembrance and chat card carries the same icons: pin to the top, add to a folder (shown once saved), save for later (`markIcons`, `entryIcons`).
 - Pinned pages show first on their part of the app: Prayers, Virtues, the Qur'an page, the book page (`pinnedTop`). A pinned chat still shows first on the Chat home.
 - Every prayer, passage and guided sitting opens on its own screen (`#pl-<id>`, `#pg-<id>`) so it can be saved, filed and pinned.
+- A verse in the reader carries the same three (`vBtn`): pin, folder (once saved), save.
+
+## Tasbīḥ practice (December 19)
+
+`src/views_tasbih.js`, at `#tasbih`. The key entry of the Prayers page: its card sits right under the prayer times (`tasbihCard`), and says "Continue counting · 12 of 100" when a count is under way.
+
+- **One screen.** Tasbīḥ of Fāṭimah is three words counted in turn on one string of beads (33, 33 and 34). The counter moves to the next word by itself; at one hundred it says so, with "Alhamdulillah" and no score. The other words of remembrance are listed under it: tapping one puts it on the same counter, in rounds of 33. Tapping the Arabic plays the recorded reading (`audio/dhikr/<key>.mp3`, the same files as the sheets).
+- **The story** is the passage from Chapter 26 of the manuscript ("Remembrance in Ordinary Life"), word for word (`TZ_STORY`), with "Open Day 7" and "Listen to Chapter 26" (the audiobook at 27:52). If the manuscript's wording changes, change `TZ_STORY`.
+- **The order of the three words** follows the member's tradition: Subḥān Allāh first (the book, Muslim 2728a) unless their profile says Shia, then Allāhu akbar first (as the prayer guide gives it, following Ayatollah al-Sistani). It can be changed at the foot of the page and is kept in `profile.tzOrder` ("S" or "A"). The card on the Prayers page names neither tradition.
+- **Counts** are kept for the day on the device only (`localStorage`, key `entrusted-tasbih-<user>`); nothing is stored on the server or the profile but the order.
+- The older "Remembrance with a counter" list and its sheets are still on the Prayers page, further down. The prayer guide's after-prayer step, Pray along's last screen and Day 7's "Words to Carry" link to the counter.
+
+## The Entrusted page: pick up where you left off, and the book list (December 19)
+
+`src/views_bookplace.js`.
+
+- **Pick up where you left off** heads both tabs (the journey and the Seven Truths), above the tabs, with the same green button as Continue Reading. It is shown only once a day has been opened. The button reads "Continue Day 7 · Chapter 26 · 31:20": the day, the chapter, and the place in the recording. Under it: the chapter's name and when the person was last there (weekday, date and time). Tapping it opens that day; when there is a place in the recording, it starts playing there.
+- **Where it is kept:** `profile.bplace = { day, t, at }`. Noted when a day is opened (`bkOpen`, from `wire`), when a chapter is played, and every half minute while the recording plays (YouTube reports the position to `src/views_track.js`). Accounts from before this fall back to the last day opened (`profile.seen`, a date only) or listened to.
+- **The book and e-book:** a card under the introduction on the journey page. One tap on "Raise my hand for the Book and E-Book" puts the member on a list (`POST /api/book-list`, table `app_book_list`: user, email, name, date) and the card then says the hand is raised, with "Take me off the list". `/admin.html` lists them with "Copy the emails". The app sends no email itself. The wording promises to tell them when the book is published and how to get a copy; it does not promise a free one. In the preview the button says it works in the live app and saves nothing.
+
+## Small changes of December 19 (third session)
+
+- Home greets with "Salam, <name>." at every hour (`greeting` in `src/views.js`).
+- The Virtues page's card is the virtue opened last: "Your most recent virtue · Virtue X of 40" (`profile.vlast = { n, at }`, set in `wire`), with a small link to the next one. Before anything is opened it reads "Begin here · Virtue 1 of 40".
+- "In a real moment" is out of the Qur'an study guides until the knowledge base is revisited (the data is still built; only the display is gone, in `viewStudy`). The virtue pages keep "In real moments".
+- The Chat button in the bottom bar no longer gets a ring on pages that have something to reflect on (the Qur'an, the book, a virtue). It read as the wrong tab being selected. Tapping it there still opens a reflection on that page.
 
 ## Continue Reading and My Qur'an (December 19)
 
