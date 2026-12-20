@@ -110,6 +110,24 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - **Writing to the sheet.** On December 19 the Sheets connector could read the master but refused every change ("Permission denied for document"), and could not open files made with the Drive connector. What worked: build an .xlsx here, upload it with Drive `create_file` (`disableConversionToGoogleType: true`), then in Chrome open the master, File → Import → paste the file's link → **Insert new sheet(s)** (never "Replace spreadsheet"), copy and paste values only where an existing tab changes, delete the helper tabs, and read everything back with the Sheets connector to compare.
 - Check: `test/e2e/shot50.py` (57 checks on the preview: phone, desktop and a reader whose profile includes the Bible).
 
+## Scholar Review (Tafsir): the redesign of December 19 (sixth session)
+
+Ramsey tried 3:159 in the private preview and asked for a simpler screen. This section replaces what the next section says about the panel's look; the server, the tables and the gates in that section are unchanged.
+
+- **The name** is "Scholar Review (Tafsir)" everywhere a reader sees it: the chip on every verse, the panel's heading, the study guide's button. Verses that have an analysis the person may see have the filled chip.
+- **Three tabs, in this order.** (1) *Entrusted Analysis*: the shared ground, then "What This Teaches the Heart" where the two works share one, then the difference under its heading where there is one, then **Entrusted Reflections** (its question, the lens sentence, the Truths and virtues with why each fits). Where no shared ground can be shown it goes straight to the reflections. Where nothing is stored, Entrusted Reflections shows what the app already links to the verse (`verseLinks`). (2) the Sunni work, named from the research (Ibn Kathir; Maʿāriful-Qurʾān for 10:57–58): the short summary and "Learn more on Quran.com". Where nothing is stored, Ibn Kathir's own opening lines from Quran.com, for every verse. (3) the Shia work (Al-Mīzān): the short summary and "Learn more at the source". Where nothing is stored, one line saying so.
+- **Above the Arabic** in the panel: the verse's own Play, comment, pin and bookmark, as on the verse card. **At the foot of each tab**: Reflect on This Verse, Add to My Journal, Discuss with My Companion.
+- **Taken out at his request:** the "Research draft" banner, the introduction from Entrusted Living, the two scholar boxes and the comparison line above the shared ground, the sentence "No material difference was found…", the Live It tab, and the reviewer's box for anyone who is not a reviewer. A person who holds a reviewer's role still gets the box (release ID, digest, approve or request changes), without the red border.
+- **Kept on purpose, and told to him:** one muted line at the foot of the preview, "Preview. Members don’t see this until it is reviewed."; the line "Drawn from Ibn Kathir and Al-Mīzān on this verse." under the shared ground; the difference card for the 471 comparisons that are not AGREE; the note that a summary is not the scholar's own words.
+- The panel now opens in the Claude preview too (no server: Entrusted Reflections from the app's own links, and a note in the Sunni tab).
+- Older links (`.understand`, `.shared`, `.reflect`, `.live`) still open; the tabs are `.analysis`, `.sunni`, `.shia`, and a link with no tab opens the analysis when there is one, otherwise the Sunni tab.
+- The server still puts the introduction, the AGREE sentence and the virtue's practice and question in the reviewed payload though the screen no longer shows them. Trim `buildPayload` before any real review begins, so the digest covers exactly what is shown.
+- **The decision still open:** Ramsey asked whether calling tab 1 "Entrusted Analysis" means the research can be shown to members, for every verse, without scholars' review. Nothing was changed on the server: members still see none of the stored research. See CLAUDE.md, Open items.
+
+**Finding in the Qur'an** (`qFindBlock` in `src/views_quran.js`). The box on Study Guide and on Read/Listen finds a surah by name or number as before, a verse by its address (`3:159`: the verse, "Open it in the surah", "Scholar Review (Tafsir)"), and verses by their words (the Search page's own word search; the first 12, then "See all N in Search"). All on the device.
+
+**Prayers.** "Read about it" is gone from the "Suggested now" card; Listen stays.
+
 ## Explore the Qur'an: the Sunni and Shia tafsir knowledge base (December 19, fifth session)
 
 Built from the Tafsir master's own instructions (Claude Prompt, v3.1). **Every flag starts off and nothing in the research is approved, so members see none of it.**

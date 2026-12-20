@@ -9,19 +9,50 @@ var ytUrl = (id, t) => `https://www.youtube.com/watch?v=${encodeURIComponent(id)
 var sName = n => (QURAN && QURAN.surahs[n - 1]) || null; /* [id, arabic, transliteration, translation, count] */
 var SURAH_EN = n => { const s = sName(n); return s ? `${s[2]} · ${s[3]}` : `Surah ${n}`; };
 
+/* ---------- finding in the Qur'an from the Study Guide and Read/Listen boxes ----------
+   The same box finds a surah by name or number (the list below it), a verse by its address (3:159), and verses by their words,
+   with the same word search as the Search page. Nothing leaves the device. */
+var QF = { key: "", hits: null, n: 0, Q: null };
+var qAddr = q => { const m = String(q || "").trim().match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})$/); return m ? [+m[1], +m[2]] : null; };
+function qFindBlock(q) {
+  q = String(q || "").trim(); const ad = qAddr(q), back = () => { if (/^quran(-read)?$/.test(route())) render(); };
+  if (ad) {
+    if (!QURAN) { loadQuran().then(back); return `<p class="muted dots" id="q-hits">Opening the Qur’an</p>`; }
+    const v = QURAN.map.get(ad[0] + ":" + ad[1]);
+    if (!v) return `<p class="empty" id="q-hits">There is no verse ${ad[0]}:${ad[1]}.</p>`;
+    return `<section class="card fcol" id="q-hits" style="gap:8px"><p class="kick">Qur’an ${v[0]}:${v[1]} · ${esc((sName(v[0]) || [])[2] || "")}</p><p lang="ar" dir="rtl" class="arv">${esc(v[2])}</p><p class="ven">${esc(v[3])}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sp" data-act="goverse" data-r="${v[0]}:${v[1]}">Open it in the surah</button><button class="btn sec sp" data-act="explore" data-r="${v[0]}:${v[1]}" id="q-hit-x">Scholar Review (Tafsir)</button></div></section>`;
+  }
+  if (q.length < 3 || /^\d+$/.test(q)) return "";
+  if (QF.key !== q) { QF = { key: q, hits: null, n: 0, Q: null }; qFindRun(q, back); }
+  if (!QF.hits) return `<p class="muted dots" id="q-hits">Looking through the Qur’an</p>`;
+  const all = `<button class="vref" data-act="q-all" data-q="${esc(q)}">${QF.n > QF.hits.length ? `See all ${QF.n} in Search` : "Search by meaning"}</button>`;
+  if (!QF.hits.length) return `<p class="muted small" id="q-hits">No verse uses those words. ${all}</p>`;
+  return `<section class="card fcol" id="q-hits" style="gap:0"><p class="kick" style="margin-bottom:4px">Verses · ${QF.n}</p>
+    ${QF.hits.map(v => `<button class="res" data-act="goverse" data-r="${v[0]}:${v[1]}" style="text-align:left;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;cursor:pointer"><span class="k">Qur’an ${v[0]}:${v[1]} · ${esc((sName(v[0]) || [])[2] || "")}</span><span class="t" style="font-weight:500">${smark(v[3], QF.Q, 22)}</span></button>`).join("")}
+    <p class="small" style="margin-top:10px">${all}</p></section>`;
+}
+async function qFindRun(q, back) {
+  const ix = await quranIndex(); if (!ix || QF.key !== q) return;
+  const Q = squery(q, [], ix), sc = []; for (let i = 0; i < ix.toks.length; i++) { const s = sscore(ix.toks[i], Q, ix.low[i]); if (s) sc.push([s, i]); }
+  sc.sort((x, y) => y[0] - x[0] || x[1] - y[1]); QF.hits = sc.slice(0, 12).map(x => QURAN.list[x[1]]); QF.n = sc.length; QF.Q = Q; back();
+}
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-act=q-all]"); if (!b) return; ev.preventDefault(); S.sf = "quran"; S.q = b.dataset.q; location.hash = "#search"; setTimeout(() => startSearch(b.dataset.q), 0); });
+
 /* ---------- Study Guide ---------- */
 function viewQuranStudy() {
   if (!KB) return QURAN_SEG("quran") + `<p class="muted dots">Opening the study guide</p>`;
-  const f = fold(S.qf || "");
-  const list = KB.study.filter(x => !f || fold(x.name + " " + x.ar + " " + x.surah + " " + x.summary).includes(f));
+  const f = fold(S.qf || ""), ad = qAddr(S.qf), hits = qFindBlock(S.qf);
+  const list = KB.study.filter(x => ad ? x.surah === ad[0] : !f || fold(x.name + " " + x.ar + " " + x.surah + " " + x.summary).includes(f));
   return `${QURAN_SEG("quran")}
   <div class="card"><p class="kick">Qur’an Study and Reflection</p>
     <p style="margin-top:6px">Listen to a surah, read along, and bring it into your life: what it teaches, the virtue it forms, and the truth it holds. Tap a surah to see what it carries.</p></div>
-  <input id="q-filter" class="search" type="search" placeholder="Find a surah by name or number" value="${esc(S.qf || "")}" autocomplete="off" aria-label="Find a surah">
+  <input id="q-filter" class="search" type="search" placeholder="A surah, a verse like 3:159, or a word" value="${esc(S.qf || "")}" autocomplete="off" aria-label="Find a surah by name or number, a verse by its address, or verses by a word">
+  ${hits}
   <div class="fcol" style="gap:8px">${list.map(x => `<details class="card qs"${S.qopen === x.surah ? " open" : ""} data-n="${x.surah}">
     <summary><span class="n">${x.surah}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.name)}</span><span class="muted small">${x.ayahs} āyāt${x.listen && /\d/.test(x.listen) ? " · listen from " + esc(x.listen) : ""}</span></span><span lang="ar" class="arn">${esc(x.ar)}</span></summary>
     <div class="fcol" style="gap:10px;padding-top:10px"><p>${esc(firstSentences(x.summary, 2))}</p>
-      <div class="row"><a class="btn sp" href="#study-${x.surah}">Study this surah</a><a class="btn sec sp" href="#surah-${x.surah}">Read it</a></div></div></details>`).join("") || `<p class="empty">No surah matches that.</p>`}</div>`;
+      <div class="row"><a class="btn sp" href="#study-${x.surah}">Study this surah</a><a class="btn sec sp" href="#surah-${x.surah}">Read it</a></div></div></details>`).join("") || (hits ? "" : `<p class="empty">No surah matches that.</p>`)}</div>`;
 }
 function viewStudy(n) {
   const x = studyBySurah(n); if (!x) return `<p class="muted dots">Opening the study</p>`;
@@ -68,11 +99,13 @@ async function fillStudy() {
 /* ---------- Read the Qur'an ---------- */
 function viewQuranRead() {
   if (!QURAN) { loadQuran().then(() => { if (route() === "quran-read") render(); }); return QURAN_SEG("quran-read") + `<p class="muted dots">Opening the Qur’an</p>`; }
-  const f = fold(S.qf2 || "");
-  const list = QURAN.surahs.filter(s => !f || fold(s.join(" ")).includes(f));
+  const f = fold(S.qf2 || ""), ad = qAddr(S.qf2), hits = qFindBlock(S.qf2);
+  const list = QURAN.surahs.filter(s => ad ? s[0] === ad[0] : !f || fold(s.join(" ")).includes(f));
   return `${QURAN_SEG("quran-read")}
-  <input id="q-filter2" class="search" type="search" placeholder="Find a surah by name or number" value="${esc(S.qf2 || "")}" autocomplete="off" aria-label="Find a surah">
-  <div class="card" style="padding:4px 16px">${list.map(s => `<a class="sl" href="#surah-${s[0]}"><span class="n">${s[0]}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(s[2])}</span><span class="muted small">${esc(s[3])} · ${s[4]} āyāt</span></span><span lang="ar" class="arn">${esc(s[1])}</span></a>`).join("")}</div>
+  <input id="q-filter2" class="search" type="search" placeholder="A surah, a verse like 3:159, or a word" value="${esc(S.qf2 || "")}" autocomplete="off" aria-label="Find a surah by name or number, a verse by its address, or verses by a word">
+  ${hits}
+  ${list.length ? "" : hits ? "" : `<p class="empty">No surah matches that.</p>`}
+  <div class="card" style="padding:4px 16px${list.length ? "" : ";display:none"}">${list.map(s => `<a class="sl" href="#surah-${s[0]}"><span class="n">${s[0]}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(s[2])}</span><span class="muted small">${esc(s[3])} · ${s[4]} āyāt</span></span><span lang="ar" class="arn">${esc(s[1])}</span></a>`).join("")}</div>
   <p class="note">Arabic: Uthmani text. English: Saheeh International. Recitation audio from EveryAyah.</p>`;
 }
 var RECITERS = [["Alafasy_128kbps", "Mishary Alafasy"], ["Abdul_Basit_Murattal_192kbps", "Abdul Basit (Murattal)"], ["Husary_128kbps", "Mahmoud Khalil Al-Husary"], ["Minshawy_Murattal_128kbps", "Muhammad Siddiq Al-Minshawi"], ["Abdurrahmaan_As-Sudais_192kbps", "Abdurrahman As-Sudais"], ["MaherAlMuaiqly128kbps", "Maher Al-Muaiqly"], ["Yasser_Ad-Dussary_128kbps", "Yasser Al-Dosari"]];
@@ -106,7 +139,7 @@ function viewSurah(n) {
     <p lang="ar" dir="rtl" class="arv">${esc(v[2])}</p>
     <p class="ven">${esc(v[3])}</p>${typeof qidNote === "function" ? qidNote(n, v[1]) : ""}
     ${verseLinks(n, v[1])}
-    <div class="chips"><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="What this verse asks of me today: ">Reflect</button><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="My question about this verse: ">Ask</button>${window.APP_PLATFORM ? `<button class="chip out" data-act="explore" data-r="${n}:${v[1]}" data-v="understand" aria-label="Tafsir and more on verse ${v[1]}">Tafsir</button>` : `<a class="chip out" href="https://quran.com/${n}/${v[1]}" target="_blank" rel="noopener">Tafsir</a>`}</div></article>`).join("")}</div>
+    <div class="chips"><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="What this verse asks of me today: ">Reflect</button><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="My question about this verse: ">Ask</button><button class="chip out" data-act="explore" data-r="${n}:${v[1]}" aria-label="Scholar Review, tafsir, of verse ${v[1]}">Scholar Review (Tafsir)</button></div></article>`).join("")}</div>
   ${arrows}
   <p class="note">Recitation: ${esc((RECITERS.find(r => r[0] === reciter()) || [])[1])}, via EveryAyah. ${QURAN && /Quran Foundation/.test(QURAN.source || "") ? "Qur’an text and Saheeh International translation from Quran Foundation." : "English: Saheeh International."}</p>`;
 }

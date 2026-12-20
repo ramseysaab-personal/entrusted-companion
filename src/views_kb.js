@@ -39,8 +39,7 @@ function sugPrayerCard() {
     <p class="kick" style="color:color-mix(in srgb,var(--gold) 60%,var(--bg))">Suggested now · ${esc(sg.when)}</p>
     <h3 style="color:var(--bg);font-size:22px" class="serif">${esc(title)}</h3><p>${esc(why)}</p>
     ${VID.key === sk ? vidPlayer(sk, x.yt, st, title, true, tk) : ""}
-    <div class="row" style="gap:8px;flex-wrap:wrap">${vidButton(sk, x.yt, st, title, "Listen", { style: "background:var(--bg);color:var(--ink);width:auto", dark: 1, split: 1, track: tk })}
-      <button class="btn" style="background:transparent;color:var(--bg);border:1px solid color-mix(in srgb,var(--bg) 45%,transparent);width:auto" data-act="sug-open" data-n="${esc(x.name)}">Read about it</button></div></article>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap">${vidButton(sk, x.yt, st, title, "Listen", { style: "background:var(--bg);color:var(--ink);width:auto", dark: 1, split: 1, track: tk })}</div></article>`; /* "Read about it" was taken out on Dec 19 2026: Ramsey found it did nothing he could see */
 }
 /* ---------- Remembrance with a counter (tasbīḥ) and the words to carry, as one list ----------
    Each item opens the same sheet: the Arabic, how to say it, what it means, when to say it, a Listen button

@@ -21,7 +21,7 @@ function tafBody(key) {
   const fallback = `<a class="vref" href="https://quran.com/${key.replace(":", "/")}" target="_blank" rel="noopener" style="align-self:flex-start">Open Qur’an ${key} on Quran.com</a>`;
   if (!window.APP_PLATFORM) return `<p class="muted small">Tafsīr comes from Quran.com through the published app, so it shows there and not in this preview.</p>${fallback}`;
   const d = TAFC[key + "|" + tafWant()], dbChips = typeof exStudyChips === "function" ? exStudyChips(key) : "", dbSel = typeof EXT !== "undefined" && EXT[key];
-  const more = `<button class="btn sec" data-act="explore" data-r="${key}" data-v="understand" id="taf-explore">Explore this verse</button>`;
+  const more = `<button class="btn sec" data-act="explore" data-r="${key}" id="taf-explore">Scholar Review (Tafsir)</button>`;
   if (dbSel) return `<div class="chips" role="radiogroup" aria-label="Choose a scholar">${d && d.ok ? d.sources.map(s => `<button class="chip out" role="radio" aria-checked="false" data-act="taf-pick" data-id="${s.id}">${esc(s.name.replace(/^Tafsir\s+/i, "").replace(/\s*\(.*\)\s*$/, "") || s.name)}</button>`).join("") : `<button class="chip out" role="radio" aria-checked="false" data-act="taf-pick" data-id="${tafWant() || 0}">Quran.com</button>`}${dbChips}</div>${exStudyBody(key)}`;
   if (!d) return `<p class="muted dots">Opening the tafsīr</p>`;
   if (!d.ok) return `<p class="muted small">${d.reason === "not_configured" ? "Tafsīr isn’t connected on this copy of the app yet." : "The tafsīr couldn’t be opened just now. Please try again in a little while."}</p>${d.reason === "not_configured" ? "" : `<button class="mini" data-act="taf-retry" style="align-self:flex-start">Try again</button>`}${fallback}`;
