@@ -2,8 +2,8 @@
 /* Links always point at the published app, even from Claude's preview. */
 var APP_URL = window.APP_CONFIG ? location.origin : "https://entrustedliving.replit.app";
 /* Every screen of the book, the virtues, the Qur'an and the prayers can be shared and can take feedback. A person's own screens (journal, folders, profile, search) cannot. */
-var SHAREABLE = /^(book|truths|virtues|quran|quran-read|remember|glossary|appendix|appendix-(visuals|frameworks|sources))$|^(virtue|truth|study|day|surah)-\d+$|^tasbih$|^learn-(J|H|talk|why|niyyah|words)$|^pray-(J|H)$|^p[lg]-\w+$|^ap-[a-z-]+$/;
-var SHARE_WORD = { book: "Share this journey", truths: "Share the Seven Truths", virtues: "Share the virtues", quran: "Share the Qur’an study guides", "quran-read": "Share the Qur’an", remember: "Share the prayers", tasbih: "Share the Tasbīḥ counter", glossary: "Share the appendix", appendix: "Share the appendix", ap: "Share this page",
+var SHAREABLE = /^(book|truths|virtues|diseases|sound-heart|quran|quran-read|remember|glossary|appendix|appendix-(visuals|frameworks|sources))$|^(virtue|truth|study|day|surah)-\d+$|^disease-D\d\d$|^tasbih$|^learn-(J|H|talk|why|niyyah|words)$|^pray-(J|H)$|^p[lg]-\w+$|^ap-[a-z-]+$/;
+var SHARE_WORD = { book: "Share this journey", truths: "Share the Seven Truths", virtues: "Share the virtues", diseases: "Share the diseases of the heart", "sound-heart": "Share the sound heart", disease: "Share this lesson", quran: "Share the Qur’an study guides", "quran-read": "Share the Qur’an", remember: "Share the prayers", tasbih: "Share the Tasbīḥ counter", glossary: "Share the appendix", appendix: "Share the appendix", ap: "Share this page",
   virtue: "Share this virtue", truth: "Share this truth", study: "Share this study", day: "Share this day", surah: "Share this surah", learn: "Share this guide", pray: "Share this guide", pl: "Share this prayer", pg: "Share this sitting" };
 var shareKey = r => (/^listen(-|$)/.test(r) ? "book" : r === "glossary" || /^appendix(-|$)/.test(r) ? "appendix" : r); /* the Listen page is the book's own page; the Appendix is one page with four parts */
 function shareLink(hash) { return APP_URL + "/" + (hash ? "#" + hash : ""); }
@@ -20,6 +20,12 @@ function shareFor(r) {
     const v = VIRT.find(x => x.n === +r.slice(7)); if (!v) return null;
     return { title: `${v.en} · ${v.ar}`, text: `${v.en} (${v.ar}): ${clip(v.def, 220)}\n\nOne of the Forty Entrusted Virtues, from Entrusted Companion.`, url: shareLink(r), label: `Virtue: ${v.en}` };
   }
+  if (r.startsWith("disease-")) {
+    const d = typeof disById === "function" ? disById(r.slice(8)) : null; if (!d) return null;
+    return { title: `${d.en} · ${d.ar}`, text: `${d.en} (${d.ar}): ${clip(d.care.meaning, 220)}\n\nA lesson from the Forty Diseases of the Heart: a mirror for my own choices, not a verdict on anyone. From the Entrusted Companion App.`, url: shareLink(r), label: `Lesson: ${d.en}` };
+  }
+  if (r === "sound-heart") return { title: "The Sound Heart · Qalb salīm", text: "The Sound Heart: forty virtues to form the heart, forty diseases of the heart to heal, one heart being formed before God (Qur’an 26:88–89).\n\nFrom the Entrusted Companion App.", url: shareLink(r), label: "The Sound Heart" };
+  if (r === "diseases") return { title: "The Forty Diseases of the Heart", text: "The Forty Diseases of the Heart: forty lessons in five families, each the mirror of a family of virtues. An honest look at what draws me away from God, and a way to return.\n\nFrom the Entrusted Companion App.", url: shareLink(r), label: "The Forty Diseases of the Heart" };
   if (r.startsWith("truth-")) {
     const n = +r.slice(6), t = TRUTHS.find(x => +x.number === n); if (!t) return null;
     return { title: `Truth ${n}: ${t.title}`, text: `${t.title}. ${t.subtitle}\n\nTruth ${n} of the Seven Truths of Entrusted Living, from the Entrusted Companion App.`, url: shareLink(r), label: `Truth ${n}: ${t.title}` };

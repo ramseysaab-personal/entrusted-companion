@@ -12,7 +12,8 @@ var apGet = id => APPX.find(p => p.id === id);
 var apIn = sec => APPX.filter(p => p.sec === sec);
 /* marks in the text: **bold**, *italic*, [words](https://…), [Chapter 13](ch:13), [5:8](v:5:8), and verse numbers in brackets */
 function apInline(t) {
-  let h = esc(t).replace(/\[([^\]]+)\]\((ch:(\d+)|v:([\d:–-]+)|https?:\/\/[^)\s]+)\)/g, (m, lab, to, ch, v) => {
+  let h = esc(t).replace(/\[([^\]]+)\]\((ch:(\d+)|v:([\d:–-]+)|go:[A-Za-z0-9-]+|https?:\/\/[^)\s]+)\)/g, (m, lab, to, ch, v) => {
+    if (to.startsWith("go:")) return `<a class="vref" href="#${to.slice(3)}">${lab}</a>`;
     if (ch) { const c = CHAP[+ch]; return c ? `<a class="vref" href="#day-${c.day}">${lab}</a>` : lab; }
     if (v) return `<button class="vref" data-act="verse" data-r="${v}">${lab}</button>`;
     return `<a class="vref" href="${to}" target="_blank" rel="noopener">${lab.length > 44 && /^https?:/.test(lab) ? esc(cHost(lab.replace(/&amp;/g, "&"))) : lab}</a>`;
@@ -23,7 +24,7 @@ function apInline(t) {
 var apPlain = t => String(t || "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*+/g, "");
 function apText(p) {
   const out = [p.title, p.pic || "", p.sum || ""], walk = bs => { for (const b of bs || []) {
-    if (b.p || b.note || b.h) out.push(b.p || b.note || b.h); if (b.quote) out.push(b.quote.join(" ")); if (b.list) out.push(b.list.join(". "));
+    if (b.p || b.note || b.h) out.push(b.p || b.note || b.h); if (b.quote) out.push(b.quote.join(" ")); if (b.list) out.push(b.list.join(". ")); if (b.olist) out.push(b.olist.join(" "));
     if (b.pairs) out.push(b.pairs.map(x => x.join(": ")).join(". ")); if (b.table) out.push(b.table.head.join(" · "), b.table.rows.map(r => r.join(" · ")).join(". ")); } };
   walk(p.body); walk(p.words); return apPlain(out.join(" \n"));
 }
@@ -41,6 +42,7 @@ function apBlock(b, p, inWords) {
   if (b.h) return `<h3 class="kick" style="margin-top:8px">${apInline(b.h)}</h3>`;
   if (b.quote) return `<blockquote class="apq">${b.quote.map(l => `<p>${apInline(l)}</p>`).join("")}</blockquote>`;
   if (b.list) return `<ul class="apl">${b.list.map(l => `<li>${apInline(l)}</li>`).join("")}</ul>`;
+  if (b.olist) return `<ol class="apl apol">${b.olist.map(l => `<li>${apInline(l)}</li>`).join("")}</ol>`;
   if (b.pairs) return `<dl class="apd">${b.pairs.map(([k, v]) => `<div><dt>${apInline(k)}</dt><dd>${apInline(v)}</dd></div>`).join("")}</dl>`;
   if (b.table) return apTable(b.table, !!inWords && b.table.head.length === 2);
   return "";
@@ -77,7 +79,7 @@ function viewApPage(id) {
   ${(p.words || []).length ? `<section class="card fcol apwords" style="gap:10px"><div><p class="kick">In words</p><p class="muted small" style="margin-top:2px">What the picture says, written out so it is easy to read on a small screen.</p></div>${p.pic ? `<p class="serif" style="font-size:20px;color:var(--ink)">${esc(p.pic)}</p>` : ""}${p.words.map(b => apBlock(b, p, true)).join("")}</section>` : ""}
   <div class="fcol" style="gap:8px">
     <button class="btn" data-act="ap-ask" data-id="${esc(p.id)}">${svg("chat", 16)} Ask your Companion about this</button>
-    ${p.go === "truths" ? `<a class="btn sec" href="#truths">${svg("scroll", 16)} Read the Seven Truths</a>` : ""}${p.go === "purpose" ? `<a class="btn sec" href="#purpose">${svg("edit", 16)} Write your own purpose statement</a>` : ""}
+    ${p.go === "truths" ? `<a class="btn sec" href="#truths">${svg("scroll", 16)} Read the Seven Truths</a>` : ""}${p.go === "purpose" ? `<a class="btn sec" href="#purpose">${svg("edit", 16)} Write your own purpose statement</a>` : ""}${p.go === "virtues" ? `<a class="btn sec" href="#virtues">${svg("leaf", 16)} Open the Forty Entrusted Virtues</a>` : ""}${p.go === "diseases" ? `<a class="btn sec" href="#diseases">${svg("pulse", 16)} Open the Forty Diseases of the Heart</a>` : ""}${p.go === "community" ? `<a class="btn sec" href="#community">${svg("people", 16)} Open Community</a>` : ""}${p.go === "chat" ? `<button class="btn sec" data-act="journal-new">${svg("edit", 16)} Start a journal entry</button>` : ""}
     ${ch ? `<a class="btn sec" href="#day-${ch.day}">${svg("book", 16)} Read it in Chapter ${p.ch} · Day ${ch.day}</a>` : ""}</div>
   <nav class="row apnav" style="gap:8px" aria-label="More in ${esc(AP_SEC.find(x => x[0] === p.sec)[1])}">${prev ? `<a class="mini sp" href="#ap-${esc(prev.id)}" style="justify-content:flex-start;min-width:0">${svg("back", 13)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(prev.title)}</span></a>` : `<span class="sp"></span>`}${next ? `<a class="mini sp" href="#ap-${esc(next.id)}" style="justify-content:flex-end;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(next.title)}</span>${svg("chev", 13)}</a>` : `<span class="sp"></span>`}</nav>`;
 }

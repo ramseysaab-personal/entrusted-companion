@@ -1,5 +1,5 @@
 {
- "about": "The Visuals, Frameworks and Sources of the book's appendix, and the pictures inside its chapters. 'body' is the manuscript's own text; 'words' writes out what is inside each picture so it can be read on a phone and searched. Marks: **bold**, *italic*, [text](https://…), [Chapter 13](ch:13), [5:8](v:5:8); verse numbers in brackets such as (41:15) open the verse.",
+ "about": "The Visuals, Frameworks and Sources of the book's appendix, and the pictures inside its chapters. 'body' is the manuscript's own text; 'words' writes out what is inside each picture so it can be read on a phone and searched. Marks: **bold**, *italic*, [text](https://…), [Chapter 13](ch:13), [5:8](v:5:8), [a page of the app](go:virtue-18); verse numbers in brackets such as (41:15) open the verse.",
  "pages": [
   {
    "id": "trust",
@@ -519,6 +519,295 @@
    ]
   },
   {
+   "id": "forty-diseases",
+   "sec": "visuals",
+   "frm": "Appendix · Visuals and Charts",
+   "title": "The Forty Diseases of the Heart",
+   "pic": "The Forty Diseases of the Heart",
+   "go": "diseases",
+   "sum": "Forty harmful patterns in five families, each family the mirror of a family of virtues. A mirror, not a verdict.",
+   "body": [
+    {
+     "img": "forty-diseases.webp",
+     "iw": 1500,
+     "ih": 1942,
+     "alt": "The Forty Diseases of the Heart on one page, in five families. The names are written out below, and each opens its lesson."
+    },
+    {
+     "p": "I gathered these forty patterns as companions to the forty virtues in [Chapter 12](ch:12). The five families help me reflect on where my heart needs care; they are my arrangement, not a canonical list. The numbers organize the page and do not pair each disease with the same-numbered virtue. One virtue may answer several harmful patterns, and one pattern may call for several virtues."
+    },
+    {
+     "p": "Read the names in context. Fear of poverty does not condemn real financial hardship; anger does not make every protest wrong; relying on God does not forbid accepting help. The concern is what I let govern my choices. The Entrusted Companion app’s resources develop these distinctions and offer practical responses."
+    }
+   ],
+   "words": [
+    {
+     "p": "*A mirror, not a verdict. Every disease names a virtue waiting to grow.*"
+    },
+    {
+     "h": "Family One · mirrors God as the Foundation"
+    },
+    {
+     "p": "**Forgetting the Foundation** · *The center forgotten, doubted, or distrusted*"
+    },
+    {
+     "pairs": [
+      [
+       "[1 · Heedlessness](go:disease-D01)",
+       "Ghaflah"
+      ],
+      [
+       "[2 · The Divided Heart](go:disease-D02)",
+       "Maraḍ al-Qalb"
+      ],
+      [
+       "[3 · Fear of Poverty](go:disease-D11)",
+       "Khawf al-Faqr"
+      ],
+      [
+       "[4 · Ingratitude](go:disease-D12)",
+       "Kufrān al-Niʿmah"
+      ],
+      [
+       "[5 · Relying on Other than God](go:disease-D19)",
+       "Al-Khawf wa-l-Rajāʾ min Ghayr Allāh"
+      ],
+      [
+       "[6 · Displeasure with God’s Decree](go:disease-D20)",
+       "Al-Sukhṭ bi-l-Qaḍāʾ"
+      ],
+      [
+       "[7 · Despair of God’s Mercy](go:disease-D33)",
+       "Qunūṭ"
+      ],
+      [
+       "[8 · Self-Delusion](go:disease-D37)",
+       "Ghurūr"
+      ]
+     ]
+    },
+    {
+     "h": "Family Two · mirrors Clear Sight and True Speech"
+    },
+    {
+     "p": "**Clouded Sight and False Speech** · *Seeing falsely, and speaking it*"
+    },
+    {
+     "pairs": [
+      [
+       "[9 · Self-Satisfaction](go:disease-D04)",
+       "Al-Riḍā ʿan al-Nafs"
+      ],
+      [
+       "[10 · Wantonness and Excess](go:disease-D06)",
+       "Baṭar · Isrāf"
+      ],
+      [
+       "[11 · Dwelling on the Forbidden](go:disease-D07)",
+       "Al-Khawḍ fīmā lā Yaʿnī"
+      ],
+      [
+       "[12 · Fraud and Deception](go:disease-D13)",
+       "Ghishsh"
+      ],
+      [
+       "[13 · Iniquity and Injustice](go:disease-D17)",
+       "Baghy · Ẓulm"
+      ],
+      [
+       "[14 · Showing Off](go:disease-D26)",
+       "Riyāʾ"
+      ],
+      [
+       "[15 · Seeking Reputation](go:disease-D27)",
+       "Sumʿah"
+      ],
+      [
+       "[16 · Suspicion](go:disease-D31)",
+       "Sūʾ al-Ẓann"
+      ],
+      [
+       "[17 · Two Faces](go:disease-D36)",
+       "Nifāq"
+      ]
+     ]
+    },
+    {
+     "h": "Family Three · mirrors Carrying the Trust"
+    },
+    {
+     "p": "**Neglecting the Trust** · *The trust dropped, or claimed as mine*"
+    },
+    {
+     "pairs": [
+      [
+       "[18 · Following Whim](go:disease-D05)",
+       "Ittibāʿ al-Hawā"
+      ],
+      [
+       "[19 · Betrayal of a Trust](go:disease-D14)",
+       "Khiyānah"
+      ],
+      [
+       "[20 · Arrogance and Boasting](go:disease-D15)",
+       "Kibr · Fakhr"
+      ],
+      [
+       "[21 · Vanity](go:disease-D16)",
+       "ʿUjb"
+      ],
+      [
+       "[22 · False Hope](go:disease-D21)",
+       "Ṭūl al-Amal"
+      ],
+      [
+       "[23 · Dread of Blame](go:disease-D28)",
+       "Karāhat al-Dhamm"
+      ],
+      [
+       "[24 · Timidity That Silences Truth](go:disease-D30)",
+       "Al-Ḥayāʾ al-Madhmūm"
+      ],
+      [
+       "[25 · Racism and Tribal Pride](go:disease-D34)",
+       "ʿAṣabiyyah"
+      ],
+      [
+       "[26 · Laziness](go:disease-D39)",
+       "Kasal"
+      ],
+      [
+       "[27 · Haste](go:disease-D40)",
+       "ʿAjalah"
+      ]
+     ]
+    },
+    {
+     "h": "Family Four · mirrors Love Made Visible"
+    },
+    {
+     "p": "**Love Withheld** · *The heart closed to others*"
+    },
+    {
+     "pairs": [
+      [
+       "[28 · Miserliness](go:disease-D09)",
+       "Bukhl"
+      ],
+      [
+       "[29 · Hatred](go:disease-D24)",
+       "Bughḍ"
+      ],
+      [
+       "[30 · Hardness of Heart](go:disease-D25)",
+       "Qaswat al-Qalb"
+      ],
+      [
+       "[31 · Envy](go:disease-D29)",
+       "Ḥasad"
+      ],
+      [
+       "[32 · Mockery](go:disease-D32)",
+       "Sukhriyyah"
+      ]
+     ]
+    },
+    {
+     "h": "Family Five · mirrors Purification, Repair, and Freedom"
+    },
+    {
+     "p": "**Buried, Broken, and Bound** · *What is buried, left broken, or enslaving*"
+    },
+    {
+     "pairs": [
+      [
+       "[33 · Love of the World](go:disease-D03)",
+       "Ḥubb al-Dunyā"
+      ],
+      [
+       "[34 · Shamelessness](go:disease-D08)",
+       "Qillat al-Ḥayāʾ"
+      ],
+      [
+       "[35 · Covetousness](go:disease-D10)",
+       "Ṭamaʿ"
+      ],
+      [
+       "[36 · Anger](go:disease-D18)",
+       "Ghaḍab"
+      ],
+      [
+       "[37 · Running from Death](go:disease-D22)",
+       "Karāhat al-Mawt"
+      ],
+      [
+       "[38 · Rancor and Grudges](go:disease-D23)",
+       "Ḥiqd"
+      ],
+      [
+       "[39 · Backbiting and Talebearing](go:disease-D35)",
+       "Ghībah · Namīmah"
+      ],
+      [
+       "[40 · Enslaving Appetites](go:disease-D38)",
+       "Shahwat al-Baṭn wa-l-Farj"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pull-disease",
+   "sec": "visuals",
+   "frm": "Appendix · Visuals and Charts",
+   "title": "When a Pull Becomes a Disease",
+   "pic": "",
+   "go": "diseases",
+   "sum": "The four chambers of the heart and its one center: the diseases each pull can feed, and the virtues that help heal it.",
+   "body": [
+    {
+     "table": {
+      "head": [
+       "Chamber of the heart",
+       "Diseases the pull can feed",
+       "Virtues that help heal it"
+      ],
+      "rows": [
+       [
+        "Chamber 1: Desire, Appetite, Comfort — “I want it.”",
+        "Following every whim · wantonness and excess · dwelling on what is forbidden · shamelessness · appetites that enslave · laziness",
+        "Sacred Discipline · Restraint and Modesty · Balance and Moderation"
+       ],
+       [
+        "Chamber 2: Wealth, Possessions — “I need enough to be secure.”",
+        "Miserliness · covetousness · fear of poverty · ingratitude · deception · betraying a trust",
+        "Generosity · Gratitude · Contentment and Tranquility · Detachment from False Ownership · Entrusted Loyalty"
+       ],
+       [
+        "Chamber 3: Power, Knowledge, Accomplishments — “I need control to be safe.”",
+        "Arrogance · vanity · anger turned harmful · injustice · grudges and hatred · resenting God’s decree · making people or power my ultimate security · false security with God · haste",
+        "Humility and Reverence · Forbearance · Pardon · Justice and Fairness · Trusting Reliance and Surrender"
+       ],
+       [
+        "Chamber 4: Validation — “I need them to approve of me.”",
+        "Showing off · seeking reputation · dread of blame · envy · suspicion · mockery · backbiting · two faces · racism and tribal pride · despair of God’s mercy",
+        "Sincerity · God-Given Dignity · Courage · Encouragement and Hopefulness · Justice and Fairness · Hope in God’s Mercy"
+       ],
+       [
+        "One Center, All Chambers: Heart’s Center — “What am I living for?”",
+        "Heedlessness — forgetting God — and the divided heart itself",
+        "God-Centeredness · God-Consciousness and Remembrance · Return"
+       ]
+      ]
+     }
+    },
+    {
+     "note": "Most of these diseases are named in Imam Mawlūd’s poem (trans. Hamza Yusuf) and in al-Ghazālī’s Revival of the Religious Sciences; a few come directly from the Qur’an, Ṭabāṭabāʾī, and Narāqī. Placing them in the chambers is my own synthesis. The forty, in their five families, are charted in the appendix; signs, causes, and cures for each are in the Entrusted Companion app."
+    }
+   ],
+   "words": []
+  },
+  {
    "id": "courtroom",
    "sec": "visuals",
    "frm": "Chapter 6 · The Classroom of Life",
@@ -686,6 +975,242 @@
    ]
   },
   {
+   "id": "forty-virtues",
+   "sec": "visuals",
+   "frm": "Chapter 12 · The Test Forms Character",
+   "ch": 12,
+   "title": "The Forty Entrusted Virtues",
+   "pic": "The Forty Entrusted Virtues",
+   "go": "virtues",
+   "sum": "Forty qualities in five families, on one page. Belief becoming character; character becoming worship.",
+   "body": [
+    {
+     "p": "I gathered forty qualities from my reading of the Qur’an and grouped them into five families: the Entrusted Virtues. This is my selection, not an official or exhaustive list of Islamic virtues. Together, they help me understand the heart I am forming before God. Patience is how it meets pressure; gratitude, how it receives; mercy, how it treats another person. Each response helps shape the same heart."
+    },
+    {
+     "img": "forty-virtues.webp",
+     "iw": 1500,
+     "ih": 1941,
+     "alt": "The Forty Entrusted Virtues on one page, in five families. The names are written out below, and each opens its lesson."
+    }
+   ],
+   "words": [
+    {
+     "p": "*Belief becoming character. Character becoming worship.*"
+    },
+    {
+     "h": "Family One"
+    },
+    {
+     "p": "**God as the Foundation** · *Orientation before character*"
+    },
+    {
+     "pairs": [
+      [
+       "[1 · Entrusted Servanthood](go:virtue-1)",
+       "ʿUbūdiyyah"
+      ],
+      [
+       "[2 · God-Centeredness](go:virtue-2)",
+       "Tawḥīd"
+      ],
+      [
+       "[3 · God-Consciousness and Remembrance](go:virtue-3)",
+       "Taqwā / Dhikr"
+      ],
+      [
+       "[4 · Gratitude](go:virtue-4)",
+       "Shukr"
+      ],
+      [
+       "[5 · Certainty of Reality](go:virtue-5)",
+       "Yaqīn"
+      ],
+      [
+       "[6 · Hope in God’s Mercy](go:virtue-6)",
+       "Rajāʾ"
+      ],
+      [
+       "[7 · Trusting Reliance and Surrender](go:virtue-7)",
+       "Tawakkul / Taslīm"
+      ],
+      [
+       "[8 · Contentment and Tranquility](go:virtue-8)",
+       "Riḍā / Sakīnah"
+      ]
+     ]
+    },
+    {
+     "h": "Family Two"
+    },
+    {
+     "p": "**Clear Sight and True Speech** · *How I take in reality, and give it back*"
+    },
+    {
+     "pairs": [
+      [
+       "[9 · Balance and Moderation](go:virtue-9)",
+       "Wasaṭiyyah"
+      ],
+      [
+       "[10 · Presence and Attentiveness](go:virtue-10)",
+       "Ḥuḍūr / Inṣāt"
+      ],
+      [
+       "[11 · Curiosity and Reflection](go:virtue-11)",
+       "Tafakkur"
+      ],
+      [
+       "[12 · Openness of Heart](go:virtue-12)",
+       "Tadhakkur"
+      ],
+      [
+       "[13 · Knowledge and Understanding](go:virtue-13)",
+       "ʿIlm"
+      ],
+      [
+       "[14 · Wisdom](go:virtue-14)",
+       "Ḥikmah"
+      ],
+      [
+       "[15 · Justice and Fairness](go:virtue-15)",
+       "ʿAdl / Qisṭ"
+      ],
+      [
+       "[16 · Truthfulness and Honesty](go:virtue-16)",
+       "Ṣidq"
+      ],
+      [
+       "[17 · Sincerity and Seeking God’s Pleasure](go:virtue-17)",
+       "Ikhlāṣ"
+      ]
+     ]
+    },
+    {
+     "h": "Family Three"
+    },
+    {
+     "p": "**Carrying the Trust** · *The character of a faithful agent*"
+    },
+    {
+     "pairs": [
+      [
+       "[18 · God-Given Dignity](go:virtue-18)",
+       "Karāmah"
+      ],
+      [
+       "[19 · Humility and Reverence](go:virtue-19)",
+       "Tawāḍuʿ / Khushūʿ"
+      ],
+      [
+       "[20 · Entrusted Loyalty](go:virtue-20)",
+       "Amānah / Wafāʾ"
+      ],
+      [
+       "[21 · Capable Strength](go:virtue-21)",
+       "Quwwah"
+      ],
+      [
+       "[22 · Beautiful Excellence](go:virtue-22)",
+       "Iḥsān / Itqān"
+      ],
+      [
+       "[23 · Sacred Discipline](go:virtue-23)",
+       "Inḍibāṭ"
+      ],
+      [
+       "[24 · Upright Consistency](go:virtue-24)",
+       "Istiqāmah"
+      ],
+      [
+       "[25 · Patience and Fortitude](go:virtue-25)",
+       "Ṣabr / Thabāt"
+      ],
+      [
+       "[26 · Courage](go:virtue-26)",
+       "Shajāʿah"
+      ],
+      [
+       "[27 · Racing to do Good](go:virtue-27)",
+       "Sābiqah"
+      ]
+     ]
+    },
+    {
+     "h": "Family Four"
+    },
+    {
+     "p": "**Love Made Visible** · *What alignment looks like when it reaches people*"
+    },
+    {
+     "pairs": [
+      [
+       "[28 · Mercy and Compassion](go:virtue-28)",
+       "Raḥmah"
+      ],
+      [
+       "[29 · Love](go:virtue-29)",
+       "Ḥubb"
+      ],
+      [
+       "[30 · Generosity](go:virtue-30)",
+       "Karam / Sakhāʾ"
+      ],
+      [
+       "[31 · Kindness and Gentleness](go:virtue-31)",
+       "Luṭf / Rifq"
+      ],
+      [
+       "[32 · Encouragement and Hopefulness](go:virtue-32)",
+       "Tabshīr"
+      ]
+     ]
+    },
+    {
+     "h": "Family Five"
+    },
+    {
+     "p": "**Purification, Repair, and Freedom** · *Cleansing, release, and the way back*"
+    },
+    {
+     "pairs": [
+      [
+       "[33 · Purification](go:virtue-33)",
+       "Tazkiyah / Ṭahārah"
+      ],
+      [
+       "[34 · Restraint and Modesty](go:virtue-34)",
+       "ʿIffah / Ḥayāʾ"
+      ],
+      [
+       "[35 · Forbearance](go:virtue-35)",
+       "Ḥilm"
+      ],
+      [
+       "[36 · Pardon](go:virtue-36)",
+       "ʿAfw"
+      ],
+      [
+       "[37 · Reconciliation and Repair](go:virtue-37)",
+       "Iṣlāḥ"
+      ],
+      [
+       "[38 · Dignified Speech and Presence](go:virtue-38)",
+       "Waqār / Adab al-Lisān"
+      ],
+      [
+       "[39 · Detachment from False Ownership](go:virtue-39)",
+       "Zuhd"
+      ],
+      [
+       "[40 · Return](go:virtue-40)",
+       "Inābah / Tawbah"
+      ]
+     ]
+    }
+   ]
+  },
+  {
    "id": "pattern",
    "sec": "visuals",
    "frm": "Chapter 24 · The Heart Needs Alignment",
@@ -790,16 +1315,16 @@
      "alt": "A heart with four chambers, desire, wealth, validation and power, around one center: God. The words are written out below."
     },
     {
-     "p": "The picture holds those four pulls around one center. The goal is to keep God as the center of our hearts."
+     "p": "The picture holds those four pulls around one center. The goal is to keep God as the center of our hearts. And with that, our hearts find rest."
     },
     {
-     "p": "The outward arrows show how fear, anger, the desire for retribution, pride, and arrogance can draw my attention away from God."
+     "p": "The outward arrows help me notice when a pull begins to govern my choices: anger becoming cruelty, a longing for security becoming miserliness, or the wish to be seen becoming showing off. Those patterns can become diseases of the heart."
     },
     {
-     "p": "The arrows pointing inward show the return through gratitude, humility, forgiveness, service, stewardship, and love for God."
+     "p": "The arrows pointing inward show the return through gratitude, humility, forgiveness, service, stewardship, and love for God. Returning to God through these choices helps form virtue and character."
     },
     {
-     "p": "**When I recognize a pull, I ask: who has the right to occupy this space?**"
+     "p": "When I recognize a pull, I ask: who has the right to occupy this space?"
     },
     {
      "p": "I use this picture during prayer or in a quiet moment. I notice what has pulled my attention away from God, then bring that concern before Him."
@@ -1055,6 +1580,52 @@
    "words": []
   },
   {
+   "id": "journaling",
+   "sec": "frameworks",
+   "frm": "Appendix · Frameworks",
+   "title": "Interactive Journaling",
+   "sum": "Five movements for a journal entry: give thanks, notice what is happening, reflect in conversation, choose an intention, plan your next steps.",
+   "go": "chat",
+   "body": [
+    {
+     "p": "I built my journaling practice into the Entrusted Companion app so I could explore what I wrote alongside the Qur’an and consider a faithful response. These five movements help me carry that reflection into my day:"
+    },
+    {
+     "olist": [
+      "**Give thanks.** Name a few gifts and the people through whom they reached you. Thank God, and consider whom you could thank today.",
+      "**Notice what is happening.** Describe the situation and how you feel. What is pulling at your heart? Be honest about hurt, uncertainty, or joy.",
+      "**Reflect in conversation.** Ask the companion app to help you consider your experience alongside scripture. Follow its references, ask further questions, and notice a virtue to strengthen or a harmful pattern to address.",
+      "**Choose an intention.** With that reflection, name a theme for the day: patience in a difficult conversation, sincerity at work, or gratitude for what is already here. Ask what would please God.",
+      "**Plan your next steps.** Turn the intention and your responsibilities into a manageable to-do list. The companion app can help you organize it. Do what is yours to do, leaving what you cannot control with God."
+     ]
+    },
+    {
+     "p": "You can use a notebook too. The aim is to carry what you notice into how you live, returning to reflect as life unfolds."
+    },
+    {
+     "p": "**Keep learning.** In the companion app, follow the daily journey or listen slowly to the Qur’an, pausing to ask about a verse. Let one thing you learn reach a choice you make today."
+    },
+    {
+     "p": "For questions about religious practice, ask which scholar or tradition an explanation comes from and check the cited source. The companion app can help you explore; a religious ruling needs the authority of the qualified scholar or school you follow. Let the conversation deepen your attention to God and your care for the people around you."
+    }
+   ],
+   "words": []
+  },
+  {
+   "id": "community",
+   "sec": "frameworks",
+   "frm": "Appendix · Frameworks",
+   "title": "Taking Reflection into Community",
+   "sum": "Carrying reflection into the lives of the people around you: your mosque or religious center, events nearby, and giving.",
+   "go": "community",
+   "body": [
+    {
+     "p": "I want reflection to draw my children into the lives of people around them. In the Entrusted Companion app, you can choose a local mosque or religious center for your profile, receive alerts about its events, and ask about activities nearby. You can also find local charities and give through the app, including to your mosque or to eligible zakat recipients. My hope is that this helps us show up, serve, and share what God has entrusted to us."
+    }
+   ],
+   "words": []
+  },
+  {
    "id": "purpose",
    "sec": "frameworks",
    "frm": "Appendix · Frameworks",
@@ -1066,11 +1637,13 @@
      "p": "Writing a purpose statement helps me focus on what God has entrusted to me now. I begin with three lines:"
     },
     {
-     "quote": [
-      "I am an entrusted servant of God.",
-      "I am here to receive what is given, respond faithfully to what is asked, release and entrust what unfolds to Him, and return whenever I drift.",
-      "In this season of my life, I am here to support my family, carry my work with integrity, care for my body as a trust from Him, and share what passes through my hands as love."
-     ]
+     "p": "*I am an entrusted servant of God.*"
+    },
+    {
+     "p": "*I am here to receive what is given, respond faithfully to what is asked, release and entrust what unfolds to Him, and return whenever I drift.*"
+    },
+    {
+     "p": "*In this season of my life, I am here to support my family, carry my work with integrity, care for my body as a trust from Him, and share what passes through my hands as love.*"
     },
     {
      "p": "The lines name my orientation, practice, and present responsibilities. The third can change with my family, work, and capacities without changing whom I belong to."
@@ -1079,7 +1652,7 @@
      "p": "For your own statement, ask: *Who am I answering to? How will I respond faithfully? What has been placed in my hands in this season?*"
     },
     {
-     "p": "Begin with what you understand and revise as life changes. The companion app at [EntrustedLiving.org](https://entrustedliving.org) can help you work through these questions."
+     "p": "Begin with what you understand and revise as life changes. The Entrusted Companion app at [EntrustedLiving.org](https://EntrustedLiving.org) can help you work through these questions."
     }
    ],
    "words": []
@@ -1172,6 +1745,27 @@
      "p": "I also draw on al-Kāfī, an early collection preserving narrations from the Prophet ﷺ and the Imams of his household; on Nahj al-Balāgha, the collected sermons, letters, and sayings of Imam ʿAlī (numbered as in the English edition available at Al-Islam.org; the passages here are accessible renderings rather than that edition's exact English); on Ghurar al-Ḥikam, a twelfth-century collection of sayings attributed to Imam ʿAlī; and on Tanbīh al-Khawāṭir."
     },
     {
+     "p": "On purification of the heart, these are the works I draw from:"
+    },
+    {
+     "p": "**Imam Muḥammad Mawlūd**, [*Maṭharat al-Qulūb (Purification of the Hearts)*](https://bookstore.zaytuna.edu/products/purificationoftheheart). A didactic poem by the Mauritanian scholar from West Africa. I read the poem through Hamza Yusuf’s English translation and commentary below; Mawlūd is its author, and Yusuf its translator and commentator."
+    },
+    {
+     "p": "**Hamza Yusuf,** [*Purification of the Heart: Signs, Symptoms and Cures of the Spiritual Diseases of the Heart*](https://bookstore.zaytuna.edu/products/purificationoftheheart). Translation and commentary on Imam Mawlūd’s Maṭharat al-Qulūb. I draw especially on “Introduction to Purification,” “Envy,” “Heedlessness,” and “The Root of All Diseases of the Heart.”"
+    },
+    {
+     "p": "**Sayyid Muḥammad Ḥusayn Ṭabāṭabāʾī**, [*al-Mīzān: An Exegesis of the Qur’an*](https://al-islam.org/articles/discourse-meaning-disease-heart-sayyid-muhammad-husayn-tabatabai), commentary on Sūrat al-Māʾidah (5:51–54), especially “A Discourse on the Meaning of Disease of Heart.” English translation by Sayyid Saʿeed Akhtar Rizvi, available at Al-Islam.org. This is the source for the discussion of the diseased heart and its return to sincerity and reliance on God."
+    },
+    {
+     "p": "These works arise from distinct Sunni and Shia scholarly traditions. I use their discussions of moral and spiritual formation without treating the traditions as identical. My grouping of forty diseases, their five families, and their connections to the virtues and four chambers are an Entrusted Living synthesis. These lists are not presented by either author in this form."
+    },
+    {
+     "p": "**Curiosity, reflection, and remembrance** ([Chapter 18](ch:18)): Qur’an [6:50](v:6:50); [3:190–191](v:3:190–191). The new passage pairs the invitation to reflect with remembrance of God while contemplating creation."
+    },
+    {
+     "p": "**Dignity, responsibility, and justice** ([Chapter 19](ch:19)): Qur’an [17:70](v:17:70); [49:13](v:49:13); [26:88–89](v:26:88–89); [4:135](v:4:135). These passages inform the reflection on shared human honor, taqwā, the sound heart, and responsibility to stand against injustice."
+    },
+    {
      "p": "**Guardrails and justice** (Chapters [15](ch:15) and [20](ch:20)): Qur’an [5:8](v:5:8); [5:90–91](v:5:90–91); [17:32](v:17:32)."
     },
     {
@@ -1212,6 +1806,7 @@
       "Christopher J. Bryan, Allison Master, and Gregory M. Walton, \"'Helping' Versus 'Being a Helper': Invoking the Self to Increase Helping in Young Children,\" Child Development 85, no. 5 (2014).",
       "Claudia M. Mueller and Carol S. Dweck, \"Praise for Intelligence Can Undermine Children's Motivation and Performance,\" Journal of Personality and Social Psychology 75, no. 1 (1998).",
       "David Brooks, *The Road to Character*, on résumé virtues and eulogy virtues",
+      "Isabel Wilkerson, [*Caste: The Origins of Our Discontents*](https://penguinrandomhousesecondaryeducation.com/book/?isbn=9780593230268) (Random House, 2020). My book-club reading prompted the reflection on inherited hierarchy and shared responsibility in [Chapter 19](ch:19); the Qur’anic application is my own.",
       "Blaise Pascal, *Pensées*, on the restlessness no finite thing can satisfy",
       "Marcus Aurelius, *Meditations*, on our judgments and what lies beyond our control",
       "Ryan Holiday, *The Obstacle Is the Way* (2014), on struggle as the path that forms character",

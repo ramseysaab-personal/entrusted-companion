@@ -21,7 +21,7 @@ function qFindBlock(q) {
     const v = QURAN.map.get(ad[0] + ":" + ad[1]);
     if (!v) return `<p class="empty" id="q-hits">There is no verse ${ad[0]}:${ad[1]}.</p>`;
     return `<section class="card fcol" id="q-hits" style="gap:8px"><p class="kick">Qur’an ${v[0]}:${v[1]} · ${esc((sName(v[0]) || [])[2] || "")}</p><p lang="ar" dir="rtl" class="arv">${esc(v[2])}</p><p class="ven">${esc(v[3])}</p>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sp" data-act="goverse" data-r="${v[0]}:${v[1]}">Open it in the surah</button><button class="btn sec sp" data-act="explore" data-r="${v[0]}:${v[1]}" id="q-hit-x">Scholar Review (Tafsir)</button></div></section>`;
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sp" data-act="goverse" data-r="${v[0]}:${v[1]}">Open it in the surah</button></div><div class="chips" id="q-hit-t">${tafsirChips(v[0], v[1])}</div></section>`;
   }
   if (q.length < 3 || /^\d+$/.test(q)) return "";
   if (QF.key !== q) { QF = { key: q, hits: null, n: 0, Q: null }; qFindRun(q, back); }
@@ -85,6 +85,7 @@ function viewStudy(n) {
       ${x.rem ? `<p class="small"><b style="color:var(--ol800)">Words to carry:</b> ${esc(x.rem)}</p>` : ""}
       ${rec ? `<button class="pcard" data-act="rec-open" data-id="${rec.id}" style="border:0;background:none;text-align:left;font:inherit;width:100%;cursor:pointer"><span style="color:var(--ol600)">${svg("beads", 20)}</span><span class="sp"><span class="muted small">Guided remembrance</span><span class="pl">${esc(rec.name)}</span></span>${svg("play", 16)}</button>` : ""}
     </div></section>
+  ${typeof studyDiseases === "function" ? studyDiseases(x) : ""}
   <section class="card fcol"><h2>Reflect on ${esc(x.name.split(" (")[0])}</h2><p class="muted">Write what this surah stirs in you, or ask your Companion about it.</p>
     <div class="chips">${studyPrompts(x).map(p => `<button class="chip" data-act="ctx-write" data-kind="study" data-n="${x.surah}" data-p="${esc(p)}">${esc(p.replace(/[:…]?\s*$/, "…"))}</button>`).join("")}</div>
     <button class="btn" data-act="ctx-write" data-kind="study" data-n="${x.surah}" data-p="">Write a reflection</button></section>
@@ -121,6 +122,11 @@ function verseLinks(s, a) {
   (ix.q || []).forEach(id => { const x = KB.study.find(y => y.id === id) || KB.duas.find(y => y.id === id); if (x && x.surah && x.surah !== s) out.push(`<a class="chip" href="#study-${x.surah}">Study · ${esc(x.name.split(" (")[0])}</a>`); });
   return out.length ? `<div class="chips vl">${out.join("")}</div>` : "";
 }
+/* a verse a disease lesson opens carries a link to that lesson, whether or not anything else in the app points to the verse */
+function verseLinksAll(s, a) {
+  const d = typeof verseDiseases === "function" ? verseDiseases(s, a) : "", l = verseLinks(s, a);
+  return d ? (l ? l.replace(/<\/div>$/, d + "</div>") : `<div class="chips vl">${d}</div>`) : l;
+}
 function viewSurah(n) {
   if (!QURAN || !KB) { Promise.all([loadQuran(), kbReady]).then(() => { if (route() === "surah-" + n) render(); }); return `<p class="muted dots">Opening the surah</p>`; }
   const s = sName(n); if (!s) return `<p class="empty">There are 114 surahs.</p>`;
@@ -138,8 +144,8 @@ function viewSurah(n) {
       <button class="ib sm" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="" aria-label="Reflect on verse ${v[1]}">${svg("chat", 16)}</button>${vBtn(n, v[1])}</div>
     <p lang="ar" dir="rtl" class="arv">${esc(v[2])}</p>
     <p class="ven">${esc(v[3])}</p>${typeof qidNote === "function" ? qidNote(n, v[1]) : ""}
-    ${verseLinks(n, v[1])}
-    <div class="chips"><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="What this verse asks of me today: ">Reflect</button><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="My question about this verse: ">Ask</button><button class="chip out" data-act="explore" data-r="${n}:${v[1]}" aria-label="Scholar Review, tafsir, of verse ${v[1]}">Scholar Review (Tafsir)</button></div></article>`).join("")}</div>
+    ${verseLinksAll(n, v[1])}
+    <div class="chips"><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="What this verse asks of me today: ">Reflect</button><button class="chip" data-act="ctx-write" data-kind="verse" data-r="${n}:${v[1]}" data-p="My question about this verse: ">Ask</button>${tafsirChips(n, v[1])}</div></article>`).join("")}</div>
   ${arrows}
   <p class="note">Recitation: ${esc((RECITERS.find(r => r[0] === reciter()) || [])[1])}, via EveryAyah. ${QURAN && /Quran Foundation/.test(QURAN.source || "") ? "Qur’an text and Saheeh International translation from Quran Foundation." : "English: Saheeh International."}</p>`;
 }
@@ -185,6 +191,9 @@ function qBar() {
 /* ---------- smart Chat: the center button knows where you are ---------- */
 function ctxFor(r) {
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => x.n === +r.slice(7)); if (v) return { kind: "virtue", n: v.n, label: `Virtue ${v.n} · ${v.en} · ${v.ar}`, text: v.def, prompts: [`Where ${v.en.toLowerCase()} showed up in my day: `, `Where I’m struggling to live ${v.en.toLowerCase()}: `, `A question about ${v.en.toLowerCase()}: `] }; }
+  if (r.startsWith("disease-") && typeof disById === "function") { const d = disById(r.slice(8)); if (d) return { kind: "disease", n: d.id, label: `Diseases of the Heart · ${d.no} · ${d.en} · ${d.ar}`, text: d.care.meaning + " Not this: " + d.care.not, prompts: ["A moment when I recognized this in myself: ", `My question about ${d.en.toLowerCase()}: `, d.question + " "] }; }
+  if (r === "sound-heart" && typeof DIS !== "undefined" && DIS) return { kind: "sound", label: "The Sound Heart · Qalb salīm", text: DIS.sound.def, prompts: ["One moment from today, and the heart I brought to it: ", "A question about the sound heart: ", DIS.sound.question + " "] };
+  if (r === "diseases") return { kind: "sound", label: "The Forty Diseases of the Heart", text: "", prompts: ["A pattern I want to look at honestly: ", "A question about the diseases of the heart: "] };
   if (r.startsWith("truth-")) { const t = TRUTHS.find(x => +x.number === +r.slice(6)); if (t) return { kind: "truth", n: +t.number, label: `Truth ${t.number} · ${t.title}`, text: t.subtitle, prompts: [`Where I lived “${t.title}” today: `, "Where I drifted from it: ", "Help me understand this truth: "] }; }
   if (r.startsWith("study-")) { const x = studyBySurah(+r.slice(6)); if (x) return { kind: "study", n: x.surah, label: `Studying ${x.name}`, text: firstSentences(x.summary, 2), prompts: studyPrompts(x) }; }
   if (r.startsWith("surah-")) { const n = +r.slice(6); const a = S.qa && S.qa.s === n ? S.qa.a : S.vsel && S.vsel.s === n ? S.vsel.a : null; if (a) return verseCtx(n, a); const s = sName(n); if (s) return { kind: "surah", n, label: `Reading ${s[2]}`, text: s[3], prompts: [`What ${s[2]} is stirring in me: `, "A question about this surah: "] }; }
@@ -209,6 +218,8 @@ function ctxLine(e) {
   if (c.kind === "verse") s += " Connect their words to this verse: what it asks of them, the virtue it forms, and one faithful response within Entrusted Living. Use get_verses for neighboring verses if context helps.";
   if (c.note && c.note.length) s += "\nREAD IN CONTEXT (the Entrusted team's summary of scholarly readings for this verse; explain honestly, never use the verse to justify harm): " + c.note.map(n => `${n.title}: ${n.note} Guidance: ${n.guide}`).join(" ");
   if (c.kind === "study" || c.kind === "surah") s += " Ground your reply in this surah.";
+  if (c.kind === "disease") s += " This is a lesson from the Forty Diseases of the Heart, which the person opened to examine their own choices. Listen first. Never tell them they have this disease and never classify their heart; a feeling, a fear, grief, an unwanted thought or a diagnosis is not a spiritual fault. Help them see what they are choosing to feed, offer the virtues that answer it, and one proportionate faithful response, with repair where harm was done. If there is any sign of danger, abuse, addiction, disordered eating or persistent distress, safety and qualified human help come first.";
+  if (c.kind === "sound") s += " They are reflecting on the sound heart (qalb salīm, Qur’an 26:88–89): the heart turned faithfully toward God, formed through intention, action, repentance and repair. It is not a score and nobody can certify it; speak of it as a hope carried by God’s mercy.";
   if (e.notes && e.notes.length) s += "\nThey are listening to a recitation and keeping a notepad. Their notes so far (time in the recording, verse if marked): " + e.notes.slice(-12).map(m => `[${mmss(m.t)}${m.a ? ", " + e.session + ":" + m.a : ""}] ${m.text}`).join(" | ") + "\nIf they mark a verse, use get_verses for its exact text. Keep replies short; they want to return to listening.";
   return s;
 }

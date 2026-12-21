@@ -9,7 +9,7 @@ for x in days:
     for s in x["segments"]:
         m=re.search(r"Chapter (\d+):\s*(.*?)\\?$",s["title"])
         if m: ch2day[int(m.group(1))]=x["day"]; chtitle[int(m.group(1))]=m.group(2).strip("\\ ")
-heads=[(m.start(),int(m.group(1))) for m in re.finditer(r"^#+\s*\**\s*Chapter\s+(\d+)[^\n]*",t,re.M)]
+heads=[(m.start(),int(m.group(1))) for m in re.finditer(r"^#+\s*\**\s*(?:Day\s+\d+\s+—\s+)?Chapter\s+(\d+)[^\n]*",t,re.M)]
 last={}
 for pos,n in heads: last[n]=pos
 order=sorted(last.items(), key=lambda kv: kv[1]); endall=t.index("# **Closing Prayer**")

@@ -34,7 +34,7 @@ for v in virtues:
     v.update({"ar": l["ar"], "en": l["en"], "fam": l["family"], "def": l["def"], "counterfeit": plain(l["counterfeit"]), "opposite": plain(l["opposite"]),
               "practice": plain(l["practice"]), "question": l["question"], "life": plain(l["life"][0])})
     v["lesson"] = {"god": l["god"] if isinstance(l["god"], list) else [l["god"]], "life": l["life"], "mine": l.get("mine"), "line": l.get("line", ""),
-                   "wisdom": l["wisdom"], "book": l.get("book", [])}
+                   "wisdom": l["wisdom"], "book": l.get("book", []), "more": l.get("more", [])}   # "more": the rest of a definition that runs past its first paragraph
 # "Go deeper" on a virtue page: one lesson a line, each with a link, in six parts.
 #   Torah, Psalms and Gospel: read from the "Bible & Torah" cell of the Virtues tab (one passage a line, "Reference — lesson").
 #   Classics, Christian voices, modern psychology, Islamic psychology: the "Go deeper" tab (one row a lesson; the sheet builds the link from the Wikipedia title).

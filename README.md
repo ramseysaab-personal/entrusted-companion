@@ -110,7 +110,48 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - **Writing to the sheet.** On December 19 the Sheets connector could read the master but refused every change ("Permission denied for document"), and could not open files made with the Drive connector. What worked: build an .xlsx here, upload it with Drive `create_file` (`disableConversionToGoogleType: true`), then in Chrome open the master, File → Import → paste the file's link → **Insert new sheet(s)** (never "Replace spreadsheet"), copy and paste values only where an existing tab changes, delete the helper tabs, and read everything back with the Sheets connector to compare.
 - Check: `test/e2e/shot50.py` (57 checks on the preview: phone, desktop and a reader whose profile includes the Bible).
 
+## December 21: Diseases of the Heart, the Sound Heart, two tafsir links, and the revised book
+
+What changed in this session, in the order Ramsey asked for it. Checked by `test/e2e/shot52.py` (234 checks, phone and desktop) and `npm run test:tafsir` (45).
+
+**Tasbīḥ counter (`src/views_tasbih.js`).** At one hundred the three counts go back to zero by themselves and the first word is ready again (`tzRenew`, about a second after the hundredth bead; a tap in that second starts the new round and is counted). "Completed twice today" keeps the tally; the beads keep adding to the day's total. "Count it again" is gone. "Reset word" and "Start over" are two small buttons in the card's first line, above the circle, so they are in view without scrolling; the explaining sentence shows only until the first tap.
+
+**Community (`src/views_community.js`, `views_centers.js`).**
+- The section is "My primary mosque or religious center" (`cFull()`; "church or religious center" and "synagogue or religious center" for those faiths). The Profile card uses the same words.
+- The chooser is one function, `centerChooser()`: the nearest places from the directory, its search, "add yours by hand". The top of Community uses it, and so does the welcome.
+- **The welcome has a fifth step**, straight after the location: "Your primary mosque or religious center", with the places nearest the location just given. It can be left for later ("Finish and choose later").
+- **Donate.** In Give to charity the member's own mosque has a green button, "Donate to <name>", with a line saying it opens that mosque's own donation page in a new tab. Every "Give" chip that opens a donation page now reads "Donate", with a heart.
+- **The question the chat opens with** (`localPrompt`, `givePrompt`) is written from the profile: it names the member's primary mosque and its address, and asks to start there.
+
+**Scholar Review (Tafsir) is out of the app.** Ramsey is still building the Tafsir database. The panel, its three tabs, the list of passages on the virtue page and the stored works in the study guide are removed (`src/views_explore.js` is deleted). In their place every verse has two links (`tafsirChips` in `src/views_tafsir.js`):
+- **Sunni Tafsir** opens Ibn Kathir on that verse on Quran.com: `https://quran.com/<surah>/<verse>/tafsirs/en-tafisr-ibn-kathir` ("tafisr" is Quran.com's own spelling).
+- **Shia Tafsir** opens the page of al-Mīzān that covers that verse on almizan.org. al-Mīzān is published in pages of several verses (594 pages for the whole Qur'an), so the app carries the page list: `MIZAN` in `src/views_tafsir.js`, read from almizan.org's own site map on Dec 21 2026 and kept in full in `src/content/almizan_pages.txt`. `test/tafsir/links.test.mjs` checks that the pages cover all 6,236 verses exactly once and that all 517 addresses in the research match what the app builds. If almizan.org regroups its pages, refresh that file and the string.
+- The links are on every verse in the reader, on a verse found by its address, and under "From the scholars" in a study guide (which keeps a scholar's opening lines from the Quran Foundation API, as before December 19).
+- **The server module is untouched** (`tafsir/`, its tables, gates, sync and the admin section). Nothing in the member app calls it now, so the four `TAFSIR_…` flags change nothing a member sees. An old link ending `~x3:159.analysis` opens its surah.
+
+**A verse named anywhere opens in the reader.** `data-act="verse"` (every "(2:286)" in a lesson, a truth, the appendix, a reply) now calls `openVerse`: the surah opens at that verse, where it can be read line by line, heard, saved, reflected on and followed to its tafsir. Back returns to the page. The small sheet that used to open over the page is gone.
+
+**Folders (`src/views_folders.js`).** The Qur'an folder opens the My Qur'an tab (`#quran-my`; the old `#folder-quran` shows the same). The group is "Reading, Reflections, Questions and Bookmarks". "Diseases of the Heart" is a standard folder right under Virtues.
+
+**The Virtues module has two tabs** (`VIRT_SEG`): Entrusted Virtues (`#virtues`) and Diseases of the Heart (`#diseases`). All of it is in `src/views_diseases.js`.
+- **The Sound Heart** (`#sound-heart`) is the first card of both tabs. Its page comes from the master sheet's "Sound Heart entry" tab (SH01; it is not a forty-first virtue): the three verses set out from the Qur'an, the counterfeit and the opposite, the practice and the question, and where the book speaks of it.
+- **The list**: "Before the forty" and "How to read a lesson" word for word, five families (each the mirror of a family of virtues), forty lessons in reading order, and "Forty Lessons in Forty Days" with its worked example and prayer.
+- **A lesson** (`#disease-D01` … `D40`, always by ID): the imagined inner voice, the sheet's meaning and its boundary ("Do not mistake this for it"), the seven parts of Astra's lesson word for word, the virtues that answer it (from the sheet's link table, by role), the verse it rests on, the audited report and research note, and the book's chapters. It can be pinned, saved, filed, shared, rated, searched, reflected on and asked about, exactly like a virtue. `profile.dseen` and `profile.dlast` keep what was opened.
+- **Links both ways**: a virtue page lists the diseases it answers; a verse a lesson opens carries a "Lesson" chip in the reader; a study guide names the lessons that open its verses and the patterns its study virtue answers; Days 4, 6 and 7 of the book have "The heart in this day's reading"; Search finds diseases beside virtues (filter "Virtues and diseases"), by the app's label or the book's short name; the Companion can offer `[[disease:D29]]` and `[[page:sound-heart]]`.
+- **Where the words come from.** `python3 src/import_disease_doc.py <the Google Doc as Markdown>` copies Astra's study edition into `src/content/disease_lessons.json`, word for word. `python3 src/build_kbtabs.py <the master sheet as .xlsx>` refreshes `src/content/kb/knowledge_base_tabs.json` (every tab, cell for cell). `python3 src/build_diseases.py` joins the two into `public/data/diseases.json`.
+- **The sheet's rules are kept** ("Read Me Diseases", "App Integration"): diseases are joined to virtues only through "Virtue Disease Links"; psychology and hadith notes come only from "Reviewed References" rows with App allowed = TRUE (74 notes; research-only and retired wording is never read); no score, rank, streak or completion target; the Companion is told never to say which disease a person has, to offer a lesson only when the person names the pattern, and to put safety and qualified care first.
+
+**The revised book (draft of December 20).** Save the Google Doc as `MANUSCRIPT.md` at the top of the repository (never committed), then:
+- `python3 src/build_book.py` rebuilds `public/data/book.json` (the passages Search and "Ask the book" read). New.
+- `python3 src/build_dayrefs.py` rebuilds the verses each chapter cites; paste `src/content/day_refs.json` into `DAY_REFS` in `src/views_refs.js`. It now recognizes "Day 4 — Chapter 11" headings.
+- `python3 src/build_appendix.py MANUSCRIPT.md src/content/appendix_pages.json` rebuilds the Appendix pages. It now reads Google Docs' own Markdown.
+- `src/appendix.txt` (the glossary's source) is the appendix as plain text.
+- **New Appendix pages**: The Forty Entrusted Virtues and The Forty Diseases of the Heart (the two one-page pictures, each name opening its lesson), When a Pull Becomes a Disease, Interactive Journaling, Taking Reflection into Community. Seven glossary terms are new. 23 pages in all.
+- The audiobook timings (`src/content/reading_days.json`) were **not** changed: the draft's reading guide lists new lengths, but the recordings in the app are the earlier ones.
+
 ## Scholar Review (Tafsir): the redesign of December 19 (sixth session)
+
+**Removed from the app on December 21 (see the section above). This section and the next are kept as the record of the server module, which still stands, and of the panel if it returns.**
 
 Ramsey tried 3:159 in the private preview and asked for a simpler screen. This section replaces what the next section says about the panel's look; the server, the tables and the gates in that section are unchanged.
 
@@ -186,8 +227,8 @@ Built from the Tafsir master's own instructions (Claude Prompt, v3.1). **Every f
 `#appendix` (`src/views_appendix.js`) replaces the Glossary screen; `#glossary` still opens it. Four parts:
 
 - **Glossary**: as before, each term opens in place.
-- **Visuals**: the six of the book's "Visuals and Charts", the Seven Truths page, and the five pictures inside the chapters (6, 11, 24, 25, 27).
-- **Frameworks**: The Whole Book in One Movement, Write Your Entrusted Purpose Statement, The Five Stages of Awakening to Reality.
+- **Visuals**: the eight of the book's "Visuals and Charts" (two added Dec 21: The Forty Diseases of the Heart, When a Pull Becomes a Disease), the Seven Truths page, and the six pictures inside the chapters (6, 11, 12, 24, 25, 27).
+- **Frameworks**: The Whole Book in One Movement, Interactive Journaling, Taking Reflection into Community, Write Your Entrusted Purpose Statement, The Five Stages of Awakening to Reality.
 - **Sources**: A Note on Sources and Traditions, The Islamic sources I draw from, Other writers and voices; and a link to the Glossary's People and Sources.
 
 Each visual, framework and source has its own page (`#ap-<id>`) with the pin, folder and save icons, feedback and share, "Ask your Companion about this" (the page travels with the question), and a link to its chapter.
@@ -197,7 +238,7 @@ Each visual, framework and source has its own page (`#ap-<id>`) with the pin, fo
 - **Tables.** A real table on a wide screen. On a phone each row becomes a small block with the column names above the values.
 - **Search.** The "Appendix" filter finds pages by title and by the words inside them, with the glossary terms after.
 - **The Companion** is told the list of pages and what each picture says (`apCorpus`), and can end a reply with `[[page:<id>]]`, which the app turns into a button.
-- **Left out on purpose:** the "Forty Entrusted Virtues" picture in Chapter 12 (it has the old numbering and "Racing to the Good"; the Virtues screen is the list), and two citations in "Other writers and voices" whose titles name what the app never draws on (a BMJ study with "Yoga Mantras" in its title, and the NCCIH page "Meditation and Mindfulness"). `src/build.py` stops if an appendix page carries a name from the `BANNED` list in `src/build_kb.py`.
+- **Left out on purpose:** two citations in "Other writers and voices" whose titles name what the app never draws on. (The Chapter 12 "Forty Entrusted Virtues" picture was left out until December 21, when Ramsey sent the redrawn page; its words are written out from the app's own names, so virtue 27 reads "Racing to do Good" there even though the picture prints "Racing to Do Good".)
 
 ## Search (December 16)
 
@@ -236,7 +277,7 @@ Each visual, framework and source has its own page (`#ap-<id>`) with the pin, fo
 - The folder button in the header (right of Search) opens Folders (`src/views_folders.js`).
 - Standard folders cannot be changed and are worked out from what already exists:
   - My Life: Journal Entries, My Gratitude Lists (journal step 2), Self-Awareness (steps 3 and 4), My Tasks (step 5, with finished ones), My Intentions, My Media and Images (every picture, linked to its entry), My Streaks and Prayer Beads (a link to the streaks page, `#streaks`), and last, My Pins: everything pinned anywhere in the app: chats, pages and verses.
-  - Reflections, Questions and Bookmarks: Qur'an, Entrusted Book, Virtues, Prayers, Remembrance, and Meditations, My Community and Events, Giving and Charity. A chat lands here from the page it was written on (`fDomain`): a Community search under My Community and Events, a giving chat under Giving and Charity. Saved campaigns, places and parts of Community land in the same two folders; saved appendix pages land in Entrusted Book.
+  - Reading, Reflections, Questions and Bookmarks: Qur'an (opens My Qur'an), Entrusted Book, Virtues, Diseases of the Heart, Prayers, Remembrance, and Meditations, My Community and Events, Giving and Charity. A chat lands here from the page it was written on (`fDomain`): a Community search under My Community and Events, a giving chat under Giving and Charity. Saved campaigns, places and parts of Community land in the same two folders; saved appendix pages land in Entrusted Book.
 - My Folders: Saved for Later, the person's own folders, Archived Chats.
   - A chat sits in one folder at a time (`e.folder`). File it from the folder icon under a reply, the "Add to folder" button on the entry card, the three-dot menu, or the folder button in the New entry box.
   - Folders can be renamed, pinned, deleted (their chats are kept) and ordered by last filed or by hand.

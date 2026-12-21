@@ -24,7 +24,7 @@ async def run(b, name, vp):
     await go("#search"); await pg.click("[data-act=s-filter][data-f=centers]"); await pg.wait_for_timeout(1500); await pg.fill("#s-q", "dearborn"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(1500)
     n = await J("document.querySelectorAll('#view a.res[href^=\"#center-\"]').length"); check(name, "centers found in Search", n > 3, str(n)); await pg.click("#view a.res[href^='#center-']"); await pg.wait_for_timeout(1200)
     t = await J(T + "(document.querySelector('#view'))"); check(name, "a center page", "Ask a question about it" in t and "Make this my primary mosque" in t, t[:200]); await wide("a center page")
-    await go("#appendix-visuals"); check(name, "appendix visuals", await J("document.querySelectorAll('#view a.aprow').length") == 12); await wide("Appendix")
+    await go("#appendix-visuals"); check(name, "appendix visuals", await J("document.querySelectorAll('#view a.aprow').length") == 15); await wide("Appendix")
     await go("#ap-equation", 1500); check(name, "the picture loads beside the page", await J("(i=>!!i&&i.complete&&i.naturalWidth>0)(document.querySelector('.apimg img'))")); await wide("a visual"); await pg.screenshot(path=f"shots/pv_equation_{name}.png")
     await go("#appendix-sources"); await pg.click("[data-act=ap-people]"); await pg.wait_for_timeout(900); check(name, "People and sources opens the glossary at that part", await J("location.hash==='#appendix'&&(r=>r.top<300&&r.top>-5)(document.querySelector('#gl-people-and-sources').getBoundingClientRect())"), str(await J("(e=>e?e.getBoundingClientRect().top:'missing')(document.querySelector('#gl-people-and-sources'))")))
     # Dec 19 (later): Continue Reading, My Qur'an and streaks need no server
@@ -48,6 +48,18 @@ async def run(b, name, vp):
     await go("#profile", 1200); check(name, "the taps were counted as prayer beads", await J("document.querySelector('#bd-now b').innerText") == "33" and await J("document.querySelectorAll('#my-streaks .st3 > *').length") == 6, (await J("document.querySelector('#my-streaks').innerText"))[:200]); await pg.screenshot(path=f"shots/pv_profile_beads_{name}.png")
     await go("#folders", 900); check(name, "My Streaks is in Folders", await J("!!document.querySelector('section[aria-label=\"My Life\"] a[href=\"#streaks\"]')"))
     await go("#study-2", 1200); check(name, "no In a real moment in a study guide", "real moment" not in (await J(T + "(document.querySelector('#view'))")).lower())
+    # Dec 21: Diseases of the Heart, the Sound Heart and the two tafsir links need no server
+    V = T + "(document.querySelector('#view'))"
+    await go("#virtues", 2500); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim())"); check(name, "Dec 21: Virtues has its two tabs and the Sound Heart card", tabs == ["Entrusted Virtues", "Diseases of the Heart"] and "One heart being formed before God." in await J(T + "(document.querySelector('#sound-card'))"), str(tabs))
+    await go("#diseases", 2000); check(name, "Dec 21: forty lessons in five families", await J("[document.querySelectorAll('.dfam').length,document.querySelectorAll('.dfam a.day').length]") == [5, 40]); await wide("Diseases of the Heart"); await pg.screenshot(path=f"shots/pv_diseases_{name}.png")
+    await go("#disease-D29", 2500); t = await J(V); check(name, "Dec 21: a lesson opens with its verse set out", "Envy" in t and "An imagined inner voice" in t and "THE COUNTERFEIT" in t.upper() and await J("(q=>!!q&&q.innerText.length>40)(document.querySelector('#d-quran q'))"), t[:200]); await wide("a disease page")
+    await go("#sound-heart", 2500); t = await J(V); check(name, "Dec 21: the Sound Heart page", "Qalb salīm" in t and await J("[...document.querySelectorAll('.dvq q')].every(q=>q.innerText.length>20)") and await J("document.querySelectorAll('.dvq').length") == 3)
+    await go("#surah-2", 3500); L = await J("[...document.querySelectorAll('#v-2-128 a.tfl')].map(a=>a.href)"); check(name, "Dec 21: two tafsir links on a verse, no Scholar Review", L == ["https://quran.com/2/128/tafsirs/en-tafisr-ibn-kathir", "https://almizan.org/chapter-2-al-baqarah/verses-125-129"] and "Scholar Review" not in await J(V), str(L))
+    await go("#folders", 1200); t = await J(V); check(name, "Dec 21: Folders has the new group name and the Diseases folder", "READING, REFLECTIONS, QUESTIONS AND BOOKMARKS" in t.upper() and "Diseases of the Heart" in t)
+    await go("#ap-forty-diseases", 2000); check(name, "Dec 21: the one-page picture loads beside the page", await J("(i=>!!i&&i.complete&&i.naturalWidth===1500)(document.querySelector('.apfig img'))") and await J("document.querySelectorAll('.apwords a[href^=\"#disease-D\"]').length") == 40)
+    await go("#tasbih", 2000); await J("Object.keys(localStorage).filter(k=>k.startsWith('entrusted-tasbih')).forEach(k=>localStorage.removeItem(k))"); await pg.reload(); await pg.wait_for_timeout(3500); await go("#tasbih", 1500)
+    for i in range(100): await pg.click("#tz-card .counter"); await pg.wait_for_timeout(15)
+    await pg.wait_for_timeout(1600); t = await J(T + "(document.querySelector('#tz-card'))"); check(name, "Dec 21: the counter begins again by itself at one hundred", "One hundred. The Tasbīḥ of Fāṭimah is complete." in t and t.count("0 of 33") == 2, t[-200:])
     check(name, "no page errors", not errs, str(errs)); await ctx.close()
 async def main():
     os.makedirs("shots", exist_ok=True)

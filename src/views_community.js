@@ -7,6 +7,8 @@ var cOn = () => /^community(-|$)/.test(route());
 var cFaith = () => persona().faith || "";
 var cWord = () => ({ muslim: "mosque", christian: "church", jewish: "synagogue" })[cFaith()] || "place of worship";
 var cPl = () => ({ muslim: "mosques", christian: "churches", jewish: "synagogues" })[cFaith()] || "places of worship";
+/* the name of the section and of the choice ("My primary mosque or religious center"): Ramsey, Dec 21 2026 */
+var cFull = () => ({ muslim: "mosque or religious center", christian: "church or religious center", jewish: "synagogue or religious center" })[cFaith()] || (cFaith() ? "place of worship or religious center" : "mosque or religious center");
 var cWords = () => ({ muslim: "mosques and Islamic centers", christian: "churches", jewish: "synagogues" })[cFaith()] || "places of worship";
 var cNear = () => { const l = S.profile.loc; return l ? [l.name, l.admin1 && l.admin1 !== l.name ? l.admin1 : ""].filter(Boolean).join(", ") : ""; };
 var cLoc = () => { const l = S.profile.loc || {}; return { name: l.name || "", admin1: l.admin1 || "", country: l.country || "", cc: l.cc || l.country_code || "", tz: placeTZ(l) }; };
@@ -28,7 +30,7 @@ function loadCenters() {
       CENTERS = d.rows.map(r => ({ id: r[0], name: r[1], alt: r[2], city: r[3], region: r[4], cc: r[5], kind: T[r[6]] || "", lat: r[7], lng: r[8], street: r[9], postal: r[10], website: r[11], phone: r[12], donate: r[13], events: r[14], email: r[15] || "",
         n: cFold(r[1]), a: cFold(r[2]), key: cFold([r[1], r[2], r[3], r[4], r[5] === "US" ? US_ST[r[4]] || "" : ""].join(" ")) }));
     } catch (e) { CENTERS = []; }
-    CENTERS_BUSY = null; if (cOn() || /^center-/.test(route()) || (route() === "search" && S.sf === "centers" && !S.sq)) render();
+    CENTERS_BUSY = null; if ($("#onb") && typeof renderWelcome === "function") renderWelcome(); if (cOn() || /^center-/.test(route()) || (route() === "search" && S.sf === "centers" && !S.sq)) render();
     return CENTERS;
   })());
 }
@@ -89,29 +91,33 @@ function wireCommunity() {
 function centerCard() {
   const c = S.profile.center, w = cWord();
   if (c && c.name && !COMM.form) {
-    return `<section class="card fcol csec" id="center" style="gap:10px"><div class="row" style="align-items:center;gap:4px"><p class="kick sp">My primary ${esc(w)}</p>${markIcons("community-center", " sm")}</div>
+    return `<section class="card fcol csec" id="center" style="gap:10px"><div class="row" style="align-items:center;gap:4px"><p class="kick sp">My primary ${esc(cFull())}</p>${markIcons("community-center", " sm")}</div>
       <div><span class="serif" style="display:block;font-size:24px;line-height:1.2;color:var(--ink)">${esc(c.name)}</span>${c.address ? `<span class="muted small" style="display:block;margin-top:2px">${esc(c.address)}</span>` : ""}</div>
       <div class="chips">${placeChips(c)}<button class="chip out" data-act="comm-change">Change</button></div>
       ${centerInfoBox(c, true)}</section>`;
   }
   const keep = S.profile.center && COMM.form ? `<button class="mini" data-act="comm-cancel" style="align-self:flex-start">Keep ${esc(S.profile.center.name)}</button>` : "";
+  return `<section class="card fcol" id="center" style="gap:10px"><div><p class="kick">My primary ${esc(cFull())}</p>
+    <p style="margin-top:4px">Choose the ${esc(cFull())} you belong to, or want to belong to. It stays at the top of this page with its directions, programs and events.</p></div>
+    ${centerChooser()}
+    ${keep}</section>`;
+}
+/* The chooser itself, used at the top of Community and as the last step of the welcome (after the location):
+   the directory's nearest places and its search for a Muslim reader, the map service's search for others,
+   and "add yours by hand" when nothing is found. */
+function centerChooser() {
+  const w = cWord();
   if (cKB()) {
-    if (!CENTERS) return `<section class="card fcol" id="center" style="gap:10px"><p class="kick">My primary ${esc(w)}</p><p class="muted dots">Opening the directory</p>${keep}</section>`;
+    if (!CENTERS) { loadCenters(); return `<p class="muted dots">Opening the directory</p>`; }
     const near = centersNear(), here = cNear();
-    return `<section class="card fcol" id="center" style="gap:10px"><div><p class="kick">My primary ${esc(w)}</p>
-      <p style="margin-top:4px">Choose the ${esc(w)} you belong to, or want to belong to. It stays at the top of this page with its directions, programs and events.</p></div>
-      ${CENTERS.length ? `${near.length ? `<div><p class="muted small" style="margin-bottom:2px">Near ${esc(S.profile.loc.name || here)}</p>${near.map(centerRow).join("")}</div>` : cHere() ? `<p class="muted small">No ${esc(w)} is listed within 25 miles of ${esc(S.profile.loc.name || here)}. Search for yours below.</p>` : `<p class="muted small"><a class="vref" href="#place">Add your location</a> to see the ones near you, or search below.</p>`}
+    return `${CENTERS.length ? `${near.length ? `<div><p class="muted small" style="margin-bottom:2px">Near ${esc(S.profile.loc.name || here)}</p>${near.map(centerRow).join("")}</div>` : cHere() ? `<p class="muted small">No ${esc(w)} is listed within 25 miles of ${esc(S.profile.loc.name || here)}. Search for yours below.</p>` : `<p class="muted small"><a class="vref" href="#place">Add your location</a> to see the ones near you, or search below.</p>`}
       <input id="comm-q" class="search" type="search" placeholder="Search by name or city" autocomplete="off" aria-label="Search for a ${esc(w)} by name or city" value="${esc(COMM.q || "")}">
-      <div id="comm-res" class="fcol" style="gap:6px" aria-live="polite">${centerResults()}</div>` : `<p class="muted small">The directory couldn’t be opened just now. You can add yours here.</p>${manualForm("")}`}
-      ${keep}</section>`;
+      <div id="comm-res" class="fcol" style="gap:6px" aria-live="polite">${centerResults()}</div>` : `<p class="muted small">The directory couldn’t be opened just now. You can add yours here.</p>${manualForm("")}`}`;
   }
   const res = COMM.res;
-  return `<section class="card fcol" id="center" style="gap:10px"><div><p class="kick">My primary ${esc(w)}</p>
-    <p style="margin-top:4px">Choose the ${esc(w)} you belong to, or want to belong to. It stays at the top of this page with its directions, programs and events.</p></div>
-    ${window.APP_PLATFORM ? `<form class="row" data-act="comm-search" onsubmit="return false" style="gap:8px"><input id="comm-q" class="search sp" type="search" placeholder="Its name or address" autocomplete="off" aria-label="Find your ${esc(w)} by name or address"><button class="btn" type="button" data-act="comm-search" style="flex:none">${COMM.busy === "search" ? "Searching…" : "Search"}</button></form>` : ""}
+  return `${window.APP_PLATFORM ? `<form class="row" data-act="comm-search" onsubmit="return false" style="gap:8px"><input id="comm-q" class="search sp" type="search" placeholder="Its name or address" autocomplete="off" aria-label="Find your ${esc(w)} by name or address"><button class="btn" type="button" data-act="comm-search" style="flex:none">${COMM.busy === "search" ? "Searching…" : "Search"}</button></form>` : ""}
     ${res && res.length ? `<div>${res.map((p, i) => `<button class="res" data-act="comm-pick" data-i="${i}" style="width:100%;text-align:left"><span class="t">${esc(p.name)}</span><span class="x">${esc([p.address, p.kind].filter(Boolean).join(" · "))}</span></button>`).join("")}</div>` : ""}
-    ${!window.APP_PLATFORM || (res && !res.length) ? `${res ? `<p class="muted small">${esc(COMM.msg || "Nothing was found under that name. Try the street address, or add yours here.")}</p>` : ""}${manualForm("")}` : ""}
-    ${keep}</section>`;
+    ${!window.APP_PLATFORM || (res && !res.length) ? `${res ? `<p class="muted small">${esc(COMM.msg || "Nothing was found under that name. Try the street address, or add yours here.")}</p>` : ""}${manualForm("")}` : ""}`;
 }
 function placeFacts(p) {
   const row = (k, v) => v ? `<p class="small"><b style="color:var(--ink)">${k}</b> ${v}</p>` : "";
@@ -129,9 +135,13 @@ function newsSection() {
 }
 
 /* ---------- 3. find local places and events ---------- */
+/* The question the chat opens with is written from the profile: the member's own mosque or center by name (and where
+   it is), their town, and the words their faith uses. They can change any of it before sending. */
 function localPrompt() {
-  const near = cNear(), muslim = cKB();
-  return `Find events and activities in my community near ${near || "[your city]"} where I can meet people of my faith and get involved. Look at the ${cWords()} and what they offer: programs, classes, youth and family activities, ways to volunteer and serve, and anything special coming up. For each place, give me the address, phone number${muslim ? ", hours and Friday prayer times" : " and hours"}.`;
+  const near = cNear(), muslim = cKB(), c = S.profile.center, mine = c && c.name ? c.name + (c.address ? " (" + c.address + ")" : "") : "";
+  const facts = `For each place, give me the address, phone number${muslim ? ", hours and Friday prayer times" : " and hours"}.`;
+  if (mine) return `My primary ${cWord()} is ${mine}. Find events and activities there, and at other ${cWords()} ${near ? "near " + near : "near me"}, where I can meet people of my faith and get involved. Start with ${c.name}, then look at what the others offer: programs, classes, youth and family activities, ways to volunteer and serve, and anything special coming up. ${facts}`;
+  return `Find events and activities in my community near ${near || "[your city]"} where I can meet people of my faith and get involved. Look at the ${cWords()} and what they offer: programs, classes, youth and family activities, ways to volunteer and serve, and anything special coming up. ${facts}`;
 }
 function findSection() {
   const near = cNear();
@@ -146,8 +156,8 @@ function charitySection() {
   const c = S.profile.center, list = COMM.charity, w = cWord(), near = cNear();
   return `<section class="card fcol csec" id="give" style="gap:10px"><div><div class="row" style="align-items:center;gap:4px"><p class="kick sp">Give to charity</p>${markIcons("community-give", " sm")}</div>
     <p style="margin-top:4px">What we have been given is a trust, and part of carrying it is giving from it. The Qur’an ties faith to giving again and again (2:177, 2:261).</p></div>
-    <div class="soft fcol" style="gap:6px"><p style="font-weight:600;color:var(--ink)">Your ${esc(w)}</p>
-      ${c && c.name ? (c.donate ? `<p class="small">Give to ${esc(c.name)} on its own donation page.</p><a class="btn sec" href="${esc(c.donate)}" target="_blank" rel="noopener">Give to ${esc(c.name)}</a>` : c.website ? `<p class="small">Open ${esc(c.name)}’s website to find its donation page.</p><a class="btn sec" href="${esc(c.website)}" target="_blank" rel="noopener">Open ${esc(cHost(c.website))}</a>` : `<p class="small">No donation page is listed for ${esc(c.name)} yet. Refresh its programs and events above and it will be linked here if one is found.</p>`)
+    <div class="soft fcol" style="gap:8px"><p style="font-weight:600;color:var(--ink)">Donate to your ${esc(w)}</p>
+      ${c && c.name ? (c.donate ? `<p class="small">This button opens ${esc(c.name)}’s own donation page (${esc(cHost(c.donate))}) in a new tab. You give there, directly to them.</p><a class="btn" id="give-mine" href="${esc(c.donate)}" target="_blank" rel="noopener">${svg("heart", 16)} Donate to ${esc(c.name)}</a>` : c.website ? `<p class="small">No donation page is listed for ${esc(c.name)} yet. Its website opens in a new tab; look there for Donate or Give.</p><a class="btn sec" id="give-mine" href="${esc(c.website)}" target="_blank" rel="noopener">Open ${esc(cHost(c.website))} to donate</a>` : `<p class="small">No donation page is listed for ${esc(c.name)} yet. Refresh its programs and events above and it will be linked here if one is found.</p>`)
         : `<p class="small">Choose your ${esc(w)} at the top of this page, and its donation page will be linked here when it can be found.</p>`}</div>
     <button class="btn" data-act="comm-give">${svg("search", 16)} Find charities and causes to give to</button>
     <p class="muted small">This opens a chat with the question already written. Change anything you like before you send it. ${near ? "" : `<a class="vref" href="#place">Add your location</a> so it can start with the ${esc(cPl())} near you. `}It lists your ${esc(w)}, others near you, and campaigns on LaunchGood. Name a cause and it will look for that.</p>
@@ -197,7 +207,7 @@ function localCards(e, m) {
       ${p.address ? `<a class="small" href="${esc(cMapLink([p.name, p.address].join(", ")))}" target="_blank" rel="noopener" style="color:var(--ol800)">${esc(p.address)}</a>` : ""}
       ${p.phone ? `<p class="small"><b style="color:var(--ink)">Phone</b> <a href="tel:${esc(p.phone.replace(/[^\d+]/g, ""))}" style="color:var(--ol800)">${esc(p.phone)}</a></p>` : ""}${placeFacts(p)}
       ${p.note ? `<p class="small muted">${esc(p.note)}</p>` : ""}
-      <div class="chips" style="margin-top:2px"><a class="chip" href="${esc(cMapLink([p.name, p.address].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">${svg("pin", 13)} Map</a>${p.website ? `<a class="chip" href="${esc(p.website)}" target="_blank" rel="noopener">Website</a>` : ""}${p.phone ? `<a class="chip" href="tel:${esc(p.phone.replace(/[^\d+]/g, ""))}">Call</a>` : ""}${p.donate ? `<a class="chip" href="${esc(p.donate)}" target="_blank" rel="noopener">Give</a>` : ""}
+      <div class="chips" style="margin-top:2px"><a class="chip" href="${esc(cMapLink([p.name, p.address].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">${svg("pin", 13)} Map</a>${p.website ? `<a class="chip" href="${esc(p.website)}" target="_blank" rel="noopener">Website</a>` : ""}${p.phone ? `<a class="chip" href="tel:${esc(p.phone.replace(/[^\d+]/g, ""))}">Call</a>` : ""}${p.donate ? `<a class="chip gold" href="${esc(p.donate)}" target="_blank" rel="noopener">${svg("heart", 13)} Donate</a>` : ""}
       ${mine === p.name ? `<span class="chip gold">My ${esc(cWord())}</span>` : `<button class="chip out" data-act="comm-mine" data-id="${e.id}" data-t="${m.t}" data-i="${i}">Make this my ${esc(cWord())}</button>`}</div></article>`).join("")}</div>
     <p class="muted small" style="margin-top:10px">Found by a web search. Details can be out of date, so call or check the website before you go.</p>
     ${(m.sources || []).length ? `<details style="margin-top:6px"><summary class="muted small" style="cursor:pointer">Where this came from</summary><div class="fcol" style="gap:4px;margin-top:6px">${m.sources.map(s => `<a class="small" href="${esc(s.url)}" target="_blank" rel="noopener" style="color:var(--ol800)">${esc(s.title || cHost(s.url))}</a>`).join("")}</div></details>` : ""}`;
@@ -206,14 +216,14 @@ var centerFrom = p => ({ name: p.name, address: p.address || "", website: p.webs
 
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='comm-'],[data-act='local-retry']"); if (!b || b.tagName === "FORM") return; const a = b.dataset.act; ev.preventDefault();
-  const re = () => { if (cOn()) render(); };
+  const re = () => { if ($("#onb") && typeof renderWelcome === "function") renderWelcome(); if (cOn()) render(); };
   const chosen = msg => { toast(msg); const c = S.profile.center; if (c) cInfoLookup(c, { primary: true, mine: true }); re(); };
   if (a === "comm-find") { const w = $("#w-text"); S.draftKind = "local"; S.draftPrompt = ""; S.wctx = null; S.localTitle = ""; S.draft = localPrompt(); if (route() === "write") { if (w) w.value = S.draft; render(); } else { S.jfresh = true; location.hash = "#write"; } }
   else if (a === "comm-give") { const w = $("#w-text"); S.draftKind = "give"; S.draftPrompt = ""; S.wctx = null; S.draft = givePrompt(); if (route() === "write") { if (w) w.value = S.draft; render(); } else { S.jfresh = true; location.hash = "#write"; } }
   else if (a === "comm-change") { COMM.form = true; COMM.res = null; COMM.msg = ""; COMM.q = ""; re(); }
   else if (a === "comm-cancel") { COMM.form = false; COMM.res = null; re(); }
   else if (a === "comm-search") {
-    const v = ($("#comm-q") || {}).value || ""; if (v.trim().length < 3) { toast("Type its name or address first."); return; }
+    const v = (((b.closest("form") || document).querySelector("#comm-q")) || $("#comm-q") || {}).value || ""; if (v.trim().length < 3) { toast("Type its name or address first."); return; }
     COMM.busy = "search"; re();
     try { const d = await APP_PLATFORM.api("GET", `/api/community/places?q=${encodeURIComponent(v.trim())}&near=${encodeURIComponent(cNear())}`); COMM.res = d.results || []; COMM.msg = d.error ? "The search couldn’t be reached just now. You can add it by hand." : ""; }
     catch (e) { COMM.res = []; COMM.msg = "The search couldn’t be reached just now. You can add it by hand."; }
@@ -237,5 +247,5 @@ document.addEventListener("click", async ev => {
   else if (a === "local-retry") { const e = S.entries.find(x => x.id === b.dataset.id); if (!e || S.busy[e.id]) return; e.thread = (e.thread || []).filter(m => !m.failed); (e.mode === "give" ? giveChat : localChat)(e, null); }
 });
 /* the directory is on the device, so it answers as the person types */
-document.addEventListener("input", ev => { if (!ev.target || ev.target.id !== "comm-q" || !cKB()) return; COMM.q = ev.target.value; clearTimeout(COMM.t); COMM.t = setTimeout(() => { const box = $("#comm-res"); if (box) box.innerHTML = centerResults(); }, 140); });
+document.addEventListener("input", ev => { if (!ev.target || ev.target.id !== "comm-q" || !cKB()) return; COMM.q = ev.target.value; const near = ev.target.parentElement; clearTimeout(COMM.t); COMM.t = setTimeout(() => { const box = (near && near.querySelector("#comm-res")) || $("#comm-res"); if (box) box.innerHTML = centerResults(); }, 140); });
 document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target && ev.target.id === "comm-q") { ev.preventDefault(); const b = document.querySelector('button[data-act="comm-search"]'); if (b) b.click(); } });

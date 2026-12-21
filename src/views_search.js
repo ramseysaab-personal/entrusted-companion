@@ -86,6 +86,12 @@ async function searchLocal(q, extra) {
   /* the person's own writing and conversations, never sent anywhere */
   srank(S.entries, Q, e => (e.title || "") + " " + (e.text || "") + " " + (e.thread || []).map(m => m.content).join(" "), 40).forEach(x => res.journal.push({ e: x.it, s: x.s, rel: x.rel }));
   srank(VIRT, Q, v => [v.en, v.ar, v.def, v.counterfeit, v.opposite, v.practice, v.question, v.lesson ? JSON.stringify([v.lesson.god, v.lesson.life, v.lesson.wisdom, v.lesson.line, v.lesson.mine && v.lesson.mine.text]) : ""].join(" "), 12).forEach(x => res.virtues.push({ v: x.it, s: x.s, rel: x.rel }));
+  /* the Forty Diseases of the Heart and the Sound Heart are studied beside the virtues, and found with them */
+  if (typeof DIS !== "undefined" && DIS) {
+    srank(DIS.list, Q, d => [d.en, d.ar, d.alias, d.says, d.voice, d.care.meaning, d.care.not, dPlain([d.god, d.life, d.counterfeit, d.opposite, d.wisdom, d.practice, d.question].join(" "))].join(" "), 8).forEach(x => res.virtues.push({ d: x.it, s: x.s, rel: x.rel }));
+    if (/sound heart|qalb|salim/.test(fold(q))) res.virtues.unshift({ sh: 1, s: 1e9 });
+    res.virtues.sort((a, b) => (!!a.rel - !!b.rel) || b.s - a.s);
+  } else if (typeof disLoad === "function") disLoad();
   /* the glossary: the term itself first, then its definition */
   const fq = fold(q).trim(), wb = new RegExp("(^|[^a-z0-9])" + fq.replace(/[^a-z0-9 ]/g, ""));
   const seen = new Set();
@@ -130,7 +136,7 @@ function startSearch(q) {
       S.sq.aiBusy = false; if (mine()) render(); })
     .catch(() => { if (S.sq && S.sq.id === id) { S.sq.aiBusy = false; if (mine()) render(); } });
 }
-var SRCH_F = [["all", "All"], ["quran", "Qur’an"], ["book", "Book"], ["journal", "Journal and chats"], ["virtues", "Virtues"], ["glossary", "Appendix"], ["centers", "Religious centers"]];
+var SRCH_F = [["all", "All"], ["quran", "Qur’an"], ["book", "Book"], ["journal", "Journal and chats"], ["virtues", "Virtues and diseases"], ["glossary", "Appendix"], ["centers", "Religious centers"]];
 var centerRes = c => `<a class="res" href="#center-${esc(c.id)}"><span class="k">${esc([c.kind || "Religious center", cFar(c)].filter(Boolean).join(" · "))}${S.profile.center && S.profile.center.id === c.id ? " · My " + esc(cWord()) : ""}</span><span class="t">${esc(c.name)}</span><span class="x">${esc([c.street, c.city, c.region, c.cc && c.cc !== "US" ? c.cc : ""].filter(Boolean).join(", "))}</span></a>`;
 /* before anything is typed under "Religious centers": the ones near the place in the profile */
 function centersStart() {
@@ -180,7 +186,7 @@ function viewSearch() {
           return `<div class="res"><span class="k">${esc(x.h.ref)}</span><span class="t" style="font-weight:500">${smark(x.h.text, Q)}</span></div>`; }), 0, 5)
       + grp("journal", "Your journal and chats", res.journal.map(x => { const e = x.e; const body = [e.text].concat((e.thread || []).map(m => m.content)).join(" \n ");
           return swipeRow(e.id, `<a class="res" href="#entry-${e.id}"><span class="k">${esc(KIND[e.kind] || "Journal")} · ${esc(new Date(e.created).toLocaleDateString())}${x.rel ? " · related words" : ""}</span><span class="t">${esc(e.title || firstWords(e.text))}</span><span class="x">${smark(body, Q, 30)}</span></a>`); }), 0, 5)
-      + grp("virtues", "Virtues", res.virtues.map(x => `<a class="res" href="#virtue-${x.v.n}"><span class="k">Virtue ${x.v.n}${x.rel ? " · related words" : ""}</span><span class="t">${esc(x.v.en)} · ${esc(x.v.ar)}</span><span class="x">${esc(x.v.def)}</span></a>`), 0, 4)
+      + grp("virtues", "Virtues and diseases of the heart", res.virtues.map(x => x.sh ? `<a class="res" href="#sound-heart"><span class="k">The heart both lists serve</span><span class="t">The Sound Heart · ${esc(DIS.sound.ar)}</span><span class="x">${esc(DIS.sound.def)}</span></a>` : x.d ? `<a class="res" href="#disease-${x.d.id}"><span class="k">Disease of the heart ${x.d.no}${x.rel ? " · related words" : ""}</span><span class="t">${esc(x.d.en)} · ${esc(x.d.ar)}</span><span class="x">${esc(x.d.care.meaning)}</span></a>` : `<a class="res" href="#virtue-${x.v.n}"><span class="k">Virtue ${x.v.n}${x.rel ? " · related words" : ""}</span><span class="t">${esc(x.v.en)} · ${esc(x.v.ar)}</span><span class="x">${esc(x.v.def)}</span></a>`), 0, 4)
       + grp("glossary", "Appendix", res.appx.map(x => apRow(x.p, AP_ONE[x.p.sec] + (x.rel ? " · related words" : ""))).concat(res.glossary.map((x, i) => glossItem(x.g, !!x.open && i < 2))), 0, 6)
       + grp("centers", "Religious centers", res.centers.map(centerRes), 0, 4);
     if (f === "centers" && !res.centers.length) out += !CENTERS ? `<p class="muted dots">Opening the directory</p>` : `<p class="muted">No mosque, Islamic center or school in the directory matches “${esc(sq.q)}”. Try its city, or part of its name.</p>`;

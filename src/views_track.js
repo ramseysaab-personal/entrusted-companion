@@ -17,6 +17,9 @@ function trkRoute(r) {
   if (r === "book" || r === "listen" || r.startsWith("listen-")) return ["book", "journey", "Journey (the list of days)"];
   if ((m = r.match(/^virtue-(\d+)$/))) { const v = VIRT.find(x => x.n === +m[1]); return ["virtue", r, `${m[1]} · ${v ? v.en : "Virtue"}`]; }
   if (r === "virtues") return ["virtue", "virtues", "Virtues (the list)"];
+  if ((m = r.match(/^disease-(D\d\d)$/))) { const d = typeof disById === "function" ? disById(m[1]) : null; return ["virtue", r, `${m[1]} · ${d ? d.en : "Disease of the heart"}`]; }
+  if (r === "diseases") return ["virtue", "diseases", "Diseases of the Heart (the list)"];
+  if (r === "sound-heart") return ["virtue", "sound-heart", "The Sound Heart"];
   if ((m = r.match(/^(study|surah|watch)-(\d+)$/))) { const st = typeof studyBySurah === "function" && typeof KB !== "undefined" && KB ? studyBySurah(+m[2]) : null; const nm = st && st.name ? st.name.split(" (")[0] : typeof sName === "function" && typeof QURAN !== "undefined" && QURAN && sName(+m[2]) ? sName(+m[2])[2] : ""; return ["quran", r, `${m[1] === "study" ? "Study" : m[1] === "surah" ? "Reading" : "Watch"} · ${m[2]}${nm ? " " + nm : ""}`]; }
   if (r === "quran" || r === "quran-read") return ["quran", r, r === "quran" ? "Qur’an study (the list)" : "Qur’an reading (the list)"];
   if (r === "remember" || r === "prayer" || r === "tasbih" || /^(learn|pray)-/.test(r)) return ["prayer", r, { remember: "Prayers (home)", prayer: "Prayer times", tasbih: "Tasbīḥ counter", "learn-J": "How to pray · Shia", "learn-H": "How to pray · Sunni", "pray-J": "Pray along · Shia", "pray-H": "Pray along · Sunni", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer" }[r] || r];

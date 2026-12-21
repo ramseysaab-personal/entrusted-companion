@@ -101,7 +101,7 @@ function myReflections(r) {
 }
 function ctxBack(e) {
   const c = e.ctx; if (!c || !c.label) return "";
-  const href = { virtue: "#virtue-" + c.n, truth: "#truth-" + c.n, study: "#study-" + c.n, surah: "#surah-" + c.n, day: "#day-" + c.n, quran: "#quran", book: "#book" }[c.kind] || "";
+  const href = { virtue: "#virtue-" + c.n, disease: "#disease-" + c.n, sound: "#sound-heart", truth: "#truth-" + c.n, study: "#study-" + c.n, surah: "#surah-" + c.n, day: "#day-" + c.n, quran: "#quran", book: "#book" }[c.kind] || "";
   const n = S.entries.filter(x => x.id !== e.id && x.ctx && ctxMatch(c, x.ctx)).length;
   const inner = `${svg("back", 13)}<span>Written on <b>${esc(c.label)}</b>${n ? ` · ${n} more of yours there` : ""}</span>`;
   return c.kind === "verse" ? `<button class="srcl" data-act="goverse" data-r="${esc(c.ref)}">${inner}</button>` : href ? `<a class="srcl" href="${href}">${inner}</a>` : `<p class="srcl">${inner}</p>`;

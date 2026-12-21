@@ -1,7 +1,8 @@
 /* ================= Tasbīḥ practice (#tasbih): one screen to count the main words =================
    The key entry of the Prayers page, right under the prayer times, so a person can keep coming back to the counter.
    1. Tasbīḥ of Fāṭimah: three words counted in turn on one string of beads (33, 33 and 34: one hundred in all).
-      The counter moves to the next word by itself when a word is complete.
+      The counter moves to the next word by itself when a word is complete, and at one hundred all three go back
+      to zero by themselves, ready to be counted again ("Completed twice today" keeps the tally).
    2. The other words of remembrance sit on the same screen: tap one and the same counter counts it, in rounds of 33.
    3. The story as the book tells it (Chapter 26, "Remembrance in Ordinary Life", read on Day 7), with links to Day 7
       and to the chapter in the audiobook.
@@ -9,7 +10,7 @@
      "S" Subḥān Allāh first, as the book and Muslim 2728a have it;  "A" Allāhu akbar first, as taught in the Shia tradition.
    Counts are kept for the day on this device only (localStorage, which can be empty or refuse): nothing here is a
    score, and nothing is sent to the server but the usual "screen opened" total. */
-var TZ = { day: "", k: "", c: {}, done: 0 }, TZ_T = 0;
+var TZ = { day: "", k: "", c: {}, done: 0, fin: false }, TZ_T = 0;
 var TZ_SETS = { S: ["subhanallah", "alhamdulillah", "allahuakbar"], A: ["allahuakbar", "alhamdulillah", "subhanallah"] };
 /* The passage, word for word from the manuscript (Chapter 26, "Remembrance in Ordinary Life"). */
 var TZ_STORY = [
@@ -19,8 +20,8 @@ var TZ_STORY = [
 ];
 var tzKey = () => "entrusted-tasbih" + (S.uid ? "-" + S.uid : "");
 function tzLoad() {
-  if (TZ.day === today()) return; TZ = { day: today(), k: "", c: {}, done: 0 };
-  try { const j = JSON.parse(localStorage.getItem(tzKey()) || "null"); if (j && j.day === TZ.day) { TZ.k = j.k || ""; TZ.c = j.c || {}; TZ.done = +j.done || 0; } } catch (e) {}
+  if (TZ.day === today()) return; TZ = { day: today(), k: "", c: {}, done: 0, fin: false };
+  try { const j = JSON.parse(localStorage.getItem(tzKey()) || "null"); if (j && j.day === TZ.day) { TZ.k = j.k || ""; TZ.c = j.c || {}; TZ.done = +j.done || 0; TZ.fin = !!j.fin; if (TZ_SETS.S.every(x => (TZ.c[x] || 0) >= (x === "allahuakbar" ? 34 : 33))) { for (const x of TZ_SETS.S) delete TZ.c[x]; TZ.k = ""; TZ.fin = true; } } } catch (e) {}
 }
 function tzKeep() { try { localStorage.setItem(tzKey(), JSON.stringify(TZ)); } catch (e) {} }
 var tzOrder = () => (S.profile.tzOrder === "A" || S.profile.tzOrder === "S") ? S.profile.tzOrder : (typeof myPath === "function" && myPath() === "J" ? "A" : "S");
@@ -39,35 +40,44 @@ function tzSteps() {
     return `<button class="tzs${k === cur ? " on" : ""}${done ? " done" : ""}" data-act="tz-pick" data-k="${k}" aria-pressed="${k === cur}" aria-label="${esc(w ? w.tr : k)}, ${n} of ${g}"><span class="n">${done ? svg("check", 13, 2.6) : i + 1}</span><b>${esc(w ? w.tr : k)}</b><span class="c">${Math.min(n, g)} of ${g}</span></button>`; }).join("")}</div>`;
 }
 function tzTotalLine() {
-  const k = tzCur(), t = tzTotal(), all = t >= 100;
-  if (tzIn(k) && all) return "One hundred. The Tasbīḥ of Fāṭimah is complete." + (TZ.done > 1 ? ` That is ${tzTimes(TZ.done)} today.` : "");
-  return (tzIn(k) ? `${t} of 100` : `${tzN(k)} counted`) + (TZ.done ? ` · Completed ${tzTimes(TZ.done)} today` : "");
+  const k = tzCur(), t = tzTotal(), times = TZ.done ? ` · Completed ${tzTimes(TZ.done)} today` : "";
+  if (tzIn(k) && TZ.fin && !t) return "One hundred. The Tasbīḥ of Fāṭimah is complete." + (TZ.done > 1 ? ` That is ${tzTimes(TZ.done)} today.` : "");
+  return (tzIn(k) ? `${t} of 100` : `${tzN(k)} counted`) + times;
 }
+/* The whole counter fits on a phone without scrolling: the two small buttons that begin again sit in the card's
+   first line, and the words that explain the counter step aside once counting has begun. */
 function tzCard() {
   const k = tzCur(), m = tzWord(k); if (!m) return `<section class="card" id="tz-card"><p class="dots muted">Opening the counter</p></section>`;
-  const g = tzGoal(k), n = tzN(k), set = tzIn(k), shown = set ? Math.min(n, g) : n, all = set && tzTotal() >= 100;
-  return `<section class="card fcol" id="tz-card" style="gap:12px">
-    <div><p class="kick">${set ? "Tasbīḥ of Fāṭimah" : "Words of remembrance"}</p>
-      <p class="muted small" style="margin-top:4px">${set ? "Three words, one hundred in all. Tap the circle as you say each one. Each tap is one prayer bead." : "Tap the circle as you say it. Each tap is one prayer bead, and each round is thirty-three."}</p></div>
+  const g = tzGoal(k), n = tzN(k), set = tzIn(k), shown = set ? Math.min(n, g) : n, t = set ? tzTotal() : n, fin = set && TZ.fin && !t;
+  const tools = `${n ? `<button class="tzr" data-act="tz-one" aria-label="Set ${esc(m.tr)} back to zero">Reset word</button>` : ""}${set && t ? `<button class="tzr" data-act="tz-again" aria-label="Set all three words back to zero">Start over</button>` : ""}${set ? "" : `<button class="tzr" data-act="tz-pick" data-k="">Tasbīḥ of Fāṭimah</button>`}`;
+  return `<section class="card fcol tzc" id="tz-card" style="gap:10px">
+    <div class="row" style="align-items:center;gap:6px;min-height:30px"><p class="kick sp">${set ? "Tasbīḥ of Fāṭimah" : "Words of remembrance"}</p>${tools}</div>
+    ${t || TZ.done ? "" : `<p class="muted small" id="tz-hint" style="margin-top:-6px">${set ? "Three words, one hundred in all. Tap the circle as you say each one. Each tap is one prayer bead. At one hundred it begins again by itself." : "Tap the circle as you say it. Each tap is one prayer bead, and each round is thirty-three."}</p>`}
     ${tzSteps()}
     <div class="csay" data-act="tz-listen" data-k="${m.k}" role="button" tabindex="0" aria-label="Listen to ${esc(m.tr)}">
-      <p lang="ar" dir="rtl" class="serif" style="font-size:${m.ar.length > 30 ? 28 : 38}px;line-height:1.5;color:var(--ink)">${esc(m.ar)}</p>
-      <p class="serif" style="font-size:21px;color:var(--ol800)"><span>${esc(m.tr)}</span> <span class="cplay" aria-label="${CARRY_AUDIO ? "Stop" : "Listen"}">${svg(CARRY_AUDIO ? "stop" : "play", 15, 2.2)}</span></p>
-      <p class="muted">${esc(m.en)}</p></div>
+      <p lang="ar" dir="rtl" class="serif" style="font-size:${m.ar.length > 30 ? 26 : 34}px;line-height:1.45;color:var(--ink)">${esc(m.ar)}</p>
+      <p class="serif" style="font-size:20px;color:var(--ol800)"><span>${esc(m.tr)}</span> <span class="cplay" aria-label="${CARRY_AUDIO ? "Stop" : "Listen"}">${svg(CARRY_AUDIO ? "stop" : "play", 15, 2.2)}</span></p>
+      <p class="muted small">${esc(m.en)}</p></div>
     <button class="counter${shown ? (set && n >= g ? " full" : "") : " idle"}" data-act="tz-count" data-n="${g}" aria-label="Count one ${esc(m.tr)}">${carryBeads(g, shown)}<b>${shown}</b><span>${carryLabel(g, shown)}</span></button>
     <p class="small" id="tz-total" style="text-align:center;color:var(--ink);font-weight:600;margin-top:-10px" aria-live="polite">${esc(tzTotalLine())}</p>
     <p class="small muted bd-today" style="text-align:center;margin-top:-8px"${typeof beadToday === "function" && beadToday() ? "" : " hidden"}>${typeof beadToday === "function" ? bdWord(beadToday()) + " today" : ""}</p>
-    ${all ? `<p class="serif" style="font-size:19px;line-height:1.4;text-align:center;color:var(--ink)">Alhamdulillah. Rest here a moment, then bring Him what you are carrying, in your own words.</p>` : ""}
-    <div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap">${all ? `<button class="btn" data-act="tz-again" style="width:auto">Count it again</button>` : ""}<button class="btn ghost" data-act="tz-one" style="width:auto;min-height:38px">Reset this word</button>${!all && (set ? tzTotal() : 0) ? `<button class="btn ghost" data-act="tz-again" style="width:auto;min-height:38px">Start again</button>` : ""}${set ? "" : `<button class="btn ghost" data-act="tz-pick" data-k="" style="width:auto;min-height:38px">Back to Tasbīḥ of Fāṭimah</button>`}</div>
+    ${fin ? `<p class="serif" id="tz-rest" style="font-size:18px;line-height:1.4;text-align:center;color:var(--ink)">Alhamdulillah. Rest here a moment, then bring Him what you are carrying, in your own words. Tap the circle to count it again.</p>` : ""}
   </section>`;
 }
 function tzPaint() { const el = $("#tz-card"); if (!el) return; const box = document.createElement("div"); box.innerHTML = tzCard(); el.replaceWith(box.firstElementChild); document.querySelectorAll(".tzw").forEach(b => { const on = b.dataset.k === tzCur(); b.setAttribute("aria-pressed", String(on)); b.classList.toggle("on", on); }); }
+/* one hundred reached: the three counts go back to zero by themselves and the first word is ready again (Ramsey, Dec 21 2026) */
+function tzRenew() { clearTimeout(TZ_T); for (const x of TZ_SETS.S) delete TZ.c[x]; TZ.k = tzSet()[0]; TZ.fin = true; tzKeep(); }
 function tzTap(btn) {
-  const k = tzCur(), g = tzGoal(k), set = tzIn(k), el = btn.closest(".counter"); if (!el) return;
-  if (set && tzN(k) >= g) { /* this word is complete: go on to the next one, or say that all three are done */
-    const nx = tzSet().find(x => tzN(x) < tzGoal(x)); if (nx) { TZ.k = nx; tzPaint(); } else toast("All one hundred are counted. Tap Count it again to begin once more."); return; }
+  let k = tzCur(), g = tzGoal(k), set = tzIn(k); const el = btn.closest(".counter"); if (!el) return;
+  if (set && tzN(k) >= g) { /* tapped in the moment before the counter moved on: move on now, and count this tap */
+    const nx = tzSet().find(x => tzN(x) < tzGoal(x)); clearTimeout(TZ_T);
+    if (nx) TZ.k = nx; else tzRenew();
+    tzPaint(); k = tzCur(); g = tzGoal(k); const el2 = document.querySelector("#tz-card .counter"); if (!el2) return; return tzTap(el2);
+  }
+  const first = set && TZ.fin; TZ.fin = false;
   TZ.c[k] = tzN(k) + 1; const n = TZ.c[k], f = carryFilled(g, n), done = n % g === 0;
   if (typeof beadAdd === "function") beadAdd(k); /* every tap is one prayer bead, added to the day's total */
+  if (first || n === 1) { tzKeep(); tzPaint(); const c = document.querySelector("#tz-card .counter"); if (c) { c.classList.remove("idle"); void c.offsetWidth; c.classList.add("tap"); } carryBuzz(7); return; } /* the first tap on a word redraws the card: the hint and the closing words step aside, and the small buttons appear */
   el.querySelector("b").textContent = n; el.querySelector("span").textContent = carryLabel(g, n);
   el.querySelectorAll(".bead").forEach((b, i) => b.classList.toggle("on", i < f));
   el.classList.remove("idle", "tap", "full"); void el.offsetWidth; el.classList.add(done ? "full" : "tap");
@@ -77,7 +87,11 @@ function tzTap(btn) {
   if (done && set) {
     const nx = tzSet().find(x => tzN(x) < tzGoal(x));
     if (!nx) { TZ.done++; TZ.k = k; if (typeof trk === "function") trk("prayer", "tasbih", "Tasbīḥ practice", { plays: 1 }); }
-    clearTimeout(TZ_T); TZ_T = setTimeout(() => { if (route() !== "tasbih") return; if (nx) TZ.k = nx; tzPaint(); if (nx) { const w = tzWord(nx); toast(`${g === 34 ? "Thirty-four" : "Thirty-three"}. Now ${w ? w.tr : "the next word"}.`); } }, 650);
+    clearTimeout(TZ_T); TZ_T = setTimeout(() => {
+      if (!nx) tzRenew(); else TZ.k = nx;
+      if (route() !== "tasbih") return; tzPaint();
+      if (nx) { const w = tzWord(nx); toast(`${g === 34 ? "Thirty-four" : "Thirty-three"}. Now ${w ? w.tr : "the next word"}.`); }
+    }, nx ? 650 : 1100);
   } else if (done) toast(n === g ? "Thirty-three. The circle is complete." : `Round ${n / g} complete.`);
   tzKeep();
 }
@@ -115,8 +129,8 @@ document.addEventListener("click", ev => {
   if (a === "tz-count") { ev.preventDefault(); tzTap(b); return; }
   if (a === "tz-listen") { ev.preventDefault(); carryPlay(b.dataset.k); return; }
   if (a === "tz-pick") { ev.preventDefault(); carryStop(); clearTimeout(TZ_T); const k = b.dataset.k || ""; TZ.k = k; if (!k) { const s = tzSet(); TZ.k = s.find(x => tzN(x) < tzGoal(x)) || s[0]; } tzKeep(); tzPaint(); if (b.closest("#tz-more")) { const c = $("#tz-card"); if (c) c.scrollIntoView({ block: "start", behavior: "smooth" }); } return; }
-  if (a === "tz-one") { ev.preventDefault(); clearTimeout(TZ_T); delete TZ.c[tzCur()]; tzKeep(); tzPaint(); return; }
-  if (a === "tz-again") { ev.preventDefault(); clearTimeout(TZ_T); for (const k of TZ_SETS.S) delete TZ.c[k]; TZ.k = tzSet()[0]; tzKeep(); tzPaint(); return; }
+  if (a === "tz-one") { ev.preventDefault(); clearTimeout(TZ_T); delete TZ.c[tzCur()]; TZ.fin = false; tzKeep(); tzPaint(); return; }
+  if (a === "tz-again") { ev.preventDefault(); clearTimeout(TZ_T); for (const k of TZ_SETS.S) delete TZ.c[k]; TZ.k = tzSet()[0]; TZ.fin = false; tzKeep(); tzPaint(); return; }
   if (a === "tz-order") { ev.preventDefault(); const o = b.dataset.o === "A" ? "A" : "S"; if (o === tzOrder()) return; clearTimeout(TZ_T); if (tzIn(TZ.k)) TZ.k = ""; Store.putProfile({ tzOrder: o }).catch(() => {}); }
 });
 document.addEventListener("keydown", ev => { if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches("[data-act='tz-listen']")) { ev.preventDefault(); carryPlay(ev.target.dataset.k); } });

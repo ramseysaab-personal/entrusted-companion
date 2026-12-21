@@ -2,9 +2,9 @@
 """Build src/content/appendix_pages.json: the Visuals, Frameworks and Sources pages of the Appendix.
 
 Usage:  python3 src/build_appendix.py path/to/manuscript.md src/content/appendix_pages.json
-The first file is the manuscript exported from Google Docs as .docx and turned into Markdown with
-  pandoc manuscript.docx -t gfm --wrap=none -o manuscript.md
-It is never kept in this repository. The text of each page ("body") is copied from it word for word.
+The first file is the manuscript downloaded from Google Docs as Markdown (File → Download → Markdown; MANUSCRIPT.md
+at the top of the repository is the usual place, and .gitignore keeps it out). It is never kept in this repository.
+(Until December 19 2026 this read a pandoc export of the .docx; norm() below makes either form read the same.) The text of each page ("body") is copied from it word for word.
 What is written inside each picture ("words") is typed in this file, from the pictures themselves, so it can be
 read on a phone and found by search: when a picture changes in the book, change its words here too.
 The pictures are saved by hand into public/appendix/ (<id>.webp, about 1500 px wide, and t-<id>.webp, 200 x 160).
@@ -12,12 +12,24 @@ After running this, run  python3 src/build.py  (it stops if a page names anythin
 """
 import json, re, sys
 
-MS = open(sys.argv[1], encoding="utf-8").read().split("\n")
+def norm(l):
+    """Google Docs' own Markdown: headings carry ** and {#anchors}, pictures are ![][imageN], table rules carry colons."""
+    if re.match(r"^\[image\d+\]:", l): return ""
+    if l.startswith("#"):
+        m = re.match(r"^(#+)\s*(.*)$", re.sub(r"\s*\{#[^}]*\}\s*$", "", l)); t = re.sub(r"!\[\]\[image\d+\]", "", m.group(2).replace("***", "").replace("**", "")).strip()
+        return (m.group(1) + " " + t).rstrip()
+    l = re.sub(r"^\s*!\[\]\[image(\d+)\]\s*$", r'<img src="image\1">', l); l = re.sub(r"!\[\]\[image(\d+)\]", "", l)
+    if re.match(r"^\|[\s:|-]+\|\s*$", l): l = l.replace(":", "-")
+    l = re.sub(r"^> \* ", "- ", l)                     # the sources are a list set inside a quotation
+    l = re.sub(r"\\([:_~#>])", r"\1", l)
+    return l.replace("\\!", "!").replace("\\+", "+").replace("\\=", "=").replace("\\.", ".").replace("\\-", "-")
+MS = [norm(l) for l in open(sys.argv[1], encoding="utf-8").read().split("\n")]
 OUT = sys.argv[2]
+HERE = __import__("os").path.dirname(__import__("os").path.abspath(__file__))
 
 def clean(t):
     t = t.replace('<span dir="rtl">ﷺ</span>', "ﷺ").replace("<u>", "").replace("</u>", "")
-    t = re.sub(r"\[([^\]]+)\]\(#chapter-(\d+)[^)]*\)", r"[\1](ch:\2)", t)          # a chapter of the book
+    t = re.sub(r"\[([^\]]+)\]\(#(?:day-\d+-—-)?chapter-(\d+)[^)]*\)", r"[\1](ch:\2)", t)          # a chapter of the book
     t = re.sub(r"\[(\d{1,3}:\d{1,3}(?:[–-]\d{1,3})?)\]\(https?://[^)]*quran\.com[^)]*\)", lambda m: f"[{m.group(1)}](v:{m.group(1)})", t)  # a verse
     t = t.replace("\\|", "|").replace("\\!", "!")
     t = re.sub(r" \(\*(\d{4})\)", r"* (\1)", t)   # "*The Obstacle Is the Way (*2014)" in the export
@@ -33,7 +45,7 @@ def paras(a, b):
     out, i = [], a
     while i < b:
         l = MS[i].rstrip()
-        if not l.strip() or l.startswith("#") or l.startswith("<img") or re.match(r"^</?(table|colgroup|col|thead|tbody|tr|th|p)\b", l.strip()): i += 1; continue
+        if not l.strip() or l.strip() == "• • •" or l.startswith("#") or l.startswith("<img") or re.match(r"^</?(table|colgroup|col|thead|tbody|tr|th|p)\b", l.strip()): i += 1; continue
         if l.startswith("|"):
             rows = []
             while i < b and MS[i].startswith("|"):
@@ -47,6 +59,12 @@ def paras(a, b):
                 if t: q.append(t)
                 i += 1
             out.append({"quote": q}); continue
+        if re.match(r"^\d+\. ", l):
+            items = []
+            while i < b and (re.match(r"^\d+\. ", MS[i]) or (not MS[i].strip() and i + 1 < b and re.match(r"^\d+\. ", MS[i + 1]))):
+                if MS[i].strip(): items.append(clean(re.sub(r"^\d+\. ", "", MS[i])))
+                i += 1
+            out.append({"olist": items}); continue
         if l.startswith("- "):
             items = []
             while i < b and (MS[i].startswith("- ") or (not MS[i].strip() and i + 1 < b and MS[i + 1].startswith("- "))):
@@ -57,7 +75,7 @@ def paras(a, b):
     return out
 
 V = find("## Visuals and Charts"); F = find("## Frameworks", V); G = find("## Glossary of Terms", F)
-N = find("## A Note on Sources and Traditions", G); NI = find("### The Islamic sources I draw from", N); NO = find("### Other writers and voices", NI); END = find("# 10 Day Reading and Listening Guide", NO)
+N = find("## A Note on Sources and Traditions", G); NI = find("### The Islamic sources I draw from", N); NO = find("## Other Sources, Writers and Voices", NI); END = find("# 10 Day Reading and Listening Guide", NO)
 h = lambda t, s=V: find("### " + t, s)
 
 pages = []
@@ -113,8 +131,8 @@ page(id="mizan", sec="visuals", frm=A, title="The Mīzān and the Heart Behind t
             {"p": "*Actions are by intentions, and every person will have only what he intended. Not even the weight of a mustard seed is lost.*"}])
 
 # the three-column table is an HTML table in the export; it is typed here from the manuscript's own cells
-pp = h("Prophetic Patterns of the Pulls of the Heart"); pl = h("Performance Living Compared")
-tail = [b for b in paras(pp + 1, pl) if "p" in b and (b["p"].startswith("The question I carry") or b["p"].startswith("In the Bible"))]
+pp = h("Prophetic Patterns of the Pulls of the Heart"); fd = h("The Forty Diseases of the Heart"); wp = h("When a Pull Becomes a Disease"); pl = h("Performance Living Compared")
+tail = [b for b in paras(pp + 1, fd) if "p" in b and (b["p"].startswith("The question I carry") or b["p"].startswith("In the Bible"))]
 assert len(tail) == 2, tail
 page(id="patterns", sec="visuals", frm=A, title="Prophetic Patterns of the Pulls of the Heart", pic="",
      sum="The four pulls of the heart (desire, wealth, power, validation) and the peoples and prophets whose stories show each one.",
@@ -125,7 +143,7 @@ page(id="patterns", sec="visuals", frm=A, title="Prophetic Patterns of the Pulls
             ["Validation — \"I need them to approve of me\"", "Ibrāhīm (Abraham) among his people", "He resisted his people’s idols and was thrown into the fire (21:68–69). Their approval could not decide whom he worshipped."]]}}] + tail, words=[])
 for r in pages[-1]["body"][0]["table"]["rows"]:
     for cell in r:
-        hay = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", " ".join(MS[pp:pl])))
+        hay = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", " ".join(MS[pp:fd]))).replace("\\|", "|")
         for part in re.split(r"; | \(", cell.replace("**", "")): assert re.sub(r"\s+", " ", part)[:36] in hay, (cell, part)
 
 page(id="performance", sec="visuals", frm=A, title="Performance Living Compared with Entrusted Living", pic="Life as Verdict · Life as Trust",
@@ -135,6 +153,39 @@ page(id="performance", sec="visuals", frm=A, title="Performance Living Compared 
             {"table": {"head": ["", "Performance Living · life as verdict", "Entrusted Living · life as trust"], "rows": [["Outcome", "What does this say about me?", "Information · consequence"], ["Failure", "Shame — a threat to who I am", "Learn · repair · return"], ["Success", "Temporary proof", "Gratitude"], ["Effort", "Proving", "Faithfulness"], ["Other people", "An audience", "Entrusted relationships"], ["The future", "An arrival I must reach", "Released to God"], ["Identity", "Constructed, and defended", "Received"], ["Peace", "Postponed", "A gift, as God wills"]]}},
             {"quote": ["I can stop asking circumstances to prove my worth,", "and still change what needs care."]},
             {"p": "*Two people can build the same company, raise the same children, give the same amount.* ***The action is identical. The center is not.***"}])
+
+
+# ---------------- The Forty Diseases of the Heart, and the pulls that feed them (added to the appendix in the Dec 20 draft) ----------------
+# The names inside the picture, typed from the picture. They are the book's short names; the app's lessons use the
+# careful labels of the master sheet ("Laziness" in the picture is "Neglect through avoidant inertia" in the lesson),
+# so each name opens its lesson by the lesson's place in the reading order, which the picture and the app share.
+DIS = json.load(open(HERE + "/../public/data/diseases.json", encoding="utf-8"))
+DID = {d["no"]: d["id"] for d in DIS["list"]}
+PIC_D = [("Family One · mirrors God as the Foundation", "Forgetting the Foundation", "The center forgotten, doubted, or distrusted",
+          ["Heedlessness|Ghaflah", "The Divided Heart|Maraḍ al-Qalb", "Fear of Poverty|Khawf al-Faqr", "Ingratitude|Kufrān al-Niʿmah", "Relying on Other than God|Al-Khawf wa-l-Rajāʾ min Ghayr Allāh", "Displeasure with God’s Decree|Al-Sukhṭ bi-l-Qaḍāʾ", "Despair of God’s Mercy|Qunūṭ", "Self-Delusion|Ghurūr"]),
+         ("Family Two · mirrors Clear Sight and True Speech", "Clouded Sight and False Speech", "Seeing falsely, and speaking it",
+          ["Self-Satisfaction|Al-Riḍā ʿan al-Nafs", "Wantonness and Excess|Baṭar · Isrāf", "Dwelling on the Forbidden|Al-Khawḍ fīmā lā Yaʿnī", "Fraud and Deception|Ghishsh", "Iniquity and Injustice|Baghy · Ẓulm", "Showing Off|Riyāʾ", "Seeking Reputation|Sumʿah", "Suspicion|Sūʾ al-Ẓann", "Two Faces|Nifāq"]),
+         ("Family Three · mirrors Carrying the Trust", "Neglecting the Trust", "The trust dropped, or claimed as mine",
+          ["Following Whim|Ittibāʿ al-Hawā", "Betrayal of a Trust|Khiyānah", "Arrogance and Boasting|Kibr · Fakhr", "Vanity|ʿUjb", "False Hope|Ṭūl al-Amal", "Dread of Blame|Karāhat al-Dhamm", "Timidity That Silences Truth|Al-Ḥayāʾ al-Madhmūm", "Racism and Tribal Pride|ʿAṣabiyyah", "Laziness|Kasal", "Haste|ʿAjalah"]),
+         ("Family Four · mirrors Love Made Visible", "Love Withheld", "The heart closed to others",
+          ["Miserliness|Bukhl", "Hatred|Bughḍ", "Hardness of Heart|Qaswat al-Qalb", "Envy|Ḥasad", "Mockery|Sukhriyyah"]),
+         ("Family Five · mirrors Purification, Repair, and Freedom", "Buried, Broken, and Bound", "What is buried, left broken, or enslaving",
+          ["Love of the World|Ḥubb al-Dunyā", "Shamelessness|Qillat al-Ḥayāʾ", "Covetousness|Ṭamaʿ", "Anger|Ghaḍab", "Running from Death|Karāhat al-Mawt", "Rancor and Grudges|Ḥiqd", "Backbiting and Talebearing|Ghībah · Namīmah", "Enslaving Appetites|Shahwat al-Baṭn wa-l-Farj"])]
+dw = [{"p": "*A mirror, not a verdict. Every disease names a virtue waiting to grow.*"}]; k = 0
+for kick, name, tag, items in PIC_D:
+    dw += [{"h": kick}, {"p": f"**{name}** · *{tag}*"}]; prs = []
+    for it in items:
+        k += 1; en, ar = it.split("|"); prs.append([f"[{k} · {en}](go:disease-{DID[k]})", ar])
+    dw.append({"pairs": prs})
+assert k == 40 and [len(x[3]) for x in PIC_D] == [len(f["ids"]) for f in DIS["families"]] and [x[1] for x in PIC_D] == [f["name"] for f in DIS["families"]]
+page(id="forty-diseases", sec="visuals", frm=A, title="The Forty Diseases of the Heart", pic="The Forty Diseases of the Heart", go="diseases",
+     sum="Forty harmful patterns in five families, each family the mirror of a family of virtues. A mirror, not a verdict.",
+     body=[IMG("forty-diseases", 1500, 1942, "The Forty Diseases of the Heart on one page, in five families. The names are written out below, and each opens its lesson.")] + paras(fd + 1, wp), words=dw)
+
+pd = paras(wp + 1, pl); assert "table" in pd[0] and len(pd[0]["table"]["rows"]) == 5 and "p" in pd[1], pd
+page(id="pull-disease", sec="visuals", frm=A, title="When a Pull Becomes a Disease", pic="", go="diseases",
+     sum="The four chambers of the heart and its one center: the diseases each pull can feed, and the virtues that help heal it.",
+     body=[pd[0], {"note": pd[1]["p"].strip("*")}], words=[])
 
 # ---------------- Visuals: the pictures inside the chapters ----------------
 def sent(start_text, n=1):
@@ -159,6 +210,22 @@ page(id="test", sec="visuals", frm="Chapter 11 · Why Does God Test Us?", ch=11,
             {"p": "*The verdict belongs to God alone.*"},
             {"quote": ["Abundance is not acquittal. Hardship is not condemnation.", "Life is the test.", "The verdict comes from God."]},
             {"p": "**When his Lord tests him and honours him... and when He tests him and restricts his provision** (89:15–16)."}])
+
+
+# The Forty Entrusted Virtues on one page (Chapter 12). The names are the app's own, from the Lessons copy, so each
+# opens its lesson; the line under each family's name is typed from the picture.
+LS = json.load(open(HERE + "/content/lessons.json", encoding="utf-8"))
+TAG_V = {"God as the Foundation": "Orientation before character", "Clear Sight and True Speech": "How I take in reality, and give it back", "Carrying the Trust": "The character of a faithful agent",
+         "Love Made Visible": "What alignment looks like when it reaches people", "Purification, Repair, and Freedom": "Cleansing, release, and the way back"}
+vw = [{"p": "*Belief becoming character. Character becoming worship.*"}]
+for i, fam in enumerate(dict.fromkeys(l["family"] for l in LS)):
+    vw += [{"h": "Family " + ["One", "Two", "Three", "Four", "Five"][i]}, {"p": f"**{fam}** · *{TAG_V[fam]}*"},
+           {"pairs": [[f"[{l['n']} · {l['en']}](go:virtue-{l['n']})", l["ar"]] for l in LS if l["family"] == fam]}]
+c12 = sent("I gathered forty qualities from my reading of the Qur’an")
+page(id="forty-virtues", sec="visuals", frm="Chapter 12 · The Test Forms Character", ch=12, title="The Forty Entrusted Virtues", pic="The Forty Entrusted Virtues", go="virtues",
+     sum="Forty qualities in five families, on one page. Belief becoming character; character becoming worship.",
+     body=c12 + [IMG("forty-virtues", 1500, 1941, "The Forty Entrusted Virtues on one page, in five families. The names are written out below, and each opens its lesson.")],
+     words=vw)
 
 page(id="pattern", sec="visuals", frm="Chapter 24 · The Heart Needs Alignment", ch=24, title="The Pattern Beneath My Performance", pic="The Pattern Beneath My Performance",
      sum="What we feel on the surface, the divided heart beneath it, and realignment: the center returned to God.",
@@ -200,8 +267,10 @@ page(id="seven-truths", sec="visuals", frm="Appendix · The Entrusted Living Dec
 
 # ---------------- Frameworks ----------------
 B = "Appendix · Frameworks"
-f1 = h("The Whole Book in One Movement", F); f2 = h("Write Your Entrusted Purpose Statement", F); f3 = h("The Five Stages of Awakening to Reality", F)
-page(id="movement", sec="frameworks", frm=B, title="The Whole Book in One Movement", sum="The journey of the book in ten steps, from a self-constructed identity to sharing what is entrusted as love.", body=paras(f1 + 1, f2), words=[])
+f1 = h("The Whole Book in One Movement", F); fj = h("Interactive Journaling", F); fc = h("Taking Reflection into Community", F); f2 = h("Write Your Entrusted Purpose Statement", F); f3 = h("The Five Stages of Awakening to Reality", F)
+page(id="movement", sec="frameworks", frm=B, title="The Whole Book in One Movement", sum="The journey of the book in ten steps, from a self-constructed identity to sharing what is entrusted as love.", body=paras(f1 + 1, fj), words=[])
+page(id="journaling", sec="frameworks", frm=B, title="Interactive Journaling", sum="Five movements for a journal entry: give thanks, notice what is happening, reflect in conversation, choose an intention, plan your next steps.", go="chat", body=paras(fj + 1, fc), words=[])
+page(id="community", sec="frameworks", frm=B, title="Taking Reflection into Community", sum="Carrying reflection into the lives of the people around you: your mosque or religious center, events nearby, and giving.", go="community", body=paras(fc + 1, f2), words=[])
 page(id="purpose", sec="frameworks", frm=B, title="Write Your Entrusted Purpose Statement", sum="Three lines that name my orientation, my practice and my present responsibilities, and the questions for writing your own.", go="purpose", body=paras(f2 + 1, f3 - 1), words=[])
 page(id="stages", sec="frameworks", frm=B, title="The Five Stages of Awakening to Reality", sum="Five stages, from self-centered striving to God-centered peace and love.", body=paras(f3 + 1, G), words=[])
 
@@ -213,7 +282,8 @@ voices = paras(NO + 1, END)
 LEFT_OUT = ("Yoga Mantras", "Meditation and Mindfulness")   # titles that name what the app never draws on; they stay in the book
 for b in voices:
     if "list" in b:
-        n = len(b["list"]); b["list"] = [x for x in b["list"] if not any(w in x for w in LEFT_OUT)]; assert n - len(b["list"]) == 2
+        n = len(b["list"]); b["list"] = [x for x in b["list"] if not any(w in x for w in LEFT_OUT)]; left = n - len(b["list"])
+        if left: print("  left out of Other writers and voices:", left)
 page(id="sources-voices", sec="sources", frm=C, title="Other writers and voices", sum="The psychologists, philosophers, pastors and others the book learns from: witnesses, not the source.", body=voices, words=[])
 
 for p in pages:
@@ -221,7 +291,7 @@ for p in pages:
     for b in p["body"] + p["words"]:
         s = json.dumps(b, ensure_ascii=False)
         assert "<" not in s and "pm/media" not in s, (p["id"], s[:200])
-json.dump({"about": "The Visuals, Frameworks and Sources of the book's appendix, and the pictures inside its chapters. 'body' is the manuscript's own text; 'words' writes out what is inside each picture so it can be read on a phone and searched. Marks: **bold**, *italic*, [text](https://…), [Chapter 13](ch:13), [5:8](v:5:8); verse numbers in brackets such as (41:15) open the verse.",
+json.dump({"about": "The Visuals, Frameworks and Sources of the book's appendix, and the pictures inside its chapters. 'body' is the manuscript's own text; 'words' writes out what is inside each picture so it can be read on a phone and searched. Marks: **bold**, *italic*, [text](https://…), [Chapter 13](ch:13), [5:8](v:5:8), [a page of the app](go:virtue-18); verse numbers in brackets such as (41:15) open the verse.",
            "pages": pages}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(len(pages), "pages →", OUT)
 for p in pages: print(" ", p["sec"], p["id"], len(p["body"]), len(p["words"]))

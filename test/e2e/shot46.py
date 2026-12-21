@@ -79,12 +79,12 @@ async def run(b, name, vp):
     await pg.click(".composer [data-act=f-step][data-k=gratitude]"); await pg.wait_for_timeout(1500); check(name, "10 Gratitude opens step 2 of today's journal entry", await J("location.hash.startsWith('#entry-')&&/Step 2|Gratitude/.test(document.querySelector('#view').innerText)&&!!document.querySelector('#j-text')"), await J(T + "(document.querySelector('#view'))"))
     g = await J("(document.querySelector('#j-text')||{}).placeholder||''"); await go("#chat"); await pg.click(".composer [data-act=f-step][data-k=aware]"); await pg.wait_for_timeout(1500)
     check(name, "10 Self-awareness opens step 3", await J("!!document.querySelector('#j-text')") and g != await J("document.querySelector('#j-text').placeholder"), g)
-    await go("#chat"); await pg.click(".composer [data-act=comm-find]"); await pg.wait_for_timeout(900); check(name, "10 Community events writes the Community question", (await J("document.querySelector('#w-text').value")).startswith("Find events and activities in my community near Canton"))
+    await go("#chat"); await pg.click(".composer [data-act=comm-find]"); await pg.wait_for_timeout(900); check(name, "10 Community events writes the Community question", (lambda q: q.startswith("Find events and activities in my community near Canton") or (q.startswith("My primary mosque is ") and "Find events and activities there, and at other mosques and Islamic centers near Canton" in q))(await J("document.querySelector('#w-text').value")))  # Dec 21: with a mosque chosen, the question names it
     await go("#chat"); await pg.click(".composer [data-act=comm-give]"); await pg.wait_for_timeout(900); check(name, "10 Ways to give writes the giving question", (await J("document.querySelector('#w-text').value")).startswith("Find charities and causes"))
     await go("#chat"); await go("#write"); check(name, "10 the same ways to begin under the entry box", await J("[...document.querySelectorAll('#view .chips .chip')].map(c=>c.innerText.trim()).filter(t=>t!=='Journal entry')") == want[2:], str(await J("[...document.querySelectorAll('#view .chips .chip')].map(c=>c.innerText.trim())")))
 
     # ---- 5. religious centers in Search, and a center's own page ----
-    await go("#search"); fs = await J("[...document.querySelectorAll('[data-act=s-filter]')].map(c=>c.innerText.trim())"); check(name, "11 filters", fs == ["All", "Qur’an", "Book", "Journal and chats", "Virtues", "Appendix", "Religious centers"], str(fs))
+    await go("#search"); fs = await J("[...document.querySelectorAll('[data-act=s-filter]')].map(c=>c.innerText.trim())"); check(name, "11 filters", fs == ["All", "Qur’an", "Book", "Journal and chats", "Virtues and diseases", "Appendix", "Religious centers"], str(fs))
     await shot("search"); await pg.click("[data-act=s-filter][data-f=centers]"); await pg.wait_for_timeout(1500); t = await J(T + "(document.querySelector('#view'))")
     check(name, "11 centers near the profile's place before typing", "near canton" in t.lower() and "Muslim Community of Western Suburbs" in t, t[:300])
     await pg.fill("#s-q", "bilal canton"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(1500); rows = await J("[...document.querySelectorAll('#view a.res[href^=\"#center-\"]')].map(a=>a.innerText.replace(/\\n+/g,' | '))")
@@ -103,7 +103,7 @@ async def run(b, name, vp):
     check(name, "13 a visual is found by the words inside it", await J("!!document.querySelector('#view a.res[href=\"#ap-ledger\"]')"), await J(T + "(document.querySelector('#view'))"))
     await go("#appendix"); check(name, "14 Appendix title and four parts", await J("document.querySelector('header.top h1').innerText") == "Appendix" and await J("[...document.querySelectorAll('.seg.ap4 a')].map(a=>a.innerText)") == ["Glossary", "Visuals", "Frameworks", "Sources"]); await wide("Appendix"); await shot("appendix")
     check(name, "14 the glossary is still here", await J("document.querySelectorAll('#view details.gl').length") > 100)
-    for tab, n in (("visuals", 12), ("frameworks", 3), ("sources", 3)):
+    for tab, n in (("visuals", 15), ("frameworks", 5), ("sources", 3)):
         await go("#appendix-" + tab, 900); k = await J("document.querySelectorAll('#view a.aprow[href^=\"#ap-\"]').length"); check(name, f"14 {tab}: {n} pages", k == n, str(k)); await wide("Appendix " + tab); await shot("appendix_" + tab, True)
     await go("#old-glossary-link"); await go("#glossary"); check(name, "14 the old glossary address still opens", await J("document.querySelector('header.top h1').innerText") == "Appendix")
     for pid in ("trust", "ledger", "patterns", "equation", "movement", "stages", "purpose", "sources-note", "sources-islamic", "sources-voices", "unproving", "performance"):

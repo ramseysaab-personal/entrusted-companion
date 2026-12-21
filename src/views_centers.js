@@ -16,7 +16,7 @@ var cRe = () => { if (cOn() || /^center-/.test(route())) render(); };
 var cWho = () => { const p = persona(); return { loc: cLoc(), faith: (FAITHS.find(f => f[0] === p.faith) || [])[1] || "", branch: p.branch && p.branch !== p.faith ? p.branch : "" }; };
 function placeChips(c) {
   const tel = String(c.phone || "").replace(/[^\d+]/g, "");
-  return `<a class="chip" href="${esc(cMapLink([c.name, c.address].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">${svg("pin", 13)} Directions</a>${c.website ? `<a class="chip" href="${esc(c.website)}" target="_blank" rel="noopener">Website</a>` : ""}${tel ? `<a class="chip" href="tel:${esc(tel)}">Call</a>` : ""}${c.email ? `<a class="chip" href="mailto:${esc(c.email)}">Email</a>` : ""}${c.events ? `<a class="chip" href="${esc(c.events)}" target="_blank" rel="noopener">Events calendar</a>` : ""}${c.donate ? `<a class="chip gold" href="${esc(c.donate)}" target="_blank" rel="noopener">Give</a>` : ""}`;
+  return `<a class="chip" href="${esc(cMapLink([c.name, c.address].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">${svg("pin", 13)} Directions</a>${c.website ? `<a class="chip" href="${esc(c.website)}" target="_blank" rel="noopener">Website</a>` : ""}${tel ? `<a class="chip" href="tel:${esc(tel)}">Call</a>` : ""}${c.email ? `<a class="chip" href="mailto:${esc(c.email)}">Email</a>` : ""}${c.events ? `<a class="chip" href="${esc(c.events)}" target="_blank" rel="noopener">Events calendar</a>` : ""}${c.donate ? `<a class="chip gold" href="${esc(c.donate)}" target="_blank" rel="noopener" aria-label="Donate: opens the donation page in a new tab">${svg("heart", 13)} Donate</a>` : ""}`;
 }
 
 /* ---------- what was found about a place ---------- */
@@ -110,8 +110,8 @@ function viewCampaign(id) {
 
 /* ---------- ways to give, as a chat ---------- */
 function givePrompt() {
-  const near = cNear();
-  return `Find charities and causes I can give to${near ? " near " + near : ""}. Start with my own ${cWord()} and the ${cWords()} near me, then show me campaigns on LaunchGood that I can give to.`;
+  const near = cNear(), c = S.profile.center, mine = c && c.name ? c.name : "";
+  return `Find charities and causes I can give to${near ? " near " + near : ""}. Start with ${mine ? "my own " + cWord() + ", " + mine + "," : "my own " + cWord()} and the ${cWords()} near me, then show me campaigns on LaunchGood that I can give to.`;
 }
 function giveNear() {
   const mine = S.profile.center, out = [];
@@ -144,7 +144,7 @@ function giveCards(e, m) {
   return `${ms.length ? `<p class="kick" style="margin-top:14px">${esc(pl.charAt(0).toUpperCase() + pl.slice(1))} near you</p><div class="fcol" style="gap:10px;margin-top:6px">${ms.map(p => `<article class="lplace"><div class="row" style="align-items:flex-start;gap:8px"><p class="sp" style="font-weight:600;color:var(--ink)">${esc(p.name)}</p>${p.mine ? `<span class="chip gold" style="min-height:22px;padding:1px 8px;font-size:12px;flex:none">My ${esc(w)}</span>` : ""}</div>
       ${p.address || p.far ? `<p class="small muted">${esc([p.address, p.far].filter(Boolean).join(" · "))}</p>` : ""}
       ${p.donate ? "" : `<p class="small muted">No donation page is listed for it yet${p.website ? "; its website is the place to look" : ""}.</p>`}
-      <div class="chips" style="margin-top:2px">${p.donate ? `<a class="chip gold" href="${esc(p.donate)}" target="_blank" rel="noopener">${svg("heart", 13)} Give</a>` : ""}${p.website ? `<a class="chip" href="${esc(p.website)}" target="_blank" rel="noopener">Website</a>` : ""}${p.id ? `<a class="chip out" href="#center-${esc(p.id)}">Open its page</a>` : ""}</div></article>`).join("")}</div>` : ""}
+      <div class="chips" style="margin-top:2px">${p.donate ? `<a class="chip gold" href="${esc(p.donate)}" target="_blank" rel="noopener">${svg("heart", 13)} Donate</a>` : ""}${p.website ? `<a class="chip" href="${esc(p.website)}" target="_blank" rel="noopener">Website</a>` : ""}${p.id ? `<a class="chip out" href="#center-${esc(p.id)}">Open its page</a>` : ""}</div></article>`).join("")}</div>` : ""}
     ${cs.length ? `<p class="kick" style="margin-top:14px">On LaunchGood${(m.terms || []).length ? " · " + esc(m.terms.join(", ")) : ""}</p><div class="fcol" style="gap:10px;margin-top:6px">${cs.map(lgCard).join("")}</div>` : ""}
     ${team.length ? `<p class="kick" style="margin-top:14px">Campaigns we are supporting</p><div class="fcol" style="gap:10px;margin-top:6px">${team.map(lgCard).join("")}</div>` : ""}`;
 }

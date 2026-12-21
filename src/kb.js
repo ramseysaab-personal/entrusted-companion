@@ -79,8 +79,8 @@ async function searchBible(query, n = 6) {
   return sc.sort((x, y) => y[0] - x[0]).slice(0, n).map(([, v]) => ({ ref: `${B.books[v[0]][0]} ${v[1]}:${v[2]}`, text: v[3] }));
 }
 
-/* ---------- links the Companion can offer: [[virtue:5]] [[truth:3]] [[remember:R10]] ---------- */
-const TAG_RE = /\[\[(virtue|truth|remember|page):\s*([A-Za-z]?\d{1,3}|[a-z][a-z-]{2,30})\s*\]\]/g;
+/* ---------- links the Companion can offer: [[virtue:5]] [[truth:3]] [[remember:R10]] [[page:trust]] [[page:sound-heart]] [[disease:D29]] ---------- */
+const TAG_RE = /\[\[(virtue|truth|remember|page|disease):\s*([A-Za-z]?\d{1,3}|[a-z][a-z-]{2,30})\s*\]\]/g;
 function splitTags(text) {
   const tags = []; const body = String(text || "").replace(TAG_RE, (m, k, v) => { tags.push([k, k === "page" ? v : v.toUpperCase()]); return ""; }).replace(/\[\[[^\]]*$/, "").trim();
   return { body, tags: tags.slice(0, 3) };
@@ -88,6 +88,8 @@ function splitTags(text) {
 function tagChips(tags) {
   const out = tags.map(([k, v]) => {
     if (k === "virtue") { const x = VIRT.find(y => y.n === +v); return x ? `<a class="chip" href="#virtue-${x.n}">${svg("leaf", 13)} Virtue ${x.n} · ${esc(x.en)}</a>` : ""; }
+    if (k === "disease") { const d = typeof disById === "function" ? disById(v) : null; return d ? `<a class="chip" href="#disease-${d.id}">${svg("pulse", 13)} Lesson · ${esc(d.en)}</a>` : ""; }
+    if (k === "page" && v === "sound-heart") return `<a class="chip" href="#sound-heart">${svg("heart", 13)} The Sound Heart</a>`;
     if (k === "page") { const p = typeof apGet === "function" ? apGet(v) : null; return p ? `<a class="chip" href="#ap-${esc(p.id)}">${svg(p.sec === "visuals" ? "image" : "scroll", 13)} ${esc(AP_ONE[p.sec])} · ${esc(p.title)}</a>` : ""; }
     if (k === "truth") { const t = TRUTHS.find(y => +y.number === +v); return t ? `<a class="chip" href="#truth-${t.number}">${svg("scroll", 13)} Truth ${t.number} · ${esc(t.title)}</a>` : ""; }
     const r = recById(v.startsWith("R") ? v : "R" + v.padStart(2, "0")); return r ? `<button class="chip" data-act="rec-open" data-id="${r.id}">${svg("play", 13)} ${esc(r.name)} · ${esc(r.time)}</button>` : "";

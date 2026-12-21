@@ -37,7 +37,7 @@ function stQf() {
 /* every day that counts for a streak: the days marked while reading, the days something was written, and for the Qur'an the days on Quran.com */
 function stSet(g) {
   const out = new Set(stDays(g));
-  for (const e of S.entries) { const dom = typeof fDomain === "function" ? fDomain(e) : ""; if (g === "app" || (g === "quran" && dom === "quran") || (g === "learn" && (dom === "book" || dom === "virtues"))) out.add(stYmd(e.created)); }
+  for (const e of S.entries) { const dom = typeof fDomain === "function" ? fDomain(e) : ""; if (g === "app" || (g === "quran" && dom === "quran") || (g === "learn" && (dom === "book" || dom === "virtues" || dom === "diseases"))) out.add(stYmd(e.created)); }
   if (g === "quran") for (const d of stQf()) out.add(d);
   if (g === "app") for (const k of ["quran", "learn"]) for (const d of stDays(k)) out.add(d);
   return out;
@@ -56,7 +56,7 @@ function stOf(g) {
 /* which streak a screen belongs to */
 function stGroup(r) {
   if (/^(surah|study|watch)-\d+$/.test(r)) return "quran";
-  if (/^(day-\d+|virtue-\d+|truth-\d+|truths|book|virtues|listen(-.*)?|appendix(-\w+)?|glossary|ap-.+)$/.test(r)) return "learn";
+  if (/^(day-\d+|virtue-\d+|disease-D\d\d|diseases|sound-heart|truth-\d+|truths|book|virtues|listen(-.*)?|appendix(-\w+)?|glossary|ap-.+)$/.test(r)) return "learn";
   return "";
 }
 function stVisit() {
@@ -153,7 +153,7 @@ var stDur = s => { s = Math.round(+s || 0); const h = Math.floor(s / 3600), m = 
 function viewStreaks() {
   if (window.APP_PLATFORM && !ST.stats) stLoad();
   const v = S.profile.visit || {}, t = today(), stat = (k, val) => `<div class="stat"><span>${k}</span><b>${val}</b></div>`;
-  const what = { quran: "A day counts when you read, study or listen to the Qur’an here for about half a minute or more, or write a reflection on a verse.", learn: "A day counts when you read or listen to the book, study a virtue, a truth or the appendix for about half a minute or more, or write a reflection on one.", app: "A day counts when you open the app." };
+  const what = { quran: "A day counts when you read, study or listen to the Qur’an here for about half a minute or more, or write a reflection on a verse.", learn: "A day counts when you read or listen to the book, study a virtue, a disease of the heart, a truth or the appendix for about half a minute or more, or write a reflection on one.", app: "A day counts when you open the app." };
   const qf = typeof qidOn === "function" && qidOn() && QIDC.sync ? QIDC.sync : null;
   const cards = ST_G.map(([g, name, of]) => { const s = stOf(g), dots = []; for (let i = 27; i >= 0; i--) { const d = stShift(t, -i); dots.push(`<i class="${s.set.has(d) ? "on" : ""}${i === 0 ? " now" : ""}"></i>`); }
     return `<section class="card fcol" id="st-${g}" style="gap:10px"><div class="row" style="align-items:baseline;gap:8px"><h2 class="sp">${esc(name)}</h2><span class="serif" style="font-size:26px;color:var(--ink)">${s.cur}</span><span class="muted small">day${s.cur === 1 ? "" : "s"} in a row</span></div>

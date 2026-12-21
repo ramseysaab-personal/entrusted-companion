@@ -193,6 +193,7 @@ function viewDay(d) {
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Ask yourself</p>
   ${d.questions.map(q => `<div class="row" style="align-items:flex-start"><p class="sp">${esc(q)}</p><button class="mini" data-act="writeprompt" data-p="${esc(q)}">Write</button></div>`).join("")}</section>
   <div class="soft"><p class="kick" style="color:var(--ol800)">Practice today</p><p style="margin-top:6px">${esc(d.practice)}</p></div>
+  ${typeof dayHeart === "function" ? dayHeart(d) : ""}
   ${typeof dayRefs === "function" ? dayRefs(d.day) : ""}
   ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}</div></div>`;
 }
@@ -220,16 +221,12 @@ function lessonReading(v) {
   </article>`;
 }
 const rich = p => refLinks(esc(p).replace(/\{\{(.+?)\}\}/g, "<b>$1</b>").replace(/\[\[(.+?)\]\]/g, '<b class="pw">$1</b>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<i>$2</i>"));
-async function showVerse(ref) {
-  const old = $("#vsheet"); if (old) old.remove();
-  const d = document.createElement("div"); d.className = "sheet"; d.id = "vsheet"; d.dataset.act = "vclose-bg";
-  d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Qur’an ${esc(ref)}"><div class="row"><p class="kick sp">Qur’an ${esc(ref)}</p><button class="ib" data-act="vclose" aria-label="Close">${svg("x")}</button></div><p class="muted dots">Opening</p></div>`;
-  document.body.append(d);
-  const vs = await getVerses(ref); const box = d.firstElementChild; const book = VMAP[ref.replace("-", "–")];
-  box.innerHTML = `<div class="row"><p class="kick sp">Qur’an ${esc(ref)}${vs[0] ? " · " + esc(surahName(vs[0][0])) : ""}</p><button class="ib" data-act="vclose" aria-label="Close">${svg("x")}</button></div>
-  ${vs.length ? vs.map(v => `<div style="display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)"><p lang="ar" dir="rtl" class="serif" style="font-size:26px;line-height:1.7;color:var(--ink)">${esc(v[2])}</p><p style="font-size:16px"><span class="muted small">${v[0]}:${v[1]}</span> ${esc(v[3])}</p></div>`).join("") : `<p class="muted">That reference isn’t in the Qur’an data.</p>`}
-  ${book ? `<div class="soft"><p class="kick" style="color:var(--ol800)">As rendered in Entrusted</p><p class="serif" style="font-size:18px;margin-top:4px">${esc(book)}</p></div>` : ""}
-  <p class="note">English: Saheeh International. <a href="https://quran.com/${esc(ref.split(":")[0])}/${esc(ref.split(":")[1].split(/[–-]/)[0])}">Read it in context on Quran.com</a></p>`;
+/* A verse named anywhere in the app opens in the Qur'an reader, at that verse, where it can be read line by line, heard,
+   saved, reflected on, and followed to its tafsir (Ramsey, Dec 21 2026; it used to open in a small sheet over the page). */
+function openVerse(ref) {
+  const m = String(ref || "").match(/(\d{1,3}):(\d{1,3})/); if (!m) return;
+  S.vsel = { s: +m[1], a: +m[2] }; const h = "#surah-" + m[1], vs = $("#vsheet"); if (vs) vs.remove();
+  if (location.hash === h) { if (typeof scrollVerse === "function") scrollVerse(); } else location.hash = h;
 }
 const lines = t => String(t || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
 function viewVirtues() {
@@ -241,7 +238,9 @@ function viewVirtues() {
   const vl = S.profile.vlast, old = Object.entries(seen).sort((a, b) => (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0) || +b[0] - +a[0])[0];
   const last = (vl && VIRT.find(v => v.n === +vl.n)) || (old && VIRT.find(v => v.n === +old[0])) || null, cur = last || VIRT[0];
   const after = last ? VIRT.find(v => v.n === last.n + 1) : null;
-  return `<p class="muted">Forty lessons for forming character before God. Take one a day for forty days, or open any of them whenever life calls for it. They are meant to be studied, practiced and returned to, again and again.</p>
+  return `${typeof VIRT_SEG === "function" ? VIRT_SEG("virtues") : ""}
+  <p class="muted">Forty lessons for forming character before God. Take one a day for forty days, or open any of them whenever life calls for it. They are meant to be studied, practiced and returned to, again and again.</p>
+  ${typeof soundCard === "function" ? soundCard("virtues") : ""}
   <section class="card fcol" id="v-recent" style="gap:6px">
     <a href="#virtue-${cur.n}" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
     <p class="kick">${last ? "Your most recent virtue" : "Begin here"} · Virtue ${cur.n} of 40</p>
@@ -258,7 +257,7 @@ function viewVirtue(v) {
   const prev = VIRT.find(x => x.n === v.n - 1), next = VIRT.find(x => x.n === v.n + 1);
   const hadith = lines(v.hadith).map(h => { const ali = /Imam|Nahj|ʿAlī|al-Kāfī/.test(h); return `<blockquote class="hadith" style="margin:0"><span class="lab">${ali ? "IMAM ʿALĪ" : "THE PROPHET ﷺ"}</span><p style="margin-top:4px;color:var(--green);font-size:15px">${esc(h.replace(/^(Hadith|Imam ʿAlī, )\s*:?\s*/, ""))}</p></blockquote>`; }).join("");
   const body = [
-    `<p class="serif" style="font-size:20px;line-height:1.3;color:var(--ink)">${esc(v.def)}</p>
+    `<p class="serif" style="font-size:20px;line-height:1.3;color:var(--ink)">${esc(v.def)}</p>${v.lesson && (v.lesson.more || []).length ? v.lesson.more.map(p => `<p class="v-more">${esc(p)}</p>`).join("") : ""}
      ${v.shift ? `<div class="verse"><p class="kick" style="color:var(--gold)">From a monument to a trust</p>${v.shift.split(/\n\n+/).map(p => `<p style="margin-top:8px">${refLinks(esc(p))}</p>`).join("")}${v.shiftsrc ? `<p class="muted small" style="margin-top:8px">${esc(v.shiftsrc)}</p>` : ""}</div>` : ""}
      <div class="soft"><p class="kick" style="color:var(--ol800)">Watch for the counterfeit</p><p style="margin-top:4px">${esc(v.counterfeit)}</p></div>
      <p class="muted"><b style="color:var(--ink)">Its opposite.</b> ${esc(v.opposite)}</p>`,
@@ -285,7 +284,7 @@ function viewVirtue(v) {
       ${x.land.map(l => `<p class="serif" style="font-size:20px;font-style:italic;color:var(--ink);text-align:center;margin-top:12px">${esc(l)}</p>`).join("")}`).join("")}
   </article>` : ""}
   ${typeof virtueConnect === "function" ? virtueConnect(v) : ""}
-  <div id="v-verses"></div>
+  ${typeof virtueDiseases === "function" ? virtueDiseases(v) : ""}
   ${typeof virtueRefs === "function" ? virtueRefs(v) : ""}
   ${virtueExtras(v)}
   ${(() => { const cs = (v.watch || []).map(w => ({ ...CHAP[w.n], sec: w.sec, q: w.q })).filter(c => c.n && ytLink(c.day, c.start)); return cs.length ? `<article class="card" style="display:flex;flex-direction:column;gap:4px"><p class="kick">Watch for it in the book</p>
@@ -358,7 +357,7 @@ function viewProfile() {
 
 /* ---------- events ---------- */
 function wire(r) {
-  wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r); if (typeof wireExplore === "function") wireExplore(r);
+  wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r); if (typeof wireDiseases === "function") wireDiseases(r);
   if (typeof wireCommunity === "function") { if (/^community(-|$)/.test(r)) wireCommunity(); else commLoad(); }
   if (typeof wireCenters === "function") wireCenters(r);
   if (typeof wireQuranId === "function") wireQuranId(r);
@@ -394,7 +393,7 @@ document.addEventListener("click", async ev => {
       S.saving = true; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = true; b.setAttribute("aria-busy", "true"); });
       try {
       if (S.listening && S.dict) { try { await S.dict.stop(); } catch (x) {} }
-      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [], ...(S.wctx.x ? { x: S.wctx.x } : {}) } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : {}) };
+      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [] } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : {}) };
       if (PHOTO.pending.length) { S.draft = text; const ps = await photoSave(en.id); if (ps.length) en.photos = ps; }
       if (S.draftFolder && fGet(S.draftFolder)) { en.folder = S.draftFolder; en.filedAt = Date.now(); } S.draftFolder = "";
       S.wctx = null; S.draftKind = "";
@@ -432,7 +431,7 @@ document.addEventListener("click", async ev => {
     case "export": if (S.downloads) { try { await S.downloads.save({ filename: "entrusted-journal-" + today() + ".json", data: JSON.stringify({ exported: new Date().toISOString(), entries: S.entries, intentions: S.intentions }, null, 2) }); } catch (x) { toast("The download didn’t start."); } } break;
     case "delall": S.confirmAll = true; render(); setTimeout(() => { S.confirmAll = false; render(); }, 5000); break;
     case "delall-confirm": S.confirmAll = false; for (const x of [...S.entries]) { if (x.shared && window.APP_PLATFORM) { try { await APP_PLATFORM.api("DELETE", "/api/share/" + encodeURIComponent(x.id)); } catch (err) {} } await Store.delEntry(x.id); } for (const x of [...S.intentions]) await Store.delIntention(x.id); render(); toast("Everything was deleted."); break;
-    case "verse": showVerse(b.dataset.r); break;
+    case "verse": ev.preventDefault(); openVerse(b.dataset.r); break;
     case "vclose": case "vclose-bg": { const v = $("#vsheet"); if (v) v.remove(); break; }
     case "signout": if (window.APP_PLATFORM) { b.disabled = true; b.textContent = "Signing out…"; window.APP_PLATFORM.signOut(); } break;
     case "account": if (window.APP_PLATFORM) window.APP_PLATFORM.manageAccount(); break;

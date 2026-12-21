@@ -182,7 +182,14 @@ button.wv.on{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 
 .counter.full::before{animation:halo .9s ease-out 2}.counter.full::after{animation:halo .9s ease-out .3s 2}.counter.full{box-shadow:inset 0 0 0 6px var(--ol600)}
 @keyframes halo{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.22);opacity:0}}
 .csay{text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;gap:2px;user-select:none;-webkit-user-select:none}.csay p{text-decoration:none}.csay:active{opacity:.75}
+.dvoice{margin:0;padding:10px 14px;border-left:3px solid var(--gold);background:var(--ol50);border-radius:0 12px 12px 0}.dvoice .serif{font-size:19px;line-height:1.35;font-style:italic;color:var(--ink)}
+.dmore summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ol800)}.dmore summary::-webkit-details-marker{display:none}.dmore summary svg{transition:transform .15s}.dmore[open] summary svg{transform:rotate(90deg)}
+.sound{border-color:var(--box);background:linear-gradient(180deg,var(--ol50),var(--surf))}
 .tzsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tzr{border:1px solid var(--line);background:var(--surf);color:var(--ol800);font:inherit;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;min-height:30px}
+.tzc .tzs{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:5px;row-gap:1px;padding:6px 4px}.tzc .tzs b{font-size:15px}.tzc .tzs .c{flex-basis:100%;text-align:center}
+.tzc .counter{margin:30px auto 24px}
+@media (max-height:760px){.tzc .counter{width:150px;height:150px;margin:26px auto 22px}.tzc .counter .beads{width:194px;height:194px}.tzc .counter b{font-size:38px}}
 .tzs{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--surf);color:var(--body);font:inherit;cursor:pointer;min-width:0}
 .tzs b{font-family:"EB Garamond",Georgia,serif;font-weight:500;font-size:16px;color:var(--ink);line-height:1.2;text-align:center}.tzs .c{font-size:12px;color:var(--muted)}
 .tzs .n{display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:10px;background:var(--ol50);color:var(--ol800);font-size:11px;font-weight:700}
@@ -290,37 +297,7 @@ button.res{background:none;border:0;border-top:1px solid var(--line);border-radi
 .res .x{display:block;font-size:13px;color:var(--muted)}
 mark{background:color-mix(in srgb,var(--gold) 25%,transparent);color:inherit;border-radius:3px}
 .glw{display:inline;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;line-height:inherit;text-decoration:underline dotted var(--ol600);text-decoration-thickness:1.5px;text-underline-offset:3px;cursor:pointer;min-height:0}
-/* Explore the Qur'an: a full-screen panel on a phone, a side panel on a wide screen */
-.xp{position:fixed;inset:0;z-index:19;display:flex;justify-content:flex-end;background:rgba(20,26,23,.45)}
-.xp-in{width:100%;height:100%;background:var(--bg);display:flex;flex-direction:column;min-width:0}
-.xp-h{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
-.xp-h h2{margin:2px 0 0;font-size:20px;color:var(--ink);outline:none}
-.xp-b{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 16px 96px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
-.xp-b>*{max-width:100%}
-.xp-draft{margin:0;padding:8px 12px;border-radius:10px;border:1px dashed #B4532A;color:#B4532A;font-size:13px;font-weight:600;background:transparent}
-.xp-v{margin:0;padding:12px 14px;border-radius:16px;background:var(--surf);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}.xp-v .row{gap:6px}.xp-v .arv{font-size:24px;line-height:2}.xp-v .ven{margin-top:6px}
-.xp-intro{border-left:3px solid var(--gold);padding:2px 0 2px 12px}.xp-intro summary,.xp-about summary,.xp-rev summary{display:flex;align-items:center;gap:6px;justify-content:space-between;cursor:pointer;list-style:none;min-height:32px}
-.xp-intro summary::-webkit-details-marker,.xp-about summary::-webkit-details-marker,.xp-rev summary::-webkit-details-marker{display:none}
-.xp-intro[open] summary svg,.xp-about[open] summary svg,.xp-rev[open] summary svg{transform:rotate(90deg)}.xp-intro p{margin:4px 0 6px;font-family:var(--serif,Georgia,serif);font-size:16px;line-height:1.6;color:var(--ink)}
-.xp-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;position:sticky;top:-14px;z-index:1;background:var(--bg);padding:6px 0}
-.xp-tabs button{min-height:44px;padding:4px 2px;border-radius:12px;border:1px solid var(--line);background:var(--surf);color:var(--muted);font-weight:600;font-size:12.5px;line-height:1.2;font-family:inherit}
-.xp-tabs button small{display:block;font-weight:500;font-size:11px;opacity:.8;margin-top:1px}.xp-pv{margin:0}
-#xp .vref,#tafsir .vref{white-space:normal;text-align:left}
-.xp-tabs button[aria-selected=true]{background:var(--ol600);border-color:var(--ol600);color:var(--onacc)}
-.xp-tabs button:focus-visible,.xp-h h2:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-#xp-panel h3{margin:0;font-size:19px;color:var(--ink)}.xp-q{margin:2px 0 0;font-family:var(--serif,Georgia,serif);font-style:italic;color:var(--muted)}
-.xp-grp{display:flex;flex-direction:column;gap:4px}.xp-range{margin:0;font-size:13px;font-weight:600;color:var(--ol800)}
-.xp-about,.xp-rev{border-top:1px solid var(--line);padding-top:6px;font-size:14px}.xp-about summary,.xp-rev summary{font-weight:600;color:var(--ol800)}
-.xp-about dl,.xp-dl{margin:6px 0 0;display:grid;grid-template-columns:1fr;gap:2px}.xp-about dt,.xp-dl dt{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-top:6px}.xp-about dd,.xp-dl dd{margin:0}
-.xp-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.xp-who{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px;background:var(--surf);min-width:0}.xp-who .mini{margin-top:auto;white-space:normal;padding:6px 10px;min-height:36px}
-.xp-ref{border-left:3px solid var(--ol600);padding-left:10px}.xp-bl{margin:0;padding-left:18px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
-.xp-rev{border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:8px}.xp-rev[open] summary{margin-bottom:4px}.xp-rev code{font-size:12px}
-.xp-vl{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}.xp-vl b{flex:none;width:52px;color:var(--ol800)}.xp-vl span{flex:1;font-size:14px;color:var(--muted)}
-body.xp-open{overflow:hidden}
-@media (min-width:1024px){
-  .xp{background:none;pointer-events:none}.xp-in{pointer-events:auto;width:min(540px,40vw);border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(20,26,23,.10)}
-  body.xp-open{overflow:auto;padding-right:min(540px,40vw)}.xp-b{padding-bottom:28px}
-}
+#tafsir .vref{white-space:normal;text-align:left}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(20,26,23,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{width:min(100%,480px);max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:22px 20px 28px;display:flex;flex-direction:column;gap:14px}
 .fcol{display:flex;flex-direction:column;gap:10px}
@@ -371,7 +348,8 @@ input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(
 .apfig{margin:0}.apimg{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;cursor:zoom-in}.apimg img{display:block;width:100%;height:auto}.apfig figcaption{margin-top:6px}
 .apfig .mini,.apz .mini,.apnav a.mini{display:inline-flex;align-items:center;gap:5px;text-decoration:none}
 .apq{margin:0;padding:10px 14px;border-left:3px solid var(--gold);background:var(--ol50);border-radius:0 12px 12px 0}.apq p{font-family:"EB Garamond",Georgia,serif;font-size:19px;line-height:1.4;color:var(--ink)}.apq p+p{margin-top:6px}
-.apl{margin:0;padding-left:20px;font-size:16px;line-height:1.6}.apl li+li{margin-top:4px}
+.apl{margin:0;padding-left:20px;font-size:16px;line-height:1.6}.apl li+li{margin-top:4px}.apol{padding-left:22px}.apol li+li{margin-top:8px}
+.v-more{font-size:16px;line-height:1.5}
 .apd{margin:0}.apd>div{padding:8px 0;border-top:1px solid var(--line)}.apd dt{font-weight:600;color:var(--ink)}.apd dd{margin:2px 0 0;font-size:15px;line-height:1.5}
 .aptw{overflow-x:auto}table.apt{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5}
 table.apt th,table.apt td{padding:10px 12px 10px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}
@@ -451,6 +429,7 @@ const IC = {
   home: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 3.2 2.6 12H5v8.6h14V12h2.4L18.2 9V4.6h-2.6v1.97zM10 20.6v-4.4a2 2 0 0 1 4 0v4.4z"/>',
   folder: '<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
   heart: '<path d="M12 20.2s-7.6-4.6-7.6-10.4a4.3 4.3 0 0 1 7.6-2.7 4.3 4.3 0 0 1 7.6 2.7c0 5.8-7.6 10.4-7.6 10.4z"/>',
+  pulse: '<path d="M12 20.2s-7.6-4.6-7.6-10.4a4.3 4.3 0 0 1 7.6-2.7 4.3 4.3 0 0 1 7.6 2.7c0 5.8-7.6 10.4-7.6 10.4z"/><path d="M7.6 11.9h2.3l1.3-2.5 1.7 4.4 1.2-1.9h2.3"/>',
   flag: '<path d="M5.5 21V4"/><path d="M5.5 4.6h11.2l-2.2 3.7 2.2 3.7H5.5"/>',
   days: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M9 15l2.2 2.2 4-4.4"/>',
   mail: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4.5 7.5l7.5 5.6 7.5-5.6"/>',
@@ -555,11 +534,11 @@ HARD VERSES: when a verse is often taken out of context (for example 4:34, the p
 VERSES IN LIFE: when they reflect on a verse, help them hear what it asks of them today, name the virtue it forms, and find one faithful response.
 QUOTES: at most one famous quote in a reply, only when it illuminates a real choice and another voice would be welcome. Use find_quote results or lines you are certain of; name the speaker and the work. The Qur'an stays primary.
 SITUATION MAP: when SITUATION MAP MATCHES are given, they are the Entrusted team's guidance for similar moments. Follow their priority first, then their virtue, remembrance and follow-up, in your own words.
-LINKS IN THE APP: when it would help, end with at most two tags on their own last line: [[virtue:N]] for an Entrusted Virtue, [[truth:N]] for one of the Seven Truths, [[page:id]] for one of the book's visuals or frameworks when seeing it would help (ids are listed under APPENDIX PAGES; when you draw on a visual, describe it from its own words). The app turns them into buttons; never mention or explain the tags. Do not offer or name a guided remembrance recording; the app has none right now.
+LINKS IN THE APP: when it would help, end with at most two tags on their own last line: [[virtue:N]] for an Entrusted Virtue, [[truth:N]] for one of the Seven Truths, [[page:id]] for one of the book's visuals or frameworks when seeing it would help (ids are listed under APPENDIX PAGES; when you draw on a visual, describe it from its own words), [[page:sound-heart]] for the Sound Heart, [[disease:D00]] for a lesson from the Forty Diseases of the Heart, and that one only under the rules given with that list. The app turns them into buttons; never mention or explain the tags. Do not offer or name a guided remembrance recording; the app has none right now.
 TONE: warm, personal, specific and calm, like a real person who cares, in plain words and short paragraphs. No preaching, flattery or hype; psychological terms only when you explain them. Arabic terms with their English meaning. Point away from the author and the app, toward God.`;
 const TRUTHS_TXT = TRUTHS.map(t => `${t.number}. ${t.title}`).join("\n");
 const CORPUS0 = `SEVEN TRUTHS:\n${TRUTHS_TXT}\n\nTHE FOUR CHAMBERS (from the book):\n${CHAMBERS}\n\nVERSES (ref | text):\n${VERSES.map(v => v.ref + " | " + v.text).join("\n")}\n\nHADITH AND SAYINGS (text | reference):\n${HADITH.map(h => h.text + " | " + h.ref + (h.paraphrase ? " (book's description)" : "")).join("\n")}\n\nTHE BOOK'S APPENDIX (the Declaration, frameworks, glossary of terms, people and sources). Use it to define any term the person asks about, in the book's own words:\n${APPENDIX}`;
-const corpus = () => CORPUS0 + (typeof apCorpus === "function" ? apCorpus() : "") + (VIRT_TXT ? "\n\nTHE FORTY ENTRUSTED VIRTUES (number. name: definition, counterfeit, when to surface, reframe, faithful responses):\n" + VIRT_TXT : "") + (KB_TXT ? "\n\n" + KB_TXT : "");
+const corpus = () => CORPUS0 + (typeof apCorpus === "function" ? apCorpus() : "") + (typeof disCorpus === "function" ? disCorpus() : "") + (VIRT_TXT ? "\n\nTHE FORTY ENTRUSTED VIRTUES (number. name: definition, counterfeit, when to surface, reframe, faithful responses):\n" + VIRT_TXT : "") + (KB_TXT ? "\n\n" + KB_TXT : "");
 function memory(exceptId) {
   const lines = S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title).slice(0, 15)
     .map(e => `- ${new Date(e.created).toDateString()}: ${e.title}${e.themes && e.themes.length ? " [" + e.themes.join(", ") + "]" : ""}${e.chamber ? " pull: " + e.chamber : ""}`);
@@ -703,7 +682,7 @@ function topHTML(title, back) {
   const on = re => (re.test(route()) ? ' aria-current="page"' : "");
   return `${left}<h1${String(title).length > 9 ? ' class="long"' : ""}>${esc(title)}</h1><a class="ib fill" href="#chat" aria-label="Home">${svg("home", 25)}</a><a class="ib" href="#folders" aria-label="Folders"${on(/^folders?(-|$)/)}>${svg("folder")}</a><a class="ib${typeof commUnread === "function" && commUnread() ? " dot" : ""}" href="#community" aria-label="Community"${on(/^(community(-\w+)?|lg-.+)$/)}>${svg("people", 23)}</a><a class="ib" href="#search" aria-label="Search"${on(/^(search|appendix(-\w+)?|glossary|ap-.+|center-.+)$/)}>${svg("search")}</a><a class="ib av" href="#profile" aria-label="Profile">${esc(initials)}</a>`;
 }
-function route() { const h = (location.hash || "#chat").slice(1).replace(/~x[\d:.a-z]*$/, ""); return h || "chat"; } /* "~x3:159.reflect" names an open Explore the Qur’an panel, not a page */
+function route() { const h = (location.hash || "#chat").slice(1).replace(/~x[\d:.a-z]*$/, ""); return h || "chat"; } /* a "~x3:159.analysis" tail named the Scholar Review panel (removed Dec 21 2026); old links still open their page */
 let lastRoute = "";
 function render() {
   const r = route(); const view = $("#view");
@@ -754,6 +733,9 @@ function page(r) {
   if (r.startsWith("surah-")) { const n = +r.slice(6); return [QURAN && sName(n) ? sName(n)[2] : "The Qur’an", "#quran-read", "Qur’an", viewSurah(n)]; }
   if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Journey", "#book", "Entrusted", d ? viewDay(d) : ""]; }
   if (r === "virtues") return ["Virtues", "", "Virtues", viewVirtues()];
+  if (r === "diseases") return ["Virtues", "", "Virtues", viewDiseases()];
+  if (r === "sound-heart") return ["The Sound Heart", "#virtues", "Virtues", viewSoundHeart()];
+  if (r.startsWith("disease-")) { const d = disById(r.slice(8)); return [d ? d.en : "Diseases of the Heart", "#diseases", "Virtues", d ? viewDisease(d) : (disLoad(), `<p class="muted dots">Opening the lesson</p>`)]; }
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Virtues", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
   if (r === "remember") return ["Prayers", "", "Prayers", viewRemember()];
   if (r === "tasbih") return ["Tasbīḥ", "#remember", "Prayers", viewTasbih()];
@@ -771,6 +753,7 @@ function page(r) {
   if (r.startsWith("pl-") && typeof viewListenItem === "function") { const x = listenItem(r.slice(3)); return [x ? x.short : "Prayers", "#remember", "Prayers", viewListenItem(r.slice(3))]; }
   if (r.startsWith("pg-") && typeof viewGuided === "function") { const g = GUIDED.find(y => y.id === r.slice(3)); return [g ? "Guided" : "Prayers", "#remember", "Prayers", viewGuided(r.slice(3))]; }
   if (r === "folder-streaks") return ["My streaks", "#folders", "", viewStreaks()];
+  if (r === "folder-quran") return ["The Qur’an", "#folders", "", viewMyQuran()]; /* the Qur'an folder is My Qur'an (Dec 21 2026); its old address still opens it */
   if (r.startsWith("folder-")) return [fName(r.slice(7)), "#folders", "", viewFolder(r.slice(7))];
   if (r === "glossary" || r === "appendix" || r.startsWith("appendix-")) return ["Appendix", "#search", "", viewAppendix(r === "glossary" ? "glossary" : r.slice(9))];
   if (r.startsWith("ap-")) { const p = apGet(r.slice(3)); return [p ? AP_ONE[p.sec] : "Appendix", "#appendix" + (p ? "-" + p.sec : ""), "", viewApPage(r.slice(3))]; }
