@@ -1,0 +1,587 @@
+{
+ "note": "From the document 'The Sound Heart: Learning to live faithfully before God' that Ramsey supplied on Dec 22 2026 (drafted with ChatGPT), word for word, by src/import_sound_heart_doc.py. A teaching draft for Ramsey and Astra to review. Its hadith and supplication references are as the document gives them and have not been checked here.",
+ "title": "The Sound Heart",
+ "sub": "Learning to live faithfully before God",
+ "short": "The heart you bring before God is being shaped through what you believe, intend, practice, and repair. Learn how the Qur’an, virtues, prayer, and remembrance guide that lifelong work.",
+ "intro": [
+  "The purpose of this app is to help us shape the heart we bring before God. Every virtue we practice, every prayer we offer, every truth we receive, and every wrong we repair belongs to that work.",
+  "We spend much of life tending to what others can see: our work, our appearance, our achievements, our family, our reputation. These carry real responsibilities. But beneath them is another question: What is happening to the person who is carrying them? Are we becoming more truthful, more faithful, more merciful? When something threatens our comfort or our importance, what begins to govern us?",
+  "In Abraham’s prayer, the Qur’an brings us to a day when wealth and children cannot secure us, and directs us toward coming before Allah with a sound heart. This is the foundation of the whole journey. (26:88–89)",
+  "A sound heart is a heart made sound in its relationship with God: sincere in faith, receptive to truth, being purified of what corrupts it, and expressed through righteous action. We seek it through worship, disciplined effort, repentance, and reliance on God’s mercy. It gives the forty virtues their direction and the study of the heart’s diseases its purpose.",
+  "Read these lessons slowly. Choose one practice that belongs to your actual life. Carry it into a conversation, a decision, an obligation, or an act of service. The lesson becomes part of you there."
+ ],
+ "lessons": [
+  {
+   "id": "SH01-L01",
+   "n": 1,
+   "title": "What the Qur’an means by the heart",
+   "blocks": [
+    {
+     "p": "In Qur’anic teaching, the heart is involved in understanding, belief, intention, and moral response. In 22:46, the Qur’an speaks of hearts with which people reason and warns of an inward blindness that physical sight does not prevent. A person can possess information and still refuse the truth it asks them to live. (22:46)"
+    },
+    {
+     "p": "This helps explain why learning alone does not always change us. I may understand patience while continuing to justify my harshness. I may know that God provides while treating money as the only thing that can make me safe. I may speak about sincerity while arranging my goodness to be admired. The heart is implicated in whether knowledge is welcomed, resisted, or used to protect an existing way of life."
+    },
+    {
+     "p": "The Qur’an also addresses believers whose hearts need to soften before remembrance and revealed truth. Faith does not remove our need to be taught again. Something we have heard for years may finally reach us when we become willing to receive it. (57:16)"
+    },
+    {
+     "p": "The Prophet’s teaching in Sahih al-Bukhari connects the soundness of the heart to the soundness of the whole person. In Sahih Muslim, the emphasis falls on both hearts and deeds. These reports, from Sunni hadith collections, hold inward intention and outward life together. They do not permit us to excuse harmful conduct by claiming a good heart. ⟦Bukhari 52|https://sunnah.com/bukhari%3A52⟧; ⟦Muslim 2564c|https://sunnah.com/muslim%3A2564c⟧"
+    },
+    {
+     "p": "Here, “heart” names our spiritual and moral life. This teaching is not a medical claim about the physical organ or a substitute for understanding the brain and mental health."
+    }
+   ],
+   "practice": "Recall a truth you already know but resist applying. Name one action through which you could receive that truth today."
+  },
+  {
+   "id": "SH01-L02",
+   "n": 2,
+   "title": "What makes a heart sound",
+   "blocks": [
+    {
+     "p": "The Qur’anic expression is *qalb salīm*: a sound, whole, or uncorrupted heart. Abraham is explicitly described as coming to his Lord with such a heart. His example places faithfulness to God at the center of its meaning. (37:84)"
+    },
+    {
+     "p": "For Entrusted Living, this becomes a practical question: What holds final authority in my life? God-centeredness asks that desire, possessions, ability, and other people’s approval take their proper place beneath our duty to God. We can love our family, pursue meaningful work, and enjoy lawful blessings. These loves become part of faithful stewardship when they are governed by truth and responsibility."
+    },
+    {
+     "p": "A sound heart is not established by a pleasant mood. Jacob’s grief and his continuing hope appear together in the Qur’an. A person may grieve deeply and remain faithful. Likewise, outward confidence or constant positivity cannot certify inward soundness. (12:86–87)"
+    },
+    {
+     "p": "We must also preserve the difference between dignity and spiritual maturity. God honors the children of Adam; we do not manufacture that basic dignity through achievement. Yet the Qur’an also speaks of moral distinction through God-consciousness. Our dignity grounds our responsibility to grow. It does not make every choice equally good. (17:70) (49:13)"
+    }
+   ],
+   "practice": "Finish this sentence honestly: “When I feel threatened, I am tempted to place ______ above what I know is right.” Then identify the responsibility God has actually entrusted to you in that situation."
+  },
+  {
+   "id": "SH01-L03",
+   "n": 3,
+   "title": "The heart we bring to the Day of Judgment",
+   "blocks": [
+    {
+     "p": "The Qur’an describes what lies within people being brought into the open. This disclosure does not teach God something He did not know. His knowledge already encompasses us. What we conceal, overlook, or explain away cannot remain protected by our preferred account of ourselves. (100:9–11)"
+    },
+    {
+     "p": "That truth gives weight to private life. A public act of generosity and a private desire to humiliate its recipient are not the same moral reality as sincere care. A polished apology may leave an injustice intact. God knows both what happened and the intention with which it was done."
+    },
+    {
+     "p": "It also gives hope to the unseen good. The Qur’an says even the smallest good and evil will be seen. An honest decision that costs us, a patient act of care, or a quiet refusal to exploit someone is not lost because nobody applauds it. Our responsibility is to act faithfully, including taking reasonable precautions and attending to foreseeable consequences. Final judgment belongs to God. (99:7–8)"
+    },
+    {
+     "p": "The heart’s condition therefore belongs with faith, deeds, repentance, justice, and mercy. “God knows my heart” should make us more honest about our actions. It cannot erase another person’s rights or release us from an obligation."
+    },
+    {
+     "p": "We approach this meeting with reverence and hope. The Qur’an describes one who comes with a heart continually turning toward God, and it warns against declaring ourselves pure. We can commit ourselves to the path without claiming to know our final standing. (50:33) (53:32)"
+    }
+   ],
+   "practice": "Consider one decision you are facing. If its motive and consequences were fully visible, what would you want to have chosen? Make that choice as faithfully as you can, then entrust judgment to God."
+  },
+  {
+   "id": "SH01-L04",
+   "n": 4,
+   "title": "The virtues give the heart a way to act",
+   "blocks": [
+    {
+     "p": "A virtue is a quality of character we learn to embody. Sincerity changes why we act. Justice changes how we use an advantage. Patience changes what we do when obedience becomes difficult. Mercy changes how another person’s suffering enters our decisions."
+    },
+    {
+     "p": "The Qur’an’s account of righteousness brings belief together with giving, prayer, keeping commitments, and endurance. The inner life takes shape through a lived response. (2:177)"
+    },
+    {
+     "p": "The forty virtues in Entrusted Living are a practical teaching selection. Their number and organization are not a revealed inventory or a guarantee of salvation. Together they help us examine different parts of a single faithful life."
+    },
+    {
+     "table": {
+      "head": [
+       "Virtue family in the app",
+       "What it helps form",
+       "A practice in ordinary life"
+      ],
+      "rows": [
+       [
+        "God as the Foundation, virtues 1–8",
+        "Faith, gratitude, hope, trust, and a settled orientation toward God",
+        "Prepare responsibly for a difficult outcome, ask God for help, and release the demand to control everything."
+       ],
+       [
+        "Clear Sight and True Speech, virtues 9–17",
+        "Attention, receptivity, understanding, wisdom, justice, truth, and sincerity",
+        "Let a correction change your decision, even when admitting it costs your pride."
+       ],
+       [
+        "Carrying the Trust, virtues 18–27",
+        "Dignity, humility, loyalty, competence, discipline, perseverance, and courage",
+        "Keep a promise, learn a missing skill, or speak truth with care."
+       ],
+       [
+        "Love Made Visible, virtues 28–32",
+        "Mercy, love, generosity, gentleness, and encouragement",
+        "Give someone your time and attention without making them earn your kindness."
+       ],
+       [
+        "Purification, Repair, and Freedom, virtues 33–40",
+        "Restraint, forbearance, pardon, repair, dignified speech, detachment, and return",
+        "Stop a harmful pattern and make a concrete, proportionate repair."
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Choose a virtue because a real responsibility calls for it. Someone caring for a sick parent may need patience, gentleness, knowledge, and moderation together. Someone leading a team may need justice, capable strength, humility, and truthful speech. Faithful character is exercised in the situation before us."
+    }
+   ],
+   "practice": "Choose one virtue for the coming week. Define it as an observable action: “I will listen without interrupting,” or “I will correct the information I gave.” Keep the intention before God. Let the action serve someone."
+  },
+  {
+   "id": "SH01-L05",
+   "n": 5,
+   "title": "The heart’s diseases reveal what needs attention",
+   "blocks": [
+    {
+     "p": "The Qur’an uses the language of disease for spiritual corruption. In 2:8–10, the immediate context is deceptive claims of belief. Elsewhere it describes wrongdoing covering the heart and warns believers against hardness. These passages call us to moral honesty; they should be read in their contexts. (2:8–10) (83:14) (57:16)"
+    },
+    {
+     "p": "In practice, a disease can be a pattern we cultivate, protect, or allow to govern us: arrogance that refuses correction, envy that resents another person’s good, showing off that redirects worship toward an audience, or a grudge that becomes permission to mistreat someone. It helps to name the pattern specifically. “I exaggerated so they would admire me” offers a place to repent and change."
+    },
+    {
+     "p": "An emotion or unwanted thought is not automatically such a pattern. Anger may alert us to injustice; the moral question includes what we do with it. Grief is not despair of God’s mercy. An honest question is not the same as deliberate hypocrisy. Anxiety, depression, trauma, and exhaustion must not be diagnosed as spiritual disease by an app."
+    },
+    {
+     "p": "Repeatedly inspecting every thought for proof of purity can itself become harmful. Religious or moral obsessions and compulsive checking can occur in scrupulosity, a form of OCD. If reflection becomes distressing, repetitive, and disruptive, seek qualified support, with a trusted religious adviser where useful. Spiritual learning should support ordinary faithful living, not trap a person in endless self-interrogation. ⟦International OCD Foundation, “What is OCD & Scrupulosity?”|https://iocdf.org/faith-ocd/what-is-ocd-scrupulosity/⟧"
+    },
+    {
+     "p": "The following pairings are practical starting points, not diagnoses or automatic cures. The IDs match the current master file."
+    },
+    {
+     "pairs": [
+      {
+       "dis": [
+        "D26",
+        "D27"
+       ],
+       "note": "howing off; D27 Seeking reputation and love of praise",
+       "virtues": [
+        17,
+        18
+       ],
+       "response": "Do one useful act privately. When appreciation comes, receive it without making it the purpose of the act."
+      },
+      {
+       "dis": [
+        "D15",
+        "D16"
+       ],
+       "note": "rrogance and boasting; D16 Vanity",
+       "virtues": [
+        19,
+        11
+       ],
+       "response": "Ask for correction and act on one part that is true."
+      },
+      {
+       "dis": [
+        "D29"
+       ],
+       "note": "nvy",
+       "virtues": [
+        4,
+        29
+       ],
+       "response": "Acknowledge another person’s good without diminishing it. Ask God for His bounty and pursue your own responsibility."
+      },
+      {
+       "dis": [
+        "D09",
+        "D10"
+       ],
+       "note": "iserliness; D10 Covetousness",
+       "virtues": [
+        30,
+        39
+       ],
+       "response": "Give responsibly from what you hold, while honoring debts and dependants."
+      },
+      {
+       "dis": [
+        "D18"
+       ],
+       "note": "nger, when it governs harmful conduct",
+       "virtues": [
+        35,
+        31
+       ],
+       "response": "Pause before responding. Name the wrong accurately and address it without insult or humiliation."
+      },
+      {
+       "dis": [
+        "D23"
+       ],
+       "note": "ancor and grudges",
+       "virtues": [
+        36,
+        37
+       ],
+       "response": "Refuse retaliation. Consider forgiveness and repair while preserving necessary boundaries."
+      },
+      {
+       "dis": [
+        "D01",
+        "D25"
+       ],
+       "note": "eedlessness; D25 Hardness of heart",
+       "virtues": [
+        3,
+        12,
+        28
+       ],
+       "response": "Attend to a Qur’anic reminder, then respond to a concrete need you have been ignoring."
+      },
+      {
+       "dis": [
+        "D13",
+        "D14"
+       ],
+       "note": "raud and deception; D14 Betrayal of a trust",
+       "virtues": [
+        16,
+        20,
+        37
+       ],
+       "response": "Correct the record, return what is owed, and change the practice that enabled the wrong."
+      },
+      {
+       "dis": [
+        "D33"
+       ],
+       "note": "espair of God’s mercy",
+       "virtues": [
+        6,
+        40
+       ],
+       "response": "Take a real step back toward God. Do not wait to feel worthy of beginning."
+      }
+     ]
+    },
+    {
+     "p": "The Qur’an directs us away from coveting others’ gifts and toward asking God for His bounty; it praises restraint of anger; it opens the way to repentance. The specific exercises above are applications of these teachings. (4:32) (3:134–135) (39:53–54)"
+    }
+   ],
+   "practice": "Name one repeated behavior, the good it obstructs, and the virtue that could change your next response. Examine your own conduct without assigning a hidden disease to someone else."
+  },
+  {
+   "id": "SH01-L06",
+   "n": 6,
+   "title": "Four chambers, one center",
+   "blocks": [
+    {
+     "p": "Entrusted Living’s four chambers describe recurring areas of attachment. They are an original teaching model, not an anatomical account or a four-part classification stated in the Qur’an. Their purpose is to help us notice what competes for authority over our choices."
+    },
+    {
+     "p": "The chambers contain legitimate human goods. We need provision, ability, relationships, and lawful enjoyment. The work is to receive and use these goods faithfully. God remains the one center that orders them; He is not a fifth chamber."
+    },
+    {
+     "table": {
+      "head": [
+       "Chamber",
+       "A claim that can govern us",
+       "A faithful reorientation"
+      ],
+      "rows": [
+       [
+        "Desire",
+        "“I want it, so I must have it.”",
+        "Desire is real. I can acknowledge it and choose within God’s limits. Restraint protects what has been entrusted to me."
+       ],
+       [
+        "Wealth and Possessions",
+        "“I need enough to be secure.”",
+        "I can earn, plan, save, give, and provide responsibly. Possessions cannot carry the whole burden of my security."
+       ],
+       [
+        "Power, Knowledge, and Accomplishments",
+        "“I need control to be safe.”",
+        "I can become capable, seek sound advice, and act with care. My knowledge is limited, and outcomes exceed my authority."
+       ],
+       [
+        "Validation",
+        "“I need their approval—or my own impossible standard—to be at peace.”",
+        "My dignity is received from God. I can welcome feedback and pursue excellence without making achievement the price of being worthy of care."
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Consider what happens when someone corrects you. The validation chamber may fear humiliation. The power chamber may resist losing authority. A unified response could be to listen, examine the claim fairly, acknowledge what is true, and correct the work. You can do all this while feeling uncomfortable. The heart’s direction is expressed in the response you choose."
+    }
+   ],
+   "practice": "When a reaction feels urgent, identify the chamber involved. Ask, “What good am I seeking, and what faithful means are available to me?” Then act within your responsibility."
+  },
+  {
+   "id": "SH01-L07",
+   "n": 7,
+   "title": "Prayer teaches the heart whom it serves",
+   "blocks": [
+    {
+     "p": "Salah, the prescribed prayer, repeatedly brings our bodies, time, attention, and words into worship. The Qur’an connects prayer with remembrance and with turning away from indecency and wrongdoing. Its implications reach into the hours between prayers. (20:14) (29:45)"
+    },
+    {
+     "p": "We can let the prayer interrupt our claims to self-sufficiency. We stand as servants. We bow and prostrate before God. We ask for guidance because we need it. Afterward, we return to the people and responsibilities through which that guidance must be lived."
+    },
+    {
+     "p": "Attention will vary. Learn the meaning of the words you recite and gently bring attention back when it wanders. Do not abandon prayer because you cannot manufacture a particular feeling. As an optional preparation, pause briefly before beginning and remember whose presence you are entering in worship. Afterward, choose one way to carry reverence into your conduct."
+    },
+    {
+     "p": "Du‘a is personal supplication: asking God, thanking Him, admitting need, and seeking help. Outside the formal prayer, speak to God honestly in the language you understand. The rules governing wording and language inside salah differ across legal traditions; follow the guidance of your school or marja‘ for those details."
+    },
+    {
+     "p": "Prayer can ask for a changed situation and for the character to meet it. Ask for your child’s well-being and for patience in how you speak. Ask for provision and for honesty in how you earn. Ask for relief and for the strength to do what relief does not remove from your responsibility."
+    }
+   ],
+   "practice": "Before your next prayer, name one responsibility you will return to afterward. Ask God for the virtue you need to carry it well."
+  },
+  {
+   "id": "SH01-L08",
+   "n": 8,
+   "title": "Prayers for the formation of the heart",
+   "blocks": [
+    {
+     "p": "The Qur’an gives us language for our need. The English petitions below are paraphrases of the cited passages, not quotations from a published translation. Open the linked verses for the Arabic and translation."
+    },
+    {
+     "table": {
+      "head": [
+       "When you need help",
+       "Prayer drawn from the Qur’an",
+       "Let the prayer shape this response"
+      ],
+      "rows": [
+       [
+        "Remaining faithful",
+        "Our Lord, keep our hearts from turning away after Your guidance, and grant us mercy. (3:8)",
+        "Remain teachable and attend to the next clear duty."
+       ],
+       [
+        "Releasing rancor",
+        "Our Lord, forgive us and the believers before us; remove rancor toward believers from our hearts. (59:10)",
+        "Refuse to feed a grievance through gossip or retaliation."
+       ],
+       [
+        "Returning after wrongdoing",
+        "Our Lord, we have wronged ourselves; we need Your forgiveness and mercy. (7:23)",
+        "Admit the wrong and begin the repair it requires."
+       ],
+       [
+        "Facing a difficult responsibility",
+        "My Lord, expand my breast, ease my task, and give me clarity of speech. (20:25–28)",
+        "Prepare carefully and have the necessary conversation."
+       ]
+      ]
+     }
+    },
+    {
+     "p": "The Prophet is reported to have asked God to keep his heart firm in religion: *Ya Muqallibal-qulub, thabbit qalbi ‘ala dinik*. This prayer acknowledges our need for God’s sustaining help. Another supplication asks God to grant the soul God-consciousness and purify it. ⟦Jami‘ al-Tirmidhi 2140|https://sunnah.com/tirmidhi%3A2140⟧; ⟦Sahih Muslim 2722|https://sunnah.com/muslim%3A2722⟧"
+    },
+    {
+     "p": "The Ahl al-Bayt’s devotional heritage gives this work especially rich expression. Supplication 20 of Al-Sahifa al-Sajjadiyya, transmitted from Imam Ali Zayn al-Abidin, asks for growth in faith, intention, and deeds, while seeking protection from pride and self-admiration. It asks that good done for others remain free from making them feel indebted. Its title, *Makarim al-Akhlaq*, concerns noble character. ⟦Supplication 20, especially sections 1–4|https://al-islam.org/sahifa-al-kamilah-al-sajjadiyya-imam-ali-zayn-al-abidin/20-his-supplication-noble-moral-traits-and⟧"
+    },
+    {
+     "p": "Read a small passage of this supplication and carry one request into the day. If you ask for humility, receive a correction. If you ask to benefit people, give without reminding them of your generosity. The following is an original prayer for this guide, not a transmitted text:"
+    },
+    {
+     "prayer": "My God, make me honest before You. Teach me to receive correction, to use my strength with mercy, and to honor what You have placed in my care. Forgive what I have done wrong. Help me repair what I can. Keep me returning to You, and bring me before You with a sound heart."
+    }
+   ],
+   "practice": ""
+  },
+  {
+   "id": "SH01-L09",
+   "n": 9,
+   "title": "Dhikr returns the heart to God",
+   "blocks": [
+    {
+     "p": "Dhikr means remembrance of God. The Qur’an calls believers to remember Him abundantly and describes hearts finding rest in that remembrance. Dhikr can accompany quiet attention, work, travel, waiting, and the pauses in an ordinary day. (33:41–42) (13:28)"
+    },
+    {
+     "p": "Let the words have meaning. When you say that God is greater, consider what you have allowed to become too great in your attention. When you praise Him, recognize a gift and your responsibility for it. When you ask forgiveness, allow that request to reach your conduct."
+    },
+    {
+     "p": "The chamber pairings below are Entrusted Living applications. They do not claim that revelation assigns each phrase exclusively to one chamber, or that a particular count produces a guaranteed emotional or worldly result."
+    },
+    {
+     "table": {
+      "head": [
+       "Remembrance and meaning",
+       "Entrusted Living connection",
+       "An action to carry it forward"
+      ],
+      "rows": [
+       [
+        "*Allahu akbar* — God is greater",
+        "Desire can be placed beneath obedience to God.",
+        "Choose a lawful and responsible response to an urge."
+       ],
+       [
+        "*Alhamdu lillah* — Praise belongs to God",
+        "Wealth and possessions can become occasions for gratitude.",
+        "Use one blessing in service or share it responsibly."
+       ],
+       [
+        "*Subhan Allah* — God is free from imperfection",
+        "Power and knowledge can be held with humility.",
+        "Admit a limit, seek advice, or correct an error."
+       ],
+       [
+        "*Hasbiyallah* — God is sufficient for me",
+        "Validation can be released from the burden of determining our worth.",
+        "Do the right thing even when approval is uncertain."
+       ],
+       [
+        "*La ilaha illa Allah* — There is no deity worthy of worship except God",
+        "All four chambers return to one center.",
+        "Ask what obedience to God requires in the choice before you."
+       ],
+       [
+        "*Astaghfirullah* — I seek God’s forgiveness",
+        "Every chamber remains open to return.",
+        "Stop the wrong, seek forgiveness, and begin appropriate repair."
+       ]
+      ]
+     }
+    },
+    {
+     "p": "These meanings draw on the Qur’an’s praise of God, magnification of Him, teaching of His oneness, and call to seek forgiveness and rely on Him. (1:2) (17:111) (9:129) (47:19)"
+    },
+    {
+     "p": "Salawat—invoking God’s blessings upon the Prophet—also belongs here. The Qur’an calls believers to bless him and offer greetings of peace. One familiar form is *Allahumma salli ‘ala Muhammad wa ali Muhammad*: O God, bless Muhammad and the family of Muhammad. Let this remembrance renew love for the Prophet and commitment to the mercy and faithfulness he taught. (33:56); ⟦Al-Sahifa, Supplication 20, opening|https://al-islam.org/sahifa-al-kamilah-al-sajjadiyya-imam-ali-zayn-al-abidin/20-his-supplication-noble-moral-traits-and⟧"
+    },
+    {
+     "p": "You do not have to measure the sincerity of dhikr by how calm you feel immediately afterward. Continue gently, with meaning, and let remembrance guide the next response."
+    }
+   ],
+   "practice": ""
+  },
+  {
+   "id": "SH01-L10",
+   "n": 10,
+   "title": "Reflection lets truth reach daily life",
+   "blocks": [
+    {
+     "p": "Tadabbur is attentive reflection on the Qur’an. Tafakkur is thoughtful consideration of God’s signs, our experience, and what we can learn. The Qur’an describes itself as a blessed book whose verses are to be pondered. Reflection makes room for guidance to question an assumption, expose an excuse, or clarify a duty. (38:29)"
+    },
+    {
+     "p": "In Letter 31 of Nahj al-Balagha, counsel attributed to Imam Ali urges the nurturing of the heart through admonition, certainty, wisdom, and remembrance of mortality. It also emphasizes beginning a young person’s formation with the Book of God and its teaching. The heart needs nourishment and instruction over time. ⟦Nahj al-Balagha, Letter 31|https://al-islam.org/nahjul-balagha-part-2-letters-and-sayings/letter-31-advice-one-his-sons-after-returning-battle⟧"
+    },
+    {
+     "p": "In this guide, a meditation is a brief, optional period of attentive reflection and remembrance. It does not replace salah or prescribe a new ritual. No special breathing pattern, fixed count, or altered state is required."
+    },
+    {
+     "h": "A brief practice: one verse, one response"
+    },
+    {
+     "ol": [
+      "Sit or stand comfortably and allow a quiet moment. Breathe normally. Remember that God already knows what you are bringing.",
+      "Read a short passage with its meaning. Begin, for example, with 3:159: gentleness, consultation, decision, and reliance on God.",
+      "Notice one part that bears on a real situation. Stay with the passage’s meaning; consult a reliable tafsir when it is unclear.",
+      "Name one faithful response: listen before deciding, soften your words, ask for help, or take the next responsible step.",
+      "Ask God to help you carry it out. End the reflection and return to life."
+     ]
+    },
+    {
+     "p": "This is a suggested exercise, not a transmitted devotional sequence. It can be brief. Its value lies in the attention and faithful action it supports. (3:159)"
+    }
+   ],
+   "practice": "Use one verse today without collecting another lesson immediately afterward. Give the first lesson time to change something you do."
+  },
+  {
+   "id": "SH01-L11",
+   "n": 11,
+   "title": "The heart is formed in how we treat people",
+   "blocks": [
+    {
+     "p": "Private devotion and public responsibility belong together. The Qur’an commands justice even when it bears against ourselves or those closest to us. It praises those who restrain anger and pardon. These demands reach the places where self-protection is strongest. (4:135) (3:134)"
+    },
+    {
+     "p": "Joseph’s response to his brothers gives a vivid example. After they acknowledge their wrongdoing, he does not use his position to prolong their humiliation; he speaks of forgiveness. His story invites us to consider what we do when the person who hurt us is finally vulnerable. (12:91–92)"
+    },
+    {
+     "p": "The lesson is not that every wounded person must restore immediate closeness. The Qur’an praises pardon while also recognizing the right of those wronged to seek justice. Forgiveness, reconciliation, and restored trust are related but distinct. Boundaries, protection, restitution, and lawful accountability can remain necessary. (42:40–43)"
+    },
+    {
+     "p": "The same formation happens in less dramatic moments. It happens when we pay what we owe, tell the truth about a mistake, refrain from mocking someone, or listen to a family member whose needs interrupt our plans. A generous heart learns to give without keeping an emotional invoice. A humble heart can acknowledge ability without treating people as beneath it."
+    },
+    {
+     "p": "Acts of worship train this responsibility too. The Qur’an connects fasting with God-consciousness and joins righteousness to giving and keeping commitments. We can ask how our worship is strengthening our restraint, reliability, and care for others. (2:183) (2:177)"
+    }
+   ],
+   "practice": "Choose one person affected by your habits. Make one improvement they can experience: a gentler tone, a kept promise, a fair decision, an undistracted conversation, or a repayment."
+  },
+  {
+   "id": "SH01-L12",
+   "n": 12,
+   "title": "Return is how the work continues",
+   "blocks": [
+    {
+     "p": "Purification, or tazkiyah, involves honest effort and dependence on God. The Qur’an connects success to purification of the soul and also makes clear that purification depends on His grace and mercy. We work seriously without imagining that we can make ourselves spiritually self-sufficient. (91:7–10) (24:21)"
+    },
+    {
+     "p": "When you recognize a wrong, return concretely. Stop what is wrong as you are able, acknowledge it honestly, seek forgiveness, and resolve to change. Where another person’s rights have been violated, attend to restitution and repair. Complex cases may need qualified religious or professional guidance so that an attempted repair does not create further harm."
+    },
+    {
+     "p": "The Qur’an places hope in God’s mercy beside the call to turn back to Him. Hope gives us a reason to return; return gives hope a lived expression. (39:53–54)"
+    },
+    {
+     "p": "An apology can be simple: “I spoke harshly. It was wrong. I am sorry. Next time I will pause before responding.” Avoid asking the person you hurt to comfort you for admitting it. Make the change they need, and accept that trust may take time to rebuild."
+    },
+    {
+     "p": "Do not wait for a dramatic transformation to begin. Growth may appear as recognizing a pattern sooner, receiving correction with less defensiveness, or repairing a wrong you once would have explained away. These are useful signs to notice, not proof of purity or a verdict on your standing before God."
+    },
+    {
+     "h": "A daily rhythm using the five Rs"
+    },
+    {
+     "table": {
+      "head": [
+       "Movement",
+       "A brief practice"
+      ],
+      "rows": [
+       [
+        "Recognize",
+        "Name the real situation and the responsibility it places before you."
+       ],
+       [
+        "Receive",
+        "Recall one relevant truth from the Qur’an and your dignity as someone entrusted by God."
+       ],
+       [
+        "Respond",
+        "Practice the virtue the situation requires through one concrete action."
+       ],
+       [
+        "Release",
+        "Entrust what exceeds your authority to God while continuing reasonable care and follow-through."
+       ],
+       [
+        "Return",
+        "When you drift, seek forgiveness, repair what is yours to repair, and resume faithful living."
+       ]
+      ]
+     }
+    },
+    {
+     "p": "At the end of the day, consider one moment of gratitude and one place that needs attention. Choose a proportionate next step. Then stop reviewing and rest. A missed day does not require restarting your life or proving that you deserve to continue."
+    }
+   ],
+   "practice": ""
+  }
+ ],
+ "close": [
+  "The aim is a heart increasingly faithful to God: honest enough to be corrected, strong enough to carry responsibility, soft enough to show mercy, and hopeful enough to return. We bring our effort to Him and ask Him for the soundness we cannot grant ourselves."
+ ],
+ "sources": [
+  "The Qur’an is the primary theological source throughout. Qur’anic meanings are paraphrased unless explicitly identified otherwise; the links open the passages for direct reading. Read verses in context and use qualified tafsir for interpretation.",
+  "Supporting sources include Ibn Kathir and Al-Tabataba’i’s Al-Mizan; reports in Sahih al-Bukhari, Sahih Muslim, and Jami‘ al-Tirmidhi; Letter 31 attributed to Imam Ali in Nahj al-Balagha; and Supplication 20 transmitted from Imam Ali Zayn al-Abidin in Al-Sahifa al-Sajjadiyya, in William Chittick’s English translation. Their inclusion identifies the source tradition and does not imply a single authentication method shared by all Muslim schools. No independent chain-of-transmission assessment is claimed here.",
+  "The forty-virtue selection, disease pairings, four chambers, five Rs, suggested exercises, and original closing prayer are Entrusted Living’s editorial teaching applications. They are distinguished from revealed wording and transmitted devotional prescriptions. The clinical source is used only to clarify scrupulosity, not to redefine Qur’anic teaching."
+ ]
+}

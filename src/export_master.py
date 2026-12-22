@@ -3,7 +3,7 @@
 
   python3 src/export_master.py <out.xlsx>
 
-Tabs: Read me · Sound Heart expanded · Day Guide · Companion Recordings · Study guide rule.
+Tabs: Read me · Sound Heart expanded · Sound Heart united · Sound Heart lessons · Day Guide · Companion Recordings · Study guide rule.
 Everything comes from the repo's own content files, so the workbook always says what the app shows.
 """
 import json, os, re, sys
@@ -32,6 +32,32 @@ def sound_rows():
     R.append([SH["heal"]["title"], 0, "", "", "Introduction", SH["heal"]["intro"], ", ".join(SH["heal"]["verses"])])
     for i, s in enumerate(SH["heal"]["steps"], 1): R.append([SH["heal"]["title"], i, "", "", s["t"], s["x"], refs(s["x"])])
     for i, p in enumerate(SH["heal"]["prayers"], 1): R.append([SH["heal"]["prayers_title"], i, "", "", p["t"], "", p["r"]])
+    return R
+def united_rows():
+    """'A sound heart is a united heart' (Dec 22 2026): Claude's draft from Chapters 24, 25, 26 and 31. The chamber rows on the page are the master's own tabs and are not repeated here."""
+    U = L("sound_heart_united.json"); R = [["Section", "Order", "Heading", "Text", "Verses", "Opens in the app"]]
+    R.append([U["title"], 0, "Lead", plain(U["lead"]), ", ".join(U["verses"]), ""])
+    n = 0
+    for key in ("paras", "after", "whole"):
+        for p in U[key]: n += 1; h, x = re.match(r"\*\*(.+?)\*\*\s*(.*)$", p).groups(); R.append([U["title"], n, h, plain(x), refs(x), ""])
+    for i, pic in enumerate(U["pics"], 1): R.append(["Pictures", i, f"Chapter {pic['ch']}", pic["cap"], "", "#ap-" + pic["id"]])
+    R.append([U["voices"]["title"], 0, "Introduction", U["voices"]["intro"], "", ""]); R.append([U["voices"]["title"], 1, "Close", U["voices"]["close"], "", ""])
+    R.append([U["move"]["title"], 0, "Introduction", plain(U["move"]["intro"]), "", ""])
+    for i, st in enumerate(U["move"]["steps"], 1): R.append([U["move"]["title"], i, st["t"], st["x"], refs(st["x"]), ", ".join("#" + l[0] for l in st["links"])])
+    for i, q in enumerate(U["ask"]["qs"], 1): R.append([U["ask"]["title"], i, "", q, "", ""])
+    return R
+def lesson_rows():
+    """The twelve lessons as the app shows them (the document Ramsey supplied on Dec 22 2026, after the importer's two rules)."""
+    S = L("sound_heart_lessons.json"); R = [["Lesson ID", "Order", "Lesson title", "Kind", "Text"]]; tx = lambda t: re.sub(r"⟦([^|⟧]+)\|([^⟧]+)⟧", r"\1 <\2>", plain(t))
+    for x in S["lessons"]:
+        n = 0
+        for b in x["blocks"]:
+            n += 1
+            if "p" in b or "h" in b or "prayer" in b: k = next(iter(b)); R.append([x["id"], n, x["title"], {"p": "Paragraph", "h": "Heading", "prayer": "Prayer"}[k], tx(b[k])])
+            elif "ol" in b: R.append([x["id"], n, x["title"], "Numbered steps", "\n".join(f"{i}. {tx(t)}" for i, t in enumerate(b["ol"], 1))])
+            elif "table" in b: R.append([x["id"], n, x["title"], "Table", "\n".join(" | ".join(tx(c) for c in r) for r in [b["table"]["head"]] + b["table"]["rows"])])
+            elif "pairs" in b: R.append([x["id"], n, x["title"], "Table (diseases, virtues, response)", "\n".join(f"{', '.join(d + ' ' + DIS[d] for d in r['dis'])}{' (' + r['note'] + ')' if r['note'] else ''} | {', '.join(str(v) + ' ' + VIRT[v] for v in r['virtues'])} | {tx(r['response'])}" for r in b["pairs"])])
+        if x["practice"]: R.append([x["id"], n + 1, x["title"], "Practice", tx(x["practice"])])
     return R
 def day_rows():
     R = [["Day", "Title", "Video ID", "Length", "Chapters (start · title)", "Before you begin", "Carry these lessons", "Hold this verse", "Ask yourself", "Practice today", "Companion prompt",
@@ -73,6 +99,8 @@ if __name__ == "__main__":
     wb = Workbook()
     sheet(wb, "Read me", README, [26, 120], True)
     sheet(wb, "Sound Heart expanded", sound_rows(), [30, 7, 20, 22, 30, 90, 24])
+    sheet(wb, "Sound Heart united", united_rows(), [34, 7, 34, 100, 22, 30])
+    sheet(wb, "Sound Heart lessons", lesson_rows(), [12, 7, 40, 22, 130])
     sheet(wb, "Day Guide", day_rows(), [5, 26, 14, 8, 40, 40, 70, 34, 44, 50, 44, 50, 60, 60, 44, 44])
     sheet(wb, "Companion Recordings", rec_rows(), [30, 50, 14, 8, 54, 70, 44])
     sheet(wb, "Study guide rule", RULE, [34, 60, 60])

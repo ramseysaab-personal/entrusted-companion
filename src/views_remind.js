@@ -212,8 +212,8 @@ function lastNote(r) {
   Store.saveProfile({ lasts: [{ r, at: now }].concat(ls.filter(x => x.r !== r)).slice(0, 8) });
 }
 function pickUp() {
-  const p = S.profile || {}, out = [], kindOf = r => (/^lecture-/.test(r) ? "Lecture" : /^(day-)/.test(r) ? "The book" : /^(truth)/.test(r) ? "Seven Truths" : /^virtue-/.test(r) ? "Virtue" : /^(disease-|sound-heart)/.test(r) ? "Diseases of the Heart" : /^study-/.test(r) ? "Qur’an study" : "Prayer");
-  const icon = { Lecture: "lecture", "The book": "book", "Seven Truths": "scroll", Virtue: "leaf", "Diseases of the Heart": "pulse", "Qur’an study": "quran", "Qur’an": "quran", Prayer: "bulb" };
+  const p = S.profile || {}, out = [], kindOf = r => (/^lecture-/.test(r) ? "Talk" : /^(day-)/.test(r) ? "The book" : /^(truth)/.test(r) ? "Seven Truths" : /^virtue-/.test(r) ? "Virtue" : /^(disease-|sound-heart)/.test(r) ? "Diseases of the Heart" : /^study-/.test(r) ? "Qur’an study" : "Prayer");
+  const icon = { Talk: "lecture", "The book": "book", "Seven Truths": "scroll", Virtue: "leaf", "Diseases of the Heart": "pulse", "Qur’an study": "quran", "Qur’an": "quran", Prayer: "bulb" };
   for (const x of p.lasts || []) {
     const mk = typeof markFor === "function" ? markFor(x.r) : null, lab = mk ? mk.label : x.r === "truths-listen" ? "The Seven Truths and Declaration · the recording" : "";
     if (lab) out.push({ at: x.at, kind: kindOf(x.r), title: lab, href: "#" + x.r, r: x.r });
@@ -223,7 +223,7 @@ function pickUp() {
     const it = { at: Math.max(bp.at || 0, o ? o.at : 0), kind: "The book", title: `Day ${bd.day} · ${bd.title}${sg ? " · " + sg.title : ""}${bp.t > 0 ? " · " + bkClock(bp.t) : ""}`, href: "#day-" + bd.day, r: "day-" + bd.day, attrs: bp.t > 0 ? ` data-act="listen-at" data-d="${bd.day}" data-t="${bp.t}"` : "" };
     if (o) Object.assign(o, it); else out.push(it); }
   const lp = p.lplace, ll = lp && typeof lecById === "function" ? lecById(lp.id) : null;
-  if (ll && !(p.lhide || {})[ll.id]) { const o = out.find(x => x.r === "lecture-" + ll.id), it = { at: Math.max(lp.at || 0, o ? o.at : 0), kind: "Lecture", title: `${ll.title}${lp.t > 0 ? " · " + mmss(lp.t) : ""}`, href: "#lecture-" + ll.id, r: "lecture-" + ll.id, attrs: ` data-act="lec-resume" data-id="${esc(ll.id)}" data-t="${lp.t || 0}"` };
+  if (ll && !(p.lhide || {})[ll.id]) { const o = out.find(x => x.r === "lecture-" + ll.id), it = { at: Math.max(lp.at || 0, o ? o.at : 0), kind: "Talk", title: `${ll.title}${ll.vid && lp.t > 0 ? " · " + mmss(lp.t) : ""}`, href: "#lecture-" + ll.id, r: "lecture-" + ll.id, attrs: ` data-act="lec-resume" data-id="${esc(ll.id)}" data-t="${lp.t || 0}"` };
     if (o) Object.assign(o, it); else out.push(it); }
   const qp = typeof qPlaceOf === "function" ? qPlaceOf() : p.qplace;
   if (qp && qp.s) out.push({ at: typeof qp.at === "number" ? qp.at : Date.parse(qp.at || "") || 0, kind: "Qur’an", title: `${typeof vName === "function" ? vName(qp.s) : "Surah " + qp.s} ${qp.s}:${qp.a || 1}`, href: "#surah-" + qp.s, r: "surah-" + qp.s, attrs: ` data-act="goverse" data-r="${qp.s}:${qp.a || 1}"` });

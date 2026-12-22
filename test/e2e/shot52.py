@@ -124,7 +124,7 @@ async def run(b, name, vp):
     # ---- 9. Folders ----
     await go("#folders", 1500); t = await J(V)
     check(name, "9 the group is Listening, Reading, Reflections, Questions and Bookmarks (Listening was added on Dec 22)", "LISTENING, READING, REFLECTIONS, QUESTIONS AND BOOKMARKS" in t.upper())
-    names = await J("[...document.querySelectorAll('section[aria-label^=Listening] .fl-n')].map(x=>x.innerText.trim())"); check(name, "9 Diseases of the Heart is a standard folder, right under Virtues", names[:5] == ["Qur’an", "Lectures", "Entrusted Book", "Virtues", "Diseases of the Heart"], str(names))
+    names = await J("[...document.querySelectorAll('section[aria-label^=Listening] .fl-n')].map(x=>x.innerText.trim())"); check(name, "9 Diseases of the Heart is a standard folder, right under Virtues", names[:5] == ["Qur’an", "Talks, Lectures, Podcasts", "Entrusted Book", "Virtues", "Diseases of the Heart"], str(names))
     href = await J("[...document.querySelectorAll('section[aria-label^=Listening] a.fl-row')].map(a=>a.getAttribute('href'))"); check(name, "9 the Qur'an folder opens My Qur'an", href[0] == "#quran-my" and href[4] == "#folder-diseases", str(href)); await shot("folders", full=True)
     await pg.click("section[aria-label^=Listening] a.fl-row"); await pg.wait_for_timeout(2000); check(name, "9 and lands on the My Qur’an tab", await J("location.hash") == "#quran-my" and await J("(a=>a&&a.innerText.trim())(document.querySelector('nav.seg a[aria-current=page]'))") == "My Qur’an")
     await go("#folder-quran", 1500); check(name, "9 the old folder address shows My Qur’an too", await J("(a=>a&&a.innerText.trim())(document.querySelector('nav.seg a[aria-current=page]'))") == "My Qur’an")
@@ -187,7 +187,7 @@ async def run(b, name, vp):
     # the Sound Heart
     await go("#sound-heart", 2800); t = await J(V)
     check(name, "12 the Sound Heart page: name, Arabic, key line and definition from the sheet", "The Sound Heart" in t and "Qalb salīm" in t and "Forty virtues. One heart being formed before God." in t and "not a score or a guarantee of salvation" in t, t[:200])
-    q = await J("[...document.querySelectorAll('.dvq')].map(b=>[b.dataset.r,b.querySelector('q').innerText.length])"); check(name, "12 its verses are set out from the Qur'an itself, beginning with Ibrāhīm's", [x[0] for x in q][:2] == ["26:88–89", "37:84"] and len(q) >= 10 and all(x[1] > 20 for x in q), str(q))
+    q = await J("[...document.querySelectorAll('.dvq')].map(b=>[b.dataset.r,b.querySelector('q').innerText.length])"); check(name, "12 its verses are set out from the Qur'an itself: the united heart's (39:29), then Ibrāhīm's", [x[0] for x in q][:3] == ["39:29", "26:88–89", "37:84"] and len(q) >= 10 and all(x[1] > 20 for x in q), str(q))
     check(name, "12 the sheet's note to editors is not shown as text", "display a verified translation when quoting" not in t)
     bk = await J("[...document.querySelectorAll('#sh-book a.pcard')].map(a=>a.innerText.replace(/\\n+/g,' | '))"); check(name, "12 In the book: Chapters 12, 22, 24 and 25, with a section only where the book has it", len(bk) == 4 and "Practicing the Entrusted Virtues" in bk[0] and "What Is a Sound Heart?" in bk[1] and "Recognizing What Needs Healing" in bk[2] and "Recognizing the Counterfeit" not in bk[3], str(bk))
     check(name, "12 it can be pinned and shared (the two buttons to the lists were taken out on Dec 21)", await J("!!document.querySelector('.markrow [data-r=sound-heart]')") and "Was this helpful?" in await J("document.body.innerText"))

@@ -2,9 +2,9 @@
 /* Links always point at the published app, even from Claude's preview. */
 var APP_URL = window.APP_CONFIG ? location.origin : "https://entrustedliving.replit.app";
 /* Every screen of the book, the virtues, the Qur'an and the prayers can be shared and can take feedback. A person's own screens (journal, folders, profile, search) cannot. */
-var SHAREABLE = /^(book|truths|truths-listen|virtues|diseases|sound-heart|quran|quran-read|remember|glossary|appendix|appendix-(visuals|frameworks|sources))$|^(virtue|truth|study|day|surah)-\d+$|^disease-D\d\d$|^tasbih$|^learn-(J|H|talk|why|niyyah|words)$|^pray-(J|H)$|^p[lg]-[\w-]+$|^ap-[a-z-]+$|^lectures(-thinkers)?$|^lecture-L\d{3}$/;
+var SHAREABLE = /^(book|truths|truths-listen|virtues|diseases|sound-heart|quran|quran-read|remember|glossary|appendix|appendix-(visuals|frameworks|sources))$|^(virtue|truth|study|day|surah)-\d+$|^disease-D\d\d$|^tasbih$|^learn-(J|H|talk|why|niyyah|words)$|^pray-(J|H)$|^p[lg]-[\w-]+$|^ap-[a-z-]+$|^lectures(-thinkers|-health|-other)?$|^lecture-L\d{3}$/;
 var SHARE_WORD = { book: "Share this journey", truths: "Share the Seven Truths", "truths-listen": "Share this recording", virtues: "Share the virtues", diseases: "Share the diseases of the heart", "sound-heart": "Share the sound heart", disease: "Share this lesson", quran: "Share the Qur’an study guides", "quran-read": "Share the Qur’an", remember: "Share the prayers", tasbih: "Share the Tasbīḥ counter", glossary: "Share the appendix", appendix: "Share the appendix", ap: "Share this page",
-  virtue: "Share this virtue", truth: "Share this truth", study: "Share this study", day: "Share this day", surah: "Share this surah", learn: "Share this guide", pray: "Share this guide", pl: "Share this prayer", pg: "Share this sitting", lectures: "Share the lectures", "lectures-thinkers": "Share the lectures", lecture: "Share this lecture" };
+  virtue: "Share this virtue", truth: "Share this truth", study: "Share this study", day: "Share this day", surah: "Share this surah", learn: "Share this guide", pray: "Share this guide", pl: "Share this prayer", pg: "Share this sitting", lectures: "Share the talks", "lectures-thinkers": "Share the talks", "lectures-health": "Share the talks", "lectures-other": "Share the talks", lecture: "Share this talk" };
 var shareKey = r => (/^listen(-|$)/.test(r) ? "book" : r === "glossary" || /^appendix(-|$)/.test(r) ? "appendix" : r); /* the Listen page is the book's own page; the Appendix is one page with four parts */
 function shareLink(hash) { return APP_URL + "/" + (hash ? "#" + hash : ""); }
 function clip(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; }
@@ -72,10 +72,10 @@ function shareFor(r) {
     if (!t) return null;
     return { title: `${t} · Learn the 5 daily prayers`, text: `${t}. ${why}\n\nFrom “Learn the 5 daily prayers” in the Entrusted Companion App.`, url: shareLink(r), label: `Prayer guide: ${t}` };
   }
-  if (/^lectures(-thinkers)?$/.test(r)) return { title: "Lectures · Entrusted Companion", text: "Lectures on faith and the heart, and great thinkers on the inner life, each set beside the Qur’an, a virtue and one practice. Write and ask as you listen.\n\nFrom the Entrusted Companion App.", url: shareLink(r), label: r === "lectures" ? "Lectures · Faith" : "Lectures · Great Thinkers" };
+  if (/^lectures(-thinkers|-health|-other)?$/.test(r)) return { title: "Talks · Entrusted Companion", text: "Talks on faith and the heart, great thinkers on the inner life, and the care of the body, each set beside the Qur’an, a virtue and one practice. Write and ask as you listen or read.\n\nFrom the Entrusted Companion App.", url: shareLink(r), label: "Talks" };
   if (r.startsWith("lecture-")) {
-    const l = typeof lecById === "function" ? lecById(r.slice(8)) : null; if (!l || l.mine || l.member) return null; /* a member's own lecture is theirs alone; it has no page to share */
-    return { title: `${l.title} · Lecture`, text: `${l.title}${l.by.length ? ", " + l.by.join(", ") : ""}. ${clip(l.when || l.sum, 220)}\n\nA lecture in the Entrusted Companion App, set beside the Qur’an, a virtue and one practice.`, url: shareLink(r), label: `Lecture: ${l.title}` };
+    const l = typeof lecById === "function" ? lecById(r.slice(8)) : null; if (!l || l.mine || l.member) return null; /* a member's own talk is theirs alone; it has no page to share */
+    return { title: `${l.title} · Talk`, text: `${l.title}${l.by.length ? ", " + l.by.join(", ") : ""}. ${clip(l.when || l.sum, 220)}\n\nA talk in the Entrusted Companion App, set beside the Qur’an, a virtue and one practice.`, url: shareLink(r), label: `Talk: ${l.title}` };
   }
   if (r.startsWith("study-")) {
     const x = typeof studyBySurah === "function" && studyBySurah(+r.slice(6)); if (!x) return null;

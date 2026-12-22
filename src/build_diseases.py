@@ -129,8 +129,12 @@ for r, f in zip(rows("Disease Families"), DOC["families"]):
 
 # lectures that name a disease (the Lectures module's own list; a link for study, as with the virtues)
 LEC = {}
+try: SHOWN = {x["id"] for x in json.load(open(os.path.join(ROOT, "public/data/lectures.json"), encoding="utf-8"))["list"]}   # only the talks the app shows (build_lectures.py runs first)
+except Exception: SHOWN = None
 for r in rows("Lectures to Learn") if "Lectures to Learn" in T else []:
-    for d in re.findall(r"D\d\d", r.get("Disease IDs", "")): LEC.setdefault(d, []).append(r["Lecture ID"])
+    L = r.get("Resource ID") or r.get("Lecture ID")
+    if SHOWN is not None and L not in SHOWN: continue
+    for d in re.findall(r"D\d\d", r.get("Disease IDs", "")): LEC.setdefault(d, []).append(L)
 
 out = []
 for f in fams:
@@ -188,6 +192,25 @@ def check_refs(node, where):
         assert all((su, x) in QV for x in range(a, b + 1)), f"{where}: no verse {m.group(0)}"
 MORE = json.load(open(os.path.join(HERE, "content/sound_heart.json"), encoding="utf-8")); MORE.pop("note", None)
 check_refs(MORE, "sound_heart.json"); sound["more"] = MORE
+# "A sound heart is a united heart" (Ramsey, Dec 22 2026): the words are src/content/sound_heart_united.json (drawn from Chapters 24,
+# 25, 26 and 31; Qur'an only). The five rows under the second picture are the sheet's own: "Four Chambers" gives each chamber's claim,
+# remembrance and the virtues that heal it; "Chambers ↔ Diseases" gives how it speaks and the diseases that live there. Nothing is paired here by hand.
+UN = json.load(open(os.path.join(HERE, "content/sound_heart_united.json"), encoding="utf-8")); UN.pop("note", None); check_refs(UN, "sound_heart_united.json")
+for pic in UN["pics"]: assert os.path.exists(os.path.join(ROOT, "public", pic["src"])), pic["src"]
+cd = {r["Chamber ID"]: r for r in rows("Chambers ↔ Diseases")}; ch5 = []
+for r in rows("Four Chambers"):
+    cid = r["Chamber ID"]; x = cd[cid]; vs = [int(n) for n in re.findall(r"(?m)^\s*#?(\d{1,2}) ", r["Virtues that heal it"])]; home = re.findall(r"D\d\d", x["Diseases that live here"])
+    assert vs and all(1 <= v <= 40 for v in vs) and home and all(d in F40 for d in home), cid
+    ch5.append({"id": cid, "name": clean(r["Chamber"]), "claim": [clean(c).strip("“”") for c in r["Claim"].split("\n") if c.strip()], "dhikr": clean(x["Healing remembrance"] or r["Healing dhikr"]), "ego": clean(x["How the ego speaks here"]),
+                "pattern": clean(r["Prophetic pattern"]), "virtues": vs, "home": home})
+assert [c["id"] for c in ch5] == ["CH1", "CH2", "CH3", "CH4", "CENTER"], [c["id"] for c in ch5]
+UN["chambers"] = ch5; check_refs(ch5, "the chambers"); sound["united"] = UN
+# The twelve lessons (src/content/sound_heart_lessons.json, from the document Ramsey supplied; src/import_sound_heart_doc.py).
+SL = json.load(open(os.path.join(HERE, "content/sound_heart_lessons.json"), encoding="utf-8")); SL.pop("note", None); check_refs(SL, "sound_heart_lessons.json")
+for L in SL["lessons"]:
+    for blk in L["blocks"]:
+        for row in blk.get("pairs", []): assert all(d in F40 for d in row["dis"]) and all(1 <= v <= 40 for v in row["virtues"]), (L["id"], row)
+sound["lessons"] = SL
 DH = json.load(open(os.path.join(HERE, "content/day_hearts.json"), encoding="utf-8"))["days"]
 for day, h in DH.items():
     vs = [v for v, _ in h["virtues"]]; check_refs(h, f"day {day}")

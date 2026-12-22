@@ -654,6 +654,7 @@ admin.delete("/users/:id", async (req, res, next) => {
     await q("DELETE FROM app_users WHERE id = $1", [req.params.id]);
     await q("DELETE FROM app_book_list WHERE user_id = $1", [req.params.id]);
     await q("DELETE FROM app_lectures WHERE user_id = $1", [req.params.id]).catch(() => {});
+    await q("DELETE FROM app_talk_files WHERE user_id = $1", [req.params.id]).catch(() => {});
     userCache.delete(req.params.id); res.json({ ok: true });
   } catch (e) { next(e); }
 });
@@ -1416,7 +1417,7 @@ try { await mountReminders(app, { q, requireUser, env, origin: publicOrigin }); 
 /* ---------------- Lectures a member asked to share (lectures/) ----------------
    A member's own lecture stays on their profile. A copy comes to the server only when they ask to share it, and nobody
    else sees it until an admin approves it in /admin.html. See lectures/index.js. */
-try { await mountLectures({ app, admin, q, requireUser, env }); } catch (e) { console.error("Lectures did not start:", e.message); }
+try { await mountLectures({ app, admin, q, requireUser, env, devAuth: DEV_AUTH, ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, limit: DAILY_AI_LIMIT, count: countUsage } }); } catch (e) { console.error("Lectures did not start:", e.message); }
 
 app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (/\.html$|platform\.js$|sw\.js$|version\.json$|manifest\.webmanifest$/.test(p)) res.set("Cache-Control", "no-cache"); } }));
 app.use("/api", (req, res) => res.status(404).json({ error: "not_found" }));

@@ -63,7 +63,7 @@ async def run(b, name, vp):
     check(name, "6 a follow-up looks for the cause named", "care for orphans" in await J(T + "(document.querySelector('#view'))"))
     await go("#folders"); fl = await J("[...document.querySelectorAll('#view section')].map(s=>[...s.querySelectorAll('.fl-n')].map(x=>x.innerText))")
     check(name, "7 My Life names and order", fl[0] == ["Journal Entries", "My Gratitude Lists", "Self-Awareness", "My Tasks", "My Intentions", "My Media and Images", "My Community and Events", "My Giving and Charity", "My Streaks and Prayer Beads", "My Pins"], str(fl[0]))
-    check(name, "7 the two folders of Dec 19 moved to My Life on Dec 22, and Lectures joined the second group", fl[1][:2] == ["Qur’an", "Lectures"] and "My Community and Events" not in fl[1], str(fl[1]))
+    check(name, "7 the two folders of Dec 19 moved to My Life on Dec 22, and Lectures joined the second group", fl[1][:2] == ["Qur’an", "Talks, Lectures, Podcasts"] and "My Community and Events" not in fl[1], str(fl[1]))
     await wide("Folders"); await shot("folders", True)
     await go("#folder-community"); t = await J(T + "(document.querySelector('#view'))"); check(name, "8 My Community and Events holds the saved parts", "My mosque · programs and events" in t and "Find events and activities" in t, t[:300])
     await go("#folder-giving"); t = await J(T + "(document.querySelector('#view'))"); check(name, "8 My Giving and Charity holds the campaign and the chat", "Stand-in campaign" in t and "Ways to give near Canton" in t, t[:300]); await shot("folder_giving")
@@ -84,7 +84,7 @@ async def run(b, name, vp):
     await go("#chat"); await go("#write"); check(name, "10 the same ways to begin under the entry box", await J("[...document.querySelectorAll('#view .chips .chip')].map(c=>c.innerText.trim()).filter(t=>t!=='Journal entry')") == want[2:], str(await J("[...document.querySelectorAll('#view .chips .chip')].map(c=>c.innerText.trim())")))
 
     # ---- 5. religious centers in Search, and a center's own page ----
-    await go("#search"); fs = await J("[...document.querySelectorAll('[data-act=s-filter]')].map(c=>c.innerText.trim())"); check(name, "11 filters", fs == ["All", "Qur’an", "Book", "Journal and chats", "Virtues and diseases", "Appendix", "Religious centers", "Lectures"], str(fs))
+    await go("#search"); fs = await J("[...document.querySelectorAll('[data-act=s-filter]')].map(c=>c.innerText.trim())"); check(name, "11 filters", fs == ["All", "Qur’an", "Book", "Journal and chats", "Virtues and diseases", "Appendix", "Religious centers", "Talks"], str(fs))
     await shot("search"); await pg.click("[data-act=s-filter][data-f=centers]"); await pg.wait_for_timeout(1500); t = await J(T + "(document.querySelector('#view'))")
     check(name, "11 centers near the profile's place before typing", "near canton" in t.lower() and "Muslim Community of Western Suburbs" in t, t[:300])
     await pg.fill("#s-q", "bilal canton"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(1500); rows = await J("[...document.querySelectorAll('#view a.res[href^=\"#center-\"]')].map(a=>a.innerText.replace(/\\n+/g,' | '))")

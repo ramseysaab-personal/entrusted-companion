@@ -181,7 +181,7 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-act=swp-del]"); if (!b) return; ev.preventDefault(); ev.stopPropagation();
   const w = b.closest(".swp"); const id = b.dataset.id;
   if (!w.classList.contains("conf")) { w.classList.add("conf"); b.querySelector("span").textContent = "Tap again"; return; }
-  /* a lecture is not deleted: it leaves this member's own lists, and can be shown again from My Lectures */
+  /* a talk is not deleted: it leaves this member's own lists, and can be shown again from My Talks */
   if (b.dataset.kind === "lec") { if (typeof lecRemove === "function") await lecRemove(id); return; }
   if (b.dataset.kind === "task" || b.dataset.kind === "int") {
     w.style.transition = "opacity .2s"; w.style.opacity = "0";

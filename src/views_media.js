@@ -3,7 +3,7 @@
     media in real-time… Make sure the back button returns to the youtube entry so you can continue listening."
 
    1. The Chat button knows every screen that plays something: a prayer or passage (#pl-…), a surah to return to, a guided
-      sitting (#pg-…), the Tasbīḥ page, the Seven Truths recording, a lecture (#lecture-…), beside the study guides,
+      sitting (#pg-…), the Tasbīḥ page, the Seven Truths recording, a talk (#lecture-…), beside the study guides,
       days, virtues and verses it already knew. ctxMore() gives ctxFor() those screens. Each carries `go`, the screen to
       return to, which the entry keeps (ctx.go), so "Written on …" above an entry leads back there.
    2. If a recording is open when the person starts to write, it is not stopped. The player lives outside the redrawn
@@ -81,6 +81,6 @@ function ctxMore(r) {
   if (r === "remember" || r === "prayer") return { kind: "prayer", label: "Prayers and remembrance", text: "", prompts: ["A question about prayer: ", "What I want to bring to God today: "] };
   if (r === "truths-listen") return { kind: "book", n: r, go: r, label: "The Seven Truths and Declaration · the recording", text: TRUTHS.map(t => `${t.number}. ${t.title}`).join(" "), prompts: ["The truth I most need to hear today: ", "A question about the Seven Truths: ", "Where I drifted from one of them: "] };
   if ((m = /^lecture-(.+)$/.exec(r)) && typeof lecById === "function") { const l = lecById(m[1]); return l ? lecCtx(l) : null; }
-  if (/^lectures(-thinkers|-my)?$/.test(r)) return { kind: "lecture", label: "Lectures", text: "", prompts: ["A lecture I want to find, about ", "Something I heard that I want to think through: "] };
+  if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) return { kind: "lecture", label: "Talks", text: "", prompts: ["A talk I want to find, about ", "Something I heard or read that I want to think through: "] };
   return null;
 }

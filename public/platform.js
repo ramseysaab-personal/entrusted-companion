@@ -16,7 +16,8 @@
     return h;
   }
   async function api(method, url, body, opts = {}) {
-    const r = await fetch(url, { method, headers: await authHeaders(), body: body === undefined ? undefined : JSON.stringify(body), signal: opts.signal, credentials: "same-origin", keepalive: !!opts.keepalive });
+    const h = await authHeaders(); if (opts.type) h["content-type"] = opts.type; /* opts.rawBody with opts.type sends a file's bytes as they are (a member's own file for a talk) */
+    const r = await fetch(url, { method, headers: h, body: opts.rawBody !== undefined ? opts.rawBody : body === undefined ? undefined : JSON.stringify(body), signal: opts.signal, credentials: "same-origin", keepalive: !!opts.keepalive });
     if (opts.raw) return r;
     let j = null; try { j = await r.json(); } catch (e) {}
     if (!r.ok) { const err = new Error((j && (j.message || j.error)) || "Request failed (" + r.status + ")"); err.code = j && j.error; err.status = r.status; if (r.status === 401) showGate(); throw err; }

@@ -72,6 +72,73 @@ function shTerms(list) {
     <div class="chips">${t.r.map(r => `<button class="chip" data-act="verse" data-r="${esc(r)}">${svg("quran", 12)} ${esc(r)}</button>`).join("")}</div></div>`).join("");
 }
 var shSteps = steps => steps.map((x, i) => `<section class="rstep" aria-label="${esc(x.t)}"><p class="rk"><span class="rn">${i + 1}</span>${esc(x.t)}</p><p>${rich(x.x)}</p></section>`).join("");
+/* ---------- "A sound heart is a united heart" (Ramsey, Dec 22 2026) ----------
+   "The biggest insight of the book is in chapter 24, 25 and 26 … when I speak of the divided heart. A sound heart is a united
+    heart. Bring the visuals … from those chapters into that entry and help people see and understand the lessons of entrusted
+    living as part of the movement to shaping a sound heart unified on God as the center."
+   The words are src/content/sound_heart_united.json; the chamber rows are the master sheet's (build_diseases.py). The two
+   pictures are the book's own, already in the Appendix (public/appendix), and open there at full size. */
+var shLink = t => t.replace(/⟦([^|⟧]+)\|(https:\/\/[^⟧\s"<>]+)⟧/g, (m, w, u) => `<a class="vref" href="${u}" target="_blank" rel="noopener">${w}</a>`);
+var shRich = t => shLink(rich(t));
+function shChapter(n, sec) { const ch = CHAP[n]; return ch ? `<a class="pcard" href="#day-${ch.day}" data-act="listen-at" data-d="${ch.day}" data-t="${secs(ch.start)}" style="border-top:1px solid var(--line);padding-top:10px"><span style="color:var(--ol600)">${svg("play", 18)}</span><span class="sp"><span class="pl">Chapter ${n} · ${esc(ch.t)}</span><span class="muted small">${sec ? "“" + esc(sec) + "” · " : ""}Listen from Day ${ch.day}, ${esc(ch.start)}</span></span>${svg("chev", 16)}</a>` : ""; }
+function shPic(p) {
+  return `<figure class="shfig" id="sh-pic-${esc(p.id)}"><a href="#ap-${esc(p.id)}" aria-label="Open this picture at full size in the Appendix"><img src="${esc(p.src)}" width="${p.w}" height="${p.h}" alt="${esc(p.alt)}" loading="lazy"></a>
+    <figcaption><b>Chapter ${p.ch} of <i>Entrusted</i>.</b> ${esc(p.cap)} <a class="vref" href="#ap-${esc(p.id)}">Open it larger</a></figcaption></figure>`;
+}
+function shChamber(c, lab) {
+  const vs = c.virtues.map(n => VIRT.find(v => v.n === n)).filter(Boolean), ds = c.home.map(disById).filter(Boolean), center = c.id === "CENTER";
+  return `<details class="shch${center ? " ctr" : ""}" data-ch="${esc(c.id)}"${typeof dOpen === "function" ? dOpen("shch-" + c.id, false) : ""}><summary><span class="sp"><span class="shn">${esc(center ? "The center" : c.name)}</span><span class="shv">${center ? "“What am I living for?”" : c.claim.map(x => "“" + esc(x) + "”").join(" ")}</span></span><span class="shd">${esc(c.dhikr)}</span>${svg("chev", 14)}</summary>
+    <div class="fcol" style="gap:10px;padding:4px 0 12px">
+      <p><b style="color:var(--ink)">${esc(lab.ego)}.</b> ${refLinks(esc(c.ego))}</p>
+      <p><b style="color:var(--ink)">${esc(lab.dhikr)}.</b> <i>${esc(c.dhikr)}</i>${center ? "" : ` <a class="vref" href="#tasbih">Practice it</a>`}</p>
+      <div><p class="muted small" style="margin-bottom:6px">${esc(lab.home)}</p><div class="chips">${ds.map(d => `<a class="chip out" href="#disease-${d.id}">${svg("pulse", 12)} ${esc(d.en)}</a>`).join("")}</div></div>
+      <div><p class="muted small" style="margin-bottom:6px">${esc(lab.heal)}</p><div class="chips">${vs.map(v => `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 12)} ${esc(v.en)}</a>`).join("")}</div></div>
+    </div></details>`;
+}
+function shUnited(u) {
+  return `<article class="card reading fcol" id="sh-united" style="gap:12px"><p class="kick">${esc(u.title)}</p>
+    <p class="serif" style="font-size:20px;line-height:1.35;color:var(--ink)">${rich(u.lead)}</p>${(u.verses || []).map(dVerseBox).join("")}
+    ${u.paras.map(p => `<p>${rich(p)}</p>`).join("")}
+    ${shPic(u.pics[0])}
+    ${u.after.map(p => `<p>${rich(p)}</p>`).join("")}
+    ${shPic(u.pics[1])}</article>
+  <article class="card fcol" id="sh-voices" style="gap:6px"><p class="kick">${esc(u.voices.title)}</p><p class="muted" style="margin-bottom:4px">${esc(u.voices.intro)}</p>
+    ${u.chambers.map(c => shChamber(c, u.voices.labels)).join("")}
+    <p class="serif" style="font-size:20px;color:var(--ink);text-align:center;margin-top:10px">${esc(u.voices.close)}</p>
+    ${u.whole.map(p => `<p style="margin-top:6px">${rich(p)}</p>`).join("")}
+    <p class="muted small">The four chambers are the author’s own way of noticing, set out in the master file by the Entrusted team. They are a lens for reflection, never a diagnosis.</p></article>
+  <article class="card reading fcol" id="sh-move" style="gap:10px"><p class="kick">${esc(u.move.title)}</p><p>${rich(u.move.intro)}</p>
+    ${u.move.steps.map((x, i) => `<section class="rstep" aria-label="${esc(x.t)}"><p class="rk"><span class="rn">${i + 1}</span>${esc(x.t)}</p><p>${rich(x.x)}</p><div class="chips" style="margin-top:8px">${x.links.map(([h, ic, lab]) => `<a class="chip" href="#${esc(h)}">${svg(ic, 13)} ${esc(lab)}</a>`).join("")}</div></section>`).join("")}
+    <div class="soft" id="sh-ask" style="margin-top:6px"><p class="kick" style="color:var(--ol800)">${esc(u.ask.title)}</p><p class="muted small" style="margin:4px 0 8px">${esc(u.ask.from)} Tap one to write your answer.</p>
+      <div class="chips">${u.ask.qs.map(q => `<button class="chip out" data-act="writeprompt" data-p="${esc(q + " ")}">${esc(q)}</button>`).join("")}</div></div>
+    <p class="kick" style="color:var(--ol800);margin-top:8px">Hear it in the book</p>${u.chapters.map(n => shChapter(n)).join("")}</article>`;
+}
+/* ---------- the twelve lessons (src/content/sound_heart_lessons.json; the document Ramsey supplied, word for word) ---------- */
+function shBlock(b) {
+  if (b.p) return `<p>${shRich(b.p)}</p>`;
+  if (b.h) return `<p class="kick" style="color:var(--ol800);margin-top:6px">${esc(b.h)}</p>`;
+  if (b.prayer) return `<div class="soft"><p class="serif" style="font-size:18px;line-height:1.45;color:var(--ink)">${shRich(b.prayer)}</p></div>`;
+  if (b.ol) return `<ol class="shol">${b.ol.map(x => `<li>${shRich(x)}</li>`).join("")}</ol>`;
+  if (b.pairs) return `<div class="shtab">${b.pairs.map(r => { const ds = r.dis.map(disById).filter(Boolean), vs = r.virtues.map(n => VIRT.find(v => v.n === n)).filter(Boolean);
+    return `<div class="shrow"><div class="chips">${ds.map(d => `<a class="chip out" href="#disease-${d.id}">${svg("pulse", 12)} ${esc(d.en)}</a>`).join("")}</div>${r.note ? `<p class="muted small">${esc(r.note)}</p>` : ""}
+      <p class="muted small" style="margin-top:8px">Virtues to practice</p><div class="chips">${vs.map(v => `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 12)} ${esc(v.en)}</a>`).join("")}</div>
+      <p style="margin-top:8px"><span class="muted small">One faithful response</span><br>${shRich(r.response)}</p></div>`; }).join("")}</div>`;
+  if (b.table) { const h = b.table.head; return `<div class="shtab">${b.table.rows.map(r => `<div class="shrow"><p style="font-weight:600;color:var(--ink)">${shRich(r[0])}</p>${r.slice(1).map((c, i) => `<p style="margin-top:6px"><span class="muted small">${esc(h[i + 1] || "")}</span><br>${shRich(c)}</p>`).join("")}</div>`).join("")}</div>`; }
+  return "";
+}
+function shLessons(L) {
+  return `<article class="card fcol" id="sh-lessons" style="gap:8px"><p class="kick">Twelve lessons for shaping the heart</p>
+    <p class="serif" style="font-size:19px;line-height:1.4;color:var(--ink)">${esc(L.short)}</p>
+    ${L.intro.slice(0, 2).map(p => `<p>${shRich(p)}</p>`).join("")}
+    <p class="muted">${shRich(L.intro[L.intro.length - 1])}</p>
+    ${L.lessons.map(x => `<details class="card qs shl" id="sh-l${String(x.n).padStart(2, "0")}"${typeof dOpen === "function" ? dOpen("shl-" + x.n, false) : ""}><summary><span class="n" aria-hidden="true">${x.n}</span><span class="sp" style="font-weight:600;color:var(--ink)">${esc(x.title)}</span></summary>
+      <div class="reading fcol" style="gap:10px;padding-top:10px">${x.blocks.map(shBlock).join("")}
+        ${x.practice ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Practice</p><p style="font-size:17px;margin-top:4px">${shRich(x.practice)}</p></div>` : ""}
+        <button class="btn sec" data-act="writeprompt" data-p="${esc("On “" + x.title + "”: ")}">${svg("chat", 16)} Reflect on this lesson</button></div></details>`).join("")}
+    ${L.close.map(p => `<p class="serif" style="font-size:18px;line-height:1.45;color:var(--ink);margin-top:6px">${shRich(p)}</p>`).join("")}
+    <p class="muted small">${esc(L.sources[0])} ${esc(L.sources[L.sources.length - 1])}</p>
+    <p class="muted small">These twelve lessons are a teaching draft the Entrusted team is still reviewing. The hadith and supplication references in them are still being checked. Nothing here counts lessons finished, scores a heart or diagnoses anyone.</p></article>`;
+}
 function viewSoundHeart() {
   if (!DIS) { disLoad(); return `<p class="muted dots">Opening the sound heart</p>`; }
   const s = DIS.sound, m = s.more, vb = rs => (rs || []).map(dVerseBox).join("");
@@ -82,7 +149,10 @@ function viewSoundHeart() {
     ${m.def.map(p => `<p class="serif" style="font-size:18px;line-height:1.4;color:var(--ink)">${rich(p)}</p>`).join("")}
     <div class="soft"><p class="kick" style="color:var(--ol800)">Watch for the counterfeit</p><p style="margin-top:4px">${esc(s.counterfeit)}</p></div>
     <p class="muted"><b style="color:var(--ink)">Its opposite: the diseased heart.</b> ${esc(s.opposite)}</p>
+    <nav class="fcol" id="sh-jump" aria-label="On this page" style="gap:6px;border-top:1px solid var(--line);padding-top:12px"><p class="kick">On this page</p><div class="chips">${[["sh-united", "A united heart"], ["sh-voices", "The four voices"], ["sh-move", "The movement"], ["sh-lessons", "Twelve lessons"], ["sh-why", "Why it matters"], ["sh-sound", "In the Qur’an"], ["sh-how", "How it is tainted"], ["sh-heal", "How it is healed"]].map(([id, lab]) => `<button class="chip out" data-act="sh-jump" data-to="${id}">${lab}</button>`).join("")}</div></nav>
   </article></div><div class="rd-main">
+  ${s.united ? shUnited(s.united) : ""}
+  ${s.lessons ? shLessons(s.lessons) : ""}
   <article class="card reading fcol" id="sh-why" style="gap:10px"><p class="kick">${esc(m.why.title)}</p>${vb(m.why.verses)}
     ${m.why.paras.map(p => `<p>${rich(p)}</p>`).join("")}</article>
   <article class="card fcol" id="sh-sound" style="gap:4px"><p class="kick">${esc(m.sound_terms.title)}</p><p class="muted small" style="margin-bottom:4px">${esc(m.sound_terms.intro)}</p>${shTerms(m.sound_terms.terms)}</article>
@@ -103,8 +173,8 @@ function viewSoundHeart() {
     <button class="btn" id="sh-reflect" data-act="writeprompt" data-p="${esc("One moment from today, and the heart I brought to it: ")}">${svg("chat", 16)} Reflect on the sound heart with your Companion</button></article>
   <article class="card fcol" style="gap:4px" id="sh-book"><p class="kick">In the book <i style="text-transform:none;letter-spacing:0">Entrusted</i></p>
     <p class="muted small">Where the book speaks of the sound heart, the virtues that form it and the patterns that need healing.</p>${bk}
-    <div class="chips" style="margin-top:10px"><a class="chip" href="#ap-forty-virtues">${svg("image", 13)} The Forty Entrusted Virtues, on one page</a><a class="chip" href="#ap-forty-diseases">${svg("image", 13)} The Forty Diseases of the Heart, on one page</a><a class="chip" href="#ap-pull-disease">${svg("scroll", 13)} When a Pull Becomes a Disease</a><a class="chip" href="#pl-closing">${svg("play", 13)} The Closing Prayer</a></div></article>
-  <p class="note" style="text-align:left">The sound heart is where both lists lead. It is not a forty-first virtue, and nothing in this app scores a heart. The short explanations on this page stay with the wording of the verses; to study how scholars explain a verse, open it and use its two tafsir links.</p>
+    <div class="chips" style="margin-top:10px"><a class="chip" href="#ap-pattern">${svg("image", 13)} The Pattern Beneath My Performance</a><a class="chip" href="#ap-chambers">${svg("image", 13)} Four Chambers, One Center</a><a class="chip" href="#ap-forty-virtues">${svg("image", 13)} The Forty Entrusted Virtues, on one page</a><a class="chip" href="#ap-forty-diseases">${svg("image", 13)} The Forty Diseases of the Heart, on one page</a><a class="chip" href="#ap-pull-disease">${svg("scroll", 13)} When a Pull Becomes a Disease</a><a class="chip" href="#pl-closing">${svg("play", 13)} The Closing Prayer</a></div></article>
+  <p class="note" style="text-align:left">The sound heart is where both lists lead. It is not a forty-first virtue, and nothing in this app scores a heart. The short explanations on this page stay with the wording of the verses; to study how scholars explain a verse, open it and use its two tafsir links. The four chambers, the five Rs and the pairings of virtues with diseases are Entrusted Living’s own teaching aids, not revealed lists.</p>
   </div></div>`;
 }
 
@@ -189,8 +259,8 @@ function dFurther(d) {
   if (!st.length && !lec.length) return "";
   return `<article class="card fcol" id="d-further" style="gap:8px"><p class="kick">Go further</p>
     ${st.length ? `<p class="kick" style="color:var(--ol800)">Study it in the Qur’an</p>${st.map(([x, v]) => `<a class="pcard hrow" href="#study-${x.surah}"><span style="color:var(--ol600)">${svg("quran", 18)}</span><span class="sp"><span class="pl">${esc(x.name)}</span><span class="muted small">A study guide that practices ${esc(v ? v.en : "its virtue")}</span></span>${svg("chev", 16)}</a>`).join("")}` : ""}
-    ${lec.length ? `<p class="kick" style="color:var(--ol800);margin-top:6px">Listen to a lecture</p>${lec.map(l => `<a class="pcard hrow" href="#lecture-${l.id}"><span style="color:var(--ol600)">${svg("lecture", 18)}</span><span class="sp"><span class="pl">${esc(l.title)}</span><span class="muted small">${esc(l.by.join(", "))} · ${esc(lecDur(l.secs))}</span></span>${svg("chev", 16)}</a>`).join("")}
-      <p class="muted small">Chosen by theme. A lecture is linked for study; its speaker did not write this lesson.</p>` : ""}</article>`;
+    ${lec.length ? `<p class="kick" style="color:var(--ol800);margin-top:6px">A talk to listen to or read</p>${lec.map(l => `<a class="pcard hrow" href="#lecture-${l.id}"><span style="color:var(--ol600)">${svg("lecture", 18)}</span><span class="sp"><span class="pl">${esc(l.title)}</span><span class="muted small">${esc([l.by.join(", "), lecLong(l)].filter(Boolean).join(" · "))}</span></span>${svg("chev", 16)}</a>`).join("")}
+      <p class="muted small">Chosen by theme. A talk is linked for study; its speaker or author did not write this lesson.</p>` : ""}</article>`;
 }
 function viewDisease(d) {
   const f = disFam(d.fam), i = DIS.list.indexOf(d), prev = DIS.list[i - 1], next = DIS.list[i + 1];
@@ -291,7 +361,12 @@ function disCorpus() {
   return "\n\nTHE SOUND HEART (qalb salīm, SH01) AND ITS OPPOSITE, THE DISEASED HEART. " + m.def.map(dPlain).join(" ") + " " + m.opposite.paras.map(dPlain).join(" ")
     + "\nThe Qur’an’s words for a sound heart:\n" + terms(m.sound_terms.terms) + "\nThe Qur’an’s words for a diseased heart:\n" + terms(m.opposite.terms)
     + "\nHow a heart becomes tainted: " + m.how.steps.map(x => x.t + ". " + dPlain(x.x)).join(" ") + "\nWhat a diseased heart is not: " + m.not.paras.map(dPlain).join(" ")
-    + "\nHow a heart is healed: " + m.heal.steps.map(x => x.t + ". " + dPlain(x.x)).join(" ") + "\nOffer [[page:sound-heart]] when someone asks about the heart."
+    + "\nHow a heart is healed: " + m.heal.steps.map(x => x.t + ". " + dPlain(x.x)).join(" ")
+    + (DIS.sound.united ? "\nA SOUND HEART IS A UNITED HEART (the book's largest insight, Chapters 24 to 26). " + DIS.sound.united.paras.concat(DIS.sound.united.after, DIS.sound.united.whole).map(dPlain).join(" ")
+      + " The four chambers and the center, each a lens for the person's own reflection and never a diagnosis: " + DIS.sound.united.chambers.map(c => `${c.id === "CENTER" ? "The center" : c.name} (“${c.id === "CENTER" ? "What am I living for?" : c.claim[0]}”; remembrance ${c.dhikr})`).join("; ")
+      + ". The movement the whole app serves: " + DIS.sound.united.move.steps.map(x => x.t + ". " + dPlain(x.x)).join(" ") : "")
+    + (DIS.sound.lessons ? "\nThe Sound Heart page also holds twelve lessons the person can open: " + DIS.sound.lessons.lessons.map(x => x.n + " " + x.title).join("; ") + "." : "")
+    + "\nOffer [[page:sound-heart]] when someone asks about the heart."
     + "\n\nTHE FORTY DISEASES OF THE HEART (ID label (Arabic): meaning. Not this: boundary). A study guide for a person's own reflection, beside the forty virtues. RULES: never tell someone they have a disease of the heart, never classify their hidden heart, never offer a score. A feeling, fear, grief, an unwanted thought, a diagnosis or a disability is not a spiritual fault, and sincere questions deserve patient answers. A situation may suggest a virtue; it must never be assigned a disease. Offer one of these lessons, with its [[disease:D00]] tag, only when the person themselves names or recognizes the pattern, or asks about it. You may help them look: after naming a virtue, one question about what they chose or did in this moment, set beside what stands against that virtue or passes for it, is welcome; a statement that the pattern is theirs is not. When they recognize it, then give one proportionate faithful response, and include repair where harm was done. Do not prescribe fasting, food restriction, stopping a medicine, losing sleep or abrupt withdrawal; support qualified care for addiction, eating difficulties, persistent distress and religious scrupulosity. Safety and human help come first. The sound heart (qalb salīm, Qur'an 26:88-89) is where both lists lead: [[page:sound-heart]].\n"
     + DIS.list.map(d => `${d.id} ${d.en} (${d.ar}): ${d.care.meaning} Not this: ${d.care.not} Healed by virtues ${d.primary.join(", ")}; words to carry: ${d.pray.short}.`).join("\n");
 }
@@ -306,3 +381,10 @@ function wireDiseases(r) {
 }
 /* open the data quietly once the app is up, so a verse in the reader can point to its lesson */
 setTimeout(() => { try { disLoad(); } catch (e) {} }, 1500);
+
+/* "On this page" on the Sound Heart: the address stays #sound-heart; the screen moves to the part asked for */
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act='sh-jump']"); if (!b) return; ev.preventDefault();
+  const el = document.getElementById(b.dataset.to); if (!el) return; if (el.tagName === "DETAILS") el.open = true;
+  window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 76);
+});

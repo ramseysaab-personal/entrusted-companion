@@ -9,11 +9,11 @@
    The reason goes to the same place as every other piece of feedback (POST /api/feedback, rating "hide"), so it shows in
    /admin.html under "Feedback from members". In the Claude preview (no server) it is kept on the profile, like other feedback.
 
-   The Lectures module uses the same sheet when a member removes a lecture from their own lists (whySheet with kind "lecture").
+   The Talks module uses the same sheet when a member removes a talk from their own lists (whySheet with kind "lecture").
    Kept on the profile: phide { id: { at, why } }  the sections of the Prayers page that are put away. */
 var HIDE_WHY = {
   section: ["I already know this", "Not for me right now", "Too much on my screen", "It doesn’t fit my practice", "Something else"],
-  lecture: ["Not what I’m looking for", "I have already heard it", "It doesn’t fit my tradition", "Something in it concerns me", "Something else"]
+  lecture: ["Not what I’m looking for", "I already know it", "It doesn’t fit my tradition", "Something in it concerns me", "Something else"]
 };
 var phide = () => (S.profile && S.profile.phide) || {};
 function hidable(id, title, body, domId) {
