@@ -55,13 +55,17 @@ async function dFillVerses() {
     try { const vs = await getVerses(b.dataset.r); q.className = ""; q.textContent = vs.map(v => v[3]).join(" "); } catch (e) { q.className = ""; } }
 }
 
-/* ---------- the Sound Heart: the card that opens both tabs, and its page ---------- */
+/* ---------- the Sound Heart: the card on both tabs, and its page ----------
+   Where the card sits (Ramsey): first on both lists (Dec 21), then last (Dec 21, evening: "put it at the bottom of the list"), and since
+   the afternoon of Dec 22 at the top again, just before Family 1 ("Let's move the sound heart entry back to the top… Then get into the
+   families"). Each tab's card speaks for its own list: "Forty virtues to form the heart." on Virtues, "Forty diseases of the heart to heal."
+   on Diseases, each followed by "One heart being formed before God." */
 function soundCard(tab) {
   if (!DIS) { disLoad(); return `<section class="card" id="sound-card"><p class="muted dots">Opening the sound heart</p></section>`; }
   const s = DIS.sound;
   return `<a class="card fcol sound" id="sound-card" href="#sound-heart" style="gap:8px;text-decoration:none;color:inherit">
     <p class="kick" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${svg("heart", 14)} Where all forty lead · The Sound Heart · <span style="text-transform:none;letter-spacing:0">${esc(s.ar)}</span></p>
-    <p class="serif" style="font-size:24px;line-height:1.2;color:var(--ink)">Forty virtues to form the heart. Forty diseases of the heart to heal. One heart being formed before God.</p>
+    <p class="serif" id="sound-line" style="font-size:24px;line-height:1.2;color:var(--ink)">${tab === "diseases" ? "Forty diseases of the heart to heal." : "Forty virtues to form the heart."} One heart being formed before God.</p>
     <p class="muted">${tab === "diseases" ? "The opposite of a sound heart is a diseased heart. See how the Qur’an describes both, how a heart becomes tainted through our responses, and how it is healed." : "This is what every virtue is for: to return to God with a sound heart. See how the Qur’an describes it, why it matters, and what stands against it."}</p>
     <span class="btn sec" style="align-self:flex-start;width:auto">${svg("heart", 16)} Read about the sound heart</span></a>`;
 }
@@ -195,11 +199,11 @@ function viewDiseases() {
     <div class="reading fcol" style="gap:10px">${DIS.before.map(p => `<p>${rich(p)}</p>`).join("")}</div>
     <details class="dmore" id="d-heals"><summary>How the heart heals ${svg("chev", 14)}</summary><div class="reading fcol" style="gap:10px;margin-top:8px">${DIS.heals.map(p => `<p>${rich(p)}</p>`).join("")}</div></details>
     <details class="dmore" id="d-how"><summary>How to read a lesson ${svg("chev", 14)}</summary><div class="reading fcol" style="gap:8px;margin-top:8px">${DIS.how.map(p => `<p>${rich(p)}</p>`).join("")}</div></details></section>
+  ${soundCard("diseases")}
   ${DIS.families.map(f => `<section class="card dfam" id="d-fam-${f.n}"><p class="kick">Family ${f.n} · mirrors ${esc(f.mirror)}</p><h2 style="margin:2px 0 4px">${esc(f.name)}</h2>
     <p class="muted" style="margin-bottom:8px">${f.intro.map(rich).join(" ")}</p>
     ${f.ids.map(disById).map(d => `<a class="day${seen[d.id] ? " seen" : ""}" href="#disease-${d.id}" style="border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px">
       <span class="n">${seen[d.id] ? svg("check", 16, 2.4) : d.no}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.en)}</span><span class="muted small">${esc(d.ar)}</span></span>${svg("chev", 18)}</a>`).join("")}</section>`).join("")}
-  ${soundCard("diseases")}
   <section class="card fcol" id="d-prayer" style="gap:10px"><p class="kick">A closing prayer</p>
     <div class="reading fcol" style="gap:10px">${DIS.prayer.map(p => `<p${/^\*[^*]/.test(p) ? ' class="serif" style="font-size:19px;line-height:1.4;color:var(--ink)"' : ""}>${rich(p)}</p>`).join("")}</div>
     <p class="kick" style="text-align:center">${esc(DIS.close)}</p></section>

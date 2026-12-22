@@ -254,10 +254,10 @@ function viewVirtues() {
     <p class="serif" style="font-size:19px;line-height:1.3;color:var(--ink)">${esc(cur.def)}</p>
     <span class="btn" style="margin-top:6px">${last ? "Return to this virtue" : "Open the first virtue"}</span></a>
     ${after ? `<a class="vref" href="#virtue-${after.n}" style="align-self:center;margin-top:6px;white-space:normal;text-align:center">Next · Virtue ${after.n} · ${esc(after.en)}</a>` : ""}</section>
+  ${typeof soundCard === "function" ? soundCard("virtues") : ""}
   ${fams.map((f, fi) => `<section class="card"><p class="kick">Family ${fi + 1}</p><h2 style="margin:2px 0 6px">${esc(f)}</h2>
     ${VIRT.filter(v => v.fam === f).map(v => `<a class="day${seen[v.n] ? " seen" : ""}" href="#virtue-${v.n}" style="border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px">
       <span class="n">${seen[v.n] ? svg("check", 16, 2.4) : v.n}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(v.en)}</span><span class="muted small">${esc(v.ar)}</span></span>${svg("chev", 18)}</a>`).join("")}</section>`).join("")}
-  ${typeof soundCard === "function" ? soundCard("virtues") : ""}
   <p class="note">Hadith and Nahj al-Balāgha numbers in this database are still being checked against their editions.</p>`;
 }
 function viewVirtue(v) {
