@@ -53,12 +53,12 @@ const taskRow = (e, t, i, home) => `<div class="jt${t.done ? " done" : ""}"><inp
 function homeTasks() {
   /* Open tasks from every recent entry. A finished task stays, crossed off, until a new journal entry is started. */
   const cut = Date.now() - 30 * 864e5, lastJ = Math.max(0, ...S.entries.filter(isJournal).map(e => e.created)), rows = []; let done = 0;
-  for (const e of S.entries) { if (e.created < cut) continue; (e.tasks || []).forEach((t, i) => { if (!t.done || (t.doneAt || 0) > lastJ) { rows.push(taskRow(e, t, i, true)); if (t.done) done++; } });
+  for (const e of S.entries) { if (e.created < cut) continue; (e.tasks || []).forEach((t, i) => { if (!t.done || (t.doneAt || 0) > lastJ) { rows.push(typeof swipeWrap === "function" ? swipeWrap("task", e.id, i, taskRow(e, t, i, true), "task") : taskRow(e, t, i, true)); if (t.done) done++; } });
     if (typeof checkRows === "function") checkRows(e, lastJ).forEach(x => { rows.push(x.html); if (x.done) done++; }); }
   if (!rows.length) return "";
   return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><div class="row" style="align-items:center"><p class="kick sp">My tasks</p>${done ? `<span class="muted small">${done} of ${rows.length} done</span>` : ""}<button class="mini" data-act="tasks-new">${svg("plus", 13)} New task</button></div>
     ${rows.slice(0, 40).join("")}
-    <p class="note" style="text-align:left;margin-top:4px">Tap a task to open its journal entry. Finished tasks stay here, crossed off, until you start a new journal entry.</p></section>`;
+    <p class="note" style="text-align:left;margin-top:4px">Tap a task to open its journal entry, or swipe left on it to delete it. Finished tasks stay here, crossed off, until you start a new journal entry.</p></section>`;
 }
 function journalLine(e) {
   if (!isJournal(e)) return "";

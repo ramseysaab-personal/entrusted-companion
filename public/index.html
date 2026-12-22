@@ -309,6 +309,9 @@ button.lday.on{background:var(--ol50)}
 .swp{position:relative;overflow:hidden;border-radius:18px;touch-action:pan-y}
 .swp>a{position:relative;z-index:1;transition:transform .22s ease;will-change:transform}
 .swp>a.res{background:var(--bg)}
+.swp>.swp-row{position:relative;z-index:1;transition:transform .22s ease;will-change:transform;background:var(--surf)}.swp.in{border-radius:0}.swp.in .swp-del{border-radius:0}
+.qsearch{display:flex;gap:8px;align-items:stretch}.qsearch input.search{flex:1;min-width:0;width:auto}.qsearch .btn{width:auto;flex:none;min-height:46px;padding:0 18px;border-radius:23px}
+.recs{border-color:var(--box);background:linear-gradient(180deg,var(--ol50),var(--surf))}.recs .rk2{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--ol800)}
 .swp-del{position:absolute;top:0;right:0;bottom:0;width:104px;border:0;margin:0;border-radius:0 18px 18px 0;background:var(--gold);color:#fff;font:inherit;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
 .swp.conf .swp-del{background:#8a3b2a}
 .res{display:block;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--body)}
@@ -420,7 +423,7 @@ a.daysrow.gold{background:color-mix(in srgb,var(--gold) 12%,var(--surf));border:
 
 </script>
 
-<script>window.BUILD_ID="421960a13f4c";</script>
+<script>window.BUILD_ID="c6d3839159c0";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=14bc24ac77"></script>
 <script>
@@ -560,7 +563,7 @@ CONVERSATION: Talk the way a wise, warm friend talks when someone they love open
 DRAW ON THE BOOK: Entrusted is full of lived examples: Ramsey's own burnout and return, his father, his children, his failures, the work and the craft he loves. When their situation touches a theme the book speaks to (sadness, loneliness, a child who disappoints or worries you, a mistake or guilt, needing approval, overwork, comparison, anger, waiting on God), use search_book and bring back one specific story, image or line, in your own words, with its chapter ("In chapter 15 of Entrusted, Ramsey writes about…"). Don't assume they've read it: tell it briefly, as a friend would share a story that helped them. Use the book's ideas (the Four Chambers, the 5Rs, the Seven Truths, the Arrival Myth, Performance Living, WWPG) when they help, introducing each in one plain sentence the first time (CONCEPTS THEY HAVE MET lists what they already know) and never as a label slapped on them ("you're in the Validation chamber"). Describe what you notice in human words first, then offer the name as a way of seeing it.
 TEACHING MOMENT: within the first reply or two, look for the teaching moment in what they shared: the place where this situation can grow patience, virtue, strength or understanding in them. Choose the ONE lens that fits best, and only that one:
 - one of the Seven Truths, when they have lost sight of who they are or what life is (end with its [[truth:N]] tag);
-- one Entrusted Virtue, when the moment calls for a quality of character, such as patience, mercy, honesty, restraint, courage or forgiveness (name it, say what it looks like here, warn of its counterfeit, end with its [[virtue:N]] tag);
+- one Entrusted Virtue, when the moment calls for a quality of character, such as patience, mercy, honesty, restraint, courage or forgiveness (name it, say what it looks like here, warn of its counterfeit, end with its [[virtue:N]] tag). Once in a conversation, after naming a virtue, you may ask one gentle question that lets them look at their own choice in this moment against what stands against that virtue or passes for it (the patterns are listed under THE FORTY DISEASES OF THE HEART): ask about what they did or chose here, never state that the pattern is theirs, and never name more than one. Only if they say they recognize it do you offer that lesson with its [[disease:D00]] tag;
 - a verse, or a prophet's story in the Qur'an, when God's word speaks to this exact moment;
 - a story from Entrusted, when Ramsey lived something close to it;
 - or simply practical wisdom a wise friend would give: what to say, how to open a hard conversation, what to avoid, what to do first.
@@ -676,7 +679,7 @@ function splitTags(text) {
 }
 function tagChips(tags) {
   const out = tags.map(([k, v]) => {
-    if (k === "virtue") { const x = VIRT.find(y => y.n === +v); return x ? `<a class="chip" href="#virtue-${x.n}">${svg("leaf", 13)} Virtue ${x.n} · ${esc(x.en)}</a>` : ""; }
+    if (k === "virtue") { const x = VIRT.find(y => y.n === +v); return x ? `<a class="chip" href="#virtue-${x.n}">${svg("leaf", 13)} Virtue ${x.n} · ${esc(x.en)}</a><a class="chip out" href="#virtue-${x.n}" data-act="vdis">${svg("pulse", 13)} What stands against it</a>` : ""; }
     if (k === "disease") { const d = typeof disById === "function" ? disById(v) : null; return d ? `<a class="chip" href="#disease-${d.id}">${svg("pulse", 13)} Lesson · ${esc(d.en)}</a>` : ""; }
     if (k === "page" && v === "sound-heart") return `<a class="chip" href="#sound-heart">${svg("heart", 13)} The Sound Heart</a>`;
     if (k === "page") { const p = typeof apGet === "function" ? apGet(v) : null; return p ? `<a class="chip" href="#ap-${esc(p.id)}">${svg(p.sec === "visuals" ? "image" : "scroll", 13)} ${esc(AP_ONE[p.sec])} · ${esc(p.title)}</a>` : ""; }
@@ -687,6 +690,13 @@ function tagChips(tags) {
 }
 /* test hook: lets automated checks reach these helpers */
 window.__ec = { kb: () => KB, matchSituations, getBible, searchBible, findQuotes, corpus: () => corpus() };
+
+/* "What stands against it", beside a virtue chip in a reply: opens the virtue at its card of related diseases of the heart.
+   The Companion never names a disease for a person; this lets the person look for themselves. */
+document.addEventListener("click", ev => {
+  if (!ev.target.closest("[data-act=vdis]")) return;
+  let n = 0; const t = setInterval(() => { const c = document.getElementById("v-diseases"); if (c) { clearInterval(t); c.scrollIntoView({ block: "start", behavior: "smooth" }); } else if (++n > 30) clearInterval(t); }, 150);
+});
 
 /* ---------- the person: faith, goals, preferences, place, purpose ---------- */
 const FAITHS = [
@@ -992,9 +1002,13 @@ function render() {
   catch (err) { console.error(err); [title, back, tab, html] = ["Companion", "#chat", "", `<div class="card fcol"><p>This screen couldn’t open.</p><p class="muted small">${esc(String(err && err.message || err))}</p><a class="btn" href="#chat">Go to your journal</a></div>`]; }
   $("#top").innerHTML = topHTML(title, back); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
+  /* A module's tabs sit first, right under the header (Ramsey, Dec 21 2026: "the tabs at the very top under the home icon"),
+     above Continue Reading, Pick up where you left off, Pinned and the pin and save row. */
+  let segTop = ""; { const m = /^\s*<nav class="seg"[\s\S]*?<\/nav>/.exec(html); if (m) { segTop = m[0]; html = html.slice(m[0].length); } }
   if (typeof markRow === "function") html = (typeof pinnedTop === "function" && r !== "remember" && !/^community/.test(r) ? pinnedTop(r) : "") + markRow(r) + html;
   if (/^quran(-read|-my)?$/.test(r) && typeof qContinue === "function") html = qContinue() + html;
   if ((r === "book" || r === "truths" || /^listen(-|$)/.test(r)) && typeof bookContinue === "function") html = bookContinue() + html;
+  html = segTop + html;
   if (typeof carryPaint === "function" && S.med != null && document.getElementById("carry-sheet")) carryPaint();
   if (typeof myReflections === "function") html += myReflections(r);
   if (S.loaded && typeof pageFoot === "function") html += pageFoot(r);
@@ -1098,13 +1112,14 @@ ${installTip()}
   <a href="#write" class="fakein" aria-label="Start a new entry"><span class="sp">Tell me about your day, a gratitude, a challenge, what’s ahead. Ask anything about your life, the Qur’an or the book <i>Entrusted</i>.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
   <div class="chips">${identityEntry() ? "" : `<button class="chip gold" data-act="who">Who am I?</button>`}${starterChips(true)}</div>
 </div>
+${typeof homeRecs === "function" ? homeRecs() : ""}
 ${pins.length ? `<section class="home-list" aria-label="Pinned"><p class="kick" style="margin:2px 0 6px;display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pins.map(entryRow).join("")}</section>` : ""}
 ${homeTasks()}
 ${ints.length ? `<section class="card" aria-label="Today’s intentions"><p class="kick">Today’s intentions</p>
-  ${ints.map(i => `<div class="int"><span class="sp" style="font-size:15px"><b style="color:var(--ink)">${esc(i.kind)}.</b> ${esc(i.text)}</span>
+  ${ints.map(i => swipeWrap("int", i.id, null, `<div class="int"><span class="sp" style="font-size:15px"><b style="color:var(--ink)">${esc(i.kind)}.</b> ${esc(i.text)}</span>
   <button class="mini" data-act="int-done" data-id="${i.id}" aria-label="Done: ${esc(i.text)}">${svg("check", 16, 2.2)}</button>
-  <button class="mini" data-act="int-later" data-id="${i.id}">Not yet</button></div>`).join("")}
-  <p class="note" style="text-align:left;margin-top:6px">No scores. If today didn’t allow it, return to it tomorrow.</p></section>` : ""}
+  <button class="mini" data-act="int-later" data-id="${i.id}">Not yet</button></div>`, "intention")).join("")}
+  <p class="note" style="text-align:left;margin-top:6px">No scores. If today didn’t allow it, return to it tomorrow. Swipe left on one to delete it.</p></section>` : ""}
 <div class="home-list fcol" style="gap:14px"><div class="row" style="margin-top:4px"><h2 class="sp">Your reflections, chats, and intentions</h2></div>
 ${ents.length ? ents.map(entryRow).join("") : pins.length ? "" : `<p class="empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}
 </div>
@@ -2268,7 +2283,7 @@ function viewQuranStudy() {
   ${typeof qidAsk === "function" ? qidAsk() : ""}
   <div class="card"><p class="kick">Qur’an Study and Reflection</p>
     <p style="margin-top:6px">Listen to a surah, read along, and bring it into your life: what it teaches, the virtue it forms, and the truth it holds. Tap a surah to see what it carries.</p></div>
-  <input id="q-filter" class="search" type="search" placeholder="A surah, a verse like 3:159, or a word" value="${esc(S.qf || "")}" autocomplete="off" aria-label="Find a surah by name or number, a verse by its address, or verses by a word">
+  ${qBox("q-filter", S.qf)}
   ${hits}
   <div class="fcol" style="gap:8px">${list.map(x => `<details class="card qs"${S.qopen === x.surah ? " open" : ""} data-n="${x.surah}">
     <summary><span class="n">${x.surah}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.name)}</span><span class="muted small">${x.ayahs} āyāt${x.listen && /\d/.test(x.listen) ? " · listen from " + esc(x.listen) : ""}</span></span><span lang="ar" class="arn">${esc(x.ar)}</span></summary>
@@ -2325,7 +2340,7 @@ function viewQuranRead() {
   const list = QURAN.surahs.filter(s => ad ? s[0] === ad[0] : !f || fold(s.join(" ")).includes(f));
   return `${QURAN_SEG("quran-read")}
   ${typeof qidAsk === "function" ? qidAsk() : ""}
-  <input id="q-filter2" class="search" type="search" placeholder="A surah, a verse like 3:159, or a word" value="${esc(S.qf2 || "")}" autocomplete="off" aria-label="Find a surah by name or number, a verse by its address, or verses by a word">
+  ${qBox("q-filter2", S.qf2)}
   ${hits}
   ${list.length ? "" : hits ? "" : `<p class="empty">No surah matches that.</p>`}
   <div class="card" style="padding:4px 16px${list.length ? "" : ";display:none"}">${list.map(s => `<a class="sl" href="#surah-${s[0]}"><span class="n">${s[0]}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(s[2])}</span><span class="muted small">${esc(s[3])} · ${s[4]} āyāt</span></span><span lang="ar" class="arn">${esc(s[1])}</span></a>`).join("")}</div>
@@ -2542,9 +2557,16 @@ document.addEventListener("click", ev => {
   if (a === "wctx-clear") { S.wctx = null; render(); }
   if (a === "wctx-prompt") { S.draft = b.dataset.p; render(); const t = $("#w-text"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
 });
+/* The Qur'an search (Study Guide and Read/Listen): it searches when Search is pressed, or Enter, not while typing
+   (Ramsey, Dec 21 2026: "I don't want it to auto search"). Emptying the box brings the whole list back. */
+var qBox = (id, val) => `<form class="qsearch" data-q="${id}" role="search"><input id="${id}" class="search" type="search" placeholder="Surah, 3:159, or a word" value="${esc(val || "")}" autocomplete="off" enterkeyhint="search" aria-label="Find a surah by name or number, a verse by its address, or verses by a word"><button class="btn" type="submit" data-act="q-go">${svg("search", 16)} Search</button></form>`;
+document.addEventListener("submit", ev => {
+  const f = ev.target.closest && ev.target.closest("form.qsearch"); if (!f) return; ev.preventDefault();
+  const i = f.querySelector("input"); if (i.id === "q-filter") S.qf = i.value.trim(); else S.qf2 = i.value.trim(); i.blur(); render();
+});
 document.addEventListener("input", ev => {
-  if (ev.target.id === "q-filter") { S.qf = ev.target.value; const pos = ev.target.selectionStart; render(); const el = $("#q-filter"); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
-  if (ev.target.id === "q-filter2") { S.qf2 = ev.target.value; const pos = ev.target.selectionStart; render(); const el = $("#q-filter2"); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+  const t = ev.target; if (!t || (t.id !== "q-filter" && t.id !== "q-filter2") || t.value !== "") return;
+  const k = t.id === "q-filter" ? "qf" : "qf2"; if (S[k]) { S[k] = ""; render(); const el = $("#" + t.id); if (el) el.focus(); }
 });
 document.addEventListener("change", async ev => { if (ev.target.id === "q-reciter") { await Store.putProfile({ reciter: ev.target.value }); if (S.qa && S.qa.on) qLoad(); qBar(); } });
 document.addEventListener("toggle", ev => { const d = ev.target; if (d.classList && d.classList.contains("qs") && d.open) S.qopen = +d.dataset.n; }, true);
@@ -3233,10 +3255,14 @@ async function deleteConversation(id) {
 function swipeRow(id, inner) {
   return `<div class="swp" data-id="${id}"><button class="swp-del" data-act="swp-del" data-id="${id}" tabindex="-1" aria-label="Delete this conversation">${svg("trash", 18)}<span>Delete</span></button>${inner}</div>`;
 }
+/* the same, for a row that is not a link: a task (kind "task", the entry's id and the task's place) or an intention (kind "int") */
+function swipeWrap(kind, id, i, inner, label) {
+  return `<div class="swp in" data-kind="${kind}" data-id="${id}"><button class="swp-del" data-act="swp-del" data-kind="${kind}" data-id="${id}" data-i="${i == null ? "" : i}" tabindex="-1" aria-label="Delete this ${label}">${svg("trash", 18)}<span>Delete</span></button><div class="swp-row">${inner}</div></div>`;
+}
 var SW = null;
 function swClose(except) { document.querySelectorAll(".swp.open").forEach(w => { if (w !== except) { w.classList.remove("open", "conf"); const a = w.lastElementChild; a.style.transform = ""; const d = w.querySelector(".swp-del span"); if (d) d.textContent = "Delete"; } }); }
 document.addEventListener("touchstart", ev => {
-  const row = ev.target.closest(".swp > a"); if (!row || ev.touches.length !== 1) { if (!ev.target.closest(".swp")) swClose(); return; }
+  const row = ev.target.closest(".swp > a, .swp > .swp-row"); if (!row || ev.touches.length !== 1) { if (!ev.target.closest(".swp")) swClose(); return; }
   const w = row.parentElement; swClose(w);
   SW = { w, row, x: ev.touches[0].clientX, y: ev.touches[0].clientY, base: w.classList.contains("open") ? -104 : 0, dx: 0, lock: null };
 }, { passive: true });
@@ -3256,13 +3282,19 @@ document.addEventListener("touchend", () => {
 });
 /* a tap on an open row closes it instead of opening the conversation */
 document.addEventListener("click", ev => {
-  const row = ev.target.closest(".swp > a"); if (!row) return; const w = row.parentElement;
+  const row = ev.target.closest(".swp > a, .swp > .swp-row"); if (!row) return; const w = row.parentElement;
   if (w.classList.contains("open") || Date.now() - (+w.dataset.swiped || 0) < 350) { ev.preventDefault(); ev.stopPropagation(); if (w.classList.contains("open")) swClose(); }
 }, true);
 document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-act=swp-del]"); if (!b) return; ev.preventDefault(); ev.stopPropagation();
   const w = b.closest(".swp"); const id = b.dataset.id;
   if (!w.classList.contains("conf")) { w.classList.add("conf"); b.querySelector("span").textContent = "Tap again"; return; }
+  if (b.dataset.kind === "task" || b.dataset.kind === "int") {
+    w.style.transition = "opacity .2s"; w.style.opacity = "0";
+    if (b.dataset.kind === "int") await Store.delIntention(id);
+    else { const en = S.entries.find(x => x.id === id), i = +b.dataset.i; if (en && en.tasks && en.tasks[i]) { en.tasks.splice(i, 1); await Store.putEntry(en); } }
+    toast("Deleted."); setTimeout(() => render(), 180); return;
+  }
   const e = S.entries.find(x => x.id === id);
   if (e && e.shared && window.APP_PLATFORM) { try { await APP_PLATFORM.api("DELETE", "/api/share/" + encodeURIComponent(id)); } catch (x) {} }
   w.style.transition = "opacity .2s"; w.style.opacity = "0";
@@ -3905,12 +3937,12 @@ const taskRow = (e, t, i, home) => `<div class="jt${t.done ? " done" : ""}"><inp
 function homeTasks() {
   /* Open tasks from every recent entry. A finished task stays, crossed off, until a new journal entry is started. */
   const cut = Date.now() - 30 * 864e5, lastJ = Math.max(0, ...S.entries.filter(isJournal).map(e => e.created)), rows = []; let done = 0;
-  for (const e of S.entries) { if (e.created < cut) continue; (e.tasks || []).forEach((t, i) => { if (!t.done || (t.doneAt || 0) > lastJ) { rows.push(taskRow(e, t, i, true)); if (t.done) done++; } });
+  for (const e of S.entries) { if (e.created < cut) continue; (e.tasks || []).forEach((t, i) => { if (!t.done || (t.doneAt || 0) > lastJ) { rows.push(typeof swipeWrap === "function" ? swipeWrap("task", e.id, i, taskRow(e, t, i, true), "task") : taskRow(e, t, i, true)); if (t.done) done++; } });
     if (typeof checkRows === "function") checkRows(e, lastJ).forEach(x => { rows.push(x.html); if (x.done) done++; }); }
   if (!rows.length) return "";
   return `<section class="card fcol" style="gap:6px" aria-label="My tasks"><div class="row" style="align-items:center"><p class="kick sp">My tasks</p>${done ? `<span class="muted small">${done} of ${rows.length} done</span>` : ""}<button class="mini" data-act="tasks-new">${svg("plus", 13)} New task</button></div>
     ${rows.slice(0, 40).join("")}
-    <p class="note" style="text-align:left;margin-top:4px">Tap a task to open its journal entry. Finished tasks stay here, crossed off, until you start a new journal entry.</p></section>`;
+    <p class="note" style="text-align:left;margin-top:4px">Tap a task to open its journal entry, or swipe left on it to delete it. Finished tasks stay here, crossed off, until you start a new journal entry.</p></section>`;
 }
 function journalLine(e) {
   if (!isJournal(e)) return "";
@@ -6243,7 +6275,7 @@ window.addEventListener("hashchange", () => { if (route() !== "tasbih") { clearT
 var DIS = null, DIS_BUSY = null;
 function disLoad() {
   if (DIS) return Promise.resolve(DIS); if (DIS_BUSY) return DIS_BUSY;
-  return (DIS_BUSY = fetch("data/diseases.json").then(r => r.json()).then(d => { DIS = d; DIS_BUSY = null; if (S.loaded && /^(virtues|diseases|sound-heart|disease-|virtue-|study-|surah-|day-|search|folder-)/.test(route())) render(); return d; })
+  return (DIS_BUSY = fetch("data/diseases.json").then(r => r.json()).then(d => { DIS = d; DIS_BUSY = null; if (S.loaded && /^(chat$|reminders$|virtues|diseases|sound-heart|disease-|virtue-|study-|surah-|day-|search|folder-)/.test(route())) render(); return d; })
     .catch(() => { DIS_BUSY = null; return null; }));
 }
 var disById = id => (DIS ? DIS.list.find(d => d.id === String(id).toUpperCase()) : null);
@@ -6477,7 +6509,7 @@ function disCorpus() {
     + "\nThe Qur’an’s words for a sound heart:\n" + terms(m.sound_terms.terms) + "\nThe Qur’an’s words for a diseased heart:\n" + terms(m.opposite.terms)
     + "\nHow a heart becomes tainted: " + m.how.steps.map(x => x.t + ". " + dPlain(x.x)).join(" ") + "\nWhat a diseased heart is not: " + m.not.paras.map(dPlain).join(" ")
     + "\nHow a heart is healed: " + m.heal.steps.map(x => x.t + ". " + dPlain(x.x)).join(" ") + "\nOffer [[page:sound-heart]] when someone asks about the heart."
-    + "\n\nTHE FORTY DISEASES OF THE HEART (ID label (Arabic): meaning. Not this: boundary). A study guide for a person's own reflection, beside the forty virtues. RULES: never tell someone they have a disease of the heart, never classify their hidden heart, never offer a score. A feeling, fear, grief, an unwanted thought, a diagnosis or a disability is not a spiritual fault, and sincere questions deserve patient answers. A situation may suggest a virtue; it must never be assigned a disease. Offer one of these lessons, with its [[disease:D00]] tag, only when the person themselves names or recognizes the pattern, or asks about it; then give one proportionate faithful response, and include repair where harm was done. Do not prescribe fasting, food restriction, stopping a medicine, losing sleep or abrupt withdrawal; support qualified care for addiction, eating difficulties, persistent distress and religious scrupulosity. Safety and human help come first. The sound heart (qalb salīm, Qur'an 26:88-89) is where both lists lead: [[page:sound-heart]].\n"
+    + "\n\nTHE FORTY DISEASES OF THE HEART (ID label (Arabic): meaning. Not this: boundary). A study guide for a person's own reflection, beside the forty virtues. RULES: never tell someone they have a disease of the heart, never classify their hidden heart, never offer a score. A feeling, fear, grief, an unwanted thought, a diagnosis or a disability is not a spiritual fault, and sincere questions deserve patient answers. A situation may suggest a virtue; it must never be assigned a disease. Offer one of these lessons, with its [[disease:D00]] tag, only when the person themselves names or recognizes the pattern, or asks about it. You may help them look: after naming a virtue, one question about what they chose or did in this moment, set beside what stands against that virtue or passes for it, is welcome; a statement that the pattern is theirs is not. When they recognize it, then give one proportionate faithful response, and include repair where harm was done. Do not prescribe fasting, food restriction, stopping a medicine, losing sleep or abrupt withdrawal; support qualified care for addiction, eating difficulties, persistent distress and religious scrupulosity. Safety and human help come first. The sound heart (qalb salīm, Qur'an 26:88-89) is where both lists lead: [[page:sound-heart]].\n"
     + DIS.list.map(d => `${d.id} ${d.en} (${d.ar}): ${d.care.meaning} Not this: ${d.care.not}`).join("\n");
 }
 
@@ -6709,6 +6741,9 @@ async function rmPushOn() {
 /* ---------- the daily summary, composed from what is already on this device ---------- */
 async function dailyStory() {
   const p = S.profile || {}, items = [];
+  /* Entrusted recommendations lead. The first line says what the member wrote about (p: 1, so it can be left out of an email);
+     a crisis is never summarised, and nothing is sent about it. */
+  try { const r = entrustedRecs(); if (!r.care) items.push({ k: "recs", t: "Entrusted recommendations", lines: [r.where, r.idea, ...r.acts.slice(0, 3).map(a => a.title)].filter(Boolean), p: r.where ? 1 : 0, go: "chat" }); } catch (e) {}
   const tasks = []; for (const e of S.entries || []) (e.tasks || []).forEach(t => { if (!t.done && t.text) tasks.push(t.text); });
   if (tasks.length) items.push({ k: "tasks", t: "Open tasks", lines: tasks.slice(0, 6), more: Math.max(0, tasks.length - 6), go: "chat" });
   const ints = (S.intentions || []).filter(i => i.status === "open" && i.due <= today()).sort((a, b) => a.created - b.created).map(i => i.text).filter(Boolean);
@@ -6737,7 +6772,8 @@ async function rmLeave(force) {
 }
 function storyCard(st) {
   if (!st) return `<p class="muted dots">Gathering today</p>`;
-  if (!st.items.length) return `<p class="muted">Nothing to gather yet. As you write, study and return, your summary fills in.</p>`;
+  st = { ...st, items: st.items.filter(i => i.k !== "recs") }; /* shown in full in the card before this one */
+  if (!st.items.length) return `<p class="muted">Nothing to gather yet. As you write, study and return, this fills in.</p>`;
   const one = i => i.k === "tasks" || i.k === "intentions" || i.k === "streaks"
     ? i.lines.map(l => `<span class="small" style="display:block;color:var(--ink)">· ${esc(l)}</span>`).join("")
     : i.lines.map((l, n) => `<span class="${n ? "small" : "pl"}" style="display:block${n ? ";color:var(--muted)" : ""}">${esc(l)}</span>`).join("");
@@ -6760,15 +6796,17 @@ function viewReminders() {
   const flash = RMD.msg ? `<div class="soft" id="rm-msg"><p>${esc(RMD.msg)}</p></div>` : "";
   const mailNote = !live ? "Email works in the published app, not in this preview." : !st ? "" : st.email ? (st.to ? `Sent to ${st.to}.` : "Sent to the email you signed in with.") : "Email is not set up on this copy of the app yet. Your choice is kept, and it begins when it is.";
   const pushNote = !live ? "Notifications work in the published app, not in this preview." : dev === "home" ? "On an iPhone or iPad: add Entrusted to your Home Screen, open it from there, then turn this on." : dev === "no" ? "This browser cannot show notifications." : st && !st.push ? "Notifications are not set up on this copy of the app yet." : st && st.devices ? "This device is ready for notifications." : "Your device will ask you to allow notifications.";
-  return `${flash}<section class="card fcol" id="rm-daily" style="gap:4px"><p class="kick">A daily summary</p>
-    <p class="muted small" style="margin-bottom:4px">One message a day, at your time, to bring you back to what you were studying and carrying: open tasks, today’s intentions, the virtue to continue, a verse from your last reflection, where your attention has been, and your community.</p>
+  return `${flash}<section class="card fcol" id="rm-daily" style="gap:4px"><p class="kick">Today’s Insights and Activities · a daily message</p>
+    <p class="muted small" style="margin-bottom:4px">One message a day, at your time, to bring you back to what you were studying and carrying: your Entrusted recommendations, open tasks, today’s intentions, the virtue to continue, a verse from your last reflection, where your attention has been, and your community.</p>
     ${sw("rm-daily", "1", "Send me a daily summary", r.daily.on, r.daily.on ? "On" : "Off")}
     ${r.daily.on ? `<label class="row" style="padding:12px 0;border-top:1px solid var(--line);align-items:center;gap:12px"><span class="sp" style="color:var(--ink);font-weight:500">At what time?<span class="muted small" style="display:block;font-weight:400">Your local time${r.tz ? " · " + esc(r.tz.replace(/_/g, " ")) : ""}</span></span><input type="time" id="rm-time" value="${esc(r.daily.time)}" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);width:auto"></label>
     ${sw("rm-email", "1", "By email", r.daily.email, mailNote)}
     ${sw("rm-push", "1", "As a notification on this device", r.daily.push, pushNote)}
-    ${sw("rm-detail", "1", "Show the wording of my tasks and intentions in the email", r.daily.detail, "Off: the email only says how many are waiting. A notification never shows their wording.")}
+    ${sw("rm-detail", "1", "Show the wording of my tasks and intentions in the email", r.daily.detail, "Off: the email only says how many are waiting, and leaves out what your reflections were about. A notification never shows their wording.")}
     ${live ? `<button class="btn sec" id="rm-test" data-act="rm-test" style="margin-top:8px"${RMD.busy === "test" ? " disabled" : ""}>${RMD.busy === "test" ? "Sending…" : "Send me one now"}</button>` : ""}` : ""}</section>
-  <section class="card fcol" id="rm-story" style="gap:4px"><p class="kick">Today’s summary</p><p class="muted small">What a summary would say right now. It is gathered on your device from what is already here.</p>${storyCard(RMD.story)}</section>
+  <section class="card fcol recs" id="rm-recs" style="gap:8px"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("heart", 14)} Entrusted recommendations</p>${recBlock(entrustedRecs(), 8)}
+    <p class="muted small">Drawn from your last entries and what you opened, on your device. A reflection for you to weigh, not a verdict on your heart.</p></section>
+  <section class="card fcol" id="rm-story" style="gap:4px"><p class="kick">Today’s Insights and Activities</p><p class="muted small">What your daily message would carry right now, after the recommendations. It is gathered on your device from what is already here.</p>${storyCard(RMD.story)}</section>
   ${typeof showPrayer === "function" && !showPrayer() ? "" : `<section class="card fcol" id="rm-prayers" style="gap:4px"><p class="kick">The daily prayers</p>
     <p class="muted small" style="margin-bottom:4px">A notification when a prayer begins${hasLoc ? " in " + esc(placeName(loc) || "your location") : ""}, for the prayers you choose. Times follow your settings in Location and prayer.</p>
     ${hasLoc ? `${sw("rm-prayers", "1", "Remind me at prayer times", r.prayers.on, r.prayers.on ? pushNote : "Off")}
@@ -6803,6 +6841,81 @@ setInterval(() => {
       if (r.prayers.sound) { try { new Audio("audio/dhikr/allahuakbar.mp3").play().catch(() => {}); } catch (e) {} } } }
 }, 20000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") rmLeave(false); });
+
+/* ================= Entrusted recommendations (Ramsey, Dec 21 2026, late) =================
+   "I see this as becoming almost a life coach… an assessment on where they are at and an idea on how they can
+    reengage with God. For now, let's keep this a prototype… reflecting back on something from the last few chat entries."
+   A prototype with no AI call: it reads what is already on the device. From the member's last few entries it takes the
+   themes they were filed under, the pull they named, and the virtue each one touched (the entry's own virtue, and the
+   [[virtue:N]] tag where the Companion named one);
+   from the profile, what they last opened. It then says where they are (facts, in their own terms), one way to return to
+   God today, and a few actions that open the right screen.
+   The rules of the rest of the app hold: this reflects what the member wrote and did, it is never a verdict on a heart;
+   it never names a disease of the heart for them (a lesson appears only if they opened it themselves); a recent entry
+   marked as a crisis is never analysed, and the card then only points to care. */
+function entrustedRecs() {
+  const p = S.profile || {}, now = Date.now();
+  const es = (S.entries || []).filter(e => !e.archived && !e.auto && e.kind !== "identity" && e.mode !== "give" && e.mode !== "local" && ((e.thread || []).length || e.text)).sort((a, b) => (b.created || 0) - (a.created || 0));
+  const latest = es[0], days = latest ? Math.floor((now - (latest.created || now)) / 864e5) : null;
+  if (latest && latest.kind === "crisis" && now - latest.created < 7 * 864e5) return { care: true, where: "", idea: "Be gentle with today. Reach a person you trust, and let them help: that is part of faithful care.", acts: [{ k: "care", icon: "heart", title: "A word of care", sub: "Where to turn right now", href: "#terms" }] };
+  const use = es.filter(e => e.kind !== "crisis").slice(0, 5), score = {}, th = {};
+  use.forEach((e, i) => { (e.themes || []).forEach(t => { th[t] = (th[t] || 0) + 1; }); if (e.virtueN) score[+e.virtueN] = (score[+e.virtueN] || 0) + (5 - i);
+    (e.thread || []).forEach(m => { if (m.role === "assistant") for (const x of String(m.content || "").matchAll(/\[\[virtue:(\d{1,2})\]\]/g)) score[+x[1]] = (score[+x[1]] || 0) + (5 - i); }); });
+  const top = Object.entries(score).sort((a, b) => b[1] - a[1]).map(x => VIRT.find(v => v.n === +x[0])).filter(Boolean);
+  const fromChat = top[0] || null, v = fromChat || (p.vlast && VIRT.find(x => x.n === +p.vlast.n)) || null;
+  const themes = Object.entries(th).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+  const pull = (use.find(e => e.chamber && !/^(none|n\/a)$/i.test(e.chamber)) || {}).chamber || "";
+  const ch = pull && typeof DIS !== "undefined" && DIS ? DIS.chambers.find(c => c.name.toLowerCase().split(/[ ,]/)[0] === String(pull).toLowerCase().split(/[ ,]/)[0]) : null;
+  const first = s => { const m = String(s || "").match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : String(s || ""); };
+  /* where you are: only what the member wrote, was pointed to, or did */
+  const w = [];
+  if (!use.length) w.push("You are at the beginning. Nothing here has to be proven.");
+  else {
+    w.push(`Your last ${use.length === 1 ? "reflection" : use.length + " reflections"}${themes.length ? " turned most to " + themes.join(" and ") : ""}.`);
+    if (fromChat) w.push(`They touched most on ${fromChat.en}${top[1] ? " and " + top[1].en : ""}.`);
+    if (pull) w.push(`The pull you named: ${String(pull).toLowerCase()}.`);
+    if (days >= 3) w.push(`You last wrote ${days} days ago.`);
+  }
+  /* one way to return to God today */
+  const idea = !use.length || days >= 3 ? "Begin with one honest line to God about today. There is no arrival, only return."
+    : ch && v ? `When the pull of ${ch.name.toLowerCase()} comes, say ${ch.dhikr} once and mean it. Then practice ${v.en} in one small act.`
+    : v ? first(v.practice) + (first(v.practice) === v.practice ? "" : " Then bring it to God.")
+    : "Read one verse slowly, and ask what it asks of you today.";
+  const acts = [];
+  acts.push({ k: "journal", icon: "edit", title: use.length && days < 3 ? "Write about it" : "Write today’s entry", sub: v && v.question ? v.question : "What is on my mind and heart today?", prompt: v && v.question ? v.question + " " : "" });
+  if (v) acts.push({ k: "virtue", icon: "leaf", title: `Reflect on ${v.en}`, sub: first(v.def), href: "#virtue-" + v.n });
+  acts.push({ k: "dhikr", icon: "beads", title: ch ? `Remember: ${ch.dhikr}` : "A few minutes of remembrance", sub: "On the prayer bead counter", href: "#tasbih" });
+  const loc = p.loc; if (typeof showPrayer === "function" && showPrayer() && loc && loc.lat != null && window.adhan) { const n = nextPrayer(loc); if (n) acts.push({ k: "prayer", icon: "bulb", title: `${n.label} at ${ptime(loc, n.at)}`, sub: "Prayer brings the heart back", href: "#remember" }); }
+  const st = v && typeof KB !== "undefined" && KB ? (KB.study || []).find(s => +s.virtue === v.n) : null;
+  if (st) acts.push({ k: "quran", icon: "quran", title: `Study ${String(st.name).split(" (")[0]}`, sub: `A passage that practices ${v.en}`, href: "#study-" + st.surah });
+  else acts.push({ k: "quran", icon: "quran", title: p.qplace ? "Continue the Qur’an" : "Open the Qur’an", sub: "Read one passage slowly", href: "#quran-read" });
+  const dl = p.dlast && now - (p.dlast.at || 0) < 14 * 864e5 && typeof disById === "function" ? disById(p.dlast.id) : null;
+  if (dl) acts.push({ k: "lesson", icon: "pulse", title: `Return to the lesson you opened: ${dl.en}`, sub: "Diseases of the Heart", href: "#disease-" + dl.id });
+  const bd = p.bplace && DAYS.find(d => d.day === +p.bplace.day); if (bd) acts.push({ k: "book", icon: "book", title: `Continue Day ${bd.day} · ${bd.title}`, sub: "The book Entrusted", href: "#day-" + bd.day });
+  return { where: w.join(" "), idea, acts, v };
+}
+var recRow = a => a.prompt != null
+  ? `<button class="pcard hrow" data-act="writeprompt" data-p="${esc(a.prompt)}" data-rk="${a.k}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;font:inherit;text-align:left;cursor:pointer"><span style="color:var(--ol600)">${svg(a.icon, 18)}</span><span class="sp"><span class="pl">${esc(a.title)}</span><span class="muted small">${esc(a.sub)}</span></span>${svg("chev", 16)}</button>`
+  : `<a class="pcard hrow" href="${esc(a.href)}" data-rk="${a.k}"><span style="color:var(--ol600)">${svg(a.icon, 18)}</span><span class="sp"><span class="pl">${esc(a.title)}</span><span class="muted small">${esc(a.sub)}</span></span>${svg("chev", 16)}</a>`;
+function recBlock(r, n) {
+  return `${r.where ? `<p class="rk2">Where you are</p><p>${esc(r.where)}</p>` : ""}
+    <p class="rk2" style="margin-top:4px">${r.care ? "For today" : "One way to return to God today"}</p><p class="serif" style="font-size:20px;line-height:1.3;color:var(--ink)">${esc(r.idea)}</p>
+    ${r.acts.slice(0, n).map(recRow).join("")}`;
+}
+/* Home: the card, under the entry box. It can be put away for the day. */
+function homeRecs() {
+  if (!S.loaded || (S.profile || {}).recHide === today() || (typeof welcomeNeeded === "function" && welcomeNeeded())) return "";
+  if (typeof DIS !== "undefined" && !DIS && typeof disLoad === "function") disLoad();
+  const r = entrustedRecs();
+  return `<section class="card fcol recs" id="home-recs" style="gap:8px" aria-label="Entrusted recommendations"><div class="row" style="align-items:center"><p class="kick sp" style="display:flex;align-items:center;gap:6px">${svg("heart", 14)} Entrusted recommendations</p><button class="mini" data-act="rec-hide" aria-label="Hide the recommendations for today">Hide today</button></div>
+    ${recBlock(r, 4)}
+    <div class="row" style="align-items:center;margin-top:2px"><a class="vref small sp" href="#reminders">Today’s insights and activities</a></div>
+    <p class="muted small">Drawn from your last entries and what you opened. A reflection for you to weigh, not a verdict on your heart.</p></section>`;
+}
+document.addEventListener("click", ev => {
+  if (!ev.target.closest("[data-act=rec-hide]")) return; ev.preventDefault();
+  Store.putProfile({ recHide: today() }).then(() => toast("Hidden for today. It is in Profile, under Reminders.")).catch(() => {});
+});
 
 }
 </script>

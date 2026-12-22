@@ -87,7 +87,7 @@ function splitTags(text) {
 }
 function tagChips(tags) {
   const out = tags.map(([k, v]) => {
-    if (k === "virtue") { const x = VIRT.find(y => y.n === +v); return x ? `<a class="chip" href="#virtue-${x.n}">${svg("leaf", 13)} Virtue ${x.n} · ${esc(x.en)}</a>` : ""; }
+    if (k === "virtue") { const x = VIRT.find(y => y.n === +v); return x ? `<a class="chip" href="#virtue-${x.n}">${svg("leaf", 13)} Virtue ${x.n} · ${esc(x.en)}</a><a class="chip out" href="#virtue-${x.n}" data-act="vdis">${svg("pulse", 13)} What stands against it</a>` : ""; }
     if (k === "disease") { const d = typeof disById === "function" ? disById(v) : null; return d ? `<a class="chip" href="#disease-${d.id}">${svg("pulse", 13)} Lesson · ${esc(d.en)}</a>` : ""; }
     if (k === "page" && v === "sound-heart") return `<a class="chip" href="#sound-heart">${svg("heart", 13)} The Sound Heart</a>`;
     if (k === "page") { const p = typeof apGet === "function" ? apGet(v) : null; return p ? `<a class="chip" href="#ap-${esc(p.id)}">${svg(p.sec === "visuals" ? "image" : "scroll", 13)} ${esc(AP_ONE[p.sec])} · ${esc(p.title)}</a>` : ""; }
@@ -98,3 +98,10 @@ function tagChips(tags) {
 }
 /* test hook: lets automated checks reach these helpers */
 window.__ec = { kb: () => KB, matchSituations, getBible, searchBible, findQuotes, corpus: () => corpus() };
+
+/* "What stands against it", beside a virtue chip in a reply: opens the virtue at its card of related diseases of the heart.
+   The Companion never names a disease for a person; this lets the person look for themselves. */
+document.addEventListener("click", ev => {
+  if (!ev.target.closest("[data-act=vdis]")) return;
+  let n = 0; const t = setInterval(() => { const c = document.getElementById("v-diseases"); if (c) { clearInterval(t); c.scrollIntoView({ block: "start", behavior: "smooth" }); } else if (++n > 30) clearInterval(t); }, 150);
+});

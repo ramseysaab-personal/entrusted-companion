@@ -8,6 +8,7 @@ const A = (() => { const m = { exports: {} }; new Function("exports", "module", 
 const CANTON = { lat: 42.3087, lng: -83.4822, cc: "US", tz: "America/Detroit", name: "Canton", admin1: "Michigan" };
 const at = s => new Date(s);
 const story = { at: at("2026-12-21T12:00:00Z").getTime(), name: "Ramsey", items: [
+  { k: "recs", t: "Entrusted recommendations", lines: ["Your last 2 reflections turned most to work.", "Say Ḥasbiyallāh once and mean it.", "Reflect on God-Given Dignity"], p: 1, go: "chat" },
   { k: "tasks", t: "Open tasks", lines: ["Call <b>Dad</b>", "Send the contract"], more: 3, go: "chat" },
   { k: "intentions", t: "Today’s intentions", lines: ["Pray Fajr on time"], go: "chat" },
   { k: "virtue", t: "A virtue to continue", lines: ["Gratitude (Shukr)", "I receive what I am given with thanks."], go: "virtue-4" },
@@ -56,7 +57,7 @@ test("a prayer is announced once, when it begins, and only if it was chosen", ()
   assert.match(p.title, /^Fajr · \d{1,2}:\d{2} AM$/); assert.equal(p.body, "It is time for Fajr in Canton, Michigan."); assert.equal(p.tag, "prayer-fajr");
 });
 test("a story is cleaned before it is kept: known parts only, bounded", () => {
-  const c = cleanStory(story); assert.deepEqual(c.items.map(i => i.k), ["tasks", "intentions", "virtue", "streaks"], "an unknown part is dropped");
+  const c = cleanStory(story); assert.deepEqual(c.items.map(i => i.k), ["recs", "tasks", "intentions", "virtue", "streaks"], "an unknown part is dropped"); assert.equal(c.items[0].p, 1);
   assert.equal(cleanStory({ items: "x" }), null); assert.equal(cleanStory(null), null);
   const big = cleanStory({ items: [{ k: "tasks", t: "T".repeat(500), lines: Array(40).fill("y".repeat(900)), go: "javascript:alert(1)" }] });
   assert.equal(big.items[0].lines.length, 8); assert.ok(big.items[0].lines[0].length <= 400); assert.ok(big.items[0].t.length <= 80); assert.equal(big.items[0].go, "", "a link that is not a screen of the app is dropped");
@@ -69,13 +70,16 @@ test("the email: the member's own words, escaped; information, not a verdict", (
   assert.ok(!m.text.includes("journal text") && !m.html.includes("journal text"));
   assert.match(m.text, /information, not a verdict/); assert.match(m.text, /#reminders/);
   assert.ok(!/streak.*(lose|lost|break|broke)|don.t miss|hurry|last chance/i.test(m.text), "no warning about a streak, no pressure");
+  assert.match(m.text, /ENTRUSTED RECOMMENDATIONS\n- Your last 2 reflections turned most to work\.\n- Say Ḥasbiyallāh once and mean it\./, "the recommendations lead the email");
+  assert.ok(m.text.indexOf("ENTRUSTED RECOMMENDATIONS") < m.text.indexOf("OPEN TASKS"));
   const quiet = emailFor(story, { origin: "https://app.example", detail: false });
+  assert.ok(!quiet.text.includes("turned most to work") && quiet.text.includes("Say Ḥasbiyallāh once"), "with the wording off, what the reflections were about is left out");
   assert.ok(!quiet.text.includes("Call") && !quiet.html.includes("Send the contract") && quiet.text.includes("5 waiting for you in the app."), "the wording of tasks can be left out");
   const back = emailFor(story, { origin: "https://app.example", away: 6 }); assert.match(back.text, /It has been 6 days since you were last here\. There is no arrival, only return\./);
 });
 test("a notification never shows the wording of a task", () => {
   const p = pushFor(story, {});
-  assert.equal(p.title, "Salam, Ramsey."); assert.equal(p.body, "5 open tasks · 1 intention for today · Gratitude (Shukr) to continue."); assert.ok(!p.body.includes("Dad"));
+  assert.equal(p.title, "Salam, Ramsey."); assert.equal(p.body, "5 open tasks · 1 intention for today · Gratitude (Shukr) to continue."); assert.ok(!p.body.includes("Dad") && !p.body.includes("work") && !p.body.includes("Ḥasbiyallāh"), "nor anything from the recommendations");
   assert.equal(pushFor({ items: [] }, { name: "Sam" }).body, "Your day with Entrusted is ready.");
   assert.equal(pushFor(story, { away: 4 }).body, "It has been 4 days since you were last here. There is no arrival, only return.");
   assert.equal(awayLine(1), ""); assert.equal(daysAway({ at: at("2026-12-18T12:00:00Z").getTime() }, at("2026-12-21T13:00:00Z")), 3);

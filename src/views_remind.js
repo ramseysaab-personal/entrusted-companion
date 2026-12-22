@@ -45,6 +45,9 @@ async function rmPushOn() {
 /* ---------- the daily summary, composed from what is already on this device ---------- */
 async function dailyStory() {
   const p = S.profile || {}, items = [];
+  /* Entrusted recommendations lead. The first line says what the member wrote about (p: 1, so it can be left out of an email);
+     a crisis is never summarised, and nothing is sent about it. */
+  try { const r = entrustedRecs(); if (!r.care) items.push({ k: "recs", t: "Entrusted recommendations", lines: [r.where, r.idea, ...r.acts.slice(0, 3).map(a => a.title)].filter(Boolean), p: r.where ? 1 : 0, go: "chat" }); } catch (e) {}
   const tasks = []; for (const e of S.entries || []) (e.tasks || []).forEach(t => { if (!t.done && t.text) tasks.push(t.text); });
   if (tasks.length) items.push({ k: "tasks", t: "Open tasks", lines: tasks.slice(0, 6), more: Math.max(0, tasks.length - 6), go: "chat" });
   const ints = (S.intentions || []).filter(i => i.status === "open" && i.due <= today()).sort((a, b) => a.created - b.created).map(i => i.text).filter(Boolean);
@@ -73,7 +76,8 @@ async function rmLeave(force) {
 }
 function storyCard(st) {
   if (!st) return `<p class="muted dots">Gathering today</p>`;
-  if (!st.items.length) return `<p class="muted">Nothing to gather yet. As you write, study and return, your summary fills in.</p>`;
+  st = { ...st, items: st.items.filter(i => i.k !== "recs") }; /* shown in full in the card before this one */
+  if (!st.items.length) return `<p class="muted">Nothing to gather yet. As you write, study and return, this fills in.</p>`;
   const one = i => i.k === "tasks" || i.k === "intentions" || i.k === "streaks"
     ? i.lines.map(l => `<span class="small" style="display:block;color:var(--ink)">· ${esc(l)}</span>`).join("")
     : i.lines.map((l, n) => `<span class="${n ? "small" : "pl"}" style="display:block${n ? ";color:var(--muted)" : ""}">${esc(l)}</span>`).join("");
@@ -96,15 +100,17 @@ function viewReminders() {
   const flash = RMD.msg ? `<div class="soft" id="rm-msg"><p>${esc(RMD.msg)}</p></div>` : "";
   const mailNote = !live ? "Email works in the published app, not in this preview." : !st ? "" : st.email ? (st.to ? `Sent to ${st.to}.` : "Sent to the email you signed in with.") : "Email is not set up on this copy of the app yet. Your choice is kept, and it begins when it is.";
   const pushNote = !live ? "Notifications work in the published app, not in this preview." : dev === "home" ? "On an iPhone or iPad: add Entrusted to your Home Screen, open it from there, then turn this on." : dev === "no" ? "This browser cannot show notifications." : st && !st.push ? "Notifications are not set up on this copy of the app yet." : st && st.devices ? "This device is ready for notifications." : "Your device will ask you to allow notifications.";
-  return `${flash}<section class="card fcol" id="rm-daily" style="gap:4px"><p class="kick">A daily summary</p>
-    <p class="muted small" style="margin-bottom:4px">One message a day, at your time, to bring you back to what you were studying and carrying: open tasks, today’s intentions, the virtue to continue, a verse from your last reflection, where your attention has been, and your community.</p>
+  return `${flash}<section class="card fcol" id="rm-daily" style="gap:4px"><p class="kick">Today’s Insights and Activities · a daily message</p>
+    <p class="muted small" style="margin-bottom:4px">One message a day, at your time, to bring you back to what you were studying and carrying: your Entrusted recommendations, open tasks, today’s intentions, the virtue to continue, a verse from your last reflection, where your attention has been, and your community.</p>
     ${sw("rm-daily", "1", "Send me a daily summary", r.daily.on, r.daily.on ? "On" : "Off")}
     ${r.daily.on ? `<label class="row" style="padding:12px 0;border-top:1px solid var(--line);align-items:center;gap:12px"><span class="sp" style="color:var(--ink);font-weight:500">At what time?<span class="muted small" style="display:block;font-weight:400">Your local time${r.tz ? " · " + esc(r.tz.replace(/_/g, " ")) : ""}</span></span><input type="time" id="rm-time" value="${esc(r.daily.time)}" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);width:auto"></label>
     ${sw("rm-email", "1", "By email", r.daily.email, mailNote)}
     ${sw("rm-push", "1", "As a notification on this device", r.daily.push, pushNote)}
-    ${sw("rm-detail", "1", "Show the wording of my tasks and intentions in the email", r.daily.detail, "Off: the email only says how many are waiting. A notification never shows their wording.")}
+    ${sw("rm-detail", "1", "Show the wording of my tasks and intentions in the email", r.daily.detail, "Off: the email only says how many are waiting, and leaves out what your reflections were about. A notification never shows their wording.")}
     ${live ? `<button class="btn sec" id="rm-test" data-act="rm-test" style="margin-top:8px"${RMD.busy === "test" ? " disabled" : ""}>${RMD.busy === "test" ? "Sending…" : "Send me one now"}</button>` : ""}` : ""}</section>
-  <section class="card fcol" id="rm-story" style="gap:4px"><p class="kick">Today’s summary</p><p class="muted small">What a summary would say right now. It is gathered on your device from what is already here.</p>${storyCard(RMD.story)}</section>
+  <section class="card fcol recs" id="rm-recs" style="gap:8px"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("heart", 14)} Entrusted recommendations</p>${recBlock(entrustedRecs(), 8)}
+    <p class="muted small">Drawn from your last entries and what you opened, on your device. A reflection for you to weigh, not a verdict on your heart.</p></section>
+  <section class="card fcol" id="rm-story" style="gap:4px"><p class="kick">Today’s Insights and Activities</p><p class="muted small">What your daily message would carry right now, after the recommendations. It is gathered on your device from what is already here.</p>${storyCard(RMD.story)}</section>
   ${typeof showPrayer === "function" && !showPrayer() ? "" : `<section class="card fcol" id="rm-prayers" style="gap:4px"><p class="kick">The daily prayers</p>
     <p class="muted small" style="margin-bottom:4px">A notification when a prayer begins${hasLoc ? " in " + esc(placeName(loc) || "your location") : ""}, for the prayers you choose. Times follow your settings in Location and prayer.</p>
     ${hasLoc ? `${sw("rm-prayers", "1", "Remind me at prayer times", r.prayers.on, r.prayers.on ? pushNote : "Off")}
@@ -139,3 +145,78 @@ setInterval(() => {
       if (r.prayers.sound) { try { new Audio("audio/dhikr/allahuakbar.mp3").play().catch(() => {}); } catch (e) {} } } }
 }, 20000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") rmLeave(false); });
+
+/* ================= Entrusted recommendations (Ramsey, Dec 21 2026, late) =================
+   "I see this as becoming almost a life coach… an assessment on where they are at and an idea on how they can
+    reengage with God. For now, let's keep this a prototype… reflecting back on something from the last few chat entries."
+   A prototype with no AI call: it reads what is already on the device. From the member's last few entries it takes the
+   themes they were filed under, the pull they named, and the virtue each one touched (the entry's own virtue, and the
+   [[virtue:N]] tag where the Companion named one);
+   from the profile, what they last opened. It then says where they are (facts, in their own terms), one way to return to
+   God today, and a few actions that open the right screen.
+   The rules of the rest of the app hold: this reflects what the member wrote and did, it is never a verdict on a heart;
+   it never names a disease of the heart for them (a lesson appears only if they opened it themselves); a recent entry
+   marked as a crisis is never analysed, and the card then only points to care. */
+function entrustedRecs() {
+  const p = S.profile || {}, now = Date.now();
+  const es = (S.entries || []).filter(e => !e.archived && !e.auto && e.kind !== "identity" && e.mode !== "give" && e.mode !== "local" && ((e.thread || []).length || e.text)).sort((a, b) => (b.created || 0) - (a.created || 0));
+  const latest = es[0], days = latest ? Math.floor((now - (latest.created || now)) / 864e5) : null;
+  if (latest && latest.kind === "crisis" && now - latest.created < 7 * 864e5) return { care: true, where: "", idea: "Be gentle with today. Reach a person you trust, and let them help: that is part of faithful care.", acts: [{ k: "care", icon: "heart", title: "A word of care", sub: "Where to turn right now", href: "#terms" }] };
+  const use = es.filter(e => e.kind !== "crisis").slice(0, 5), score = {}, th = {};
+  use.forEach((e, i) => { (e.themes || []).forEach(t => { th[t] = (th[t] || 0) + 1; }); if (e.virtueN) score[+e.virtueN] = (score[+e.virtueN] || 0) + (5 - i);
+    (e.thread || []).forEach(m => { if (m.role === "assistant") for (const x of String(m.content || "").matchAll(/\[\[virtue:(\d{1,2})\]\]/g)) score[+x[1]] = (score[+x[1]] || 0) + (5 - i); }); });
+  const top = Object.entries(score).sort((a, b) => b[1] - a[1]).map(x => VIRT.find(v => v.n === +x[0])).filter(Boolean);
+  const fromChat = top[0] || null, v = fromChat || (p.vlast && VIRT.find(x => x.n === +p.vlast.n)) || null;
+  const themes = Object.entries(th).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+  const pull = (use.find(e => e.chamber && !/^(none|n\/a)$/i.test(e.chamber)) || {}).chamber || "";
+  const ch = pull && typeof DIS !== "undefined" && DIS ? DIS.chambers.find(c => c.name.toLowerCase().split(/[ ,]/)[0] === String(pull).toLowerCase().split(/[ ,]/)[0]) : null;
+  const first = s => { const m = String(s || "").match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : String(s || ""); };
+  /* where you are: only what the member wrote, was pointed to, or did */
+  const w = [];
+  if (!use.length) w.push("You are at the beginning. Nothing here has to be proven.");
+  else {
+    w.push(`Your last ${use.length === 1 ? "reflection" : use.length + " reflections"}${themes.length ? " turned most to " + themes.join(" and ") : ""}.`);
+    if (fromChat) w.push(`They touched most on ${fromChat.en}${top[1] ? " and " + top[1].en : ""}.`);
+    if (pull) w.push(`The pull you named: ${String(pull).toLowerCase()}.`);
+    if (days >= 3) w.push(`You last wrote ${days} days ago.`);
+  }
+  /* one way to return to God today */
+  const idea = !use.length || days >= 3 ? "Begin with one honest line to God about today. There is no arrival, only return."
+    : ch && v ? `When the pull of ${ch.name.toLowerCase()} comes, say ${ch.dhikr} once and mean it. Then practice ${v.en} in one small act.`
+    : v ? first(v.practice) + (first(v.practice) === v.practice ? "" : " Then bring it to God.")
+    : "Read one verse slowly, and ask what it asks of you today.";
+  const acts = [];
+  acts.push({ k: "journal", icon: "edit", title: use.length && days < 3 ? "Write about it" : "Write today’s entry", sub: v && v.question ? v.question : "What is on my mind and heart today?", prompt: v && v.question ? v.question + " " : "" });
+  if (v) acts.push({ k: "virtue", icon: "leaf", title: `Reflect on ${v.en}`, sub: first(v.def), href: "#virtue-" + v.n });
+  acts.push({ k: "dhikr", icon: "beads", title: ch ? `Remember: ${ch.dhikr}` : "A few minutes of remembrance", sub: "On the prayer bead counter", href: "#tasbih" });
+  const loc = p.loc; if (typeof showPrayer === "function" && showPrayer() && loc && loc.lat != null && window.adhan) { const n = nextPrayer(loc); if (n) acts.push({ k: "prayer", icon: "bulb", title: `${n.label} at ${ptime(loc, n.at)}`, sub: "Prayer brings the heart back", href: "#remember" }); }
+  const st = v && typeof KB !== "undefined" && KB ? (KB.study || []).find(s => +s.virtue === v.n) : null;
+  if (st) acts.push({ k: "quran", icon: "quran", title: `Study ${String(st.name).split(" (")[0]}`, sub: `A passage that practices ${v.en}`, href: "#study-" + st.surah });
+  else acts.push({ k: "quran", icon: "quran", title: p.qplace ? "Continue the Qur’an" : "Open the Qur’an", sub: "Read one passage slowly", href: "#quran-read" });
+  const dl = p.dlast && now - (p.dlast.at || 0) < 14 * 864e5 && typeof disById === "function" ? disById(p.dlast.id) : null;
+  if (dl) acts.push({ k: "lesson", icon: "pulse", title: `Return to the lesson you opened: ${dl.en}`, sub: "Diseases of the Heart", href: "#disease-" + dl.id });
+  const bd = p.bplace && DAYS.find(d => d.day === +p.bplace.day); if (bd) acts.push({ k: "book", icon: "book", title: `Continue Day ${bd.day} · ${bd.title}`, sub: "The book Entrusted", href: "#day-" + bd.day });
+  return { where: w.join(" "), idea, acts, v };
+}
+var recRow = a => a.prompt != null
+  ? `<button class="pcard hrow" data-act="writeprompt" data-p="${esc(a.prompt)}" data-rk="${a.k}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;font:inherit;text-align:left;cursor:pointer"><span style="color:var(--ol600)">${svg(a.icon, 18)}</span><span class="sp"><span class="pl">${esc(a.title)}</span><span class="muted small">${esc(a.sub)}</span></span>${svg("chev", 16)}</button>`
+  : `<a class="pcard hrow" href="${esc(a.href)}" data-rk="${a.k}"><span style="color:var(--ol600)">${svg(a.icon, 18)}</span><span class="sp"><span class="pl">${esc(a.title)}</span><span class="muted small">${esc(a.sub)}</span></span>${svg("chev", 16)}</a>`;
+function recBlock(r, n) {
+  return `${r.where ? `<p class="rk2">Where you are</p><p>${esc(r.where)}</p>` : ""}
+    <p class="rk2" style="margin-top:4px">${r.care ? "For today" : "One way to return to God today"}</p><p class="serif" style="font-size:20px;line-height:1.3;color:var(--ink)">${esc(r.idea)}</p>
+    ${r.acts.slice(0, n).map(recRow).join("")}`;
+}
+/* Home: the card, under the entry box. It can be put away for the day. */
+function homeRecs() {
+  if (!S.loaded || (S.profile || {}).recHide === today() || (typeof welcomeNeeded === "function" && welcomeNeeded())) return "";
+  if (typeof DIS !== "undefined" && !DIS && typeof disLoad === "function") disLoad();
+  const r = entrustedRecs();
+  return `<section class="card fcol recs" id="home-recs" style="gap:8px" aria-label="Entrusted recommendations"><div class="row" style="align-items:center"><p class="kick sp" style="display:flex;align-items:center;gap:6px">${svg("heart", 14)} Entrusted recommendations</p><button class="mini" data-act="rec-hide" aria-label="Hide the recommendations for today">Hide today</button></div>
+    ${recBlock(r, 4)}
+    <div class="row" style="align-items:center;margin-top:2px"><a class="vref small sp" href="#reminders">Today’s insights and activities</a></div>
+    <p class="muted small">Drawn from your last entries and what you opened. A reflection for you to weigh, not a verdict on your heart.</p></section>`;
+}
+document.addEventListener("click", ev => {
+  if (!ev.target.closest("[data-act=rec-hide]")) return; ev.preventDefault();
+  Store.putProfile({ recHide: today() }).then(() => toast("Hidden for today. It is in Profile, under Reminders.")).catch(() => {});
+});

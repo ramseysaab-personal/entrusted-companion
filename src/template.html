@@ -290,6 +290,9 @@ button.lday.on{background:var(--ol50)}
 .swp{position:relative;overflow:hidden;border-radius:18px;touch-action:pan-y}
 .swp>a{position:relative;z-index:1;transition:transform .22s ease;will-change:transform}
 .swp>a.res{background:var(--bg)}
+.swp>.swp-row{position:relative;z-index:1;transition:transform .22s ease;will-change:transform;background:var(--surf)}.swp.in{border-radius:0}.swp.in .swp-del{border-radius:0}
+.qsearch{display:flex;gap:8px;align-items:stretch}.qsearch input.search{flex:1;min-width:0;width:auto}.qsearch .btn{width:auto;flex:none;min-height:46px;padding:0 18px;border-radius:23px}
+.recs{border-color:var(--box);background:linear-gradient(180deg,var(--ol50),var(--surf))}.recs .rk2{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--ol800)}
 .swp-del{position:absolute;top:0;right:0;bottom:0;width:104px;border:0;margin:0;border-radius:0 18px 18px 0;background:var(--gold);color:#fff;font:inherit;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
 .swp.conf .swp-del{background:#8a3b2a}
 .res{display:block;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--body)}
@@ -523,7 +526,7 @@ CONVERSATION: Talk the way a wise, warm friend talks when someone they love open
 DRAW ON THE BOOK: Entrusted is full of lived examples: Ramsey's own burnout and return, his father, his children, his failures, the work and the craft he loves. When their situation touches a theme the book speaks to (sadness, loneliness, a child who disappoints or worries you, a mistake or guilt, needing approval, overwork, comparison, anger, waiting on God), use search_book and bring back one specific story, image or line, in your own words, with its chapter ("In chapter 15 of Entrusted, Ramsey writes about…"). Don't assume they've read it: tell it briefly, as a friend would share a story that helped them. Use the book's ideas (the Four Chambers, the 5Rs, the Seven Truths, the Arrival Myth, Performance Living, WWPG) when they help, introducing each in one plain sentence the first time (CONCEPTS THEY HAVE MET lists what they already know) and never as a label slapped on them ("you're in the Validation chamber"). Describe what you notice in human words first, then offer the name as a way of seeing it.
 TEACHING MOMENT: within the first reply or two, look for the teaching moment in what they shared: the place where this situation can grow patience, virtue, strength or understanding in them. Choose the ONE lens that fits best, and only that one:
 - one of the Seven Truths, when they have lost sight of who they are or what life is (end with its [[truth:N]] tag);
-- one Entrusted Virtue, when the moment calls for a quality of character, such as patience, mercy, honesty, restraint, courage or forgiveness (name it, say what it looks like here, warn of its counterfeit, end with its [[virtue:N]] tag);
+- one Entrusted Virtue, when the moment calls for a quality of character, such as patience, mercy, honesty, restraint, courage or forgiveness (name it, say what it looks like here, warn of its counterfeit, end with its [[virtue:N]] tag). Once in a conversation, after naming a virtue, you may ask one gentle question that lets them look at their own choice in this moment against what stands against that virtue or passes for it (the patterns are listed under THE FORTY DISEASES OF THE HEART): ask about what they did or chose here, never state that the pattern is theirs, and never name more than one. Only if they say they recognize it do you offer that lesson with its [[disease:D00]] tag;
 - a verse, or a prophet's story in the Qur'an, when God's word speaks to this exact moment;
 - a story from Entrusted, when Ramsey lived something close to it;
 - or simply practical wisdom a wise friend would give: what to say, how to open a hard conversation, what to avoid, what to do first.
@@ -693,9 +696,13 @@ function render() {
   catch (err) { console.error(err); [title, back, tab, html] = ["Companion", "#chat", "", `<div class="card fcol"><p>This screen couldn’t open.</p><p class="muted small">${esc(String(err && err.message || err))}</p><a class="btn" href="#chat">Go to your journal</a></div>`]; }
   $("#top").innerHTML = topHTML(title, back); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
+  /* A module's tabs sit first, right under the header (Ramsey, Dec 21 2026: "the tabs at the very top under the home icon"),
+     above Continue Reading, Pick up where you left off, Pinned and the pin and save row. */
+  let segTop = ""; { const m = /^\s*<nav class="seg"[\s\S]*?<\/nav>/.exec(html); if (m) { segTop = m[0]; html = html.slice(m[0].length); } }
   if (typeof markRow === "function") html = (typeof pinnedTop === "function" && r !== "remember" && !/^community/.test(r) ? pinnedTop(r) : "") + markRow(r) + html;
   if (/^quran(-read|-my)?$/.test(r) && typeof qContinue === "function") html = qContinue() + html;
   if ((r === "book" || r === "truths" || /^listen(-|$)/.test(r)) && typeof bookContinue === "function") html = bookContinue() + html;
+  html = segTop + html;
   if (typeof carryPaint === "function" && S.med != null && document.getElementById("carry-sheet")) carryPaint();
   if (typeof myReflections === "function") html += myReflections(r);
   if (S.loaded && typeof pageFoot === "function") html += pageFoot(r);

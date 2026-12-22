@@ -68,13 +68,14 @@ export function prayerPush(k, at, tz, place) {
 /* ----- the daily summary -----
    The app composes a member's "story" on their own device whenever it is open (src/views_remind.js) and leaves the newest one
    with the server: { at, name, items: [{ k, t, lines: [..], more, go }] }. The server only words it and sends it.
-   k is one of: tasks, intentions, virtue, verse, streaks, events, book. Journal text is never part of a story; a task or an
+   k is one of: recs (Entrusted recommendations: where the member is, one way to return, a few actions), tasks, intentions,
+   virtue, verse, streaks, events, book. Journal text is never part of a story; a task or an
    intention is named by its own line only, and only in the email (never in a notification, which can show on a locked screen). */
-const KINDS = ["tasks", "intentions", "virtue", "verse", "streaks", "events", "book"];
+const KINDS = ["recs", "tasks", "intentions", "virtue", "verse", "streaks", "events", "book"];
 export function cleanStory(s) {
   if (!s || typeof s !== "object" || !Array.isArray(s.items)) return null;
   const items = s.items.filter(i => i && KINDS.includes(i.k)).slice(0, 8).map(i => ({ k: i.k, t: clip(i.t, 80), lines: (Array.isArray(i.lines) ? i.lines : []).slice(0, 8).map(l => clip(l, 400)).filter(Boolean),
-    more: Math.max(0, Math.min(999, +i.more || 0)), go: /^[a-z0-9-]{1,40}$/i.test(String(i.go || "")) ? String(i.go) : "" })).filter(i => i.lines.length);
+    more: Math.max(0, Math.min(999, +i.more || 0)), p: Math.max(0, Math.min(8, +i.p || 0)), go: /^[a-z0-9-]{1,40}$/i.test(String(i.go || "")) ? String(i.go) : "" })).filter(i => i.lines.length);
   return { at: +s.at || Date.now(), name: clip(s.name, 60), items };
 }
 export function daysAway(story, now = new Date()) { return story && story.at ? Math.max(0, Math.floor((now - story.at) / 864e5)) : null; }
@@ -85,7 +86,8 @@ export const awayLine = n => (n >= 2 ? `It has been ${n} days since you were las
 export function emailFor(story, o = {}) {
   const st = cleanStory(story) || { items: [], name: o.name || "" }, name = st.name || o.name || "", origin = String(o.origin || "").replace(/\/$/, ""), away = awayLine(o.away || 0);
   const link = go => `${origin}/#${go || "chat"}`, detail = o.detail !== false;
-  const items = st.items.map(i => (!detail && (i.k === "tasks" || i.k === "intentions")) ? { ...i, lines: [`${i.lines.length + i.more} waiting for you in the app.`], more: 0 } : i);
+  /* with the wording off: tasks and intentions are only counted, and the recommendations drop their first `p` lines (what was written about) */
+  const items = st.items.map(i => (!detail && (i.k === "tasks" || i.k === "intentions")) ? { ...i, lines: [`${i.lines.length + i.more} waiting for you in the app.`], more: 0 } : !detail && i.k === "recs" && i.p ? { ...i, lines: i.lines.slice(i.p) } : i).filter(i => i.lines.length);
   const text = [greet(name), away, o.long ? `Your day with Entrusted · ${o.long}` : "", ...items.flatMap(i => ["", i.t.toUpperCase(), ...i.lines.map(l => (i.lines.length > 1 ? "- " : "") + l), i.more ? `…and ${i.more} more.` : "", `Open: ${link(i.go)}`]),
     "", items.length ? "" : `Open the Companion: ${link("chat")}`, "This summary is information, not a verdict. Begin where you are.", "", `You asked for this in Reminders. To change the time or turn it off: ${link("reminders")}`].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n").trim();
   const html = `<div style="font-family:Georgia,'Times New Roman',serif;max-width:560px;margin:0 auto;padding:20px;color:#2f3327;background:#f6f5ee">

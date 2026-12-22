@@ -48,7 +48,7 @@ function viewQuranStudy() {
   ${typeof qidAsk === "function" ? qidAsk() : ""}
   <div class="card"><p class="kick">Qur’an Study and Reflection</p>
     <p style="margin-top:6px">Listen to a surah, read along, and bring it into your life: what it teaches, the virtue it forms, and the truth it holds. Tap a surah to see what it carries.</p></div>
-  <input id="q-filter" class="search" type="search" placeholder="A surah, a verse like 3:159, or a word" value="${esc(S.qf || "")}" autocomplete="off" aria-label="Find a surah by name or number, a verse by its address, or verses by a word">
+  ${qBox("q-filter", S.qf)}
   ${hits}
   <div class="fcol" style="gap:8px">${list.map(x => `<details class="card qs"${S.qopen === x.surah ? " open" : ""} data-n="${x.surah}">
     <summary><span class="n">${x.surah}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.name)}</span><span class="muted small">${x.ayahs} āyāt${x.listen && /\d/.test(x.listen) ? " · listen from " + esc(x.listen) : ""}</span></span><span lang="ar" class="arn">${esc(x.ar)}</span></summary>
@@ -105,7 +105,7 @@ function viewQuranRead() {
   const list = QURAN.surahs.filter(s => ad ? s[0] === ad[0] : !f || fold(s.join(" ")).includes(f));
   return `${QURAN_SEG("quran-read")}
   ${typeof qidAsk === "function" ? qidAsk() : ""}
-  <input id="q-filter2" class="search" type="search" placeholder="A surah, a verse like 3:159, or a word" value="${esc(S.qf2 || "")}" autocomplete="off" aria-label="Find a surah by name or number, a verse by its address, or verses by a word">
+  ${qBox("q-filter2", S.qf2)}
   ${hits}
   ${list.length ? "" : hits ? "" : `<p class="empty">No surah matches that.</p>`}
   <div class="card" style="padding:4px 16px${list.length ? "" : ";display:none"}">${list.map(s => `<a class="sl" href="#surah-${s[0]}"><span class="n">${s[0]}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(s[2])}</span><span class="muted small">${esc(s[3])} · ${s[4]} āyāt</span></span><span lang="ar" class="arn">${esc(s[1])}</span></a>`).join("")}</div>
@@ -322,9 +322,16 @@ document.addEventListener("click", ev => {
   if (a === "wctx-clear") { S.wctx = null; render(); }
   if (a === "wctx-prompt") { S.draft = b.dataset.p; render(); const t = $("#w-text"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
 });
+/* The Qur'an search (Study Guide and Read/Listen): it searches when Search is pressed, or Enter, not while typing
+   (Ramsey, Dec 21 2026: "I don't want it to auto search"). Emptying the box brings the whole list back. */
+var qBox = (id, val) => `<form class="qsearch" data-q="${id}" role="search"><input id="${id}" class="search" type="search" placeholder="Surah, 3:159, or a word" value="${esc(val || "")}" autocomplete="off" enterkeyhint="search" aria-label="Find a surah by name or number, a verse by its address, or verses by a word"><button class="btn" type="submit" data-act="q-go">${svg("search", 16)} Search</button></form>`;
+document.addEventListener("submit", ev => {
+  const f = ev.target.closest && ev.target.closest("form.qsearch"); if (!f) return; ev.preventDefault();
+  const i = f.querySelector("input"); if (i.id === "q-filter") S.qf = i.value.trim(); else S.qf2 = i.value.trim(); i.blur(); render();
+});
 document.addEventListener("input", ev => {
-  if (ev.target.id === "q-filter") { S.qf = ev.target.value; const pos = ev.target.selectionStart; render(); const el = $("#q-filter"); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
-  if (ev.target.id === "q-filter2") { S.qf2 = ev.target.value; const pos = ev.target.selectionStart; render(); const el = $("#q-filter2"); if (el) { el.focus(); el.setSelectionRange(pos, pos); } }
+  const t = ev.target; if (!t || (t.id !== "q-filter" && t.id !== "q-filter2") || t.value !== "") return;
+  const k = t.id === "q-filter" ? "qf" : "qf2"; if (S[k]) { S[k] = ""; render(); const el = $("#" + t.id); if (el) el.focus(); }
 });
 document.addEventListener("change", async ev => { if (ev.target.id === "q-reciter") { await Store.putProfile({ reciter: ev.target.value }); if (S.qa && S.qa.on) qLoad(); qBar(); } });
 document.addEventListener("toggle", ev => { const d = ev.target; if (d.classList && d.classList.contains("qs") && d.open) S.qopen = +d.dataset.n; }, true);

@@ -31,7 +31,7 @@ async def run(b, name, vp):
 
     # ---- 1. a new member, no Quran.com: Continue Reading is there, and the place is kept ----
     await pg.goto(B + "/#quran"); await pg.wait_for_timeout(5000)
-    check(name, "1 first thing on the Qur'an page", await J("document.querySelector('#view > *').id") == "q-continue", await J("document.querySelector('#view > *').id"))
+    check(name, "1 first thing on the Qur'an page, under its tabs", await J("(v=>v[0].matches('nav.seg')&&v[1].id==='q-continue')(document.querySelectorAll('#view > *'))"), await J("[...document.querySelectorAll('#view > *')].slice(0,2).map(e=>e.id||e.tagName).join()"))
     c = await J(T + "(document.querySelector('#q-continue'))"); check(name, "1 Continue Reading with only its button, for someone who has not read yet", c.upper().replace("FATIHAH", "FATIHA").startswith("CONTINUE READING / BEGIN WITH AL-FATIHA 1:1") and await J("document.querySelectorAll('#q-continue .res, #q-continue details').length") == 0, c)
     tabs = await J("[...document.querySelectorAll('nav.seg a')].map(a=>a.innerText+'→'+a.getAttribute('href'))"); check(name, "2 three tabs", tabs == ["Study Guide→#quran", "Read/Listen→#quran-read", "My Qur’an→#quran-my"], str(tabs)); await wide("Qur'an, Study Guide"); await shot("quran_top")
     check(name, "2 no streak line and no Home line before there is anything to say", "in a row" not in c)

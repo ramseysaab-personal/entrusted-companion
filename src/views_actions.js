@@ -146,10 +146,14 @@ async function deleteConversation(id) {
 function swipeRow(id, inner) {
   return `<div class="swp" data-id="${id}"><button class="swp-del" data-act="swp-del" data-id="${id}" tabindex="-1" aria-label="Delete this conversation">${svg("trash", 18)}<span>Delete</span></button>${inner}</div>`;
 }
+/* the same, for a row that is not a link: a task (kind "task", the entry's id and the task's place) or an intention (kind "int") */
+function swipeWrap(kind, id, i, inner, label) {
+  return `<div class="swp in" data-kind="${kind}" data-id="${id}"><button class="swp-del" data-act="swp-del" data-kind="${kind}" data-id="${id}" data-i="${i == null ? "" : i}" tabindex="-1" aria-label="Delete this ${label}">${svg("trash", 18)}<span>Delete</span></button><div class="swp-row">${inner}</div></div>`;
+}
 var SW = null;
 function swClose(except) { document.querySelectorAll(".swp.open").forEach(w => { if (w !== except) { w.classList.remove("open", "conf"); const a = w.lastElementChild; a.style.transform = ""; const d = w.querySelector(".swp-del span"); if (d) d.textContent = "Delete"; } }); }
 document.addEventListener("touchstart", ev => {
-  const row = ev.target.closest(".swp > a"); if (!row || ev.touches.length !== 1) { if (!ev.target.closest(".swp")) swClose(); return; }
+  const row = ev.target.closest(".swp > a, .swp > .swp-row"); if (!row || ev.touches.length !== 1) { if (!ev.target.closest(".swp")) swClose(); return; }
   const w = row.parentElement; swClose(w);
   SW = { w, row, x: ev.touches[0].clientX, y: ev.touches[0].clientY, base: w.classList.contains("open") ? -104 : 0, dx: 0, lock: null };
 }, { passive: true });
@@ -169,13 +173,19 @@ document.addEventListener("touchend", () => {
 });
 /* a tap on an open row closes it instead of opening the conversation */
 document.addEventListener("click", ev => {
-  const row = ev.target.closest(".swp > a"); if (!row) return; const w = row.parentElement;
+  const row = ev.target.closest(".swp > a, .swp > .swp-row"); if (!row) return; const w = row.parentElement;
   if (w.classList.contains("open") || Date.now() - (+w.dataset.swiped || 0) < 350) { ev.preventDefault(); ev.stopPropagation(); if (w.classList.contains("open")) swClose(); }
 }, true);
 document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-act=swp-del]"); if (!b) return; ev.preventDefault(); ev.stopPropagation();
   const w = b.closest(".swp"); const id = b.dataset.id;
   if (!w.classList.contains("conf")) { w.classList.add("conf"); b.querySelector("span").textContent = "Tap again"; return; }
+  if (b.dataset.kind === "task" || b.dataset.kind === "int") {
+    w.style.transition = "opacity .2s"; w.style.opacity = "0";
+    if (b.dataset.kind === "int") await Store.delIntention(id);
+    else { const en = S.entries.find(x => x.id === id), i = +b.dataset.i; if (en && en.tasks && en.tasks[i]) { en.tasks.splice(i, 1); await Store.putEntry(en); } }
+    toast("Deleted."); setTimeout(() => render(), 180); return;
+  }
   const e = S.entries.find(x => x.id === id);
   if (e && e.shared && window.APP_PLATFORM) { try { await APP_PLATFORM.api("DELETE", "/api/share/" + encodeURIComponent(id)); } catch (x) {} }
   w.style.transition = "opacity .2s"; w.style.opacity = "0";
