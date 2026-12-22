@@ -111,8 +111,26 @@ for part in sound["book"].split(";"):
     if not ok: print(f"  the sound heart: Chapter {n} has no section named “{sec}” in the book copy; linking the chapter only")
     chs.append({"ch": n, "sec": sec if ok else ""})
 sound["chapters"] = chs
+
+# The expanded entry (src/content/sound_heart.json) and "Shaping the heart" for each reading day (src/content/day_hearts.json).
+# Both were written in the app's repo on Dec 21 2026 for Ramsey and Astra to review. Checked here: every verse named exists in
+# the app's Qur'an, and every disease named for a day is tied to one of that day's virtues in Virtue Disease Links.
+QV = {(v[0], v[1]) for v in json.load(open(os.path.join(ROOT, "public/data/quran.json"), encoding="utf-8"))["verses"]}
+def check_refs(node, where):
+    for m in re.finditer(r"(?<![\d:])(\d{1,3}):(\d{1,3})(?:[–-](\d{1,3}))?", json.dumps(node, ensure_ascii=False)):
+        su, a, b = int(m.group(1)), int(m.group(2)), int(m.group(3) or m.group(2))
+        assert all((su, x) in QV for x in range(a, b + 1)), f"{where}: no verse {m.group(0)}"
+MORE = json.load(open(os.path.join(HERE, "content/sound_heart.json"), encoding="utf-8")); MORE.pop("note", None)
+check_refs(MORE, "sound_heart.json"); sound["more"] = MORE
+DH = json.load(open(os.path.join(HERE, "content/day_hearts.json"), encoding="utf-8"))["days"]
+for day, h in DH.items():
+    vs = [v for v, _ in h["virtues"]]; check_refs(h, f"day {day}")
+    assert all(1 <= v <= 40 for v in vs), day
+    for did, _ in h["diseases"]:
+        tied = [v for v in vs if any(i == did and ("opposite" in r or "counterfeit" in r) for i, r in byv.get(str(v), []))]
+        assert tied, f"day {day}: {did} is not the opposite or counterfeit of any of that day's virtues in Virtue Disease Links"
 data = {"edition": DOC["edition"], "sub": DOC["sub"], "before": DOC["before"], "how": DOC["how"], "days": DOC["days"], "close": DOC["close"],
-        "sound": sound, "families": fams, "chambers": CH, "list": out, "byVirtue": byv, "verses": vix}
+        "sound": sound, "dayHearts": DH, "families": fams, "chambers": CH, "list": out, "byVirtue": byv, "verses": vix}
 BANNED = re.compile(re.search(r'BANNED = re\.compile\(r"(.+)"\)', open(os.path.join(HERE, "build_kb.py"), encoding="utf-8").read()).group(1))
 hits = sorted(set(m.group(0) for m in BANNED.finditer(json.dumps(data, ensure_ascii=False))))
 if hits: raise SystemExit("Stopped: these references are not allowed in the app: " + ", ".join(hits))

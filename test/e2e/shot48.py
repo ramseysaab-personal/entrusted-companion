@@ -12,6 +12,7 @@ def mock3(p): return json.loads(urllib.request.urlopen("http://127.0.0.1:8793" +
 def check(name, what, ok, detail=""):
     (OK if ok else BAD).append(f"{name} {what}"); print(("  ok   " if ok else "  FAIL ") + f"{name} {what}" + (f"  [{detail}]" if detail and not ok else ""))
 def day(n): return (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
+def uday(n): return (datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=n)).isoformat()  # the stand-in for Quran.com counts its days in UTC; after UTC midnight that is a day ahead of this machine's
 def ms(n): return int((datetime.datetime.now() - datetime.timedelta(days=n)).timestamp() * 1000)
 async def run(b, name, vp):
     user = f"{name}48@example.com"; prof = lambda: api(user, "GET", "/api/docs/profile/me").get("data", {})
@@ -50,11 +51,11 @@ async def run(b, name, vp):
     await go("#surah-18", 1500); await pg.click("#v-18-10 [data-act=v-mark]"); await pg.wait_for_timeout(800); await go("#study-2", 1500); await pg.click(".markrow [data-act=f-mark]"); await pg.wait_for_timeout(600)
     await go("#surah-18", 900); await pg.click("#v-18-10 [data-act=ctx-write][data-p^='My question']"); await pg.wait_for_timeout(900); await pg.fill("#w-text", "My question about this verse: MYQCHAT what is the cave?"); await pg.click("[data-act=save]"); await pg.wait_for_timeout(2500)
     await go("#quran-my", 2000); secs = await J("[...document.querySelectorAll('#view > section')].map(s=>s.id+': '+s.querySelector('.kick').innerText)")
-    check(name, "6 My Qur'an: Continue first, then its three parts", [x.split(":")[0] for x in secs][:4] == ["q-continue", "myq-saved", "myq-recent", "myq-chats"], str(secs))
+    check(name, "6 My Qur'an: Continue first, then its three parts", [x.split(":")[0] for x in secs if not x.startswith("qid-ask")][:4] == ["q-continue", "myq-saved", "myq-recent", "myq-chats"], str(secs))
     t = await J(T + "(document.querySelector('#myq-saved'))"); check(name, "6 bookmarks and saved verses together", "Al-Kahf 18:10" in t and "Al-Baqarah" in t and "· 2" in t.split(" / ")[0], t[:300])
     t = await J(T + "(document.querySelector('#myq-recent'))"); check(name, "6 recently read: the surah, the verse reached and the date", "Al-Kahf 18:" in t and str(datetime.date.today().year) in t, t[:200])
     t = await J(T + "(document.querySelector('#myq-chats'))"); check(name, "6 chats and reflections on the Qur'an", "MYQCHAT" in t or "cave" in t.lower(), t[:300]); await wide("My Qur'an"); await shot("myquran", True)
-    check(name, "6 the Quran.com invitation moved here", await J("!!document.querySelector('#qid-invite')") and not await J("(async()=>{location.hash='#quran';await new Promise(r=>setTimeout(r,900));return !!document.querySelector('#qid-invite')||!!document.querySelector('#qid-panel')})()"))
+    check(name, "6 the Quran.com question heads the Qur'an pages (Dec 21: it replaced the invitation that sat here)", await J("!!document.querySelector('#qid-ask') && !document.querySelector('#qid-invite')") and await J("(async()=>{location.hash='#quran';await new Promise(r=>setTimeout(r,900));return !!document.querySelector('#qid-ask')&&!document.querySelector('#qid-invite')&&!document.querySelector('#qid-panel')})()"))
 
     # ---- 3. streaks: Home, Profile, their own page ----
     p = prof(); p["days"] = {"quran": [day(i) for i in range(0, 7)], "learn": [day(i) for i in range(1, 4)], "app": [day(i) for i in range(0, 12)] + [day(20)]}; p["visit"] = {"at": ms(2), "prev": ms(5), "seen": ms(2)}; api(user, "PUT", "/api/docs/profile/me", {"data": p})
@@ -85,7 +86,7 @@ async def run(b, name, vp):
     t = await J(T + "(document.querySelector('#myq-saved'))"); check(name, "12 Quran.com's saved verses and reading bookmark are in the same list", "reading bookmark" in t.lower() and "on quran.com" in t.lower() and "Saved verses ·" in t, t[:300]); check(name, "12 the connection is managed from here", "Connected" in await J(T + "(document.querySelector('#myq-qf'))")); await shot("myquran_qf", True)
     await go("#surah-36", 2500); await pg.click("#v-36-12 [data-act=qplay]"); await pg.wait_for_timeout(3500); await go("#quran", 1500)
     check(name, "13 reading here afterwards: this app's place is the newer one", "Continue Ya-Sin 36:12" in await J(T + "(document.querySelector('#q-continue'))"), await J(T + "(document.querySelector('#q-continue'))"))
-    await pg.wait_for_timeout(6000); d = prof().get("days", {}).get("quran", []); check(name, "13 Quran.com's days are kept with the app's own", day(1) in d and day(12) in d, str(d[:3]) + " … " + str(len(d)))
+    await pg.wait_for_timeout(6000); d = prof().get("days", {}).get("quran", []); check(name, "13 Quran.com's days are kept with the app's own", uday(1) in d and uday(12) in d, str(d[:3]) + " … " + str(len(d)))
     await go("#streaks", 2000); check(name, "13 the streaks page says the two are joined", "Days you read on Quran.com count here too" in await J(T + "(document.querySelector('#st-quran'))"))
     api(user, "POST", "/api/quran-id/disconnect", {})
     check(name, "no page errors", not errs, str(errs)); await ctx.close()

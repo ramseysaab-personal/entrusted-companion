@@ -230,10 +230,11 @@ function viewTruth(n) {
   const t = TRUTHS.find(x => +x.number === n); if (!t) return `<p class="empty">That truth isn’t here.</p>`;
   const k = KB && KB.truths.find(x => x.n === n); const cv = k && VIRT.find(v => v.n === k.virtue);
   const prev = n > 1 ? n - 1 : null, next = n < 7 ? n + 1 : null;
-  return `<article class="card fcol"><p class="kick">Truth ${n} of 7</p>
+  return `${typeof truthNav === "function" ? truthNav(n) : ""}<article class="card fcol"><p class="kick">Truth ${n} of 7</p>
     <h2 class="serif" style="font-size:30px;font-weight:500;line-height:1.15">${esc(t.title)}.</h2>
     <p class="serif" style="font-size:19px;color:var(--ol800)">${esc(t.subtitle)}</p>
-    ${k ? `<p class="muted">${esc(k.intention)}</p>` : ""}</article>
+    ${k ? `<p class="muted">${esc(k.intention)}</p>` : ""}
+    ${typeof truthListenBtn === "function" ? truthListenBtn(n) : ""}</article>
   ${k ? `<section class="card fcol"><h2>What God makes clear</h2>
     <blockquote class="verse" style="margin:0" id="tv-main" data-r="${esc(k.verse)}"><q class="dots"></q><cite><button class="vref" data-act="verse" data-r="${esc(k.verse)}">Qur’an ${esc(k.verse)}</button></cite></blockquote>
     ${k.further ? `<blockquote class="verse" style="margin:0" id="tv-more" data-r="${esc(k.further)}"><q class="dots"></q><cite><button class="vref" data-act="verse" data-r="${esc(k.further)}">Qur’an ${esc(k.further)}</button></cite></blockquote>` : ""}

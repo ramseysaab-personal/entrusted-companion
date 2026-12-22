@@ -25,6 +25,9 @@ function trkRoute(r) {
   if (r === "remember" || r === "prayer" || r === "tasbih" || /^(learn|pray)-/.test(r)) return ["prayer", r, { remember: "Prayers (home)", prayer: "Prayer times", tasbih: "Tasbīḥ counter", "learn-J": "How to pray · Shia", "learn-H": "How to pray · Sunni", "pray-J": "Pray along · Shia", "pray-H": "Pray along · Sunni", "learn-talk": "Talk to God", "learn-why": "Why we pray", "learn-niyyah": "Intention", "learn-words": "Words of prayer" }[r] || r];
   if ((m = r.match(/^truth-(\d+)$/))) return ["truth", r, "Truth " + m[1]];
   if (r === "truths") return ["truth", "truths", "Seven Truths (the list)"];
+  if (r === "truths-listen") return ["truth", "truths-listen", "Seven Truths and Declaration (the recording’s page)"];
+  if (r === "pl-closing") return ["prayer", "pl-closing", "Entrusted Closing Prayer (its page)"];
+  if (r === "reminders") return ["screen", "reminders", "Reminders"];
   if (r === "search") return ["screen", r, "Search"];
   if (r === "glossary" || r === "appendix" || r.startsWith("appendix-")) return ["screen", "appendix", "Appendix"];
   if ((m = r.match(/^ap-(.+)$/))) { const p = typeof apGet === "function" ? apGet(m[1]) : null; return p ? ["screen", r, `Appendix · ${p.title}`] : null; }

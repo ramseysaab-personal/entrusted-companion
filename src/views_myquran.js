@@ -58,7 +58,8 @@ var qLongDate = t => new Date(t).toLocaleDateString(undefined, { month: "long", 
 function qAccount() {
   if (!window.APP_PLATFORM || typeof QIDC === "undefined" || !QIDC.me || !QIDC.me.configured) return "";
   if (qidOn()) return `<a class="card" id="myq-qf" href="#quranid" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span class="sp"><span class="kick">Quran.com</span><span style="display:block;font-weight:600;color:var(--ink);margin-top:2px">Connected${QIDC.me.name ? " as " + esc(QIDC.me.name) : ""}</span><span class="muted small" style="display:block">What you save and read is kept the same here and on Quran.com. Manage the connection.</span></span>${svg("chev", 18)}</a>`;
-  return S.profile.qfHide ? `<a class="vref" href="#quranid" style="align-self:flex-start">Connect a Quran.com account</a>` : `<section class="card fcol" id="qid-invite" style="gap:8px"><div class="row" style="align-items:flex-start"><span class="sp"><span class="kick">Quran.com</span><span style="display:block;font-weight:600;color:var(--ink);margin-top:2px">Take your Quran everywhere you go</span>
+  /* the question now heads the Qur'an pages (qidAsk, Dec 21 2026); here only the quiet link is left for a member who said "Not now" */
+  return S.profile.qfHide || typeof qidAsk === "function" ? (S.profile.qfHide ? `<a class="vref" href="#quranid" style="align-self:flex-start">Connect a Quran.com account</a>` : "") : `<section class="card fcol" id="qid-invite" style="gap:8px"><div class="row" style="align-items:flex-start"><span class="sp"><span class="kick">Quran.com</span><span style="display:block;font-weight:600;color:var(--ink);margin-top:2px">Take your Quran everywhere you go</span>
     <span class="muted small" style="display:block">Bring your bookmarks, notes and reading place from Quran.com.</span></span><button class="mini" data-act="qid-hide" aria-label="Hide this">Not now</button></div><a class="btn sec" href="#quranid">See how it works</a></section>`;
 }
 function viewMyQuran() {
@@ -68,6 +69,7 @@ function viewMyQuran() {
   const ar = n => { const s = typeof sName === "function" && sName(n); return s ? `<span lang="ar" class="arn" style="font-size:22px;line-height:1.2;flex:none">${esc(s[1])}</span>` : ""; };
   const nSaved = marks.length + vs.length + slots.length, shown = MYQ.all ? recent : recent.slice(0, 6);
   return `${QURAN_SEG("quran-my")}
+  ${typeof qidAsk === "function" ? qidAsk() : ""}
   <section class="card fcol" id="myq-saved" style="gap:0"><p class="kick">My bookmarks and saved verses${nSaved ? " · " + nSaved : ""}</p>
     ${nSaved ? "" : `<p class="muted small" style="margin-top:8px">Nothing saved yet. Tap the bookmark on a verse, a surah or a study guide, and it is kept here.</p>`}
     ${marks.map(m => fMarkRow(m, "quran")).join("")}

@@ -45,6 +45,7 @@ function viewQuranStudy() {
   const f = fold(S.qf || ""), ad = qAddr(S.qf), hits = qFindBlock(S.qf);
   const list = KB.study.filter(x => ad ? x.surah === ad[0] : !f || fold(x.name + " " + x.ar + " " + x.surah + " " + x.summary).includes(f));
   return `${QURAN_SEG("quran")}
+  ${typeof qidAsk === "function" ? qidAsk() : ""}
   <div class="card"><p class="kick">Qur’an Study and Reflection</p>
     <p style="margin-top:6px">Listen to a surah, read along, and bring it into your life: what it teaches, the virtue it forms, and the truth it holds. Tap a surah to see what it carries.</p></div>
   <input id="q-filter" class="search" type="search" placeholder="A surah, a verse like 3:159, or a word" value="${esc(S.qf || "")}" autocomplete="off" aria-label="Find a surah by name or number, a verse by its address, or verses by a word">
@@ -103,6 +104,7 @@ function viewQuranRead() {
   const f = fold(S.qf2 || ""), ad = qAddr(S.qf2), hits = qFindBlock(S.qf2);
   const list = QURAN.surahs.filter(s => ad ? s[0] === ad[0] : !f || fold(s.join(" ")).includes(f));
   return `${QURAN_SEG("quran-read")}
+  ${typeof qidAsk === "function" ? qidAsk() : ""}
   <input id="q-filter2" class="search" type="search" placeholder="A surah, a verse like 3:159, or a word" value="${esc(S.qf2 || "")}" autocomplete="off" aria-label="Find a surah by name or number, a verse by its address, or verses by a word">
   ${hits}
   ${list.length ? "" : hits ? "" : `<p class="empty">No surah matches that.</p>`}
@@ -242,12 +244,13 @@ function listenItems() {
   if (!KB) return []; const plain = n => DUA_PLAIN[n] || [n, ""];
   const mk = (id, x, vk, t, extra) => ({ id, name: x.name, title: plain(x.name)[0], short: plain(x.name)[0].split(" · ")[0], why: plain(x.name)[1], ar: x.ar, x, vk, t: t || 0, ...extra });
   const first = KB.duas.filter(d => /Kurs/.test(d.name)), rest = KB.duas.filter(d => !/Kurs/.test(d.name));
-  return [...first.map(d => mk(d.id, d, d.id, d.t)), mk("opening", OPENING, "F:" + OPENING.name, 0, { feat: "opening" }), mk("rahman", RAHMAN, "F:" + RAHMAN.name, 0, { feat: "rahman" }), ...rest.map(d => mk(d.id, d, d.id, d.t))];
+  return [...first.map(d => mk(d.id, d, d.id, d.t)), mk("opening", OPENING, "F:" + OPENING.name, 0, { feat: "opening" }), mk("rahman", RAHMAN, "F:" + RAHMAN.name, 0, { feat: "rahman" }), ...rest.map(d => mk(d.id, d, d.id, d.t)), ...(typeof CLOSING !== "undefined" ? [mk("closing", CLOSING, "rec-prayer", 0, { feat: "closing" })] : [])];
 }
 function listenItem(id) { return listenItems().find(y => String(y.id) === String(id)) || null; }
 function listenRow(it) { return `<a class="med" href="#pl-${esc(String(it.id))}" style="text-decoration:none"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(it.title)}</span>${it.why ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(it.why)}</span>` : ""}<span lang="ar" class="muted" style="font-size:15px">${esc(it.ar || "")}</span></span>${svg("chev", 18)}</a>`; }
 function viewListenItem(id) {
   const it = listenItem(id); if (!it) return `<p class="empty">This prayer isn’t here anymore.</p><a class="btn sec" href="#remember">Back to Prayers</a>`;
+  if (it.feat === "closing") return viewClosingPrayer(it);
   const x = it.x, v = VIRT.find(y => y.n === x.virtue), truth = x.truthId || x.truth;
   const read = it.feat === "rahman" ? `<div class="row"><a class="btn sec sp" href="#surah-55">Read along</a><a class="btn sec sp" href="#study-55">Study it</a></div>`
     : it.feat === "opening" ? `<p class="kick" style="color:var(--ol800);margin-bottom:-4px">Read along or study each one</p><div class="chips">${OPENING.reads.map(([n, s]) => `<a class="chip" href="#surah-${s}">${esc(n)}</a>`).join("")}<a class="chip" href="#study-1">${svg("quran", 13)} Study al-Fātiḥah</a></div>`
@@ -277,6 +280,7 @@ var DUA_PLAIN = {
   "Al-Mulk before sleep": ["Sūrat al-Mulk · Before sleep", "A chapter many read every night. Everything belongs to God, so you can rest in His hands."],
   "Final two verses of Al-Baqarah": ["The last two verses of al-Baqarah · Before sleep", "A short prayer of faith asking God to forgive us and not to give us more than we can carry. Many say it before bed."],
   "Duʿāʾ Kumayl": ["Duʿāʾ Kumayl · The Prayer of Kumayl", "A long, heartfelt prayer taught by Imam ʿAlī, asking God for forgiveness and mercy. Many recite it on Thursday nights."],
+  "Entrusted Closing Prayer": ["The Entrusted Closing Prayer · My Prayer to Live Entrusted to God", "A prayer written by Ramsey Saab, the author of Entrusted, to gather the lessons of the book into words spoken to God and to bring us closer to Him. Read it along with him, as your own."],
 };
 function duasSection() {
   if (!KB || !KB.duas.length) return "";

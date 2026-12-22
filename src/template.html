@@ -185,6 +185,8 @@ button.wv.on{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 
 .dvoice{margin:0;padding:10px 14px;border-left:3px solid var(--gold);background:var(--ol50);border-radius:0 12px 12px 0}.dvoice .serif{font-size:19px;line-height:1.35;font-style:italic;color:var(--ink)}
 .dmore summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ol800)}.dmore summary::-webkit-details-marker{display:none}.dmore summary svg{transition:transform .15s}.dmore[open] summary svg{transform:rotate(90deg)}
 .sound{border-color:var(--box);background:linear-gradient(180deg,var(--ol50),var(--surf))}
+.shterm{border-top:1px solid var(--line);padding:12px 0 8px;display:flex;flex-direction:column;gap:5px}.sht{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.sht [lang=ar]{font-size:25px;line-height:1.5;color:var(--ol800)}.sht b{color:var(--ink)}
+.hrow{border-top:1px solid var(--line);padding-top:10px;align-items:flex-start}.hrow .pl{font-size:16px}.truthnav{margin-bottom:-2px}
 .tzsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .tzr{border:1px solid var(--line);background:var(--surf);color:var(--ol800);font:inherit;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;min-height:30px}
 .tzc .tzs{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:5px;row-gap:1px;padding:6px 4px}.tzc .tzs b{font-size:15px}.tzc .tzs .c{flex-basis:100%;text-align:center}
@@ -746,6 +748,8 @@ function page(r) {
   if (r === "learn-niyyah") return ["Intention", "#learn-" + defPath(), "How to pray", viewLearnNiyyah()];
   if (r === "learn-words") return ["Words of prayer", "#remember", "Prayers", viewLearnWords()];
   if (r === "truths") return ["Journey", "", "Entrusted", viewTruths()];
+  if (r === "truths-listen") return ["Seven Truths", "#truths", "Entrusted", viewTruthsListen()];
+  if (r === "reminders") return ["Reminders", "#profile", "", viewReminders()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "folders") return ["Folders", "#chat", "", viewFolders()];
   if (r === "community" || /^community-(center|news|find|give)$/.test(r)) return ["Community", "#chat", "", viewCommunity()];

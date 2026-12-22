@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import { mountTafsir } from "./tafsir/server.js";
+import { mountReminders } from "./reminders/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -1405,7 +1406,12 @@ app.get("/api/tafsir/status", (req, res) => res.json({ provider: "Quran Foundati
    Private staging, review and release rules. Every flag starts off; nothing reaches members without the three approvals. */
 await mountTafsir({ app, admin, q, pool, requireUser, isAdmin, env, root: __dirname });
 
-app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (/\.html$|platform\.js$|version\.json$|manifest\.webmanifest$/.test(p)) res.set("Cache-Control", "no-cache"); } }));
+/* ---------------- Reminders: the daily summary and the prayer-time notifications (reminders/) ----------------
+   Off until a member turns them on in Profile → Reminders, and until the channel is set up in Replit Secrets
+   (RESEND_API_KEY + REMINDER_FROM for email; VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY for notifications). See reminders/index.js. */
+try { await mountReminders(app, { q, requireUser, env, origin: publicOrigin }); } catch (e) { console.error("Reminders did not start:", e.message); }
+
+app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (/\.html$|platform\.js$|sw\.js$|version\.json$|manifest\.webmanifest$/.test(p)) res.set("Cache-Control", "no-cache"); } }));
 app.use("/api", (req, res) => res.status(404).json({ error: "not_found" }));
 
 app.use((err, req, res, next) => { console.error(err); if (!res.headersSent) res.status(500).json({ error: "server_error" }); });

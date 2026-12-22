@@ -1,0 +1,197 @@
+{
+ "note": "Shaping the heart, day by day. Written by Claude on Dec 21 2026 at Ramsey's request, from the Dec 20 manuscript and the Dec 21 day guides, for Ramsey and Astra to review. Each disease named for a day is tied to one of that day's virtues in the master sheet's Virtue Disease Links (opposite or counterfeit); the build checks this. A day's patterns are things to watch for in oneself, never a label for anyone.",
+ "days": {
+  "0": {
+   "lead": "Before the first chapter, the book asks for one thing: a heart willing to be reached. Listening is the first response, and it already forms character.",
+   "virtues": [
+    [12, "Let what I hear land. I can bring my questions and still be willing to be changed by an answer."],
+    [11, "Ask honestly. A real question keeps the journey from becoming something I only get through."],
+    [4, "Begin by noticing who taught me what I already know. The dedication is a son thanking his father."]
+   ],
+   "diseases": [
+    ["D15", "Deciding I already know this. A closed mind can look like confidence."],
+    ["D31", "Assuming the worst about a person, a tradition or a question before I have listened."],
+    ["D12", "Taking for granted the people and gifts that brought me here."]
+   ],
+   "ponder": ["What would I have to set down in order to listen with an open heart?", "Who has already been shaping my heart, and have I thanked them?"],
+   "sound": "A sound heart begins as a receptive one. The Qur’an calls itself a reminder for whoever has a heart, or listens while present (50:37)."
+  },
+  "1": {
+   "lead": "Day 1 moves the ground I stand on: from what I can achieve to what I have been given. Receiving life as a trust is the first act of character in the book.",
+   "virtues": [
+    [1, "I belong to God, and what I hold is placed in my care. That is where worth and work both start."],
+    [18, "Honored before I was measured (17:70). Dignity is ground to stand on, not an exemption from responsibility."],
+    [7, "Do what is mine, then bring the rest to God. The relief in Chapter 3 begins here."],
+    [8, "Peace that does not wait for the next arrival."]
+   ],
+   "diseases": [
+    ["D03", "The arrival myth: one more achievement, and then I can rest. The finish line keeps moving."],
+    ["D19", "Asking a job, a number or a person to carry what only God can carry."],
+    ["D04", "Hearing “my worth is given” as permission to stop growing."]
+   ],
+   "ponder": ["What have I asked to supply my peace that was never able to?", "Where is God asking for my response, and where am I trying to control the result?"],
+   "sound": "A heart with one Master is not divided among lesser ones. Day 1 is where that gathering starts."
+  },
+  "2": {
+   "lead": "Day 2 separates who I am from how I perform. That separation is not softness. It is what lets me pursue excellence, take correction and repair a mistake without defending an image.",
+   "virtues": [
+    [18, "My worth is settled by God. A result can teach me. It cannot rule on me."],
+    [19, "A gift is entrusted, not authored. I can develop it without building an identity on it."],
+    [17, "The same work can serve God or serve my image. Intention decides which."],
+    [22, "I still care. I do the work well because it is offered in His name."]
+   ],
+   "diseases": [
+    ["D26", "Doing good so that it will be seen."],
+    ["D27", "Needing the room to know what I did."],
+    ["D16", "Admiring my own ability as though I were its source."],
+    ["D28", "Avoiding the honest attempt because of what people might say if it fails."]
+   ],
+   "ponder": ["Which role have I let answer the question “Who am I?”", "What would I do differently this week if no one could be impressed by it?"],
+   "sound": "The courtroom is where a heart learns to perform. The classroom is where it can be formed. A sound heart is one that no longer needs an audience."
+  },
+  "3": {
+   "lead": "Day 3 teaches through a life: a father whose meaning did not depend on his strength. Gratitude here is not a mood. It is a way of receiving that keeps the heart soft under pain.",
+   "virtues": [
+    [4, "Hamdillah in every state. Thanks that does not deny what hurts."],
+    [10, "I am here to be here. Meaning is received in the life in front of me."],
+    [6, "As long as I can still pray, I am okay. The door that matters stays open."],
+    [29, "Love given, and love received without needing to earn it."]
+   ],
+   "diseases": [
+    ["D12", "Waiting for good news before giving thanks."],
+    ["D01", "Passing through my own life without noticing what is in it."],
+    ["D33", "Deciding that because strength, health or time has changed, nothing good remains."]
+   ],
+   "ponder": ["What gift is already here that I have stopped seeing?", "Can I let someone care for me today without paying them back?"],
+   "sound": "Gratitude is treatment for the heart, the chapter says. A grateful heart is hard to harden."
+  },
+  "4": {
+   "lead": "Day 4 is where the book names what all of this forms: character. Chapter 12 gathers the forty virtues and the forty diseases, and the chapters after it bring them to speech, promises and the next decision.",
+   "virtues": [
+    [5, "My deeds matter, and the final judgment is God’s. Both are real."],
+    [16, "Words have meaning. What I say with Bismillāh should reach what I do."],
+    [15, "Be just, even toward someone I dislike."],
+    [26, "Defend the one mocked. Tell the truth. Allāhu akbar returns the moment to its real size."],
+    [3, "Pause. Bismillāh. What would please God?"]
+   ],
+   "diseases": [
+    ["D36", "Saying one thing and living another."],
+    ["D30", "Staying quiet when truth or fairness needed my voice."],
+    ["D17", "Bending what is fair because it is my side, or because I can."],
+    ["D37", "Telling myself a story in which I am already fine."]
+   ],
+   "ponder": ["In one moment today, which virtue could I practice, and what pattern might get in its way?", "What have my words promised that my actions have not yet kept?"],
+   "sound": "Forty virtues, one heart. Each faithful response is a small act of formation, and the Qur’an says what is hidden in the breasts will one day be brought out (100:10)."
+  },
+  "5": {
+   "lead": "Day 5 turns to what I hold: money, ability, ambition, knowledge. The question each time is the same. Am I the owner, or the trustee?",
+   "virtues": [
+    [30, "A channel for goodness. What reaches me is meant to move through me."],
+    [39, "A trustee, not the owner. I can hold a gift without clutching it."],
+    [17, "Ambition becomes worship when the audience changes."],
+    [11, "Leanne’s questions about tides and clouds: wonder is a way of remembering God."],
+    [13, "Knowledge is a trust. Learn humbly, check claims, share what benefits."]
+   ],
+   "diseases": [
+    ["D09", "Holding back what was given to be shared."],
+    ["D11", "Giving less because I am afraid there will not be enough."],
+    ["D26", "Giving, or striving, in order to be seen."],
+    ["D16", "Treating what I know as a rank over other people."]
+   ],
+   "ponder": ["What am I holding tightly as “mine”?", "Whose approval is my ambition really seeking?"],
+   "sound": "What I cling to takes a place in the heart. Sharing what is entrusted is one of the ways a heart is kept whole."
+  },
+  "6": {
+   "lead": "Day 6 is the day of the struggle within, and it ends at the heart of the whole book: success is returning to God with a sound heart. Everything before it has been forming that heart.",
+   "virtues": [
+    [18, "Equal dignity. Rank and circumstance cannot tell me whose heart is nearer to God."],
+    [19, "We are not in the same race. Another person’s goodness can inspire mine."],
+    [34, "I master myself for my Master. Being able to do something does not make it right."],
+    [38, "Guard the next word. A tongue can wound or lift a room."],
+    [40, "Returning is not the consolation prize. Returning is faithful living."]
+   ],
+   "diseases": [
+    ["D29", "Resenting what someone else was given."],
+    ["D34", "Believing that birth, color or tribe sets a person’s worth."],
+    ["D38", "An appetite that has started making my decisions."],
+    ["D35", "Speaking about people in a way I would not speak to them."],
+    ["D21", "Telling myself I will return later, when I am more ready."]
+   ],
+   "ponder": ["Where am I confusing someone’s status with their worth, or my own?", "What would returning look like today, in one honest step?"],
+   "sound": "On the Day when neither wealth nor children benefit, what is brought is a heart (26:88–89). Chapter 22 calls returning with a sound one the meaning of success."
+  },
+  "7": {
+   "lead": "Day 7 looks straight at the heart. Chapter 24 speaks of disease in the heart, Chapter 25 names four pulls on it, and Chapter 26 brings it back in prayer. This is the day the forty diseases are for.",
+   "virtues": [
+    [2, "One center. A “functional god” is anything created that I ask to supply what belongs to God."],
+    [3, "Remember what the words mean: Allāhu akbar, al-ḥamdu lillāh, Subḥān Allāh, Ḥasbiyallāh."],
+    [33, "Look honestly at what I keep feeding, and stop feeding it."],
+    [34, "Feeling a pull is human. What I do with it is my response."],
+    [36, "Yūsuf’s forgiveness: seek justice without making revenge my purpose."]
+   ],
+   "diseases": [
+    ["D02", "A heart with more than one center."],
+    ["D01", "Days that pass without turning toward God once."],
+    ["D05", "Letting the pull of the moment decide."],
+    ["D23", "A hurt I keep rehearsing until it becomes part of me."],
+    ["D25", "No longer being moved by what once moved me."]
+   ],
+   "ponder": ["What am I centered on right now, and what is pulling at that center?", "Which pattern do I keep feeding, and which virtue would starve it?"],
+   "sound": "Guardrails are mercy: they let me notice drift early. The Qur’an asks whether the time has not come for hearts to be humbled at the remembrance of God (57:16)."
+  },
+  "8": {
+   "lead": "Day 8 gathers the book into a way of living: honest effort, surrendered outcomes, welcomed return. Each is a response, and each one shapes the heart that makes it.",
+   "virtues": [
+    [22, "Honest effort is my part: plan, take care, do it well."],
+    [7, "Trust before the answer arrives. Receive what is here and ask what would please God."],
+    [25, "Stay with the work while the outcome is still unknown."],
+    [37, "When I cause harm: apologize, repair what I can, and do not demand forgiveness."],
+    [40, "Bring God the good days too. Return in gratitude as well as in repentance."]
+   ],
+   "diseases": [
+    ["D39", "Calling avoidance “surrender.”"],
+    ["D40", "Calling anxiety “diligence,” and forcing what needed care."],
+    ["D19", "Leaning the whole weight of my peace on a result."],
+    ["D20", "Quarreling with what God has allowed, instead of asking what it asks of me."],
+    ["D21", "Putting off return until the outcome is settled."]
+   ],
+   "ponder": ["What is my next honest step, and what am I being asked to release?", "What repair is mine to make, without demanding to be forgiven?"],
+   "sound": "A unified heart, with God at the center, is the book’s phrase for what the equation serves. It is another name for a sound one."
+  },
+  "9": {
+   "lead": "Day 9 shows what a changed center looks like on an ordinary day: a win received with thanks, a problem that does not become a verdict, a fact faced without fear.",
+   "virtues": [
+    [16, "I am not afraid to look. A number is information."],
+    [17, "Honesty makes room for connection beyond the person I was performing."],
+    [4, "Receive a win as a gift to carry and share."],
+    [26, "Face the avoided fact, and ask for help where I need it."],
+    [8, "Hamdillah in every state, at the boat ramp as much as at the signing."]
+   ],
+   "diseases": [
+    ["D26", "Being most impressive in the rooms where I was loneliest."],
+    ["D28", "Not looking, because of what the fact might say about me."],
+    ["D12", "Taking a success as mine, and forgetting who gave it."],
+    ["D20", "Gratitude that lasts only as long as the plan works."]
+   ],
+   "ponder": ["What fact could I face if it did not decide my worth?", "Can I receive success with gratitude and stay grateful when the plan fails?"],
+   "sound": "In the remembrance of God, hearts find rest (13:28). Rest is one of the signs of a heart that has stopped defending itself."
+  },
+  "10": {
+   "lead": "Day 10 asks what I will leave behind. The book’s answer is not possessions. It is a heart, and a way home to God, handed on through ordinary faithfulness.",
+   "virtues": [
+    [29, "A child does not have to keep earning a place in a parent’s heart."],
+    [28, "Offer an arm when someone needs it. Receive one when I do."],
+    [32, "“You proud of me?” Love is not payment for an accomplishment. Say so."],
+    [20, "The trust becomes an inheritance when it is carried faithfully and passed on."],
+    [4, "Pride turned toward God becomes gratitude."]
+   ],
+   "diseases": [
+    ["D25", "Withholding warmth from the people nearest to me."],
+    ["D16", "Celebrating a gift as though I were its author."],
+    ["D14", "Carrying carelessly what was placed in my hands for others."]
+   ],
+   "ponder": ["What do I hope someone receives from being with me?", "What am I passing on by the way I live, whether I mean to or not?"],
+   "sound": "Three things to keep: my dignity comes from God, my life is a trust, and I am returning to Him. The prayer that closes the book asks to come to Him with sound hearts."
+  }
+ }
+}

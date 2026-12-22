@@ -174,7 +174,7 @@ function viewBook() {
   <section class="card" style="padding-top:6px;padding-bottom:6px">${tvHelp(null, 0)}</section>
   <p class="note">Missed a day? Return is the practice. Pick up where you are.</p>`;
 }
-const YT = {0:"JtGx3W1f_NM",1:"dapuFSnXCHE",2:"vbig9ngHb3s",3:"L9xRTdPcnS4",4:"qpdBHpHj2II",5:"ZIMcmNySkaE",6:"YZ4dfabt--o",7:"4mxoj5svo1c",8:"KzP4ATbZDZI",9:"Fi2YUWiMAX4",10:"tsuXzFhjCWI"}; /* day → video in the "Entrusted Book" playlist */
+const YT = Object.fromEntries(DAYS.filter(d => d.video).map(d => [d.day, d.video])); /* day → its recording in the "Entrusted Book" playlist (src/build_days.py) */
 const ytLink = (day, start) => { const id = YT[day]; if (!id) return ""; const [m, sec] = String(start).split(":").map(Number); return `https://www.youtube.com/watch?v=${id}&t=${(m || 0) * 60 + (sec || 0)}s`; };
 const CHAP = (() => { const m = {}; for (const d of DAYS) for (const g of d.segments || []) { const x = String(g.title).replace(/\\/g, "").match(/^Chapter (\d+):\s*(.+)$/); if (x) m[+x[1]] = { n: +x[1], t: x[2].trim(), day: d.day, start: g.start }; } return m; })();
 function chapterLinks(loc) { const seen = new Set(), out = []; for (const x of String(loc || "").matchAll(/\bCh(?:apter)?\.?\s*(\d{1,2})\b/g)) { const n = +x[1]; if (!seen.has(n) && CHAP[n]) { seen.add(n); out.push(CHAP[n]); } } return out; }
@@ -192,7 +192,11 @@ function viewDay(d) {
   ${verse}</div><div class="rd-side">
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Ask yourself</p>
   ${d.questions.map(q => `<div class="row" style="align-items:flex-start"><p class="sp">${esc(q)}</p><button class="mini" data-act="writeprompt" data-p="${esc(q)}">Write</button></div>`).join("")}</section>
-  <div class="soft"><p class="kick" style="color:var(--ol800)">Practice today</p><p style="margin-top:6px">${esc(d.practice)}</p></div>
+  <div class="soft fcol" id="day-practice" style="gap:8px"><p class="kick" style="color:var(--ol800)">Practice today</p><p>${esc(d.practice)}</p>
+    ${d.prompt ? `<p class="muted small">In the Companion, you could begin with: “${esc(d.prompt)}”</p><button class="btn sec" id="day-prompt" data-act="writeprompt" data-p="${esc(d.prompt + " ")}">${svg("chat", 16)} Reflect with your Companion</button>` : ""}
+    ${d.day === 6 ? `<div class="chips"><a class="chip" href="#community-find">${svg("people", 13)} Find a local gathering</a><a class="chip" href="#community-give">${svg("heart", 13)} Find a cause to support</a></div>` : ""}</div>
+  ${d.after ? `<section class="card fcol" id="day-after" style="gap:8px"><p class="kick">After the ten days</p><p>${esc(d.after.charAt(0).toUpperCase() + d.after.slice(1))}</p>
+    <div class="chips"><a class="chip" href="#truths-listen">${svg("play", 13)} The Seven Truths and Declaration</a><a class="chip" href="#pl-closing">${svg("play", 13)} The Closing Prayer</a><a class="chip" href="#truths">${svg("scroll", 13)} Sign the Declaration</a></div></section>` : ""}
   ${typeof dayHeart === "function" ? dayHeart(d) : ""}
   ${typeof dayRefs === "function" ? dayRefs(d.day) : ""}
   ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}</div></div>`;
@@ -240,7 +244,6 @@ function viewVirtues() {
   const after = last ? VIRT.find(v => v.n === last.n + 1) : null;
   return `${typeof VIRT_SEG === "function" ? VIRT_SEG("virtues") : ""}
   <p class="muted">Forty lessons for forming character before God. Take one a day for forty days, or open any of them whenever life calls for it. They are meant to be studied, practiced and returned to, again and again.</p>
-  ${typeof soundCard === "function" ? soundCard("virtues") : ""}
   <section class="card fcol" id="v-recent" style="gap:6px">
     <a href="#virtue-${cur.n}" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
     <p class="kick">${last ? "Your most recent virtue" : "Begin here"} · Virtue ${cur.n} of 40</p>
@@ -251,6 +254,7 @@ function viewVirtues() {
   ${fams.map((f, fi) => `<section class="card"><p class="kick">Family ${fi + 1}</p><h2 style="margin:2px 0 6px">${esc(f)}</h2>
     ${VIRT.filter(v => v.fam === f).map(v => `<a class="day${seen[v.n] ? " seen" : ""}" href="#virtue-${v.n}" style="border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px">
       <span class="n">${seen[v.n] ? svg("check", 16, 2.4) : v.n}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(v.en)}</span><span class="muted small">${esc(v.ar)}</span></span>${svg("chev", 18)}</a>`).join("")}</section>`).join("")}
+  ${typeof soundCard === "function" ? soundCard("virtues") : ""}
   <p class="note">Hadith and Nahj al-Balāgha numbers in this database are still being checked against their editions.</p>`;
 }
 function viewVirtue(v) {
@@ -309,6 +313,7 @@ function viewTruths() {
   return `${BOOK_SEG("truths")}<article class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Today’s truth · ${t.number} of 7</p>
   <p class="serif" style="font-size:28px;line-height:1.15;color:var(--ink)">${esc(t.title)}.</p><p class="muted">${esc(t.subtitle)}</p>
   <div class="row"><a class="btn sec sp" href="#truth-${t.number}">Learn this truth</a><button class="btn sec sp" data-act="writeprompt" data-p="${esc(t.title)}: where did I live this today, and where did I drift?">Reflect on it</button></div></article>
+  ${typeof truthsRecCard === "function" ? truthsRecCard() : ""}
   <section class="card"><h2 style="margin-bottom:4px">The Seven Truths of Entrusted Living</h2>
   ${TRUTHS.map(x => `<a class="truth tl2" href="#truth-${x.number}"><span class="num">${x.number}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title)}</span><span class="muted small">${esc(x.subtitle)}</span></span>${svg("chev", 16)}</a>`).join("")}</section>
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>The Entrusted Living Declaration</h2>
@@ -340,8 +345,11 @@ function viewProfile() {
   return `<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
   ${typeof profileDays === "function" ? profileDays() : ""}
+  ${profileCards("about")}
   ${whoCard()}
-  ${profileCards()}
+  ${profileCards("purpose")}
+  ${profileCards("rest")}
+  ${typeof remindCard === "function" ? remindCard() : ""}
   ${inviteCard()}
   ${aboutAppCard()}
   <section class="card"><h2>What the Companion remembers</h2>

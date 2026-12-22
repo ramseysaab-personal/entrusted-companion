@@ -1,0 +1,141 @@
+/* ================= Reminders (Ramsey, Dec 21 2026) =================
+   "In the profile module, I want to be able to set reminders to log in and study, reflect and engage on the app.
+    Allow the user to have a reminder time. This will be off by default."
+   Two kinds, both off until the member turns them on (profile.remind):
+     daily    one summary at the member's time: open tasks, today's intentions, the virtue to continue, a verse from the
+              last reflection, the streaks, and the member's mosque. By email, or as a notification on this device.
+     prayers  a notification at each of the daily prayers the member picks, and a short call to prayer when the app is open.
+   The summary is composed here, on the member's device, and the newest one is left with the server (reminders/), which only
+   words it and sends it. Journal text is never part of it. The same framing as the streaks holds: information, never a
+   verdict, never a warning about losing a streak; a missed stretch is met with "there is no arrival, only return".
+   In the preview (no server) the page explains itself and shows today's summary; nothing can be sent. */
+var RMD = { st: null, asked: false, busy: "", msg: "", story: null, storyAt: 0, sentKey: "", last: {} };
+var RM_PRAYERS = [["fajr", "Fajr"], ["dhuhr", "Dhuhr"], ["asr", "Asr"], ["maghrib", "Maghrib"], ["isha", "Isha"]];
+function rmGet() {
+  const r = (S.profile || {}).remind || {}, d = r.daily || {}, p = r.prayers || {};
+  return { daily: { on: d.on === true, time: /^\d{2}:\d{2}$/.test(d.time || "") ? d.time : "07:30", email: d.email !== false, push: d.push === true, detail: d.detail !== false },
+    prayers: { on: p.on === true, sound: p.sound !== false, which: Object.fromEntries(RM_PRAYERS.map(([k]) => [k, (p.which || {})[k] !== false])) }, tz: r.tz || "" };
+}
+async function rmSave(fn) {
+  const r = rmGet(); fn(r); let tz = ""; try { tz = (S.profile.loc && S.profile.loc.tz) || Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  r.tz = tz; await Store.putProfile({ remind: r }); rmLeave(true);
+}
+var rmApi = (m, u, b) => (window.APP_PLATFORM && window.APP_PLATFORM.api ? window.APP_PLATFORM.api(m, u, b) : Promise.reject(new Error("no server")));
+function rmLoad() {
+  if (RMD.asked || !window.APP_PLATFORM) return; RMD.asked = true;
+  rmApi("GET", "/api/reminders").then(x => { RMD.st = x || {}; if (route() === "reminders" || route() === "profile") render(); }).catch(() => { RMD.st = {}; });
+}
+/* what this device can do about notifications: "ok", "home" (an iPhone that has to add the app to its Home Screen first), "no" */
+function rmDevice() {
+  const can = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  if (can) return "ok";
+  return typeof a2hsPlatform === "function" && a2hsPlatform() === "ios" && !(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) ? "home" : "no";
+}
+var rmKey = s => { const pad = "=".repeat((4 - (s.length % 4)) % 4), raw = atob((s + pad).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from([...raw].map(c => c.charCodeAt(0))); };
+async function rmPushOn() {
+  const dev = rmDevice();
+  if (dev === "home") throw new Error("On an iPhone or iPad, add Entrusted to your Home Screen first (Share, then Add to Home Screen), open it from there, and turn this on again.");
+  if (dev !== "ok") throw new Error("This browser cannot show notifications.");
+  if (!RMD.st || !RMD.st.push) throw new Error("Notifications are not set up on this copy of the app yet.");
+  const perm = await Notification.requestPermission(); if (perm !== "granted") throw new Error("Notifications are turned off for this app in your device’s settings.");
+  const reg = await navigator.serviceWorker.register("/sw.js"); await navigator.serviceWorker.ready;
+  const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: rmKey(RMD.st.vapid) }));
+  await rmApi("POST", "/api/reminders/push", { sub: sub.toJSON() }); RMD.st.devices = Math.max(1, RMD.st.devices || 0);
+}
+/* ---------- the daily summary, composed from what is already on this device ---------- */
+async function dailyStory() {
+  const p = S.profile || {}, items = [];
+  const tasks = []; for (const e of S.entries || []) (e.tasks || []).forEach(t => { if (!t.done && t.text) tasks.push(t.text); });
+  if (tasks.length) items.push({ k: "tasks", t: "Open tasks", lines: tasks.slice(0, 6), more: Math.max(0, tasks.length - 6), go: "chat" });
+  const ints = (S.intentions || []).filter(i => i.status === "open" && i.due <= today()).sort((a, b) => a.created - b.created).map(i => i.text).filter(Boolean);
+  if (ints.length) items.push({ k: "intentions", t: "Today’s intentions", lines: ints.slice(0, 6), more: Math.max(0, ints.length - 6), go: "chat" });
+  const vl = p.vlast && VIRT.find(v => v.n === +p.vlast.n), v = vl || VIRT[0];
+  if (v) items.push({ k: "virtue", t: vl ? "A virtue to continue" : "A virtue to begin with", lines: [`${v.en} (${v.ar})`, v.def], go: "virtue-" + v.n });
+  /* a verse the Companion brought to the member's last reflection; failing that, the first verse of that virtue */
+  let ref = "", from = "";
+  const last = (S.entries || []).filter(e => (e.thread || []).length).sort((a, b) => (b.updated || b.created || 0) - (a.updated || a.created || 0))[0];
+  if (last) for (const m of [...last.thread].reverse()) { if (m.role !== "assistant") continue; const x = String(m.content || "").match(/\b(\d{1,3}):(\d{1,3})\b/g) || []; const ok = x.find(r => { const [s, a] = r.split(":").map(Number); return s >= 1 && s <= 114 && a >= 1 && a <= 286; }); if (ok) { ref = ok; from = "A verse from your last reflection"; break; } }
+  if (!ref && v) { const x = String(v.verses || v.quran || "").match(/\b(\d{1,3}):(\d{1,3})\b/); if (x) { ref = x[0]; from = "A verse for " + v.en.toLowerCase(); } }
+  if (ref) { try { const vs = await getVerses(ref); if (vs.length) items.push({ k: "verse", t: from, lines: [`“${vs.map(z => z[3]).join(" ")}”`, "Qur’an " + ref], go: "surah-" + ref.split(":")[0] }); } catch (e) {} }
+  if (typeof stOf === "function") { const q = stOf("quran"), l = stOf("learn"), a = stOf("app"), b = typeof beadToday === "function" ? beadToday() : 0;
+    const ln = [q.cur ? `Qur’an: ${stN(q.cur)} in a row` : "", l.cur ? `Reading and study: ${stN(l.cur)} in a row` : "", a.cur ? `Returning: ${stN(a.cur)} in a row` : "", b ? `${bdWord(b)} today` : ""].filter(Boolean);
+    if (ln.length) items.push({ k: "streaks", t: "Where your attention has been", lines: ln, go: "streaks" }); }
+  const c = p.center; if (c && c.name) { const pl = (c.info && c.info.place) || {}, ln = [c.name, pl.friday ? "Friday prayer: " + pl.friday : "", ...((pl.programs || []).slice(0, 2).map(x => (x && (x.name || x.title || x)) + (x && x.when ? " · " + x.when : "")))].map(x => String(x || "").trim()).filter(Boolean);
+    items.push({ k: "events", t: "In your community", lines: ln, go: "community" }); }
+  const bp = p.bplace, bd = bp && DAYS.find(d => d.day === +bp.day); if (bd) items.push({ k: "book", t: "Pick up the book", lines: [`Day ${bd.day} · ${bd.title}`], go: "day-" + bd.day });
+  return { at: Date.now(), name: String(S.name || "").split(" ")[0], items };
+}
+/* leave the newest summary with the server: when the app is opened or left, at most once in ten minutes unless something was just changed */
+async function rmLeave(force) {
+  if (!S.loaded || !window.APP_PLATFORM) return; const r = rmGet(); if (!r.daily.on) return;
+  if (!force && Date.now() - RMD.storyAt < 600000) return; RMD.storyAt = Date.now();
+  try { const st = await dailyStory(); RMD.story = st; const key = JSON.stringify(st.items); if (!force && key === RMD.sentKey) return; RMD.sentKey = key; await rmApi("POST", "/api/reminders/story", { story: st }); } catch (e) {}
+}
+function storyCard(st) {
+  if (!st) return `<p class="muted dots">Gathering today</p>`;
+  if (!st.items.length) return `<p class="muted">Nothing to gather yet. As you write, study and return, your summary fills in.</p>`;
+  const one = i => i.k === "tasks" || i.k === "intentions" || i.k === "streaks"
+    ? i.lines.map(l => `<span class="small" style="display:block;color:var(--ink)">· ${esc(l)}</span>`).join("")
+    : i.lines.map((l, n) => `<span class="${n ? "small" : "pl"}" style="display:block${n ? ";color:var(--muted)" : ""}">${esc(l)}</span>`).join("");
+  return st.items.map(i => `<a class="pcard hrow" href="#${esc(i.go || "chat")}"><span class="sp"><span class="kick">${esc(i.t)}</span>${one(i)}${i.more ? `<span class="muted small">…and ${i.more} more</span>` : ""}</span>${svg("chev", 16)}</a>`).join("");
+}
+/* ---------- Profile: the card, and the page ---------- */
+function remindCard() {
+  const r = rmGet(), on = [r.daily.on ? "Daily summary at " + rmClock(r.daily.time) : "", r.prayers.on ? "Prayer times: " + RM_PRAYERS.filter(([k]) => r.prayers.which[k]).map(x => x[1]).join(", ") : ""].filter(Boolean);
+  return `<a class="card pcard" id="remind-card" href="#reminders"><span class="sp"><span class="kick">Reminders</span>
+    <span class="pl">${on.length ? esc(on.join(" · ")) : "Set a reminder to study, reflect and pray"}</span>
+    <span class="muted small">${on.length ? "Change the time, or turn them off" : "A daily summary at your time, and the prayer times. Off until you turn them on."}</span></span>${svg("chev", 18)}</a>`;
+}
+var rmClock = t => { const [h, m] = String(t).split(":").map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); };
+function viewReminders() {
+  const r = rmGet(), st = RMD.st, live = !!window.APP_PLATFORM, loc = S.profile.loc, hasLoc = loc && loc.lat != null, dev = rmDevice();
+  if (live) rmLoad();
+  /* gathered again each time the page is opened (and no more often than every twenty seconds, so a redraw does not start it over) */
+  if (!RMD.building && Date.now() - (RMD.builtAt || 0) > 20000) { RMD.building = true; RMD.builtAt = Date.now(); dailyStory().then(x => { const was = JSON.stringify((RMD.story || {}).items || null); RMD.story = x; RMD.building = false; if (route() === "reminders" && JSON.stringify(x.items) !== was) render(); }).catch(() => { RMD.building = false; }); }
+  const pd = hasLoc && window.adhan ? prayerDay(loc, 0) : null;
+  const flash = RMD.msg ? `<div class="soft" id="rm-msg"><p>${esc(RMD.msg)}</p></div>` : "";
+  const mailNote = !live ? "Email works in the published app, not in this preview." : !st ? "" : st.email ? (st.to ? `Sent to ${st.to}.` : "Sent to the email you signed in with.") : "Email is not set up on this copy of the app yet. Your choice is kept, and it begins when it is.";
+  const pushNote = !live ? "Notifications work in the published app, not in this preview." : dev === "home" ? "On an iPhone or iPad: add Entrusted to your Home Screen, open it from there, then turn this on." : dev === "no" ? "This browser cannot show notifications." : st && !st.push ? "Notifications are not set up on this copy of the app yet." : st && st.devices ? "This device is ready for notifications." : "Your device will ask you to allow notifications.";
+  return `${flash}<section class="card fcol" id="rm-daily" style="gap:4px"><p class="kick">A daily summary</p>
+    <p class="muted small" style="margin-bottom:4px">One message a day, at your time, to bring you back to what you were studying and carrying: open tasks, today’s intentions, the virtue to continue, a verse from your last reflection, where your attention has been, and your community.</p>
+    ${sw("rm-daily", "1", "Send me a daily summary", r.daily.on, r.daily.on ? "On" : "Off")}
+    ${r.daily.on ? `<label class="row" style="padding:12px 0;border-top:1px solid var(--line);align-items:center;gap:12px"><span class="sp" style="color:var(--ink);font-weight:500">At what time?<span class="muted small" style="display:block;font-weight:400">Your local time${r.tz ? " · " + esc(r.tz.replace(/_/g, " ")) : ""}</span></span><input type="time" id="rm-time" value="${esc(r.daily.time)}" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);width:auto"></label>
+    ${sw("rm-email", "1", "By email", r.daily.email, mailNote)}
+    ${sw("rm-push", "1", "As a notification on this device", r.daily.push, pushNote)}
+    ${sw("rm-detail", "1", "Show the wording of my tasks and intentions in the email", r.daily.detail, "Off: the email only says how many are waiting. A notification never shows their wording.")}
+    ${live ? `<button class="btn sec" id="rm-test" data-act="rm-test" style="margin-top:8px"${RMD.busy === "test" ? " disabled" : ""}>${RMD.busy === "test" ? "Sending…" : "Send me one now"}</button>` : ""}` : ""}</section>
+  <section class="card fcol" id="rm-story" style="gap:4px"><p class="kick">Today’s summary</p><p class="muted small">What a summary would say right now. It is gathered on your device from what is already here.</p>${storyCard(RMD.story)}</section>
+  ${typeof showPrayer === "function" && !showPrayer() ? "" : `<section class="card fcol" id="rm-prayers" style="gap:4px"><p class="kick">The daily prayers</p>
+    <p class="muted small" style="margin-bottom:4px">A notification when a prayer begins${hasLoc ? " in " + esc(placeName(loc) || "your location") : ""}, for the prayers you choose. Times follow your settings in Location and prayer.</p>
+    ${hasLoc ? `${sw("rm-prayers", "1", "Remind me at prayer times", r.prayers.on, r.prayers.on ? pushNote : "Off")}
+    ${r.prayers.on ? `${RM_PRAYERS.map(([k, name]) => { const t = pd && pd.times.find(x => x.k === k); return sw("rm-which", k, name, r.prayers.which[k], t ? "Today at " + ptime(loc, t.at) : ""); }).join("")}
+    ${sw("rm-sound", "1", "A short call when the app is open", r.prayers.sound, "Plays “Allāhu akbar” once when a prayer begins while you are in the app")}` : ""}` : `<p>Add your location first, so the prayer times are yours.</p><a class="btn sec" href="#place">Add your location</a>`}</section>`}
+  <p class="note" style="text-align:left">Reminders are an invitation, not a measure. If a day is missed, begin again: there is no arrival, only return. A notification arrives with your device’s own sound and, on a Home Screen app, a badge. A full call to prayer with the app closed, as a dedicated adhan app plays it, needs the iPhone app that is not built yet.</p>`;
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest("[data-act^=rm-]"); if (!b) return; ev.preventDefault(); const a = b.dataset.act, r = rmGet(); RMD.msg = "";
+  try {
+    if (a === "rm-daily") await rmSave(x => { x.daily.on = !r.daily.on; });
+    else if (a === "rm-email") await rmSave(x => { x.daily.email = !r.daily.email; });
+    else if (a === "rm-detail") await rmSave(x => { x.daily.detail = !r.daily.detail; });
+    else if (a === "rm-sound") await rmSave(x => { x.prayers.sound = !r.prayers.sound; });
+    else if (a === "rm-which") await rmSave(x => { x.prayers.which[b.dataset.v] = !r.prayers.which[b.dataset.v]; });
+    else if (a === "rm-push") { if (!r.daily.push) await rmPushOn(); await rmSave(x => { x.daily.push = !r.daily.push; }); }
+    else if (a === "rm-prayers") { if (!r.prayers.on && window.APP_PLATFORM) { try { await rmPushOn(); } catch (e) { RMD.msg = e.message + " Until then, the call still plays while the app is open."; } } await rmSave(x => { x.prayers.on = !r.prayers.on; }); }
+    else if (a === "rm-test") { RMD.busy = "test"; render(); await rmLeave(true); const x = await rmApi("POST", "/api/reminders/test", {}); RMD.busy = "";
+      RMD.msg = x.email || x.push ? `Sent${x.email ? " to " + (x.to || "your email") : ""}${x.email && x.push ? " and" : ""}${x.push ? " as a notification" : ""}.` : "Nothing could be sent yet: neither email nor notifications are set up on this copy of the app."; render(); }
+  } catch (e) { RMD.busy = ""; RMD.msg = (e && e.message) || "That did not work. Please try again."; render(); }
+});
+document.addEventListener("change", ev => { const t = ev.target; if (t && t.id === "rm-time" && /^\d{2}:\d{2}$/.test(t.value)) rmSave(x => { x.daily.time = t.value; }); });
+/* ---------- while the app is open: a prayer that has just begun ---------- */
+setInterval(() => {
+  if (!S.loaded) return; const r = rmGet(), loc = S.profile.loc;
+  try { if (navigator.clearAppBadge && document.visibilityState === "visible") navigator.clearAppBadge().catch(() => {}); } catch (e) {}
+  rmLeave(false);
+  if (!r.prayers.on || !loc || loc.lat == null || !window.adhan) return;
+  const d = prayerDay(loc, 0); if (!d) return; const now = Date.now();
+  for (const t of d.times) { if (!r.prayers.which[t.k]) continue; const k = t.k + "|" + d.date.toDateString(), dt = now - t.at.getTime();
+    if (dt >= 0 && dt < 90000 && !RMD.last[k]) { RMD.last[k] = 1; toast(`${t.label} · ${ptime(loc, t.at)}. It is time to pray.`);
+      if (r.prayers.sound) { try { new Audio("audio/dhikr/allahuakbar.mp3").play().catch(() => {}); } catch (e) {} } } }
+}, 20000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") rmLeave(false); });

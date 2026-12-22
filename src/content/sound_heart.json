@@ -1,0 +1,109 @@
+{
+ "note": "The expanded Sound Heart entry (SH01). Drafted by Claude on Dec 21 2026 at Ramsey's request, on top of the master sheet's entry, for Ramsey and Astra to review and move into the master. Every verse reference was checked against the Qur'an text in the app. The short explanations stay with the wording of the verses; they are a study aid, not tafsir. No hadith is cited here, because reports enter the app only through Reviewed References.",
+ "def": [
+  "A sound heart is a whole heart: turned toward God, with nothing set beside Him at its center. The Qur’an names it as the one thing that benefits a person on the Day when wealth and children cannot (26:88–89), and says of Ibrāhīm that he came to his Lord with one (37:84).",
+  "It is not a heart that never feared, never wanted or never failed. It is a heart that keeps turning back. It is formed over a lifetime through intention, action, character, repentance and repair, and it is brought to God in hope of His mercy. The forty virtues and the forty diseases are a practical selection for that work, not a score or a guarantee of salvation."
+ ],
+ "why": {
+  "title": "Why a sound heart matters",
+  "verses": ["26:88–89", "37:84"],
+  "paras": [
+   "**It is what I bring back.** Everything I build stays here. Ibrāhīm’s prayer looks to the Day when neither wealth nor children benefit anyone, except the one who comes to God with a sound heart (26:87–89). Chapter 22 of *Entrusted* puts it in one line: success is not what I built. It is the condition of the heart I bring back.",
+   "**It is where I answer to God.** The Qur’an places responsibility in the heart. God does not hold me to a slip of the tongue, but to what my heart has earned (2:225). The hearing, the sight and the heart will each be asked about (17:36), and what is within the breasts will be brought out (100:10). He knows it already (64:4).",
+   "**It is where faith arrives, or does not.** A people said, “We believe,” and were told that faith had not yet entered their hearts (49:14). Of others the Qur’an says God has written faith in their hearts (58:22) and made it beloved to them (49:7). Words on the tongue are a beginning. The heart is where they have to land.",
+   "**It is how I see.** It is not the eyes that go blind, the Qur’an says, but the hearts within the breasts (22:46). A person can have a heart and not understand with it (7:179). What I can still recognize as true, and what no longer reaches me, follows the condition of my heart.",
+   "**It is formed by what I do next.** A heart is not fixed. Each response leaves something in it. Of one people the Qur’an says that what they used to earn had covered their hearts like a stain (83:14). Of another, that their hearts tremble when God is mentioned and His verses increase them in faith (8:2). That is why an ordinary reply, a kept promise or an apology matters more than it looks. The forty virtues name what can grow. The forty diseases name what settles in when I leave it alone.",
+   "**It is whole, and that is where rest is.** *Salīm* shares a root with *salām*, peace, and *islām*, surrender, as Chapter 22 notes. God has not made two hearts in one chest (33:4). A heart pulled between many masters cannot rest. A heart gathered around One can: in the remembrance of God, hearts find rest (13:28).",
+   "**It is God’s work, and I have a part.** God comes between a person and his heart (8:24), and the faithful ask Him not to let their hearts swerve after He has guided them (3:8). I cannot manufacture a sound heart. I can respond, return and ask. The rest is His mercy."
+  ]
+ },
+ "sound_terms": {
+  "title": "The sound heart in the Qur’an",
+  "intro": "Words the Qur’an uses for a heart that is alive toward God. Tap a verse to read it in the Qur’an, line by line.",
+  "terms": [
+   {"ar": "قَلْب سَلِيم", "tr": "qalb salīm", "en": "A sound heart", "x": "Whole and unharmed. The heart Ibrāhīm brought to his Lord, and the one thing that benefits on the Day of return.", "r": ["26:89", "37:84"]},
+   {"ar": "قَلْب مُنِيب", "tr": "qalb munīb", "en": "A heart that turns back", "x": "One who feared the Most Merciful unseen and came with a heart that kept returning.", "r": ["50:33"]},
+   {"ar": "تَطْمَئِنّ", "tr": "taṭmaʾinn", "en": "At rest", "x": "Hearts settle in the remembrance of God. A heart can stay secure in faith even under pressure from outside.", "r": ["13:28", "16:106"]},
+   {"ar": "سَكِينَة", "tr": "sakīnah", "en": "Tranquility", "x": "Sent down by God into the hearts of those who believe, so that faith is added to faith.", "r": ["48:4"]},
+   {"ar": "وَجِلَتْ", "tr": "wajilat", "en": "Awe", "x": "Hearts that tremble when God is mentioned.", "r": ["8:2", "22:35"]},
+   {"ar": "تَلِين", "tr": "talīn", "en": "Softened", "x": "Skins and hearts that soften toward the remembrance of God.", "r": ["39:23"]},
+   {"ar": "تَخْشَع", "tr": "takhshaʿ", "en": "Humbled", "x": "Hearts that bow at the remembrance of God and at the truth that has come down.", "r": ["57:16"]},
+   {"ar": "يَهْدِ قَلْبَهُ", "tr": "yahdi qalbahu", "en": "Guided", "x": "No disaster strikes except by God’s leave, and whoever believes in God, He guides his heart.", "r": ["64:11"]},
+   {"ar": "تَقْوَى ٱلْقُلُوب", "tr": "taqwā al-qulūb", "en": "God-consciousness of the heart", "x": "Honoring what God has made sacred comes from the hearts’ awareness of Him.", "r": ["22:32"]},
+   {"ar": "شَرْح ٱلصَّدْر", "tr": "sharḥ al-ṣadr", "en": "An opened chest", "x": "A breast God has opened, so that a person walks in light from his Lord.", "r": ["39:22", "6:125", "94:1"]},
+   {"ar": "أَلَّفَ بَيْنَ قُلُوبِكُمْ", "tr": "allafa bayna qulūbikum", "en": "Hearts joined", "x": "God brought together hearts that all the wealth on earth could not have joined.", "r": ["3:103", "8:63"]},
+   {"ar": "رَبَطْنَا عَلَىٰ قُلُوبِهِمْ", "tr": "rabaṭnā ʿalā qulūbihim", "en": "Made firm", "x": "God steadied the hearts of the young men of the cave, and the heart of Mūsā’s mother.", "r": ["18:14", "28:10"]}
+  ]
+ },
+ "opposite": {
+  "title": "Its opposite: the diseased heart",
+  "paras": [
+   "The opposite of a sound heart is a diseased heart. The phrase is the Qur’an’s own: of some people it says that in their hearts is disease (2:10). It speaks of hearts that are stained (83:14), hardened (2:74), turned aside (61:5), heedless (18:28) and, at the far end of that road, sealed (2:7).",
+   "These are patterns a person chooses and repeats until they settle in. They are not feelings. Ordinary distress, grief, fear, a sincere question or an unwanted thought is not evidence of a diseased heart."
+  ],
+  "terms_title": "The diseased heart in the Qur’an",
+  "intro": "Words the Qur’an uses for what goes wrong in a heart. Each of the forty diseases is one way these take shape in daily life.",
+  "terms": [
+   {"ar": "مَرَض", "tr": "maraḍ", "en": "Disease", "x": "The Qur’an’s own word. In different verses it stands beside lying about faith (2:10), doubt (24:50), hidden ill will (47:29) and desire (33:32), and the Qur’an says that disease left alone increases.", "r": ["2:10", "24:50", "47:29", "33:32"]},
+   {"ar": "رَانَ", "tr": "rān", "en": "The stain", "x": "What a person keeps earning covers the heart.", "r": ["83:14"]},
+   {"ar": "قَسْوَة", "tr": "qaswah", "en": "Hardness", "x": "Hearts that became like stones, or harder. Woe is spoken to hearts hardened against the remembrance of God.", "r": ["2:74", "39:22", "57:16", "5:13"]},
+   {"ar": "زَيْغ", "tr": "zaygh", "en": "Swerving", "x": "A turning aside. When they swerved, God let their hearts swerve.", "r": ["61:5", "3:7", "3:8"]},
+   {"ar": "غَفْلَة", "tr": "ghaflah", "en": "Heedlessness", "x": "A heart made heedless of God’s remembrance, following its own desire. Hearts distracted.", "r": ["18:28", "21:3"]},
+   {"ar": "أَكِنَّة · أَقْفَال", "tr": "akinnah · aqfāl", "en": "Coverings and locks", "x": "Coverings over hearts so that they do not understand, and locks on hearts that do not ponder the Qur’an.", "r": ["6:25", "18:57", "47:24"]},
+   {"ar": "تَعْمَى ٱلْقُلُوب", "tr": "taʿmā al-qulūb", "en": "Blindness of heart", "x": "Eyes that see while the heart within the breast does not.", "r": ["22:46", "7:179"]},
+   {"ar": "نِفَاق", "tr": "nifāq", "en": "Hypocrisy", "x": "Lodged in hearts that failed God in what they promised Him and kept lying.", "r": ["9:77"]},
+   {"ar": "رَيْب", "tr": "rayb", "en": "Wavering doubt", "x": "Hearts that have doubted and go back and forth in it, looking for a way out of what is asked of them.", "r": ["9:45", "9:110"]},
+   {"ar": "غِلّ", "tr": "ghill", "en": "Rancor", "x": "Resentment toward other believers. The faithful ask God not to leave it in their hearts, and in the Garden it is removed.", "r": ["59:10", "7:43", "15:47"]},
+   {"ar": "حَمِيَّة", "tr": "ḥamiyyah", "en": "Tribal zeal", "x": "The fierce pride of the age of ignorance, set against the tranquility God sends down.", "r": ["48:26"]},
+   {"ar": "آثِمٌ قَلْبُهُ", "tr": "āthimun qalbuhu", "en": "A sinful heart", "x": "Whoever hides testimony, his heart is sinful.", "r": ["2:283"]},
+   {"ar": "خَتْم · طَبْع", "tr": "khatm · ṭabʿ", "en": "The seal", "x": "The far end of the road: a heart closed over, after belief was refused (63:3), arrogance kept (40:35) or desire made into a god (45:23).", "r": ["2:7", "63:3", "40:35", "45:23"]}
+  ]
+ },
+ "how": {
+  "title": "How a heart becomes tainted",
+  "intro": "The Qur’an does not describe a diseased heart as bad luck, or as a feeling. It describes a road, and it names the steps. Each is a response, repeated until it becomes the shape of the heart.",
+  "verses": ["83:14"],
+  "steps": [
+   {"t": "It begins with what I earn", "x": "The stain that covered their hearts was what they used to earn (83:14). Nothing arrives from outside. A response I repeat leaves a mark, and marks build up."},
+   {"t": "A turn away that I keep", "x": "When they swerved, God let their hearts swerve (61:5). The first turn is mine. What follows is the heart settling into the direction I chose."},
+   {"t": "A promise broken, a lie kept up", "x": "Hypocrisy was lodged in hearts because they failed God in what they promised Him and because they used to lie (9:77). Hearts hardened after a covenant was broken (5:13). Saying what I do not do divides the heart."},
+   {"t": "Desire in God’s place", "x": "The Qur’an asks whether we have seen the one who takes his own desire as his god (45:23), and describes a heart heedless of God’s remembrance, following its desire (18:28)."},
+   {"t": "Arrogance", "x": "God seals the heart of every arrogant tyrant (40:35), and hearts that refuse are described as arrogant (16:22). Pride closes the door from the inside."},
+   {"t": "A long time without remembrance", "x": "A long time passed over them, and their hearts hardened (57:16). No single act did it. Neglect did."},
+   {"t": "Hardship that was not allowed to humble", "x": "When affliction came they did not humble themselves. Their hearts hardened, and what they were doing was made to look good to them (6:43)."},
+   {"t": "A Book left unpondered", "x": "Do they not reflect on the Qur’an, or are there locks upon hearts (47:24)? One who is reminded of his Lord’s verses and turns away finds coverings over his heart (18:57)."},
+   {"t": "Disease left alone grows", "x": "In their hearts is disease, and it was increased (2:10). The same revelation that increases the faithful in faith adds to what the diseased heart already carries (9:124–125)."}
+  ],
+  "close": "Read in order, this is a road with a first step, and the first step is always a response. That is why the forty diseases are named: so that a pattern can be seen early, while it is still something I do and not yet the heart I have."
+ },
+ "not": {
+  "title": "What a diseased heart is not",
+  "paras": [
+   "**A troubled heart is not a diseased heart.** Ibrāhīm asked to be shown how God gives life to the dead, so that his heart would be at rest (2:260). The heart of Mūsā’s mother became empty with fear for her son, and God made it firm (28:10).",
+   "**What is forced or unintended is not what the heart earned.** One who is compelled while his heart is secure in faith is not blamed (16:106). God does not hold me to a mistake, but to what my heart intended (33:5).",
+   "**It is not mine to read in someone else.** God knows what is in hearts (48:18). I look at my own patterns. I do not name a disease in another person, and this app never tells anyone which disease they have.",
+   "Grief, fear, an unwanted thought, or an illness of body or mind: none of these establishes the state of a heart. When distress is heavy or lasting, a doctor or therapist is part of faithful care."
+  ]
+ },
+ "heal": {
+  "title": "How a heart is healed and formed",
+  "intro": "What taints a heart is a response, repeated. What heals it is also a response, repeated, with God’s help.",
+  "verses": ["57:16–17", "10:57"],
+  "steps": [
+   {"t": "Return", "x": "Turn to God, all of you, so that you may succeed (24:31). Do not despair of His mercy (39:53). The Garden is promised to one who came with a heart that kept turning back (50:33)."},
+   {"t": "Remember, and pray", "x": "Hearts find rest in the remembrance of God (13:28), and prayer is established for His remembrance (20:14)."},
+   {"t": "Read the Qur’an slowly", "x": "It calls itself a healing for what is in the breasts (10:57), and a healing and mercy for those who believe (17:82). Skins and hearts soften to it (39:23)."},
+   {"t": "Make one faithful response", "x": "Tranquility is sent into hearts so that faith is added to faith (48:4), and those who are guided are increased in guidance (47:17). A heart is formed the way it is tainted: one response at a time. This is where the forty virtues do their work."},
+   {"t": "Repair with people", "x": "The faithful ask God to leave no rancor in their hearts toward those who believe (59:10). The Prophet ﷺ is told that it was by God’s mercy that he was gentle, and that a harsh heart would have driven people away (3:159). Pardon, reconciliation and kindness are work on the heart."},
+   {"t": "Ask", "x": "Ibrāhīm asked not to be disgraced on the Day of return (26:87). Mūsā asked for his chest to be opened (20:25). The faithful ask that their hearts not swerve after guidance (3:8). A sound heart is asked for, as well as worked for."},
+   {"t": "Begin now", "x": "Has the time not come for hearts to be humbled at the remembrance of God (57:16)? The next verse answers the fear of having waited too long: know that God gives life to the earth after its death (57:17)."}
+  ],
+  "prayers_title": "Prayers for a sound heart, from the Qur’an",
+  "prayers": [
+   {"r": "3:8", "t": "For a heart that does not swerve"},
+   {"r": "59:10", "t": "For a heart free of rancor"},
+   {"r": "26:87–89", "t": "Ibrāhīm’s prayer for the Day of return"},
+   {"r": "20:25–28", "t": "Mūsā’s prayer for an opened chest"}
+  ]
+ }
+}

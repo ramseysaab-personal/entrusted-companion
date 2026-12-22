@@ -1,0 +1,82 @@
+// The reminder rules, with no server: npm run test:reminders
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { localNow, hm, dailyDue, prayerTimes, prayersDue, prayerPush, autoMethod, cleanStory, emailFor, pushFor, awayLine, daysAway } from "../../reminders/core.js";
+
+const A = (() => { const m = { exports: {} }; new Function("exports", "module", "define", fs.readFileSync(new URL("../../src/vendor/adhan.umd.min.js", import.meta.url), "utf8"))(m.exports, m, undefined); return m.exports; })();
+const CANTON = { lat: 42.3087, lng: -83.4822, cc: "US", tz: "America/Detroit", name: "Canton", admin1: "Michigan" };
+const at = s => new Date(s);
+const story = { at: at("2026-12-21T12:00:00Z").getTime(), name: "Ramsey", items: [
+  { k: "tasks", t: "Open tasks", lines: ["Call <b>Dad</b>", "Send the contract"], more: 3, go: "chat" },
+  { k: "intentions", t: "Today’s intentions", lines: ["Pray Fajr on time"], go: "chat" },
+  { k: "virtue", t: "A virtue to continue", lines: ["Gratitude (Shukr)", "I receive what I am given with thanks."], go: "virtue-4" },
+  { k: "streaks", t: "Where your attention has been", lines: ["Qur’an: 3 days in a row"], go: "streaks" },
+  { k: "secret", t: "x", lines: ["journal text"], go: "chat" }] };
+
+test("the clock at a place", () => {
+  const L = localNow("America/Detroit", at("2026-12-21T12:35:00Z"));
+  assert.equal(L.ymd, "2026-12-21"); assert.equal(L.minutes, 7 * 60 + 35); assert.match(L.long, /Monday, December 21/);
+  assert.equal(localNow("Not/AZone", at("2026-12-21T12:35:00Z")).tz, "UTC");
+  assert.equal(hm("07:30"), 450); assert.equal(hm("24:00"), null); assert.equal(hm(""), null);
+});
+test("the daily summary: off by default, once a day, from its minute for three hours", () => {
+  const on = { tz: "America/Detroit", daily: { on: true, time: "07:30" } };
+  assert.equal(dailyDue({}, null, at("2026-12-21T12:35:00Z")), null, "nothing was turned on");
+  assert.equal(dailyDue({ tz: "America/Detroit", daily: { on: false, time: "07:30" } }, null, at("2026-12-21T12:35:00Z")), null, "off");
+  assert.equal(dailyDue({ tz: "America/Detroit", daily: { on: "true", time: "07:30" } }, null, at("2026-12-21T12:35:00Z")), null, "only a real true counts");
+  assert.equal(dailyDue(on, null, at("2026-12-21T12:29:00Z")), null, "a minute early");
+  assert.equal(dailyDue(on, null, at("2026-12-21T12:30:00Z")).ymd, "2026-12-21");
+  assert.equal(dailyDue(on, null, at("2026-12-21T15:29:00Z")).ymd, "2026-12-21", "a server that woke late still sends it");
+  assert.equal(dailyDue(on, null, at("2026-12-21T15:30:00Z")), null, "but never a morning summary three hours on");
+  assert.equal(dailyDue(on, "2026-12-21", at("2026-12-21T12:31:00Z")), null, "already sent today");
+  assert.equal(dailyDue(on, "2026-12-20", at("2026-12-21T12:31:00Z")).ymd, "2026-12-21", "yesterday's does not count");
+  assert.equal(dailyDue({ tz: "Asia/Tokyo", daily: { on: true, time: "07:30" } }, null, at("2026-12-21T12:30:00Z")), null, "the member's own time zone decides");
+  assert.equal(dailyDue({ tz: "Asia/Tokyo", daily: { on: true, time: "07:30" } }, null, at("2026-12-20T22:30:00Z")).ymd, "2026-12-21");
+});
+test("prayer times on the server match the library the app uses", () => {
+  const t = prayerTimes(A, CANTON, { method: "auto" }, { faith: "muslim" }, "2026-12-21");
+  const want = new A.PrayerTimes(new A.Coordinates(CANTON.lat, CANTON.lng), new Date(2026, 11, 21), A.CalculationMethod.NorthAmerica());
+  for (const k of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) assert.equal(+t[k], +want[k], k);
+  assert.ok(t.fajr < t.dhuhr && t.dhuhr < t.asr && t.asr < t.maghrib && t.maghrib < t.isha);
+  assert.equal(autoMethod(CANTON, { faith: "muslim", branch: "shia" }), "Jafari"); assert.equal(autoMethod({ cc: "GB" }, {}), "MoonsightingCommittee"); assert.equal(autoMethod({}, {}), "MuslimWorldLeague");
+  const sh = prayerTimes(A, CANTON, {}, { faith: "muslim", branch: "shia" }, "2026-12-21"); assert.ok(+sh.maghrib > +t.maghrib, "the Jafari sunset prayer is a little later");
+  const hanafi = prayerTimes(A, CANTON, { asr: "hanafi" }, {}, "2026-12-21"); assert.ok(+hanafi.asr > +t.asr);
+  assert.equal(prayerTimes(A, { name: "nowhere" }, {}, {}, "2026-12-21"), null, "no place, no times");
+});
+test("a prayer is announced once, when it begins, and only if it was chosen", () => {
+  const t = prayerTimes(A, CANTON, {}, {}, "2026-12-21"), all = { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true };
+  assert.deepEqual(prayersDue(t, all, [], new Date(+t.fajr - 1000)), [], "not before it begins");
+  assert.deepEqual(prayersDue(t, all, [], new Date(+t.fajr + 30000)), ["fajr"]);
+  assert.deepEqual(prayersDue(t, all, ["fajr"], new Date(+t.fajr + 30000)), [], "not twice");
+  assert.deepEqual(prayersDue(t, { ...all, fajr: false }, [], new Date(+t.fajr + 30000)), [], "not one that was turned off");
+  assert.deepEqual(prayersDue(t, all, [], new Date(+t.fajr + 11 * 60000)), [], "not long after it began");
+  assert.deepEqual(prayersDue(null, all, [], new Date()), []);
+  const p = prayerPush("fajr", t.fajr, "America/Detroit", "Canton, Michigan");
+  assert.match(p.title, /^Fajr · \d{1,2}:\d{2} AM$/); assert.equal(p.body, "It is time for Fajr in Canton, Michigan."); assert.equal(p.tag, "prayer-fajr");
+});
+test("a story is cleaned before it is kept: known parts only, bounded", () => {
+  const c = cleanStory(story); assert.deepEqual(c.items.map(i => i.k), ["tasks", "intentions", "virtue", "streaks"], "an unknown part is dropped");
+  assert.equal(cleanStory({ items: "x" }), null); assert.equal(cleanStory(null), null);
+  const big = cleanStory({ items: [{ k: "tasks", t: "T".repeat(500), lines: Array(40).fill("y".repeat(900)), go: "javascript:alert(1)" }] });
+  assert.equal(big.items[0].lines.length, 8); assert.ok(big.items[0].lines[0].length <= 400); assert.ok(big.items[0].t.length <= 80); assert.equal(big.items[0].go, "", "a link that is not a screen of the app is dropped");
+});
+test("the email: the member's own words, escaped; information, not a verdict", () => {
+  const m = emailFor(story, { origin: "https://app.example", long: "Monday, December 21", away: 0 });
+  assert.equal(m.subject, "Your day with Entrusted · Monday, December 21");
+  assert.match(m.text, /^Salam, Ramsey\./); assert.match(m.text, /OPEN TASKS\n- Call <b>Dad<\/b>\n- Send the contract\n…and 3 more\./); assert.match(m.text, /https:\/\/app\.example\/#virtue-4/);
+  assert.ok(m.html.includes("Call &lt;b&gt;Dad&lt;/b&gt;") && !m.html.includes("<b>Dad</b>"), "what a member typed cannot become markup");
+  assert.ok(!m.text.includes("journal text") && !m.html.includes("journal text"));
+  assert.match(m.text, /information, not a verdict/); assert.match(m.text, /#reminders/);
+  assert.ok(!/streak.*(lose|lost|break|broke)|don.t miss|hurry|last chance/i.test(m.text), "no warning about a streak, no pressure");
+  const quiet = emailFor(story, { origin: "https://app.example", detail: false });
+  assert.ok(!quiet.text.includes("Call") && !quiet.html.includes("Send the contract") && quiet.text.includes("5 waiting for you in the app."), "the wording of tasks can be left out");
+  const back = emailFor(story, { origin: "https://app.example", away: 6 }); assert.match(back.text, /It has been 6 days since you were last here\. There is no arrival, only return\./);
+});
+test("a notification never shows the wording of a task", () => {
+  const p = pushFor(story, {});
+  assert.equal(p.title, "Salam, Ramsey."); assert.equal(p.body, "5 open tasks · 1 intention for today · Gratitude (Shukr) to continue."); assert.ok(!p.body.includes("Dad"));
+  assert.equal(pushFor({ items: [] }, { name: "Sam" }).body, "Your day with Entrusted is ready.");
+  assert.equal(pushFor(story, { away: 4 }).body, "It has been 4 days since you were last here. There is no arrival, only return.");
+  assert.equal(awayLine(1), ""); assert.equal(daysAway({ at: at("2026-12-18T12:00:00Z").getTime() }, at("2026-12-21T13:00:00Z")), 3);
+});

@@ -3,7 +3,7 @@
    YouTube recording inside the app, on that day's page, and records the day in the person's
    profile (listen.days), which the admin page shows. "Open in YouTube" sends the same spot to
    the YouTube app, for casting to a TV. */
-var YT_PLAYLIST = ""; /* the id after "list=" in the audiobook playlist's link; adds "Save the playlist" */
+var YT_PLAYLIST = "PLH7XEj_KFqRc"; /* the id after "list=" in the audiobook playlist's link; adds "Save the playlist" */
 var LSN = { day: null, at: 0, seq: 0 };
 function secs(t) { const p = String(t || "0").split(":").map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : (p[0] || 0) * 60 + (p[1] || 0); }
 const ytOut = (day, at) => YT[day] ? `https://www.youtube.com/watch?v=${YT[day]}${YT_PLAYLIST ? "&list=" + YT_PLAYLIST : ""}${at ? "&t=" + at + "s" : ""}` : "";

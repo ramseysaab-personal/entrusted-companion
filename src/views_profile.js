@@ -53,14 +53,16 @@ function secPlace() {
 }
 
 /* ---------- Profile page additions ---------- */
-function profileCards() {
+function profileCards(part) {
   const p = persona(); const loc = S.profile.loc; const pu = S.profile.purpose;
   const goals = (p.goals || []).map(g => (GOALS.find(x => x[0] === g) || [, g])[1]);
   const n = loc && loc.lat != null && showPrayer() && window.adhan ? nextPrayer(loc) : null;
-  return `<a class="card pcard" href="#about"><span class="sp"><span class="kick">About you</span>
+  const about = `<a class="card pcard" href="#about"><span class="sp"><span class="kick">About you</span>
     ${p.done || p.faith || goals.length ? `<span class="pl">${esc([faithLabel(p), goals.slice(0, 3).join(", ") + (goals.length > 3 ? "…" : "")].filter(Boolean).join(" · ") || "Your answers")}</span><span class="muted small">How your Companion responds: ${esc((LEADS.find(l => l[0] === (p.lead || "book")) || [])[1] || "")}</span>`
-      : `<span class="pl">Tell your Companion about yourself</span><span class="muted small">Your faith, why you’re here, and how you’d like responses to feel</span>`}</span>${svg("chev", 18)}</a>
-  <a class="card pcard" href="#place"><span class="sp"><span class="kick">Location and prayer</span>
+      : `<span class="pl">Tell your Companion about yourself</span><span class="muted small">Your faith, why you’re here, and how you’d like responses to feel</span>`}</span>${svg("chev", 18)}</a>`;
+  const purpose = `<a class="card pcard" href="#purpose"><span class="sp"><span class="kick">Your Entrusted identity and purpose</span>
+    ${pu && pu.statement ? `<span class="pl serif" style="font-weight:500;font-size:18px">${esc(pu.identity || "I am an entrusted servant of God.")}</span><span class="muted small">Revisit it as your season changes</span>` : `<span class="pl">Write your purpose statement</span><span class="muted small">Who you answer to, how you’ll respond, and what’s in your hands now</span>`}</span>${svg("chev", 18)}</a>`;
+  const rest = `<a class="card pcard" href="#place"><span class="sp"><span class="kick">Location and prayer</span>
     <span class="pl">${loc && loc.lat != null ? esc(placeName(loc) || "Your current location") : "Add your location"}</span>
     <span class="muted small">${n ? `Next: ${esc(n.label)} ${esc(ptime(loc, n.at))}` : "For prayer times, the Qibla, and your local time of day"}</span></span>${svg("chev", 18)}</a>
   <a class="card pcard" href="#community"><span class="sp"><span class="kick">My primary ${typeof cFull === "function" ? esc(cFull()) : "religious center"}</span>
@@ -68,9 +70,8 @@ function profileCards() {
     <span class="muted small">${S.profile.center && S.profile.center.address ? esc(S.profile.center.address) : "Its directions, programs and events, in Community"}</span></span>${svg("chev", 18)}</a>
   ${window.APP_PLATFORM && typeof QIDC !== "undefined" && QIDC.me && QIDC.me.configured ? `<a class="card pcard" href="#quranid"><span class="sp"><span class="kick">Quran.com</span>
     <span class="pl">${QIDC.me.connected ? "Connected" + (QIDC.me.name ? " as " + esc(QIDC.me.name) : "") : "Sign in with Quran ID"}</span>
-    <span class="muted small">${QIDC.me.connected ? "Your bookmarks, notes and reading place" : "Bring your bookmarks, notes and reading place"}</span></span>${svg("chev", 18)}</a>` : ""}
-  <a class="card pcard" href="#purpose"><span class="sp"><span class="kick">Your Entrusted identity and purpose</span>
-    ${pu && pu.statement ? `<span class="pl serif" style="font-weight:500;font-size:18px">${esc(pu.identity || "I am an entrusted servant of God.")}</span><span class="muted small">Revisit it as your season changes</span>` : `<span class="pl">Write your purpose statement</span><span class="muted small">Who you answer to, how you’ll respond, and what’s in your hands now</span>`}</span>${svg("chev", 18)}</a>`;
+    <span class="muted small">${QIDC.me.connected ? "Your bookmarks, notes and reading place" : "Bring your bookmarks, notes and reading place"}</span></span>${svg("chev", 18)}</a>` : ""}`;
+  return part === "about" ? about : part === "purpose" ? purpose : part === "rest" ? rest : about + purpose + rest;
 }
 
 /* ---------- About you (edit) ---------- */
