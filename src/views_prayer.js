@@ -73,11 +73,11 @@ function learnSection() {
   loadPrayer();
   const mine = myPath(); const order = pathOrder();
   const row = (h, t, why, extra = "") => `<a class="pcard" href="#${h}" style="padding:10px 0;border-top:1px solid var(--line)"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(t)}</span><span style="display:block;font-size:14px;line-height:1.45;margin-top:2px">${esc(why)}</span>${extra}</span>${svg("chev", 16)}</a>`;
-  return `<section class="card" id="learn"><p class="kick">Learn the 5 daily prayers</p>
+  return hidable("learn", "Learn the 5 daily prayers", `
     <p class="muted small" style="margin:4px 0 8px">Start here if you have never prayed, or if you want to rediscover what every movement means. Step by step, with pictures, videos and the words in Arabic, transliteration and English.</p>
     ${LEARN.map(([h, t, w]) => row(h, t, w)).join("")}
     ${order.map(P => row("learn-" + P, `How to pray · ${PATHS[P].name}`, P === "J" ? "The Twelver Shia prayer, following Ayatollah al-Sistani: washing, intention, every movement and word, to the final greeting." : "The Sunni prayer in the Hanafi school: washing, intention, every movement and word, to the final greeting.", mine === P ? `<span class="chip gold" style="min-height:22px;padding:1px 8px;font-size:12px;margin-top:4px">Your tradition</span>` : "")).join("")}
-    <div class="row" style="margin-top:10px"><button class="btn sec sp" data-act="writeprompt" data-p="A question about prayer: ">${svg("chat", 16)} Ask a question</button></div></section>`;
+    <div class="row" style="margin-top:10px"><button class="btn sec sp" data-act="writeprompt" data-p="A question about prayer: ">${svg("chat", 16)} Ask a question</button></div>`, "learn");
 }
 
 /* ---------- rendering the master content ---------- */

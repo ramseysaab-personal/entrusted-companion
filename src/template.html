@@ -346,7 +346,7 @@ table.wk{font-size:13px;min-width:420px}table.wk th,table.wk td{text-align:cente
 .wt{font-size:26px;font-weight:500;line-height:1.2;color:var(--ink)}
 input.search{width:100%;min-height:46px;border-radius:23px;border:1px solid var(--line);background:var(--surf);padding:0 18px;font-size:16px}
 /* ---- Appendix: its tabs, rows, pictures and tables ---- */
-.seg.ap4 a{padding:10px 2px;font-size:13px;min-width:0}
+.seg.ap4 a{padding:10px 4px;font-size:13px;min-width:0;flex:1 1 auto;white-space:nowrap}
 .aprow{display:flex;align-items:center;gap:12px}.aprow>svg{flex:none;color:var(--muted)}
 .apth{flex:none;width:60px;height:48px;border-radius:10px;border:1px solid var(--line);object-fit:cover;object-position:top;background:var(--ol50);display:inline-flex;align-items:center;justify-content:center;color:var(--ol800)}
 .apbody,.apwords{overflow-wrap:anywhere}.apbody a.vref,.apwords a.vref{white-space:normal;overflow-wrap:anywhere}.apbody p,.apwords p{font-size:16px;line-height:1.6}
@@ -385,6 +385,15 @@ a.daysrow.gold{background:color-mix(in srgb,var(--gold) 12%,var(--surf));border:
 .st3 .k{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--gold);margin-top:4px}
 .stdots{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}.stdots i{display:block;aspect-ratio:1;border-radius:4px;background:var(--line);max-width:22px}.stdots i.on{background:var(--ol600)}.stdots i.now{outline:2px solid var(--gold);outline-offset:1px}
 .stat{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.stat span:first-child{flex:1;color:var(--body)}.stat b{color:var(--ink);font-weight:600;text-align:right}
+/* ---- Dec 22 2026: lectures, the Prayers sections that can be put away, writing while listening, the richer disease lessons ---- */
+.lsearch{display:flex;gap:8px;align-items:stretch}.lsearch input.search{flex:1;min-width:0;width:auto}.lsearch .btn{width:auto;flex:none;min-height:46px;padding:0 18px;border-radius:23px}
+.swp[data-kind=lec]{border-radius:18px}.swp[data-kind=lec]>.swp-row{background:var(--bg)}.swp[data-kind=lec] .swp-del{border-radius:0 18px 18px 0}
+details.qs.lec summary .n{color:var(--ol800)}details.qs.lec[open] summary .n{background:var(--ol600);color:#fff}
+.sechead .kick{padding-top:7px}.sechid{padding-top:12px;padding-bottom:12px}.lsub{color:var(--ol800);margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--line)}
+.r5n{flex:none;width:22px;height:22px;border-radius:11px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;margin-top:2px}
+.mnow{display:flex;align-items:center;gap:12px;padding:10px 12px}.lplayer.mini{width:168px;flex:none;border-radius:10px}.card .mnow{border:1px solid var(--line);border-radius:14px;background:var(--ol50)}
+.btn.pu{height:auto;min-height:48px;padding:10px 16px;white-space:normal;text-align:center;line-height:1.3;gap:8px}.btn.pu svg{flex:none}
+#d-heal .rstep{gap:8px}#d-heal .pcard.hrow{align-items:flex-start}
 </style>
 
 <!--__DATA__-->
@@ -451,6 +460,7 @@ const IC = {
   scroll: '<path d="M7 3.5h10a2 2 0 012 2V19a1.5 1.5 0 01-1.5 1.5H7.5"/><path d="M7 3.5a2 2 0 00-2 2v1h4v-1a2 2 0 00-2-2z"/><path d="M9 6.5V19a1.5 1.5 0 01-3 0v-1.5h3"/><path d="M12 9h4M12 12.5h4"/>',
   back: '<path d="M15 5l-7 7 7 7"/>', send: '<path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v2.5"/>', lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>',
+  lecture: '<rect x="3" y="4.5" width="18" height="12.5" rx="2.5"/><path d="M10 8.3v4.9l4.3-2.45z"/><path d="M8 20.5h8M12 17v3.5"/>',
   play: '<path d="M8 5.5v13l11-6.5z"/>', stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>', chev: '<path d="M9 5l7 7-7 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>'
 };
 const svg = (n, s = 20, w = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -539,11 +549,11 @@ HARD VERSES: when a verse is often taken out of context (for example 4:34, the p
 VERSES IN LIFE: when they reflect on a verse, help them hear what it asks of them today, name the virtue it forms, and find one faithful response.
 QUOTES: at most one famous quote in a reply, only when it illuminates a real choice and another voice would be welcome. Use find_quote results or lines you are certain of; name the speaker and the work. The Qur'an stays primary.
 SITUATION MAP: when SITUATION MAP MATCHES are given, they are the Entrusted team's guidance for similar moments. Follow their priority first, then their virtue, remembrance and follow-up, in your own words.
-LINKS IN THE APP: when it would help, end with at most two tags on their own last line: [[virtue:N]] for an Entrusted Virtue, [[truth:N]] for one of the Seven Truths, [[page:id]] for one of the book's visuals or frameworks when seeing it would help (ids are listed under APPENDIX PAGES; when you draw on a visual, describe it from its own words), [[page:sound-heart]] for the Sound Heart, [[disease:D00]] for a lesson from the Forty Diseases of the Heart, and that one only under the rules given with that list. The app turns them into buttons; never mention or explain the tags. Do not offer or name a guided remembrance recording; the app has none right now.
+LINKS IN THE APP: when it would help, end with at most two tags on their own last line: [[virtue:N]] for an Entrusted Virtue, [[truth:N]] for one of the Seven Truths, [[page:id]] for one of the book's visuals or frameworks when seeing it would help (ids are listed under APPENDIX PAGES; when you draw on a visual, describe it from its own words), [[page:sound-heart]] for the Sound Heart, [[disease:D00]] for a lesson from the Forty Diseases of the Heart, and that one only under the rules given with that list, and [[lecture:L000]] for one recorded lecture from LECTURES THE APP CAN OPEN, only when its line plainly fits what they are facing (you have not heard it; offer it as something to listen to, never as what a speaker says). The app turns them into buttons; never mention or explain the tags. Do not offer or name a guided remembrance recording; the app has none right now.
 TONE: warm, personal, specific and calm, like a real person who cares, in plain words and short paragraphs. No preaching, flattery or hype; psychological terms only when you explain them. Arabic terms with their English meaning. Point away from the author and the app, toward God.`;
 const TRUTHS_TXT = TRUTHS.map(t => `${t.number}. ${t.title}`).join("\n");
 const CORPUS0 = `SEVEN TRUTHS:\n${TRUTHS_TXT}\n\nTHE FOUR CHAMBERS (from the book):\n${CHAMBERS}\n\nVERSES (ref | text):\n${VERSES.map(v => v.ref + " | " + v.text).join("\n")}\n\nHADITH AND SAYINGS (text | reference):\n${HADITH.map(h => h.text + " | " + h.ref + (h.paraphrase ? " (book's description)" : "")).join("\n")}\n\nTHE BOOK'S APPENDIX (the Declaration, frameworks, glossary of terms, people and sources). Use it to define any term the person asks about, in the book's own words:\n${APPENDIX}`;
-const corpus = () => CORPUS0 + (typeof apCorpus === "function" ? apCorpus() : "") + (typeof disCorpus === "function" ? disCorpus() : "") + (VIRT_TXT ? "\n\nTHE FORTY ENTRUSTED VIRTUES (number. name: definition, counterfeit, when to surface, reframe, faithful responses):\n" + VIRT_TXT : "") + (KB_TXT ? "\n\n" + KB_TXT : "");
+const corpus = () => CORPUS0 + (typeof apCorpus === "function" ? apCorpus() : "") + (typeof disCorpus === "function" ? disCorpus() : "") + (typeof lecCorpus === "function" ? lecCorpus() : "") + (VIRT_TXT ? "\n\nTHE FORTY ENTRUSTED VIRTUES (number. name: definition, counterfeit, when to surface, reframe, faithful responses):\n" + VIRT_TXT : "") + (KB_TXT ? "\n\n" + KB_TXT : "");
 function memory(exceptId) {
   const lines = S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title).slice(0, 15)
     .map(e => `- ${new Date(e.created).toDateString()}: ${e.title}${e.themes && e.themes.length ? " [" + e.themes.join(", ") + "]" : ""}${e.chamber ? " pull: " + e.chamber : ""}`);
@@ -674,7 +684,8 @@ async function searchBook(q, n = 8) {
 }
 
 /* ---------- shell ---------- */
-const TABS = [["Entrusted", "book", "book"], ["Virtues", "virtues", "leaf"], ["Chat", "chat", "chat"], ["Prayers", "remember", "bulb"], ["Qur’an", "quran", "quran"]];
+/* Lectures took the place of Virtues on the bar (Ramsey, Dec 22 2026); the virtues and diseases are tabs of the Entrusted module. */
+const TABS = [["Entrusted", "book", "book"], ["Lectures", "lectures", "lecture"], ["Chat", "chat", "chat"], ["Prayers", "remember", "bulb"], ["Qur’an", "quran", "quran"]];
 function tabsHTML(active) {
   return `<a class="side-brand" href="#chat" aria-label="Entrusted Companion"><img src="${LOGO}" alt=""><span>Entrusted</span></a>` + TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
     const onHome = label === "Chat" && route() === "chat"; const cx = label === "Chat" && !onHome && typeof ctxFor === "function" ? ctxFor(route()) : null;
@@ -698,24 +709,27 @@ function render() {
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
   /* A module's tabs sit first, right under the header (Ramsey, Dec 21 2026: "the tabs at the very top under the home icon"),
      above Continue Reading, Pick up where you left off, Pinned and the pin and save row. */
-  let segTop = ""; { const m = /^\s*<nav class="seg"[\s\S]*?<\/nav>/.exec(html); if (m) { segTop = m[0]; html = html.slice(m[0].length); } }
+  let segTop = ""; { const m = /^\s*<nav class="seg[^"]*"[\s\S]*?<\/nav>/.exec(html); if (m) { segTop = m[0]; html = html.slice(m[0].length); } }
   if (typeof markRow === "function") html = (typeof pinnedTop === "function" && r !== "remember" && !/^community/.test(r) ? pinnedTop(r) : "") + markRow(r) + html;
   if (/^quran(-read|-my)?$/.test(r) && typeof qContinue === "function") html = qContinue() + html;
   if ((r === "book" || r === "truths" || /^listen(-|$)/.test(r)) && typeof bookContinue === "function") html = bookContinue() + html;
+  if (/^lectures(-thinkers|-my)?$/.test(r) && typeof lecContinue === "function") html = lecContinue() + html;
   html = segTop + html;
   if (typeof carryPaint === "function" && S.med != null && document.getElementById("carry-sheet")) carryPaint();
   if (typeof myReflections === "function") html += myReflections(r);
   if (S.loaded && typeof pageFoot === "function") html += pageFoot(r);
   const split = isWide() && (r === "chat" || r.startsWith("entry-"));
   if (split) html = `<div class="split"><aside class="convs" aria-label="Your conversations">${convList(r)}</aside><div class="convmain">${html}</div></div>`;
-  view.classList.toggle("wide-split", split); view.classList.toggle("wide-read", /^(day-|virtue-\d|listen|study-|surah-)/.test(r));
+  view.classList.toggle("wide-split", split); view.classList.toggle("wide-read", /^(day-|virtue-\d|disease-D|listen|study-|surah-|lecture-(?!add|edit))/.test(r));
   view.innerHTML = html; wire(r); if (typeof syncPlayer === "function") syncPlayer();
   if (keep) { if (keep.f) { const el = document.getElementById(keep.f); if (el) { if (keep.v != null && "value" in el) el.value = keep.v; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } } window.scrollTo(0, keep.y); } else window.scrollTo(0, S.restoreY || 0);
   lastRoute = r;
 }
 /* Where you came from, so Back returns there (a chat, a verse, a prayer…). Tabs start a fresh trail. */
 let trail = [], navTab = false; const scrolls = {};
-document.addEventListener("click", ev => { if (ev.target.closest("#tabs a")) navTab = true; }, true);
+/* The Chat button on a screen it knows (a.ctx) is not a fresh start: Back from the new entry returns to that screen, so a
+   recording goes on playing where it was (Ramsey, Dec 22 2026). */
+document.addEventListener("click", ev => { const a = ev.target.closest("#tabs a"); if (a && !a.classList.contains("ctx")) navTab = true; }, true);
 window.addEventListener("hashchange", () => {
   if (location.hash === "#write") { if (!S.jfresh) { if (S.draftKind === "local" || S.draftKind === "give") S.draft = ""; S.draftKind = ""; if (/^\s*1\.?\s*$/.test(S.draft || "")) S.draft = ""; } S.jfresh = false; }
   const cur = route(), prev = lastRoute; S.restoreY = null;
@@ -731,8 +745,11 @@ function page(r) {
   if (r === "chat") return ["Companion", "", "Chat", viewHome()];
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
-  if (r === "book") return ["Journey", "", "Entrusted", viewBook()];
-  if (r === "listen" || r.startsWith("listen-")) return ["Journey", "", "Entrusted", viewBook()];
+  if (r === "book") return ["Entrusted", "", "Entrusted", viewBook()];
+  if (r === "listen" || r.startsWith("listen-")) return ["Entrusted", "", "Entrusted", viewBook()];
+  if (r === "lectures" || r === "lectures-thinkers" || r === "lectures-my") return ["Lectures", "", "Lectures", viewLectures(r)];
+  if (r === "lecture-add" || r.startsWith("lecture-edit-")) return ["My lecture", "#lectures-my", "Lectures", viewLectureForm(r === "lecture-add" ? "" : r.slice(13))];
+  if (r.startsWith("lecture-")) { const l = lecById(r.slice(8)); return [l ? "Lecture" : "Lectures", "#lectures" + (l && l.mine ? "-my" : l && l.mod === "thinkers" ? "-thinkers" : ""), "Lectures", viewLecture(r.slice(8))]; }
   if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
@@ -741,11 +758,11 @@ function page(r) {
   if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
   if (r.startsWith("surah-")) { const n = +r.slice(6); return [QURAN && sName(n) ? sName(n)[2] : "The Qur’an", "#quran-read", "Qur’an", viewSurah(n)]; }
   if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Journey", "#book", "Entrusted", d ? viewDay(d) : ""]; }
-  if (r === "virtues") return ["Virtues", "", "Virtues", viewVirtues()];
-  if (r === "diseases") return ["Virtues", "", "Virtues", viewDiseases()];
-  if (r === "sound-heart") return ["The Sound Heart", "#virtues", "Virtues", viewSoundHeart()];
-  if (r.startsWith("disease-")) { const d = disById(r.slice(8)); return [d ? d.en : "Diseases of the Heart", "#diseases", "Virtues", d ? viewDisease(d) : (disLoad(), `<p class="muted dots">Opening the lesson</p>`)]; }
-  if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Virtues", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
+  if (r === "virtues") return ["Entrusted", "", "Entrusted", viewVirtues()];
+  if (r === "diseases") return ["Entrusted", "", "Entrusted", viewDiseases()];
+  if (r === "sound-heart") return ["The Sound Heart", "#virtues", "Entrusted", viewSoundHeart()];
+  if (r.startsWith("disease-")) { const d = disById(r.slice(8)); return [d ? d.en : "Diseases of the Heart", "#diseases", "Entrusted", d ? viewDisease(d) : (disLoad(), `<p class="muted dots">Opening the lesson</p>`)]; }
+  if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Entrusted", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
   if (r === "remember") return ["Prayers", "", "Prayers", viewRemember()];
   if (r === "tasbih") return ["Tasbīḥ", "#remember", "Prayers", viewTasbih()];
   if (r === "learn-J" || r === "learn-H") return ["How to pray", "#remember", "Prayers", viewLearnPath(r.slice(6))];
@@ -754,7 +771,7 @@ function page(r) {
   if (r === "learn-why") return ["Why we pray", "#remember", "Prayers", viewLearnWhy()];
   if (r === "learn-niyyah") return ["Intention", "#learn-" + defPath(), "How to pray", viewLearnNiyyah()];
   if (r === "learn-words") return ["Words of prayer", "#remember", "Prayers", viewLearnWords()];
-  if (r === "truths") return ["Journey", "", "Entrusted", viewTruths()];
+  if (r === "truths") return ["Entrusted", "", "Entrusted", viewTruths()];
   if (r === "truths-listen") return ["Seven Truths", "#truths", "Entrusted", viewTruthsListen()];
   if (r === "reminders") return ["Reminders", "#profile", "", viewReminders()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];

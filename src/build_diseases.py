@@ -3,10 +3,15 @@
 
 Run from the repo root:  python3 src/build_diseases.py
 Reads two copies kept in this repository:
-  src/content/disease_lessons.json          the forty lessons, word for word from the Google Doc (import_disease_doc.py)
-  src/content/kb/knowledge_base_tabs.json   the master sheet (build_kbtabs.py): The Forty Diseases, Disease Families,
+  src/content/kb/knowledge_base_tabs.json   the master sheet (build_kbtabs.py): Disease Lessons (the forty lessons, word
+                                            for word; Ramsey, Dec 22 2026), The Forty Diseases, Disease Families,
                                             Disease Care, Virtue Disease Links, Chamber Disease Links, Sound Heart entry,
-                                            Reviewed References
+                                            Reviewed References, and Lectures to Learn (which lectures name a disease)
+  src/content/disease_lessons.json          the pages around the lessons, from the Google Doc "Study Edition 2"
+                                            (import_disease_doc.py): the opening pages, each family's introduction,
+                                            the closing prayer
+Marks in a lesson's words, as the sheet has them: {{…}} the Qur'an, [[…]] the words of the Prophet ﷺ and the Imams,
+*italic*. The app's own text drawer (rich) reads the same marks in the virtue lessons.
 The sheet's own import rules are kept (tabs "Read Me Diseases" and "App Integration"):
   * a disease is found by its ID (D01 to D40); the number 1 to 40 is only the reading order
   * a virtue and a disease are joined through Virtue Disease Links, never by sharing a number
@@ -26,7 +31,64 @@ VN = {int(r[0]): clean(r[2]) for r in T["Virtues"][1:] if r and r[0].strip().isd
 
 F40 = {r["ID"]: r for r in rows("The Forty Diseases")}
 CARE = {r["Disease ID"]: r for r in rows("Disease Care")}
-LES = {l["id"]: l for l in DOC["lessons"]}
+paras = lambda s: [clean(p) for p in str(s or "").split("\n") if p.strip()]
+# What the app never draws on (the list build_kb.py keeps; Ramsey: "No paganism anywhere in the app"). A sentence of
+# "Wider wisdom" that names one of these is left out of the app and listed when this runs, so it can be changed in the sheet.
+BANNED = re.compile(re.search(r'BANNED = re\.compile\(r"(.+)"\)', open(os.path.join(HERE, "build_kb.py"), encoding="utf-8").read()).group(1))
+LEFT_OUT = []
+def allowed(d, ps):
+    out = []
+    for p in ps:
+        keep = []
+        for sen in re.split(r"(?<=[.!?”)])\s+(?=[A-Z“])", p):
+            if BANNED.search(sen): LEFT_OUT.append((d, sen))
+            else: keep.append(sen)
+        if keep: out.append(" ".join(keep))
+    return out
+QV = {(v[0], v[1]) for v in json.load(open(os.path.join(ROOT, "public/data/quran.json"), encoding="utf-8"))["verses"]}
+BOOK = json.load(open(os.path.join(ROOT, "public/data/book.json"), encoding="utf-8"))
+BOOK_CH = {int(m.group(1)): m.group(2).strip() for m in (re.match(r"Chapter (\d+):\s*(.+)", x["c"]) for x in BOOK) if m}
+def verse_list(text):
+    """Every verse named as 20:14 or 83:1–3 in a piece of text, in order, each once."""
+    out = []
+    for m in re.finditer(r"(?<![\d:.])(\d{1,3}):(\d{1,3})(?:[–-](\d{1,3}))?(?![\d:])", text):
+        su, a, b = int(m.group(1)), int(m.group(2)), int(m.group(3) or m.group(2))
+        if (su, a) not in QV or (su, b) not in QV: continue   # a Bible reference such as Proverbs 11:1 or Acts 5:1–11
+        r = f"{su}:{a}" + (f"–{b}" if b != a else "")
+        if r not in out: out.append(r)
+    return out
+def lesson(r):
+    d = r["Disease ID"]
+    heal, support = [], ""
+    for l in paras(r["The virtues that heal it"]):
+        m = re.match(r"^#(\d+) (.+?) — (.+)$", l)
+        if m: heal.append({"n": int(m.group(1)), "name": m.group(2).strip(), "t": m.group(3).strip()})
+        else: assert l.startswith("Supporting:"), (d, l); support = l[len("Supporting:"):].strip()
+    assert [h["n"] for h in heal] and sorted(h["n"] for h in heal) == sorted(nums(r["Primary virtue IDs"])), d
+    pr = {}
+    for p in paras(r["Healing through prayer"]):
+        k, _, t = p.partition(":"); assert k in ("Remembrance", "Supplication", "In prayer"), (d, p[:40]); pr[k] = t.strip()
+    assert len(pr) == 3, d
+    r5 = [l.partition(":") for l in paras(r["Healing through life (the 5Rs)"])]
+    assert [k for k, _, _ in r5] == ["Recognize", "Receive", "Respond", "Release", "Return"], d
+    book = []
+    for l in paras(r["In the book · chapters and sections"]):
+        m = re.match(r"^Ch (\d+) · (.+?)(?: — (.+))?$", l); assert m, (d, l)
+        n = int(m.group(1)); assert n in BOOK_CH, (d, l)
+        book.append({"ch": n, "t": m.group(2).strip(), "sec": (m.group(3) or "").strip()})
+    truths = [int(re.match(r"^(\d) · ", l).group(1)) for l in paras(r["Seven Truths"])]
+    assert truths and all(1 <= t <= 7 for t in truths), d
+    refs = verse_list(r["Qur’an references"].replace(";", " ; "))
+    assert refs and len(refs) == len([x for x in r["Qur’an references"].split(";") if x.strip()]), (d, r["Qur’an references"])
+    return {"id": d, "no": int(r["#"]), "en": clean(r["English (app label)"]), "simple": clean(r["Suggested simpler name"]), "ar": clean(r["Arabic"]),
+            "family": clean(r["Family"]), "chamber": clean(r["Heart chamber"]), "voice": clean(r["In my own words"]),
+            "what": paras(r["What it is"]), "god": paras(r["What God makes clear"]), "life": paras(r["A life that shows it (prophetic stories)"]),
+            "root": paras(r["How it takes hold (root and the ego)"]), "signs": paras(r["Signs I might notice"]), "counterfeit": clean(r["The counterfeit"]),
+            "heal": heal, "healMore": support, "primary": nums(r["Primary virtue IDs"]), "support": nums(r["Supporting virtue IDs"]),
+            "pray": {"dhikr": pr["Remembrance"], "dua": pr["Supplication"], "in": pr["In prayer"], "short": clean(r["Remembrance (short)"])},
+            "r5": [[k, t.strip()] for k, _, t in r5], "wisdom": allowed(d, paras(r["Wider wisdom"])), "word": clean(r["A word of care"]), "question": clean(r["The question"]),
+            "book": book, "truths": truths, "quran": refs, "status": clean(r["Content status"])}
+LES = {r["Disease ID"]: lesson(r) for r in rows("Disease Lessons")}
 assert sorted(F40) == sorted(CARE) == sorted(LES) == ["D%02d" % i for i in range(1, 41)]
 
 # virtue ↔ disease, many to many, each with its roles (opposite, counterfeit, primary_practice, supporting_practice)
@@ -62,7 +124,13 @@ fams = []
 for r, f in zip(rows("Disease Families"), DOC["families"]):
     assert clean(r["Disease family"]) == f["name"], (r["Disease family"], f["name"])
     ids = re.findall(r"D\d\d", r["Disease IDs"]); assert len(ids) == int(r["Count"])
-    fams.append({"n": int(r["#"]), "name": f["name"], "mirror": clean(r["Mirror virtue family"]), "wrong": clean(r["What goes wrong in the heart"]), "intro": f["intro"], "ids": ids})
+    assert clean(r["Mirror virtue family"]) == f["mirror"], (r["Mirror virtue family"], f["mirror"])
+    fams.append({"n": int(r["#"]), "name": f["name"], "mirror": f["mirror"], "wrong": clean(r["What goes wrong in the heart"]), "intro": f["intro"], "ids": ids})
+
+# lectures that name a disease (the Lectures module's own list; a link for study, as with the virtues)
+LEC = {}
+for r in rows("Lectures to Learn") if "Lectures to Learn" in T else []:
+    for d in re.findall(r"D\d\d", r.get("Disease IDs", "")): LEC.setdefault(d, []).append(r["Lecture ID"])
 
 out = []
 for f in fams:
@@ -70,27 +138,27 @@ for f in fams:
         a, c, l = F40[d], CARE[d], LES[d]
         assert clean(a["App display label"]) == clean(c["App display label"]) == l["en"], (d, a["App display label"], l["en"])
         assert clean(a["Arabic"]) == l["ar"] and clean(a["Family"]) == f["name"] == l["family"] and int(a["No."]) == l["no"], d
+        assert sorted(nums(a["Primary virtue IDs"])) == sorted(l["primary"]) and clean(a["Heart chamber"]) == l["chamber"], d
         alias = clean(a["Disease"])
-        out.append({"id": d, "no": l["no"], "en": l["en"], "ar": l["ar"], "alias": alias if alias != l["en"] else "", "fam": f["n"], "chamber": clean(a["Heart chamber"]), "says": clean(a["What it says"]),
-            "voice": l["voice"], "god": l["god"], "life": l["life"], "counterfeit": l["counterfeit"], "opposite": l["opposite"], "wisdom": l["wisdom"], "practice": l["practice"], "question": l["question"],
-            "virtues": l["virtues"], "primary": nums(a["Primary virtue IDs"]), "support": nums(a["Supporting virtue IDs"]), "links": sorted(links.get(d, [])), "chambers": sorted(chm.get(d, [])),
+        x = dict(l); x.pop("family")
+        x.update({"alias": alias if alias != l["en"] else "", "fam": f["n"], "says": clean(a["What it says"]),
+            "virtues": l["primary"], "links": sorted(links.get(d, [])), "chambers": sorted(chm.get(d, [])), "lectures": LEC.get(d, []),
             "care": {"meaning": clean(c["Meaning in this module"]), "not": clean(c["Do not mistake this for disease"]), "response": clean(c["One faithful response"]), "question": clean(c["Reflection question"]),
                      "anchor": clean(c["Qur’an anchor"]), "status": clean(c["Content status"]), "attr": clean(c["Practice attribution"])},
             "refs": refs.get(d, {})})
+        out.append(x)
 assert [x["no"] for x in out] == list(range(1, 41))
 for x in out:
-    assert set(x["primary"]) <= set(VN) and set(x["support"]) <= set(VN) and set(x["virtues"]) <= set(VN), x["id"]
+    assert set(x["primary"]) <= set(VN) and set(x["support"]) <= set(VN), x["id"]
+    assert all(h["n"] in VN for h in x["heal"]), x["id"]
 
 # verses a lesson opens, so a verse in the reader can point back to the lesson (a link for study, never a verdict on a reader)
 vix = {}
-def refs_in(text):
-    for m in re.finditer(r"\[(\d{1,3}):(\d{1,3})(?:[–-](\d{1,3}))?\]\(https://quran\.com", text):
-        s, a, b = int(m.group(1)), int(m.group(2)), int(m.group(3) or m.group(2))
-        for i in range(a, min(b, a + 20) + 1): yield f"{s}:{i}"
 for x in out:
-    for k in ("god", "life"):
-        for ref in refs_in(x[k]):
-            l = vix.setdefault(ref, [])
+    for ref in x["quran"]:
+        m = re.match(r"(\d+):(\d+)(?:–(\d+))?", ref); su, a, b = int(m.group(1)), int(m.group(2)), int(m.group(3) or m.group(2))
+        for i in range(a, min(b, a + 20) + 1):
+            l = vix.setdefault(f"{su}:{i}", [])
             if x["id"] not in l: l.append(x["id"])
 
 # the Sound Heart: the entry both lists open with (legacy key 0, stable ID SH01; it is not virtue 41)
@@ -101,7 +169,6 @@ sound = {"id": "SH01", "ar": clean(s["Arabic"]), "en": clean(s["English"]), "fam
 
 # "In the book": "Ch 12 Practicing the Entrusted Virtues; Ch 22 What Is a Sound Heart?; …". A section's name is kept only when
 # the book copy (public/data/book.json) has that heading in that chapter; otherwise the chapter alone is linked.
-BOOK = json.load(open(os.path.join(ROOT, "public/data/book.json"), encoding="utf-8"))
 chs = []
 for part in sound["book"].split(";"):
     m = re.match(r"\s*Ch (\d+) (.+?)\s*$", part)
@@ -115,7 +182,6 @@ sound["chapters"] = chs
 # The expanded entry (src/content/sound_heart.json) and "Shaping the heart" for each reading day (src/content/day_hearts.json).
 # Both were written in the app's repo on Dec 21 2026 for Ramsey and Astra to review. Checked here: every verse named exists in
 # the app's Qur'an, and every disease named for a day is tied to one of that day's virtues in Virtue Disease Links.
-QV = {(v[0], v[1]) for v in json.load(open(os.path.join(ROOT, "public/data/quran.json"), encoding="utf-8"))["verses"]}
 def check_refs(node, where):
     for m in re.finditer(r"(?<![\d:])(\d{1,3}):(\d{1,3})(?:[–-](\d{1,3}))?", json.dumps(node, ensure_ascii=False)):
         su, a, b = int(m.group(1)), int(m.group(2)), int(m.group(3) or m.group(2))
@@ -129,9 +195,9 @@ for day, h in DH.items():
     for did, _ in h["diseases"]:
         tied = [v for v in vs if any(i == did and ("opposite" in r or "counterfeit" in r) for i, r in byv.get(str(v), []))]
         assert tied, f"day {day}: {did} is not the opposite or counterfeit of any of that day's virtues in Virtue Disease Links"
-data = {"edition": DOC["edition"], "sub": DOC["sub"], "before": DOC["before"], "how": DOC["how"], "days": DOC["days"], "close": DOC["close"],
+data = {"edition": DOC["edition"], "sub": DOC["sub"], "before": DOC["before"], "heals": DOC["heals"], "how": DOC["how"], "prayer": DOC["prayer"], "close": DOC["close"],
         "sound": sound, "dayHearts": DH, "families": fams, "chambers": CH, "list": out, "byVirtue": byv, "verses": vix}
-BANNED = re.compile(re.search(r'BANNED = re\.compile\(r"(.+)"\)', open(os.path.join(HERE, "build_kb.py"), encoding="utf-8").read()).group(1))
+for d, sen in LEFT_OUT: print(f"  left out of {d} (the app never draws on this): {sen}")
 hits = sorted(set(m.group(0) for m in BANNED.finditer(json.dumps(data, ensure_ascii=False))))
 if hits: raise SystemExit("Stopped: these references are not allowed in the app: " + ", ".join(hits))
 P = os.path.join(ROOT, "public/data/diseases.json")

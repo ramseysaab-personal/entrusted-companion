@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
 import { mountTafsir } from "./tafsir/server.js";
 import { mountReminders } from "./reminders/index.js";
+import { mountLectures } from "./lectures/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -455,9 +456,9 @@ app.post("/api/feedback", requireUser, async (req, res, next) => {
   const b = req.body || {};
   try {
     await q(`INSERT INTO app_feedback (user_id, entry_id, msg_t, rating, category, note, excerpt, question) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-      [req.user.id, clip(b.entryId, 100), Number.isFinite(+b.t) ? +b.t : null, b.rating === "up" ? "up" : "down", clip(b.category, 80), clip(b.note, 4000), clip(b.excerpt, 4000), clip(b.question, 2000)]);
+      [req.user.id, clip(b.entryId, 100), Number.isFinite(+b.t) ? +b.t : null, b.rating === "up" ? "up" : b.rating === "hide" ? "hide" : "down", clip(b.category, 80), clip(b.note, 4000), clip(b.excerpt, 4000), clip(b.question, 2000)]);
     res.json({ ok: true });
-    notifyFeedback(req, b); /* not awaited: a slow mail service must never hold up the person */
+    if (b.rating !== "hide") notifyFeedback(req, b); /* not awaited: a slow mail service must never hold up the person. A reason for hiding a section or removing a lecture (rating "hide") is read in the admin console; it sends no email. */
   } catch (e) { next(e); }
 });
 /* The public page for a shared conversation. Everything is escaped; nothing from the account is shown but the messages. */
@@ -652,6 +653,7 @@ admin.delete("/users/:id", async (req, res, next) => {
     if (clerk && !req.params.id.startsWith("dev_")) { try { await clerk.client.users.deleteUser(req.params.id); } catch (e) { console.warn("Clerk delete failed", e.message); } }
     await q("DELETE FROM app_users WHERE id = $1", [req.params.id]);
     await q("DELETE FROM app_book_list WHERE user_id = $1", [req.params.id]);
+    await q("DELETE FROM app_lectures WHERE user_id = $1", [req.params.id]).catch(() => {});
     userCache.delete(req.params.id); res.json({ ok: true });
   } catch (e) { next(e); }
 });
@@ -1410,6 +1412,11 @@ await mountTafsir({ app, admin, q, pool, requireUser, isAdmin, env, root: __dirn
    Off until a member turns them on in Profile → Reminders, and until the channel is set up in Replit Secrets
    (RESEND_API_KEY + REMINDER_FROM for email; VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY for notifications). See reminders/index.js. */
 try { await mountReminders(app, { q, requireUser, env, origin: publicOrigin }); } catch (e) { console.error("Reminders did not start:", e.message); }
+
+/* ---------------- Lectures a member asked to share (lectures/) ----------------
+   A member's own lecture stays on their profile. A copy comes to the server only when they ask to share it, and nobody
+   else sees it until an admin approves it in /admin.html. See lectures/index.js. */
+try { await mountLectures({ app, admin, q, requireUser, env }); } catch (e) { console.error("Lectures did not start:", e.message); }
 
 app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (/\.html$|platform\.js$|sw\.js$|version\.json$|manifest\.webmanifest$/.test(p)) res.set("Cache-Control", "no-cache"); } }));
 app.use("/api", (req, res) => res.status(404).json({ error: "not_found" }));

@@ -45,9 +45,9 @@ async function rmPushOn() {
 /* ---------- the daily summary, composed from what is already on this device ---------- */
 async function dailyStory() {
   const p = S.profile || {}, items = [];
-  /* Entrusted recommendations lead. The first line says what the member wrote about (p: 1, so it can be left out of an email);
+  /* Entrusted Coaching leads (it was named Entrusted recommendations until Dec 22 2026). The first line says what the member wrote about (p: 1, so it can be left out of an email);
      a crisis is never summarised, and nothing is sent about it. */
-  try { const r = entrustedRecs(); if (!r.care) items.push({ k: "recs", t: "Entrusted recommendations", lines: [r.where, r.idea, ...r.acts.slice(0, 3).map(a => a.title)].filter(Boolean), p: r.where ? 1 : 0, go: "chat" }); } catch (e) {}
+  try { const r = entrustedRecs(), pu = pickUp()[0]; if (!r.care) items.push({ k: "recs", t: "Entrusted Coaching", lines: [r.where, r.idea, pu ? "Pick up where you left off: " + pu.title : "", ...r.acts.slice(0, 3).map(a => a.title)].filter(Boolean), p: r.where ? 1 : 0, go: "chat" }); } catch (e) {}
   const tasks = []; for (const e of S.entries || []) (e.tasks || []).forEach(t => { if (!t.done && t.text) tasks.push(t.text); });
   if (tasks.length) items.push({ k: "tasks", t: "Open tasks", lines: tasks.slice(0, 6), more: Math.max(0, tasks.length - 6), go: "chat" });
   const ints = (S.intentions || []).filter(i => i.status === "open" && i.due <= today()).sort((a, b) => a.created - b.created).map(i => i.text).filter(Boolean);
@@ -101,16 +101,16 @@ function viewReminders() {
   const mailNote = !live ? "Email works in the published app, not in this preview." : !st ? "" : st.email ? (st.to ? `Sent to ${st.to}.` : "Sent to the email you signed in with.") : "Email is not set up on this copy of the app yet. Your choice is kept, and it begins when it is.";
   const pushNote = !live ? "Notifications work in the published app, not in this preview." : dev === "home" ? "On an iPhone or iPad: add Entrusted to your Home Screen, open it from there, then turn this on." : dev === "no" ? "This browser cannot show notifications." : st && !st.push ? "Notifications are not set up on this copy of the app yet." : st && st.devices ? "This device is ready for notifications." : "Your device will ask you to allow notifications.";
   return `${flash}<section class="card fcol" id="rm-daily" style="gap:4px"><p class="kick">Today’s Insights and Activities · a daily message</p>
-    <p class="muted small" style="margin-bottom:4px">One message a day, at your time, to bring you back to what you were studying and carrying: your Entrusted recommendations, open tasks, today’s intentions, the virtue to continue, a verse from your last reflection, where your attention has been, and your community.</p>
+    <p class="muted small" style="margin-bottom:4px">One message a day, at your time, to bring you back to what you were studying and carrying: your Entrusted Coaching, open tasks, today’s intentions, the virtue to continue, a verse from your last reflection, where your attention has been, and your community.</p>
     ${sw("rm-daily", "1", "Send me a daily summary", r.daily.on, r.daily.on ? "On" : "Off")}
     ${r.daily.on ? `<label class="row" style="padding:12px 0;border-top:1px solid var(--line);align-items:center;gap:12px"><span class="sp" style="color:var(--ink);font-weight:500">At what time?<span class="muted small" style="display:block;font-weight:400">Your local time${r.tz ? " · " + esc(r.tz.replace(/_/g, " ")) : ""}</span></span><input type="time" id="rm-time" value="${esc(r.daily.time)}" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);width:auto"></label>
     ${sw("rm-email", "1", "By email", r.daily.email, mailNote)}
     ${sw("rm-push", "1", "As a notification on this device", r.daily.push, pushNote)}
     ${sw("rm-detail", "1", "Show the wording of my tasks and intentions in the email", r.daily.detail, "Off: the email only says how many are waiting, and leaves out what your reflections were about. A notification never shows their wording.")}
     ${live ? `<button class="btn sec" id="rm-test" data-act="rm-test" style="margin-top:8px"${RMD.busy === "test" ? " disabled" : ""}>${RMD.busy === "test" ? "Sending…" : "Send me one now"}</button>` : ""}` : ""}</section>
-  <section class="card fcol recs" id="rm-recs" style="gap:8px"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("heart", 14)} Entrusted recommendations</p>${recBlock(entrustedRecs(), 8)}
+  <section class="card fcol recs" id="rm-recs" style="gap:8px"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("heart", 14)} Entrusted Coaching</p>${pickUpBlock()}${recBlock(entrustedRecs(), 8)}
     <p class="muted small">Drawn from your last entries and what you opened, on your device. A reflection for you to weigh, not a verdict on your heart.</p></section>
-  <section class="card fcol" id="rm-story" style="gap:4px"><p class="kick">Today’s Insights and Activities</p><p class="muted small">What your daily message would carry right now, after the recommendations. It is gathered on your device from what is already here.</p>${storyCard(RMD.story)}</section>
+  <section class="card fcol" id="rm-story" style="gap:4px"><p class="kick">Today’s Insights and Activities</p><p class="muted small">What your daily message would carry right now, after the coaching. It is gathered on your device from what is already here.</p>${storyCard(RMD.story)}</section>
   ${typeof showPrayer === "function" && !showPrayer() ? "" : `<section class="card fcol" id="rm-prayers" style="gap:4px"><p class="kick">The daily prayers</p>
     <p class="muted small" style="margin-bottom:4px">A notification when a prayer begins${hasLoc ? " in " + esc(placeName(loc) || "your location") : ""}, for the prayers you choose. Times follow your settings in Location and prayer.</p>
     ${hasLoc ? `${sw("rm-prayers", "1", "Remind me at prayer times", r.prayers.on, r.prayers.on ? pushNote : "Off")}
@@ -146,7 +146,7 @@ setInterval(() => {
 }, 20000);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") rmLeave(false); });
 
-/* ================= Entrusted recommendations (Ramsey, Dec 21 2026, late) =================
+/* ================= Entrusted Coaching (Ramsey, Dec 21 2026, late; named Entrusted recommendations until Dec 22) =================
    "I see this as becoming almost a life coach… an assessment on where they are at and an idea on how they can
     reengage with God. For now, let's keep this a prototype… reflecting back on something from the last few chat entries."
    A prototype with no AI call: it reads what is already on the device. From the member's last few entries it takes the
@@ -198,6 +198,48 @@ function entrustedRecs() {
   const bd = p.bplace && DAYS.find(d => d.day === +p.bplace.day); if (bd) acts.push({ k: "book", icon: "book", title: `Continue Day ${bd.day} · ${bd.title}`, sub: "The book Entrusted", href: "#day-" + bd.day });
   return { where: w.join(" "), idea, acts, v };
 }
+/* ---------- pick up where you left off: whatever was opened or played last, anywhere in the app (Ramsey, Dec 22 2026) ----------
+   "Include in that list, pick up where you left off (and that can be a lecture, virtue, disease, quran study, book day
+    reading, truth, prayer, etc). Bring that to the top of the coaching. The idea is to have the coach allow you to continue
+    on your journey and stay engaged."
+   The newest of: the screens opened (profile.lasts, kept by lastNote as study screens are opened), the place in the audiobook
+   (bplace), in a lecture (lplace) and in the Qur'an (qplace). The first is the green button; up to two more follow, each of
+   a different kind. It is a way back in, never a list of what is unfinished. */
+var LAST_RX = /^(day-\d+|virtue-\d+|disease-D\d\d|sound-heart|study-\d+|truth-\d|truths-listen|pl-[\w-]+|pg-\w+|tasbih|learn-\w+|pray-[JH]|lecture-(?!add$|edit-)[\w-]+)$/;
+function lastNote(r) {
+  if (!S.loaded || !LAST_RX.test(r)) return; const now = Date.now(), ls = (S.profile.lasts || []);
+  if (ls[0] && ls[0].r === r && now - ls[0].at < 60e3) return;
+  Store.saveProfile({ lasts: [{ r, at: now }].concat(ls.filter(x => x.r !== r)).slice(0, 8) });
+}
+function pickUp() {
+  const p = S.profile || {}, out = [], kindOf = r => (/^lecture-/.test(r) ? "Lecture" : /^(day-)/.test(r) ? "The book" : /^(truth)/.test(r) ? "Seven Truths" : /^virtue-/.test(r) ? "Virtue" : /^(disease-|sound-heart)/.test(r) ? "Diseases of the Heart" : /^study-/.test(r) ? "Qur’an study" : "Prayer");
+  const icon = { Lecture: "lecture", "The book": "book", "Seven Truths": "scroll", Virtue: "leaf", "Diseases of the Heart": "pulse", "Qur’an study": "quran", "Qur’an": "quran", Prayer: "bulb" };
+  for (const x of p.lasts || []) {
+    const mk = typeof markFor === "function" ? markFor(x.r) : null, lab = mk ? mk.label : x.r === "truths-listen" ? "The Seven Truths and Declaration · the recording" : "";
+    if (lab) out.push({ at: x.at, kind: kindOf(x.r), title: lab, href: "#" + x.r, r: x.r });
+  }
+  const bp = p.bplace, bd = bp && DAYS.find(d => d.day === +bp.day);
+  if (bd) { const sg = bp.t > 0 && typeof bkSeg === "function" ? bkSeg(bd, bp.t) : null, o = out.find(x => x.r === "day-" + bd.day);
+    const it = { at: Math.max(bp.at || 0, o ? o.at : 0), kind: "The book", title: `Day ${bd.day} · ${bd.title}${sg ? " · " + sg.title : ""}${bp.t > 0 ? " · " + bkClock(bp.t) : ""}`, href: "#day-" + bd.day, r: "day-" + bd.day, attrs: bp.t > 0 ? ` data-act="listen-at" data-d="${bd.day}" data-t="${bp.t}"` : "" };
+    if (o) Object.assign(o, it); else out.push(it); }
+  const lp = p.lplace, ll = lp && typeof lecById === "function" ? lecById(lp.id) : null;
+  if (ll && !(p.lhide || {})[ll.id]) { const o = out.find(x => x.r === "lecture-" + ll.id), it = { at: Math.max(lp.at || 0, o ? o.at : 0), kind: "Lecture", title: `${ll.title}${lp.t > 0 ? " · " + mmss(lp.t) : ""}`, href: "#lecture-" + ll.id, r: "lecture-" + ll.id, attrs: ` data-act="lec-resume" data-id="${esc(ll.id)}" data-t="${lp.t || 0}"` };
+    if (o) Object.assign(o, it); else out.push(it); }
+  const qp = typeof qPlaceOf === "function" ? qPlaceOf() : p.qplace;
+  if (qp && qp.s) out.push({ at: typeof qp.at === "number" ? qp.at : Date.parse(qp.at || "") || 0, kind: "Qur’an", title: `${typeof vName === "function" ? vName(qp.s) : "Surah " + qp.s} ${qp.s}:${qp.a || 1}`, href: "#surah-" + qp.s, r: "surah-" + qp.s, attrs: ` data-act="goverse" data-r="${qp.s}:${qp.a || 1}"` });
+  out.sort((a, b) => b.at - a.at);
+  const kinds = new Set(), pick = [];
+  for (const x of out) { if (!x.at || kinds.has(x.kind)) continue; kinds.add(x.kind); pick.push({ ...x, icon: icon[x.kind] || "play" }); if (pick.length === 3) break; }
+  return pick;
+}
+function pickUpBlock() {
+  const ps = pickUp(); if (!ps.length) return "";
+  const ago = t => { const d = Math.floor((Date.now() - t) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"; }, a = ps[0];
+  return `<div class="fcol" id="rec-pickup" style="gap:6px"><p class="rk2">Pick up where you left off</p>
+    <a class="btn pu" href="${esc(a.href)}"${a.attrs || ""}>${svg(a.icon, 16)} <span>${esc(a.title)}</span></a>
+    <p class="muted small">${esc(a.kind)} · you were last here ${ago(a.at)}.</p>
+    ${ps.slice(1).map(x => `<a class="pcard hrow" href="${esc(x.href)}"${x.attrs || ""} data-rk="pick"><span style="color:var(--ol600)">${svg(x.icon, 18)}</span><span class="sp"><span class="pl">${esc(x.title)}</span><span class="muted small">${esc(x.kind)} · ${ago(x.at)}</span></span>${svg("chev", 16)}</a>`).join("")}</div>`;
+}
 var recRow = a => a.prompt != null
   ? `<button class="pcard hrow" data-act="writeprompt" data-p="${esc(a.prompt)}" data-rk="${a.k}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;font:inherit;text-align:left;cursor:pointer"><span style="color:var(--ol600)">${svg(a.icon, 18)}</span><span class="sp"><span class="pl">${esc(a.title)}</span><span class="muted small">${esc(a.sub)}</span></span>${svg("chev", 16)}</button>`
   : `<a class="pcard hrow" href="${esc(a.href)}" data-rk="${a.k}"><span style="color:var(--ol600)">${svg(a.icon, 18)}</span><span class="sp"><span class="pl">${esc(a.title)}</span><span class="muted small">${esc(a.sub)}</span></span>${svg("chev", 16)}</a>`;
@@ -211,7 +253,9 @@ function homeRecs() {
   if (!S.loaded || (S.profile || {}).recHide === today() || (typeof welcomeNeeded === "function" && welcomeNeeded())) return "";
   if (typeof DIS !== "undefined" && !DIS && typeof disLoad === "function") disLoad();
   const r = entrustedRecs();
-  return `<section class="card fcol recs" id="home-recs" style="gap:8px" aria-label="Entrusted recommendations"><div class="row" style="align-items:center"><p class="kick sp" style="display:flex;align-items:center;gap:6px">${svg("heart", 14)} Entrusted recommendations</p><button class="mini" data-act="rec-hide" aria-label="Hide the recommendations for today">Hide today</button></div>
+  if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad();
+  return `<section class="card fcol recs" id="home-recs" style="gap:8px" aria-label="Entrusted Coaching"><div class="row" style="align-items:center"><p class="kick sp" style="display:flex;align-items:center;gap:6px">${svg("heart", 14)} Entrusted Coaching</p><button class="mini" data-act="rec-hide" aria-label="Hide the coaching for today">Hide today</button></div>
+    ${r.care ? "" : pickUpBlock()}
     ${recBlock(r, 4)}
     <div class="row" style="align-items:center;margin-top:2px"><a class="vref small sp" href="#reminders">Today’s insights and activities</a></div>
     <p class="muted small">Drawn from your last entries and what you opened. A reflection for you to weigh, not a verdict on your heart.</p></section>`;

@@ -166,10 +166,14 @@
     };
     return q;
   }
+  /* Writes to the same document are sent one after another, in the order they were made. The app writes a whole document
+     each time (the profile above all), often several times in a moment: sent side by side, an older copy could reach the
+     server last and undo the newer one. Each write still carries the document as it was when the write was asked for. */
+  const writing = {};
   function docRef(coll, id) {
     return {
       async get() { const j = await api("GET", `/api/docs/${coll}/${encodeURIComponent(id)}`); return { exists: j.exists, data: () => j.data }; },
-      async set(data) { await api("PUT", `/api/docs/${coll}/${encodeURIComponent(id)}`, { data }); },
+      set(data) { const k = coll + "/" + id, body = { data: JSON.parse(JSON.stringify(data)) }, p = (writing[k] || Promise.resolve()).catch(() => {}).then(() => api("PUT", `/api/docs/${coll}/${encodeURIComponent(id)}`, body)); writing[k] = p; p.finally(() => { if (writing[k] === p) delete writing[k]; }).catch(() => {}); return p.then(() => {}); },
       async delete() { await api("DELETE", `/api/docs/${coll}/${encodeURIComponent(id)}`); },
       collection: name => collRef(name),
     };

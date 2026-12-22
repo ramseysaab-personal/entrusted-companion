@@ -55,6 +55,7 @@ function viewWrite() {
   return `<div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p>${S.draftKind === "tasks" ? `<span class="chip gold">${svg("check", 13, 2.4)} Tasks</span>` : S.draftKind === "local" ? `<span class="chip gold">${svg("people", 13)} Community</span>` : S.draftKind === "give" ? `<span class="chip gold">${svg("heart", 13)} Giving</span>` : `<button class="chip${S.draftKind === "journal" ? " gold" : " out"}" data-act="kind-journal" aria-pressed="${S.draftKind === "journal" ? "true" : "false"}">${S.draftKind === "journal" ? svg("check", 13, 2.4) : svg("edit", 13)} Journal entry</button>`}</div>
 ${S.draftKind === "journal" ? `<p class="muted small">Start with your day. Gratitude, self-awareness, character and your tasks follow, one step at a time.</p>` : ""}
 ${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
+${typeof writeMedia === "function" ? writeMedia() : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
 <label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">${S.draftKind === "tasks" ? "What do you need to do?" : S.draftKind === "local" ? "What are you looking for near you?" : S.draftKind === "give" ? "Where would you like to give?" : "What’s on your mind and heart today?"}</label>
 ${S.draftKind === "local" ? `<p class="muted small">Change the question in any way you like, then send it. The answer comes from a search of the web, with a map and the details of each place.</p>` : ""}
@@ -113,6 +114,7 @@ function viewEntry(e) {
   return `${sessionNotes(e)}${e.kind === "identity" ? identityHeader(e) : `<article class="card" style="display:flex;flex-direction:column;gap:8px">
   <div class="row" style="align-items:center;gap:6px"><p class="note sp" style="text-align:left">${esc(new Date(e.created).toLocaleDateString(undefined, { month: "short", day: "numeric" }))} · ${esc(fmtTime(e.created))}${e.archived ? " · Archived" : ""}</p>${entryIcons(e)}<button class="ib sm" data-act="c-more" data-id="${e.id}" aria-label="Rename, file, share, archive or delete this chat">${svg("dots", 18)}</button></div>
   ${ctxBack(e)}
+  ${typeof entryMedia === "function" ? entryMedia(e) : ""}
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   ${entryBody(e)}
   ${photoStrip(e)}
@@ -367,6 +369,8 @@ function viewProfile() {
 /* ---------- events ---------- */
 function wire(r) {
   wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r); if (typeof wireDiseases === "function") wireDiseases(r);
+  if (typeof wireLectures === "function") wireLectures(r);
+  if (typeof lastNote === "function") lastNote(r);
   if (typeof wireCommunity === "function") { if (/^community(-|$)/.test(r)) wireCommunity(); else commLoad(); }
   if (typeof wireCenters === "function") wireCenters(r);
   if (typeof wireQuranId === "function") wireQuranId(r);
@@ -402,7 +406,7 @@ document.addEventListener("click", async ev => {
       S.saving = true; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = true; b.setAttribute("aria-busy", "true"); });
       try {
       if (S.listening && S.dict) { try { await S.dict.stop(); } catch (x) {} }
-      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [] } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : {}) };
+      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [], ...(S.wctx.go ? { go: S.wctx.go } : {}), ...(typeof mediaKeep === "function" && mediaKeep() ? { media: mediaKeep() } : {}) } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : {}) };
       if (PHOTO.pending.length) { S.draft = text; const ps = await photoSave(en.id); if (ps.length) en.photos = ps; }
       if (S.draftFolder && fGet(S.draftFolder)) { en.folder = S.draftFolder; en.filedAt = Date.now(); } S.draftFolder = "";
       S.wctx = null; S.draftKind = "";

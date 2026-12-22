@@ -16,7 +16,7 @@ const vapid = webpush.generateVAPIDKeys(), dev = crypto.createECDH("prime256v1")
 const open = m => JSON.parse(ece.decrypt(m.body, { version: "aes128gcm", privateKey: dev, authSecret: b64(auth) }).toString());
 const srv = spawn("node", [new URL("../../server.js", import.meta.url).pathname], { env: { ...process.env, DATABASE_URL: "postgres://ec:ec@127.0.0.1:5433/ectest", PORT: "8796", DEV_AUTH: "1", REMINDERS_OFF: "1", REMINDER_TICK_KEY: "tick",
   VAPID_PUBLIC_KEY: vapid.publicKey, VAPID_PRIVATE_KEY: vapid.privateKey, VAPID_SUBJECT: "mailto:test@example.com", NODE_TLS_REJECT_UNAUTHORIZED: "0", NODE_NO_WARNINGS: "1" }, stdio: "ignore" });
-const B = "http://127.0.0.1:8796", U = "push-a@example.com";
+const B = "http://127.0.0.1:8796", U = `push-${Date.now().toString(36)}@example.com`; /* a member of its own each run: what was already sent for a day is remembered, so a second run as the same member found nothing due (Dec 22) */
 const call = async (path, method = "GET", body, h = {}) => { const r = await fetch(B + path, { method, headers: { "content-type": "application/json", "x-dev-user": U, ...h }, body: body ? JSON.stringify(body) : undefined }); return [r.status, await r.json().catch(() => ({}))]; };
 try {
   for (let i = 0; i < 40; i++) { try { if ((await fetch(B + "/healthz")).ok) break; } catch (e) {} await new Promise(r => setTimeout(r, 300)); }

@@ -1,7 +1,9 @@
 /* ================= The Qur'an module: study guide, reading, recitation; Book tabs; smart Chat ================= */
 
-var seg = (items, cur) => `<nav class="seg" aria-label="Sections">${items.map(([h, l]) => `<a href="#${h}"${h === cur ? ' aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</nav>`;
-var BOOK_SEG = cur => seg([["book", "Study Guide and Audiobook"], ["truths", "Seven Truths"]], cur);
+var seg = (items, cur, cls) => `<nav class="seg${cls ? " " + cls : ""}" aria-label="Sections">${items.map(([h, l]) => `<a href="#${h}"${h === cur ? ' aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</nav>`;
+/* The Entrusted module holds four tabs since Dec 22 2026 (Ramsey: "Study Guide, Seven Truths, Virtues, Diseases"): the book's
+   study guide and audiobook, the Seven Truths, the forty virtues and the forty diseases of the heart. Virtues left the bottom bar. */
+var BOOK_SEG = cur => seg([["book", "Study Guide"], ["truths", "Seven Truths"], ["virtues", "Virtues"], ["diseases", "Diseases"]], cur, "ap4");
 var QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read/Listen"], ["quran-my", "My Qur’an"]], cur);
 var studyBySurah = n => KB && KB.study.find(x => x.surah === n);
 var firstSentences = (t, n = 2) => (String(t || "").match(/[^.!?]+[.!?]+["”’)]*\s*/g) || [t]).slice(0, n).join("").trim();
@@ -193,7 +195,7 @@ function qBar() {
 /* ---------- smart Chat: the center button knows where you are ---------- */
 function ctxFor(r) {
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => x.n === +r.slice(7)); if (v) return { kind: "virtue", n: v.n, label: `Virtue ${v.n} · ${v.en} · ${v.ar}`, text: v.def, prompts: [`Where ${v.en.toLowerCase()} showed up in my day: `, `Where I’m struggling to live ${v.en.toLowerCase()}: `, `A question about ${v.en.toLowerCase()}: `] }; }
-  if (r.startsWith("disease-") && typeof disById === "function") { const d = disById(r.slice(8)); if (d) return { kind: "disease", n: d.id, label: `Diseases of the Heart · ${d.no} · ${d.en} · ${d.ar}`, text: d.care.meaning + " Not this: " + d.care.not, prompts: ["A moment when I recognized this in myself: ", `My question about ${d.en.toLowerCase()}: `, d.question + " "] }; }
+  if (r.startsWith("disease-") && typeof disById === "function") { const d = disById(r.slice(8)); if (d) return { kind: "disease", n: d.id, label: `Diseases of the Heart · ${d.no} · ${d.en} · ${d.ar}`, text: d.care.meaning + " A word of care: " + d.word, prompts: ["A moment when I recognized this in myself: ", `My question about ${d.en.toLowerCase()}: `, d.question + " "] }; }
   if (r === "sound-heart" && typeof DIS !== "undefined" && DIS) return { kind: "sound", label: "The Sound Heart · Qalb salīm", text: DIS.sound.def, prompts: ["One moment from today, and the heart I brought to it: ", "A question about the sound heart: ", DIS.sound.question + " "] };
   if (r === "diseases") return { kind: "sound", label: "The Forty Diseases of the Heart", text: "", prompts: ["A pattern I want to look at honestly: ", "A question about the diseases of the heart: "] };
   if (r.startsWith("truth-")) { const t = TRUTHS.find(x => +x.number === +r.slice(6)); if (t) return { kind: "truth", n: +t.number, label: `Truth ${t.number} · ${t.title}`, text: t.subtitle, prompts: [`Where I lived “${t.title}” today: `, "Where I drifted from it: ", "Help me understand this truth: "] }; }
@@ -204,7 +206,8 @@ function ctxFor(r) {
   if (/^(learn|pray)-/.test(r)) { const P = r.endsWith("-J") ? "J" : r.endsWith("-H") ? "H" : ""; return { kind: "prayer", label: P ? `Learning to pray · ${PATHS[P].name}` : "Learning to pray", text: "", prompts: ["A question about prayer: ", "Something I don’t understand about prayer: ", "After praying today, I noticed "] }; }
   if (r.startsWith("ap-") && typeof apCtx === "function") return apCtx(r.slice(3));
   if (r === "book" || r === "truths") return { kind: "book", label: "The book Entrusted", text: "", prompts: ["What does the book say about ", "A part of the book that stayed with me: "] };
-  return null;
+  if (r === "virtues") return { kind: "virtue", label: "The Forty Entrusted Virtues", text: "", prompts: ["A virtue I want to grow in: ", "A question about the virtues: "] };
+  return typeof ctxMore === "function" ? ctxMore(r) : null; /* the screens that play something, and the lectures (views_media.js) */
 }
 function verseCtx(s, a) {
   const v = QURAN && QURAN.map.get(s + ":" + a); const ix = KB && KB.vindex[s + ":" + a];
@@ -222,6 +225,8 @@ function ctxLine(e) {
   if (c.kind === "study" || c.kind === "surah") s += " Ground your reply in this surah.";
   if (c.kind === "disease") s += " This is a lesson from the Forty Diseases of the Heart, which the person opened to examine their own choices. Listen first. Never tell them they have this disease and never classify their heart; a feeling, a fear, grief, an unwanted thought or a diagnosis is not a spiritual fault. Help them see what they are choosing to feed, offer the virtues that answer it, and one proportionate faithful response, with repair where harm was done. If there is any sign of danger, abuse, addiction, disordered eating or persistent distress, safety and qualified human help come first.";
   if (c.kind === "sound") s += " They are reflecting on the sound heart (qalb salīm, Qur’an 26:88–89): the heart turned faithfully toward God, formed through intention, action, repentance and repair. It is not a score and nobody can certify it; speak of it as a hope carried by God’s mercy.";
+  if (c.kind === "lecture" && c.n) s += " This is a recorded lecture. You have not heard it: you know only the description above, which the Entrusted team wrote. Never put words in the speaker's mouth or say what the lecture 'says' beyond that description; if you need more, ask what they heard. Help them connect what they heard to the Qur'an, to the virtue it forms and to one faithful response.";
+  if (c.media) s += `\nThey are listening as they write${c.media.t ? ` (about ${mmss(c.media.t)} into “${String(c.media.title || "").slice(0, 80)}”)` : ""}. You cannot hear it. Answer what they ask or noticed, briefly enough that they can return to listening, and invite them to keep noting what they hear.`;
   if (e.notes && e.notes.length) s += "\nThey are listening to a recitation and keeping a notepad. Their notes so far (time in the recording, verse if marked): " + e.notes.slice(-12).map(m => `[${mmss(m.t)}${m.a ? ", " + e.session + ":" + m.a : ""}] ${m.text}`).join(" | ") + "\nIf they mark a verse, use get_verses for its exact text. Keep replies short; they want to return to listening.";
   return s;
 }
@@ -240,17 +245,28 @@ var OPENING = { yt: "k6OeZUYOI_Q", virtue: 8, truth: 1,
   prompt: "After listening to al-Fātiḥah and the Quls, what I want to seek God’s guidance and protection for today: " };
 /* Every prayer, passage and guided sitting opens on a screen of its own (#pl-<id>, #pg-<id>), so it can be
    saved for later, filed in a folder and pinned to the top of Prayers. */
+/* Surahs to return to (the master sheet's tab "Surahs to Return To", built by src/build_surahs.py): seven have an entry of
+   their own here since Dec 22 2026 (#pl-s18 …), and the rows for entries that were already here add their words to them. */
+var SURAHS = J("d-surahs");
+function surahEntry(sr) {
+  const eng = sr.vids.map(v => (String(v.name).match(/\(([^)]+)\)/) || [])[1]).filter(Boolean);
+  const title = sr.name + (eng.length ? " · " + eng.join(" and ") : "");
+  return { id: sr.id, name: sr.full, title, short: sr.name, why: sr.when.replace(/[.;]\s*$/, "") + ".", ar: sr.ar, x: { name: title, yt: sr.vids[0].yt, virtue: sr.virtues[0] }, vk: "S:" + sr.vids[0].surah, t: sr.vids[0].t || 0, feat: "surah", sr, grp: "surah" };
+}
 function listenItems() {
   if (!KB) return []; const plain = n => DUA_PLAIN[n] || [n, ""];
   const mk = (id, x, vk, t, extra) => ({ id, name: x.name, title: plain(x.name)[0], short: plain(x.name)[0].split(" · ")[0], why: plain(x.name)[1], ar: x.ar, x, vk, t: t || 0, ...extra });
   const first = KB.duas.filter(d => /Kurs/.test(d.name)), rest = KB.duas.filter(d => !/Kurs/.test(d.name));
-  return [...first.map(d => mk(d.id, d, d.id, d.t)), mk("opening", OPENING, "F:" + OPENING.name, 0, { feat: "opening" }), mk("rahman", RAHMAN, "F:" + RAHMAN.name, 0, { feat: "rahman" }), ...rest.map(d => mk(d.id, d, d.id, d.t)), ...(typeof CLOSING !== "undefined" ? [mk("closing", CLOSING, "rec-prayer", 0, { feat: "closing" })] : [])];
+  return [...first.map(d => mk(d.id, d, d.id, d.t)), mk("opening", OPENING, "F:" + OPENING.name, 0, { feat: "opening" }), mk("rahman", RAHMAN, "F:" + RAHMAN.name, 0, { feat: "rahman" }),
+    ...SURAHS.filter(x => x.show === "new").map(surahEntry),
+    ...rest.map((d, i) => mk(d.id, d, d.id, d.t, i === 0 ? { grp: "prayer" } : {})), ...(typeof CLOSING !== "undefined" ? [mk("closing", CLOSING, "rec-prayer", 0, { feat: "closing" })] : [])];
 }
 function listenItem(id) { return listenItems().find(y => String(y.id) === String(id)) || null; }
-function listenRow(it) { return `<a class="med" href="#pl-${esc(String(it.id))}" style="text-decoration:none"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(it.title)}</span>${it.why ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(it.why)}</span>` : ""}<span lang="ar" class="muted" style="font-size:15px">${esc(it.ar || "")}</span></span>${svg("chev", 18)}</a>`; }
+function listenRow(it) { return `${it.grp === "surah" && it.sr.key === SURAHS[0].key ? `<p class="kick lsub">Surahs to return to</p>` : it.grp === "prayer" ? `<p class="kick lsub">Prayers and daily remembrance</p>` : ""}<a class="med" href="#pl-${esc(String(it.id))}" style="text-decoration:none"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(it.title)}</span>${it.why ? `<span style="display:block;font-size:14px;line-height:1.45;margin:2px 0 3px">${esc(it.why)}</span>` : ""}<span lang="ar" class="muted" style="font-size:15px">${esc(it.ar || "")}</span></span>${svg("chev", 18)}</a>`; }
 function viewListenItem(id) {
   const it = listenItem(id); if (!it) return `<p class="empty">This prayer isn’t here anymore.</p><a class="btn sec" href="#remember">Back to Prayers</a>`;
   if (it.feat === "closing") return viewClosingPrayer(it);
+  if (it.feat === "surah") return viewSurahReturn(it);
   const x = it.x, v = VIRT.find(y => y.n === x.virtue), truth = x.truthId || x.truth;
   const read = it.feat === "rahman" ? `<div class="row"><a class="btn sec sp" href="#surah-55">Read along</a><a class="btn sec sp" href="#study-55">Study it</a></div>`
     : it.feat === "opening" ? `<p class="kick" style="color:var(--ol800);margin-bottom:-4px">Read along or study each one</p><div class="chips">${OPENING.reads.map(([n, s]) => `<a class="chip" href="#surah-${s}">${esc(n)}</a>`).join("")}<a class="chip" href="#study-1">${svg("quran", 13)} Study al-Fātiḥah</a></div>`
@@ -266,6 +282,37 @@ function viewListenItem(id) {
     ${x.lessons ? `<div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(x.lessons)}</p></div>` : ""}
     ${x.thinkers ? `<p class="muted small">${esc(x.thinkers)}</p>` : ""}
     <div class="chips">${v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${esc(v.en)}</a>` : ""}${truth ? `<a class="chip" href="#truth-${truth}">${svg("scroll", 13)} Truth ${truth}</a>` : ""}<button class="chip" data-act="writeprompt" data-p="${esc(prompt)}">Reflect on it</button></div>
+  </section>${SURAHS.filter(sr => sr.show === "on" && sr.on.includes(String(it.id))).map(surahNote).join("")}`;
+}
+/* the sheet's row, beside an entry that was already in the list */
+function surahNote(sr) {
+  return `<section class="card fcol sr-note" style="gap:8px"><p class="kick">When to return to ${esc(sr.name)}</p>
+    <p style="color:var(--ink)">${esc(sr.when)}.</p><p>${esc(sr.why)}</p>
+    <p class="small"><b style="color:var(--ol800)">Rhythm and use:</b> ${esc(sr.rhythm)}</p>
+    <div class="soft"><p class="kick" style="color:var(--ol800)">Entrusted reflection</p><p style="margin-top:4px">${esc(sr.act)}</p></div>
+    ${surahBasis(sr)}</section>`;
+}
+function surahBasis(sr) {
+  return `<details class="dmore"><summary>What this rests on ${svg("chev", 14)}</summary><div class="fcol" style="gap:6px;margin-top:8px"><p class="small"><b style="color:var(--ink)">${esc(sr.basis)}.</b> ${esc(sr.evidence)}</p>
+    ${sr.sources.length ? `<div class="chips">${sr.sources.map(u => `<a class="chip out" href="${esc(u)}" target="_blank" rel="noopener">${esc(typeof cHost === "function" ? cHost(u) : u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])}</a>`).join("")}</div>` : ""}</div></details>`;
+}
+/* one of the surahs to return to: the recitation, read along, study, and the sheet's words */
+function viewSurahReturn(it) {
+  const sr = it.sr, vs = sr.virtues.map(n => VIRT.find(y => y.n === n)).filter(Boolean), two = sr.vids.length > 1;
+  const prompt = `Returning to ${sr.name}: ${sr.act} `;
+  return `<section class="card fcol" id="sr-page" style="gap:12px">
+    <div><p class="kick">A surah to return to</p><p class="serif" style="font-size:25px;line-height:1.2;color:var(--ink);margin-top:4px">${esc(it.title)}</p>${it.ar ? `<p lang="ar" class="muted" style="font-size:18px;margin-top:2px">${esc(it.ar)}</p>` : ""}</div>
+    <p style="color:var(--ink)"><b>Return when:</b> ${esc(sr.when)}.</p>
+    ${sr.vids.map(v => { const k = "S:" + v.surah, nm = "Recitation · " + v.name; return `${VID.key === k ? vidPlayer(k, v.yt, v.t, nm, false, "surah-return:" + v.surah) : ""}
+      ${vidButton(k, v.yt, v.t, nm, two ? "Listen to " + esc(String(v.name).split(" (")[0]) : "Watch and listen", { cls: "btn", split: 1, track: "surah-return:" + v.surah })}
+      <div class="row"><a class="btn sec sp" href="#surah-${v.surah}">Read along</a><a class="btn sec sp" href="#study-${v.surah}">Study it</a></div>`; }).join("")}
+    <div><p class="kick" style="color:var(--ol800)">Why it matters</p><p style="margin-top:4px">${esc(sr.why)}</p></div>
+    <p class="small"><b style="color:var(--ol800)">Rhythm and use:</b> ${esc(sr.rhythm)}</p>
+    <div class="fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">Key verses · ${esc(sr.keyv)}</p>${sr.refs.map(r => typeof dVerseBox === "function" ? dVerseBox(r) : `<button class="vref" data-act="verse" data-r="${esc(r)}">Qur’an ${esc(r)}</button>`).join("")}</div>
+    <div class="soft"><p class="kick" style="color:var(--ol800)">Entrusted reflection</p><p style="margin-top:4px;font-size:17px">${esc(sr.act)}</p></div>
+    <button class="btn" data-act="writeprompt" data-p="${esc(prompt)}">${svg("chat", 16)} Reflect on it with your Companion</button>
+    ${vs.length ? `<div class="fcol" style="gap:6px"><p class="muted small">The virtues it forms</p><div class="chips">${vs.map(v => `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${v.n} · ${esc(v.en)}</a>`).join("")}</div></div>` : ""}
+    ${surahBasis(sr)}
   </section>`;
 }
 /* Plain words for what each one is for, so anyone (a child, a friend of another faith) can pick one. */
@@ -284,9 +331,8 @@ var DUA_PLAIN = {
 };
 function duasSection() {
   if (!KB || !KB.duas.length) return "";
-  return `<section class="card"><p class="kick">Prayers and passages to listen to</p><p class="muted small" style="margin:4px 0 6px">Each one says what it’s for, so you can pick the one that fits your day. Open one to listen, read along, save it or pin it to the top.</p>
-  ${listenItems().map(listenRow).join("")}
-</section>`;
+  return hidable("duas", "Prayers, Surahs and Passages to listen to", `<p class="muted small" style="margin:4px 0 6px">Each one says what it’s for, so you can pick the one that fits your day. Open one to listen, read along, save it or pin it to the top.</p>
+  ${listenItems().map(listenRow).join("")}`, "duas-list");
 }
 
 /* ---------- search: the whole Qur'an ---------- */

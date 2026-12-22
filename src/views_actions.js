@@ -147,11 +147,12 @@ function swipeRow(id, inner) {
   return `<div class="swp" data-id="${id}"><button class="swp-del" data-act="swp-del" data-id="${id}" tabindex="-1" aria-label="Delete this conversation">${svg("trash", 18)}<span>Delete</span></button>${inner}</div>`;
 }
 /* the same, for a row that is not a link: a task (kind "task", the entry's id and the task's place) or an intention (kind "int") */
-function swipeWrap(kind, id, i, inner, label) {
-  return `<div class="swp in" data-kind="${kind}" data-id="${id}"><button class="swp-del" data-act="swp-del" data-kind="${kind}" data-id="${id}" data-i="${i == null ? "" : i}" tabindex="-1" aria-label="Delete this ${label}">${svg("trash", 18)}<span>Delete</span></button><div class="swp-row">${inner}</div></div>`;
+function swipeWrap(kind, id, i, inner, label, word) {
+  word = word || "Delete";
+  return `<div class="swp in" data-kind="${kind}" data-id="${id}"><button class="swp-del" data-act="swp-del" data-kind="${kind}" data-id="${id}" data-i="${i == null ? "" : i}" data-w="${word}" tabindex="-1" aria-label="${word} this ${label}">${svg(word === "Remove" ? "x" : "trash", 18)}<span>${word}</span></button><div class="swp-row">${inner}</div></div>`;
 }
 var SW = null;
-function swClose(except) { document.querySelectorAll(".swp.open").forEach(w => { if (w !== except) { w.classList.remove("open", "conf"); const a = w.lastElementChild; a.style.transform = ""; const d = w.querySelector(".swp-del span"); if (d) d.textContent = "Delete"; } }); }
+function swClose(except) { document.querySelectorAll(".swp.open").forEach(w => { if (w !== except) { w.classList.remove("open", "conf"); const a = w.lastElementChild; a.style.transform = ""; const d = w.querySelector(".swp-del span"); if (d) d.textContent = d.parentElement.dataset.w || "Delete"; } }); }
 document.addEventListener("touchstart", ev => {
   const row = ev.target.closest(".swp > a, .swp > .swp-row"); if (!row || ev.touches.length !== 1) { if (!ev.target.closest(".swp")) swClose(); return; }
   const w = row.parentElement; swClose(w);
@@ -180,6 +181,8 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-act=swp-del]"); if (!b) return; ev.preventDefault(); ev.stopPropagation();
   const w = b.closest(".swp"); const id = b.dataset.id;
   if (!w.classList.contains("conf")) { w.classList.add("conf"); b.querySelector("span").textContent = "Tap again"; return; }
+  /* a lecture is not deleted: it leaves this member's own lists, and can be shown again from My Lectures */
+  if (b.dataset.kind === "lec") { if (typeof lecRemove === "function") await lecRemove(id); return; }
   if (b.dataset.kind === "task" || b.dataset.kind === "int") {
     w.style.transition = "opacity .2s"; w.style.opacity = "0";
     if (b.dataset.kind === "int") await Store.delIntention(id);

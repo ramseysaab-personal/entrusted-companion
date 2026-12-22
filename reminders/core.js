@@ -68,7 +68,7 @@ export function prayerPush(k, at, tz, place) {
 /* ----- the daily summary -----
    The app composes a member's "story" on their own device whenever it is open (src/views_remind.js) and leaves the newest one
    with the server: { at, name, items: [{ k, t, lines: [..], more, go }] }. The server only words it and sends it.
-   k is one of: recs (Entrusted recommendations: where the member is, one way to return, a few actions), tasks, intentions,
+   k is one of: recs (Entrusted Coaching, named Entrusted recommendations until Dec 22 2026: where the member is, one way to return, a few actions), tasks, intentions,
    virtue, verse, streaks, events, book. Journal text is never part of a story; a task or an
    intention is named by its own line only, and only in the email (never in a notification, which can show on a locked screen). */
 const KINDS = ["recs", "tasks", "intentions", "virtue", "verse", "streaks", "events", "book"];

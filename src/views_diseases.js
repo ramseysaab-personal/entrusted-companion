@@ -6,9 +6,12 @@
 
    A disease has a page (#disease-D01 … D40) that is studied the way a virtue is: it can be pinned, saved, filed,
    shared, searched, reflected on and asked about, it has its own folder, and it links to the virtues that answer
-   it, to the Qur'an and to the book. The words of each lesson are Astra's study edition, word for word
-   (src/content/disease_lessons.json); the meanings, boundaries, virtue links and reviewed notes are the master
-   sheet's (public/data/diseases.json, built by src/build_diseases.py, which keeps the sheet's import rules).
+   it, to the Qur'an and to the book. The words of each lesson are the master sheet's tab "Disease Lessons", word
+   for word (Ramsey, Dec 22 2026: the lessons were rewritten at the length of the virtue lessons, each with the
+   virtues that heal it, healing through prayer, and the 5Rs); the pages around them are the Google Doc "Study
+   Edition 2" (src/content/disease_lessons.json); the meanings, boundaries, virtue links and reviewed notes are the
+   sheet's too (public/data/diseases.json, built by src/build_diseases.py, which keeps the sheet's import rules).
+   Since Dec 22 2026 the two lists are tabs of the Entrusted module (Study Guide, Seven Truths, Virtues, Diseases).
 
    Rules kept everywhere (the sheet's "Read Me Diseases"):
      * a disease is found by its ID; the number 1 to 40 is only the reading order, and a virtue and a disease that
@@ -24,7 +27,7 @@ function disLoad() {
 }
 var disById = id => (DIS ? DIS.list.find(d => d.id === String(id).toUpperCase()) : null);
 var disFam = n => (DIS ? DIS.families.find(f => f.n === n) : null);
-var VIRT_SEG = cur => seg([["virtues", "Entrusted Virtues"], ["diseases", "Diseases of the Heart"]], cur);
+var VIRT_SEG = cur => BOOK_SEG(cur); /* the Virtues and Diseases tabs now sit beside Study Guide and Seven Truths (Dec 22 2026) */
 var dVirt = n => VIRT.find(v => v.n === +n);
 var dSeen = () => (S.profile && S.profile.dseen) || {};
 var ROLE_WORD = { opposite: "its opposite", counterfeit: "what it can pass for", primary_practice: "a practice that answers it", supporting_practice: "also helps" };
@@ -41,6 +44,7 @@ function dRich(t) {
   });
   return h.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, "$1<i>$2</i>");
 }
+var dCap = t => String(t || "").replace(/^([a-z])/, m => m.toUpperCase());
 var dPlain = t => String(t || "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\*+/g, "");
 var dVChip = n => { const v = dVirt(n); return v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${v.n} · ${esc(v.en)}</a>` : ""; };
 var dChip = d => `<a class="chip" href="#disease-${d.id}">${svg("pulse", 13)} ${esc(d.en)}</a>`;
@@ -109,7 +113,7 @@ function viewDiseases() {
   if (!DIS) { disLoad(); return `${VIRT_SEG("diseases")}<p class="muted dots">Opening the Forty Diseases of the Heart</p>`; }
   const seen = dSeen(), dl = S.profile.dlast, last = dl && disById(dl.id), cur = last || DIS.list[0], after = last ? DIS.list.find(d => d.no === last.no + 1) : null;
   return `${VIRT_SEG("diseases")}
-  <p class="muted">${esc(DIS.sub)} Forty lessons in five families, each the mirror of a family of virtues. Open any of them when a moment calls for it. They are meant to be studied with mercy and returned to: a mirror, not a verdict.</p>
+  <p class="muted">${esc(DIS.sub)}. Forty lessons in five families, each the mirror of a family of virtues. Every lesson names the virtues that heal it, a way to bring it into prayer, and one faithful response at a time. Open any of them when a moment calls for it: a mirror, not a verdict.</p>
   <section class="card fcol" id="d-recent" style="gap:6px">
     <a href="#disease-${cur.id}" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
     <p class="kick">${last ? "Your most recent lesson" : "Begin here"} · ${cur.no} of 40</p>
@@ -118,33 +122,21 @@ function viewDiseases() {
     <span class="btn" style="margin-top:6px">${last ? "Return to this lesson" : "Open the first lesson"}</span></a>
     ${after ? `<a class="vref" href="#disease-${after.id}" style="align-self:center;margin-top:6px;white-space:normal;text-align:center">Next · ${after.no} · ${esc(after.en)}</a>` : ""}</section>
   <section class="card fcol" id="d-before" style="gap:10px"><p class="kick">Before the forty</p>
-    <div class="reading fcol" style="gap:10px">${DIS.before.map(p => `<p>${dRich(p)}</p>`).join("")}</div>
-    <details class="dmore"><summary>How to read a lesson ${svg("chev", 14)}</summary><div class="reading fcol" style="gap:10px;margin-top:8px">${DIS.how.map(p => `<p>${dRich(p)}</p>`).join("")}</div></details></section>
+    <div class="reading fcol" style="gap:10px">${DIS.before.map(p => `<p>${rich(p)}</p>`).join("")}</div>
+    <details class="dmore" id="d-heals"><summary>How the heart heals ${svg("chev", 14)}</summary><div class="reading fcol" style="gap:10px;margin-top:8px">${DIS.heals.map(p => `<p>${rich(p)}</p>`).join("")}</div></details>
+    <details class="dmore" id="d-how"><summary>How to read a lesson ${svg("chev", 14)}</summary><div class="reading fcol" style="gap:8px;margin-top:8px">${DIS.how.map(p => `<p>${rich(p)}</p>`).join("")}</div></details></section>
   ${DIS.families.map(f => `<section class="card dfam" id="d-fam-${f.n}"><p class="kick">Family ${f.n} · mirrors ${esc(f.mirror)}</p><h2 style="margin:2px 0 4px">${esc(f.name)}</h2>
-    <p class="muted" style="margin-bottom:8px">${f.intro.map(dRich).join(" ")}</p>
+    <p class="muted" style="margin-bottom:8px">${f.intro.map(rich).join(" ")}</p>
     ${f.ids.map(disById).map(d => `<a class="day${seen[d.id] ? " seen" : ""}" href="#disease-${d.id}" style="border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px">
       <span class="n">${seen[d.id] ? svg("check", 16, 2.4) : d.no}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.en)}</span><span class="muted small">${esc(d.ar)}</span></span>${svg("chev", 18)}</a>`).join("")}</section>`).join("")}
   ${soundCard("diseases")}
-  <section class="card fcol" id="d-days" style="gap:10px"><p class="kick">${esc(DIS.days.title)}</p>
-    <div class="reading fcol" style="gap:10px">${DIS.days.intro.map(p => `<p>${dRich(p)}</p>`).join("")}</div>
-    ${DIS.days.r5.map(([k, t], i) => `<section class="rstep" aria-label="${esc(k)}"><p class="rk"><span class="rn">${i + 1}</span>${esc(k)}</p><p>${dRich(t)}</p></section>`).join("")}
-    ${DIS.days.after.map(p => `<p>${dRich(p)}</p>`).join("")}
-    <p class="serif" style="font-size:19px;line-height:1.4;font-style:italic;color:var(--ink)">${esc(DIS.days.prayer)}</p>
+  <section class="card fcol" id="d-prayer" style="gap:10px"><p class="kick">A closing prayer</p>
+    <div class="reading fcol" style="gap:10px">${DIS.prayer.map(p => `<p${/^\*[^*]/.test(p) ? ' class="serif" style="font-size:19px;line-height:1.4;color:var(--ink)"' : ""}>${rich(p)}</p>`).join("")}</div>
     <p class="kick" style="text-align:center">${esc(DIS.close)}</p></section>
-  <p class="note" style="text-align:left">These five families and forty selections are a study guide from Entrusted Living, not an official or complete list. The reports and research notes in each lesson are paraphrases, checked against the sources named beside them. This is for reflection on your own choices: it is not a way to judge another person, and it is not medical or mental-health care.</p>`;
+  <p class="note" style="text-align:left">These five families and forty selections are a study guide from Entrusted Living, not an official or complete list. Verse wordings in the lessons are renderings for study; tap a verse to read it in the Qur’an. Hadith and Nahj al-Balāgha numbers are still being checked against their editions. This is for reflection on your own choices: it is not a way to judge another person, and it is not medical or mental-health care.</p>`;
 }
 
 /* ---------- one lesson ---------- */
-function dLinks(d) {
-  const grp = [["opposite", "The virtues it stands against"], ["counterfeit", "What it can pass for"], ["primary_practice", "Practices that answer it"], ["supporting_practice", "These also help"]];
-  const used = new Set(), out = [];
-  for (const [role, head] of grp) {
-    const vs = d.links.filter(([n, roles]) => roles.includes(role) && (role === "opposite" || role === "counterfeit" || !used.has(n)));
-    if (!vs.length) continue; vs.forEach(([n]) => used.add(n));
-    out.push(`<div class="fcol" style="gap:6px"><p class="muted small">${head}${role === "counterfeit" ? ": a good quality whose look this pattern can wear" : ""}</p><div class="chips">${vs.map(([n]) => dVChip(n)).join("")}</div></div>`);
-  }
-  return out.join("");
-}
 function dNotes(d) {
   const r = d.refs || {}; if (!r.report && !r.psych) return "";
   const one = (x, head, tail) => `<div class="fcol" style="gap:4px"><p class="kick" style="color:var(--ol800)">${head}</p><p>${esc(x.t)}</p>
@@ -155,35 +147,79 @@ function dNotes(d) {
     ${r.psych ? one(r.psych, "A note from research", "A comparison that may help, not proof of a teaching and not a description of you.") : ""}
     <p class="muted small">${esc(d.care.status)}. ${esc(d.care.attr)}.</p></div></details>`;
 }
+/* A lesson is set out the way a virtue is (Ramsey, Dec 22 2026: "as rich as you helped me build the virtues"): what it is and
+   how it shows beside the reading; then how it heals, by the three means every lesson gives (the virtues, prayer, the 5Rs);
+   then where it lives in the Qur'an, the book, the Seven Truths, the study guides and the lectures. */
+function dHeal(d) {
+  const sup = d.support.map(dVirt).filter(Boolean);
+  return `<article class="card fcol" id="d-heal" style="gap:10px"><p class="kick">How it heals</p>
+    <p class="muted small">Healing belongs to God. Our part is to bring the heart to Him honestly, by three means: the virtues, prayer and remembrance, and one faithful response at a time.</p>
+    <section class="rstep" id="d-virtues" aria-label="The virtues that heal it"><p class="rk"><span class="rn">1</span>The virtues that heal it</p>
+      ${d.heal.map(h => { const v = dVirt(h.n); return `<a class="pcard hrow" href="#virtue-${h.n}"><span style="color:var(--ol600)">${svg("leaf", 18)}</span><span class="sp"><span class="pl">${esc(v ? v.en : h.name)}${v ? ` <span class="muted small" style="font-weight:400">· ${esc(v.ar)}</span>` : ""}</span><span class="small" style="display:block;color:var(--body);line-height:1.5">${rich(dCap(h.t))}</span></span>${svg("chev", 16)}</a>`; }).join("")}
+      ${sup.length ? `<div class="fcol" style="gap:6px"><p class="muted small">These also help</p><div class="chips" id="d-opp">${sup.map(v => dVChip(v.n)).join("")}</div></div>` : ""}
+      <p class="muted small">One pattern may call for several virtues, and one virtue can answer several patterns. They are not paired by number.</p></section>
+    <section class="rstep" id="d-pray" aria-label="Healing through prayer"><p class="rk"><span class="rn">2</span>Healing through prayer</p>
+      <div class="reading"><p><b style="color:var(--ink)">Remembrance.</b> ${rich(d.pray.dhikr)}</p><p><b style="color:var(--ink)">Supplication.</b> ${rich(d.pray.dua)}</p><p><b style="color:var(--ink)">In prayer.</b> ${rich(d.pray.in)}</p></div>
+      <div class="soft row" style="align-items:center;gap:10px"><span class="sp"><span class="kick" style="color:var(--ol800)">Words to carry</span><span class="serif" style="display:block;font-size:19px;color:var(--ink);margin-top:2px">${esc(d.pray.short)}</span></span><a class="mini" href="#tasbih" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px">${svg("beads", 13)} Counter</a></div></section>
+    <section class="rstep" id="d-r5" aria-label="Healing through life"><p class="rk"><span class="rn">3</span>Healing through life · the 5Rs</p>
+      ${d.r5.map(([k, t], i) => `<div class="row" style="align-items:flex-start;gap:10px"><span class="r5n" aria-hidden="true">${i + 1}</span><p class="sp"><b style="color:var(--ink)">${esc(k)}.</b> ${rich(t)}</p></div>`).join("")}
+      <p class="serif" style="font-size:17px;font-style:italic;color:var(--ol800)">There is no arrival, only return.</p></section>
+  </article>`;
+}
+function dQuran(d) {
+  const first = d.quran.slice(0, 2), rest = d.quran.slice(2);
+  return `<article class="card fcol" id="d-quran" style="gap:10px"><p class="kick">In the Qur’an · ${d.quran.length} passage${d.quran.length === 1 ? "" : "s"}</p>
+    ${first.map(dVerseBox).join("")}
+    ${rest.length ? `<details class="dmore"><summary>The other ${rest.length === 1 ? "passage" : rest.length + " passages"} this lesson opens ${svg("chev", 14)}</summary><div class="fcol" style="gap:10px;margin-top:10px">${rest.map(dVerseBox).join("")}</div></details>` : ""}
+    <p class="muted small">Set out here in the app’s own translation. Tap a reference to read the passage around it, hear it, save it, and follow it to its tafsir.</p></article>`;
+}
+function dBook(d) {
+  const days = Object.entries(DIS.dayHearts || {}).filter(([, h]) => (h.diseases || []).some(([id]) => id === d.id)).map(([n]) => +n).sort((a, b) => a - b);
+  const sec = t => String(t || "").split(/;\s*/).map(x => x.replace(/^\*|\*$/g, "").trim()).filter(Boolean);
+  return `<article class="card fcol" id="d-book" style="gap:8px"><p class="kick">In the book <i>Entrusted</i></p>
+    ${d.book.map(b => { const c = CHAP[b.ch]; return c ? `<a class="pcard hrow" href="#day-${c.day}" data-act="listen-at" data-d="${c.day}" data-t="${secs(c.start)}"><span style="color:var(--ol600)">${svg("play", 18)}</span><span class="sp"><span class="pl">Chapter ${b.ch} · ${esc(c.t)}</span>${b.sec ? `<span class="small" style="display:block;color:var(--body)">${sec(b.sec).map(x => `<i>${esc(x)}</i>`).join(" · ")}</span>` : ""}<span class="muted small">Listen from Day ${c.day}, ${esc(c.start)}</span></span>${svg("chev", 16)}</a>` : ""; }).join("")}
+    <p class="kick" style="color:var(--ol800);margin-top:6px">The truth it forgets</p>
+    ${d.truths.map(n => { const t = TRUTHS.find(x => +x.number === n); return t ? `<a class="pcard hrow" href="#truth-${n}"><span class="num">${n}</span><span class="sp"><span class="pl">${esc(t.title)}</span><span class="muted small">${esc(t.subtitle)}</span></span>${svg("chev", 16)}</a>` : ""; }).join("")}
+    <div class="chips" style="margin-top:6px">${days.map(n => `<a class="chip" href="#day-${n}">${svg("book", 13)} Day ${n} · Shaping the heart</a>`).join("")}<a class="chip" href="#sound-heart">${svg("heart", 13)} The Sound Heart</a><a class="chip" href="#ap-forty-diseases">${svg("image", 13)} All forty, on one page</a><a class="chip" href="#ap-pull-disease">${svg("scroll", 13)} When a pull becomes a disease</a></div></article>`;
+}
+function dFurther(d) {
+  const st = typeof KB !== "undefined" && KB ? d.primary.flatMap(n => (KB.study || []).filter(x => +x.virtue === n).slice(0, 2).map(x => [x, dVirt(n)])).slice(0, 4) : [];
+  const lec = typeof lecById === "function" && typeof LEC !== "undefined" && LEC ? (d.lectures || []).map(lecById).filter(Boolean).slice(0, 4) : [];
+  if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function" && (d.lectures || []).length) lecLoad();
+  if (!st.length && !lec.length) return "";
+  return `<article class="card fcol" id="d-further" style="gap:8px"><p class="kick">Go further</p>
+    ${st.length ? `<p class="kick" style="color:var(--ol800)">Study it in the Qur’an</p>${st.map(([x, v]) => `<a class="pcard hrow" href="#study-${x.surah}"><span style="color:var(--ol600)">${svg("quran", 18)}</span><span class="sp"><span class="pl">${esc(x.name)}</span><span class="muted small">A study guide that practices ${esc(v ? v.en : "its virtue")}</span></span>${svg("chev", 16)}</a>`).join("")}` : ""}
+    ${lec.length ? `<p class="kick" style="color:var(--ol800);margin-top:6px">Listen to a lecture</p>${lec.map(l => `<a class="pcard hrow" href="#lecture-${l.id}"><span style="color:var(--ol600)">${svg("lecture", 18)}</span><span class="sp"><span class="pl">${esc(l.title)}</span><span class="muted small">${esc(l.by.join(", "))} · ${esc(lecDur(l.secs))}</span></span>${svg("chev", 16)}</a>`).join("")}
+      <p class="muted small">Chosen by theme. A lecture is linked for study; its speaker did not write this lesson.</p>` : ""}</article>`;
+}
 function viewDisease(d) {
   const f = disFam(d.fam), i = DIS.list.indexOf(d), prev = DIS.list[i - 1], next = DIS.list[i + 1];
-  const ch = [12, 24, 25].map(n => CHAP[n]).filter(Boolean);
-  const part = (head, text) => `<p class="kick" style="color:var(--ol800);margin-top:10px">${head}</p><p>${dRich(text)}</p>`;
+  const part = (head, ps) => `<p class="kick" style="color:var(--ol800);margin-top:10px">${head}</p>${ps.map(p => `<p>${rich(p)}</p>`).join("")}`;
   return `<div class="rd-grid"><div class="rd-side"><article class="card fcol" style="gap:12px">
-    <div><p class="kick">Disease of the heart ${d.no} of 40 · ${esc(f.name)}</p><h3 style="margin-top:4px">${esc(d.en)}</h3><p class="muted" style="font-size:16px">${esc(d.ar)}</p></div>
-    <blockquote class="dvoice"><p class="serif">${esc(d.voice)}</p><p class="muted small">An imagined inner voice</p></blockquote>
-    <p class="serif" style="font-size:20px;line-height:1.3;color:var(--ink)">${esc(d.care.meaning)}</p>
-    <div class="soft" id="d-not"><p class="kick" style="color:var(--ol800)">Do not mistake this for it</p><p style="margin-top:4px">${esc(d.care.not)}</p></div>
-    <div class="fcol" id="d-virtues" style="gap:10px"><p class="kick">The virtues that answer it</p>${dLinks(d)}
-      <p class="muted small">One pattern may call for several virtues, and one virtue can answer several patterns. They are not paired by number.</p></div>
+    <div><p class="kick">Disease of the heart ${d.no} of 40 · ${esc(f.name)}</p><h3 style="margin-top:4px">${esc(d.en)}</h3><p class="muted" style="font-size:16px">${esc(d.ar)}${d.simple ? ` · ${esc(d.simple)}` : ""}</p></div>
+    <blockquote class="dvoice"><p class="serif">${esc(d.voice)}</p><p class="muted small">In my own words · an imagined inner voice</p></blockquote>
+    <div class="fcol" id="d-what" style="gap:6px"><p class="kick" style="color:var(--ol800)">What it is</p><div class="reading">${d.what.map(p => `<p>${rich(p)}</p>`).join("")}</div></div>
+    <div class="fcol" id="d-signs" style="gap:6px"><p class="kick" style="color:var(--ol800)">Signs I might notice</p><ul class="apl">${d.signs.map(x => `<li>${rich(x)}</li>`).join("")}</ul></div>
+    <div class="soft" id="d-fake"><p class="kick" style="color:var(--ol800)">The counterfeit</p><p style="margin-top:4px">${rich(d.counterfeit)}</p></div>
+    <div class="soft" id="d-not"><p class="kick" style="color:var(--ol800)">A word of care</p><p style="margin-top:4px">${rich(d.word)}</p></div>
     <p class="muted small"><b style="color:var(--ink)">The heart.</b> ${esc(d.chamber)}. <a class="vref" href="#ap-pull-disease">When a pull becomes a disease</a></p>
   </article></div><div class="rd-main">
   <article class="card reading fcol" id="d-lesson" style="gap:6px"><p class="kick">The lesson</p>
     <p class="muted small">Begin with a moment you recognize. Read it slowly, and leave it if it only invites you to keep checking yourself for faults.${dSeen()[d.id] && dSeen()[d.id] !== today() ? " You first opened it on " + esc(new Date(dSeen()[d.id] + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric" })) + "." : ""}</p>
-    ${part("What God makes clear", d.god)}${part("A life that shows it", d.life)}${part("The counterfeit", d.counterfeit)}${part("The opposite", d.opposite)}
-    <div class="chips" id="d-opp">${d.virtues.map(dVChip).join("")}</div>
-    ${part("Wider wisdom", d.wisdom)}</article>
-  <article class="card fcol" id="d-practice" style="gap:10px"><p class="kick">The practice</p><p style="font-size:17px">${dRich(d.practice)}</p>
-    <p class="serif" style="font-size:20px;color:var(--ink)">${esc(d.question)}</p>
+    ${part("What God makes clear", d.god)}${part("A life that shows it", d.life)}${part("How it takes hold", d.root)}</article>
+  ${dHeal(d)}
+  <article class="card fcol" id="d-practice" style="gap:10px"><p class="kick">The question</p>
+    <p class="serif" style="font-size:22px;line-height:1.3;color:var(--ink)">${esc(d.question)}</p>
     <button class="btn" id="d-reflect" data-act="writeprompt" data-p="${esc(d.question + " ")}">${svg("chat", 16)} Reflect on this with your Companion</button>
-    <div class="chips"><button class="chip" data-act="writeprompt" data-p="${esc("A moment when I recognized this in myself: ")}">A moment I recognized</button><button class="chip" data-act="writeprompt" data-p="${esc("My question about " + d.en.toLowerCase() + ": ")}">Ask about it</button></div></article>
-  <article class="card fcol" id="d-quran" style="gap:10px"><p class="kick">In the Qur’an</p>${dVerseBox(d.care.anchor)}
-    <p class="muted small">The verse this lesson rests on. Read the passage around it before drawing a conclusion.</p></article>
+    <div class="chips"><button class="chip" data-act="writeprompt" data-p="${esc("A moment when I recognized this in myself: ")}">A moment I recognized</button><button class="chip" data-act="writeprompt" data-p="${esc("My question about " + d.en.toLowerCase() + ": ")}">Ask about it</button><button class="chip" data-act="writeprompt" data-p="${esc("One faithful response to " + d.en.toLowerCase() + " I will try today: ")}">One response to try</button></div></article>
+  ${dQuran(d)}
+  <article class="card reading fcol" id="d-wisdom" style="gap:6px"><p class="kick">Wider wisdom</p>
+    <p class="muted small">Scholars, Imam ʿAlī, Christian and Jewish voices and modern research, as witnesses beside the Qur’an.</p>${d.wisdom.map(p => `<p>${rich(p)}</p>`).join("")}</article>
   ${dNotes(d)}
-  <article class="card fcol" id="d-book" style="gap:8px"><p class="kick">In the book and the appendix</p>
-    <div class="chips">${ch.map(c => `<a class="chip" href="#day-${c.day}" data-act="listen-at" data-d="${c.day}" data-t="${secs(c.start)}">${svg("book", 13)} Ch. ${c.n} · ${esc(c.t)}</a>`).join("")}<a class="chip" href="#sound-heart">${svg("heart", 13)} The Sound Heart</a><a class="chip" href="#ap-forty-diseases">${svg("image", 13)} All forty, on one page</a></div></article>
+  ${dBook(d)}
+  ${dFurther(d)}
   <div class="row">${prev ? `<a class="btn sec" style="flex:1" href="#disease-${prev.id}">${svg("back", 16)} ${esc(prev.en)}</a>` : ""}${next ? `<a class="btn sec" style="flex:1" href="#disease-${next.id}">${esc(next.en)} ${svg("chev", 16)}</a>` : ""}</div>
-  <p class="note" style="text-align:left">This describes a pattern of conduct and intention, for examining your own choices. Grief, anxiety, illness, an unwanted thought or a need for help cannot establish a spiritual fault. If you are being harmed, seek safety and support; the wrongdoing belongs to the person causing it.</p>
+  <p class="note" style="text-align:left">This describes a pattern of conduct and intention, for examining your own choices. Grief, anxiety, illness, an unwanted thought or a need for help cannot establish a spiritual fault. If you are being harmed, seek safety and support; the wrongdoing belongs to the person causing it. Hadith and Nahj al-Balāgha numbers in these lessons are still being checked against their editions.</p>
   </div></div>`;
 }
 
@@ -195,8 +231,11 @@ function virtueDiseases(v) {
   const opp = pick("opposite"), cf = pick("counterfeit"), has = new Set([...opp, ...cf].map(d => d.id));
   const rest = ls.map(([id]) => disById(id)).filter(d => d && !has.has(d.id)).sort((a, b) => a.no - b.no);
   const row = (head, ds) => ds.length ? `<div class="fcol" style="gap:6px"><p class="muted small">${head}</p><div class="chips">${ds.map(dChip).join("")}</div></div>` : "";
+  /* what each lesson says this virtue does for it (the sheet's "The virtues that heal it") */
+  const heals = DIS.list.map(d => [d, (d.heal || []).find(h => h.n === v.n)]).filter(x => x[1]);
   return `<section class="card fcol" id="v-diseases" style="gap:10px"><div><p class="kick">Diseases of the heart this virtue answers</p>
       <p class="muted small" style="margin-top:4px">Patterns to examine in yourself, with mercy. A virtue and a disease are linked by what they do, not by their numbers.</p></div>
+    ${heals.length ? `<div class="fcol" id="v-heals" style="gap:0"><p class="kick" style="color:var(--ol800)">What ${esc(v.en.toLowerCase())} heals</p>${heals.map(([d, h]) => `<a class="pcard hrow" href="#disease-${d.id}"><span style="color:var(--ol600)">${svg("pulse", 18)}</span><span class="sp"><span class="pl">${esc(d.en)}</span><span class="small" style="display:block;color:var(--body);line-height:1.5">${rich(dCap(h.t))}</span></span>${svg("chev", 16)}</a>`).join("")}</div>` : ""}
     ${row("What stands against " + esc(v.en.toLowerCase()), opp)}${row("What can pass for it: its look, with another motive", cf)}${row("Patterns its practice helps heal", rest)}
     <a class="vref" href="#sound-heart" style="align-self:flex-start">${svg("heart", 13)} Both serve one hope: the sound heart</a></section>`;
 }
@@ -254,12 +293,12 @@ function disCorpus() {
     + "\nHow a heart becomes tainted: " + m.how.steps.map(x => x.t + ". " + dPlain(x.x)).join(" ") + "\nWhat a diseased heart is not: " + m.not.paras.map(dPlain).join(" ")
     + "\nHow a heart is healed: " + m.heal.steps.map(x => x.t + ". " + dPlain(x.x)).join(" ") + "\nOffer [[page:sound-heart]] when someone asks about the heart."
     + "\n\nTHE FORTY DISEASES OF THE HEART (ID label (Arabic): meaning. Not this: boundary). A study guide for a person's own reflection, beside the forty virtues. RULES: never tell someone they have a disease of the heart, never classify their hidden heart, never offer a score. A feeling, fear, grief, an unwanted thought, a diagnosis or a disability is not a spiritual fault, and sincere questions deserve patient answers. A situation may suggest a virtue; it must never be assigned a disease. Offer one of these lessons, with its [[disease:D00]] tag, only when the person themselves names or recognizes the pattern, or asks about it. You may help them look: after naming a virtue, one question about what they chose or did in this moment, set beside what stands against that virtue or passes for it, is welcome; a statement that the pattern is theirs is not. When they recognize it, then give one proportionate faithful response, and include repair where harm was done. Do not prescribe fasting, food restriction, stopping a medicine, losing sleep or abrupt withdrawal; support qualified care for addiction, eating difficulties, persistent distress and religious scrupulosity. Safety and human help come first. The sound heart (qalb salīm, Qur'an 26:88-89) is where both lists lead: [[page:sound-heart]].\n"
-    + DIS.list.map(d => `${d.id} ${d.en} (${d.ar}): ${d.care.meaning} Not this: ${d.care.not}`).join("\n");
+    + DIS.list.map(d => `${d.id} ${d.en} (${d.ar}): ${d.care.meaning} Not this: ${d.care.not} Healed by virtues ${d.primary.join(", ")}; words to carry: ${d.pray.short}.`).join("\n");
 }
 
 function wireDiseases(r) {
   if (/^(virtues|diseases|sound-heart|disease-|virtue-|study-|day-)/.test(r) && !DIS) disLoad();
-  if (/^(sound-heart|disease-)/.test(r)) dFillVerses();
+  if (/^(sound-heart|disease-|pl-s)/.test(r)) dFillVerses();
   const m = /^disease-(D\d\d)$/i.exec(r), d = m && disById(m[1]);
   if (d) { const seen = dSeen(), dl = S.profile.dlast;
     if (!dl || dl.id !== d.id || Date.now() - dl.at > 60e3) Store.saveProfile({ dlast: { id: d.id, at: Date.now() } });

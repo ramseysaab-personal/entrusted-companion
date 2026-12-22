@@ -1,10 +1,12 @@
 /* ================= Folders =================
    One place to come back to: everything a person has written, asked, saved and uploaded, filed.
    1. Standard folders (cannot be changed) are worked out from what already exists:
-        My Life: journal entries, gratitude lists, self-awareness, tasks, intentions, media, My Streaks (a link to
-        the streaks page), and My Pins (everything pinned anywhere in the app: chats, pages and verses).
-        Reading, reflections, questions and bookmarks: Qur'an (opens My Qur'an), the book, virtues, diseases of the
-        heart, prayers, community and events, giving.
+        My Life: journal entries, gratitude lists, self-awareness, tasks, intentions, media, My Community and Events,
+        My Giving and Charity (both moved here on Dec 22 2026), My Streaks (a link to the streaks page), and My Pins
+        (everything pinned anywhere in the app: chats, pages and verses; Ramsey asked for My Pins last).
+        Listening, reading, reflections, questions and bookmarks: Qur'an (opens My Qur'an), Lectures (opens My
+        Lectures), the book, virtues, diseases of the heart, prayers.
+        `dom` marks a folder that is worked out from where a chat was written or what kind of page was bookmarked.
    2. My Folders: Saved for Later, the person's own folders, Archived Chats.
       A chat sits in one folder at a time (e.folder). Study pages can be bookmarked (S.profile.marks).
    3. Inside a folder, chats are sorted by last updated (pinned first) or in a manual order.
@@ -17,15 +19,16 @@ var FSTD = {
   tasks: { sec: 1, name: "My Tasks", icon: "check" },
   intent: { sec: 1, name: "My Intentions", icon: "flag" },
   media: { sec: 1, name: "My Media and Images", icon: "image" },
+  community: { sec: 1, dom: 1, name: "My Community and Events", icon: "people" },
+  giving: { sec: 1, dom: 1, name: "My Giving and Charity", icon: "heart" },
   streaks: { sec: 1, name: "My Streaks and Prayer Beads", icon: "days", href: "streaks" }, /* opens the streaks page, not a folder */
   pins: { sec: 1, name: "My Pins", icon: "tack" },
-  quran: { sec: 2, name: "Qur’an", icon: "quran", href: "quran-my" }, /* opens the My Qur’an tab of the Qur’an module, which holds all of it (Ramsey, Dec 21 2026) */
-  book: { sec: 2, name: "Entrusted Book", icon: "book" },
-  virtues: { sec: 2, name: "Virtues", icon: "leaf" },
-  diseases: { sec: 2, name: "Diseases of the Heart", icon: "pulse" },
-  prayer: { sec: 2, name: "Prayers, Remembrance, and Meditations", icon: "bulb" },
-  community: { sec: 2, name: "My Community and Events", icon: "people" },
-  giving: { sec: 2, name: "Giving and Charity", icon: "heart" },
+  quran: { sec: 2, dom: 1, name: "Qur’an", icon: "quran", href: "quran-my" }, /* opens the My Qur’an tab of the Qur’an module, which holds all of it (Ramsey, Dec 21 2026) */
+  lectures: { sec: 2, dom: 1, name: "Lectures", icon: "lecture", href: "lectures-my" }, /* opens My Lectures, exactly as the Qur’an folder opens My Qur’an (Dec 22 2026) */
+  book: { sec: 2, dom: 1, name: "Entrusted Book", icon: "book" },
+  virtues: { sec: 2, dom: 1, name: "Virtues", icon: "leaf" },
+  diseases: { sec: 2, dom: 1, name: "Diseases of the Heart", icon: "pulse" },
+  prayer: { sec: 2, dom: 1, name: "Prayers, Remembrance, and Meditations", icon: "bulb" },
   saved: { sec: 3, name: "Saved for Later", icon: "bookmark" },
   archived: { sec: 3, name: "Archived Chats", icon: "archive" }
 };
@@ -46,6 +49,7 @@ function fDomain(e) {
   if (k === "virtue" || k === "sound") return "virtues";
   if (k === "disease") return "diseases";
   if (k === "prayer") return "prayer";
+  if (k === "lecture") return "lectures";
   const t = String(e.text || "");
   if (/^What does the Qur.an say about/i.test(t)) return "quran";
   if (/^What does (Entrusted|the book) /i.test(t)) return "book";
@@ -57,7 +61,7 @@ function fEntries(key) {
   if (key === "journal") return es.filter(isJournal);
   if (key === "saved") return es.filter(e => e.saved);
   if (key === "pins") return es.filter(e => e.pinned);
-  if (FSTD[key] && FSTD[key].sec === 2) return es.filter(e => fDomain(e) === key);
+  if (FSTD[key] && FSTD[key].dom) return es.filter(e => fDomain(e) === key);
   if (String(key).startsWith("f-")) return es.filter(e => e.folder === key.slice(2));
   return [];
 }
@@ -65,7 +69,7 @@ function fMarks(key) {
   const ms = fMarksAll();
   if (key === "saved") return ms;
   if (key === "pins") return ms.filter(m => m.pinned);
-  if (FSTD[key] && FSTD[key].sec === 2) return ms.filter(m => m.kind === key);
+  if (FSTD[key] && FSTD[key].dom) return ms.filter(m => m.kind === key);
   if (String(key).startsWith("f-")) return ms.filter(m => m.folder === key.slice(2));
   return [];
 }
@@ -108,7 +112,7 @@ function viewFolders() {
   const mine = fUserSorted(), manual = S.profile.fsort === "manual";
   return `<p class="muted" style="font-size:15px">Everything you have written, asked, saved and added, in one place. Come back here to find it.</p>
   <section class="card fls" aria-label="My Life"><p class="kick">My Life</p>${std(1).map(([k, f]) => fHomeRow(k, f.name, f.icon)).join("")}</section>
-  <section class="card fls" aria-label="Reading, reflections, questions and bookmarks"><p class="kick">Reading, Reflections, Questions and Bookmarks</p>${std(2).map(([k, f]) => fHomeRow(k, f.name, f.icon)).join("")}</section>
+  <section class="card fls" aria-label="Listening, reading, reflections, questions and bookmarks"><p class="kick">Listening, Reading, Reflections, Questions and Bookmarks</p>${std(2).map(([k, f]) => fHomeRow(k, f.name, f.icon)).join("")}</section>
   <section class="card fls" aria-label="My Folders"><div class="row" style="align-items:center"><p class="kick sp">My Folders</p>${mine.length > 1 ? `<button class="mini" data-act="f-fsort" aria-label="Sort my folders">${svg("sort", 14)} ${manual ? "Manual order" : "Last filed"}</button>` : ""}</div>
     ${fHomeRow("saved", FSTD.saved.name, "bookmark")}
     ${mine.map((f, i) => `<div class="row fl-u">${fHomeRow("f-" + f.id, f.name, "folder", f.pinned ? `<span class="fl-pin" aria-label="Pinned">${svg("tack", 13)}</span>` : "")}${manual ? `<button class="ib xs" data-act="f-fmove" data-f="${f.id}" data-d="-1" aria-label="Move ${esc(f.name)} up"${i === 0 || !!mine[i - 1].pinned !== !!f.pinned ? " disabled" : ""}>${svg("up", 16)}</button><button class="ib xs" data-act="f-fmove" data-f="${f.id}" data-d="1" aria-label="Move ${esc(f.name)} down"${i === mine.length - 1 || !!mine[i + 1].pinned !== !!f.pinned ? " disabled" : ""}>${svg("down", 16)}</button>` : ""}<button class="ib xs" data-act="f-menu" data-f="${f.id}" aria-label="Rename, pin or delete ${esc(f.name)}">${svg("dots", 16)}</button></div>`).join("")}
@@ -124,7 +128,7 @@ function fRow(e, key, manual, i, n) {
   return manual ? `<div class="row fl-m"><div class="sp" style="min-width:0">${row}</div><button class="ib xs" data-act="f-move" data-key="${esc(key)}" data-id="${e.id}" data-d="-1" aria-label="Move up"${i === 0 ? " disabled" : ""}>${svg("up", 16)}</button><button class="ib xs" data-act="f-move" data-key="${esc(key)}" data-id="${e.id}" data-d="1" aria-label="Move down"${i === n - 1 ? " disabled" : ""}>${svg("down", 16)}</button></div>` : row;
 }
 function fMarkRow(m, key) {
-  const lab = { quran: "Qur’an", book: /^ap-/.test(m.r) ? "Appendix" : "Entrusted Book", virtues: "Virtue", diseases: "Disease of the heart", prayer: "Prayers", community: "Community", giving: "Giving" }[m.kind] || "Page", f = m.folder && !String(key).startsWith("f-") ? fGet(m.folder) : null;
+  const lab = { quran: "Qur’an", book: /^ap-/.test(m.r) ? "Appendix" : "Entrusted Book", virtues: "Virtue", diseases: "Disease of the heart", prayer: "Prayers", community: "Community", giving: "Giving", lectures: "Lecture" }[m.kind] || "Page", f = m.folder && !String(key).startsWith("f-") ? fGet(m.folder) : null;
   const word = /^word-/.test(m.r), inner = `<span class="k">${svg("bookmark", 11)} Bookmark · ${esc(word ? "Words to carry" : lab)} · ${esc(fShort(m.at))}${m.pinned ? " · Pinned" : ""}${f ? " · " + esc(f.name) : ""}</span><span class="t">${esc(m.label)}</span>`;
   return `<div class="row fl-m">${word ? `<button class="res sp" data-act="med-open" data-k="${esc(m.r.slice(5))}" style="border:0;background:none;text-align:left;font:inherit;cursor:pointer">${inner}</button>` : `<a class="res sp" href="#${esc(m.r)}">${inner}</a>`}<button class="ib xs" data-act="f-file" data-mark="${esc(m.r)}" aria-label="Add this bookmark to a folder">${svg("folder", 16)}</button><button class="ib xs" data-act="f-mark" data-r="${esc(m.r)}" aria-label="Remove this bookmark">${svg("x", 16)}</button></div>`;
 }
@@ -201,6 +205,7 @@ function markFor(r) {
   if ((m = /^day-(\d+)$/.exec(r))) { const d = DAYS.find(x => String(x.day) === m[1]); return d && { r, kind: "book", label: `Day ${d.day} · ${d.title}` }; }
   if ((m = /^truth-(\d+)$/.exec(r))) { const t = TRUTHS.find(x => +x.number === +m[1]); return t && { r, kind: "book", label: `Truth ${t.number} · ${t.title}` }; }
   if ((m = /^(study|surah|watch)-(\d+)$/.exec(r))) { const s = typeof sName === "function" && typeof QURAN !== "undefined" && QURAN ? sName(+m[2]) : null; return { r, kind: "quran", label: `${{ study: "Qur’an study", surah: "Surah", watch: "Watch and reflect" }[m[1]]} · ${s ? s[2] : m[2]}` }; }
+  if ((m = /^lecture-(.+)$/.exec(r)) && !/^(add|edit-)/.test(m[1])) { const l = typeof lecById === "function" ? lecById(m[1]) : null; return l && { r, kind: "lectures", label: `${l.title}${l.by.length ? " · " + l.by.join(", ") : ""}` }; }
   if ((m = /^pl-(.+)$/.exec(r))) { const x = typeof listenItem === "function" ? listenItem(m[1]) : null; return x && { r, kind: "prayer", label: x.title }; }
   if ((m = /^pg-(.+)$/.exec(r))) { const g = typeof GUIDED !== "undefined" ? GUIDED.find(y => y.id === m[1]) : null; return g && { r, kind: "prayer", label: "Guided · " + g.name }; }
   if ((m = /^word-([a-z]+)$/.exec(r))) { const w = typeof carryList === "function" ? carryList().find(x => x.k === m[1]) : null; return w && { r, kind: "prayer", label: `${w.tr} · ${w.en}` }; }
@@ -213,7 +218,7 @@ function markFor(r) {
   return null;
 }
 /* The three icons that travel together everywhere: pin to the top, add to a folder (shown once saved), save for later. */
-var MARK_HOME = { prayer: ["remember", "Prayers"], virtues: ["virtues", "Virtues"], diseases: ["diseases", "Diseases of the Heart"], quran: ["quran", "the Qur’an page"], book: ["book", "the book page"], community: ["community", "Community"], giving: ["community", "Community"] };
+var MARK_HOME = { lectures: ["lectures", "Lectures"], prayer: ["remember", "Prayers"], virtues: ["virtues", "Virtues"], diseases: ["diseases", "Diseases of the Heart"], quran: ["quran", "the Qur’an page"], book: ["book", "the book page"], community: ["community", "Community"], giving: ["community", "Community"] };
 function markIcons(r, cls) {
   const mk = markFor(r); if (!mk) return ""; cls = cls || "";
   const has = fMarksAll().find(x => x.r === r), f = has && has.folder ? fGet(has.folder) : null, on = ' style="color:var(--ol800);background:var(--ol100)"', home = (MARK_HOME[mk.kind] || ["", "its page"])[1];
@@ -223,6 +228,7 @@ function markRow(r) { if (!S.loaded || /^community/.test(r)) return ""; const ic
 /* what a person pinned shows first on that part of the app: Prayers, Virtues, the Qur'an page, the book page */
 function pinnedTop(r) {
   if (!S.loaded) return ""; if (/^quran-(read|my)$/.test(r)) r = "quran"; /* the three Qur'an tabs share one head */
+  if (/^lectures-(thinkers|my)$/.test(r)) r = "lectures"; /* and so do the three Lectures tabs */
   const kinds = Object.keys(MARK_HOME).filter(k => MARK_HOME[k][0] === r); if (!kinds.length) return "";
   const ms = fMarksAll().filter(m => m.pinned && kinds.includes(m.kind)).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0));
   const pv = r === "quran" && typeof vSaved === "function" ? vSaved().filter(v => v.pinned).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0)) : [];

@@ -25,6 +25,7 @@ function ytApiQ() { return /^https?:/.test(location.protocol) && location.origin
 var VID = { key: null, id: "", t: 0, seq: 0, title: "" };
 function vidSrc(id, t) { return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1&playsinline=1${ytApiQ()}${t ? "&start=" + t : ""}`; }
 function vidPlayer(key, id, t, title, dark, track) {
+  if (VID.key === key && VID.resume != null) t = VID.resume; /* drawn again after the player was taken down: begin where it was (views_media.js) */
   const sec = dark ? ` style="background:transparent;color:var(--bg);border:1px solid color-mix(in srgb,var(--bg) 45%,transparent)"` : "";
   return `<div class="vidbox fcol" style="gap:8px;width:100%"><div class="lplayer" data-src="${esc(vidSrc(id, t))}" data-key="${esc(id)}|${t || 0}|v${VID.seq || 0}" data-title="${esc(title)}" data-track="${esc(track || key)}"></div>
     <div class="row"><a class="btn sec sp"${sec} href="${ytUrl(id, t)}" target="_blank" rel="noopener" data-act="vid-out" data-key="${esc(track || key)}" data-title="${esc(title)}">${svg("tv", 16)} Open YouTube</a><button class="btn sec sp"${sec} data-act="vid-close">Close</button></div></div>`;

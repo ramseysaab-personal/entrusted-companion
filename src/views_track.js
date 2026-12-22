@@ -26,6 +26,9 @@ function trkRoute(r) {
   if ((m = r.match(/^truth-(\d+)$/))) return ["truth", r, "Truth " + m[1]];
   if (r === "truths") return ["truth", "truths", "Seven Truths (the list)"];
   if (r === "truths-listen") return ["truth", "truths-listen", "Seven Truths and Declaration (the recording’s page)"];
+  if ((m = r.match(/^lecture-(.+)$/)) && !/^(add|edit-)/.test(m[1])) { const l = typeof lecById === "function" ? lecById(m[1]) : null; return ["screen", "lecture:" + m[1], "Lecture · " + (l ? l.title : m[1])]; }
+  if (/^lectures(-thinkers|-my)?$/.test(r)) return ["screen", r, { lectures: "Lectures · Faith (the list)", "lectures-thinkers": "Lectures · Great Thinkers (the list)", "lectures-my": "My Lectures" }[r]];
+  if ((m = r.match(/^pl-(s[\d-]+)$/))) { const it = typeof listenItem === "function" ? listenItem(m[1]) : null; return ["prayer", r, "A surah to return to · " + (it ? it.short : m[1])]; }
   if (r === "pl-closing") return ["prayer", "pl-closing", "Entrusted Closing Prayer (its page)"];
   if (r === "reminders") return ["screen", "reminders", "Reminders"];
   if (r === "search") return ["screen", r, "Search"];

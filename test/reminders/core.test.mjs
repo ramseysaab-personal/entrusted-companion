@@ -8,7 +8,7 @@ const A = (() => { const m = { exports: {} }; new Function("exports", "module", 
 const CANTON = { lat: 42.3087, lng: -83.4822, cc: "US", tz: "America/Detroit", name: "Canton", admin1: "Michigan" };
 const at = s => new Date(s);
 const story = { at: at("2026-12-21T12:00:00Z").getTime(), name: "Ramsey", items: [
-  { k: "recs", t: "Entrusted recommendations", lines: ["Your last 2 reflections turned most to work.", "Say Ḥasbiyallāh once and mean it.", "Reflect on God-Given Dignity"], p: 1, go: "chat" },
+  { k: "recs", t: "Entrusted Coaching", lines: ["Your last 2 reflections turned most to work.", "Say Ḥasbiyallāh once and mean it.", "Reflect on God-Given Dignity"], p: 1, go: "chat" },
   { k: "tasks", t: "Open tasks", lines: ["Call <b>Dad</b>", "Send the contract"], more: 3, go: "chat" },
   { k: "intentions", t: "Today’s intentions", lines: ["Pray Fajr on time"], go: "chat" },
   { k: "virtue", t: "A virtue to continue", lines: ["Gratitude (Shukr)", "I receive what I am given with thanks."], go: "virtue-4" },
@@ -70,7 +70,7 @@ test("the email: the member's own words, escaped; information, not a verdict", (
   assert.ok(!m.text.includes("journal text") && !m.html.includes("journal text"));
   assert.match(m.text, /information, not a verdict/); assert.match(m.text, /#reminders/);
   assert.ok(!/streak.*(lose|lost|break|broke)|don.t miss|hurry|last chance/i.test(m.text), "no warning about a streak, no pressure");
-  assert.match(m.text, /ENTRUSTED RECOMMENDATIONS\n- Your last 2 reflections turned most to work\.\n- Say Ḥasbiyallāh once and mean it\./, "the recommendations lead the email");
+  assert.match(m.text, /ENTRUSTED COACHING\n- Your last 2 reflections turned most to work\.\n- Say Ḥasbiyallāh once and mean it\./, "the coaching leads the email");
   assert.ok(m.text.indexOf("ENTRUSTED RECOMMENDATIONS") < m.text.indexOf("OPEN TASKS"));
   const quiet = emailFor(story, { origin: "https://app.example", detail: false });
   assert.ok(!quiet.text.includes("turned most to work") && quiet.text.includes("Say Ḥasbiyallāh once"), "with the wording off, what the reflections were about is left out");

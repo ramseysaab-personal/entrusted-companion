@@ -181,11 +181,11 @@ function viewRemember() {
   ${sugPrayerCard()}
   ${typeof pinnedTop === "function" ? pinnedTop("remember") : ""}
   ${duasSection()}
-  <section class="card" id="carry-list"><p class="kick">Remembrance with a prayer bead counter</p><p class="muted small" style="margin:4px 0 6px">Tasbīḥ and short words to carry through your day. Open one to hear how it is said, and count as you say it. Each tap is one prayer bead.</p>
+  ${hidable("carry", "Remembrance with a prayer bead counter", `<p class="muted small" style="margin:4px 0 6px">Tasbīḥ and short words to carry through your day. Open one to hear how it is said, and count as you say it. Each tap is one prayer bead.</p>
   <a class="med" href="#tasbih" id="carry-tasbih" style="text-decoration:none"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">Tasbīḥ of Fāṭimah · <span class="serif" style="font-weight:500">33 · 33 · 34</span></span><span class="muted small">Subḥān Allāh, al-ḥamdu lillāh and Allāhu akbar: one hundred prayer beads, after prayer or any time.</span></span>${svg("chev", 18)}</a>
-  ${list.map(carryRow).join("")}</section>
-  <section class="card"><p class="kick">Guided Remembrance and Meditations</p><p class="muted small" style="margin:4px 0 6px">Remembrance comes first. These guided sittings with Sheikh Javad help you give God your presence and attention. Choose the one that fits where you are.</p>
-  ${GUIDED.map(guidedItem).join("")}</section>
+  ${list.map(carryRow).join("")}`, "carry-list")}
+  ${hidable("guided", "Guided Remembrance and Meditations", `<p class="muted small" style="margin:4px 0 6px">Remembrance comes first. These guided sittings with Sheikh Javad help you give God your presence and attention. Choose the one that fits where you are.</p>
+  ${GUIDED.map(guidedItem).join("")}`, "guided-list")}
   ${learnSection()}
   <p class="note">These support your daily prayers. They never replace them.</p>`;
 }

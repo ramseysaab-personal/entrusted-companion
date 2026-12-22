@@ -80,7 +80,7 @@ async function searchBible(query, n = 6) {
 }
 
 /* ---------- links the Companion can offer: [[virtue:5]] [[truth:3]] [[remember:R10]] [[page:trust]] [[page:sound-heart]] [[disease:D29]] ---------- */
-const TAG_RE = /\[\[(virtue|truth|remember|page|disease):\s*([A-Za-z]?\d{1,3}|[a-z][a-z-]{2,30})\s*\]\]/g;
+const TAG_RE = /\[\[(virtue|truth|remember|page|disease|lecture):\s*([A-Za-z]?\d{1,3}|[a-z][a-z-]{2,30})\s*\]\]/g;
 function splitTags(text) {
   const tags = []; const body = String(text || "").replace(TAG_RE, (m, k, v) => { tags.push([k, k === "page" ? v : v.toUpperCase()]); return ""; }).replace(/\[\[[^\]]*$/, "").trim();
   return { body, tags: tags.slice(0, 3) };
@@ -88,6 +88,7 @@ function splitTags(text) {
 function tagChips(tags) {
   const out = tags.map(([k, v]) => {
     if (k === "virtue") { const x = VIRT.find(y => y.n === +v); return x ? `<a class="chip" href="#virtue-${x.n}">${svg("leaf", 13)} Virtue ${x.n} · ${esc(x.en)}</a><a class="chip out" href="#virtue-${x.n}" data-act="vdis">${svg("pulse", 13)} What stands against it</a>` : ""; }
+    if (k === "lecture") { const l = typeof lecById === "function" ? lecById(v) : null; return l ? `<a class="chip" href="#lecture-${esc(l.id)}">${svg("lecture", 13)} Lecture · ${esc(l.title.length > 44 ? l.title.slice(0, 42) + "…" : l.title)}</a>` : ""; }
     if (k === "disease") { const d = typeof disById === "function" ? disById(v) : null; return d ? `<a class="chip" href="#disease-${d.id}">${svg("pulse", 13)} Lesson · ${esc(d.en)}</a>` : ""; }
     if (k === "page" && v === "sound-heart") return `<a class="chip" href="#sound-heart">${svg("heart", 13)} The Sound Heart</a>`;
     if (k === "page") { const p = typeof apGet === "function" ? apGet(v) : null; return p ? `<a class="chip" href="#ap-${esc(p.id)}">${svg(p.sec === "visuals" ? "image" : "scroll", 13)} ${esc(AP_ONE[p.sec])} · ${esc(p.title)}</a>` : ""; }
