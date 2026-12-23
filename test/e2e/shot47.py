@@ -116,6 +116,25 @@ async def run(b, name, vp):
     await go("#lectures-my", 1200); check(name, "Dec 23: a playlist is made and kept without a server", "For the heart" in await J(T + "(document.querySelector('#myl-lists'))") and "1 talk" in await J(T + "(document.querySelector('#myl-lists'))"))
     await go("#virtue-12", 1800); check(name, "Dec 23: a virtue's page lists its talks", await J("[...document.querySelectorAll('#v-talks .tmini')].map(d=>d.dataset.lec)") == [l["id"] for l in LEC if 12 in l["virtues"]])
     await go("#truths", 1200); check(name, "Dec 23: the tab reads Truths and the page names the Seven Universal Truths", await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim())") == ["Study Guide", "Truths", "Virtues", "Diseases"] and "The Seven Universal Truths of Entrusted Living" in await J(V)); await wide("Truths")
+    # Dec 23 (2 pm): a playlist as one talk, a talk from a link alone, the app's link when sharing, the icon row, folders, without a server
+    PL = "PLQ02IYL5pmhFYDrmxNHAlwgcHOR4h1bPa"
+    await go("#lecture-add", 1200); check(name, "Dec 23 pm: the form asks for the link first and chooses no tab", await J("[...document.querySelectorAll('#lec-form input.fi, #lec-form textarea.fi')].map(e=>e.id).join()") == "lf-url,lf-title,lf-why" and await J("document.querySelectorAll('#lf-mods [aria-pressed=true]').length") == 0 and "optional" in await J(T + "(document.querySelector('label[for=lf-title]'))"))
+    await pg.fill("#lf-url", f"https://youtube.com/playlist?list={PL}&si=abc"); await pg.click("#lec-form button[type=submit]"); await pg.wait_for_timeout(2500)
+    t = await J(T + "(document.querySelector('#l-head'))"); check(name, "Dec 23 pm: a playlist's link alone is added as one talk, named until its own title is read, with a way to play it", "Play the playlist" in t and "ADDED BY YOU" in t.upper() and len(await J("document.querySelector('#l-head h2').innerText")) > 3, t[:200])
+    check(name, "Dec 23 pm: without a server the page says the list of videos is read in the live app", "read from YouTube in the live app" in await J(T + "(document.querySelector('#l-eps'))"))
+    await pg.click("#l-fplay"); await pg.wait_for_timeout(900); check(name, "Dec 23 pm: Play opens YouTube's own playlist player", (await J("(p=>p?p.dataset.src:'')(document.querySelector('#view .lplayer'))")).startswith(f"https://www.youtube-nocookie.com/embed/videoseries?list={PL}")); await wide("a playlist in the preview")
+    await pg.click("[data-act=vid-close]"); await pg.wait_for_timeout(500); await pg.click("#l-share"); await pg.wait_for_timeout(800); body = await J(T + "(document.querySelector('#share-sheet p.soft'))")
+    check(name, "Dec 23 pm: a talk I added is shared as the published app's link, under one heading", "https://entrustedliving.replit.app/#lecture-from-" in body and "youtube.com" not in body and (await J(T + "(document.querySelector('#share-to'))")).upper() == "SHARE TO" and not await J("!!document.querySelector('#share-sheet .btn#share-native')"), body)
+    code = body.split("#lecture-from-")[1].split()[0] if "#lecture-from-" in body else "x"; await pg.click("#share-sheet [data-act=share-close]"); await pg.wait_for_timeout(300)
+    await go("#lecture-from-" + code, 1200); t = await J(V); check(name, "Dec 23 pm: that link opens the talk's page, which knows it is already in My Talks", "SHARED WITH YOU" in t.upper() and "It is in My Talks" in t, t[:200])
+    for h in ("book", "lectures", "remember", "quran"):
+        await go("#" + h, 900)
+        if await J("!!document.querySelector('#view .markrow')"): check(name, f"Dec 23 pm: no icon row at the top of #{h}", False); break
+    else: check(name, "Dec 23 pm: the four main pages have no icon row at the top", True)
+    await go("#virtue-4", 1200); check(name, "Dec 23 pm: a virtue keeps pin, save and share together", await J("[...document.querySelectorAll('#view .markrow button')].map(b=>b.dataset.act).join()") == "f-pinmark,f-mark,share")
+    await go("#folders", 1000); check(name, "Dec 23 pm: Saved for Later says it holds what is not in a folder yet", "Saved for Later (not in a folder yet)" in await J(V))
+    await go("#lecture-L149", 1500); t = await J(T + "(document.querySelector('#l-head'))"); check(name, "Dec 23 pm: a post on X opens on X", "Read on X" in t and "candidate" not in t, t[:200])
+    await go("#lectures-thinkers", 1500); ig = next(l for l in LEC if l["kind"] == "reel" and l["mod"] == "thinkers"); check(name, "Dec 23 pm: a reel is drawn as an upright frame with its platform's name", await J(f"(a=>!!a && !!a.querySelector('.ttile.reel .tphone') && a.querySelector('.ttile').innerText.trim()==='{ig['plat']}')(document.querySelector('#l-list .tcard[data-lec={ig['id']}]'))"))
     check(name, "no page errors", not errs, str(errs)); await ctx.close()
 async def main():
     os.makedirs("shots", exist_ok=True)

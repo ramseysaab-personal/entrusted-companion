@@ -44871,7 +44871,7 @@
   ],
   [
    "L149",
-   "Three daily reflection questions — candidate X reference",
+   "Three daily reflection questions (editorial title)",
    "James Clear",
    "Great Thinkers",
    "Habits and productivity",
@@ -44944,11 +44944,11 @@
    "Not tested",
    "Context required",
    "Primary X post could not be accessed; content known through a secondary reference. Verify author, wording, media and availability before any app use.",
-   "Hold — verify source"
+   "Review required"
   ],
   [
    "L150",
-   "Courage to change — candidate X reference",
+   "Courage to change (editorial title)",
    "James Clear",
    "Great Thinkers",
    "Character and purpose",
@@ -45021,7 +45021,7 @@
    "Not tested",
    "Context required",
    "Wording also appears in the author’s March 9, 2023 newsletter; exact X instance remains unverified. Courage is not permission to ignore constraints or consent.",
-   "Hold — verify source"
+   "Review required"
   ]
  ],
  "Influencer Review": [
@@ -45056,7 +45056,8 @@
    "Evidence URLs",
    "App review status",
    "Popularity snapshot",
-   "Linked resource IDs"
+   "Linked resource IDs",
+   "Auto feed allowed"
   ],
   [
    "C001",
@@ -45089,7 +45090,8 @@
    "https://yaqeeninstitute.org/\nhttps://www.instagram.com/yaqeeninstitute/\nhttps://www.tiktok.com/@yaqeeninstitute\nhttps://twitter.com/yaqeeninstitute\nhttps://www.facebook.com/yaqeeninstitute/\nhttps://www.youtube.com/c/YaqeenInstituteforIslamicResearch",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L009; L010; L011; L012; L013; L014; L015; L016; L017; L018; L019; L020; L034; L035; L036; L110; L138; L139; L140"
+   "L009; L010; L011; L012; L013; L014; L015; L016; L017; L018; L019; L020; L034; L035; L036; L110; L138; L139; L140",
+   "No"
   ],
   [
    "C002",
@@ -45122,7 +45124,8 @@
    "https://yaqeeninstitute.org/\n",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L009; L010; L011; L012; L013; L014; L015; L016; L017; L018; L019; L020; L035; L140"
+   "L009; L010; L011; L012; L013; L014; L015; L016; L017; L018; L019; L020; L035; L140",
+   "No"
   ],
   [
    "C003",
@@ -45155,7 +45158,8 @@
    "https://www.yasminmogahedtv.com/\nhttps://www.instagram.com/yasminmogahed/\nhttps://www.tiktok.com/@yasminmogahed\nhttps://twitter.com/YasminMogahed\nhttps://www.facebook.com/YMogahed\nhttps://www.youtube.com/channel/UCjr67rJYy3mtZgF-hx6lQhA",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L005; L006; L007; L008"
+   "L005; L006; L007; L008",
+   "No"
   ],
   [
    "C004",
@@ -45188,7 +45192,8 @@
    "https://muftimenk.com/\nhttps://www.instagram.com/muftimenkofficial/\nhttps://www.tiktok.com/@muftimenkofficial\nhttps://twitter.com/muftimenk\nhttps://www.facebook.com/muftimenk\nhttps://www.youtube.com/channel/UCNB_OaI4524fASt8h0IL8dw",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L033"
+   "L033",
+   "No"
   ],
   [
    "C005",
@@ -45221,7 +45226,8 @@
    "https://www.jannahinstitute.org/\nhttps://www.instagram.com/jannahinstitute/\nhttps://www.tiktok.com/@drhaifaayounis\nhttps://twitter.com/drhaifaayounis\nhttps://www.facebook.com/jannahinstitute/\nhttps://www.youtube.com/c/JannahInstitute",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L021; L022; L023"
+   "L021; L022; L023",
+   "No"
   ],
   [
    "C006",
@@ -45253,7 +45259,9 @@
    "2026-12-23",
    "https://bayyinah.com/\nhttps://www.instagram.com/noumanalikhan.bayyinah/\nhttps://www.tiktok.com/@noumanalikhan.bayyinah\nhttps://x.com/bayyinahinst\nhttps://www.facebook.com/bayyinahinst/\nhttps://www.youtube.com/user/BayyinahInstitute",
    "Pending review",
-   "Not measured; selection is relevance-based, not a follower ranking."
+   "Not measured; selection is relevance-based, not a follower ranking.",
+   "",
+   "No"
   ],
   [
    "C007",
@@ -45286,7 +45294,8 @@
    "https://med.stanford.edu/mmhip/about.html\nhttps://www.instagram.com/dr.raniaawaad/\nhttps://www.youtube.com/channel/UCBsUmSkjpkVB6c7IBmKF_KQ",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L003; L034; L035; L143"
+   "L003; L034; L035; L143",
+   "No"
   ],
   [
    "C008",
@@ -45319,7 +45328,8 @@
    "https://abdallahrothman.com/\n",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L001; L002; L003; L004; L144"
+   "L001; L002; L003; L004; L144",
+   "No"
   ],
   [
    "C009",
@@ -45352,7 +45362,8 @@
    "https://linktr.ee/Jawadqazwini\nhttps://www.instagram.com/jawadqazwini/\nhttps://www.tiktok.com/@jawadqazwini\nhttps://twitter.com/JawadQazwini\nhttps://www.facebook.com/sjqazwini\nhttps://www.youtube.com/channel/UC9kH_08l65wqb9X-iqEOiIw",
    "Pending review",
    "TikTok 103.9K followers / 1.1M likes; rounded public profile, 2026-12-23.",
-   "L058; L059; L060; L061; L062; L063; L064; L129; L130; L131"
+   "L058; L059; L060; L061; L062; L063; L064; L129; L130; L131",
+   "No"
   ],
   [
    "C010",
@@ -45385,7 +45396,8 @@
    "https://al-islam.org/media/healing-hearts-qurans-power-p1-words-imam-ali-34\n",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L051; L052; L053; L054; L055; L056; L057; L145"
+   "L051; L052; L053; L054; L055; L056; L057; L145",
+   "No"
   ],
   [
    "C011",
@@ -45418,7 +45430,8 @@
    "https://zaytuna.edu/\n",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L030"
+   "L030",
+   "No"
   ],
   [
    "C012",
@@ -45450,7 +45463,9 @@
    "2026-12-23",
    "https://onepathnetwork.com/\nhttps://www.instagram.com/onepathnetwork/\nhttps://www.tiktok.com/@onepathnetwork\nhttps://twitter.com/onepathnetwork\nhttps://www.facebook.com/OnePathNetwork/\nhttps://www.youtube.com/channel/UCQHRLH8RQIrdGWMhf5heWiA",
    "Pending review",
-   "Not measured; selection is relevance-based, not a follower ranking."
+   "Not measured; selection is relevance-based, not a follower ranking.",
+   "",
+   "No"
   ],
   [
    "C013",
@@ -45482,7 +45497,9 @@
    "2026-12-23",
    "https://khalilcenter.com/\nhttps://instagram.com/khalilcenter\nhttps://twitter.com/khalilcenter\nhttps://www.facebook.com/khalilcenter\nhttps://www.youtube.com/khalilcenter",
    "Pending review",
-   "Not measured; selection is relevance-based, not a follower ranking."
+   "Not measured; selection is relevance-based, not a follower ranking.",
+   "",
+   "No"
   ],
   [
    "C014",
@@ -45515,7 +45532,8 @@
    "https://linktr.ee/drjuliesmith\nhttps://www.instagram.com/drjulie/\nhttps://www.tiktok.com/@drjulie\nhttps://x.com/drjuliesmith\nhttps://www.facebook.com/DrJulieSmith\nhttps://youtube.com/drjulie",
    "Pending review",
    "Facebook 1.1M followers; rounded public profile, 2026-12-23.",
-   "L132; L133; L134; L135; L136; L137"
+   "L132; L133; L134; L135; L136; L137",
+   "No"
   ],
   [
    "C015",
@@ -45548,7 +45566,8 @@
    "https://brenebrown.com/\nhttps://www.instagram.com/brenebrown/\nhttps://www.facebook.com/brenebrown/\nhttps://www.youtube.com/@thecuriosityshop",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L041; L042; L112; L147"
+   "L041; L042; L112; L147",
+   "No"
   ],
   [
    "C016",
@@ -45581,7 +45600,8 @@
    "https://drgabormate.com/\n",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L039; L040; L142"
+   "L039; L040; L142",
+   "No"
   ],
   [
    "C017",
@@ -45614,7 +45634,8 @@
    "https://jamesclear.com/\nhttps://www.instagram.com/jamesclear/\nhttps://twitter.com/jamesclear",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L085; L086; L111; L141; L149; L150"
+   "L085; L086; L111; L141; L149; L150",
+   "No"
   ],
   [
    "C018",
@@ -45647,7 +45668,8 @@
    "https://dailystoic.com/\nhttps://instagram.com/dailystoic\nhttps://www.tiktok.com/@daily_stoic\nhttps://x.com/dailystoic\nhttps://www.facebook.com/dailystoic\nhttps://www.youtube.com/@dailystoic",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L089; L090; L091; L117; L146"
+   "L089; L090; L091; L117; L146",
+   "No"
   ],
   [
    "C019",
@@ -45679,7 +45701,9 @@
    "2026-12-23",
    "https://adamgrant.net/\nhttps://x.com/AdamMGrant\nhttps://www.youtube.com/@thecuriosityshop",
    "Pending review",
-   "Not measured; selection is relevance-based, not a follower ranking."
+   "Not measured; selection is relevance-based, not a follower ranking.",
+   "",
+   "No"
   ],
   [
    "C020",
@@ -45712,7 +45736,8 @@
    "https://www.melrobbins.com/\nhttps://www.instagram.com/melrobbins/\nhttps://www.tiktok.com/@melrobbins\nhttps://www.facebook.com/melrobbins\nhttps://www.youtube.com/melrobbins",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L103; L142"
+   "L103; L142",
+   "No"
   ],
   [
    "C021",
@@ -45745,7 +45770,8 @@
    "https://www.hubermanlab.com/\nhttps://www.instagram.com/hubermanlab/\nhttps://www.tiktok.com/@hubermanlab\nhttps://twitter.com/hubermanlab\nhttps://www.facebook.com/hubermanlab\nhttps://www.youtube.com/@hubermanlab",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L071; L072; L074"
+   "L071; L072; L074",
+   "No"
   ],
   [
    "C022",
@@ -45778,7 +45804,8 @@
    "https://www.dralo.net/media\nhttps://www.instagram.com/dr.alo/\nhttps://www.tiktok.com/@drmohammedalo\nhttps://twitter.com/MohammedAlo\nhttps://www.facebook.com/DrAloOfficial\nhttps://www.youtube.com/@drmalo",
    "Pending review",
    "Creator media kit dated 2026-11-06: TikTok 279446; Instagram 86626; Facebook 101262; YouTube 42800; X 16187. Self-reported, not live platform API.",
-   "L065; L066; L067; L148"
+   "L065; L066; L067; L148",
+   "No"
   ],
   [
    "C023",
@@ -45810,7 +45837,9 @@
    "2026-12-23",
    "https://www.foundmyfitness.com/\nhttps://www.instagram.com/foundmyfitness/\nhttps://x.com/foundmyfitness",
    "Pending review",
-   "Not measured; selection is relevance-based, not a follower ranking."
+   "Not measured; selection is relevance-based, not a follower ranking.",
+   "",
+   "No"
   ],
   [
    "C024",
@@ -45843,7 +45872,8 @@
    "https://drchatterjee.com/\nhttps://www.instagram.com/drchatterjee/\nhttps://www.facebook.com/drchatterjee\nhttps://www.youtube.com/channel/UCDnwlb3IQDPJtFysPUJbDFQ",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L080"
+   "L080",
+   "No"
   ],
   [
    "C025",
@@ -45875,7 +45905,9 @@
    "2026-12-23",
    "https://peterattiamd.com/\nhttps://www.youtube.com/channel/UC8kGsMa0LygSX9nkBcBH1Sg",
    "Pending review",
-   "Not measured; selection is relevance-based, not a follower ranking."
+   "Not measured; selection is relevance-based, not a follower ranking.",
+   "",
+   "No"
   ],
   [
    "C026",
@@ -45907,7 +45939,9 @@
    "2026-12-23",
    "https://drhyman.com/\n",
    "Pending review",
-   "Not measured; selection is relevance-based, not a follower ranking."
+   "Not measured; selection is relevance-based, not a follower ranking.",
+   "",
+   "No"
   ],
   [
    "C027",
@@ -45939,7 +45973,9 @@
    "2026-12-23",
    "https://theholisticpsychologist.com/\n",
    "Pending review",
-   "Not measured; selection is relevance-based, not a follower ranking."
+   "Not measured; selection is relevance-based, not a follower ranking.",
+   "",
+   "No"
   ],
   [
    "C028",
@@ -45971,7 +46007,9 @@
    "2026-12-23",
    "https://nav.al/\nhttps://www.instagram.com/naval/\nhttps://twitter.com/naval\nhttps://www.youtube.com/channel/UCh_dVD10YuSghle8g6yjePg",
    "Pending review",
-   "Not measured; selection is relevance-based, not a follower ranking."
+   "Not measured; selection is relevance-based, not a follower ranking.",
+   "",
+   "No"
   ],
   [
    "C029",
@@ -46003,7 +46041,9 @@
    "2026-12-23",
    "https://www.theschooloflife.com/\n",
    "Pending review",
-   "Not measured; selection is relevance-based, not a follower ranking."
+   "Not measured; selection is relevance-based, not a follower ranking.",
+   "",
+   "No"
   ],
   [
    "C030",
@@ -46036,7 +46076,8 @@
    "https://bigthink.com/series/explain-it-like-im-smart/exercise-myths/\n",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L081"
+   "L081",
+   "No"
   ],
   [
    "C031",
@@ -46069,7 +46110,8 @@
    "https://www.thinkingmuslim.com/podcast/rania-awaad-islamic-psychology\nhttps://www.instagram.com/thinkingmuslimpodcast/\nhttps://x.com/thinking_muslim\nhttps://www.facebook.com/The-Thinking-Muslim-Podcast-105790781361490",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L143"
+   "L143",
+   "No"
   ],
   [
    "C032",
@@ -46102,7 +46144,8 @@
    "https://www.arthurbrooks.com/\n",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L146"
+   "L146",
+   "No"
   ],
   [
    "C033",
@@ -46135,7 +46178,8 @@
    "https://www.youtube.com/watch?v=s9uDVVWN_ZE\nhttps://www.instagram.com/richroll/\nhttps://twitter.com/richroll\nhttps://www.facebook.com/richrollfans/",
    "Pending review",
    "Not measured; selection is relevance-based, not a follower ranking.",
-   "L141"
+   "L141",
+   "No"
   ],
   [
    "C034",
@@ -46167,7 +46211,9 @@
    "2026-12-23",
    "https://zaytuna.edu/\nhttps://www.instagram.com/zaytunacollege/\nhttps://twitter.com/zaytunacollege\nhttps://www.facebook.com/ZaytunaCollege/\nhttps://www.youtube.com/user/Zaytuna",
    "Pending review",
-   "Not measured; selection is relevance-based, not a follower ranking."
+   "Not measured; selection is relevance-based, not a follower ranking.",
+   "",
+   "No"
   ]
  ],
  "Content Schema": [
@@ -46294,7 +46340,7 @@
   [
    "X embed",
    "Official embedded post can include text and attached media; protected posts cannot be embedded",
-   "Use official published embed tooling. L149–L150 are held because primary post access was unavailable. A corroborated quotation is not proof of a live embed.",
+   "Use official published embed tooling. L149–L150 were released from Hold on 2026-12-23 at Ramsey’s request, to see how they work in the app; their primary post access is still unverified. A corroborated quotation is not proof of a live embed.",
    "https://help.x.com/en/using-x/how-to-embed-a-post"
   ],
   [
@@ -46342,7 +46388,7 @@
   [
    "Response shaping",
    "Use approved item summaries with attribution and clear source hierarchy",
-   "Do not ingest whole creator feeds automatically. Use Quran first, authentic supporting tradition next, and philosophical/psychological resources as supporting lenses.",
+   "Creator feeds are ingested automatically only as the row “Feeds: playlists and podcasts” allows (changed 2026-12-23 at Ramsey’s request; this cell read “Do not ingest whole creator feeds automatically.”). Use Quran first, authentic supporting tradition next, and philosophical/psychological resources as supporting lenses.",
    "Preserve dignity versus performance, effort versus outcome, and surrender versus resignation."
   ],
   [
@@ -46362,6 +46408,12 @@
    "Influencer Review: 34 records; Lectures to Learn: 150 total resources",
    "Added 22 items: YouTube 11, Instagram 3, Facebook 3, TikTok 3, X 2. App schema columns appended; original fields and existing rows preserved.",
    "Review date: 2026-12-23."
+  ],
+  [
+   "Feeds: playlists and podcasts",
+   "Resource type = YouTube playlist | Podcast show (Resource URL = the playlist, the show’s page or its feed). Influencer Review column “Auto feed allowed” = Yes | No",
+   "A playlist or a podcast is one catalog entry whose episodes are read from its publisher’s own feed. Public (Listing scope = Shared catalog): the feed refreshes by itself for everyone only when every Creator ID on the row has Auto feed allowed = Yes in Influencer Review; otherwise the row is held. Private (a member’s own listing): the feed refreshes by itself for that member alone. Episodes play from the publisher (YouTube’s playlist player, the podcast’s own audio file or its platform’s player); nothing is downloaded or rehosted.",
+   "Ramsey, 2026-12-23: “allow auto feed if they are allowed from the Influencer Review sheet for everyone if a public content piece. If it’s private, then you can allow auto refresh.” Every creator starts at No."
   ]
  ],
  "_virtue_ids": "v2"

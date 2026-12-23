@@ -30,7 +30,7 @@ var FSTD = {
   virtues: { sec: 2, dom: 1, name: "Virtues", icon: "leaf" },
   diseases: { sec: 2, dom: 1, name: "Diseases of the Heart", icon: "pulse" },
   prayer: { sec: 2, dom: 1, name: "Prayers, Remembrance, and Meditations", icon: "bulb" },
-  saved: { sec: 3, name: "Saved for Later", icon: "bookmark" },
+  saved: { sec: 3, name: "Saved for Later (not in a folder yet)", icon: "bookmark" }, /* Dec 23 2026: what was saved and has not been filed; a thing put in a folder leaves this list */
   archived: { sec: 3, name: "Archived Chats", icon: "archive" }
 };
 var fUser = () => S.profile.folders || [];
@@ -60,7 +60,7 @@ function fEntries(key) {
   if (key === "archived") return S.entries.filter(e => e.archived);
   const es = fLive();
   if (key === "journal") return es.filter(isJournal);
-  if (key === "saved") return es.filter(e => e.saved);
+  if (key === "saved") return es.filter(e => e.saved && !e.folder);
   if (key === "pins") return es.filter(e => e.pinned);
   if (FSTD[key] && FSTD[key].dom) return es.filter(e => fDomain(e) === key);
   if (String(key).startsWith("f-")) return es.filter(e => e.folder === key.slice(2));
@@ -68,7 +68,7 @@ function fEntries(key) {
 }
 function fMarks(key) {
   const ms = fMarksAll();
-  if (key === "saved") return ms;
+  if (key === "saved") return ms.filter(m => !m.folder);
   if (key === "pins") return ms.filter(m => m.pinned);
   if (FSTD[key] && FSTD[key].dom) return ms.filter(m => m.kind === key);
   if (String(key).startsWith("f-")) return ms.filter(m => m.folder === key.slice(2));
@@ -127,12 +127,45 @@ function viewFolders() {
 function fRow(e, key, manual, i, n) {
   const kind = isJournal(e) ? "Journal entry" : KIND[e.kind] || "Journal", f = e.folder && !String(key).startsWith("f-") ? fGet(e.folder) : null;
   const row = swipeRow(e.id, `<a class="res" href="#entry-${e.id}"><span class="k">${esc(kind)} · ${esc(fShort(fUpd(e)))}${e.pinned ? " · Pinned" : ""}${f ? " · " + esc(f.name) : ""}</span><span class="t">${esc(e.title || firstWords(e.text || "") || "Untitled")}</span><span class="x">${esc(fSnip(e.text))}</span></a>`);
-  return manual ? `<div class="row fl-m"><div class="sp" style="min-width:0">${row}</div><button class="ib xs" data-act="f-move" data-key="${esc(key)}" data-id="${e.id}" data-d="-1" aria-label="Move up"${i === 0 ? " disabled" : ""}>${svg("up", 16)}</button><button class="ib xs" data-act="f-move" data-key="${esc(key)}" data-id="${e.id}" data-d="1" aria-label="Move down"${i === n - 1 ? " disabled" : ""}>${svg("down", 16)}</button></div>` : row;
+  /* Dec 23 2026: "it needs to allow you to remove an item from the folder… take an item inside this list and move it to a folder. Let's do that for the rest." */
+  const name = esc(e.title || firstWords(e.text || "") || "this chat"), own = String(key).startsWith("f-"), file = key === "archived" ? "" : `<button class="ib xs" data-act="f-file" data-id="${e.id}" aria-label="${e.folder ? "Move " + name + " to another folder" : "Add " + name + " to a folder"}">${svg("folder", 16)}</button>${own ? `<button class="ib xs" data-act="f-unfile" data-id="${e.id}" aria-label="Take ${name} out of this folder">${svg("x", 16)}</button>` : ""}`;
+  return manual ? `<div class="row fl-m"><div class="sp" style="min-width:0">${row}</div><button class="ib xs" data-act="f-move" data-key="${esc(key)}" data-id="${e.id}" data-d="-1" aria-label="Move up"${i === 0 ? " disabled" : ""}>${svg("up", 16)}</button><button class="ib xs" data-act="f-move" data-key="${esc(key)}" data-id="${e.id}" data-d="1" aria-label="Move down"${i === n - 1 ? " disabled" : ""}>${svg("down", 16)}</button>${file}</div>` : file ? `<div class="row fl-m fl-e"><div class="sp" style="min-width:0">${row}</div>${file}</div>` : row;
 }
+/* which kind of page a bookmark is, for the headings inside Saved for Later, My Pins and a folder (Dec 23 2026: "better separate
+   the saved for later lists by type. So Talks on Health, and the book, Qur'an study guide are all separated") */
+function fMarkType(m) {
+  const r = String(m.r || "");
+  if (m.kind === "lectures") { const l = typeof lecById === "function" ? lecById(r.replace(/^lecture-/, "")) : null; if (!l) return [20, "Talks"]; if (l.mine) return [25, "Talks I added"]; const i = LEC_MODS.findIndex(x => x[0] === l.mod); return [20 + Math.max(0, i), ["Talks on Faith", "Talks from Great Thinkers", "Talks on Health", "Other talks"][Math.max(0, i)]]; }
+  if (/^study-/.test(r)) return [10, "Qur’an study guides"];
+  if (/^surah-/.test(r)) return [11, "Surahs to read and listen to"];
+  if (m.kind === "quran") return [12, "Qur’an"];
+  if (/^day-/.test(r)) return [30, "Entrusted book · reading days"];
+  if (/^truth-/.test(r)) return [31, "The Seven Truths"];
+  if (/^ap-/.test(r)) return [32, "Entrusted book · appendix"];
+  if (m.kind === "book") return [33, "Entrusted book"];
+  if (m.kind === "virtues") return [40, "Virtues"];
+  if (m.kind === "diseases") return [41, "Diseases of the heart"];
+  if (/^word-/.test(r)) return [51, "Words to carry"];
+  if (/^pg-/.test(r)) return [52, "Guided sittings"];
+  if (m.kind === "prayer") return [50, "Prayers and remembrance"];
+  if (m.kind === "community") return [60, "Community"];
+  if (m.kind === "giving") return [61, "Giving"];
+  return [90, "Pages"];
+}
+function fMarkGroups(ms) { const g = new Map(); for (const m of ms) { const [o, lab] = fMarkType(m); if (!g.has(lab)) g.set(lab, { o, lab, ms: [] }); g.get(lab).ms.push(m); } return [...g.values()].sort((a, b) => a.o - b.o); }
 function fMarkRow(m, key) {
   const lab = { quran: "Qur’an", book: /^ap-/.test(m.r) ? "Appendix" : "Entrusted Book", virtues: "Virtue", diseases: "Disease of the heart", prayer: "Prayers", community: "Community", giving: "Giving", lectures: "Talk" }[m.kind] || "Page", f = m.folder && !String(key).startsWith("f-") ? fGet(m.folder) : null;
   const word = /^word-/.test(m.r), inner = `<span class="k">${svg("bookmark", 11)} Bookmark · ${esc(word ? "Words to carry" : lab)} · ${esc(fShort(m.at))}${m.pinned ? " · Pinned" : ""}${f ? " · " + esc(f.name) : ""}</span><span class="t">${esc(m.label)}</span>`;
-  return `<div class="row fl-m">${word ? `<button class="res sp" data-act="med-open" data-k="${esc(m.r.slice(5))}" style="border:0;background:none;text-align:left;font:inherit;cursor:pointer">${inner}</button>` : `<a class="res sp" href="#${esc(m.r)}">${inner}</a>`}<button class="ib xs" data-act="f-file" data-mark="${esc(m.r)}" aria-label="Add this bookmark to a folder">${svg("folder", 16)}</button><button class="ib xs" data-act="f-mark" data-r="${esc(m.r)}" aria-label="Remove this bookmark">${svg("x", 16)}</button></div>`;
+  return `<div class="row fl-m">${word ? `<button class="res sp" data-act="med-open" data-k="${esc(m.r.slice(5))}" style="border:0;background:none;text-align:left;font:inherit;cursor:pointer">${inner}</button>` : `<a class="res sp" href="#${esc(m.r)}">${inner}</a>`}<button class="ib xs" data-act="f-file" data-mark="${esc(m.r)}" aria-label="${m.folder ? "Move this bookmark to another folder" : "Add this bookmark to a folder"}">${svg("folder", 16)}</button>${String(key).startsWith("f-") ? `<button class="ib xs" data-act="f-unmark" data-r="${esc(m.r)}" data-f="${esc(String(key).slice(2))}" aria-label="Take ${esc(m.label)} out of this folder">${svg("x", 16)}</button>` : `<button class="ib xs" data-act="f-mark" data-r="${esc(m.r)}" aria-label="Remove this bookmark">${svg("x", 16)}</button>`}</div>`;
+}
+/* taking a talk out of a folder asks what else to do with it: only the folder, the bookmark too, or (a talk the member added) the talk itself */
+function fOutSheet(r, fid) {
+  const m = fMarksAll().find(x => x.r === r), f = fGet(fid), l = typeof lecById === "function" ? lecById(String(r).replace(/^lecture-/, "")) : null; if (!m || !f) return;
+  sheet("fo-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">Take it out of ${esc(f.name)}?</h2>${closeX("fo-sheet")}</div>
+    <p class="muted small" style="margin-top:-6px">${esc(m.label)}</p>
+    <button class="btn" data-act="f-out" data-r="${esc(r)}" data-how="folder">Take it out of the folder</button><p class="muted small" style="margin-top:-6px">It stays bookmarked, in Saved for Later.</p>
+    <button class="btn sec" data-act="f-out" data-r="${esc(r)}" data-how="mark">Remove the bookmark too</button>
+    ${l && l.mine ? `<button class="btn sec" data-act="f-out" data-r="${esc(r)}" data-how="talk" data-id="${esc(l.id)}">${svg("trash", 16)} Delete the talk</button><p class="muted small" style="margin-top:-6px">You added this talk. Deleting it removes it from My Talks for good.</p>` : ""}`);
 }
 function fSortCtl(key) {
   const m = fSortMode(key);
@@ -143,7 +176,7 @@ function fList(key, empty, pagesWord) {
   const vsec = typeof fVerseSec === "function" ? fVerseSec(key) : "";
   if (!es.length && !ms.length) return vsec || `<p class="empty">${empty}</p>`;
   return `${es.length > 1 ? `<div class="row" style="align-items:center"><span class="muted small sp">${es.length} chat${es.length === 1 ? "" : "s"}${manual ? " · use the arrows to arrange them" : ""}</span>${fSortCtl(key)}</div>` : ""}
-    ${ms.length ? `<section class="fcol" style="gap:0"><p class="kick" style="color:var(--muted)">${pagesWord || "Bookmarks"} · ${ms.length}</p>${ms.map(m => fMarkRow(m, key)).join("")}</section>` : ""}${vsec}
+    ${ms.length ? (gs => gs.length > 1 ? `<div class="fcol fl-groups" style="gap:14px"><p class="kick" style="color:var(--muted)">${pagesWord || "Bookmarks"} · ${ms.length}, by kind</p>${gs.map(g => `<section class="fcol fl-g" style="gap:0" data-g="${esc(g.lab)}"><p class="kick fl-gh">${esc(g.lab)} · ${g.ms.length}</p>${g.ms.map(m => fMarkRow(m, key)).join("")}</section>`).join("")}</div>` : `<section class="fcol" style="gap:0"><p class="kick" style="color:var(--muted)">${pagesWord || "Bookmarks"} · ${ms.length}</p>${ms.map(m => fMarkRow(m, key)).join("")}</section>`)(fMarkGroups(ms)) : ""}${vsec}
     ${es.length ? `<section class="fcol flist" style="gap:0">${ms.length ? `<p class="kick" style="color:var(--muted);margin-top:8px">Chats and reflections · ${es.length}</p>` : ""}${es.map((e, i) => fRow(e, key, manual, i, es.length)).join("")}</section>` : ""}`;
 }
 function fStepCard(x) {
@@ -189,13 +222,13 @@ function viewFolder(key) {
       out += `<a class="ph" href="#entry-${x.e.id}" aria-label="Picture from ${esc(fmtDate(x.e.created))}. Open its entry."><img ${x.p.data ? `src="${x.p.data}"` : `data-photo="${esc(x.p.id)}" data-thumb="1"`} alt=""></a>`; }
     return `${head("Every picture you have added to an entry, newest first. Tap one to open the entry it belongs to.")}${ps.length ? out + "</div>" : `<p class="empty">No pictures yet. Add one from the picture button when you write an entry.</p>`}`;
   }
-  if (key === "saved") return `${head("Chats, pages and verses you marked to return to.")}${fList(key, "Nothing saved yet. Tap <b>Save for later</b> on any chat or study page, or the bookmark on a verse.")}`;
+  if (key === "saved") return `${head("Chats, pages and verses you marked to return to and have not put in a folder yet. Tap the folder on one to file it; it then lives in that folder.")}${fList(key, "Nothing saved yet. Tap <b>Save for later</b> on any chat or study page, or the bookmark on a verse.")}`;
   if (key === "pins") return `${head("Everything you pinned, in one place: chats, study pages, verses, visuals, places and campaigns. Tap the pin on anything to keep it here.")}${fList(key, "Nothing pinned yet. Tap the pin on any chat or page and it will be kept here.", "Pinned pages")}`;
   if (key === "archived") return `${head("Chats you put away. They are kept, and left out of your Chat list.")}${fList(key, "No archived chats. Open a chat, tap the three dots, then Archive.")}`;
   if (FSTD[key]) return `${head({ quran: "What you wrote or asked while reading the Qur’an, the pages you bookmarked and the verses you saved.", book: "What you wrote or asked from the book <i>Entrusted</i>, its reading days and its terms, and the pages you bookmarked.", virtues: "What you wrote or asked on a virtue or on the sound heart, and the virtues you bookmarked.", diseases: "What you wrote or asked on a disease of the heart, and the lessons you bookmarked.", prayer: "What you wrote or asked about prayer, and the prayer pages you bookmarked.",
     community: "What you asked about events and activities near you, and the places and parts of Community you saved.", giving: "The campaigns and places to give that you saved, and what you asked about giving." }[key])}${fList(key, key === "community" ? "Nothing here yet. Ask about events near you from <a class=\"vref\" href=\"#community\">Community</a>, or tap the bookmark on a place." : key === "giving" ? "Nothing here yet. Tap the bookmark on a campaign in <a class=\"vref\" href=\"#community-give\">Give to charity</a> and it will be kept here." : "Nothing here yet. Tap the Chat button on a page to reflect on it, or <b>Save for later</b> to bookmark it.")}`;
   const f = fGet(String(key).slice(2)); if (!f) return `<p class="empty">This folder isn’t here anymore.</p>`;
-  return `<div class="row" style="align-items:center;gap:8px"><span class="muted sp" style="font-size:15px">${f.pinned ? "Pinned folder. " : ""}A chat sits in one folder at a time.</span><button class="mini" data-act="f-menu" data-f="${f.id}">${svg("dots", 14)} Edit</button></div>${fList(key, "This folder is empty. Open any chat and tap the folder button to file it here.")}`;
+  return `<div class="row" style="align-items:center;gap:8px"><span class="muted sp" style="font-size:15px">${f.pinned ? "Pinned folder. " : ""}A chat or a bookmark sits in one folder at a time. Tap the folder on one to move it, or the X to take it out.</span><button class="mini" data-act="f-menu" data-f="${f.id}">${svg("dots", 14)} Edit</button></div>${fList(key, "This folder is empty. Open any chat and tap the folder button to file it here.")}`;
 }
 
 /* ---------- bookmarks on study pages ---------- */
@@ -207,7 +240,7 @@ function markFor(r) {
   if ((m = /^day-(\d+)$/.exec(r))) { const d = DAYS.find(x => String(x.day) === m[1]); return d && { r, kind: "book", label: `Day ${d.day} · ${d.title}` }; }
   if ((m = /^truth-(\d+)$/.exec(r))) { const t = TRUTHS.find(x => +x.number === +m[1]); return t && { r, kind: "book", label: `Truth ${t.number} · ${t.title}` }; }
   if ((m = /^(study|surah|watch)-(\d+)$/.exec(r))) { const s = typeof sName === "function" && typeof QURAN !== "undefined" && QURAN ? sName(+m[2]) : null; return { r, kind: "quran", label: `${{ study: "Qur’an study", surah: "Surah", watch: "Watch and reflect" }[m[1]]} · ${s ? s[2] : m[2]}` }; }
-  if ((m = /^lecture-(.+)$/.exec(r)) && !/^(add|edit-)/.test(m[1])) { const l = typeof lecById === "function" ? lecById(m[1]) : null; return l && { r, kind: "lectures", label: `${l.title}${l.by.length ? " · " + l.by.join(", ") : ""}` }; }
+  if ((m = /^lecture-(.+)$/.exec(r)) && !/^(add|edit-|from-)/.test(m[1])) { const l = typeof lecById === "function" ? lecById(m[1]) : null; return l && { r, kind: "lectures", label: `${l.title}${l.by.length ? " · " + l.by.join(", ") : ""}` }; }
   if ((m = /^pl-(.+)$/.exec(r))) { const x = typeof listenItem === "function" ? listenItem(m[1]) : null; return x && { r, kind: "prayer", label: x.title }; }
   if ((m = /^pg-(.+)$/.exec(r))) { const g = typeof GUIDED !== "undefined" ? GUIDED.find(y => y.id === m[1]) : null; return g && { r, kind: "prayer", label: "Guided · " + g.name }; }
   if ((m = /^word-([a-z]+)$/.exec(r))) { const w = typeof carryList === "function" ? carryList().find(x => x.k === m[1]) : null; return w && { r, kind: "prayer", label: `${w.tr} · ${w.en}` }; }
@@ -228,8 +261,10 @@ function markIcons(r, cls) {
 }
 /* pin, save (and its folder), share: the three on every screen that has them (Dec 23 2026: "everywhere in the app, it should the three options") */
 function markRow(r) { if (!S.loaded || /^community/.test(r)) return ""; const ic = markIcons(r, " sm");
-  const sk = typeof shareKey === "function" ? shareKey(r) : r, sh = typeof shareFor === "function" && (SHAREABLE.test(sk) || /^lecture-/.test(r)) && !/^lecture-(add|edit-)/.test(r) && shareFor(sk) ? `<button class="ib sm" data-act="share" data-r="${esc(sk)}" aria-label="Share this">${svg("share", 18)}</button>` : "";
-  return ic || sh ? `<div class="row markrow">${ic}${sh}</div>` : ""; }
+  const sk = typeof shareKey === "function" ? shareKey(r) : r, sh = typeof shareFor === "function" && (SHAREABLE.test(sk) || /^lecture-/.test(r)) && !/^lecture-(add|edit-|from-)/.test(r) && shareFor(sk) ? `<button class="ib sm" data-act="share" data-r="${esc(sk)}" aria-label="Share this">${svg("share", 18)}</button>` : "";
+  /* Dec 23 2026, 2 pm: "Keep it everywhere there is pin folder save option… But remove it on the main pages of Entrusted, Talks, Prayers
+     and Qur'an": it takes up room there. Those pages keep their share link at the foot. */
+  return ic ? `<div class="row markrow">${ic}${sh}</div>` : ""; }
 /* what a person pinned shows first on that part of the app: Prayers, Virtues, the Qur'an page, the book page */
 function pinnedTop(r) {
   if (!S.loaded) return ""; if (/^quran-(read|my)$/.test(r)) r = "quran"; /* the three Qur'an tabs share one head */
@@ -313,6 +348,12 @@ document.addEventListener("click", async ev => {
   if (a === "f-file") { ev.preventDefault(); close("cm-sheet"); openFile(b.dataset.draft ? { draft: 1 } : b.dataset.verse ? { verse: b.dataset.verse } : b.dataset.mark ? { mark: b.dataset.mark } : { id: b.dataset.id }); }
   else if (a === "ff-pick") await ffSet(b.dataset.f);
   else if (a === "ff-remove" || a === "f-unfile") { if (a === "f-unfile") FF = { id: b.dataset.id }; await ffSet(""); }
+  else if (a === "f-unmark") { const r = b.dataset.r; if (/^lecture-/.test(r)) fOutSheet(r, b.dataset.f); else { FF = { mark: r }; await ffSet(""); toast("Taken out of the folder. It is still bookmarked, in Saved for Later."); } }
+  else if (a === "f-out") { const r = b.dataset.r, how = b.dataset.how;
+    if (how === "talk") { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.innerHTML = `${svg("trash", 16)} Tap again to delete the talk`; return; } close("fo-sheet"); if (typeof lecDelete === "function") await lecDelete(b.dataset.id); toast("The talk is deleted."); return; }
+    close("fo-sheet");
+    if (how === "mark") { await Store.putProfile({ marks: fMarksAll().filter(x => x.r !== r) }); toast("Taken out of the folder, and the bookmark removed."); }
+    else { FF = { mark: r }; await ffSet(""); toast("Taken out of the folder. It is still bookmarked, in Saved for Later."); } }
   else if (a === "ff-new") { const q = ($("#ff-q").value || "").trim(); if (!q) { $("#ff-q").focus(); toast("Type a name for the folder."); return; } const nf = await fCreate(q); if (nf) await ffSet(nf.id); }
   else if (a === "f-new") openFolderName(null);
   else if (a === "f-menu" && f) openFolderMenu(f);

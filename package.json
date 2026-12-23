@@ -13,7 +13,7 @@
     "dev": "DEV_AUTH=1 node server.js",
     "test:tafsir": "node --test test/tafsir/core.test.mjs test/tafsir/sheets.test.mjs test/tafsir/links.test.mjs",
     "test:reminders": "node --test test/reminders/core.test.mjs",
-    "test:talks": "node --test test/talks/read.test.mjs"
+    "test:talks": "node --test test/talks/read.test.mjs test/talks/feeds.test.mjs"
   },
   "dependencies": {
     "@clerk/express": "^2.1.105",

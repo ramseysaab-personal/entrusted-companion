@@ -47,6 +47,7 @@ import https from "node:https";
 import net from "node:net";
 import zlib from "node:zlib";
 import crypto from "node:crypto";
+import { mountFeeds, cleanFeed } from "./feeds.js";
 
 const VID = /^[A-Za-z0-9_-]{11}$/, LID = /^u[a-z0-9]{6,40}$/, MODS = new Set(["faith", "thinkers", "health", "other"]);
 const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, n);
@@ -61,7 +62,9 @@ export function cleanLecture(x) {
     quran: arr(a.quran).map(String).filter(r => /^\d{1,3}:\d{1,3}(?:[–-]\d{1,3})?$/.test(r)).slice(0, 2), practice: str(a.practice, 300),
     ...(sr ? { src: { how: /^(page|pdf|gdoc|docx|text|name)$/.test(sr.how) ? sr.how : "name", words: Math.max(0, Math.min(20000, Math.floor(+sr.words || 0))), cut: !!sr.cut } } : {}) } : null;
   const title = str(x.title, 140); if (!title) return null;
-  return { id: String(x.id), kind: vid ? "yt" : "link", title, url, vid, t: vid ? Math.max(0, Math.min(86400, Math.floor(+x.t || 0))) : 0, why: str(x.why, 1200), by: str(x.by, 80), mod: MODS.has(x.mod) ? x.mod : "faith", an };
+  /* a playlist or a podcast (lectures/feeds.js) keeps its feed, the video its picture is taken from, or its picture's https address */
+  const feed = vid ? null : cleanFeed(x.feed), pv = VID.test(String(x.pv || "")) ? String(x.pv) : "", img = !pv && /^https:\/\/[^\s"'<>]{4,600}$/.test(String(x.img || "")) ? String(x.img) : "";
+  return { id: String(x.id), kind: vid ? "yt" : feed ? "feed" : "link", title, url, vid, t: vid ? Math.max(0, Math.min(86400, Math.floor(+x.t || 0))) : 0, why: str(x.why, 1200), by: str(x.by, 80), mod: MODS.has(x.mod) ? x.mod : "faith", an, ...(feed ? { feed } : {}), ...(pv ? { pv } : {}), ...(img ? { img } : {}) };
 }
 
 /* ---------- opening an address a member typed ---------- */
@@ -158,10 +161,12 @@ export async function readLink(href, local) {
   } catch (e) {}
   return none;
 }
-/* an admin's change to one talk: only these four things, each cleaned; anything empty is left to the sheet */
+/* an admin's change to one talk: only these five things, each cleaned; anything empty is left to the sheet */
 export function cleanMeta(b) {
   const d = {}, sub = String(b.sub || "").replace(/\s+/g, " ").trim().slice(0, 60), aud = String(b.aud || ""), ord = Math.floor(+b.ord || 0);
   if (sub) d.sub = sub; if (["muslim", "christian", "jewish", "all"].includes(aud)) d.aud = aud; if (ord > 0 && ord < 100000) d.ord = ord; if (b.hide === true || b.hide === "1" || b.hide === 1) d.hide = true;
+  /* the day of the book a talk goes with (Dec 23 2026, 2 pm: "There are a few I want to remove"): "none" takes it off its day, 0 to 10 moves it; empty leaves the sheet's own */
+  const day = String(b.day == null ? "" : b.day).trim(); if (day === "none") d.day = "none"; else if (/^(10|[0-9])$/.test(day)) d.day = +day;
   return d;
 }
 export async function mountLectures({ app, admin, q, requireUser, env, ai, devAuth }) {
@@ -295,6 +300,8 @@ export async function mountLectures({ app, admin, q, requireUser, env, ai, devAu
       res.json({ text: (j.content || []).filter(x => x.type === "text").map(x => x.text).join(""), src: { how: src.how, words: src.words, cut: src.cut, title: str(src.title, 160), site: str(src.site, 80) } });
     } catch (e) { next(e); }
   });
+
+  try { await mountFeeds({ app, q, requireUser, env, local, safeGet, webUrl, htmlText }); } catch (e) { console.error("Talk feeds did not start:", e.message); }
 
   admin.get("/talks/meta", async (req, res, next) => { try { res.json({ meta: await metaMap(true), opened: await openedMap() }); } catch (e) { next(e); } });
   admin.post("/talks/meta/:id", async (req, res, next) => {

@@ -17,6 +17,9 @@ A row is left out, and named when this runs, when
 "Subcategory" (the chips above each list, and the admin page's choices) and "Audience" (Muslim, Christian, Jewish or
 Universal: which faith a talk is first for) were added to the sheet on Dec 23 2026, and "Book day" (Day 0 to Day 10, or blank) after them; a row without a
 subcategory takes its Category, and one without an audience is for everyone.
+A playlist or a podcast (Resource type "YouTube playlist" or "Podcast show", Dec 23 2026) is one talk whose episodes the app reads
+from its publisher's feed. The sheet's Content Schema says when: such a row is built only when every Creator ID on it has
+"Auto feed allowed" = Yes in the tab Influencer Review; otherwise it is left out and named when this runs.
 The virtue numbers, disease IDs, chambers and verses of each row are checked against the app's own lists.
 The sheet's review columns are kept beside each talk, and its "Mapping basis" is shown on every talk's page: the links
 to verses, virtues and diseases are the Entrusted team's, not the speaker's or the author's.
@@ -32,12 +35,24 @@ semi = lambda s: [clean(x) for x in str(s or "").split(";") if x.strip()]
 MOD = {"Faith": "faith", "Great Thinkers": "thinkers", "Health": "health", "Other": "other"}
 KIND = {"YouTube video": "yt", "Website": "site", "Web article": "article", "E-book": "ebook", "PDF document": "pdf",
         # kinds the feed can name and filter by, for rows added later (Ramsey, Dec 23 2026: "a reel, a podcast, a document")
-        "Social video": "reel", "Social post": "post", "YouTube Short": "yt", "Podcast": "podcast", "Podcast episode": "podcast", "Reel": "reel", "Short video": "reel", "Document": "doc"}
+        "YouTube playlist": "feed", "Podcast show": "feed", "Social video": "reel", "Social post": "post", "YouTube Short": "yt", "Podcast": "podcast", "Podcast episode": "podcast", "Reel": "reel", "Short video": "reel", "Document": "doc"}
 # who a talk is first for (Dec 23 2026: "filtered out by religion… universal be the general"). Never Sunni or Shia: the lists name no tradition.
 AUD = {"muslim": "muslim", "christian": "christian", "jewish": "jewish", "universal": "all", "general": "all", "": "all"}
 BANNED = re.compile(re.search(r'BANNED = re\.compile\(r"(.+)"\)', open(os.path.join(HERE, "build_kb.py"), encoding="utf-8").read()).group(1))
 num = lambda s: int(float(s)) if re.match(r"^\d+(\.\d+)?$", str(s or "").strip()) else 0
 web = lambda u: u if re.match(r"^https://[^\s\"<>]+$", u) else ""
+# which creators' feeds may refresh by themselves for everyone (Influencer Review, column "Auto feed allowed")
+IR = T.get("Influencer Review") or [[]]
+AUTO = {clean(r[0]) for r in IR[1:] if "Auto feed allowed" in IR[0] and len(r) > IR[0].index("Auto feed allowed") and clean(r[IR[0].index("Auto feed allowed")]).lower() in ("yes", "true")} if IR and IR[0] else set()
+def feed_of(u):
+    """the same rule as feedOf in lectures/feeds.js: a playlist on YouTube, a show on Apple Podcasts or Spotify, or a feed's own address"""
+    m = re.match(r"^https://(?:www\.|m\.|music\.)?youtube\.com/playlist/?\?(?:.*&)?list=([A-Za-z0-9_-]{12,64})", u)
+    if m: return {"type": "ytpl", "id": m.group(1)}
+    m = re.match(r"^https://podcasts\.apple\.com/(?:([a-z]{2})/)?.*?/id(\d{5,12})(?:[/?]|$)", u)
+    if m and "?i=" not in u and "&i=" not in u: return {"type": "apple", "id": m.group(2), "cc": m.group(1) or "us"}
+    m = re.match(r"^https://open\.spotify\.com/(?:intl-[a-z]{2}/)?(show|episode|playlist)/([A-Za-z0-9]{10,40})(?:[/?]|$)", u)
+    if m: return {"type": "spotify", "id": m.group(2), "what": m.group(1)}
+    return {"type": "rss", "url": u} if re.search(r"(\.xml|\.rss|/feed/?|/rss/?)(\?|$)", u) else None
 h, *rs = T["Lectures to Learn"]
 out, skipped = [], []
 for i, r in enumerate(rs):
@@ -53,6 +68,11 @@ for i, r in enumerate(rs):
         if not why and emb != "true" and not fresh: why = "YouTube does not let it play inside another page"
         if not why and st != "OK" and not fresh: why = "playback status: " + r["YouTube playback status"]
     elif not url: why = "no https address"
+    feed = feed_of(url) if kind == "feed" else None
+    if kind == "feed" and not why:
+        cids = semi(r.get("Creator IDs", ""))
+        if not feed: why = "its address is not a playlist, a show's page or a feed"
+        elif not cids or not set(cids) <= AUTO: why = "auto feed not allowed for its creator (Influencer Review: " + (", ".join(c for c in cids if c not in AUTO) or "no Creator ID") + ")"
     if not why and clean(r["Listing scope"]) != "Shared catalog": why = "listing scope: " + r["Listing scope"]
     # Astra's schema of Dec 23: a row whose Publication gate says Hold is not shown until its source has been verified
     if not why and clean(r.get("Publication gate", "")).lower().startswith("hold"): why = "publication gate: " + clean(r["Publication gate"])
@@ -86,6 +106,7 @@ for i, r in enumerate(rs):
          "pub": clean(r["Publisher / source"]), "src": clean(r["Primary source URL"]), "lang": clean(r["Language"]),
          "note": clean(r["Use and interpretation notes"]), "basis": clean(r["Mapping basis"]), "review": clean(r["App review status"]), "checked": clean(r["Checked on"])}
     if kind != "yt":
+        if feed: x["feed"] = feed
         f = web(clean(r["File URL"])); x.update({"url": url, "file": f if f != url else "", "fmt": clean(r["File format"]), "pages": num(r["Page count"]), "mins": num(r["Estimated reading minutes"]), "use": clean(r["Embedding / use status"])})
     out.append(x)
 vids = [x["vid"] for x in out if x["vid"]]

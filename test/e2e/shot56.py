@@ -184,7 +184,7 @@ async def run(b, name, vp):
     await go("#lecture-L006", 1000); check(name, "E a talk taken off the lists still opens for someone who kept its address", BYID["L006"]["title"] in await J(Q("#l-head")))
     ap = await ctx.new_page(); await ap.add_init_script("try{localStorage.setItem('entrusted-dev-user','admin@example.com')}catch(e){}"); await ap.goto(B + "/admin.html"); await ap.wait_for_timeout(3800); A = lambda js: ap.evaluate(js)
     rows = await A("[...document.querySelectorAll('#tmlist tr[data-tm]')].map(r=>r.dataset.tm)")
-    check(name, "E /admin.html lists every Faith talk, the numbered one first", len(rows) == NF and rows[0] == "L005" and "subcategory, audience and order" in (await A("document.querySelector('#talkmeta .kick').textContent")).lower(), rows[:3])
+    check(name, "E /admin.html lists every Faith talk, the numbered one first", len(rows) == NF and rows[0] == "L005" and "subcategory, audience, order and book day" in (await A("document.querySelector('#talkmeta .kick').textContent")).lower(), rows[:3])
     r5 = await A("(r=>({sub:r.querySelector('[data-tmf=sub]').value,ph:r.querySelector('[data-tmf=sub]').placeholder,ord:r.querySelector('[data-tmf=ord]').value,aud:r.querySelector('[data-tmf=aud] option').textContent}))(document.querySelector('#tmlist tr[data-tm=L005]'))")
     check(name, "E a row shows the admin's value over the sheet's, and what the sheet says", r5 == {"sub": "Burnout and rest", "ph": BYID["L005"]["sub"], "ord": "1", "aud": "Sheet: Muslim"}, r5)
     await ap.fill("#tmlist tr[data-tm=L008] [data-tmf=ord]", "2"); await ap.dispatch_event("#tmlist tr[data-tm=L008] [data-tmf=ord]", "change"); await ap.wait_for_timeout(900)
@@ -198,7 +198,7 @@ async def run(b, name, vp):
     rid = "u" + name + "reel"; api(user, "POST", "/api/lectures/ask", {"lecture": {"id": rid, "title": "A short reminder on patience", "url": "https://www.tiktok.com/@teacher/video/7300000000000000000", "vid": "", "t": 0, "why": "It steadied me.", "by": "A teacher", "mod": "faith", "an": None}})
     api(admin, "POST", "/api/admin/lectures/" + rid, {"status": "approved"}); await reload("lectures")
     r = await J(f"(a=>a?({{badge:a.querySelector('.tbadge').innerText.trim(),type:a.dataset.type,tile:a.querySelector('.ttile').innerText.trim()}}):null)(document.querySelector('#l-list .tcard[data-lec={rid}]'))")
-    check(name, "F a shared TikTok link is in the feed as a Reel, with its site on the tile", r == {"badge": "Reel", "type": "reel", "tile": "tiktok.com"}, r)
+    check(name, "F a shared TikTok link is in the feed as a Reel, with its platform on the tile", r == {"badge": "Reel", "type": "reel", "tile": "TikTok"}, r)
     await tap("#l-fbtn", 700); check(name, "F and Reel is then a kind to filter by", "reel" in await J("[...document.querySelectorAll('#lf-kinds [data-act=tf-kind]')].map(b=>b.dataset.k)")); await tap("#l-fbtn", 400)
     sql("DELETE FROM app_lectures")
 
@@ -214,7 +214,7 @@ async def run(b, name, vp):
     # ---- H. Dec 23, 11 am: Astra's new rows, the talk's picture and buttons, sharing, days of the book, Folders, coaching, the form
     await go("#lectures", 900); bd = await J("Object.fromEntries(['L129','L138','L143'].map(i=>[i,(document.querySelector('#l-list .tcard[data-lec='+i+'] .tbadge')||{}).innerText]))")
     check(name, "H a reel, a Short and a podcast from the sheet are named as such in the feed", {k: (v or "").strip() for k, v in bd.items()} == {"L129": "Reel", "L138": "Short", "L143": "Podcast"}, bd)
-    check(name, "H a row the sheet holds for source checks is not shown", "L149" not in BYID and "L150" not in BYID and SHEET["L149"]["Publication gate"].startswith("Hold"))
+    check(name, "H the two X posts were released from Hold in the sheet and are shown (Dec 23, 2 pm); a row on Hold would still be left out", "L149" in BYID and "L150" in BYID and SHEET["L149"]["Publication gate"] == "Review required" and "startswith(\"hold\")" in open(ROOT + "/src/build_lectures.py", encoding="utf-8").read())
     await go("#lecture-L129", 1100); t = await J(V); o = await J("(a=>({href:a.getAttribute('href'),target:a.target,text:a.innerText.trim()}))(document.querySelector('#l-open'))")
     check(name, "H a reel opens on its own site, with its length, and says whose title it carries", o == {"href": BYID["L129"]["url"], "target": "_blank", "text": "Watch on TikTok"} and "46 sec" in t and "The title is the Entrusted team’s" in t and "(editorial title)" not in t, o)
     await go("#lecture-L041", 1200); pic = await J("(b=>b?({src:b.querySelector('img').getAttribute('src'),act:b.dataset.act}):null)(document.querySelector('#l-pic'))")
@@ -245,11 +245,11 @@ async def run(b, name, vp):
     check(name, "H Entrusted Coaching offers a talk for the virtue it names", (not hasV) or (len(rec) == 1 and rec[0].split("|")[0] in BYID and re.search(r"(Listen|Read): ", rec[0])), rec)
     if rec: vn = int((await J("document.querySelector('#home-recs a[href^=\"#virtue-\"]').getAttribute('href')")).split("-")[1]); check(name, "H and the talk is one the sheet ties to that virtue", vn in BYID[rec[0].split("|")[0]]["virtues"], rec)
     # the Add a talk form
-    await go("#lecture-add", 1100); t = await J(Q("#lec-form")); check(name, "H the form says plainly what can be added", all(x in t for x in ["a YouTube video", "a reel from Instagram, TikTok or Facebook", "a post on X or LinkedIn", "a Substack or blog article", "a Google Doc", "a PDF"]) and "Offer it to everyone" in t, t[:300])
+    await go("#lecture-add", 1100); t = await J(Q("#lec-form")); check(name, "H the form says plainly what can be added", all(x in t for x in ["YouTube video or playlist", "a podcast", "a reel from Instagram, TikTok or Facebook", "a post on X or LinkedIn", "a Substack or blog article", "a Google Doc", "a PDF"]) and "Offer it to everyone" in t, t[:300])
     await pg.fill("#lf-title", "A talk on patience at work"); await pg.fill("#lf-url", "https://www.linkedin.com/posts/example-patience-123"); await pg.fill("#lf-why", "It steadied me before a hard meeting.")
     await tap("#lf-more [data-act=tf-fmore]", 900); check(name, "H the optional choices open without losing what was typed", await J("document.querySelector('#lf-title').value") == "A talk on patience at work" and await J("!!document.querySelector('#lf-sub') && !!document.querySelector('#lf-vs') && !!document.querySelector('#lf-ds')"))
-    await pg.select_option("#lf-sub", "Trust, patience and hardship"); await pg.wait_for_timeout(300); await pg.select_option("#lf-vs", "25"); await pg.wait_for_timeout(700); await pg.select_option("#lf-ds", "D18"); await pg.wait_for_timeout(700)
-    check(name, "H a virtue and a disease chosen show as chips that can be removed", "Patience" in await J(Q("#lf-vsel")) and await J("document.querySelectorAll('#lf-dsel [data-act=tf-fdrop]').length") == 1 and "diagnoses no one" in await J(Q("#lf-moreb")))
+    await pg.select_option("#lf-sub", "Trust, patience and hardship"); await pg.wait_for_timeout(300); await pg.check("#lf-vs input[value='25']"); await pg.wait_for_timeout(300); await pg.check("#lf-ds input[value='D18']"); await pg.wait_for_timeout(300)
+    check(name, "H a virtue and a disease are ticked, and the form says how many; choosing a subcategory chose its tab", await J(Q("#lf-vs-n")) == "1 chosen" and await J(Q("#lf-ds-n")) == "1 chosen" and "diagnoses no one" in await J(Q("#lf-moreb")) and await J("document.querySelector('#lf-mods [data-k=faith]').getAttribute('aria-pressed')") == "true" and await J("document.querySelector('#lf-title').value") == "A talk on patience at work")
     await tap("#lf-sharebtn", 700); check(name, "H the offer to share can be switched on as it is added", await J("document.querySelector('#lf-sharebtn').getAttribute('aria-checked')") == "true"); await wide("the form"); await shot("form", full=True)
     await tap("#lec-form button[type=submit]", 2500); mine = [x for x in prof().get("mylecs", []) if x["title"] == "A talk on patience at work"]
     check(name, "H the talk keeps the member's own subcategory, virtue and disease", len(mine) == 1 and mine[0].get("sub") == "Trust, patience and hardship" and mine[0].get("vsel") == [25] and mine[0].get("dsel") == ["D18"], mine)

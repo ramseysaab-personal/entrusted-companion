@@ -416,6 +416,23 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 #l-acts{flex-wrap:nowrap;gap:5px}#l-acts .mini{padding:0 9px;white-space:nowrap;flex:none}#l-acts .sp{flex:1 1 0;min-width:0}
 @media (max-width:400px){#l-acts .mini{font-size:13px;padding:0 8px;gap:4px!important}}
 @media (max-width:420px){.tmini .tth{width:96px}}
+/* ---- Dec 23 2026 (2 pm): playlists and podcasts as one talk, reel pictures, the simpler Add a talk form, folders by kind ---- */
+.fopt{font-weight:400;font-size:12.5px;color:var(--muted);margin-left:6px;text-transform:none;letter-spacing:0}.fopt.need{color:var(--ol800)}
+.tfchk{border:0;padding:0;margin:0;min-width:0}.tfchk legend{padding:0;margin-bottom:6px}
+.tfchkb{max-height:204px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:2px 12px;background:var(--surf);-webkit-overflow-scrolling:touch}
+.tfchkb label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;color:var(--body);cursor:pointer;border-top:1px solid var(--line)}.tfchkb label:first-child{border-top:0}
+.tfchkb input{width:18px;height:18px;flex:none;accent-color:var(--ol600)}
+.ttile.reel{background:linear-gradient(160deg,#2a3b32,#121916);color:#fff;gap:5px;padding-bottom:22px}.tphone{height:56%;aspect-ratio:9/16;border:2px solid rgba(255,255,255,.82);border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;overflow:visible!important}
+.tmini .ttile.reel{padding-bottom:6px}.tmini .ttile.reel>span:last-child{display:none}.tmini .tphone{height:74%;border-width:1.5px;border-radius:6px}.tmini .tphone svg{width:12px;height:12px}
+.tthi.fit{object-fit:contain!important;background:#121916}
+.lhero.port{aspect-ratio:9/16;max-width:250px;align-self:center}a.lhero{display:block}
+.lplayer.tall{aspect-ratio:auto;height:352px}
+.epth{width:92px;flex:none;border-radius:8px}.eprow{align-items:center;text-align:left}
+#pod-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;width:min(calc(100% - 16px),464px);z-index:7;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:8px 10px;box-shadow:0 6px 24px rgba(20,26,23,.18);display:flex;flex-direction:column;gap:6px}
+#pod-bar audio{width:100%;height:36px;display:block}#pod-t{font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+body.pod main#view{padding-bottom:236px}body.kb #pod-bar{display:none}
+@media (min-width:1024px){#pod-bar{left:auto;right:28px;transform:none;bottom:22px;width:420px}body.pod main#view{padding-bottom:150px}}
+.fl-gh{color:var(--ol800)}.fl-e .ib.xs,.fl-m .ib.xs{flex:none}
 /* the Sound Heart: the book's two pictures, the chamber rows and the lessons' tables */
 .shfig{margin:6px 0;display:flex;flex-direction:column;gap:8px}.shfig img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff}.shfig figcaption{font-size:14px;line-height:1.45;color:var(--muted)}.shfig figcaption b{color:var(--ink)}
 #sh-pic-chambers img{max-width:520px;margin:0 auto}
@@ -797,6 +814,7 @@ function page(r) {
   if (r.startsWith("lectures-list-")) return ["Playlist", "#lectures-my", "Talks", viewPlaylist(r.slice(14))];
   if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) return ["Talks", "", "Talks", viewLectures(r)];
   if (r === "lecture-add" || r.startsWith("lecture-edit-")) return ["My talk", "#lectures-my", "Talks", viewLectureForm(r === "lecture-add" ? "" : r.slice(13))];
+  if (r.startsWith("lecture-from-")) return ["Shared with you", "#lectures", "Talks", viewLectureShared(r.slice(13))];
   if (r.startsWith("lecture-")) { const l = lecById(r.slice(8)); return [l ? "Talk" : "Talks", "#" + (l && l.mine ? "lectures-my" : l ? lecHome(l) : "lectures"), "Talks", viewLecture(r.slice(8))]; }
   if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];

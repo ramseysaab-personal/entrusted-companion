@@ -110,6 +110,31 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - **Writing to the sheet.** On December 19 the Sheets connector could read the master but refused every change ("Permission denied for document"), and could not open files made with the Drive connector. What worked: build an .xlsx here, upload it with Drive `create_file` (`disableConversionToGoogleType: true`), then in Chrome open the master, File → Import → paste the file's link → **Insert new sheet(s)** (never "Replace spreadsheet"), copy and paste values only where an existing tab changes, delete the helper tabs, and read everything back with the Sheets connector to compare.
 - Check: `test/e2e/shot50.py` (57 checks on the preview: phone, desktop and a reader whose profile includes the Bible).
 
+## December 23 (evening): a playlist or a podcast as one talk, a talk from a link alone, the app's link when sharing
+
+Ramsey's list of 2 pm. Its first item (an admin button that reads the sheet) is on hold by his word.
+
+**A playlist or a podcast as one talk** (`lectures/feeds.js`, `src/views_talkfeed.js`). A talk whose address is a playlist on YouTube, a podcast's own feed, or a show's page on Apple Podcasts or Spotify is one talk with episodes (kind `feed`).
+- The playlist plays whole in YouTube's own playlist player (`/embed/videoseries?list=…`), which is always as its owner keeps it. The list of its videos under the player is read by the server from YouTube's public feed for the playlist (the first fifteen, no key), or from YouTube's Data API when the secret `YOUTUBE_API_KEY` is set (every video, up to two hundred).
+- A podcast's episodes are read from its own RSS feed. A show's page on Apple Podcasts is turned into its feed by Apple's public lookup. An episode's audio plays from its publisher in a small player that stays above the bottom bar on every screen, so writing never stops it. A show on Spotify plays in Spotify's player, which lists its episodes itself.
+- The answer is kept three hours (table `app_talk_feeds`) and read again when the talk is opened after that; Refresh asks at once (no more than once in two minutes). A member may send the server at most eighty new addresses an hour.
+- The picture: a playlist's first video's, a podcast's own artwork. They and the count of episodes are kept on the member's talk so the lists can show them.
+- The shared list: a row of the sheet with Resource type "YouTube playlist" or "Podcast show" is built only when every creator on it has "Auto feed allowed" = Yes in the tab Influencer Review (`src/build_lectures.py`). Ramsey changed Astra's rule that day; the Content Schema tab says so.
+
+**A talk from a link alone.** The form asks for the link first; the name, the reason and the tab are optional, and no tab is chosen. After it is added the server reads what the link is (`GET /api/lectures/look`): the page's own title and site, a video's title and channel, a playlist's or a podcast's name, and a picture when the page offers one. If nothing gives a name, the Companion is asked for one with its reading. The member's reason is never written for them. "Categorize the Shaping of the Talk" has the subcategories of every tab, "Other" in the member's own words, and tick lists of the forty virtues and the forty diseases.
+
+**Sharing.** A member's own talk is shared as a link to the app (`#lecture-from-<code>`; the code is the talk's address and name in base64). The page it opens shows what it is and where it is from, plays a recording, and offers "Add it to My Talks"; it says the talk is the sender's own find. The share sheet has one heading over the places to share to. The icon row at the top of a page shows only where pin and save show.
+
+**Reels and posts.** A reel's card is an upright frame on a dark ground with its platform's name; when the platform gives a picture (TikTok's oEmbed card; Instagram and Facebook rarely answer a server) the picture is shown whole, loaded by the member's device from the platform. The two posts on X (L149, L150) were released from Hold in the sheet and open on X.
+
+**Folders.** "Saved for Later (not in a folder yet)" holds only what has not been filed, set out by kind. Inside a folder a chat or a bookmark can be moved or taken out; taking a talk out asks whether to remove its bookmark too, or (a talk the member added) delete it.
+
+**Admin.** The talks table in `/admin.html` has a Book day choice (no day, or Day 0 to 10).
+
+New server settings, all optional: `YOUTUBE_API_KEY` (every video of a playlist). For the tests only: `YT_FEED_URL`, `YT_API_URL`, `ITUNES_LOOKUP_URL`, `TIKTOK_OEMBED_URL`, `SPOTIFY_OEMBED_URL`.
+
+Checks: `test/e2e/shot57.py` (197), `npm run test:talks` (12).
+
 ## December 23 (afternoon): Astra's reels and podcasts, Book day, sharing everywhere, the Filter holds the subcategories
 
 Ramsey's list of nineteen, the same day. Built: 2 to 12 and 15 to 19, and the sync run of 1.2. Not built, with a plan in CLAUDE.md's open items: the admin button that reads the sheet (1.1), following a podcast (13), a YouTube or Spotify playlist as one entry with its episodes (14).

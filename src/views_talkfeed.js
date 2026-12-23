@@ -25,18 +25,19 @@
      lists  [{ id, name, at, items: [talk ids] }]                      the member's playlists (at most 40, 200 talks each)
    Nothing here is a score, and nothing counts talks finished. The line under a picture shows where a member stopped
    listening, so they can return to it. A playlist is theirs alone and is never sent anywhere but their own profile. */
-var TF = { f: {}, open: {}, cat: null, catOf: null, pl: "", ren: "", sure: "" };
+var TF = { f: {}, open: {}, cat: null, catOf: null, pl: "", ren: "", sure: "", feeds: {}, ep: {}, epAll: {}, th: {}, thBusy: false };
 var TF_AUD = [["any", "Everything"], ["muslim", "Muslim"], ["christian", "Christian"], ["jewish", "Jewish"], ["all", "Universal"]];
-var TF_TYPES = { video: ["Video", "play"], short: ["Short", "play"], reel: ["Reel", "play"], podcast: ["Podcast", "mic"], site: ["Website", "link"], article: ["Article", "scroll"], ebook: ["Book", "book"], pdf: ["PDF", "file"], doc: ["Document", "file"], link: ["Link", "link"], file: ["File", "file"], image: ["Picture", "image"] };
+var TF_TYPES = { video: ["Video", "play"], short: ["Short", "play"], reel: ["Reel", "play"], playlist: ["Playlist", "ul"], podcast: ["Podcast", "mic"], post: ["Post", "chat"], site: ["Website", "link"], article: ["Article", "scroll"], ebook: ["Book", "book"], pdf: ["PDF", "file"], doc: ["Document", "file"], link: ["Link", "link"], file: ["File", "file"], image: ["Picture", "image"] };
 
 /* ---------- the sheet's list with the admins' changes over it ---------- */
 function tfReset() { TF.cat = null; }
-function tfOver(l) { const m = (LECS.meta || {})[l.id]; return m ? { ...l, sub: m.sub || l.sub, aud: m.aud || l.aud, ord: +m.ord || 0, off: !!m.hide } : l; }
+function tfOver(l) { const m = (LECS.meta || {})[l.id]; return m ? { ...l, sub: m.sub || l.sub, aud: m.aud || l.aud, ord: +m.ord || 0, off: !!m.hide, day: m.day === "none" ? null : m.day != null && m.day !== "" ? +m.day : l.day } : l; }
 function tfCatalog() { if (!LEC) return []; if (TF.cat && TF.catOf === LEC) return TF.cat; TF.catOf = LEC; return (TF.cat = LEC.list.map(tfOver)); }
 
 /* ---------- what kind of thing a talk is, as the feed names it ---------- */
 function tfType(l) {
   const u = String(l.url || "").toLowerCase(), h = l.url ? lecHost(l.url) : "";
+  if (l.kind === "feed" && l.feed) return l.feed.type === "ytpl" || l.feed.what === "playlist" ? "playlist" : "podcast";
   if (l.vid) return l.short ? "short" : /podcast/i.test(l.format || "") ? "podcast" : "video";
   if (l.kind === "image" || l.kind === "file") return l.kind === "file" && l.file && /pdf/i.test(l.file.kind || "") ? "pdf" : l.kind;
   if (l.kind === "link") {
@@ -96,9 +97,25 @@ function tfBar(ls, tab) {
 }
 
 /* ---------- one talk as a card ---------- */
+/* a platform's name, from an address */
+function tfPlat(u) { const h = lecHost(u || ""); return /(^|\.)tiktok\.com$/.test(h) ? "TikTok" : /(^|\.)instagram\.com$/.test(h) ? "Instagram" : /(^|\.)(facebook\.com|fb\.watch)$/.test(h) ? "Facebook" : /^(x|twitter)\.com$/.test(h) ? "X" : /(^|\.)linkedin\.com$/.test(h) ? "LinkedIn" : /(^|\.)youtube\.com$|^youtu\.be$/.test(h) ? "YouTube" : h === "open.spotify.com" ? "Spotify" : h === "podcasts.apple.com" ? "Apple Podcasts" : /(^|\.)substack\.com$/.test(h) ? "Substack" : ""; }
+var tfReelHost = u => /^(TikTok|Instagram|Facebook)$/.test(tfPlat(u));
+/* the picture of a talk: YouTube's own for a recording; for a playlist its first video's; for a podcast its own artwork; for a reel
+   the one its platform gives (asked of the server once, views_talkfeed.js tfThumbsLoad). "" leaves the drawn tile. Nothing is rehosted:
+   every picture is loaded by the member's device from its publisher. */
+function tfPic(l) { return l.vid ? "https://i.ytimg.com/vi/" + l.vid + "/hqdefault.jpg" : l.pv ? "https://i.ytimg.com/vi/" + l.pv + "/hqdefault.jpg" : l.img || (l.url && TF.th[l.url]) || ""; }
 function tfThumb(l) {
-  const ty = tfTypeName(l), p = lecPos()[l.id], long = lecLong(l), done = l.vid && l.secs && p && p.t > 30 ? Math.min(100, Math.round((p.t / l.secs) * 100)) : 0;
-  return `<span class="ttile">${svg(ty[1], 26, 1.6)}<span>${esc(l.vid ? ty[0] : l.url ? lecHost(l.url) : l.file ? l.file.name || ty[0] : ty[0])}</span></span>${l.vid ? `<img class="tthi" loading="lazy" decoding="async" alt="" src="https://i.ytimg.com/vi/${esc(l.vid)}/hqdefault.jpg">` : ""}<span class="tbadge">${svg(ty[1], 11, 2.2)} ${ty[0]}</span>${long ? `<span class="tdur">${esc(long)}</span>` : ""}${done ? `<span class="tprog" style="width:${done}%"></span>` : ""}`;
+  const ty = tfTypeName(l), kind = tfType(l), p = lecPos()[l.id], long = lecLong(l), done = l.vid && l.secs && p && p.t > 30 ? Math.min(100, Math.round((p.t / l.secs) * 100)) : 0, pic = tfPic(l);
+  const reel = kind === "reel", fit = reel || (kind === "podcast" && !l.pv && !l.vid), plat = l.plat || tfPlat(l.url);
+  /* a reel is drawn as an upright frame on a dark ground, the way a vertical video sits in a wide list; its picture, when there is one, is fitted whole and never cropped */
+  return `<span class="ttile${reel ? " reel" : ""}">${reel ? `<span class="tphone">${svg("play", 20, 2)}</span>` : svg(ty[1], 26, 1.6)}<span>${esc(reel ? plat || ty[0] : l.vid ? ty[0] : l.feed ? plat || ty[0] : l.url ? lecHost(l.url) : l.file ? l.file.name || ty[0] : ty[0])}</span></span>${pic ? `<img class="tthi${fit ? " fit" : ""}" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="${esc(pic)}">` : ""}<span class="tbadge">${svg(ty[1], 11, 2.2)} ${ty[0]}</span>${long ? `<span class="tdur">${esc(long)}</span>` : ""}${done ? `<span class="tprog" style="width:${done}%"></span>` : ""}`;
+}
+/* the pictures of the reels in view, asked of the server once (the live app only): TikTok gives one; Instagram and Facebook only sometimes */
+function tfThumbsLoad() {
+  const P = window.APP_PLATFORM; if (!P || !P.api || !LEC || TF.thBusy || !S.loaded) return;
+  const want = [...new Set(lecAll().filter(l => !l.vid && !l.pv && !l.img && l.url && tfReelHost(l.url) && TF.th[l.url] === undefined).map(l => l.url))].slice(0, 40); if (!want.length) return;
+  TF.thBusy = true; for (const u of want) TF.th[u] = "";
+  P.api("POST", "/api/lectures/thumbs", { urls: want }).then(d => { let got = 0; for (const [u, v] of Object.entries((d && d.thumbs) || {})) if (v && /^https?:\/\//.test(v)) { TF.th[u] = v; got++; } TF.thBusy = false; if (got && /^(lectures|lecture-|playlists$|day-|virtue-)/.test(route())) render(); }).catch(() => { TF.thBusy = false; });
 }
 function tfCard(l) {
   const r = "lecture-" + l.id, mk = fMarksAll().find(x => x.r === r), pls = tfInLists(l.id).length, line = l.when || l.sum || l.why || "";
@@ -107,7 +124,7 @@ function tfCard(l) {
     <a class="tth" href="#${r}" aria-label="Open ${esc(l.title)}">${tfThumb(l)}</a>
     <div class="fcol" style="gap:0"><a class="ttitle" href="#${r}">${esc(l.title)}</a>
       <p class="tmeta">${esc(meta)}</p>${line ? `<p class="tsum">${esc(line)}</p>` : ""}
-      <div class="tact"><button class="mini${mk ? " on" : ""}" data-act="tf-mark" data-r="${r}" aria-pressed="${!!mk}" aria-label="${mk ? "Saved for later. Tap to remove" : "Save " + esc(l.title) + " for later"}">${svg("bookmark", 14, 2)} ${mk ? "Saved" : "Save"}</button><button class="mini${mk && mk.pinned ? " on" : ""}" data-act="f-pinmark" data-r="${r}" aria-pressed="${!!(mk && mk.pinned)}" aria-label="${mk && mk.pinned ? "Pinned to the top of Talks. Tap to unpin" : "Pin " + esc(l.title) + " to the top of Talks"}">${svg("tack", 14, 2)} ${mk && mk.pinned ? "Pinned" : "Pin"}</button><button class="mini${pls ? " on" : ""}" data-act="tf-save" data-id="${esc(l.id)}" aria-label="${pls ? "In " + pls + (pls === 1 ? " playlist" : " playlists") + ". Change" : "Add " + esc(l.title) + " to a playlist"}">${svg("plus", 14, 2.2)} Playlist${pls ? " · " + pls : ""}</button>${l.mine || l.member ? "" : `<button class="mini" data-act="share" data-r="${r}" aria-label="Share ${esc(l.title)}">${svg("share", 14, 2)} Share</button>`}</div></div></article>`;
+      <div class="tact"><button class="mini${mk ? " on" : ""}" data-act="tf-mark" data-r="${r}" aria-pressed="${!!mk}" aria-label="${mk ? "Saved for later. Tap to remove" : "Save " + esc(l.title) + " for later"}">${svg("bookmark", 14, 2)} ${mk ? "Saved" : "Save"}</button><button class="mini${mk && mk.pinned ? " on" : ""}" data-act="f-pinmark" data-r="${r}" aria-pressed="${!!(mk && mk.pinned)}" aria-label="${mk && mk.pinned ? "Pinned to the top of Talks. Tap to unpin" : "Pin " + esc(l.title) + " to the top of Talks"}">${svg("tack", 14, 2)} ${mk && mk.pinned ? "Pinned" : "Pin"}</button><button class="mini${pls ? " on" : ""}" data-act="tf-save" data-id="${esc(l.id)}" aria-label="${pls ? "In " + pls + (pls === 1 ? " playlist" : " playlists") + ". Change" : "Add " + esc(l.title) + " to a playlist"}">${svg("plus", 14, 2.2)} Playlist${pls ? " · " + pls : ""}</button>${l.mine && !l.vid && !l.url ? "" : `<button class="mini" data-act="share" data-r="${r}" aria-label="Share ${esc(l.title)}">${svg("share", 14, 2)} Share</button>`}</div></div></article>`;
 }
 /* a talk as one small row with its picture: on a virtue's page and inside a playlist */
 function tfMini(l, extra, pl) {
@@ -181,24 +198,131 @@ function tfForVirtue(n) {
   const fresh = ts.filter(l => !pos[l.id]), pool = fresh.length ? fresh : ts, d = new Date(); return pool[(d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % pool.length];
 }
 /* ---------- the Add a talk form: the member's own choices, and the offer to share ---------- */
-function tfFormKeep() { const g = id => { const el = $("#" + id); return el ? el.value : null; }, f = LECS.form; if (!f) return; const t = g("lf-title"), u = g("lf-url"), w = g("lf-why"); if (t != null) f.title = t; if (u != null) f.url = u; if (w != null) f.why = w; }
+function tfFormKeep() { const g = id => { const el = $("#" + id); return el ? el.value : null; }, f = LECS.form; if (!f) return; const t = g("lf-title"), u = g("lf-url"), w = g("lf-why"), o = g("lf-subother"); if (t != null) f.title = t; if (u != null) f.url = u; if (w != null) f.why = w; if (o != null) f.subOther = o; }
+/* Dec 23 2026, 2 pm: "Categorize the Shaping of the Talk": a subcategory (or Other, in the member's own words), and as many virtues
+   and diseases of the heart as fit ("allow the user to select multiple"). */
 function tfFormMore(f, x) {
-  const subs = [...new Set(tfCatalog().filter(l => l.mod === f.mod && !l.off).map(l => l.sub || l.cat))], dis = typeof DIS !== "undefined" && DIS ? DIS.list : [];
+  const cat = tfCatalog().filter(l => !l.off), dis = typeof DIS !== "undefined" && DIS ? DIS.list : [];
+  const subsOf = m => [...new Set(cat.filter(l => l.mod === m).map(l => l.sub || l.cat))], known = new Set(LEC_MODS.flatMap(m => subsOf(m[0])));
+  if (f.sub && f.sub !== "__other" && !known.has(f.sub)) { f.subOther = f.sub; f.sub = "__other"; } /* their own words from before */
   if (f.more && !dis.length && typeof disLoad === "function") disLoad().then(() => { if (/^lecture-(add|edit-)/.test(route())) { tfFormKeep(); render(); } });
-  const chip = (k, v, lab) => `<button type="button" class="chip out" data-act="tf-fdrop" data-k="${k}" data-v="${esc(String(v))}" aria-label="Remove ${esc(lab)}">${esc(lab)} ${svg("x", 12, 2.2)}</button>`;
+  const box = (k, id, lab, items, has) => `<fieldset class="tfchk" id="${id}"><legend class="fl">${lab} <span class="fopt" id="${id}-n">${has.length ? has.length + " chosen" : "choose any that fit"}</span></legend><div class="tfchkb">${items.map(([v, name]) => `<label><input type="checkbox" data-tf="${k}" value="${esc(String(v))}"${has.map(String).includes(String(v)) ? " checked" : ""}> <span>${esc(name)}</span></label>`).join("") || `<span class="muted small dots">Opening the list</span>`}</div></fieldset>`;
   const canShare = !(f.file || f.keep), asked = x && (x.ask === "pending" || x.ask === "approved");
-  return `<div class="fcol" id="lf-more" style="gap:10px"><button type="button" class="mini" data-act="tf-fmore" aria-expanded="${!!f.more}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px">${svg(f.more ? "up" : "down", 14)} Choose its subcategory, virtues and diseases yourself (optional)</button>
+  return `<div class="fcol" id="lf-more" style="gap:10px"><button type="button" class="mini" data-act="tf-fmore" aria-expanded="${!!f.more}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px">${svg(f.more ? "up" : "down", 14)} Categorize the Shaping of the Talk <span class="fopt">optional</span></button>
     ${f.more ? `<div class="soft fcol" id="lf-moreb" style="gap:10px"><p class="muted small">Your Companion relates it for you after it is added. What you choose here stays, and its reading is added beside it.</p>
-      <label class="fl" for="lf-sub">Subcategory</label><select id="lf-sub" class="fi" data-tf="fsub"><option value="">Let my Companion place it</option>${subs.map(k => `<option value="${esc(k)}"${f.sub === k ? " selected" : ""}>${esc(k)}</option>`).join("")}</select>
-      <label class="fl" for="lf-vs">Virtues it forms</label><select id="lf-vs" class="fi" data-tf="fvs"><option value="">Add a virtue…</option>${VIRT.filter(v => !(f.vs || []).includes(v.n)).map(v => `<option value="${v.n}">${esc(v.en)}</option>`).join("")}</select>${(f.vs || []).length ? `<div class="chips" id="lf-vsel">${f.vs.map(n => chip("vs", n, (VIRT.find(v => v.n === n) || {}).en || "Virtue " + n)).join("")}</div>` : ""}
-      <label class="fl" for="lf-ds">Diseases of the heart it speaks to</label><select id="lf-ds" class="fi" data-tf="fds"><option value="">Add one…</option>${dis.filter(d => !(f.ds || []).includes(d.id)).map(d => `<option value="${d.id}">${esc(d.en)}</option>`).join("")}</select>${(f.ds || []).length ? `<div class="chips" id="lf-dsel">${f.ds.map(i => chip("ds", i, (dis.find(d => d.id === i) || {}).en || i)).join("")}</div>` : ""}
+      <label class="fl" for="lf-sub">Subcategory</label><select id="lf-sub" class="fi" data-tf="fsub"><option value="">Let my Companion place it</option>${(f.mod ? [lecMod(f.mod)] : LEC_MODS).map(m => { const o = subsOf(m[0]).map(k => `<option value="${esc(k)}" data-mod="${m[0]}"${f.sub === k ? " selected" : ""}>${esc(k)}</option>`).join(""); return f.mod ? o : `<optgroup label="${esc(m[1])}">${o}</optgroup>`; }).join("")}<option value="__other"${f.sub === "__other" ? " selected" : ""}>Other…</option></select>
+      ${f.sub === "__other" ? `<label class="fl" for="lf-subother">Describe it in a few words</label><input id="lf-subother" class="fi" maxlength="60" value="${esc(f.subOther || "")}" placeholder="For example: Marriage, Grief, Parenting" autocomplete="off">` : ""}
+      ${box("fvs", "lf-vs", "Virtues it forms", VIRT.map(v => [v.n, v.en]), f.vs || [])}
+      ${box("fds", "lf-ds", "Diseases of the heart it speaks to", dis.map(d => [d.id, d.en]), f.ds || [])}
       <p class="muted small">A tag describes the talk. It does not describe you, and it diagnoses no one.</p></div>` : ""}
     <div class="soft fcol" id="lf-share" style="gap:6px"><p style="font-weight:600;display:flex;align-items:center;gap:6px">${svg("people", 16)} Offer it to everyone</p>
       <p class="muted small">If it helped you, it may help someone else: passing on what is good is itself a good deed. Ask, and the Entrusted team will review it. Nobody else sees it until it is approved, and it is shared without your name.</p>
       ${asked ? `<p class="small">${x.ask === "approved" ? "It is shared with everyone." : "It is with the Entrusted team for review."}</p>` : canShare ? `<button type="button" class="chip${f.share ? " gold" : ""}" id="lf-sharebtn" data-act="tf-fshare" role="switch" aria-checked="${!!f.share}" style="align-self:flex-start">${svg(f.share ? "check" : "plus", 13, 2.2)} ${f.share ? "Yes, ask to share it in Talks" : "Ask to share it in Talks"}</button>` : `<p class="muted small">A file or a picture you upload stays private to you. A video or a link can be offered.</p>`}</div></div>`;
 }
 
+/* ================= A playlist or a podcast as one talk with its episodes (Ramsey, Dec 23 2026, 2 pm) =================
+   "A YouTube playlist can play whole inside the app and stay current by itself." "Include the thumbnail of the podcast too, or first
+   video if none." "If it's private, then you can allow auto refresh."
+   A talk whose address is a playlist on YouTube, a podcast's feed, or a show on Apple Podcasts or Spotify is kind "feed":
+     feed { type: "ytpl", id } | { type: "rss", url } | { type: "apple", id, cc } | { type: "spotify", id, what }
+   The playlist plays in YouTube's own playlist player, which is always current. The list of episodes is read by the server from the
+   publisher's feed (lectures/feeds.js) when the talk is opened, kept three hours, and read again on Refresh. A podcast's episode plays
+   from its publisher in a small player that stays above the bottom bar on every screen, so writing never stops it. Spotify's and
+   Apple's own players list their episodes themselves. On the member's talk are kept: pv (the first video, for the picture) or img
+   (the show's artwork), fn (how many episodes) and fmore (there are more than were listed). Nothing counts episodes finished. */
+function tfFeedOf(href) {
+  let u; try { u = new URL(String(href || "").trim()); } catch (e) { return null; } if (!/^https?:$/.test(u.protocol)) return null;
+  const h = u.hostname.toLowerCase().replace(/^(www|m|music)\./, ""), p = u.pathname;
+  if (h === "youtube.com" && /^\/playlist\/?$/.test(p)) { const id = u.searchParams.get("list") || ""; return /^[A-Za-z0-9_-]{12,64}$/.test(id) ? { type: "ytpl", id } : null; }
+  if (h === "podcasts.apple.com") { const m = p.match(/\/id(\d{5,12})(?:\/|$)/), cc = (p.match(/^\/([a-z]{2})\//) || [])[1] || "us"; return m && !u.searchParams.get("i") ? { type: "apple", id: m[1], cc } : null; }
+  if (h === "open.spotify.com") { const m = p.match(/^\/(?:intl-[a-z]{2}\/)?(show|episode|playlist)\/([A-Za-z0-9]{10,40})(?:\/|$)/); return m ? { type: "spotify", id: m[2], what: m[1] } : null; }
+  return null;
+}
+var tfFeedKey = f => (f.type === "ytpl" ? "ytpl:" + f.id : f.type === "rss" ? "rss:" + f.url : f.type + ":" + f.id);
+var tfFeedGet = l => (l && l.feed ? TF.feeds[tfFeedKey(l.feed)] || null : null);
+var tfFeedListed = f => f && (f.type === "ytpl" || f.type === "rss"); /* the two whose episodes the server can list */
+async function tfFeedLoad(l, fresh) {
+  const f = l && l.feed, P = window.APP_PLATFORM; if (!tfFeedListed(f) || !P || !P.api) return;
+  const k = tfFeedKey(f), st = TF.feeds[k] || (TF.feeds[k] = {}); if (st.busy) return st.busy; if (!fresh && st.d && Date.now() - st.got < 20 * 60e3) return;
+  const show = () => { if (route() === "lecture-" + l.id) render(); };
+  st.busy = (async () => {
+    try {
+      const d = await P.api("GET", "/api/lectures/feed?type=" + f.type + (f.type === "ytpl" ? "&id=" + encodeURIComponent(f.id) : "&u=" + encodeURIComponent(f.url)) + (fresh ? "&fresh=1" : ""));
+      st.d = d; st.got = Date.now(); st.err = "";
+      /* the picture and the count are kept on the member's own talk, so the lists can show them; a name the app gave gives way to the feed's own */
+      const x = l.mine ? lecMine().find(y => y.id === l.id) : null;
+      if (x) { const p = {}; if (d.pv && x.pv !== d.pv) p.pv = d.pv; if (!d.pv && d.img && x.img !== d.img) p.img = d.img; if ((+d.total || 0) !== (+x.fn || 0)) p.fn = +d.total || 0; if (!!d.more !== !!x.fmore) p.fmore = !!d.more; if (x.tauto && d.title) { p.title = String(d.title).slice(0, 140); p.tauto = false; } if (!x.by && d.by) p.by = String(d.by).slice(0, 80);
+        if (Object.keys(p).length) await Store.saveProfile({ mylecs: lecMine().map(y => y.id === l.id ? { ...y, ...p } : y) }); }
+    } catch (e) { st.err = (e && e.message) || "Its publisher couldn’t be reached just now."; }
+    st.busy = null; show();
+  })();
+  if (fresh) show(); return st.busy;
+}
+/* which episode is open: the one tapped, else the one left off at, else the first listed */
+function tfCurEp(l, eps) { const id = TF.ep[l.id] || (lecPos()[l.id] || {}).ep || ""; return (eps || []).find(e => e.id === id) || (eps || [])[0] || null; }
+function tfNowEp(l) { const st = tfFeedGet(l), e = st && st.d ? tfCurEp(l, st.d.eps) : null; return e && (TF.ep[l.id] || (lecPos()[l.id] || {}).ep) ? e.title : ""; }
+var tfWhen = t => (t ? new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "");
+var tfAgo = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 2 ? "just now" : m < 60 ? m + " minutes ago" : m < 120 ? "an hour ago" : m < 1440 ? Math.round(m / 60) + " hours ago" : "on " + tfWhen(t); };
+/* the player, in the talk's top card */
+function tfFeedBox(l) {
+  const f = l.feed, key = lecKey(l), track = "lecture:" + l.id, st = tfFeedGet(l) || {}, d = st.d, on = VID.key === key, live = !!(window.APP_PLATFORM && APP_PLATFORM.api), name = lecKind(l)[0].toLowerCase();
+  const hero = (ep, label) => `<button class="tth lhero" id="l-pic" data-act="tf-fplay" data-id="${esc(l.id)}" data-ep="${esc(ep || "")}" aria-label="${esc(label)}">${tfThumb(l)}<span class="lplay">${svg("play", 30, 2)}</span></button>`;
+  const hint = `<p class="muted small">${on ? "Tap Chat below to write or ask as you listen. It keeps playing." : "Once it is playing, tap Chat to write what you hear or ask a question. It keeps playing."}</p>`;
+  if (f.type === "ytpl") {
+    const src = `https://www.youtube-nocookie.com/embed/${on && VID.id ? encodeURIComponent(VID.id) : "videoseries"}?list=${encodeURIComponent(f.id)}&rel=0&modestbranding=1&playsinline=1${ytApiQ()}${on && VID.id && VID.resume ? "&start=" + VID.resume : ""}`;
+    return `${on ? `<div class="vidbox fcol" id="l-fplayer" style="gap:8px;width:100%"><div class="lplayer" data-src="${esc(src)}" data-key="${esc(f.id)}|${esc(VID.id || "all")}|v${VID.seq || 0}" data-title="${esc(l.title)}" data-track="${esc(track)}"></div>
+      <div class="row"><a class="btn sec sp" href="https://www.youtube.com/playlist?list=${esc(f.id)}" target="_blank" rel="noopener" data-act="vid-out" data-key="${esc(track)}" data-title="${esc(l.title)}">${svg("tv", 16)} Open YouTube</a><button class="btn sec sp" data-act="vid-close">Close</button></div></div>`
+      : `${hero("", "Play " + l.title)}<div class="row"><button class="btn sp" id="l-fplay" data-act="tf-fplay" data-id="${esc(l.id)}" data-ep="">${svg("play", 16)} Play the playlist</button></div>`}
+    <p class="muted small" id="l-fnote">The whole playlist plays here, in YouTube’s own player, and is always as its owner keeps it.</p>${hint}`;
+  }
+  if (f.type === "rss") {
+    const ep = d ? tfCurEp(l, d.eps) : null, playing = POD.id === l.id && ep && POD.ep === ep.id, p = lecPos()[l.id], at = ep && p && p.ep === ep.id && p.t > 30 ? p.t : 0;
+    return `${hero(ep ? ep.id : "", "Play " + l.title)}
+      ${!live ? `<a class="btn" id="l-open" href="${esc(l.url)}" target="_blank" rel="noopener" data-act="lec-out" data-id="${esc(l.id)}">${svg("link", 16)} Open the podcast</a><p class="muted small">Its episodes are listed and played in the live app, where you are signed in.</p>`
+        : ep && ep.audio ? `<button class="btn" id="l-fplay" data-act="tf-fplay" data-id="${esc(l.id)}" data-ep="${esc(ep.id)}" style="height:auto;min-height:48px;white-space:normal;padding-top:8px;padding-bottom:8px">${svg(playing ? "vol" : "play", 16)} ${playing ? "Playing below" : at ? "Continue from " + mmss(at) : "Play"} · ${esc(ep.title)}</button>${hint}`
+        : st.err ? `<p class="muted small">${esc(st.err)}</p>` : `<p class="muted dots">Reading the podcast’s feed</p>`}`;
+  }
+  const sp = f.type === "spotify", src = sp ? `https://open.spotify.com/embed/${f.what}/${f.id}` : `https://embed.podcasts.apple.com/${f.cc || "us"}/podcast/id${f.id}`, where = sp ? "Spotify" : "Apple Podcasts";
+  return `${on ? `<div class="vidbox fcol" id="l-fplayer" style="gap:8px;width:100%"><div class="lplayer tall" data-src="${esc(src)}" data-key="${esc(f.type + ":" + f.id)}|v${VID.seq || 0}" data-title="${esc(l.title)}" data-track="${esc(track)}"></div>
+      <div class="row"><a class="btn sec sp" href="${esc(l.url)}" target="_blank" rel="noopener" data-act="lec-out" data-id="${esc(l.id)}">${svg("link", 16)} Open ${where}</a><button class="btn sec sp" data-act="vid-close">Close</button></div></div>`
+      : `${hero("", "Open the player for " + l.title)}<div class="row"><button class="btn sp" id="l-fplay" data-act="tf-fplay" data-id="${esc(l.id)}" data-ep="">${svg("play", 16)} Open the player</button></div>`}
+    <p class="muted small" id="l-fnote">It plays here in ${where}’s own player, which lists the ${f.what === "episode" ? "episode" : name === "playlist" ? "tracks" : "episodes"} itself. ${where} may play a preview until you sign in to it.</p>${hint}`;
+}
+/* the episodes, under the talk's top card */
+function tfEpisodes(l) {
+  const f = l.feed, st = tfFeedGet(l) || {}, d = st.d, live = !!(window.APP_PLATFORM && APP_PLATFORM.api), yt = f.type === "ytpl", word = yt ? "Videos" : "Episodes";
+  if (!tfFeedListed(f)) return "";
+  if (!live) return `<section class="card fcol" id="l-eps" style="gap:6px"><p class="kick">${word}</p><p class="muted">The list is read from ${yt ? "YouTube" : "the podcast’s own feed"} in the live app, where you are signed in.${yt ? " Here, the player above plays the whole playlist." : ""}</p></section>`;
+  const head = n => `<div class="row" style="align-items:center"><p class="kick sp">${word}${n}</p><button class="mini" id="l-frefresh" data-act="tf-frefresh" data-id="${esc(l.id)}"${st.busy ? " disabled" : ""} style="display:inline-flex;align-items:center;gap:5px">${svg("refresh", 14, 2)} ${st.busy ? "Reading…" : "Refresh"}</button></div>`;
+  if (!d) return `<section class="card fcol" id="l-eps" style="gap:8px">${head("")}${st.err ? `<p class="muted">${esc(st.err)}</p>` : `<p class="muted dots">Reading its feed</p>`}</section>`;
+  const cur = tfCurEp(l, d.eps), chosen = TF.ep[l.id] || (lecPos()[l.id] || {}).ep || "", all = !!TF.epAll[l.id], shown = all ? d.eps : d.eps.slice(0, 8);
+  const row = e => { const meta = [tfWhen(e.at), e.secs ? lecDur(e.secs) : ""].filter(Boolean).join(" · "), isOn = chosen && cur && cur.id === e.id, inner = `${yt ? `<span class="tth epth"><img class="tthi" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/${esc(e.vid)}/mqdefault.jpg"></span>` : `<span class="chplay" aria-hidden="true">${svg(e.audio ? "play" : "link", 14, 2)}</span>`}<span class="sp" style="min-width:0"><span class="cht">${esc(e.title)}</span>${meta || isOn ? `<span class="chm">${isOn ? "Open now" + (meta ? " · " : "") : ""}${esc(meta)}</span>` : ""}</span>`;
+    return e.vid || e.audio ? `<button class="chrow eprow${isOn ? " on" : ""}" data-act="tf-fplay" data-id="${esc(l.id)}" data-ep="${esc(e.id)}" aria-label="Play ${esc(e.title)}"${isOn ? ' aria-current="true"' : ""}>${inner}</button>` : `<a class="chrow eprow" href="${esc(e.link)}" target="_blank" rel="noopener" style="text-decoration:none" aria-label="Open ${esc(e.title)} on its own page">${inner}</a>`; };
+  return `<section class="card fcol" id="l-eps" style="gap:8px">${head(" · " + d.total + (d.more ? "+" : ""))}
+    <div class="chlist" id="l-eplist" aria-label="${word}">${shown.map(row).join("") || `<p class="muted">Nothing is listed yet.</p>`}</div>
+    ${d.eps.length > shown.length ? `<button class="mini" data-act="tf-fall" data-id="${esc(l.id)}" style="align-self:flex-start">Show all ${d.eps.length}</button>` : ""}
+    <p class="muted small" id="l-epnote">Read from ${yt ? (d.from === "api" ? "YouTube" : "YouTube’s feed for this playlist") : "the podcast’s own feed"} ${esc(tfAgo(d.at || st.got))}${d.stale ? " (its publisher could not be reached just now)" : ""}. It is read again by itself when you open this talk; Refresh asks now.${yt && d.more && d.from !== "api" ? " YouTube’s feed lists the first fifteen; the player above plays the whole playlist." : ""}</p></section>`;
+}
+/* a podcast's episode: one small player that stays above the bottom bar on every screen until it is closed */
+var POD = { id: "", ep: "", at: 0 };
+function podPlay(l, ep, from) {
+  let bar = $("#pod-bar");
+  if (!bar) { bar = document.createElement("div"); bar.id = "pod-bar"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Now playing");
+    bar.innerHTML = `<div class="row" style="align-items:center;gap:8px"><a class="sp" id="pod-t" href="#"></a><button class="ib xs" data-act="tf-podx" aria-label="Stop and close the player">${svg("x", 16)}</button></div><audio id="pod-a" controls preload="metadata"></audio>`;
+    document.body.append(bar); const a = bar.querySelector("audio");
+    a.addEventListener("timeupdate", () => { if (POD.id && Date.now() - POD.at > 15000) { POD.at = Date.now(); lecNote(POD.id, a.currentTime, false, POD.ep); } });
+    a.addEventListener("pause", () => { if (POD.id && a.currentTime > 0) lecNote(POD.id, a.currentTime, true, POD.ep); }); }
+  const a = $("#pod-a"), t = $("#pod-t"); POD = { id: l.id, ep: ep.id, at: Date.now() };
+  t.textContent = ep.title + " · " + l.title; t.href = "#lecture-" + l.id; a.src = ep.audio; a.dataset.ep = ep.id;
+  if (from > 0) a.addEventListener("loadedmetadata", () => { try { a.currentTime = from; } catch (e) {} }, { once: true });
+  const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
+  document.body.classList.add("pod"); if (typeof trk === "function") trk("video", "lecture:" + l.id, l.title, { plays: 1 }); lecNote(l.id, from || 0, true, ep.id);
+}
+function podClose() { const a = $("#pod-a"); if (a) { try { a.pause(); } catch (e) {} if (POD.id && a.currentTime > 0) lecNote(POD.id, a.currentTime, true, POD.ep); } const bar = $("#pod-bar"); if (bar) bar.remove(); POD = { id: "", ep: "", at: 0 }; document.body.classList.remove("pod"); }
+
 function tfWire(r) { const sh = $("#tf-sheet"); if (sh && TF.at && TF.at !== r) sh.remove(); /* a sheet does not follow the member to another screen */
+  if (/^(lectures|lecture-|playlists$|day-|virtue-)/.test(r)) tfThumbsLoad();
+  if (/^lecture-(?!add$|edit-|from-)/.test(r) && LEC) { const l = lecById(r.slice(8)); if (l && l.feed) tfFeedLoad(l); } /* a playlist's or a podcast's episodes are read again when its talk is opened */
   if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) TF.pl = ""; if (!r.startsWith("lectures-list-")) { TF.ren = ""; TF.sure = ""; } }
 
 /* a picture YouTube does not have (or a device that is offline) leaves the drawn tile underneath */
@@ -206,8 +330,12 @@ document.addEventListener("error", ev => { const t = ev.target; if (t && t.class
 document.addEventListener("change", ev => {
   const t = ev.target; if (!t || !t.dataset || !t.dataset.tf) return; const tab = lecRoute(route()), f = tfF(tab);
   if (t.dataset.tf === "virtue") f.virtue = +t.value || 0; else if (t.dataset.tf === "disease") f.disease = t.value || "";
-  else if (LECS.form && t.dataset.tf === "fsub") { LECS.form.sub = t.value || ""; return; }
-  else if (LECS.form && (t.dataset.tf === "fvs" || t.dataset.tf === "fds")) { const k = t.dataset.tf === "fvs" ? "vs" : "ds", v = k === "vs" ? +t.value : t.value; if (v && !(LECS.form[k] || []).includes(v) && (LECS.form[k] || []).length < 8) LECS.form[k] = (LECS.form[k] || []).concat([v]); tfFormKeep(); }
+  else if (LECS.form && t.dataset.tf === "fsub") { const was = LECS.form.sub; LECS.form.sub = t.value || ""; const m = t.selectedOptions && t.selectedOptions[0] && t.selectedOptions[0].dataset.mod; if (m && !LECS.form.mod) { LECS.form.mod = m; LECS.form.modSet = true; } /* a subcategory names its tab */
+    if (!m && was !== "__other" && t.value !== "__other") return; tfFormKeep(); render(); const o = $("#lf-subother"); if (o && t.value === "__other") o.focus(); return; }
+  else if (LECS.form && (t.dataset.tf === "fvs" || t.dataset.tf === "fds")) { /* a box ticked or unticked: as many as fit, up to twelve */
+    const k = t.dataset.tf === "fvs" ? "vs" : "ds", v = k === "vs" ? +t.value : t.value, cur = (LECS.form[k] || []).filter(x => x !== v);
+    if (t.checked) { if (cur.length >= 12) { t.checked = false; toast("Twelve is the most. Untick one to choose another."); return; } cur.push(v); }
+    LECS.form[k] = cur; const n = $("#lf-" + k + "-n"); if (n) n.textContent = cur.length ? cur.length + " chosen" : "choose any that fit"; return; }
   render();
 });
 document.addEventListener("submit", async ev => {
@@ -231,9 +359,20 @@ document.addEventListener("click", async ev => {
     const r = b.dataset.r, ms = fMarksAll(); if (ms.some(x => x.r === r)) { await Store.putProfile({ marks: ms.filter(x => x.r !== r) }); toast("Bookmark removed."); return; }
     const mk = markFor(r); if (!mk) return; await Store.putProfile({ marks: ms.concat([{ ...mk, at: Date.now(), folder: null }]).slice(-500) }); toast("Saved for later. Choose a folder, or find it in My Talks."); if (typeof openFile === "function") openFile({ mark: r });
   }
-  else if (a === "tf-fmore") { if (LECS.form) LECS.form.more = !LECS.form.more; render(); }
-  else if (a === "tf-fshare") { if (LECS.form) LECS.form.share = !LECS.form.share; render(); }
-  else if (a === "tf-fdrop") { if (LECS.form) { const k = b.dataset.k, v = b.dataset.v; LECS.form[k] = (LECS.form[k] || []).filter(x => String(x) !== v); } render(); }
+  else if (a === "tf-fmore") { if (LECS.form) { tfFormKeep(); LECS.form.more = !LECS.form.more; } render(); }
+  else if (a === "tf-fshare") { if (LECS.form) { tfFormKeep(); LECS.form.share = !LECS.form.share; } render(); }
+  else if (a === "tf-file") { /* a talk I added, put in a folder: it is bookmarked first, since a folder holds bookmarks */
+    const r = b.dataset.r, ms = fMarksAll(); if (!ms.some(x => x.r === r)) { const mk = markFor(r); if (!mk) return; await Store.putProfile({ marks: ms.concat([{ ...mk, at: Date.now(), folder: null }]).slice(-500) }); } if (typeof openFile === "function") openFile({ mark: r }); }
+  else if (a === "tf-fplay") { /* play the playlist, one of its videos, or a podcast's episode */
+    const l = lecById(b.dataset.id); if (!l || !l.feed) return; const st = tfFeedGet(l), eps = st && st.d ? st.d.eps : [], ep = b.dataset.ep ? eps.find(e => e.id === b.dataset.ep) : null, key = lecKey(l), track = "lecture:" + l.id;
+    if (ep) TF.ep[l.id] = ep.id;
+    if (l.feed.type === "rss") { const e = ep || tfCurEp(l, eps); if (!e || !e.audio) return; if (typeof vidClose === "function" && VID.key) vidClose(); const p = lecPos()[l.id]; podPlay(l, e, p && p.ep === e.id && p.t > 30 ? p.t : 0); render(); return; }
+    podClose(); VID = { key, id: ep && ep.vid ? ep.vid : "", t: 0, seq: (VID.seq || 0) + 1, title: ep ? ep.title + " · " + l.title : l.title, track }; LSN.day = null; LSN.go = true;
+    if (typeof trk === "function") trk("video", track, l.title, { plays: 1 }); lecNote(l.id, 0, true, ep ? ep.id : ""); render();
+    setTimeout(() => { const el = $("#l-fplayer"); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 60); }
+  else if (a === "tf-frefresh") { const l = lecById(b.dataset.id); if (l) { await tfFeedLoad(l, true); const st = tfFeedGet(l); toast(st && st.err ? st.err : "Read again from its publisher."); } }
+  else if (a === "tf-fall") { TF.epAll[b.dataset.id] = true; render(); }
+  else if (a === "tf-podx") podClose();
   else if (a === "tf-kind") { f.kind = b.dataset.k || ""; render(); }
   else if (a === "tf-open") { TF.open[tab] = !TF.open[tab]; render(); }
   else if (a === "tf-clear") { const k = b.dataset.k; if (k === "all") { TF.f[tab] = { sub: "", kind: "", virtue: 0, disease: "" }; if (S.profile.laud) { await Store.putProfile({ laud: "" }); return; } } else if (k === "virtue") f.virtue = 0; else f[k] = ""; render(); }
