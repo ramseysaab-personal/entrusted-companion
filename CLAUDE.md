@@ -12,7 +12,7 @@ It is a reflection and study tool. It is not a scholar, therapist or doctor, and
 
 - Live: https://entrustedliving.replit.app (hosted on Replit; Ramsey pulls from GitHub and republishes)
 - Code: private repo `ramseysaab-personal/entrusted-companion`, branch `main`
-- Claude preview (no server): artifact `e88f7158-bade-484b-9133-485513b5a396`, title "Entrusted Companion". It is public, so every publish needs `shared_live: "public"` and `artifact_title: "Entrusted Companion"`. Last published version `1797971450-69cd`. It is a multi-file artifact: `index.html` (the preview build) beside `data/`, `audio/`, `logo.svg` and `appendix/` (copies of the same folders in `public/`). Publish with `publish_files` in patch mode: `index.html`, plus any file in those folders that changed (`data/lectures.json` joined them on Dec 22).
+- Claude preview (no server): artifact `e88f7158-bade-484b-9133-485513b5a396`, title "Entrusted Companion". It is public, so every publish needs `shared_live: "public"` and `artifact_title: "Entrusted Companion"`. Last published version `1798034794-68a3`. It is a multi-file artifact: `index.html` (the preview build) beside `data/`, `audio/`, `logo.svg` and `appendix/` (copies of the same folders in `public/`). Publish with `publish_files` in patch mode: `index.html`, plus any file in those folders that changed (`data/lectures.json` joined them on Dec 22).
 - Hackathon submission (BuildGood, Quran Foundation track) is frozen on branch `buildgood-submission` (commit `087b1de`). Never change it.
 
 ## How to work
