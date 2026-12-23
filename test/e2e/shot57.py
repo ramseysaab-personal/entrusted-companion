@@ -120,7 +120,7 @@ async def run(b, name, vp):
     check(name, "B it says the whole playlist plays in YouTube's own player and stays current", "always as its owner keeps it" in await J(Q("#l-fnote")))
     eps = await J("[...document.querySelectorAll('#l-eplist .eprow')].map(b=>({ep:b.dataset.ep,t:b.querySelector('.cht').innerText,m:(b.querySelector('.chm')||{}).innerText||'',img:(b.querySelector('img')||{src:''}).getAttribute('src')}))")
     check(name, "B its videos are listed, each with its own picture, name and date", [e["ep"] for e in eps] == ["dQw4w9WgXcQ", "9bZkp7q19f0", "kJQP7kiw5Fk"] and eps[1]["t"] == "Episode 2: Why do I suffer?" and "2026" in eps[0]["m"] and eps[2]["img"] == "https://i.ytimg.com/vi/kJQP7kiw5Fk/mqdefault.jpg", eps)
-    check(name, "B the list says where it was read from and that it refreshes by itself", "Read from YouTube’s feed for this playlist" in await J(Q("#l-epnote")) and "read again by itself" in await J(Q("#l-epnote")) and "VIDEOS · 3" in (await J(Q("#l-eps"))).upper(), await J(Q("#l-epnote")))
+    check(name, "B the list says where it was read from and that it refreshes by itself", "Read from YouTube’s feed for this playlist" in await J(Q("#l-epnote")) and "read again by itself" in await J(Q("#l-epnote")) and "Last refreshed today at" in await J(Q("#l-epdate")) and "VIDEOS · 3" in (await J(Q("#l-eps"))).upper(), await J(Q("#l-epnote")))
     await wide("a playlist's page"); await shot("playlist", True)
     await tap("#l-fplay", 1200); src = await J("(p=>p&&p.dataset.src)(document.querySelector('#view .lplayer'))"); fr = await J("(f=>f&&f.getAttribute('src'))(document.querySelector('#lp-host iframe'))")
     check(name, "B Play the playlist opens YouTube's playlist player, here", bool(src) and src.startswith(f"https://www.youtube-nocookie.com/embed/videoseries?list={PL}") and bool(fr) and "videoseries?list=" + PL in fr and "autoplay=1" in fr, [src, fr])
@@ -233,14 +233,14 @@ async def run(b, name, vp):
     api(user, "PUT", "/api/docs/entries/fe1", {"data": {"id": "fe1", "created": now - 5000, "text": "Is AI a real risk? Everybody has been talking about it.", "title": "Is AI a real risk?", "kind": "ask", "status": "ready", "ack": "ok", "folder": "fa1", "filedAt": now, "saved": True, "thread": []}})
     api(user, "PUT", "/api/docs/entries/fe2", {"data": {"id": "fe2", "created": now - 9000, "text": "A thought to come back to.", "title": "Come back to this", "kind": "journal", "status": "ready", "ack": "ok", "saved": True, "thread": []}})
     await reload("folders")
-    check(name, "F the folder is named Saved for Later (not in a folder yet)", "Saved for Later (not in a folder yet)" in await J(T + "(document.querySelector('section[aria-label=\\\"My Folders\\\"]'))"))
+    check(name, "F the folder is named Saved for Later (not in folder)", "Saved for Later (not in folder)" in await J(T + "(document.querySelector('section[aria-label=\\\"My Folders\\\"]'))"))
     cnt = await J("(a=>a&&a.querySelector('.fl-c').innerText)(document.querySelector('a.fl-row[href=\"#folder-saved\"]'))")
     check(name, "F its count leaves out what is already in a folder", cnt == "7", cnt)
     await go("#folder-saved", 1000); gs = await J("[...document.querySelectorAll('.fl-g')].map(g=>[g.dataset.g,[...g.querySelectorAll('.res .t')].map(t=>t.innerText)])")
     check(name, "F what was saved is set out by kind, each under its own heading", [g[0] for g in gs] == ["Qur’an study guides", "Surahs to read and listen to", "Talks on Faith", "Talks on Health", "Entrusted book · reading days", "Virtues"], [g[0] for g in gs])
     check(name, "F a talk on health sits under Talks on Health, apart from the book and the Qur’an", dict(gs).get("Talks on Health") == [hl["title"]] and dict(gs).get("Entrusted book · reading days") == ["Day 8 · Centering Effort, Surrender, and Return"], gs)
     check(name, "F what is in a folder is not here", th["title"] not in await J(V) and "Is AI a real risk?" not in await J(V) and "Come back to this" in await J(V))
-    check(name, "F the page says so, with its full name", "have not put in a folder yet" in await J(V) and "Saved for Later (not in a folder yet)" in await J(V)); await wide("Saved for Later"); await shot("saved", True)
+    check(name, "F the page says so, with its full name", "have not put in a folder yet" in await J(V) and "Saved for Later (not in folder)" in await J(V)); await wide("Saved for Later"); await shot("saved", True)
     await go("#folder-f-fa1", 1000); v = await J(V)
     rows = await J("[...document.querySelectorAll('#view .fl-m')].map(d=>({t:(d.querySelector('.t')||{}).innerText,acts:[...d.querySelectorAll('button.ib')].map(b=>b.dataset.act)}))")
     chat = next((r for r in rows if r["t"] == "Is AI a real risk?"), None)
@@ -281,6 +281,67 @@ async def run(b, name, vp):
     await apg.select_option(f"#tmlist tr[data-tm={a3['id']}] [data-tmf=day]", "none"); await apg.wait_for_timeout(1200)
     check(name, "G choosing No day there is saved at once", api(admin, "GET", "/api/admin/talks/meta")["meta"].get(a3["id"]) == {"day": "none"}, api(admin, "GET", "/api/admin/talks/meta")["meta"].get(a3["id"]))
     await apg.screenshot(path=f"shots/y_admin_{name}.png"); await actx.close(); api(admin, "POST", f"/api/admin/talks/meta/{a3['id']}", {})
+    # ---- N. Dec 23, 5 pm: publish (not share), a playlist read again on opening with its date, the reading with room to answer,
+    #         the order on one line, Home's share button, the shorter folder name
+    rooms = lambda: json.loads(urllib.request.urlopen(M + "/_rooms").read())
+    r0 = len(rooms()); n0 = len(asked()); mock("/_shrink"); sql("DELETE FROM app_talk_feeds")
+    await add("https://www.youtube.com/watch?v=kJQP7kiw5Fk", w=6000); x = rec(lambda y: y.get("vid") == "kJQP7kiw5Fk"); vid = x and x["id"]
+    check(name, "N a YouTube video added from its link alone is read by the Companion", bool(x) and bool((x.get("an") or {}).get("sum")), x)
+    check(name, "N every question to the model is given room for its thinking (2,000 or more)", len(rooms()) > r0 and min(rooms()[r0:]) >= 2000, rooms()[r0:])
+    await go(f"#lecture-{vid}", 1300); t = await J(Q("#l-sum"))
+    check(name, "N the talk's page shows the reading, not 'Not read yet'", not await J("!!document.querySelector('#l-read')") and "patience" in t, t[:200])
+    # a failure stays on the page, and asking again works
+    api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "mylecs": [{k: v for k, v in y.items() if k != "an"} if y["id"] == vid else y for y in mine()]}})
+    await reload(f"lecture-{vid}"); t = await J(Q("#l-read")); check(name, "N (set up) the reading was taken away", "Not read yet" in t, t[:200])
+    await pg.route("**/api/ai", lambda r: r.fulfill(status=502, content_type="application/json", body=json.dumps({"error": "ai_error", "message": "The Companion couldn’t answer just now."})))
+    await tap("#l-read [data-act=lec-read]", 1800); t = await J(Q("#l-read"))
+    check(name, "N when the Companion cannot answer, the card itself says so and offers Ask again", await J("!!document.querySelector('#l-readerr')") and "It did not go through" in t and "Ask again" in t, t[:300])
+    await pg.unroute("**/api/ai"); await tap("#l-read [data-act=lec-read]", 2500); t = await J(Q("#l-sum"))
+    check(name, "N asking again reads it, and the notice is gone", not await J("!!document.querySelector('#l-readerr')") and "patience" in t and not await J("!!document.querySelector('#l-read')"), t[:300])
+    # publish, not share
+    t = await J(Q("#l-mine")); await shot("publish", True)
+    check(name, "N the button reads Ask to publish it for everyone, on its own line, and says what publishing means", await J("(b=>b&&b.innerText.trim())(document.querySelector('#l-ask'))") == "Ask to publish it for everyone" and "after the Entrusted team has reviewed it, and without your name" in t and "Ask to share" not in t, t[:400])
+    check(name, "N the button is as wide as the card and is not clipped", await J("(b=>{const r=b.getBoundingClientRect(),c=b.parentElement.getBoundingClientRect();return b.scrollWidth<=b.clientWidth+1&&r.right<=c.right+1&&r.height<60})(document.querySelector('#l-ask'))"))
+    await tap("#l-ask", 1600); t = await J(Q("#l-mine"))
+    check(name, "N asking tells the member it waits for review, in the word publish", "asked for this to be published for everyone in Talks" in t and await J("(b=>b&&b.innerText.trim())(document.querySelector('#l-unask'))") == "Take the request back" and sql(f"SELECT status FROM app_lectures WHERE id = '{vid}'") == "pending", t[:300])
+    await go("#lectures-my", 1100); row = await J("(a=>a?a.innerText.replace(/\\n+/g,' / '):'')([...document.querySelectorAll('#myl-mine .fl-m')].find(d=>d.querySelector('a[href=\"#lecture-" + vid + "\"]')))")
+    check(name, "N My Talks says Asked to publish · waiting for review", "ASKED TO PUBLISH · WAITING FOR REVIEW" in row.upper(), row)
+    await go(f"#lecture-{vid}", 1000); await tap("#l-unask", 1400); check(name, "N the request can be taken back", await J("!!document.querySelector('#l-ask')") and sql(f"SELECT count(*) FROM app_lectures WHERE id = '{vid}'") == "0", await J(Q("#l-mine")))
+    await tap("#l-share", 900); sh = await J(Q("#share-sheet"))
+    check(name, "N the share sheet offers Ask to publish it for everyone", "Ask to publish it for everyone" in sh and "Ask to share" not in sh, sh[-300:]); await J("(x=>x&&x.remove())(document.querySelector('#share-sheet'))")
+    await go("#lecture-add", 900); await pg.fill("#lf-url", "https://www.youtube.com/watch?v=RgKAFK5djSk"); await tap("#lf-more", 700) if await J("!!document.querySelector('#lf-more')") else None
+    t = await J(Q("#lec-form")); check(name, "N the form's offer says publish too", "Ask to publish it for everyone" in t and "Publish it for everyone" in t and "Ask to share" not in t, t[-400:])
+    # a playlist: read again each time it is opened, with the day and time
+    n0 = len(asked()); await add(PLURL, w=6500); x = rec(lambda y: (y.get("feed") or {}).get("type") == "ytpl"); pid2 = x and x["id"]
+    q = [a for a in asked()[n0:] if "a playlist of recordings" in a]
+    check(name, "N the Companion's reading of a playlist is told how many it lists and which is newest", bool(q) and "It lists 3 in all." in q[-1] and "Its newest is " in q[-1] and "Episode 3: Why do I suffer?" in q[-1].split("Its newest is ")[1][:60] and "Its episodes include:" in q[-1], (q[-1][-700:] if q else asked()[n0:]))
+    check(name, "N and that reading is kept", bool(x) and bool((x.get("an") or {}).get("sum")), x)
+    await reload(f"lecture-{pid2}"); d = await J(Q("#l-epdate")); nt = await J(Q("#l-epnote"))
+    check(name, "N the list says when it was last refreshed, with the day and the time", d.startswith("Last refreshed today at ") and bool(re.search(r"\d{1,2}:\d{2}", d)), d)
+    check(name, "N and that it is read again each time the talk is opened", "read again by itself each time you open this talk" in nt and await J("!!document.querySelector('#l-frefresh')"), nt)
+    sql("UPDATE app_talk_feeds SET fetched_at = now() - interval '10 minutes'"); at0 = sql("SELECT max(fetched_at) FROM app_talk_feeds WHERE key LIKE '%" + PL + "%'"); mock("/_grow")
+    await reload(f"lecture-{pid2}"); eps = await J("[...document.querySelectorAll('#l-eplist .eprow')].map(b=>b.dataset.ep)"); at1 = sql("SELECT max(fetched_at) FROM app_talk_feeds WHERE key LIKE '%" + PL + "%'")
+    check(name, "N opening the talk reads the playlist again by itself: the new video is there without pressing Refresh", len(eps) == 4 and at1 != at0 and "VIDEOS · 4" in (await J(Q("#l-eps"))).upper() and rec(lambda y: y["id"] == pid2).get("fn") == 4, [eps, at0, at1])
+    await shot("playlist2", True)
+    await go("#lectures-my", 700); await go(f"#lecture-{pid2}", 1500); at2 = sql("SELECT max(fetched_at) FROM app_talk_feeds WHERE key LIKE '%" + PL + "%'")
+    check(name, "N opening it again within two minutes does not ask YouTube again", at2 == at1, [at1, at2])
+    # the order on one line, without the word Order
+    for h in ("#lectures", "#lectures-thinkers", "#lectures-health", "#lectures-my"):
+        await go(h, 1100)
+        if not await J("!!document.querySelector('#l-sort')"): continue
+        o = await J("(r=>({t:r.innerText.replace(/\\n+/g,' / '),tops:[...new Set([...r.querySelectorAll('.chip')].map(c=>Math.round(c.getBoundingClientRect().top)))].length,n:r.querySelectorAll('.chip').length,over:r.scrollWidth>r.clientWidth+1,clip:[...r.querySelectorAll('.chip')].some(c=>c.scrollWidth>c.clientWidth+1)}))(document.querySelector('#l-sort'))")
+        check(name, f"N {h}: the order chips are on one line, whole, without the word Order", o["n"] == 4 and o["tops"] == 1 and not o["over"] and not o["clip"] and "Order" not in o["t"] and "Shortest" in o["t"], o)
+    await go("#lectures", 800); await shot("sort")
+    # Home's share button
+    await go("#home", 1200); o = await J("(b=>b?{t:b.innerText.trim(),c:b.className,w:Math.round(b.getBoundingClientRect().width)}:null)(document.querySelector('#home-share button[data-act=share]'))")
+    ref = None; await go("#book", 1000); ref = await J("(b=>b?b.className:null)([...document.querySelectorAll('#view button[data-act=share]')].filter(b=>!b.closest('.markrow')).pop())"); await go("#home", 900)
+    check(name, "N Home ends with Share Entrusted with someone as a button, the same as the other modules' share button", bool(o) and o["t"] == "Share Entrusted with someone" and o["c"] == ref and "ghost" not in o["c"], [o, ref])
+    await pg.evaluate("document.querySelector('#home-share button').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(300); await shot("homeshare")
+    await tap("#home-share button", 800); check(name, "N and it opens the share sheet", await J("!!document.querySelector('#share-sheet')")); await J("(x=>x&&x.remove())(document.querySelector('#share-sheet'))")
+    # the folder's shorter name
+    await go("#folders", 1100)
+    o = await J("(()=>{const w=document.createTreeWalker(document.querySelector('#view'),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.includes('Saved for Later (not in folder)')){const r=document.createRange();r.selectNodeContents(n);return {lines:new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size,t:n.nodeValue.trim()};}}return null;})()")
+    check(name, "N the folder is named Saved for Later (not in folder) and stays on one line", bool(o) and o["lines"] == 1 and "not in a folder yet" not in await J(V), o); await shot("folders2")
     check(name, "no script errors", not errs, errs); await ctx.close()
 
 async def main():

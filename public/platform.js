@@ -235,10 +235,14 @@
     const messages = toMsgs(input);
     const last = messages[messages.length - 1];
     if (typeof last.content === "string") last.content += "\n\nRespond with only the JSON object, no other text.";
-    const j = await api("POST", "/api/ai", { tier: opts.modelTier || "default", messages, max_tokens: opts.maxTokens || 2048 }, { signal: opts.signal });
-    const t = (j.content || []).filter(b => b.type === "text").map(b => b.text).join("");
-    const m = t.match(/\{[\s\S]*\}/); if (!m) throw new Error("The Companion's reply wasn't readable.");
-    return JSON.parse(m[0]);
+    /* The model may think before it answers, and its thinking is counted against max_tokens: with a small number the JSON came back
+       cut off in the middle (found live, Dec 23 2026). So: never less than 2,000, and one more try with twice the room if it is still cut. */
+    const read = j => { const t = (j.content || []).filter(b => b.type === "text").map(b => b.text).join(""); const m = t.match(/\{[\s\S]*\}/); if (!m) return null; try { return JSON.parse(m[0]); } catch (e) { return null; } };
+    const room = Math.max(opts.maxTokens || 2048, 2000);
+    let j = await api("POST", "/api/ai", { tier: opts.modelTier || "default", messages, max_tokens: room }, { signal: opts.signal }), out = read(j);
+    if (!out && j.stop_reason === "max_tokens") { j = await api("POST", "/api/ai", { tier: opts.modelTier || "default", messages, max_tokens: Math.min(room * 2, 8192) }, { signal: opts.signal }); out = read(j); }
+    if (!out) throw new Error("The Companion's reply wasn't readable.");
+    return out;
   };
   sample.limits = async () => ({ tools: true, maxInputBytes: 2_500_000 });
 

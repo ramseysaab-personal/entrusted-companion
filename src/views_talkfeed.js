@@ -215,9 +215,9 @@ function tfFormMore(f, x) {
       ${box("fvs", "lf-vs", "Virtues it forms", VIRT.map(v => [v.n, v.en]), f.vs || [])}
       ${box("fds", "lf-ds", "Diseases of the heart it speaks to", dis.map(d => [d.id, d.en]), f.ds || [])}
       <p class="muted small">A tag describes the talk. It does not describe you, and it diagnoses no one.</p></div>` : ""}
-    <div class="soft fcol" id="lf-share" style="gap:6px"><p style="font-weight:600;display:flex;align-items:center;gap:6px">${svg("people", 16)} Offer it to everyone</p>
-      <p class="muted small">If it helped you, it may help someone else: passing on what is good is itself a good deed. Ask, and the Entrusted team will review it. Nobody else sees it until it is approved, and it is shared without your name.</p>
-      ${asked ? `<p class="small">${x.ask === "approved" ? "It is shared with everyone." : "It is with the Entrusted team for review."}</p>` : canShare ? `<button type="button" class="chip${f.share ? " gold" : ""}" id="lf-sharebtn" data-act="tf-fshare" role="switch" aria-checked="${!!f.share}" style="align-self:flex-start">${svg(f.share ? "check" : "plus", 13, 2.2)} ${f.share ? "Yes, ask to share it in Talks" : "Ask to share it in Talks"}</button>` : `<p class="muted small">A file or a picture you upload stays private to you. A video or a link can be offered.</p>`}</div></div>`;
+    <div class="soft fcol" id="lf-share" style="gap:6px"><p style="font-weight:600;display:flex;align-items:center;gap:6px">${svg("people", 16)} Publish it for everyone</p>
+      <p class="muted small">If it helped you, it may help someone else: passing on what is good is itself a good deed. Ask, and the Entrusted team will review it. Nobody else sees it until it is approved, and it is published in Talks without your name.</p>
+      ${asked ? `<p class="small">${x.ask === "approved" ? "It is published for everyone." : "It is with the Entrusted team for review."}</p>` : canShare ? `<button type="button" class="chip${f.share ? " gold" : ""}" id="lf-sharebtn" data-act="tf-fshare" role="switch" aria-checked="${!!f.share}" style="align-self:flex-start">${svg(f.share ? "check" : "plus", 13, 2.2)} ${f.share ? "Yes, ask to publish it for everyone" : "Ask to publish it for everyone"}</button>` : `<p class="muted small">A file or a picture you upload stays private to you. A video or a link can be published.</p>`}</div></div>`;
 }
 
 /* ================= A playlist or a podcast as one talk with its episodes (Ramsey, Dec 23 2026, 2 pm) =================
@@ -243,7 +243,9 @@ var tfFeedGet = l => (l && l.feed ? TF.feeds[tfFeedKey(l.feed)] || null : null);
 var tfFeedListed = f => f && (f.type === "ytpl" || f.type === "rss"); /* the two whose episodes the server can list */
 async function tfFeedLoad(l, fresh) {
   const f = l && l.feed, P = window.APP_PLATFORM; if (!tfFeedListed(f) || !P || !P.api) return;
-  const k = tfFeedKey(f), st = TF.feeds[k] || (TF.feeds[k] = {}); if (st.busy) return st.busy; if (!fresh && st.d && Date.now() - st.got < 20 * 60e3) return;
+  /* fresh: true = the Refresh button; "open" = the talk was opened (Dec 23, 5 pm: "have it automatically refresh when the playlist opens"), which asks
+     the publisher again unless it was asked in the last two minutes; nothing = whatever was kept (the Companion's reading) */
+  const k = tfFeedKey(f), st = TF.feeds[k] || (TF.feeds[k] = {}); if (st.busy) return st.busy; if (st.d && Date.now() - st.got < (fresh === "open" ? 2 * 60e3 : fresh ? 0 : 20 * 60e3)) return;
   const show = () => { if (route() === "lecture-" + l.id) render(); };
   st.busy = (async () => {
     try {
@@ -256,13 +258,15 @@ async function tfFeedLoad(l, fresh) {
     } catch (e) { st.err = (e && e.message) || "Its publisher couldn’t be reached just now."; }
     st.busy = null; show();
   })();
-  if (fresh) show(); return st.busy;
+  if (fresh === true || !st.d) show(); return st.busy;
 }
 /* which episode is open: the one tapped, else the one left off at, else the first listed */
 function tfCurEp(l, eps) { const id = TF.ep[l.id] || (lecPos()[l.id] || {}).ep || ""; return (eps || []).find(e => e.id === id) || (eps || [])[0] || null; }
 function tfNowEp(l) { const st = tfFeedGet(l), e = st && st.d ? tfCurEp(l, st.d.eps) : null; return e && (TF.ep[l.id] || (lecPos()[l.id] || {}).ep) ? e.title : ""; }
 var tfWhen = t => (t ? new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "");
 var tfAgo = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 2 ? "just now" : m < 60 ? m + " minutes ago" : m < 120 ? "an hour ago" : m < 1440 ? Math.round(m / 60) + " hours ago" : "on " + tfWhen(t); };
+/* the day and the time a feed was last read from its publisher */
+var tfStamp = t => { if (!t) return ""; const d = new Date(t), same = d.toDateString() === new Date().toDateString(); return (same ? "today" : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })) + " at " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); };
 /* the player, in the talk's top card */
 function tfFeedBox(l) {
   const f = l.feed, key = lecKey(l), track = "lecture:" + l.id, st = tfFeedGet(l) || {}, d = st.d, on = VID.key === key, live = !!(window.APP_PLATFORM && APP_PLATFORM.api), name = lecKind(l)[0].toLowerCase();
@@ -299,9 +303,10 @@ function tfEpisodes(l) {
   const row = e => { const meta = [tfWhen(e.at), e.secs ? lecDur(e.secs) : ""].filter(Boolean).join(" · "), isOn = chosen && cur && cur.id === e.id, inner = `${yt ? `<span class="tth epth"><img class="tthi" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/${esc(e.vid)}/mqdefault.jpg"></span>` : `<span class="chplay" aria-hidden="true">${svg(e.audio ? "play" : "link", 14, 2)}</span>`}<span class="sp" style="min-width:0"><span class="cht">${esc(e.title)}</span>${meta || isOn ? `<span class="chm">${isOn ? "Open now" + (meta ? " · " : "") : ""}${esc(meta)}</span>` : ""}</span>`;
     return e.vid || e.audio ? `<button class="chrow eprow${isOn ? " on" : ""}" data-act="tf-fplay" data-id="${esc(l.id)}" data-ep="${esc(e.id)}" aria-label="Play ${esc(e.title)}"${isOn ? ' aria-current="true"' : ""}>${inner}</button>` : `<a class="chrow eprow" href="${esc(e.link)}" target="_blank" rel="noopener" style="text-decoration:none" aria-label="Open ${esc(e.title)} on its own page">${inner}</a>`; };
   return `<section class="card fcol" id="l-eps" style="gap:8px">${head(" · " + d.total + (d.more ? "+" : ""))}
+    <p class="small" id="l-epdate" style="margin-top:-2px"><b style="color:var(--ink)">Last refreshed</b> ${esc(tfStamp(d.at || st.got))}${st.busy ? " · reading it again" : ""}${d.stale ? " · its publisher could not be reached just now" : ""}</p>
     <div class="chlist" id="l-eplist" aria-label="${word}">${shown.map(row).join("") || `<p class="muted">Nothing is listed yet.</p>`}</div>
     ${d.eps.length > shown.length ? `<button class="mini" data-act="tf-fall" data-id="${esc(l.id)}" style="align-self:flex-start">Show all ${d.eps.length}</button>` : ""}
-    <p class="muted small" id="l-epnote">Read from ${yt ? (d.from === "api" ? "YouTube" : "YouTube’s feed for this playlist") : "the podcast’s own feed"} ${esc(tfAgo(d.at || st.got))}${d.stale ? " (its publisher could not be reached just now)" : ""}. It is read again by itself when you open this talk; Refresh asks now.${yt && d.more && d.from !== "api" ? " YouTube’s feed lists the first fifteen; the player above plays the whole playlist." : ""}</p></section>`;
+    <p class="muted small" id="l-epnote">Read from ${yt ? (d.from === "api" ? "YouTube" : "YouTube’s feed for this playlist") : "the podcast’s own feed"}. It is read again by itself each time you open this talk; Refresh asks now.${yt && d.more && d.from !== "api" ? " YouTube’s feed lists the first fifteen; the player above plays the whole playlist." : ""}</p></section>`;
 }
 /* a podcast's episode: one small player that stays above the bottom bar on every screen until it is closed */
 var POD = { id: "", ep: "", at: 0 };
@@ -322,7 +327,7 @@ function podClose() { const a = $("#pod-a"); if (a) { try { a.pause(); } catch (
 
 function tfWire(r) { const sh = $("#tf-sheet"); if (sh && TF.at && TF.at !== r) sh.remove(); /* a sheet does not follow the member to another screen */
   if (/^(lectures|lecture-|playlists$|day-|virtue-)/.test(r)) tfThumbsLoad();
-  if (/^lecture-(?!add$|edit-|from-)/.test(r) && LEC) { const l = lecById(r.slice(8)); if (l && l.feed) tfFeedLoad(l); } /* a playlist's or a podcast's episodes are read again when its talk is opened */
+  if (/^lecture-(?!add$|edit-|from-)/.test(r) && LEC) { const l = lecById(r.slice(8)); if (l && l.feed) tfFeedLoad(l, "open"); } /* a playlist's or a podcast's episodes are read again each time its talk is opened */
   if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) TF.pl = ""; if (!r.startsWith("lectures-list-")) { TF.ren = ""; TF.sure = ""; } }
 
 /* a picture YouTube does not have (or a device that is offline) leaves the drawn tile underneath */

@@ -37,7 +37,7 @@
                    sees it until an admin approves it in /admin.html (table app_lectures). An uploaded file is never shared.
    Nothing here is a score: no count of talks finished, no target. A talk is offered for study, never prescribed. */
 var LEC = null, LEC_BUSY = null;
-var LECS = { pub: [], pubAt: 0, status: {}, opened: {}, q: "", qm: "", open: "", busy: "", form: null, all: false, addMod: "", furl: new Map() };
+var LECS = { pub: [], pubAt: 0, status: {}, opened: {}, rerr: {}, q: "", qm: "", open: "", busy: "", form: null, all: false, addMod: "", furl: new Map() };
 var LEC_MODS = [["faith", "Faith", "lectures"], ["thinkers", "Great Thinkers", "lectures-thinkers"], ["health", "Health", "lectures-health"], ["other", "Other", "lectures-other"]];
 var LEC_SEG = cur => seg([...LEC_MODS.map(m => [m[2], m[1]]), ["lectures-my", "My Talks"]], cur, "ap5");
 var LEC_SORT = [["", "As listed"], ["new", "Newest"], ["pop", "Popular"], ["short", "Shortest"]];
@@ -173,7 +173,7 @@ function viewLectures(r) {
   ${lecAddLink(tab)}
   ${lecBox(q)}
   ${tfBar(forMe, tab)}
-  <div class="row" id="l-sort" role="group" aria-label="Order the talks" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="muted small" style="display:inline-flex;align-items:center;gap:4px">${svg("sort", 14)} Order</span>${LEC_SORT.map(([k, lab]) => `<button class="chip${mode === k ? " gold" : ""}" data-act="lec-sort" data-k="${k}" aria-pressed="${mode === k}">${lab}</button>`).join("")}</div>
+  <div class="row tsort" id="l-sort" role="group" aria-label="Order the talks">${LEC_SORT.map(([k, lab]) => `<button class="chip${mode === k ? " gold" : ""}" data-act="lec-sort" data-k="${k}" aria-pressed="${mode === k}">${lab}</button>`).join("")}</div>
   ${q ? `<p class="muted small" id="l-found">${found.length} of ${base.length} match “${esc(q)}”.${others.length ? " Also: " + others.map(([m, n]) => `<a class="vref" href="#${m[2]}">${n} in ${m[1]}</a>`).join(" · ") : ""}</p>` : cut ? `<p class="muted small" id="l-found">Showing ${found.length} of ${base.length}.</p>` : ""}
   ${tfAudNote(base, forMe, tab)}
   <div class="${grid ? "tgrid" : "fcol"}" id="l-list" data-view="${grid ? "grid" : "list"}"${grid ? "" : ` style="gap:8px"`}>${found.map(grid ? tfCard : lecRow).join("") || `<p class="empty">${q ? "No talk here matches that." + (others.length ? "" : " Try a virtue, a feeling, or a speaker’s name.") : cut ? "Nothing here matches those choices." : "Nothing here yet."}</p>`}</div>
@@ -182,7 +182,7 @@ function viewLectures(r) {
 
 /* ---------- My Talks: the same order as My Qur'an (saved, recently opened, chats), then the member's own ---------- */
 function lecMineRow(l) {
-  const st = l.ask === "pending" ? "Asked to share · waiting for review" : l.ask === "approved" ? "Shared with everyone" : l.ask === "declined" ? "Not shared · kept for you" : "Only you can see it";
+  const st = l.ask === "pending" ? "Asked to publish · waiting for review" : l.ask === "approved" ? "Published for everyone" : l.ask === "declined" ? "Not published · kept for you" : "Only you can see it";
   return `<div class="row fl-m"><a class="res sp" href="#lecture-${esc(l.id)}"><span class="k">${svg(lecKind(l)[1], 11)} ${esc(lecKind(l)[0])} · added ${esc(fShort(l.at || Date.now()))} · ${esc(st)}</span><span class="t">${esc(l.title)}</span>${l.why || l.sum ? `<span class="x">${esc(fSnip(l.why || l.sum))}</span>` : ""}</a><button class="ib xs" data-act="tf-file" data-r="lecture-${esc(l.id)}" aria-label="Add ${esc(l.title)} to a folder">${svg("folder", 16)}</button><a class="ib xs" href="#lecture-edit-${esc(l.id)}" aria-label="Edit ${esc(l.title)}">${svg("edit", 16)}</a></div>`;
 }
 function viewMyLectures() {
@@ -207,7 +207,7 @@ function viewMyLectures() {
     ${chats.length ? "" : q ? none : `<p class="muted small" style="margin-top:8px">Nothing yet. While a talk plays, or as you read one, tap Chat to write what you are taking in or ask about it, and it is kept here.</p>`}
     ${chats.map(e => fRow(e, "lectures", false, 0, 0)).join("")}</section>
   <section class="card fcol" id="myl-mine" style="gap:0"><p class="kick">Talks I added${mine.length ? " · " + mine.length : ""}</p>
-    <p class="muted small" style="margin:8px 0 4px">Add what helped you: a video, a link to a page or a document, or a file of your own, with a name and why. It is yours alone. Your Companion reads it against the virtues and the heart. If you ask to share a video or a link, nobody else sees it until the Entrusted team has reviewed it.</p>
+    <p class="muted small" style="margin:8px 0 4px">Add what helped you: a video, a link to a page or a document, or a file of your own, with a name and why. It is yours alone. Your Companion reads it against the virtues and the heart. If you ask to publish a video or a link for everyone, nobody else sees it until the Entrusted team has reviewed it.</p>
     ${mine.map(lecMineRow).join("") || (q ? none : "")}
     <a class="btn sec" href="#lecture-add" id="myl-add" data-act="lec-addhere" data-mod="" style="margin-top:12px">${svg("plus", 16)} Add a talk</a></section>
   ${gone.length ? `<section class="card fcol" id="myl-gone" style="gap:0"><details class="fl-v"${typeof dOpen === "function" ? dOpen("l-gone", false) : ""}><summary>Taken off my lists · ${gone.length}</summary>${gone.map(l => `<div class="row fl-m"><span class="res sp"><span class="t">${esc(l.title)}</span><span class="x">${esc(l.by.join(", "))}</span></span><button class="mini" data-act="lec-unhide" data-id="${esc(l.id)}">Show again</button></div>`).join("")}</details></section>` : ""}`;
@@ -223,14 +223,14 @@ function lecCtx(l) {
 function lecAsk(l) {
   if (!l.mine) return "";
   const live = !!window.APP_PLATFORM, isFile = !!l.file;
-  const line = isFile ? "Only you can see this. A file you uploaded stays yours alone; to offer something to everyone, add it as a link." : l.ask === "pending" ? "You asked for this to be shared. The Entrusted team will review it; until then only you can see it." : l.ask === "approved" ? "The Entrusted team shared this with everyone. Thank you." : l.ask === "declined" ? "This was not added to the shared list. It stays here for you." : "Only you can see this talk.";
+  const line = isFile ? "Only you can see this. A file you uploaded stays yours alone; to offer something to everyone, add it as a link." : l.ask === "pending" ? "You asked for this to be published for everyone in Talks. The Entrusted team will review it; until then only you can see it." : l.ask === "approved" ? "The Entrusted team published this for everyone in Talks. Thank you." : l.ask === "declined" ? "This was not published. It stays here for you." : "Only you can see this talk.";
   return `<section class="card fcol" id="l-mine" style="gap:10px"><p class="kick">Your talk</p>
     ${l.why ? `<p><b style="color:var(--ink)">Why you added it.</b> ${esc(l.why)}</p>` : ""}
     <p class="muted small" id="l-askline">${esc(line)}</p>
     <div class="row" style="flex-wrap:wrap;gap:8px"><a class="btn sec sp" href="#lecture-edit-${esc(l.id)}" style="min-width:120px">${svg("edit", 16)} Edit</a>
-      ${isFile ? "" : l.ask === "pending" || l.ask === "approved" ? `<button class="btn sec sp" data-act="lec-unask" data-id="${esc(l.id)}" style="min-width:120px">Stop sharing</button>` : `<button class="btn sec sp" data-act="lec-ask" data-id="${esc(l.id)}" style="min-width:120px"${live ? "" : " disabled"}>${svg("share", 16)} Ask to share it</button>`}
       <button class="btn sec sp" data-act="lec-del" data-id="${esc(l.id)}" style="min-width:120px">${svg("trash", 16)} Delete</button></div>
-    ${live || isFile ? "" : `<p class="muted small">Asking to share works in the live app, where you are signed in.</p>`}</section>`;
+    ${isFile ? "" : l.ask === "pending" || l.ask === "approved" ? `<button class="btn sec" id="l-unask" data-act="lec-unask" data-id="${esc(l.id)}">${l.ask === "approved" ? "Unpublish it" : "Take the request back"}</button>` : `<button class="btn sec" id="l-ask" data-act="lec-ask" data-id="${esc(l.id)}"${live ? "" : " disabled"}>${svg("people", 16)} Ask to publish it for everyone</button>`}
+    ${isFile || l.ask ? "" : `<p class="muted small">${live ? "Publishing puts it in Talks for every member, after the Entrusted team has reviewed it, and without your name." : "Asking to publish works in the live app, where you are signed in."}</p>`}</section>`;
 }
 /* how a talk that is not a recording is shown: a card that says what it is, and a way to open it */
 function lecDoc(l) {
@@ -271,7 +271,7 @@ function viewLecture(id) {
   ${l.feed && typeof tfEpisodes === "function" ? tfEpisodes(l) : ""}
   ${!reading && l.note && /needs content review/i.test(l.review || "") ? `<section class="card fcol" id="l-care" style="gap:6px"><p class="kick">A note before you begin</p><p>${esc(l.note)}</p></section>` : ""}
   ${lecAsk(l)}
-  ${l.mine && !l.read ? `<section class="card fcol" id="l-read" style="gap:8px"><p class="kick">Your Companion’s reading</p>${LECS.busy === "read:" + l.id ? `<p class="muted dots">Your Companion is reading it against the virtues and the heart</p>` : `<p class="muted">Not read yet. Your Companion can relate this ${what} to the Entrusted virtues, the diseases of the heart and the four chambers${heard ? ", from its title and your note" : l.kind === "image" ? ", from its name and your note" : ""}.</p><button class="btn sec" data-act="lec-read" data-id="${esc(l.id)}"${canRead ? "" : " disabled"}>${svg("spark", 16)} Ask your Companion to read it</button>${canRead ? "" : `<p class="muted small">The Companion isn’t available here.</p>`}`}</section>` : ""}
+  ${l.mine && !l.read ? `<section class="card fcol" id="l-read" style="gap:8px"><p class="kick">Your Companion’s reading</p>${LECS.busy === "read:" + l.id ? `<p class="muted dots">Your Companion is reading it against the virtues and the heart</p>` : `<p class="muted">Not read yet. Your Companion can relate this ${what} to the Entrusted virtues, the diseases of the heart and the four chambers${l.feed ? ", from its name, its channel and the titles of what it holds" : l.vid ? ", from its title, its channel and your note" : l.kind === "image" ? ", from its name and your note" : ""}.</p>${LECS.rerr[l.id] ? `<p class="small" id="l-readerr" role="status" style="color:var(--gold)">It did not go through: ${esc(LECS.rerr[l.id])}</p>` : ""}<button class="btn sec" data-act="lec-read" data-id="${esc(l.id)}"${canRead ? "" : " disabled"}>${svg("spark", 16)} ${LECS.rerr[l.id] ? "Ask again" : "Ask your Companion to read it"}</button>${canRead ? "" : `<p class="muted small">The Companion isn’t available here.</p>`}`}</section>` : ""}
   ${l.when ? `<section class="card fcol"><p class="kick">When to choose it</p><p>${esc(l.when)}</p></section>` : ""}
   ${l.sum ? `<section class="card fcol" id="l-sum"><p class="kick">${reading && !opened ? "What it seems to be about" : "What it covers"}</p><p>${esc(l.sum)}</p>${reading ? `<p class="muted small" id="l-how">${opened ? "From the opening of the document, read by your Companion." : l.feed ? "Judged from its name" + (l.why ? " and your note" : "") + ": your Companion has not listened to it." : l.vid ? "Judged from its title" + (l.why ? " and your note" : "") + ": your Companion has not watched it." : l.kind === "image" ? "Judged from its name and your note: your Companion has not seen the picture." : "Judged from its name and your note: your Companion could not open it."}</p>` : ""}${l.tags.length ? `<div class="chips">${l.tags.map(t => `<button class="chip out" data-act="lec-tag" data-q="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""}</section>` : ""}
   ${l.link ? `<section class="card fcol" id="l-link"><p class="kick">Where it meets Entrusted Living</p><p>${esc(l.link)}</p>${l.r5.length ? `<p class="small"><b style="color:var(--ol800)">In the 5Rs:</b> ${esc(l.r5.join(" · "))}</p>` : ""}</section>` : ""}
@@ -344,14 +344,16 @@ function viewLectureForm(id) {
    name and the member's note. For a link or a document, the server opens it and gives the model its opening (lectures/index.js). */
 async function lecRead(id) {
   const x = lecMine().find(y => y.id === id), P = window.APP_PLATFORM, live = !!(P && P.api); if (!x || (!live && (!S.sample || !S.sample.json))) return;
-  LECS.busy = "read:" + id; if (route() === "lecture-" + id) render();
+  LECS.busy = "read:" + id; delete LECS.rerr[id]; if (route() === "lecture-" + id) render();
   try {
     await Promise.all([lecLoad(), typeof disLoad === "function" ? disLoad() : null, loadQuran()]);
     const q1 = t => String(t || "").replace(/"/g, "'"), fk = x.file && x.file.kind, isVid = !!x.vid, isPic = fk === "image", shaped = lecShape(x, true), fd = shaped && shaped.feed, isFeed = !!fd;
     const viaServer = live && !isVid && !isFeed && !isPic && fk !== "epub" && (x.file ? !!x.file.id && !/^local-/.test(x.file.id) : !!lecWeb(x.url));
     const what = isVid ? "a recorded talk from YouTube" : isFeed ? (fd.type === "ytpl" || fd.what === "playlist" ? "a playlist of recordings" : "a podcast") : isPic ? "a picture of their own" : x.file ? "a document of their own" : "a link to a page or document";
     /* a playlist's or a podcast's episodes are named by their publisher: their titles are given, so the reading rests on more than a name */
-    let eps = ""; if (isFeed && typeof tfFeedLoad === "function") { try { await tfFeedLoad(shaped); const st = tfFeedGet(shaped); if (st && st.d && st.d.eps.length) eps = st.d.eps.slice(0, 14).map(e => '"' + q1(String(e.title).slice(0, 90)) + '"').join("; "); } catch (e) {} }
+    /* (Dec 23, 5 pm: "can it take the meta data from the playlist and the last uploaded video") how many there are, and the newest by its date, go with the titles */
+    let eps = ""; if (isFeed && typeof tfFeedLoad === "function") { try { await tfFeedLoad(shaped); const st = tfFeedGet(shaped); if (st && st.d && st.d.eps.length) { const d = st.d, newest = d.eps.filter(e => e.at).sort((a, b) => b.at - a.at)[0];
+      eps = d.eps.slice(0, 14).map(e => '"' + q1(String(e.title).slice(0, 90)) + '"').join("; ") + `\nIt lists ${d.total}${d.more ? " or more" : ""} in all.` + (newest ? ` Its newest is "${q1(String(newest.title).slice(0, 90))}" (${new Date(newest.at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}).` : ""); } } catch (e) {} }
     let addr = ""; if (!isVid && !x.file && x.url) { try { const u = new URL(x.url); addr = (u.hostname.replace(/^www\./, "") + decodeURIComponent(u.pathname)).slice(0, 160); } catch (e) {} }
     const blind = isVid || isFeed ? "You have NOT " + (isFeed ? "heard" : "watched") + " it and cannot. Judge only from its name, its channel" + (eps ? ", the titles of its episodes" : "") + " and the person's own note. Be modest: say what it \"seems to\" be about, and never claim what the speaker says."
       : isPic ? "You have NOT seen it and cannot: pictures are never shown to you. Judge only from its name and the person's own note. Be modest: say what it \"seems to\" be about."
@@ -372,7 +374,7 @@ Draw only on the Qur'an and the Abrahamic traditions, philosophy and psychology.
       const d = await P.api("POST", "/api/lectures/read", x.file ? { prompt, file: x.file.id } : { prompt, url: x.url });
       const m = String((d && d.text) || "").match(/\{[\s\S]*\}/); if (!m) throw new Error("The Companion’s reply wasn’t readable."); r = JSON.parse(m[0]);
       if (d.src) src = { how: /^(page|pdf|gdoc|docx|text)$/.test(d.src.how) ? d.src.how : "name", words: +d.src.words || 0, cut: !!d.src.cut, site: String(d.src.site || "").slice(0, 80) };
-    } else r = await S.sample.json(prompt, { modelTier: "quick", cache: false, maxTokens: 600 });
+    } else r = await S.sample.json(prompt, { modelTier: "quick", cache: false, maxTokens: 2000 }); /* the model may think before it answers, and that thinking is counted: 600 cut the answer short (found live, Dec 23) */
     const arr = v => (Array.isArray(v) ? v : []), ok = ref => { const m = String(ref).match(/^(\d{1,3}):(\d{1,3})(?:[–-](\d{1,3}))?$/); return !!(m && QURAN && QURAN.map && QURAN.map.get(+m[1] + ":" + +m[2])); };
     const an = { sum: String((r && r.sum) || "").slice(0, 500), link: String((r && r.link) || "").slice(0, 500), virtues: [...new Set(arr(r && r.virtues).map(Number))].filter(n => VIRT.some(v => v.n === n)).slice(0, 4),
       diseases: [...new Set(arr(r && r.diseases).map(d => String(d).toUpperCase()))].filter(d => typeof disById === "function" && disById(d)).slice(0, 3), chambers: [...new Set(arr(r && r.chambers).map(String))].filter(c => LEC_CH[c]).slice(0, 4),
@@ -382,7 +384,7 @@ Draw only on the Qur'an and the Abrahamic traditions, philosophy and psychology.
     const named = String((r && r.title) || "").replace(/\s+/g, " ").trim().slice(0, 140);
     await Store.saveProfile({ mylecs: lecMine().map(y => y.id === id ? { ...y, an, ...(y.by || !src.site || isVid ? {} : { by: src.site }), ...(y.modSet || !mod ? {} : { mod }), ...(y.tauto && named ? { title: named, tauto: false } : {}) } : y) });
     const now = lecMine().find(y => y.id === id); if (now && now.ask === "pending") lecSubmit(now).catch(() => {});
-  } catch (e) { toast(typeof aiError === "function" ? aiError(e).replace(" Your entry is saved.", "").replace("Your entry is saved; ", "") : "The Companion couldn’t read it just now."); }
+  } catch (e) { const why = e && e.status === 429 && e.message ? e.message : typeof aiError === "function" ? aiError(e).replace(" Your entry is saved.", "").replace("Your entry is saved; try", "Try").replace("Your entry is saved; ", "") : "The Companion couldn’t read it just now."; LECS.rerr[id] = why; toast(why); }
   LECS.busy = ""; if (/^(lecture-|lectures)/.test(route())) render();
 }
 /* what a link is, from its publisher (the live app only; without it the talk is still saved): the title and channel of a recording

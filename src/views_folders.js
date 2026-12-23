@@ -30,7 +30,7 @@ var FSTD = {
   virtues: { sec: 2, dom: 1, name: "Virtues", icon: "leaf" },
   diseases: { sec: 2, dom: 1, name: "Diseases of the Heart", icon: "pulse" },
   prayer: { sec: 2, dom: 1, name: "Prayers, Remembrance, and Meditations", icon: "bulb" },
-  saved: { sec: 3, name: "Saved for Later (not in a folder yet)", icon: "bookmark" }, /* Dec 23 2026: what was saved and has not been filed; a thing put in a folder leaves this list */
+  saved: { sec: 3, name: "Saved for Later (not in folder)", icon: "bookmark" }, /* Dec 23 2026: what was saved and has not been filed; a thing put in a folder leaves this list */
   archived: { sec: 3, name: "Archived Chats", icon: "archive" }
 };
 var fUser = () => S.profile.folders || [];

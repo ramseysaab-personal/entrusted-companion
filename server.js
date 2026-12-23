@@ -324,7 +324,9 @@ app.post("/api/ai", requireUser, async (req, res, next) => {
     if (typeof first.content === "string" && first.content.length > 4000) first.content = [{ type: "text", text: first.content, cache_control: { type: "ephemeral" } }];
     const body = {
       model: MODELS[b.tier] || MODELS.default,
-      max_tokens: Math.min(+b.max_tokens || 2048, 8192),
+      /* never less than 2,000: the model may think before it answers, and that thinking is counted against this number.
+         A caller that asked for 400 or 600 got an answer cut off in the middle of its JSON (found live on Dec 23 2026). */
+      max_tokens: Math.min(Math.max(+b.max_tokens || 2048, 2000), 8192),
       messages,
       stream: !!b.stream,
     };
@@ -1059,7 +1061,7 @@ async function giveTerms(userId, text, where) {
   if (!env.ANTHROPIC_API_KEY) return giveTermsPlain(text);
   try {
     const r = await fetch(AI_URL, { method: "POST", signal: AbortSignal.timeout(20000), headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODELS.quick, max_tokens: 200, system: `You turn a person's request about giving to charity into search terms for a fundraising site. Reply with JSON only: {"terms": ["…"]}. Give 1 to 3 short terms (1 to 3 words each) naming the causes, places or needs they asked about, most important first. If they named no cause, give [] and nothing else. Never add a cause they did not ask for. Do not include words such as charity, donate or campaign.${where ? ` They live near ${where}; add the place only if they asked for local causes.` : ""}`,
+      body: JSON.stringify({ model: MODELS.quick, max_tokens: 1500, system: `You turn a person's request about giving to charity into search terms for a fundraising site. Reply with JSON only: {"terms": ["…"]}. Give 1 to 3 short terms (1 to 3 words each) naming the causes, places or needs they asked about, most important first. If they named no cause, give [] and nothing else. Never add a cause they did not ask for. Do not include words such as charity, donate or campaign.${where ? ` They live near ${where}; add the place only if they asked for local causes.` : ""}`,
         messages: [{ role: "user", content: String(text).slice(0, 1500) }] }) });
     if (!r.ok) throw new Error("Anthropic " + r.status);
     const j = await r.json(); countUsage(userId, (j.usage && j.usage.input_tokens) || 0, (j.usage && j.usage.output_tokens) || 0);

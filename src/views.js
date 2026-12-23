@@ -35,7 +35,7 @@ ${ints.length ? `<section class="card" aria-label="Today’s intentions"><p clas
 <div class="home-list fcol" style="gap:14px"><div class="row" style="margin-top:4px"><h2 class="sp">Your reflections, chats, and intentions</h2></div>
 ${ents.length ? ents.map(entryRow).join("") : pins.length ? "" : `<p class="empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}
 </div>
-<button class="btn ghost" data-act="share" data-r="invite" style="margin-top:8px">${svg("share", 16)} Share Entrusted with someone</button>`;
+<div class="row" id="home-share">${shareButton("invite", "Share Entrusted with someone")}</div>`;
 }
 function entryRow(e) {
   const d = new Date(e.created);

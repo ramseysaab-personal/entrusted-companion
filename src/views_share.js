@@ -110,7 +110,7 @@ function openShareSheet(s) {
     <a class="btn" href="sms:?&body=${encodeURIComponent(body)}">${svg("chat", 16)} Text message</a>
     <a class="btn sec" href="mailto:?subject=${encodeURIComponent(s.title)}&body=${encodeURIComponent(body)}">Email</a>
     <button class="btn sec" data-act="share-copy" data-body="${esc(body)}">Copy message and link</button>
-    ${s.ask ? `<div class="soft fcol" id="share-ask" style="gap:6px"><p class="small">If it helped you, it may help someone else. Offer it to everyone in Talks: the Entrusted team reviews it first, and it is shared without your name.</p><button class="btn sec" data-act="lec-ask" data-id="${esc(s.ask)}">${svg("people", 16)} Ask to share it in the app</button></div>` : ""}
+    ${s.ask ? `<div class="soft fcol" id="share-ask" style="gap:6px"><p class="small">If it helped you, it may help someone else. Publish it for everyone in Talks: the Entrusted team reviews it first, and it is published without your name.</p><button class="btn sec" data-act="lec-ask" data-id="${esc(s.ask)}">${svg("people", 16)} Ask to publish it for everyone</button></div>` : ""}
     <p id="share-msg" class="note" role="status"></p></div>`;
   d.addEventListener("click", async ev => { if (ev.target === d) return closeShareSheet(); const b = ev.target.closest && ev.target.closest("[data-act]"); if (!b) return;
     if (b.dataset.act === "share-native") { try { await navigator.share({ title: s.title, text: s.text, url: s.url }); closeShareSheet(); } catch (e) { const m = $("#share-msg"); if (m && !(e && e.name === "AbortError")) m.textContent = "This device’s share sheet isn’t available here. Use one of the others, or copy the message."; } }

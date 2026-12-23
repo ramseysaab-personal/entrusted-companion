@@ -110,6 +110,19 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - **Writing to the sheet.** On December 19 the Sheets connector could read the master but refused every change ("Permission denied for document"), and could not open files made with the Drive connector. What worked: build an .xlsx here, upload it with Drive `create_file` (`disableConversionToGoogleType: true`), then in Chrome open the master, File → Import → paste the file's link → **Insert new sheet(s)** (never "Replace spreadsheet"), copy and paste values only where an existing tab changes, delete the helper tabs, and read everything back with the Sheets connector to compare.
 - Check: `test/e2e/shot50.py` (57 checks on the preview: phone, desktop and a reader whose profile includes the Bible).
 
+## December 23 (5 pm): the reading had no room to answer; publish, not share
+
+**What broke.** On the live app every "Ask your Companion to read it" failed with a toast. The model (`claude-haiku-5-5`) now thinks before it answers and returns a `thinking` block ahead of the text; that thinking is counted against `max_tokens`. The reading asked for 600: 341 went to thinking, the reply stopped with `stop_reason: "max_tokens"`, and the JSON was cut off before its closing brace, so `sample.json` could not read it. The stand-in used in the checks never thought, so every suite passed.
+
+**What changed.**
+- `/api/ai` (server.js) never sends fewer than 2,000 `max_tokens`. `sample.json` (`public/platform.js`) asks for at least 2,000 and, if the reply is still cut (`stop_reason: "max_tokens"` and no readable JSON), asks once more with twice the room. `/api/lectures/read` does the same (2,000, then 4,000). The giving chat's search terms ask for 1,500 (was 200).
+- A reading that fails stays on the card: "It did not go through: …" (`#l-readerr`) and the button reads "Ask again" (`LECS.rerr`).
+- A playlist's or podcast's reading is told how many it lists and which is newest, beside its name, channel and titles.
+- `test/e2e/mock4.mjs` thinks first and cuts the answer when given fewer than 1,200 tokens; `GET /_rooms` lists the room of each question.
+- "Ask to share it" is "Ask to publish it for everyone" everywhere a member's talk is offered to all (page, share sheet, form, My Talks, `/admin.html`'s heading). The button has its own line under Edit and Delete.
+- A playlist or podcast is read again each time its talk is opened (at most once in two minutes), and "Last refreshed today at 5:09 PM" sits under the heading beside Refresh.
+- The order chips have no "Order" label and stay on one line (`.tsort`). Home's "Share Entrusted with someone" is the same button as the other pages' (`#home-share`). The folder is "Saved for Later (not in folder)".
+
 ## December 23 (evening): a playlist or a podcast as one talk, a talk from a link alone, the app's link when sharing
 
 Ramsey's list of 2 pm. Its first item (an admin button that reads the sheet) is on hold by his word.

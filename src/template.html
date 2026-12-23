@@ -433,6 +433,12 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 body.pod main#view{padding-bottom:236px}body.kb #pod-bar{display:none}
 @media (min-width:1024px){#pod-bar{left:auto;right:28px;transform:none;bottom:22px;width:420px}body.pod main#view{padding-bottom:150px}}
 .fl-gh{color:var(--ol800)}.fl-e .ib.xs,.fl-m .ib.xs{flex:none}
+/* Dec 23 2026 (5 pm): the order chips stay on one line ("I want the sort to stay on one line"); the word "Order" is gone */
+.tsort{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
+.tsort .chip{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:nowrap;padding-left:6px;padding-right:6px}
+@media (min-width:700px){.tsort .chip{flex:0 0 auto;padding-left:14px;padding-right:14px}}
+@media (max-width:359px){.tsort .chip{font-size:12px;padding-left:3px;padding-right:3px}}
+#home-share{margin-top:8px}
 /* the Sound Heart: the book's two pictures, the chamber rows and the lessons' tables */
 .shfig{margin:6px 0;display:flex;flex-direction:column;gap:8px}.shfig img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff}.shfig figcaption{font-size:14px;line-height:1.45;color:var(--muted)}.shfig figcaption b{color:var(--ink)}
 #sh-pic-chambers img{max-width:520px;margin:0 auto}
