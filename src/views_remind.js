@@ -188,6 +188,8 @@ function entrustedRecs() {
   const acts = [];
   acts.push({ k: "journal", icon: "edit", title: use.length && days < 3 ? "Write about it" : "Write today’s entry", sub: v && v.question ? v.question : "What is on my mind and heart today?", prompt: v && v.question ? v.question + " " : "" });
   if (v) acts.push({ k: "virtue", icon: "leaf", title: `Reflect on ${v.en}`, sub: first(v.def), href: "#virtue-" + v.n });
+  /* a talk for the same virtue (Dec 23 2026: "can you recommend a Talk too?"). Chosen by the virtue, never by a disease. */
+  const tk = v && typeof tfForVirtue === "function" ? tfForVirtue(v.n) : null; if (tk) acts.push({ k: "talk", icon: "lecture", title: `${tk.vid ? "Listen" : "Read"}: ${tk.title}`, sub: `${tk.by.join(", ")} · a talk on ${v.en}`, href: "#lecture-" + tk.id });
   acts.push({ k: "dhikr", icon: "beads", title: ch ? `Remember: ${ch.dhikr}` : "A few minutes of remembrance", sub: "On the prayer bead counter", href: "#tasbih" });
   const loc = p.loc; if (typeof showPrayer === "function" && showPrayer() && loc && loc.lat != null && window.adhan) { const n = nextPrayer(loc); if (n) acts.push({ k: "prayer", icon: "bulb", title: `${n.label} at ${ptime(loc, n.at)}`, sub: "Prayer brings the heart back", href: "#remember" }); }
   const st = v && typeof KB !== "undefined" && KB ? (KB.study || []).find(s => +s.virtue === v.n) : null;
@@ -256,7 +258,7 @@ function homeRecs() {
   if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad();
   return `<section class="card fcol recs" id="home-recs" style="gap:8px" aria-label="Entrusted Coaching"><div class="row" style="align-items:center"><p class="kick sp" style="display:flex;align-items:center;gap:6px">${svg("heart", 14)} Entrusted Coaching</p><button class="mini" data-act="rec-hide" aria-label="Hide the coaching for today">Hide today</button></div>
     ${r.care ? "" : pickUpBlock()}
-    ${recBlock(r, 4)}
+    ${recBlock(r, 5)}
     <div class="row" style="align-items:center;margin-top:2px"><a class="vref small sp" href="#reminders">Today’s insights and activities</a></div>
     <p class="muted small">Drawn from your last entries and what you opened. A reflection for you to weigh, not a verdict on your heart.</p></section>`;
 }

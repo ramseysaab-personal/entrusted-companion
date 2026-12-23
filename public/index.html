@@ -429,6 +429,11 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 .tmini{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tmini .tth{flex:none;width:112px;border-radius:10px}.tmini .tbadge{display:none}.tmini .ttile{padding:6px;font-size:11px}.tmini .ttile svg{width:20px;height:20px}.tmini .tdur{bottom:4px;right:4px;font-size:11px;padding:2px 5px}
 #v-talks .tmini:first-of-type,#pl-items .tmini:first-child{border-top:0}
 .tfp{display:flex;flex-direction:column;gap:14px}
+.lhero{width:100%;max-width:560px;padding:0;cursor:pointer;font:inherit}#l-head:has(.vidbox) #l-pic{display:none}.lhero .tbadge{display:none}
+.lplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(18,24,21,.72);color:#fff;display:flex;align-items:center;justify-content:center}.lplay svg{margin-left:4px}
+#share-sites .chip{text-decoration:none}
+#l-acts{flex-wrap:nowrap;gap:5px}#l-acts .mini{padding:0 9px;white-space:nowrap;flex:none}#l-acts .sp{flex:1 1 0;min-width:0}
+@media (max-width:400px){#l-acts .mini{font-size:13px;padding:0 8px;gap:4px!important}}
 @media (max-width:420px){.tmini .tth{width:96px}}
 /* the Sound Heart: the book's two pictures, the chamber rows and the lessons' tables */
 .shfig{margin:6px 0;display:flex;flex-direction:column;gap:8px}.shfig img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff}.shfig figcaption{font-size:14px;line-height:1.45;color:var(--muted)}.shfig figcaption b{color:var(--ink)}
@@ -471,7 +476,7 @@ details.qs.lec summary .n{color:var(--ol800)}details.qs.lec[open] summary .n{bac
 
 </script>
 
-<script>window.BUILD_ID="d85eea924f20";</script>
+<script>window.BUILD_ID="ca806f205586";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=335aff3c90"></script>
 <script>
@@ -1096,6 +1101,7 @@ function page(r) {
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
   if (r === "book") return ["Entrusted", "", "Entrusted", viewBook()];
   if (r === "listen" || r.startsWith("listen-")) return ["Entrusted", "", "Entrusted", viewBook()];
+  if (r === "playlists") return ["My Playlists", "#folders", "Talks", viewPlaylists()];
   if (r.startsWith("lectures-list-")) return ["Playlist", "#lectures-my", "Talks", viewPlaylist(r.slice(14))];
   if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) return ["Talks", "", "Talks", viewLectures(r)];
   if (r === "lecture-add" || r.startsWith("lecture-edit-")) return ["My talk", "#lectures-my", "Talks", viewLectureForm(r === "lecture-add" ? "" : r.slice(13))];
@@ -1350,6 +1356,7 @@ function viewDay(d) {
   ${d.after ? `<section class="card fcol" id="day-after" style="gap:8px"><p class="kick">After the ten days</p><p>${esc(d.after.charAt(0).toUpperCase() + d.after.slice(1))}</p>
     <div class="chips"><a class="chip" href="#truths-listen">${svg("play", 13)} The Seven Truths and Declaration</a><a class="chip" href="#pl-closing">${svg("play", 13)} The Closing Prayer</a><a class="chip" href="#truths">${svg("scroll", 13)} Sign the Declaration</a></div></section>` : ""}
   ${typeof dayHeart === "function" ? dayHeart(d) : ""}
+  ${typeof tfDayTalks === "function" ? tfDayTalks(d.day) : ""}
   ${typeof dayRefs === "function" ? dayRefs(d.day) : ""}
   ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}</div></div>`;
 }
@@ -2934,7 +2941,9 @@ function shareFor(r) {
   }
   if (/^lectures(-thinkers|-health|-other)?$/.test(r)) return { title: "Talks · Entrusted Companion", text: "Talks on faith and the heart, great thinkers on the inner life, and the care of the body, each set beside the Qur’an, a virtue and one practice. Write and ask as you listen or read.\n\nFrom the Entrusted Companion App.", url: shareLink(r), label: "Talks" };
   if (r.startsWith("lecture-")) {
-    const l = typeof lecById === "function" ? lecById(r.slice(8)) : null; if (!l || l.mine || l.member) return null; /* a member's own talk is theirs alone; it has no page to share */
+    const l = typeof lecById === "function" ? lecById(r.slice(8)) : null; if (!l) return null;
+    /* a member's own talk has no page others can open: what is shared is the link itself, with their words. A file or a picture is theirs alone and is not shared. */
+    if (l.mine) { const u = l.vid ? "https://www.youtube.com/watch?v=" + l.vid : l.url; if (!u) return null; return { title: l.title, text: `${l.title}${l.why ? ". " + clip(l.why, 200) : ""}\n\nShared from my talks in the Entrusted Companion App.`, url: u, label: `Your talk: ${l.title}`, ask: !l.ask && window.APP_PLATFORM && APP_PLATFORM.api ? l.id : "" }; }
     return { title: `${l.title} · Talk`, text: `${l.title}${l.by.length ? ", " + l.by.join(", ") : ""}. ${clip(l.when || l.sum, 220)}\n\nA talk in the Entrusted Companion App, set beside the Qur’an, a virtue and one practice.`, url: shareLink(r), label: `Talk: ${l.title}` };
   }
   if (r.startsWith("study-")) {
@@ -2945,14 +2954,11 @@ function shareFor(r) {
 }
 
 /* The phone's own share sheet when there is one; otherwise our sheet with text, email and copy. */
-async function doShare(r) {
-  const s = shareFor(r); if (!s) return;
-  if (navigator.share) {
-    try { await navigator.share({ title: s.title, text: s.text, url: s.url }); return; }
-    catch (e) { if (e && e.name === "AbortError") return; } /* cancelled, or blocked here: fall through to our sheet */
-  }
-  openShareSheet(s);
-}
+/* Dec 23 2026: "integrate the shared link on their social media… Facebook, Instagram, TikTok, X, LinkedIn." Our own sheet opens
+   first, with the sites that take a link from a web page; the phone's own share sheet is one tap away (it is where Instagram,
+   TikTok and every other app on the phone live). Instagram and TikTok take no link from a web page, so those two copy it. */
+async function doShare(r) { const s = shareFor(r); if (!s) return; openShareSheet(s); }
+var SHARE_SITES = [["WhatsApp", (t, u) => "https://wa.me/?text=" + encodeURIComponent(t + "\n" + u)], ["Facebook", (t, u) => "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(u)], ["X", (t, u) => "https://twitter.com/intent/tweet?text=" + encodeURIComponent(clip(t, 200)) + "&url=" + encodeURIComponent(u)], ["LinkedIn", (t, u) => "https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(u)], ["Telegram", (t, u) => "https://t.me/share/url?url=" + encodeURIComponent(u) + "&text=" + encodeURIComponent(clip(t, 300))]];
 function openShareSheet(s) {
   closeShareSheet();
   const body = `${s.text}\n${s.url}`;
@@ -2961,11 +2967,17 @@ function openShareSheet(s) {
     <div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">Share</h2><button class="ib sm" data-act="share-close" aria-label="Close">${svg("x", 18)}</button></div>
     <p class="muted small">${esc(s.label)}</p>
     <p class="soft small" style="white-space:pre-line">${esc(body)}</p>
-    <a class="btn" href="sms:?&body=${encodeURIComponent(body)}">${svg("chat", 16)} Text message</a>
+    ${navigator.share ? `<button class="btn" id="share-native" data-act="share-native">${svg("share", 16)} More apps on this device</button>` : ""}
+    <div class="chips" id="share-sites" aria-label="Share on">${SHARE_SITES.map(([n, f]) => `<a class="chip" href="${esc(f(s.text.split("\n")[0], s.url))}" target="_blank" rel="noopener" data-site="${n}">${n}</a>`).join("")}<button class="chip" data-act="share-paste" data-app="Instagram" data-body="${esc(body)}">Instagram</button><button class="chip" data-act="share-paste" data-app="TikTok" data-body="${esc(body)}">TikTok</button></div>
+    <p class="muted small">Instagram and TikTok take no link from a web page: tapping one copies the message, ready to paste there.${navigator.share ? " On a phone, “More apps” opens them directly." : ""}</p>
+    <a class="btn${navigator.share ? " sec" : ""}" href="sms:?&body=${encodeURIComponent(body)}">${svg("chat", 16)} Text message</a>
     <a class="btn sec" href="mailto:?subject=${encodeURIComponent(s.title)}&body=${encodeURIComponent(body)}">Email</a>
     <button class="btn sec" data-act="share-copy" data-body="${esc(body)}">Copy message and link</button>
+    ${s.ask ? `<div class="soft fcol" id="share-ask" style="gap:6px"><p class="small">If it helped you, it may help someone else. Offer it to everyone in Talks: the Entrusted team reviews it first, and it is shared without your name.</p><button class="btn sec" data-act="lec-ask" data-id="${esc(s.ask)}">${svg("people", 16)} Ask to share it in the app</button></div>` : ""}
     <p id="share-msg" class="note" role="status"></p></div>`;
-  d.addEventListener("click", ev => { if (ev.target === d) closeShareSheet(); });
+  d.addEventListener("click", async ev => { if (ev.target === d) return closeShareSheet(); const b = ev.target.closest && ev.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "share-native") { try { await navigator.share({ title: s.title, text: s.text, url: s.url }); closeShareSheet(); } catch (e) {} }
+    else if (b.dataset.act === "share-paste") { const ok = await copyText(b.dataset.body), m = $("#share-msg"); if (m) m.textContent = ok ? `Copied. Open ${b.dataset.app} and paste it into a story, a post or a message.` : "Couldn’t copy here. Use Copy message and link."; } });
   document.body.append(d);
 }
 function closeShareSheet() { const d = $("#share-sheet"); if (d) d.remove(); }
@@ -4804,10 +4816,11 @@ var FSTD = {
   media: { sec: 1, name: "My Media and Images", icon: "image" },
   community: { sec: 1, dom: 1, name: "My Community and Events", icon: "people" },
   giving: { sec: 1, dom: 1, name: "My Giving and Charity", icon: "heart" },
+  playlists: { sec: 1, name: "My Playlists", icon: "ul", href: "playlists" }, /* opens the playlists page (Dec 23 2026) */
   streaks: { sec: 1, name: "My Streaks and Prayer Beads", icon: "days", href: "streaks" }, /* opens the streaks page, not a folder */
   pins: { sec: 1, name: "My Pins", icon: "tack" },
   quran: { sec: 2, dom: 1, name: "Qur’an", icon: "quran", href: "quran-my" }, /* opens the My Qur’an tab of the Qur’an module, which holds all of it (Ramsey, Dec 21 2026) */
-  lectures: { sec: 2, dom: 1, name: "Talks, Lectures, Podcasts", icon: "lecture", href: "lectures-my" }, /* opens My Talks, exactly as the Qur’an folder opens My Qur’an (Dec 22 2026; "so it's clear") */
+  lectures: { sec: 2, dom: 1, name: "Talks, Podcasts, Links, Other Content", icon: "lecture", href: "lectures-my" }, /* opens My Talks, exactly as the Qur’an folder opens My Qur’an (Dec 22 2026; "so it's clear") */
   book: { sec: 2, dom: 1, name: "Entrusted Book", icon: "book" },
   virtues: { sec: 2, dom: 1, name: "Virtues", icon: "leaf" },
   diseases: { sec: 2, dom: 1, name: "Diseases of the Heart", icon: "pulse" },
@@ -4865,6 +4878,7 @@ function fCount(key) {
   if (key === "tasks") { const n = fTaskCount(); return n ? n + " open" : ""; }
   if (key === "intent") { const n = S.intentions.filter(i => i.status === "open").length; return n ? n + " open" : ""; }
   if (key === "media") return fPhotos().length;
+  if (key === "playlists") return ((S.profile && S.profile.lists) || []).length || "";
   if (key === "streaks") return ""; /* its name, "My Streaks and Prayer Beads", needs the whole line on a phone */
   return fEntries(key).length + fMarks(key).length + (typeof vIn === "function" ? vIn(key).length : 0);
 }
@@ -5007,7 +5021,10 @@ function markIcons(r, cls) {
   const has = fMarksAll().find(x => x.r === r), f = has && has.folder ? fGet(has.folder) : null, on = ' style="color:var(--ol800);background:var(--ol100)"', home = (MARK_HOME[mk.kind] || ["", "its page"])[1];
   return `<button class="ib${cls}" data-act="f-pinmark" data-r="${esc(r)}" aria-pressed="${has && has.pinned ? "true" : "false"}" aria-label="${has && has.pinned ? "Pinned to the top of " + home + ". Tap to unpin" : "Pin to the top of " + home}"${has && has.pinned ? on : ""}>${svg("tack", 18)}</button>${has ? `<button class="ib${cls}" data-act="f-file" data-mark="${esc(r)}" aria-label="${f ? "In the folder " + esc(f.name) + ". Move it" : "Add to a folder"}"${f ? on : ""}>${svg("folder", 18)}</button>` : ""}<button class="ib${cls}" data-act="f-mark" data-r="${esc(r)}" aria-pressed="${has ? "true" : "false"}" aria-label="${has ? "Saved for later. Tap to remove" : "Save for later"}"${has ? on : ""}>${svg("bookmark", 18)}</button>`;
 }
-function markRow(r) { if (!S.loaded || /^community/.test(r)) return ""; const ic = markIcons(r, " sm"); return ic ? `<div class="row markrow">${ic}</div>` : ""; }
+/* pin, save (and its folder), share: the three on every screen that has them (Dec 23 2026: "everywhere in the app, it should the three options") */
+function markRow(r) { if (!S.loaded || /^community/.test(r)) return ""; const ic = markIcons(r, " sm");
+  const sk = typeof shareKey === "function" ? shareKey(r) : r, sh = typeof shareFor === "function" && (SHAREABLE.test(sk) || /^lecture-/.test(r)) && !/^lecture-(add|edit-)/.test(r) && shareFor(sk) ? `<button class="ib sm" data-act="share" data-r="${esc(sk)}" aria-label="Share this">${svg("share", 18)}</button>` : "";
+  return ic || sh ? `<div class="row markrow">${ic}${sh}</div>` : ""; }
 /* what a person pinned shows first on that part of the app: Prayers, Virtues, the Qur'an page, the book page */
 function pinnedTop(r) {
   if (!S.loaded) return ""; if (/^quran-(read|my)$/.test(r)) r = "quran"; /* the three Qur'an tabs share one head */
@@ -6097,7 +6114,7 @@ function stQf() {
 /* every day that counts for a streak: the days marked while reading, the days something was written, and for the Qur'an the days on Quran.com */
 function stSet(g) {
   const out = new Set(stDays(g));
-  for (const e of S.entries) { const dom = typeof fDomain === "function" ? fDomain(e) : ""; if (g === "app" || (g === "quran" && dom === "quran") || (g === "learn" && (dom === "book" || dom === "virtues" || dom === "diseases"))) out.add(stYmd(e.created)); }
+  for (const e of S.entries) { const dom = typeof fDomain === "function" ? fDomain(e) : ""; if (g === "app" || (g === "quran" && dom === "quran") || (g === "learn" && (dom === "book" || dom === "virtues" || dom === "diseases" || dom === "lectures"))) out.add(stYmd(e.created)); }
   if (g === "quran") for (const d of stQf()) out.add(d);
   if (g === "app") for (const k of ["quran", "learn"]) for (const d of stDays(k)) out.add(d);
   return out;
@@ -6116,7 +6133,7 @@ function stOf(g) {
 /* which streak a screen belongs to */
 function stGroup(r) {
   if (/^(surah|study|watch)-\d+$/.test(r)) return "quran";
-  if (/^(day-\d+|virtue-\d+|disease-D\d\d|diseases|sound-heart|truth-\d+|truths|book|virtues|listen(-.*)?|appendix(-\w+)?|glossary|ap-.+)$/.test(r)) return "learn";
+  if (/^(day-\d+|virtue-\d+|disease-D\d\d|diseases|sound-heart|truth-\d+|truths|book|virtues|listen(-.*)?|appendix(-\w+)?|glossary|ap-.+|lectures(-[\w-]+)?|lecture-.+|playlists)$/.test(r)) return "learn"; /* Talks count as reading and study (Dec 23 2026) */
   return "";
 }
 function stVisit() {
@@ -6247,7 +6264,7 @@ function viewStreaks() {
     ${stat("Last time you read, studied or wrote", lastAct ? esc(stAgo(lastAct)) : "not yet")}</section>
   <section class="card fcol" id="st-time" style="gap:6px"><h2>Time and engagement</h2>
     ${!window.APP_PLATFORM ? `<p class="muted small">Time totals show in the published app, not in this preview.</p>` : !ST.stats ? `<p class="muted dots">Adding it up</p>` : ST.stats.failed ? `<p class="muted small">The time totals couldn’t be read just now.</p>`
-      : `${stat("In the Qur’an: reading, studying, listening", stDur(sec("quran")))}${stat("In the last 30 days", stDur(sec30("quran")))}${stat("Reading and studying the book, virtues and truths", stDur(sec("learn")))}${stat("Listening to the audiobook", stDur(sec("listen")))}${stat("Reading and listening, last 30 days", stDur(sec30("learn") + sec30("listen")))}${stat("Prayers and remembrance", stDur(sec("prayer")))}`}
+      : `${stat("In the Qur’an: reading, studying, listening", stDur(sec("quran")))}${stat("In the last 30 days", stDur(sec30("quran")))}${stat("Reading and studying the book, virtues and truths", stDur(sec("learn")))}${stat("Listening to the audiobook", stDur(sec("listen")))}${stat("In Talks: watching, listening and reading", stDur(sec("talks")))}${stat("Reading and listening, last 30 days", stDur(sec30("learn") + sec30("listen")))}${stat("Prayers and remembrance", stDur(sec("prayer")))}`}
     ${stat("Chats and reflections on the Qur’an", String(qc))}${stat("Chats, reflections and journal entries in all", String(es.length))}
     <p class="muted small">Time counts only while the app is in front of you and in use, or something is playing. Your journal and chat screens are never timed.</p></section>`;
 }
@@ -7145,6 +7162,8 @@ function entrustedRecs() {
   const acts = [];
   acts.push({ k: "journal", icon: "edit", title: use.length && days < 3 ? "Write about it" : "Write today’s entry", sub: v && v.question ? v.question : "What is on my mind and heart today?", prompt: v && v.question ? v.question + " " : "" });
   if (v) acts.push({ k: "virtue", icon: "leaf", title: `Reflect on ${v.en}`, sub: first(v.def), href: "#virtue-" + v.n });
+  /* a talk for the same virtue (Dec 23 2026: "can you recommend a Talk too?"). Chosen by the virtue, never by a disease. */
+  const tk = v && typeof tfForVirtue === "function" ? tfForVirtue(v.n) : null; if (tk) acts.push({ k: "talk", icon: "lecture", title: `${tk.vid ? "Listen" : "Read"}: ${tk.title}`, sub: `${tk.by.join(", ")} · a talk on ${v.en}`, href: "#lecture-" + tk.id });
   acts.push({ k: "dhikr", icon: "beads", title: ch ? `Remember: ${ch.dhikr}` : "A few minutes of remembrance", sub: "On the prayer bead counter", href: "#tasbih" });
   const loc = p.loc; if (typeof showPrayer === "function" && showPrayer() && loc && loc.lat != null && window.adhan) { const n = nextPrayer(loc); if (n) acts.push({ k: "prayer", icon: "bulb", title: `${n.label} at ${ptime(loc, n.at)}`, sub: "Prayer brings the heart back", href: "#remember" }); }
   const st = v && typeof KB !== "undefined" && KB ? (KB.study || []).find(s => +s.virtue === v.n) : null;
@@ -7213,7 +7232,7 @@ function homeRecs() {
   if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad();
   return `<section class="card fcol recs" id="home-recs" style="gap:8px" aria-label="Entrusted Coaching"><div class="row" style="align-items:center"><p class="kick sp" style="display:flex;align-items:center;gap:6px">${svg("heart", 14)} Entrusted Coaching</p><button class="mini" data-act="rec-hide" aria-label="Hide the coaching for today">Hide today</button></div>
     ${r.care ? "" : pickUpBlock()}
-    ${recBlock(r, 4)}
+    ${recBlock(r, 5)}
     <div class="row" style="align-items:center;margin-top:2px"><a class="vref small sp" href="#reminders">Today’s insights and activities</a></div>
     <p class="muted small">Drawn from your last entries and what you opened. A reflection for you to weigh, not a verdict on your heart.</p></section>`;
 }
@@ -7334,7 +7353,7 @@ var lecHost = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } c
 var lecSize = n => (n >= 1048576 ? (n / 1048576).toFixed(1).replace(/\.0$/, "") + " MB" : Math.max(1, Math.round((n || 0) / 1024)) + " KB");
 function lecLoad() {
   if (LEC) return Promise.resolve(LEC); if (LEC_BUSY) return LEC_BUSY;
-  return (LEC_BUSY = fetch("data/lectures.json").then(r => r.json()).then(d => { LEC = d; LEC_BUSY = null; if (S.loaded && /^(chat$|reminders$|lectures|lecture-|disease-|virtue-|search|folder-|folders$)/.test(route())) render(); return d; })
+  return (LEC_BUSY = fetch("data/lectures.json").then(r => r.json()).then(d => { LEC = d; LEC_BUSY = null; if (S.loaded && /^(chat$|reminders$|lectures|lecture-|playlists$|day-|disease-|virtue-|search|folder-|folders$)/.test(route())) render(); return d; })
     .catch(() => { LEC_BUSY = null; return null; }));
 }
 /* talks members added that an admin made public, where the member's own requests stand, and how many members opened each talk (the live app only) */
@@ -7367,8 +7386,8 @@ function lecShape(x, own) {
   const vid = /^[A-Za-z0-9_-]{11}$/.test(String(x.vid || "")) ? String(x.vid) : "", f = own && x.file && x.file.id ? x.file : null, url = vid || f ? "" : lecWeb(x.url);
   if (!vid && !url && !f) return null; const an = x.an || {};
   const kind = vid ? "yt" : f ? (f.kind === "image" ? "image" : "file") : /\.pdf($|[?#])/i.test(url) ? "pdf" : "link";
-  return { id: String(x.id), mine: !!own, member: !own, kind, title: String(x.title || "A talk"), by: x.by ? [String(x.by)] : [], mod: lecMod(x.mod)[0], cat: own ? "Added by you" : "Added by a member", sub: own ? "" : "Added by a member", aud: "all", format: "", tags: [],
-    when: "", sum: String(an.sum || ""), link: String(an.link || ""), virtues: (an.virtues || []).filter(n => VIRT.some(v => v.n === +n)).map(Number), diseases: (an.diseases || []).map(String), chambers: an.chambers || [], quran: an.quran || [], practice: String(an.practice || ""), r5: [],
+  return { id: String(x.id), mine: !!own, member: !own, kind, title: String(x.title || "A talk"), by: x.by ? [String(x.by)] : [], mod: lecMod(x.mod)[0], cat: own ? "Added by you" : "Added by a member", sub: x.sub ? String(x.sub) : own ? "" : "Added by a member", aud: "all", format: "", tags: [],
+    when: "", sum: String(an.sum || ""), link: String(an.link || ""), virtues: [...new Set([...(x.vsel || []), ...(an.virtues || [])].map(Number))].filter(n => VIRT.some(v => v.n === n)), diseases: [...new Set([...(x.dsel || []), ...(an.diseases || [])].map(String))], vsel: x.vsel || [], dsel: x.dsel || [], chambers: an.chambers || [], quran: an.quran || [], practice: String(an.practice || ""), r5: [],
     vid, t: +x.t || 0, secs: 0, views: 0, url, file: f, fmt: f ? String(f.kind || "").toUpperCase() : "", pages: 0, mins: 0, pub: x.by ? String(x.by) : "", src: "", note: "", basis: lecBasis(x, x.an), read: !!x.an, readHow: (an.src && an.src.how) || "name", why: String(x.why || ""), ask: x.ask || "", at: +x.at || 0, n: 0 };
 }
 function lecAll() {
@@ -7379,7 +7398,7 @@ function lecAll() {
 var lecById = id => lecAll().find(x => x.id === String(id)) || null;
 var lecDur = s => { s = Math.round((+s || 0) / 60); return !s ? "" : s < 60 ? s + " min" : Math.floor(s / 60) + " hr" + (s % 60 ? " " + (s % 60) + " min" : ""); };
 /* how long it is: a recording's length, a page's reading time, a book's pages */
-var lecLong = l => (l.vid ? lecDur(l.secs) : l.mins ? l.mins + " min read" : l.pages ? l.pages + (l.pages === 1 ? " page" : " pages") : l.file && l.file.size ? lecSize(l.file.size) : "");
+var lecLong = l => (l.vid ? (l.secs ? lecDur(l.secs) : "") : l.kind === "reel" && l.secs ? (l.secs < 90 ? Math.round(l.secs) + " sec" : lecDur(l.secs)) : l.mins ? l.mins + " min read" : l.pages ? l.pages + (l.pages === 1 ? " page" : " pages") : l.file && l.file.size ? lecSize(l.file.size) : "");
 var lecKey = l => "L:" + l.id;
 var lecHome = l => lecMod(l && l.mod)[2];
 var lecText = l => [l.title, l.by.join(" "), l.cat, l.sub || "", l.format, lecKind(l)[0], l.tags.join(" "), l.when, l.sum, l.link, l.practice, l.pub, l.why || "", l.file ? l.file.name || "" : "", l.url ? lecHost(l.url) : "", l.virtues.map(n => (VIRT.find(v => v.n === n) || {}).en || "").join(" "), l.diseases.map(d => (typeof disById === "function" && disById(d) || {}).en || "").join(" "), l.quran.join(" ")].join(" ");
@@ -7446,7 +7465,6 @@ function viewLectures(r) {
     <p class="muted small" style="margin-top:6px">${base.length} ${base.length === 1 ? "talk" : "talks"}${hours ? ", about " + hours + " hours of recordings" : ""}${docs && docs < base.length ? ", " + docs + " to read" : ""}. Tap one to see what it carries.</p></div>
   ${lecAddLink(tab)}
   ${lecBox(q)}
-  ${tfSubBar(forMe, tab)}
   ${tfBar(forMe, tab)}
   <div class="row" id="l-sort" role="group" aria-label="Order the talks" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="muted small" style="display:inline-flex;align-items:center;gap:4px">${svg("sort", 14)} Order</span>${LEC_SORT.map(([k, lab]) => `<button class="chip${mode === k ? " gold" : ""}" data-act="lec-sort" data-k="${k}" aria-pressed="${mode === k}">${lab}</button>`).join("")}</div>
   ${q ? `<p class="muted small" id="l-found">${found.length} of ${base.length} match “${esc(q)}”.${others.length ? " Also: " + others.map(([m, n]) => `<a class="vref" href="#${m[2]}">${n} in ${m[1]}</a>`).join(" · ") : ""}</p>` : cut ? `<p class="muted small" id="l-found">Showing ${found.length} of ${base.length}.</p>` : ""}
@@ -7516,7 +7534,7 @@ function lecDoc(l) {
     <p class="muted small">Kept privately for you: only you can open it. Tap Chat to write what you are reading or ask about it.</p>`;
   const meta = [k[0], l.fmt && !/^html$/i.test(l.fmt) && l.fmt.toLowerCase() !== k[0].toLowerCase() ? l.fmt : "", l.pages ? l.pages + (l.pages === 1 ? " page" : " pages") : ""].filter(Boolean).join(" · ");
   return `<div class="ldoc" id="l-doc"><span class="ldi">${svg(k[1], 24)}</span><span class="sp" style="min-width:0"><span class="ldt">${esc(meta)}</span><span class="muted small">${esc(lecHost(l.url))}</span></span></div>
-    <div class="row" style="flex-wrap:wrap"><a class="btn sp" id="l-open" href="${esc(l.url)}" target="_blank" rel="noopener" data-act="lec-out" data-id="${esc(l.id)}" style="min-width:150px">${svg("link", 16)} ${l.kind === "site" ? "Open the website" : l.kind === "ebook" ? "Open the book’s page" : "Open and read"}</a>
+    <div class="row" style="flex-wrap:wrap"><a class="btn sp" id="l-open" href="${esc(l.url)}" target="_blank" rel="noopener" data-act="lec-out" data-id="${esc(l.id)}" style="min-width:150px">${svg("link", 16)} ${l.kind === "site" ? "Open the website" : l.kind === "ebook" ? "Open the book’s page" : l.kind === "reel" ? "Watch on " + esc(l.plat || lecHost(l.url)) : "Open and read"}</a>
       ${l.file && typeof l.file === "string" ? `<a class="btn sec sp" id="l-file" href="${esc(l.file)}" target="_blank" rel="noopener" data-act="lec-out" data-id="${esc(l.id)}" style="min-width:150px">${svg("file", 16)} ${/epub/i.test(l.fmt) ? "Get the e-book (EPUB)" : "Open the PDF"}</a>` : ""}</div>
     <p class="muted small">It opens on ${l.mine || l.member ? "its own site" : "its publisher’s site"} in a new tab. Come back and tap Chat to write what you are reading or ask about it.</p>`;
 }
@@ -7535,10 +7553,12 @@ function viewLecture(id) {
   <article class="card fcol" id="l-head"><p class="kick">${esc([lecMod(l.mod)[1], (l.sub || l.cat) === lecMod(l.mod)[1] ? "" : l.sub || l.cat, lecFmt(l)].filter(Boolean).join(" · "))}</p>
     <h2 style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(l.title)}</h2>
     <p class="muted">${esc([l.by.join(", "), lecLong(l), l.pub && !l.by.includes(l.pub) ? l.pub : ""].filter(Boolean).join(" · "))}</p>
-    ${l.vid ? `${VID.key === key ? vidPlayer(key, l.vid, from || l.t, l.title, false, track) : ""}
+    ${l.vid ? `${VID.key === key ? vidPlayer(key, l.vid, from || l.t, l.title, false, track) : `<button class="tth lhero" id="l-pic" data-act="vid-play" data-key="${esc(key)}" data-track="${esc(track)}" data-id="${esc(l.vid)}" data-t="${from || l.t || 0}" data-title="${esc(l.title)}" aria-label="Play ${esc(l.title)}">${tfThumb(l)}<span class="lplay">${svg("play", 30, 2)}</span></button>`}
     <div class="row">${vidButton(key, l.vid, from || l.t, l.title, from ? "Continue from " + mmss(from) : "Watch and listen", { cls: "btn sp", split: 1, track })}${from && VID.key !== key ? `<button class="btn sec sp" data-act="vid-play" data-key="${esc(key)}" data-track="${esc(track)}" data-id="${esc(l.vid)}" data-t="${l.t || 0}" data-title="${esc(l.title)}">From the start</button>` : ""}</div>
     <p class="muted small">${VID.key === key ? "Tap Chat below to write or ask as you listen. The talk keeps playing." : "Once it is playing, tap Chat to write what you hear or ask a question. The talk keeps playing."}</p>` : lecDoc(l)}
-    <button class="mini" id="l-save" data-act="tf-save" data-id="${esc(l.id)}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px">${svg("plus", 14, 2.2)} ${typeof tfInLists === "function" && tfInLists(l.id).length ? "In " + tfInLists(l.id).length + (tfInLists(l.id).length === 1 ? " playlist" : " playlists") : "Add to a playlist"}</button></article>
+    ${l.ed ? `<p class="muted small" id="l-ed">The title is the Entrusted team’s: the clip has none of its own.</p>` : ""}
+    ${l.day != null && DAYS.find(d => d.day === l.day) ? `<a class="vref small" id="l-day" href="#day-${l.day}" style="display:block;white-space:normal">${svg("book", 13)} Goes with Day ${l.day} of the book · ${esc(DAYS.find(d => d.day === l.day).title)}</a>` : ""}
+    <div class="row tact" id="l-acts" style="align-items:center;margin-top:0"><button class="mini" id="l-save" data-act="tf-save" data-id="${esc(l.id)}" style="display:inline-flex;align-items:center;gap:6px">${svg("plus", 14, 2.2)} Playlist${tfInLists(l.id).length ? " · " + tfInLists(l.id).length : ""}</button><a class="mini" id="l-askb" href="#write" data-act="chat-ctx" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none">${svg("chat", 14, 2)} Ask and reflect</a><span class="sp"></span><button class="mini" id="l-share" data-act="share" data-r="lecture-${esc(l.id)}" style="display:inline-flex;align-items:center;gap:6px">${svg("share", 14, 2)} Share</button></div></article>
   ${!reading && l.note && /needs content review/i.test(l.review || "") ? `<section class="card fcol" id="l-care" style="gap:6px"><p class="kick">A note before you begin</p><p>${esc(l.note)}</p></section>` : ""}
   ${lecAsk(l)}
   ${l.mine && !l.read ? `<section class="card fcol" id="l-read" style="gap:8px"><p class="kick">Your Companion’s reading</p>${LECS.busy === "read:" + l.id ? `<p class="muted dots">Your Companion is reading it against the virtues and the heart</p>` : `<p class="muted">Not read yet. Your Companion can relate this ${what} to the Entrusted virtues, the diseases of the heart and the four chambers${l.vid ? ", from its title and your note" : l.kind === "image" ? ", from its name and your note" : ""}.</p><button class="btn sec" data-act="lec-read" data-id="${esc(l.id)}"${canRead ? "" : " disabled"}>${svg("spark", 16)} Ask your Companion to read it</button>${canRead ? "" : `<p class="muted small">The Companion isn’t available here.</p>`}`}</section>` : ""}
@@ -7572,16 +7592,19 @@ function lecParse(url) {
 }
 function viewLectureForm(id) {
   const x = id ? lecMine().find(y => y.id === id) : null; if (id && !x) return `<p class="empty">This talk isn’t here anymore.</p><a class="btn sec" href="#lectures-my">Back to My Talks</a>`;
-  const f = LECS.form && LECS.form.id === (id || "") ? LECS.form : (LECS.form = { id: id || "", title: x ? x.title : "", url: x && !x.file ? x.url || "" : "", why: x ? x.why : "", mod: x ? lecMod(x.mod)[0] : lecMod(LECS.addMod)[0], modSet: !x && !!LECS.addMod, file: null, keep: x && x.file ? x.file : null });
+  const f = LECS.form && LECS.form.id === (id || "") ? LECS.form : (LECS.form = { id: id || "", title: x ? x.title : "", url: x && !x.file ? x.url || "" : "", why: x ? x.why : "", mod: x ? lecMod(x.mod)[0] : lecMod(LECS.addMod)[0], modSet: !x && !!LECS.addMod, file: null, keep: x && x.file ? x.file : null, sub: x ? x.sub || "" : "", vs: x ? (x.vsel || []).slice() : [], ds: x ? (x.dsel || []).slice() : [], share: false, more: !!(x && (x.sub || (x.vsel || []).length || (x.dsel || []).length)) });
   const live = !!(window.APP_PLATFORM && APP_PLATFORM.api), has = f.file || f.keep;
   return `<form class="card fcol" id="lec-form" style="gap:10px"><p class="kick">${x ? "Edit your talk" : "Add a talk"}</p>
-    <p class="muted" style="font-size:15px">A video, a page, a document or a file that helped you. It is saved for you alone. You can ask to share a video or a link later.</p>
+    <p style="font-size:15px">Add anything that helped you: a YouTube video, a podcast, a reel from Instagram, TikTok or Facebook, a post on X or LinkedIn, a Substack or blog article, a Google Doc, a PDF, or a file of your own.</p>
+    <div class="chips" id="lf-kinds" aria-hidden="true">${[["play", "YouTube"], ["mic", "Podcasts"], ["play", "Reels"], ["play", "TikTok"], ["link", "Facebook"], ["link", "X"], ["link", "LinkedIn"], ["scroll", "Substack and blogs"], ["file", "Google Docs"], ["file", "PDFs and files"]].map(([ic, lab]) => `<span class="chip out" style="cursor:default">${svg(ic, 12)} ${lab}</span>`).join("")}</div>
+    <p class="muted small">Your Companion reads it beside the Qur’an and the Entrusted virtues, and keeps it with your notes and questions. It is saved for you alone unless you offer it to everyone below.</p>
     <label class="fl" for="lf-title">Its name</label><input id="lf-title" class="fi" maxlength="140" value="${esc(f.title)}" placeholder="What you would call it" autocomplete="off">
     ${has ? `<span class="fl">Your file</span><div class="ldoc" id="lf-chosen"><span class="ldi">${svg(f.file && f.file.image || (f.keep && f.keep.kind === "image") ? "image" : "file", 22)}</span><span class="sp" style="min-width:0"><span class="ldt">${esc((f.file || f.keep).name || "File")}</span><span class="muted small">${esc(lecSize((f.file || f.keep).size))}${f.file ? "" : " · saved"}</span></span><button type="button" class="ib xs" data-act="lf-drop" aria-label="Remove this file and use a link instead">${svg("x", 16)}</button></div>`
-      : `<label class="fl" for="lf-url">Its link</label><input id="lf-url" class="fi" inputmode="url" maxlength="600" value="${esc(f.url)}" placeholder="A video, a page, a Google Doc, a PDF…" autocomplete="off">
+      : `<label class="fl" for="lf-url">Its link</label><input id="lf-url" class="fi" inputmode="url" maxlength="600" value="${esc(f.url)}" placeholder="Paste any link: a video, a reel, a podcast, an article, a doc" autocomplete="off">
     <div class="row" id="lf-or" style="gap:10px;flex-wrap:wrap"><span class="muted small">or</span><button type="button" class="mini" data-act="lf-pick" style="display:inline-flex;align-items:center;gap:6px"${live ? "" : " disabled"}>${svg("up", 14, 2.2)} Upload a file or a picture</button><input type="file" id="lf-file" accept="image/*,application/pdf,.pdf,.docx,.epub,.txt,.md,text/plain" hidden>${live ? `<span class="muted small">A PDF, a picture, a Word document or a text file, up to 8 MB.</span>` : `<span class="muted small">Files can be added in the live app, where you are signed in. A link works here.</span>`}</div>`}
     <label class="fl" for="lf-why">Why you are adding it</label><textarea id="lf-why" class="fi" rows="4" maxlength="1200" placeholder="What it gave you, or what you hope to learn from it">${esc(f.why)}</textarea>
     <div class="fcol" style="gap:6px"><span class="fl">Where it belongs</span><div class="chips" role="radiogroup" aria-label="Where it belongs">${LEC_MODS.map(([k, lab]) => `<button type="button" class="chip${f.mod === k ? " gold" : ""}" role="radio" aria-checked="${f.mod === k}" data-act="lf-mod" data-k="${k}">${lab}</button>`).join("")}</div></div>
+    ${typeof tfFormMore === "function" ? tfFormMore(f, x) : ""}
     <p class="note" id="lf-err" role="alert" style="text-align:left;color:var(--gold)" hidden></p>
     <button class="btn" type="submit">${x ? "Save changes" : "Add it to My Talks"}</button>
     ${x ? `<button class="btn sec" type="button" data-act="lec-del" data-id="${esc(x.id)}">${svg("trash", 16)} Delete this talk</button>` : ""}
@@ -7669,7 +7692,7 @@ document.addEventListener("submit", async ev => {
   if (v && ml.some(y => y.vid === v.vid && y.id !== id)) return say("You have already added this recording.");
   if (web && ml.some(y => !y.vid && !y.file && y.url === web && y.id !== id)) return say("You have already added this link.");
   const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
-  const rec = { ...(old || { id: "u" + uid(), at: Date.now(), ask: "" }), title: title.slice(0, 140), why: why.slice(0, 1200), mod: lecMod(fm.mod)[0], modSet: !!fm.modSet || !!(old && old.modSet) };
+  const rec = { ...(old || { id: "u" + uid(), at: Date.now(), ask: "" }), title: title.slice(0, 140), why: why.slice(0, 1200), mod: lecMod(fm.mod)[0], modSet: !!fm.modSet || !!(old && old.modSet), sub: String(fm.sub || "").slice(0, 60), vsel: (fm.vs || []).slice(0, 8), dsel: (fm.ds || []).slice(0, 8) };
   let changed = !old || old.title !== title || old.why !== why;
   if (fm.file) {
     /* the file goes to the server first; a talk is never saved pointing at a file that did not arrive */
@@ -7683,7 +7706,10 @@ document.addEventListener("submit", async ev => {
   if (changed) delete rec.an;
   if (rec.file && rec.ask) rec.ask = "";
   await Store.putProfile({ mylecs: old ? ml.map(y => y.id === id ? rec : y) : ml.concat([rec]) });
+  const offer = !!fm.share && !rec.file && !(old && (old.ask === "pending" || old.ask === "approved"));
   LECS.form = null; LECS.addMod = ""; toast(old ? "Saved." : "Added to My Talks.");
+  /* offered to everyone as it was added: it goes to the Entrusted team, and nobody else sees it until it is reviewed */
+  if (offer) { try { await lecSubmit(rec); await Store.saveProfile({ mylecs: lecMine().map(y => y.id === rec.id ? { ...y, ask: "pending" } : y) }); toast("Added, and sent to the Entrusted team to review for everyone."); } catch (e) { toast("Added to My Talks. Offering it to everyone didn’t go through here; you can ask again from its page."); } }
   /* an edit of a talk that was asked to be shared goes back for review; one that became a file is taken back */
   if (old && (old.ask === "pending" || old.ask === "approved")) {
     if (rec.file) { try { if (P) await P.api("DELETE", "/api/lectures/ask/" + encodeURIComponent(rec.id)); } catch (e) {} }
@@ -7810,19 +7836,19 @@ function tfType(l) {
 var tfTypeName = l => TF_TYPES[tfType(l)] || TF_TYPES.link;
 
 /* ---------- who the lists are for ---------- */
-function tfAud() {
-  const set = (S.profile && S.profile.laud) || ""; if (set) return set;
-  const f = typeof persona === "function" ? persona().faith : ""; return /^(muslim|christian|jewish)$/.test(f || "") ? f : "any";
-}
+/* Ramsey, Dec 23 2026 (11 am): "Don't put any logic based on your religion now… that will be manual for now." The lists show
+   everything until the member chooses otherwise in the Filter; the choice is kept on their profile. */
+function tfAud() { return (S.profile && S.profile.laud) || "any"; }
 var tfAudOk = (l, a) => a === "any" || (a === "all" ? (l.aud || "all") === "all" : !l.aud || l.aud === "all" || l.aud === a);
 function tfAudFilter(ls) { const a = tfAud(); return a === "any" ? ls : ls.filter(l => tfAudOk(l, a)); }
 function tfAudNote(base, forMe, tab) {
   const n = base.length - forMe.length; if (!n) return ""; const a = tfAud(), lab = (TF_AUD.find(x => x[0] === a) || [])[1] || "";
-  return `<div class="card fcol" id="l-audnote" style="gap:8px"><p class="muted small">${a === "all" ? `Showing the talks marked for everyone.` : `Showing the talks for ${esc(lab)} readers and the ones for everyone.`} ${n} more ${n === 1 ? "is" : "are"} here${tab === "faith" ? ", from teachers of other faiths" : ""}.</p><button class="mini" data-act="tf-aud" data-k="any" style="align-self:flex-start">Show everything</button></div>`;
+  return `<div class="card fcol" id="l-audnote" style="gap:8px"><p class="muted small">${a === "all" ? `Showing the talks marked for everyone.` : `Showing the talks for ${esc(lab)} readers and the ones for everyone, as you chose in the Filter.`} ${n} more ${n === 1 ? "is" : "are"} here.</p><button class="mini" data-act="tf-aud" data-k="any" style="align-self:flex-start">Show everything</button></div>`;
 }
 
 /* ---------- the choices for one tab: a subcategory, a kind, a virtue, a disease ---------- */
-var tfF = tab => TF.f[tab] || (TF.f[tab] = { sub: "", kind: "", virtue: 0, disease: "" });
+/* a tab opens on the member's own default (profile.lfil, kept with "Keep as my default"), then follows what they choose */
+var tfF = tab => TF.f[tab] || (TF.f[tab] = { sub: "", kind: "", virtue: 0, disease: "", ...(((S.profile && S.profile.lfil) || {})[tab] || {}) });
 function tfApply(ls, tab) {
   const f = tfF(tab);
   return ls.filter(l => (!f.sub || (l.sub || l.cat) === f.sub) && (!f.kind || tfType(l) === f.kind) && (!f.virtue || l.virtues.includes(f.virtue)) && (!f.disease || l.diseases.includes(f.disease)));
@@ -7830,28 +7856,28 @@ function tfApply(ls, tab) {
 var tfView = () => (S.profile && S.profile.lview) || "";
 var tfCount = (ls, key) => { const m = new Map(); for (const l of ls) for (const k of [].concat(key(l))) if (k) m.set(k, (m.get(k) || 0) + 1); return m; };
 
-/* the subcategories of this tab, in the order they first appear, as chips that scroll sideways */
-function tfSubBar(ls, tab) {
-  const f = tfF(tab), subs = tfCount(ls, l => l.sub || l.cat); if (subs.size < 2) return "";
-  return `<div class="tsubs" id="l-subs" role="group" aria-label="Subcategories"><button class="chip${f.sub ? "" : " gold"}" data-act="tf-sub" data-k="" aria-pressed="${!f.sub}">All</button>${[...subs].map(([k, n]) => `<button class="chip${f.sub === k ? " gold" : ""}" data-act="tf-sub" data-k="${esc(k)}" aria-pressed="${f.sub === k}">${esc(k)} <span class="muted" style="font-weight:400">${n}</span></button>`).join("")}</div>`;
-}
+/* the subcategories sat in a row above the list on the morning of Dec 23; they are inside the Filter now ("The top
+   categories don't scroll… add those inside the filter option. It's confusing at the top.") */
 /* the Filter button and the pictures-or-list switch; the choices open under them */
 function tfBar(ls, tab) {
   const f = tfF(tab), open = !!TF.open[tab], view = tfView(), set = (S.profile && S.profile.laud) || "", a = tfAud();
-  const n = (f.kind ? 1 : 0) + (f.virtue ? 1 : 0) + (f.disease ? 1 : 0) + (set ? 1 : 0);
+  const n = (f.sub ? 1 : 0) + (f.kind ? 1 : 0) + (f.virtue ? 1 : 0) + (f.disease ? 1 : 0) + (set && set !== "any" ? 1 : 0);
+  const subs = tfCount(ls, l => l.sub || l.cat), kept = ((S.profile && S.profile.lfil) || {})[tab], same = kept && JSON.stringify({ sub: kept.sub || "", kind: kept.kind || "", virtue: kept.virtue || 0, disease: kept.disease || "" }) === JSON.stringify({ sub: f.sub, kind: f.kind, virtue: f.virtue, disease: f.disease });
   const kinds = tfCount(ls, tfType), vs = tfCount(ls, l => l.virtues), ds = tfCount(ls, l => l.diseases);
   if (open && ds.size && typeof DIS !== "undefined" && !DIS && typeof disLoad === "function") disLoad().then(() => { if (/^lectures/.test(route())) render(); });
   const dName = id => { const d = typeof disById === "function" && typeof DIS !== "undefined" && DIS ? disById(id) : null; return d ? d.en : id; };
   const vName = k => (VIRT.find(v => v.n === k) || {}).en || "Virtue " + k;
-  const chosen = [f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null].filter(Boolean);
+  const chosen = [f.sub ? [f.sub, "sub"] : null, f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null].filter(Boolean);
   return `<div class="row" id="l-bar" style="align-items:center;gap:8px"><button class="chip${n ? " gold" : ""}" id="l-fbtn" data-act="tf-open" aria-expanded="${open}" aria-controls="l-filter">${svg("filter", 14, 2)} Filter${n ? " · " + n : ""}</button>
     <span class="sp" style="display:flex;gap:6px;flex-wrap:wrap;min-width:0">${chosen.map(([lab, k]) => `<button class="chip out" data-act="tf-clear" data-k="${k}" aria-label="Remove the filter ${esc(lab)}">${esc(lab)} ${svg("x", 12, 2.2)}</button>`).join("")}</span>
     <span class="row" role="group" aria-label="How the talks are shown" style="gap:4px;flex:none"><button class="ib sm" data-act="tf-view" data-k="" aria-pressed="${view !== "list"}" aria-label="Show pictures"${view !== "list" ? ` style="color:var(--ol800);background:var(--ol100)"` : ""}>${svg("grid", 18)}</button><button class="ib sm" data-act="tf-view" data-k="list" aria-pressed="${view === "list"}" aria-label="Show a plain list"${view === "list" ? ` style="color:var(--ol800);background:var(--ol100)"` : ""}>${svg("rows", 18)}</button></span></div>
   ${open ? `<section class="card tfp" id="l-filter" aria-label="Filter the talks">
+    ${subs.size > 1 ? `<div class="fcol" style="gap:6px"><span class="fl">Subcategory</span><div class="chips" id="l-subs" role="group" aria-label="Subcategories"><button class="chip${f.sub ? "" : " gold"}" data-act="tf-sub" data-k="" aria-pressed="${!f.sub}">All</button>${[...subs].map(([k, c]) => `<button class="chip${f.sub === k ? " gold" : ""}" data-act="tf-sub" data-k="${esc(k)}" aria-pressed="${f.sub === k}">${esc(k)} <span class="muted" style="font-weight:400">${c}</span></button>`).join("")}</div></div>` : ""}
     ${kinds.size > 1 ? `<div class="fcol" style="gap:6px"><span class="fl">Kind</span><div class="chips" id="lf-kinds"><button class="chip${f.kind ? "" : " gold"}" data-act="tf-kind" data-k="">Any</button>${[...kinds].map(([k, c]) => `<button class="chip${f.kind === k ? " gold" : ""}" data-act="tf-kind" data-k="${k}" aria-pressed="${f.kind === k}">${svg((TF_TYPES[k] || TF_TYPES.link)[1], 13)} ${(TF_TYPES[k] || [k])[0]} <span class="muted" style="font-weight:400">${c}</span></button>`).join("")}</div></div>` : ""}
-    <div class="fcol" style="gap:6px"><span class="fl">For</span><div class="chips" id="lf-aud">${TF_AUD.map(([k, lab]) => `<button class="chip${a === k ? " gold" : ""}" data-act="tf-aud" data-k="${k}" aria-pressed="${a === k}">${lab}</button>`).join("")}</div><span class="muted small">A faith shows its own talks and the universal ones.${set ? "" : a === "any" ? "" : " This follows what you told us about your faith."}</span></div>
+    <div class="fcol" style="gap:6px"><span class="fl">For</span><div class="chips" id="lf-aud">${TF_AUD.map(([k, lab]) => `<button class="chip${a === k ? " gold" : ""}" data-act="tf-aud" data-k="${k}" aria-pressed="${a === k}">${lab}</button>`).join("")}</div><span class="muted small">Everything is shown unless you choose. A faith shows its own talks and the universal ones.</span></div>
     ${vs.size ? `<div class="fcol" style="gap:6px"><label class="fl" for="lf-virtue">A virtue it forms</label><select id="lf-virtue" class="fi" data-tf="virtue"><option value="">Any virtue</option>${[...vs].sort((x, y) => x[0] - y[0]).map(([k, c]) => `<option value="${k}"${f.virtue === k ? " selected" : ""}>${esc(vName(k))} (${c})</option>`).join("")}</select></div>` : ""}
     ${ds.size ? `<div class="fcol" style="gap:6px"><label class="fl" for="lf-disease">A disease of the heart it speaks to</label><select id="lf-disease" class="fi" data-tf="disease"><option value="">Any</option>${[...ds].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([k, c]) => `<option value="${k}"${f.disease === k ? " selected" : ""}>${esc(dName(k))} (${c})</option>`).join("")}</select><span class="muted small">A link for study. A talk does not diagnose anyone, and neither does this app.</span></div>` : ""}
+    <div class="row" id="lf-keep" style="align-items:center;gap:8px;flex-wrap:wrap"><button class="mini" data-act="tf-keep"${same || (!kept && !n) ? " disabled" : ""}>${same ? "This is your default" : "Keep as my default"}</button>${kept ? `<button class="mini" data-act="tf-unkeep">Forget my default</button>` : ""}<span class="muted small sp">Your default is how this tab opens for you.</span></div>
     <div class="row"><button class="btn sec sp" data-act="tf-clear" data-k="all">Clear</button><button class="btn sp" data-act="tf-open" id="lf-done">Show ${tfApply(ls, tab).length} ${tfApply(ls, tab).length === 1 ? "talk" : "talks"}</button></div></section>` : ""}`;
 }
 
@@ -7867,7 +7893,7 @@ function tfCard(l) {
     <a class="tth" href="#${r}" aria-label="Open ${esc(l.title)}">${tfThumb(l)}</a>
     <div class="fcol" style="gap:0"><a class="ttitle" href="#${r}">${esc(l.title)}</a>
       <p class="tmeta">${esc(meta)}</p>${line ? `<p class="tsum">${esc(line)}</p>` : ""}
-      <div class="tact"><button class="mini${mk ? " on" : ""}" data-act="f-mark" data-r="${r}" aria-pressed="${!!mk}" aria-label="${mk ? "Saved for later. Tap to remove" : "Save " + esc(l.title) + " for later"}">${svg("bookmark", 14, 2)} ${mk ? "Saved" : "Save"}</button><button class="mini${mk && mk.pinned ? " on" : ""}" data-act="f-pinmark" data-r="${r}" aria-pressed="${!!(mk && mk.pinned)}" aria-label="${mk && mk.pinned ? "Pinned to the top of Talks. Tap to unpin" : "Pin " + esc(l.title) + " to the top of Talks"}">${svg("tack", 14, 2)} ${mk && mk.pinned ? "Pinned" : "Pin"}</button><button class="mini${pls ? " on" : ""}" data-act="tf-save" data-id="${esc(l.id)}" aria-label="${pls ? "In " + pls + (pls === 1 ? " playlist" : " playlists") + ". Change" : "Add " + esc(l.title) + " to a playlist"}">${svg("plus", 14, 2.2)} Playlist${pls ? " · " + pls : ""}</button></div></div></article>`;
+      <div class="tact"><button class="mini${mk ? " on" : ""}" data-act="tf-mark" data-r="${r}" aria-pressed="${!!mk}" aria-label="${mk ? "Saved for later. Tap to remove" : "Save " + esc(l.title) + " for later"}">${svg("bookmark", 14, 2)} ${mk ? "Saved" : "Save"}</button><button class="mini${mk && mk.pinned ? " on" : ""}" data-act="f-pinmark" data-r="${r}" aria-pressed="${!!(mk && mk.pinned)}" aria-label="${mk && mk.pinned ? "Pinned to the top of Talks. Tap to unpin" : "Pin " + esc(l.title) + " to the top of Talks"}">${svg("tack", 14, 2)} ${mk && mk.pinned ? "Pinned" : "Pin"}</button><button class="mini${pls ? " on" : ""}" data-act="tf-save" data-id="${esc(l.id)}" aria-label="${pls ? "In " + pls + (pls === 1 ? " playlist" : " playlists") + ". Change" : "Add " + esc(l.title) + " to a playlist"}">${svg("plus", 14, 2.2)} Playlist${pls ? " · " + pls : ""}</button>${l.mine || l.member ? "" : `<button class="mini" data-act="share" data-r="${r}" aria-label="Share ${esc(l.title)}">${svg("share", 14, 2)} Share</button>`}</div></div></article>`;
 }
 /* a talk as one small row with its picture: on a virtue's page and inside a playlist */
 function tfMini(l, extra, pl) {
@@ -7885,14 +7911,21 @@ function tfSaveSheet(id) {
   sheet("tf-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">Add to a playlist</h2>${closeX("tf-sheet")}</div>
     <p class="muted small" style="margin-top:-6px">${esc(l.title)}</p>
     <div class="fcol" id="tf-pls" style="gap:8px">${ls.map(p => { const on = (p.items || []).includes(id); return `<button class="btn sec" data-act="tf-toggle" data-pl="${esc(p.id)}" data-id="${esc(id)}" aria-pressed="${on}" style="justify-content:flex-start;gap:10px;height:auto;min-height:48px;white-space:normal;text-align:left${on ? ";border-color:var(--ol600);background:var(--ol50)" : ""}">${svg(on ? "check" : "ul", 18)}<span class="sp">${esc(p.name)}<span class="muted small" style="display:block;font-weight:400">${(p.items || []).length} ${(p.items || []).length === 1 ? "talk" : "talks"}${on ? " · this one is in it" : ""}</span></span></button>`; }).join("") || `<p class="muted">You have no playlists yet. Name one below: a virtue you are working on, a season, a teacher.</p>`}</div>
-    <form id="tf-newpl" data-id="${esc(id)}" class="row" style="gap:8px"><input id="tf-plname" class="fi sp" maxlength="60" placeholder="A new playlist’s name" autocomplete="off" aria-label="A new playlist’s name"><button class="btn" type="submit" style="width:auto;flex:none;padding:0 16px">Create</button></form>
+    <form id="tf-newpl" class="tf-newpl row" data-id="${esc(id)}" style="gap:8px"><input id="tf-plname" class="fi sp tf-plname" maxlength="60" placeholder="A new playlist’s name" autocomplete="off" aria-label="A new playlist’s name"><button class="btn" type="submit" style="width:auto;flex:none;padding:0 16px">Create</button></form>
     <p class="muted small">Playlists are yours alone. Find them in My Talks.</p>`);
 }
 function tfMyLists(q) {
   const ws = lecWords(q || ""), ls = tfLists().filter(p => !ws.length || ws.every(w => fold(p.name + " " + tfListTalks(p).map(l => l.title).join(" ")).includes(w)));
   return `<section class="card fcol" id="myl-lists" style="gap:0"><p class="kick">My playlists${ls.length ? " · " + ls.length : ""}</p>
     ${ls.length ? ls.map(p => { const ts = tfListTalks(p), secs = ts.reduce((n, l) => n + (l.secs || 0), 0); return `<a class="res" href="#lectures-list-${esc(p.id)}" style="display:flex;align-items:center;gap:12px"><span class="sp" style="min-width:0"><span class="t">${esc(p.name)}</span><span class="x">${ts.length} ${ts.length === 1 ? "talk" : "talks"}${secs ? " · " + lecDur(secs) : ""}</span></span>${svg("chev", 16)}</a>`; }).join("")
-      : q ? `<p class="muted small" style="margin-top:8px">Nothing here matches “${esc(q)}”.</p>` : `<p class="muted small" style="margin-top:8px">None yet. On any talk, tap Playlist to gather talks in your own order: a virtue you are working on, a season, a teacher.</p>`}</section>`;
+      : q ? `<p class="muted small" style="margin-top:8px">Nothing here matches “${esc(q)}”.</p>` : `<p class="muted small" style="margin-top:8px">None yet. Name one here, then tap Playlist on any talk to gather talks in your own order: a virtue you are working on, a season, a teacher.</p>`}
+    ${q ? "" : tfNewList()}</section>`;
+}
+var tfNewList = () => `<form class="tf-newpl row" data-id="" style="gap:8px;margin-top:10px"><input class="fi sp tf-plname" maxlength="60" placeholder="A new playlist’s name" autocomplete="off" aria-label="A new playlist’s name"><button class="btn sec" type="submit" style="width:auto;flex:none;padding:0 14px">${svg("plus", 15, 2.2)} New playlist</button></form>`;
+/* Folders → My Life → My Playlists opens here: every playlist, and a place to name a new one */
+function viewPlaylists() {
+  if (!LEC) { lecLoad(); return `<p class="muted dots">Opening your playlists</p>`; }
+  return `<p class="muted">Talks gathered in your own order: a virtue you are working on, a season, a teacher. They are yours alone.</p>${tfMyLists("")}<a class="btn sec" href="#lectures">Browse the talks</a>`;
 }
 function viewPlaylist(id) {
   if (!LEC) { lecLoad(); return `<p class="muted dots">Opening the playlist</p>`; }
@@ -7918,6 +7951,39 @@ function tfVirtueTalks(n) {
     ${head.map(l => tfMini(l)).join("")}${rest.length ? `<details class="fl-v" id="v-talks-more"><summary>Show all ${ts.length}</summary>${rest.map(l => tfMini(l)).join("")}</details>` : ""}</article>`;
 }
 
+/* ---------- on a day of the book: the talks the sheet's "Book day" column sets beside it ---------- */
+function tfDayTalks(day) {
+  if (typeof LEC === "undefined" || !LEC) { if (typeof lecLoad === "function") lecLoad(); return ""; } const hid = lecHid();
+  const ts = tfAudFilter(lecAll().filter(l => !hid[l.id] && !l.off && !l.mine && l.day === day)); if (!ts.length) return "";
+  const head = ts.slice(0, 4), rest = ts.slice(4);
+  return `<section class="card fcol" id="day-talks" style="gap:0"><p class="kick">Talks that go with this day · ${ts.length}</p>
+    <p class="muted small" style="margin:6px 0 4px">Teachers, researchers and writers on what this day of the book opens. The pairing is ours, by theme: none of them is said to teach Entrusted Living.</p>
+    ${head.map(l => tfMini(l)).join("")}${rest.length ? `<details class="fl-v" id="day-talks-more"><summary>Show all ${ts.length}</summary>${rest.map(l => tfMini(l)).join("")}</details>` : ""}</section>`;
+}
+/* one talk for a virtue, for Entrusted Coaching: a different one each day, and one the member has not opened when there is one */
+function tfForVirtue(n) {
+  if (typeof LEC === "undefined" || !LEC || !n) return null; const hid = lecHid(), pos = lecPos();
+  const ts = tfAudFilter(lecAll().filter(l => !hid[l.id] && !l.off && !l.mine && !l.member && l.virtues.includes(n))); if (!ts.length) return null;
+  const fresh = ts.filter(l => !pos[l.id]), pool = fresh.length ? fresh : ts, d = new Date(); return pool[(d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % pool.length];
+}
+/* ---------- the Add a talk form: the member's own choices, and the offer to share ---------- */
+function tfFormKeep() { const g = id => { const el = $("#" + id); return el ? el.value : null; }, f = LECS.form; if (!f) return; const t = g("lf-title"), u = g("lf-url"), w = g("lf-why"); if (t != null) f.title = t; if (u != null) f.url = u; if (w != null) f.why = w; }
+function tfFormMore(f, x) {
+  const subs = [...new Set(tfCatalog().filter(l => l.mod === f.mod && !l.off).map(l => l.sub || l.cat))], dis = typeof DIS !== "undefined" && DIS ? DIS.list : [];
+  if (f.more && !dis.length && typeof disLoad === "function") disLoad().then(() => { if (/^lecture-(add|edit-)/.test(route())) { tfFormKeep(); render(); } });
+  const chip = (k, v, lab) => `<button type="button" class="chip out" data-act="tf-fdrop" data-k="${k}" data-v="${esc(String(v))}" aria-label="Remove ${esc(lab)}">${esc(lab)} ${svg("x", 12, 2.2)}</button>`;
+  const canShare = !(f.file || f.keep), asked = x && (x.ask === "pending" || x.ask === "approved");
+  return `<div class="fcol" id="lf-more" style="gap:10px"><button type="button" class="mini" data-act="tf-fmore" aria-expanded="${!!f.more}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px">${svg(f.more ? "up" : "down", 14)} Choose its subcategory, virtues and diseases yourself (optional)</button>
+    ${f.more ? `<div class="soft fcol" id="lf-moreb" style="gap:10px"><p class="muted small">Your Companion relates it for you after it is added. What you choose here stays, and its reading is added beside it.</p>
+      <label class="fl" for="lf-sub">Subcategory</label><select id="lf-sub" class="fi" data-tf="fsub"><option value="">Let my Companion place it</option>${subs.map(k => `<option value="${esc(k)}"${f.sub === k ? " selected" : ""}>${esc(k)}</option>`).join("")}</select>
+      <label class="fl" for="lf-vs">Virtues it forms</label><select id="lf-vs" class="fi" data-tf="fvs"><option value="">Add a virtue…</option>${VIRT.filter(v => !(f.vs || []).includes(v.n)).map(v => `<option value="${v.n}">${esc(v.en)}</option>`).join("")}</select>${(f.vs || []).length ? `<div class="chips" id="lf-vsel">${f.vs.map(n => chip("vs", n, (VIRT.find(v => v.n === n) || {}).en || "Virtue " + n)).join("")}</div>` : ""}
+      <label class="fl" for="lf-ds">Diseases of the heart it speaks to</label><select id="lf-ds" class="fi" data-tf="fds"><option value="">Add one…</option>${dis.filter(d => !(f.ds || []).includes(d.id)).map(d => `<option value="${d.id}">${esc(d.en)}</option>`).join("")}</select>${(f.ds || []).length ? `<div class="chips" id="lf-dsel">${f.ds.map(i => chip("ds", i, (dis.find(d => d.id === i) || {}).en || i)).join("")}</div>` : ""}
+      <p class="muted small">A tag describes the talk. It does not describe you, and it diagnoses no one.</p></div>` : ""}
+    <div class="soft fcol" id="lf-share" style="gap:6px"><p style="font-weight:600;display:flex;align-items:center;gap:6px">${svg("people", 16)} Offer it to everyone</p>
+      <p class="muted small">If it helped you, it may help someone else: passing on what is good is itself a good deed. Ask, and the Entrusted team will review it. Nobody else sees it until it is approved, and it is shared without your name.</p>
+      ${asked ? `<p class="small">${x.ask === "approved" ? "It is shared with everyone." : "It is with the Entrusted team for review."}</p>` : canShare ? `<button type="button" class="chip${f.share ? " gold" : ""}" id="lf-sharebtn" data-act="tf-fshare" role="switch" aria-checked="${!!f.share}" style="align-self:flex-start">${svg(f.share ? "check" : "plus", 13, 2.2)} ${f.share ? "Yes, ask to share it in Talks" : "Ask to share it in Talks"}</button>` : `<p class="muted small">A file or a picture you upload stays private to you. A video or a link can be offered.</p>`}</div></div>`;
+}
+
 function tfWire(r) { const sh = $("#tf-sheet"); if (sh && TF.at && TF.at !== r) sh.remove(); /* a sheet does not follow the member to another screen */
   if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) TF.pl = ""; if (!r.startsWith("lectures-list-")) { TF.ren = ""; TF.sure = ""; } }
 
@@ -7926,13 +7992,15 @@ document.addEventListener("error", ev => { const t = ev.target; if (t && t.class
 document.addEventListener("change", ev => {
   const t = ev.target; if (!t || !t.dataset || !t.dataset.tf) return; const tab = lecRoute(route()), f = tfF(tab);
   if (t.dataset.tf === "virtue") f.virtue = +t.value || 0; else if (t.dataset.tf === "disease") f.disease = t.value || "";
+  else if (LECS.form && t.dataset.tf === "fsub") { LECS.form.sub = t.value || ""; return; }
+  else if (LECS.form && (t.dataset.tf === "fvs" || t.dataset.tf === "fds")) { const k = t.dataset.tf === "fvs" ? "vs" : "ds", v = k === "vs" ? +t.value : t.value; if (v && !(LECS.form[k] || []).includes(v) && (LECS.form[k] || []).length < 8) LECS.form[k] = (LECS.form[k] || []).concat([v]); tfFormKeep(); }
   render();
 });
 document.addEventListener("submit", async ev => {
-  const f = ev.target; if (!f || (f.id !== "tf-newpl" && f.id !== "tf-renpl")) return; ev.preventDefault();
-  if (f.id === "tf-newpl") {
-    const name = ($("#tf-plname").value || "").trim().slice(0, 60), id = f.dataset.id; if (!name) { $("#tf-plname").focus(); return; }
-    await tfPutLists(tfLists().concat([{ id: "p" + uid(), name, at: Date.now(), items: [id] }])); toast(`Added to “${name}”.`); tfSaveSheet(id);
+  const f = ev.target; if (!f || !f.classList || (!f.classList.contains("tf-newpl") && f.id !== "tf-renpl")) return; ev.preventDefault();
+  if (f.classList.contains("tf-newpl")) {
+    const box = f.querySelector("input"), name = (box.value || "").trim().slice(0, 60), id = f.dataset.id; if (!name) { box.focus(); return; }
+    await tfPutLists(tfLists().concat([{ id: "p" + uid(), name, at: Date.now(), items: id ? [id] : [] }])); toast(id ? `Added to “${name}”.` : `“${name}” is ready. Tap Playlist on any talk to add to it.`); if (id) tfSaveSheet(id);
   } else {
     const name = ($("#tf-renname").value || "").trim().slice(0, 60); if (!name) return; TF.ren = "";
     await tfPutLists(tfLists().map(p => p.id === f.dataset.pl ? { ...p, name } : p));
@@ -7942,10 +8010,19 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='tf-']"); if (!b) return; const a = b.dataset.act, tab = lecRoute(route()), f = tfF(tab);
   if (a === "tf-play") { TF.pl = b.dataset.pl || ""; return; } /* the link itself opens the talk */
   ev.preventDefault();
-  if (a === "tf-sub") { f.sub = b.dataset.k || ""; render(); const el = document.querySelector(`#l-subs [aria-pressed="true"]`); if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", inline: "center" }); }
+  if (a === "tf-sub") { f.sub = b.dataset.k || ""; render(); }
+  else if (a === "tf-keep") { await Store.putProfile({ lfil: { ...(S.profile.lfil || {}), [tab]: { sub: f.sub, kind: f.kind, virtue: f.virtue, disease: f.disease } } }); toast("Kept. This tab will open this way for you."); }
+  else if (a === "tf-unkeep") { const m = { ...(S.profile.lfil || {}) }; delete m[tab]; await Store.putProfile({ lfil: m }); toast("Forgotten. This tab opens on everything."); }
+  else if (a === "tf-mark") { /* Save on a card: bookmark it, then offer the folders, as Save does everywhere else. A second tap takes the bookmark off. */
+    const r = b.dataset.r, ms = fMarksAll(); if (ms.some(x => x.r === r)) { await Store.putProfile({ marks: ms.filter(x => x.r !== r) }); toast("Bookmark removed."); return; }
+    const mk = markFor(r); if (!mk) return; await Store.putProfile({ marks: ms.concat([{ ...mk, at: Date.now(), folder: null }]).slice(-500) }); toast("Saved for later. Choose a folder, or find it in My Talks."); if (typeof openFile === "function") openFile({ mark: r });
+  }
+  else if (a === "tf-fmore") { if (LECS.form) LECS.form.more = !LECS.form.more; render(); }
+  else if (a === "tf-fshare") { if (LECS.form) LECS.form.share = !LECS.form.share; render(); }
+  else if (a === "tf-fdrop") { if (LECS.form) { const k = b.dataset.k, v = b.dataset.v; LECS.form[k] = (LECS.form[k] || []).filter(x => String(x) !== v); } render(); }
   else if (a === "tf-kind") { f.kind = b.dataset.k || ""; render(); }
   else if (a === "tf-open") { TF.open[tab] = !TF.open[tab]; render(); }
-  else if (a === "tf-clear") { const k = b.dataset.k; if (k === "all") { TF.f[tab] = { sub: f.sub, kind: "", virtue: 0, disease: "" }; if (S.profile.laud) { await Store.putProfile({ laud: "" }); return; } } else if (k === "virtue") f.virtue = 0; else f[k] = ""; render(); }
+  else if (a === "tf-clear") { const k = b.dataset.k; if (k === "all") { TF.f[tab] = { sub: "", kind: "", virtue: 0, disease: "" }; if (S.profile.laud) { await Store.putProfile({ laud: "" }); return; } } else if (k === "virtue") f.virtue = 0; else f[k] = ""; render(); }
   else if (a === "tf-aud") await Store.putProfile({ laud: b.dataset.k || "" });
   else if (a === "tf-view") await Store.putProfile({ lview: b.dataset.k || "" });
   else if (a === "tf-save") tfSaveSheet(b.dataset.id);

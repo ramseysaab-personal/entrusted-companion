@@ -66,7 +66,7 @@ async def run(b, name, vp):
         t = await J(V); check(name, f"6 nothing on #{h} says lecture", not re.search(r"lecture", t, re.I), re.findall(r".{30}lecture.{20}", t, re.I)[:2])
     await go("#lectures-health", 900); t = await J(Q("#l-intro")); check(name, "4 Health says plainly that it is learning, not medical advice", "not medical advice" in t and "The body is a trust too." in t and "Nothing here is medical advice." in await J(V), t)
     await shot("health"); sorts = await J("[...document.querySelectorAll('#l-sort [data-act=lec-sort]')].map(b=>b.innerText.trim())"); check(name, "5 the orders are As listed, Newest, Popular, Shortest", sorts == ["As listed", "Newest", "Popular", "Shortest"], sorts)
-    left = [i for i in SHEET if i not in BYID]; check(name, "4 the six rows the app never draws on are left out of the build", sorted(left) == ["L077", "L078", "L079", "L091", "L110", "L125"], left)
+    left = [i for i in SHEET if i not in BYID]; check(name, "4 the six rows the app never draws on are left out of the build, and the two the sheet holds", sorted(left) == ["L077", "L078", "L079", "L091", "L110", "L125", "L149", "L150"], left)
     await go("#lecture-L079", 900); check(name, "4 and cannot be opened", "isn’t here anymore" in await J(V))
     await go("#lectures-other", 900); t = await J(Q("#l-intro")); check(name, "4 Other holds the two practical guides, with no spiritual reading forced on them", "no spiritual reading forced" in t and await J(listed) == ["L127", "L128"])
 
@@ -107,7 +107,7 @@ async def run(b, name, vp):
     # ---- 7. add your own: a link
     await go("#lectures-health", 900); await pg.click("#l-addrow a"); await pg.wait_for_timeout(900)
     t = await J(Q("#lec-form")); check(name, "6/8 Add a talk opens the form, with the tab it came from chosen", await J("location.hash") == "#lecture-add" and "ADD A TALK" in t.upper() and "Add it to My Talks" in t and await J("document.querySelector('#lec-form [data-act=lf-mod][aria-checked=true]').dataset.k") == "health" and await J("[...document.querySelectorAll('#lec-form [data-act=lf-mod]')].map(b=>b.innerText)") == ["Faith", "Great Thinkers", "Health", "Other"], t[:200])
-    check(name, "7 the form takes a link of any kind, or a file", await J("document.querySelector('#lf-url').placeholder") == "A video, a page, a Google Doc, a PDF…" and await J("!!document.querySelector('[data-act=lf-pick]:not([disabled])') && !!document.querySelector('#lf-file')") and "up to 8 MB" in t); await shot("form")
+    check(name, "7 the form takes a link of any kind, or a file", await J("document.querySelector('#lf-url').placeholder") == "Paste any link: a video, a reel, a podcast, an article, a doc" and await J("!!document.querySelector('[data-act=lf-pick]:not([disabled])') && !!document.querySelector('#lf-file')") and "up to 8 MB" in t); await shot("form")
     await pg.fill("#lf-title", "Walking each morning"); await pg.fill("#lf-url", "notalink"); await pg.fill("#lf-why", "It got me outside again."); await pg.click("#lec-form button[type=submit]"); await pg.wait_for_timeout(500)
     check(name, "7 what is not a link is refused, in plain words", "doesn’t look like a link" in await J(Q("#lf-err")) and not prof().get("mylecs"))
     await go("#lectures-my", 700); await pg.click("#myl-add"); await pg.wait_for_timeout(800); await pg.fill("#lf-title", "Walking each morning"); await pg.fill("#lf-url", M + "/page/article"); await pg.fill("#lf-why", "It got me outside again."); await pg.click("#lec-form button[type=submit]"); await pg.wait_for_timeout(4500)
@@ -176,7 +176,7 @@ async def run(b, name, vp):
     await p2.click("#l-sort [data-k='']"); await p2.wait_for_timeout(600); await c2.close()
 
     # ---- the rest of the app says Talks
-    await go("#folders", 1200); check(name, "6 the folder is Talks, Lectures, Podcasts and opens My Talks", await J("document.querySelector('.fls a.fl-row[href=\"#lectures-my\"] .fl-n').innerText") == "Talks, Lectures, Podcasts"); await wide("Folders")
+    await go("#folders", 1200); check(name, "6 the folder is Talks, Podcasts, Links, Other Content and opens My Talks", await J("document.querySelector('.fls a.fl-row[href=\"#lectures-my\"] .fl-n').innerText") == "Talks, Podcasts, Links, Other Content"); await wide("Folders")
     await go("#search", 1000); chips = await J("[...document.querySelectorAll('[data-act=s-filter]')].map(c=>c.innerText)"); check(name, "6 Search's chip is Talks", chips[-1] == "Talks", chips)
     await pg.fill("#view input[type=search]", "mediterranean"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(2500); await pg.click("[data-act=s-filter][data-f=lectures]"); await pg.wait_for_timeout(900); t = await J(V)
     check(name, "6 Search finds pages as well as recordings, under Talks, and names each one's tab and kind", "What Is the Mediterranean Diet?" in t and "HEALTH · WEB PAGE · AMERICAN HEART ASSOCIATION · 5 MIN READ" in t.upper() and "Doctor reviews the Mediterranean Diet" in t and not re.search(r"\blectures?\b", t, re.I), t[:400])

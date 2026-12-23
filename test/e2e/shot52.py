@@ -124,7 +124,7 @@ async def run(b, name, vp):
     # ---- 9. Folders ----
     await go("#folders", 1500); t = await J(V)
     check(name, "9 the group is Listening, Reading, Reflections, Questions and Bookmarks (Listening was added on Dec 22)", "LISTENING, READING, REFLECTIONS, QUESTIONS AND BOOKMARKS" in t.upper())
-    names = await J("[...document.querySelectorAll('section[aria-label^=Listening] .fl-n')].map(x=>x.innerText.trim())"); check(name, "9 Diseases of the Heart is a standard folder, right under Virtues", names[:5] == ["Qur’an", "Talks, Lectures, Podcasts", "Entrusted Book", "Virtues", "Diseases of the Heart"], str(names))
+    names = await J("[...document.querySelectorAll('section[aria-label^=Listening] .fl-n')].map(x=>x.innerText.trim())"); check(name, "9 Diseases of the Heart is a standard folder, right under Virtues", names[:5] == ["Qur’an", "Talks, Podcasts, Links, Other Content", "Entrusted Book", "Virtues", "Diseases of the Heart"], str(names))
     href = await J("[...document.querySelectorAll('section[aria-label^=Listening] a.fl-row')].map(a=>a.getAttribute('href'))"); check(name, "9 the Qur'an folder opens My Qur'an", href[0] == "#quran-my" and href[4] == "#folder-diseases", str(href)); await shot("folders", full=True)
     await pg.click("section[aria-label^=Listening] a.fl-row"); await pg.wait_for_timeout(2000); check(name, "9 and lands on the My Qur’an tab", await J("location.hash") == "#quran-my" and await J("(a=>a&&a.innerText.trim())(document.querySelector('nav.seg a[aria-current=page]'))") == "My Qur’an")
     await go("#folder-quran", 1500); check(name, "9 the old folder address shows My Qur’an too", await J("(a=>a&&a.innerText.trim())(document.querySelector('nav.seg a[aria-current=page]'))") == "My Qur’an")

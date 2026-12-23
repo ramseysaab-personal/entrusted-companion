@@ -410,6 +410,11 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 .tmini{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tmini .tth{flex:none;width:112px;border-radius:10px}.tmini .tbadge{display:none}.tmini .ttile{padding:6px;font-size:11px}.tmini .ttile svg{width:20px;height:20px}.tmini .tdur{bottom:4px;right:4px;font-size:11px;padding:2px 5px}
 #v-talks .tmini:first-of-type,#pl-items .tmini:first-child{border-top:0}
 .tfp{display:flex;flex-direction:column;gap:14px}
+.lhero{width:100%;max-width:560px;padding:0;cursor:pointer;font:inherit}#l-head:has(.vidbox) #l-pic{display:none}.lhero .tbadge{display:none}
+.lplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:rgba(18,24,21,.72);color:#fff;display:flex;align-items:center;justify-content:center}.lplay svg{margin-left:4px}
+#share-sites .chip{text-decoration:none}
+#l-acts{flex-wrap:nowrap;gap:5px}#l-acts .mini{padding:0 9px;white-space:nowrap;flex:none}#l-acts .sp{flex:1 1 0;min-width:0}
+@media (max-width:400px){#l-acts .mini{font-size:13px;padding:0 8px;gap:4px!important}}
 @media (max-width:420px){.tmini .tth{width:96px}}
 /* the Sound Heart: the book's two pictures, the chamber rows and the lessons' tables */
 .shfig{margin:6px 0;display:flex;flex-direction:column;gap:8px}.shfig img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff}.shfig figcaption{font-size:14px;line-height:1.45;color:var(--muted)}.shfig figcaption b{color:var(--ink)}
@@ -788,6 +793,7 @@ function page(r) {
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
   if (r === "book") return ["Entrusted", "", "Entrusted", viewBook()];
   if (r === "listen" || r.startsWith("listen-")) return ["Entrusted", "", "Entrusted", viewBook()];
+  if (r === "playlists") return ["My Playlists", "#folders", "Talks", viewPlaylists()];
   if (r.startsWith("lectures-list-")) return ["Playlist", "#lectures-my", "Talks", viewPlaylist(r.slice(14))];
   if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) return ["Talks", "", "Talks", viewLectures(r)];
   if (r === "lecture-add" || r.startsWith("lecture-edit-")) return ["My talk", "#lectures-my", "Talks", viewLectureForm(r === "lecture-add" ? "" : r.slice(13))];

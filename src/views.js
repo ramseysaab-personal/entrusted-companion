@@ -201,6 +201,7 @@ function viewDay(d) {
   ${d.after ? `<section class="card fcol" id="day-after" style="gap:8px"><p class="kick">After the ten days</p><p>${esc(d.after.charAt(0).toUpperCase() + d.after.slice(1))}</p>
     <div class="chips"><a class="chip" href="#truths-listen">${svg("play", 13)} The Seven Truths and Declaration</a><a class="chip" href="#pl-closing">${svg("play", 13)} The Closing Prayer</a><a class="chip" href="#truths">${svg("scroll", 13)} Sign the Declaration</a></div></section>` : ""}
   ${typeof dayHeart === "function" ? dayHeart(d) : ""}
+  ${typeof tfDayTalks === "function" ? tfDayTalks(d.day) : ""}
   ${typeof dayRefs === "function" ? dayRefs(d.day) : ""}
   ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}</div></div>`;
 }

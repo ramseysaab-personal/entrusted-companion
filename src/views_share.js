@@ -74,7 +74,9 @@ function shareFor(r) {
   }
   if (/^lectures(-thinkers|-health|-other)?$/.test(r)) return { title: "Talks · Entrusted Companion", text: "Talks on faith and the heart, great thinkers on the inner life, and the care of the body, each set beside the Qur’an, a virtue and one practice. Write and ask as you listen or read.\n\nFrom the Entrusted Companion App.", url: shareLink(r), label: "Talks" };
   if (r.startsWith("lecture-")) {
-    const l = typeof lecById === "function" ? lecById(r.slice(8)) : null; if (!l || l.mine || l.member) return null; /* a member's own talk is theirs alone; it has no page to share */
+    const l = typeof lecById === "function" ? lecById(r.slice(8)) : null; if (!l) return null;
+    /* a member's own talk has no page others can open: what is shared is the link itself, with their words. A file or a picture is theirs alone and is not shared. */
+    if (l.mine) { const u = l.vid ? "https://www.youtube.com/watch?v=" + l.vid : l.url; if (!u) return null; return { title: l.title, text: `${l.title}${l.why ? ". " + clip(l.why, 200) : ""}\n\nShared from my talks in the Entrusted Companion App.`, url: u, label: `Your talk: ${l.title}`, ask: !l.ask && window.APP_PLATFORM && APP_PLATFORM.api ? l.id : "" }; }
     return { title: `${l.title} · Talk`, text: `${l.title}${l.by.length ? ", " + l.by.join(", ") : ""}. ${clip(l.when || l.sum, 220)}\n\nA talk in the Entrusted Companion App, set beside the Qur’an, a virtue and one practice.`, url: shareLink(r), label: `Talk: ${l.title}` };
   }
   if (r.startsWith("study-")) {
@@ -85,14 +87,11 @@ function shareFor(r) {
 }
 
 /* The phone's own share sheet when there is one; otherwise our sheet with text, email and copy. */
-async function doShare(r) {
-  const s = shareFor(r); if (!s) return;
-  if (navigator.share) {
-    try { await navigator.share({ title: s.title, text: s.text, url: s.url }); return; }
-    catch (e) { if (e && e.name === "AbortError") return; } /* cancelled, or blocked here: fall through to our sheet */
-  }
-  openShareSheet(s);
-}
+/* Dec 23 2026: "integrate the shared link on their social media… Facebook, Instagram, TikTok, X, LinkedIn." Our own sheet opens
+   first, with the sites that take a link from a web page; the phone's own share sheet is one tap away (it is where Instagram,
+   TikTok and every other app on the phone live). Instagram and TikTok take no link from a web page, so those two copy it. */
+async function doShare(r) { const s = shareFor(r); if (!s) return; openShareSheet(s); }
+var SHARE_SITES = [["WhatsApp", (t, u) => "https://wa.me/?text=" + encodeURIComponent(t + "\n" + u)], ["Facebook", (t, u) => "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(u)], ["X", (t, u) => "https://twitter.com/intent/tweet?text=" + encodeURIComponent(clip(t, 200)) + "&url=" + encodeURIComponent(u)], ["LinkedIn", (t, u) => "https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(u)], ["Telegram", (t, u) => "https://t.me/share/url?url=" + encodeURIComponent(u) + "&text=" + encodeURIComponent(clip(t, 300))]];
 function openShareSheet(s) {
   closeShareSheet();
   const body = `${s.text}\n${s.url}`;
@@ -101,11 +100,17 @@ function openShareSheet(s) {
     <div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">Share</h2><button class="ib sm" data-act="share-close" aria-label="Close">${svg("x", 18)}</button></div>
     <p class="muted small">${esc(s.label)}</p>
     <p class="soft small" style="white-space:pre-line">${esc(body)}</p>
-    <a class="btn" href="sms:?&body=${encodeURIComponent(body)}">${svg("chat", 16)} Text message</a>
+    ${navigator.share ? `<button class="btn" id="share-native" data-act="share-native">${svg("share", 16)} More apps on this device</button>` : ""}
+    <div class="chips" id="share-sites" aria-label="Share on">${SHARE_SITES.map(([n, f]) => `<a class="chip" href="${esc(f(s.text.split("\n")[0], s.url))}" target="_blank" rel="noopener" data-site="${n}">${n}</a>`).join("")}<button class="chip" data-act="share-paste" data-app="Instagram" data-body="${esc(body)}">Instagram</button><button class="chip" data-act="share-paste" data-app="TikTok" data-body="${esc(body)}">TikTok</button></div>
+    <p class="muted small">Instagram and TikTok take no link from a web page: tapping one copies the message, ready to paste there.${navigator.share ? " On a phone, “More apps” opens them directly." : ""}</p>
+    <a class="btn${navigator.share ? " sec" : ""}" href="sms:?&body=${encodeURIComponent(body)}">${svg("chat", 16)} Text message</a>
     <a class="btn sec" href="mailto:?subject=${encodeURIComponent(s.title)}&body=${encodeURIComponent(body)}">Email</a>
     <button class="btn sec" data-act="share-copy" data-body="${esc(body)}">Copy message and link</button>
+    ${s.ask ? `<div class="soft fcol" id="share-ask" style="gap:6px"><p class="small">If it helped you, it may help someone else. Offer it to everyone in Talks: the Entrusted team reviews it first, and it is shared without your name.</p><button class="btn sec" data-act="lec-ask" data-id="${esc(s.ask)}">${svg("people", 16)} Ask to share it in the app</button></div>` : ""}
     <p id="share-msg" class="note" role="status"></p></div>`;
-  d.addEventListener("click", ev => { if (ev.target === d) closeShareSheet(); });
+  d.addEventListener("click", async ev => { if (ev.target === d) return closeShareSheet(); const b = ev.target.closest && ev.target.closest("[data-act]"); if (!b) return;
+    if (b.dataset.act === "share-native") { try { await navigator.share({ title: s.title, text: s.text, url: s.url }); closeShareSheet(); } catch (e) {} }
+    else if (b.dataset.act === "share-paste") { const ok = await copyText(b.dataset.body), m = $("#share-msg"); if (m) m.textContent = ok ? `Copied. Open ${b.dataset.app} and paste it into a story, a post or a message.` : "Couldn’t copy here. Use Copy message and link."; } });
   document.body.append(d);
 }
 function closeShareSheet() { const d = $("#share-sheet"); if (d) d.remove(); }

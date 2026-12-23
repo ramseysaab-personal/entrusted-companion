@@ -15,7 +15,7 @@ A row is left out, and named when this runs, when
   - its words name what the app never draws on (the BANNED list in build_kb.py: Ramsey's rule, "never mindfulness", no
     Buddhism). The sheet is not changed; the row waits there for Ramsey.
 "Subcategory" (the chips above each list, and the admin page's choices) and "Audience" (Muslim, Christian, Jewish or
-Universal: which faith a talk is first for) are the sheet's last two columns, added on Dec 23 2026; a row without a
+Universal: which faith a talk is first for) were added to the sheet on Dec 23 2026, and "Book day" (Day 0 to Day 10, or blank) after them; a row without a
 subcategory takes its Category, and one without an audience is for everyone.
 The virtue numbers, disease IDs, chambers and verses of each row are checked against the app's own lists.
 The sheet's review columns are kept beside each talk, and its "Mapping basis" is shown on every talk's page: the links
@@ -32,9 +32,9 @@ semi = lambda s: [clean(x) for x in str(s or "").split(";") if x.strip()]
 MOD = {"Faith": "faith", "Great Thinkers": "thinkers", "Health": "health", "Other": "other"}
 KIND = {"YouTube video": "yt", "Website": "site", "Web article": "article", "E-book": "ebook", "PDF document": "pdf",
         # kinds the feed can name and filter by, for rows added later (Ramsey, Dec 23 2026: "a reel, a podcast, a document")
-        "YouTube Short": "yt", "Podcast": "podcast", "Podcast episode": "podcast", "Reel": "reel", "Short video": "reel", "Document": "doc"}
+        "Social video": "reel", "Social post": "post", "YouTube Short": "yt", "Podcast": "podcast", "Podcast episode": "podcast", "Reel": "reel", "Short video": "reel", "Document": "doc"}
 # who a talk is first for (Dec 23 2026: "filtered out by religion… universal be the general"). Never Sunni or Shia: the lists name no tradition.
-AUD = {"muslim": "muslim", "christian": "christian", "jewish": "jewish", "universal": "all", "": "all"}
+AUD = {"muslim": "muslim", "christian": "christian", "jewish": "jewish", "universal": "all", "general": "all", "": "all"}
 BANNED = re.compile(re.search(r'BANNED = re\.compile\(r"(.+)"\)', open(os.path.join(HERE, "build_kb.py"), encoding="utf-8").read()).group(1))
 num = lambda s: int(float(s)) if re.match(r"^\d+(\.\d+)?$", str(s or "").strip()) else 0
 web = lambda u: u if re.match(r"^https://[^\s\"<>]+$", u) else ""
@@ -47,10 +47,17 @@ for i, r in enumerate(rs):
     kind = KIND[r["Resource type"]]; vid = clean(r["YouTube video ID"]); url = web(clean(r["Resource URL"])); why = ""
     if kind == "yt":
         why = "" if re.match(r"^[A-Za-z0-9_-]{11}$", vid) else "no video id"
-        if not why and r["YouTube embed allowed"].strip().lower() != "true": why = "YouTube does not let it play inside another page"
-        if not why and r["YouTube playback status"].strip().upper() != "OK": why = "playback status: " + r["YouTube playback status"]
+        # a row the sheet has not tested yet (both cells blank, Open method "YouTube player") is shown: YouTube's own
+        # player says so and links out if it cannot play here. A row the sheet marks as not playable is left out.
+        emb = r["YouTube embed allowed"].strip().lower(); st = r["YouTube playback status"].strip().upper(); fresh = not emb and not st and clean(r.get("Open method", "")) == "YouTube player"
+        if not why and emb != "true" and not fresh: why = "YouTube does not let it play inside another page"
+        if not why and st != "OK" and not fresh: why = "playback status: " + r["YouTube playback status"]
     elif not url: why = "no https address"
     if not why and clean(r["Listing scope"]) != "Shared catalog": why = "listing scope: " + r["Listing scope"]
+    # Astra's schema of Dec 23: a row whose Publication gate says Hold is not shown until its source has been verified
+    if not why and clean(r.get("Publication gate", "")).lower().startswith("hold"): why = "publication gate: " + clean(r["Publication gate"])
+    # a title the Entrusted team gave a clip that has none of its own is shown without the sheet's marker, and the page says whose title it is
+    ed = bool(re.search(r"\((editorial title|publisher-linked)\)\s*$", title)); title = re.sub(r"\s*\((editorial title|publisher-linked)\)\s*$", "", title)
     if not why:
         bad = sorted(set(m.group(0) for m in BANNED.finditer(" ".join(v for k, v in r.items() if k != "YouTube video ID" and not (kind == "yt" and "URL" in k)))))
         if bad: why = "names what the app never draws on (" + ", ".join(bad) + ")"
@@ -66,11 +73,14 @@ for i, r in enumerate(rs):
         q = re.match(r"^(\d{1,3}):(\d{1,3})(?:[–-](\d{1,3}))?$", x); assert q, (L, x)
         su, a, b = int(q.group(1)), int(q.group(2)), int(q.group(3) or q.group(2)); assert (su, a) in QV and (su, b) in QV, (L, x)
         refs.append(f"{su}:{a}" + (f"–{b}" if b != a else ""))
-    secs = 0
+    secs = 0; native = clean(r.get("Native content type", "")); plat = clean(r.get("Platform", ""))
+    if kind != "yt" and num(r["Duration seconds"]): secs = num(r["Duration seconds"])   # a reel whose length was observed
+    day = re.match(r"^Day (\d{1,2})$", clean(r.get("Book day", ""))); assert day or not clean(r.get("Book day", "")), (L, r.get("Book day"))
     if kind == "yt":
-        hh, mm, ss = (int(x) for x in r["Exact duration (hh:mm:ss)"].split(":")); secs = num(r["Duration seconds"]) or hh * 3600 + mm * 60 + ss
-    x = {"id": L, "n": len(out) + 1, "kind": kind, "title": title, "by": semi(r["Author / speaker / creator"]), "mod": MOD[r["Module"]], "cat": clean(r["Category"]), "sub": clean(r.get("Subcategory", "")) or clean(r["Category"]), "aud": AUD[clean(r.get("Audience", "")).lower()], "short": r["Resource type"] == "YouTube Short", "format": clean(r["Format"]),
-         "tags": semi(r["Topic tags"]), "when": clean(r["When to choose"]), "sum": clean(r["Resource summary"]), "link": clean(r["Entrusted Living connection"]),
+        hms = [int(float(x)) for x in r["Exact duration (hh:mm:ss)"].split(":")] if r["Exact duration (hh:mm:ss)"].strip() else [0, 0, 0]
+        secs = num(r["Duration seconds"]) or hms[0] * 3600 + hms[1] * 60 + hms[2]   # 0 when the sheet has not measured it yet
+    x = {"id": L, "n": len(out) + 1, "kind": kind, "title": title, "by": semi(r["Author / speaker / creator"]), "mod": MOD[r["Module"]], "cat": clean(r["Category"]), "sub": clean(r.get("Subcategory", "")) or clean(r["Category"]), "aud": AUD[clean(r.get("Audience", "")).lower()], "short": r["Resource type"] == "YouTube Short" or native == "YouTube Short", "plat": plat, "native": native, "ed": ed, "day": int(day.group(1)) if day else None, "format": clean(r["Format"]),
+         "tags": [t for t in semi(r["Topic tags"]) if t != native and t != r["Resource type"]], "when": clean(r["When to choose"]), "sum": clean(r["Resource summary"]), "link": clean(r["Entrusted Living connection"]),
          "virtues": vs, "diseases": ds, "chambers": ch, "quran": refs, "practice": clean(r["Reflection / practice"]), "r5": semi(r["5Rs tags"]),
          "vid": vid if kind == "yt" else "", "t": t, "secs": secs, "views": num(r["YouTube views"]),
          "pub": clean(r["Publisher / source"]), "src": clean(r["Primary source URL"]), "lang": clean(r["Language"]),

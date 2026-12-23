@@ -21,10 +21,11 @@ var FSTD = {
   media: { sec: 1, name: "My Media and Images", icon: "image" },
   community: { sec: 1, dom: 1, name: "My Community and Events", icon: "people" },
   giving: { sec: 1, dom: 1, name: "My Giving and Charity", icon: "heart" },
+  playlists: { sec: 1, name: "My Playlists", icon: "ul", href: "playlists" }, /* opens the playlists page (Dec 23 2026) */
   streaks: { sec: 1, name: "My Streaks and Prayer Beads", icon: "days", href: "streaks" }, /* opens the streaks page, not a folder */
   pins: { sec: 1, name: "My Pins", icon: "tack" },
   quran: { sec: 2, dom: 1, name: "Qur’an", icon: "quran", href: "quran-my" }, /* opens the My Qur’an tab of the Qur’an module, which holds all of it (Ramsey, Dec 21 2026) */
-  lectures: { sec: 2, dom: 1, name: "Talks, Lectures, Podcasts", icon: "lecture", href: "lectures-my" }, /* opens My Talks, exactly as the Qur’an folder opens My Qur’an (Dec 22 2026; "so it's clear") */
+  lectures: { sec: 2, dom: 1, name: "Talks, Podcasts, Links, Other Content", icon: "lecture", href: "lectures-my" }, /* opens My Talks, exactly as the Qur’an folder opens My Qur’an (Dec 22 2026; "so it's clear") */
   book: { sec: 2, dom: 1, name: "Entrusted Book", icon: "book" },
   virtues: { sec: 2, dom: 1, name: "Virtues", icon: "leaf" },
   diseases: { sec: 2, dom: 1, name: "Diseases of the Heart", icon: "pulse" },
@@ -82,6 +83,7 @@ function fCount(key) {
   if (key === "tasks") { const n = fTaskCount(); return n ? n + " open" : ""; }
   if (key === "intent") { const n = S.intentions.filter(i => i.status === "open").length; return n ? n + " open" : ""; }
   if (key === "media") return fPhotos().length;
+  if (key === "playlists") return ((S.profile && S.profile.lists) || []).length || "";
   if (key === "streaks") return ""; /* its name, "My Streaks and Prayer Beads", needs the whole line on a phone */
   return fEntries(key).length + fMarks(key).length + (typeof vIn === "function" ? vIn(key).length : 0);
 }
@@ -224,7 +226,10 @@ function markIcons(r, cls) {
   const has = fMarksAll().find(x => x.r === r), f = has && has.folder ? fGet(has.folder) : null, on = ' style="color:var(--ol800);background:var(--ol100)"', home = (MARK_HOME[mk.kind] || ["", "its page"])[1];
   return `<button class="ib${cls}" data-act="f-pinmark" data-r="${esc(r)}" aria-pressed="${has && has.pinned ? "true" : "false"}" aria-label="${has && has.pinned ? "Pinned to the top of " + home + ". Tap to unpin" : "Pin to the top of " + home}"${has && has.pinned ? on : ""}>${svg("tack", 18)}</button>${has ? `<button class="ib${cls}" data-act="f-file" data-mark="${esc(r)}" aria-label="${f ? "In the folder " + esc(f.name) + ". Move it" : "Add to a folder"}"${f ? on : ""}>${svg("folder", 18)}</button>` : ""}<button class="ib${cls}" data-act="f-mark" data-r="${esc(r)}" aria-pressed="${has ? "true" : "false"}" aria-label="${has ? "Saved for later. Tap to remove" : "Save for later"}"${has ? on : ""}>${svg("bookmark", 18)}</button>`;
 }
-function markRow(r) { if (!S.loaded || /^community/.test(r)) return ""; const ic = markIcons(r, " sm"); return ic ? `<div class="row markrow">${ic}</div>` : ""; }
+/* pin, save (and its folder), share: the three on every screen that has them (Dec 23 2026: "everywhere in the app, it should the three options") */
+function markRow(r) { if (!S.loaded || /^community/.test(r)) return ""; const ic = markIcons(r, " sm");
+  const sk = typeof shareKey === "function" ? shareKey(r) : r, sh = typeof shareFor === "function" && (SHAREABLE.test(sk) || /^lecture-/.test(r)) && !/^lecture-(add|edit-)/.test(r) && shareFor(sk) ? `<button class="ib sm" data-act="share" data-r="${esc(sk)}" aria-label="Share this">${svg("share", 18)}</button>` : "";
+  return ic || sh ? `<div class="row markrow">${ic}${sh}</div>` : ""; }
 /* what a person pinned shows first on that part of the app: Prayers, Virtues, the Qur'an page, the book page */
 function pinnedTop(r) {
   if (!S.loaded) return ""; if (/^quran-(read|my)$/.test(r)) r = "quran"; /* the three Qur'an tabs share one head */

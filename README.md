@@ -110,6 +110,21 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - **Writing to the sheet.** On December 19 the Sheets connector could read the master but refused every change ("Permission denied for document"), and could not open files made with the Drive connector. What worked: build an .xlsx here, upload it with Drive `create_file` (`disableConversionToGoogleType: true`), then in Chrome open the master, File → Import → paste the file's link → **Insert new sheet(s)** (never "Replace spreadsheet"), copy and paste values only where an existing tab changes, delete the helper tabs, and read everything back with the Sheets connector to compare.
 - Check: `test/e2e/shot50.py` (57 checks on the preview: phone, desktop and a reader whose profile includes the Bible).
 
+## December 23 (afternoon): Astra's reels and podcasts, Book day, sharing everywhere, the Filter holds the subcategories
+
+Ramsey's list of nineteen, the same day. Built: 2 to 12 and 15 to 19, and the sync run of 1.2. Not built, with a plan in CLAUDE.md's open items: the admin button that reads the sheet (1.1), following a podcast (13), a YouTube or Spotify playlist as one entry with its episodes (14).
+
+- **The sheet.** Astra added 22 rows (L129 to L150), eighteen columns and two tabs (Influencer Review, Content Schema). `build_lectures.py` now reads Platform, Native content type, Publication gate and Book day; "Social video" is a reel, a row whose native type is "YouTube Short" is a Short, a format with "Podcast" in it is a podcast in the feed. A row on Hold is left out and printed (L149, L150). A YouTube row the sheet has not tested (both cells blank, Open method "YouTube player") is shown. A title that ends "(editorial title)" or "(publisher-linked)" is shown without the marker and the page says the title is the team's. Claude corrected the 22 rows' Subcategory, Audience and When to choose in the sheet, and added the Book day column (113 rows).
+- **The lists** show everything to everyone (`tfAud` no longer reads the member's faith). The subcategories moved into the Filter. "Keep as my default" saves a tab's choices on the profile (`profile.lfil`).
+- **A card** has Save, Pin, Playlist and Share. Save bookmarks and opens the folder sheet (`openFile`).
+- **A talk's page** opens on its picture (`#l-pic`, which plays it), names its day of the book (`#l-day`), and ends its top card with Playlist, Ask and reflect (the Chat button's own action, `chat-ctx`) and Share.
+- **Sharing** (`src/views_share.js`): our sheet always opens first. `SHARE_SITES` builds the links for WhatsApp, Facebook, X, LinkedIn and Telegram; Instagram and TikTok copy the message; "More apps on this device" calls the phone's share sheet. The top-right row of every shareable screen has the share icon after pin and save (`markRow`).
+- **A day of the book** lists its talks (`tfDayTalks`, `#day-talks`).
+- **Folders**: My Playlists in My Life (opens `#playlists`); the talks folder is "Talks, Podcasts, Links, Other Content". My Talks and the playlists page have a New playlist box.
+- **Streaks**: every Talks screen counts as reading and study (`stGroup`); `/api/activity/me` has a `talks` group, shown on `#streaks`.
+- **Entrusted Coaching** offers one talk for the virtue it names (`tfForVirtue`): a different one each day, one not yet opened when there is one. Home shows five actions.
+- **Add a talk**: plain words on what can be added; an optional panel for a subcategory, virtues and diseases (`sub`, `vsel`, `dsel` on the member's talk; they stay, and the Companion's reading is added to them); "Offer it to everyone" asks to share as the talk is added.
+
 ## December 23: Talks as a feed (pictures, subcategories, a filter, playlists); the admins' table; Truths
 
 Ramsey: "People are used to browsing thumbnails… I want the UI to have a very similar feel to YouTube… you find something you like, you hit it, and you add it to the bookmark… I like to even have them added to a playlist." "A filter button at the top, just above where the sort option is." "I want to be able to manage the subcategories… in the admin panel… control the order." "Filtered out by religion… universal be the general."

@@ -523,6 +523,7 @@ app.post("/api/activity", requireUser, async (req, res, next) => {
 app.get("/api/activity/me", requireUser, async (req, res, next) => {
   try {
     const { rows } = await q(`SELECT CASE WHEN kind = 'quran' THEN 'quran' WHEN kind IN ('book', 'virtue', 'truth') OR (kind = 'screen' AND (ref = 'appendix' OR ref LIKE 'ap-%')) THEN 'learn'
+        WHEN ref LIKE 'lecture:%' OR (kind = 'screen' AND (ref LIKE 'lectures%' OR ref = 'playlists')) THEN 'talks'
         WHEN kind = 'listen' THEN 'listen' WHEN kind IN ('prayer', 'video') THEN 'prayer' ELSE 'other' END AS g,
         COALESCE(sum(seconds), 0)::int AS s, COALESCE(sum(seconds) FILTER (WHERE day >= current_date - 29), 0)::int AS s30, count(DISTINCT day)::int AS days, max(last_at) AS last
       FROM app_activity WHERE user_id = $1 GROUP BY 1`, [req.user.id]);

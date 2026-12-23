@@ -153,7 +153,7 @@ async def run(b, name, vp):
     await wide("the Tasbih page"); await shot("tasbih_full", True)
     await pg.click("[data-act=tz-order][data-o=A]"); await pg.wait_for_timeout(1200); s = await J(steps)
     check(name, "9 the order can be changed to Allāhu akbar first, and is kept", [x.split(" ")[0] for x in s] == ["Allāhu", "Al-ḥamdu", "Subḥān"] and prof().get("tzOrder") == "A" and await J("document.querySelector('[data-act=tz-order][aria-current]').dataset.o") == "A", str(s))
-    marks = await J("[...document.querySelectorAll('.markrow .ib')].map(b=>b.dataset.act)"); check(name, "9 the page can be pinned and saved", marks == ["f-pinmark", "f-mark"], str(marks))
+    marks = await J("[...document.querySelectorAll('.markrow .ib')].map(b=>b.dataset.act)"); check(name, "9 the page can be pinned and saved", marks == ["f-pinmark", "f-mark", "share"], str(marks))
     await pg.click("#tz-story a[data-act=listen-at]"); await pg.wait_for_timeout(2500); check(name, "9 Listen opens Day 7 at Chapter 26", await J("location.hash") == "#day-7" and "start=2007" in (await J("(p=>p?p.dataset.src:'')(document.querySelector('.lplayer'))")))
     await seed({**base, "persona": {**base["persona"], "branch": "shia", "school": "jafari"}}, "tasbih")
     s = await J(steps); check(name, "9 a Shia member gets their order without choosing", [x.split(" ")[0] for x in s] == ["Allāhu", "Al-ḥamdu", "Subḥān"], str(s))

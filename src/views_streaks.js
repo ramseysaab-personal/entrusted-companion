@@ -37,7 +37,7 @@ function stQf() {
 /* every day that counts for a streak: the days marked while reading, the days something was written, and for the Qur'an the days on Quran.com */
 function stSet(g) {
   const out = new Set(stDays(g));
-  for (const e of S.entries) { const dom = typeof fDomain === "function" ? fDomain(e) : ""; if (g === "app" || (g === "quran" && dom === "quran") || (g === "learn" && (dom === "book" || dom === "virtues" || dom === "diseases"))) out.add(stYmd(e.created)); }
+  for (const e of S.entries) { const dom = typeof fDomain === "function" ? fDomain(e) : ""; if (g === "app" || (g === "quran" && dom === "quran") || (g === "learn" && (dom === "book" || dom === "virtues" || dom === "diseases" || dom === "lectures"))) out.add(stYmd(e.created)); }
   if (g === "quran") for (const d of stQf()) out.add(d);
   if (g === "app") for (const k of ["quran", "learn"]) for (const d of stDays(k)) out.add(d);
   return out;
@@ -56,7 +56,7 @@ function stOf(g) {
 /* which streak a screen belongs to */
 function stGroup(r) {
   if (/^(surah|study|watch)-\d+$/.test(r)) return "quran";
-  if (/^(day-\d+|virtue-\d+|disease-D\d\d|diseases|sound-heart|truth-\d+|truths|book|virtues|listen(-.*)?|appendix(-\w+)?|glossary|ap-.+)$/.test(r)) return "learn";
+  if (/^(day-\d+|virtue-\d+|disease-D\d\d|diseases|sound-heart|truth-\d+|truths|book|virtues|listen(-.*)?|appendix(-\w+)?|glossary|ap-.+|lectures(-[\w-]+)?|lecture-.+|playlists)$/.test(r)) return "learn"; /* Talks count as reading and study (Dec 23 2026) */
   return "";
 }
 function stVisit() {
@@ -187,7 +187,7 @@ function viewStreaks() {
     ${stat("Last time you read, studied or wrote", lastAct ? esc(stAgo(lastAct)) : "not yet")}</section>
   <section class="card fcol" id="st-time" style="gap:6px"><h2>Time and engagement</h2>
     ${!window.APP_PLATFORM ? `<p class="muted small">Time totals show in the published app, not in this preview.</p>` : !ST.stats ? `<p class="muted dots">Adding it up</p>` : ST.stats.failed ? `<p class="muted small">The time totals couldn’t be read just now.</p>`
-      : `${stat("In the Qur’an: reading, studying, listening", stDur(sec("quran")))}${stat("In the last 30 days", stDur(sec30("quran")))}${stat("Reading and studying the book, virtues and truths", stDur(sec("learn")))}${stat("Listening to the audiobook", stDur(sec("listen")))}${stat("Reading and listening, last 30 days", stDur(sec30("learn") + sec30("listen")))}${stat("Prayers and remembrance", stDur(sec("prayer")))}`}
+      : `${stat("In the Qur’an: reading, studying, listening", stDur(sec("quran")))}${stat("In the last 30 days", stDur(sec30("quran")))}${stat("Reading and studying the book, virtues and truths", stDur(sec("learn")))}${stat("Listening to the audiobook", stDur(sec("listen")))}${stat("In Talks: watching, listening and reading", stDur(sec("talks")))}${stat("Reading and listening, last 30 days", stDur(sec30("learn") + sec30("listen")))}${stat("Prayers and remembrance", stDur(sec("prayer")))}`}
     ${stat("Chats and reflections on the Qur’an", String(qc))}${stat("Chats, reflections and journal entries in all", String(es.length))}
     <p class="muted small">Time counts only while the app is in front of you and in use, or something is playing. Your journal and chat screens are never timed.</p></section>`;
 }
