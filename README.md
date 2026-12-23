@@ -110,6 +110,26 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - **Writing to the sheet.** On December 19 the Sheets connector could read the master but refused every change ("Permission denied for document"), and could not open files made with the Drive connector. What worked: build an .xlsx here, upload it with Drive `create_file` (`disableConversionToGoogleType: true`), then in Chrome open the master, File → Import → paste the file's link → **Insert new sheet(s)** (never "Replace spreadsheet"), copy and paste values only where an existing tab changes, delete the helper tabs, and read everything back with the Sheets connector to compare.
 - Check: `test/e2e/shot50.py` (57 checks on the preview: phone, desktop and a reader whose profile includes the Bible).
 
+## December 23: Talks as a feed (pictures, subcategories, a filter, playlists); the admins' table; Truths
+
+Ramsey: "People are used to browsing thumbnails… I want the UI to have a very similar feel to YouTube… you find something you like, you hit it, and you add it to the bookmark… I like to even have them added to a playlist." "A filter button at the top, just above where the sort option is." "I want to be able to manage the subcategories… in the admin panel… control the order." "Filtered out by religion… universal be the general."
+
+**What a member sees** (`src/views_talkfeed.js`, joined right after `views_lectures.js`):
+- Each list (Faith, Great Thinkers, Health, Other) opens as cards: the picture, a badge with the kind (Video, Podcast, Reel, Article, Website, Book, PDF, Document), how long, the title, who and what, one line on when to choose it, and Save, Pin and Playlist. A recording's picture is YouTube's (`https://i.ytimg.com/vi/<id>/hqdefault.jpg`, cropped to 16:9); anything else gets a drawn tile with its site. If a picture does not load, the tile stays. The plain list is one tap away and is remembered (`profile.lview`).
+- Under the search box: the tab's subcategories as chips that scroll sideways; then the Filter button and the pictures-or-list switch; then Order. The Filter offers the kinds that tab holds, who the lists are for, a virtue and a disease of the heart (only the ones tied to that tab's talks).
+- Who the lists are for: a member who told us their faith opens on that faith's talks and the universal ones (`profile.laud` empty follows `persona().faith`). A note says how many are not shown, with "Show everything". It is a faith or everyone, never a tradition within a faith.
+- Playlists (`profile.lists`): the Playlist button opens a sheet to tick a playlist or name a new one. My Talks lists them; a playlist's page (`#lectures-list-<id>`) shows its talks in the member's order, with move up, move down, take out, rename and delete. A talk opened from a playlist says "Playlist · name · 2 of 5" and its arrows move through the playlist.
+- A virtue's page lists the talks the sheet ties to it (`#v-talks`).
+- The Entrusted tab "Seven Truths" reads "Truths"; the page is headed "The Seven Universal Truths of Entrusted Living".
+
+**Where the subcategory and the audience come from.** The master sheet's tab "Lectures to Learn" gained two columns at its end on Dec 23, written by Claude through the Sheets connector after Ramsey opened the sheet to anyone with the link: **Subcategory** and **Audience** (Muslim, Christian, Jewish or Universal). They are a draft for Ramsey and Astra. `src/build_lectures.py` reads them (`sub`, `aud`); a row without a subcategory takes its Category, and one without an audience is for everyone. The sheet's "Resource type" may now also be Podcast, Podcast episode, Reel, Short video, YouTube Short or Document.
+
+**What an admin can change without a rebuild** (`/admin.html`, "Talks · subcategory, audience and order"; table `app_talk_meta`; routes `GET /api/admin/talks/meta`, `POST /api/admin/talks/meta/:id`): a talk's subcategory, who it is first for, a number that puts it at the head of its tab (the smallest first; the rest keep the sheet's order), and Hide. The app receives these with `/api/lectures/public` and lays them over the sheet's list (`tfCatalog`). Clearing a row's fields deletes it, so the sheet speaks again. A hidden talk leaves the lists, the search and what the Companion may offer, but still opens for a member who saved it. A talk's words, links, virtues and diseases are changed only in the sheet.
+
+**Checks.** `test/e2e/shot56.py` (174 checks, both widths). `shot47.py` has the same things in the preview.
+
+**Not built** (see CLAUDE.md, open items): a full-screen swipe feed of reels; the Companion making a playlist; ordering by a person's condition; a talk tied to a day of the book; reading the sheet live from the admin page.
+
 ## December 22 (afternoon): Lectures became Talks; links and files; the Sound Heart as a united heart
 
 Ramsey: "This isn't quite a lecture anymore. I think what this is now is a talk where you can engage with it… I want to change the title of the module from 'lectures' to 'talks'." And: "A sound heart is a united heart."

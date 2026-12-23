@@ -158,6 +158,12 @@ export async function readLink(href, local) {
   } catch (e) {}
   return none;
 }
+/* an admin's change to one talk: only these four things, each cleaned; anything empty is left to the sheet */
+export function cleanMeta(b) {
+  const d = {}, sub = String(b.sub || "").replace(/\s+/g, " ").trim().slice(0, 60), aud = String(b.aud || ""), ord = Math.floor(+b.ord || 0);
+  if (sub) d.sub = sub; if (["muslim", "christian", "jewish", "all"].includes(aud)) d.aud = aud; if (ord > 0 && ord < 100000) d.ord = ord; if (b.hide === true || b.hide === "1" || b.hide === 1) d.hide = true;
+  return d;
+}
 export async function mountLectures({ app, admin, q, requireUser, env, ai, devAuth }) {
   const local = !!devAuth && env.TALKS_FETCH_LOCAL === "1";
   await q(`CREATE TABLE IF NOT EXISTS app_lectures (
@@ -179,7 +185,21 @@ export async function mountLectures({ app, admin, q, requireUser, env, ai, devAu
     bytes       bytea NOT NULL,
     size        integer NOT NULL DEFAULT 0,
     created_at  timestamptz NOT NULL DEFAULT now()
-  ); CREATE INDEX IF NOT EXISTS app_talk_files_user ON app_talk_files (user_id);`);
+  ); CREATE INDEX IF NOT EXISTS app_talk_files_user ON app_talk_files (user_id);
+  CREATE TABLE IF NOT EXISTS app_talk_meta (
+    id          text PRIMARY KEY,
+    data        jsonb NOT NULL DEFAULT '{}'::jsonb,
+    updated_at  timestamptz NOT NULL DEFAULT now()
+  );`);
+  /* what the admins changed about a talk of the shared list (Dec 23 2026): its subcategory, who it is first for, a place
+     at the head of its list, or off the lists altogether. The sheet stays the source; this lies over it, talk by talk,
+     and an empty row is removed so the sheet speaks again. Never a tradition: the audience is a faith or everyone. */
+  let meta = { at: 0, map: {} };
+  async function metaMap(force) {
+    if (!force && Date.now() - meta.at < 60e3) return meta.map;
+    try { const { rows } = await q(`SELECT id, data FROM app_talk_meta LIMIT 2000`); const m = {}; for (const r of rows) m[r.id] = r.data; meta = { at: Date.now(), map: m }; } catch (e) { meta.at = Date.now(); }
+    return meta.map;
+  }
   /* how many members have opened each talk here: the "Popular" order. Counted from the small daily totals the app already keeps. */
   let opened = { at: 0, map: {} };
   async function openedMap() {
@@ -191,7 +211,7 @@ export async function mountLectures({ app, admin, q, requireUser, env, ai, devAu
   app.get("/api/lectures/public", requireUser, async (req, res, next) => {
     try {
       const [pub, mine] = await Promise.all([q(`SELECT id, data, mod FROM app_lectures WHERE status = 'approved' ORDER BY decided_at DESC NULLS LAST LIMIT 300`), q(`SELECT id, status FROM app_lectures WHERE user_id = $1`, [req.user.id])]);
-      res.json({ lectures: pub.rows, mine: mine.rows, opened: await openedMap() });
+      res.json({ lectures: pub.rows, mine: mine.rows, opened: await openedMap(), meta: await metaMap() });
     } catch (e) { next(e); }
   });
   app.get("/api/lectures/meta", requireUser, async (req, res) => {
@@ -276,6 +296,16 @@ export async function mountLectures({ app, admin, q, requireUser, env, ai, devAu
     } catch (e) { next(e); }
   });
 
+  admin.get("/talks/meta", async (req, res, next) => { try { res.json({ meta: await metaMap(true), opened: await openedMap() }); } catch (e) { next(e); } });
+  admin.post("/talks/meta/:id", async (req, res, next) => {
+    try {
+      const id = String(req.params.id || ""); if (!/^[A-Za-z0-9_-]{2,40}$/.test(id)) return res.status(400).json({ error: "bad_id" });
+      const d = cleanMeta(req.body || {});
+      if (Object.keys(d).length) await q(`INSERT INTO app_talk_meta (id, data) VALUES ($1, $2) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [id, JSON.stringify(d)]);
+      else await q(`DELETE FROM app_talk_meta WHERE id = $1`, [id]);
+      await metaMap(true); res.json({ ok: true, data: d });
+    } catch (e) { next(e); }
+  });
   admin.get("/lectures", async (req, res, next) => {
     try { const { rows } = await q(`SELECT l.id, l.user_id, l.data, l.mod, l.status, l.created_at, l.decided_at, u.name, u.email FROM app_lectures l LEFT JOIN app_users u ON u.id = l.user_id ORDER BY (l.status = 'pending') DESC, l.created_at DESC LIMIT 500`); res.json({ lectures: rows }); } catch (e) { next(e); }
   });

@@ -392,6 +392,25 @@ a.daysrow.gold{background:color-mix(in srgb,var(--gold) 12%,var(--surf));border:
 .ldoc{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--ol50)}.ldi{flex:none;width:44px;height:44px;border-radius:12px;background:var(--surf);color:var(--ol800);display:flex;align-items:center;justify-content:center}
 .ldt{display:block;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.limg{display:block;width:100%;max-height:70vh;object-fit:contain;border-radius:14px;background:var(--ol50);min-height:120px}
 a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+/* ---- Dec 23 2026: the talks feed: pictures, subcategory chips, the filter, playlists ---- */
+.tsubs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tsubs::-webkit-scrollbar{display:none}.tsubs .chip{flex:none;white-space:nowrap}
+#l-bar .chip{display:inline-flex;align-items:center;gap:5px;flex:none}#l-bar .sp .chip{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+@media (min-width:700px){.tgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px 16px}}
+.tcard{display:flex;flex-direction:column;gap:9px;min-width:0}
+.tth{position:relative;display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,var(--ol100),var(--ol50));border:1px solid var(--line);color:var(--ol800);text-decoration:none}
+.tth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ttile{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 12px 26px;text-align:center;font-size:13px;font-weight:600;overflow:hidden}.ttile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbadge,.tdur{position:absolute;bottom:8px;display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:7px;background:rgba(18,24,21,.8);color:#fff;font-size:12px;font-weight:600;line-height:1.2}.tbadge{left:8px}.tdur{right:8px}
+.tprog{position:absolute;left:0;bottom:0;height:3px;background:var(--gold)}
+.ttitle{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:16.5px;line-height:1.3;color:var(--ink);text-decoration:none}
+.tmeta{font-size:13px;line-height:1.4;color:var(--muted);margin-top:3px}
+.tsum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.4;color:var(--body);margin-top:4px}
+.tact{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.tact .mini{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px}.tact .mini.on{background:var(--ol100);border-color:transparent}
+.tmini{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.tmini .tth{flex:none;width:112px;border-radius:10px}.tmini .tbadge{display:none}.tmini .ttile{padding:6px;font-size:11px}.tmini .ttile svg{width:20px;height:20px}.tmini .tdur{bottom:4px;right:4px;font-size:11px;padding:2px 5px}
+#v-talks .tmini:first-of-type,#pl-items .tmini:first-child{border-top:0}
+.tfp{display:flex;flex-direction:column;gap:14px}
+@media (max-width:420px){.tmini .tth{width:96px}}
 /* the Sound Heart: the book's two pictures, the chamber rows and the lessons' tables */
 .shfig{margin:6px 0;display:flex;flex-direction:column;gap:8px}.shfig img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff}.shfig figcaption{font-size:14px;line-height:1.45;color:var(--muted)}.shfig figcaption b{color:var(--ink)}
 #sh-pic-chambers img{max-width:520px;margin:0 auto}
@@ -480,6 +499,8 @@ const IC = {
   back: '<path d="M15 5l-7 7 7 7"/>', send: '<path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   mic: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v2.5"/>', lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/>',
   lecture: '<rect x="3" y="4.5" width="18" height="12.5" rx="2.5"/><path d="M10 8.3v4.9l4.3-2.45z"/><path d="M8 20.5h8M12 17v3.5"/>',
+  grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
+  rows: '<path d="M4 6.5h16M4 12h16M4 17.5h16"/>', filter: '<path d="M4 6.5h16M7 12h10M10 17.5h4"/>',
   file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
   play: '<path d="M8 5.5v13l11-6.5z"/>', stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>', chev: '<path d="M9 5l7 7-7 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>'
 };
@@ -767,6 +788,7 @@ function page(r) {
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
   if (r === "book") return ["Entrusted", "", "Entrusted", viewBook()];
   if (r === "listen" || r.startsWith("listen-")) return ["Entrusted", "", "Entrusted", viewBook()];
+  if (r.startsWith("lectures-list-")) return ["Playlist", "#lectures-my", "Talks", viewPlaylist(r.slice(14))];
   if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) return ["Talks", "", "Talks", viewLectures(r)];
   if (r === "lecture-add" || r.startsWith("lecture-edit-")) return ["My talk", "#lectures-my", "Talks", viewLectureForm(r === "lecture-add" ? "" : r.slice(13))];
   if (r.startsWith("lecture-")) { const l = lecById(r.slice(8)); return [l ? "Talk" : "Talks", "#" + (l && l.mine ? "lectures-my" : l ? lecHome(l) : "lectures"), "Talks", viewLecture(r.slice(8))]; }

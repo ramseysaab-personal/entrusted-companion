@@ -95,6 +95,10 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
       <section class="card" id="booklist" style="grid-column:1/-1"><div class="row" style="justify-content:space-between"><p class="kick" style="margin:0">The book and e-book: members who raised a hand <span id="bl-n"></span></p><button class="btn" id="bl-copy" hidden>Copy the emails</button></div>
         <p class="muted small" style="margin:6px 0 10px">Members tap “Raise my hand for the Book and E-Book” on the Entrusted page to be told when the book is published. Write to them yourself when it is; the app sends nothing.</p>
         <div id="bllist"><p class="empty">Loading…</p></div></section>
+      <section class="card" id="talkmeta" style="grid-column:1/-1"><p class="kick">Talks · subcategory, audience and order <span id="tm-n"></span></p>
+        <p class="muted small" style="margin:0 0 8px">Every talk members can see: the master sheet’s list and the members’ talks you approved. The sheet stays the source. What you set here lies over it on the live app at once, with no rebuild: move a talk to another subcategory, mark who it is first for (a faith, or everyone), give it a number to put it at the head of its tab (1 comes first; no number keeps the sheet’s order), or take it off the lists. Clear a field and the sheet speaks again. To change a talk’s words, links or virtues, edit the sheet.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><select id="tm-mod" aria-label="Which tab" style="min-height:34px"><option value="faith">Faith</option><option value="thinkers">Great Thinkers</option><option value="health">Health</option><option value="other">Other</option></select><input id="tm-q" placeholder="Find by title or speaker" style="min-height:34px;flex:1;min-width:160px"><label class="small"><input type="checkbox" id="tm-ch"> Only the ones I changed</label></div>
+        <datalist id="tm-subs"></datalist><div id="tmlist"><p class="empty">Loading…</p></div></section>
       <section class="card" id="lectures" style="grid-column:1/-1"><p class="kick">Talks members asked to share <span id="lc-n"></span></p>
         <p class="muted small" style="margin:0 0 8px">A member's own talk (a video or a link) is theirs alone until they ask to share it. Nothing here reaches other members until you approve it. You can edit its words, move it between Faith, Great Thinkers, Health and Other, decline it or delete it. The Companion never watches a video: that reading comes from the title and the member's note. For a link it reads the opening of the page when it can be opened; each row says which. Open it yourself before approving. A file a member uploaded is never sent here: it stays theirs.</p>
         <div id="lclist"><p class="empty">Loading…</p></div></section>
@@ -122,7 +126,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
       <section class="card" id="detail"><p class="empty">Choose a person to see their journal and conversations.</p></section></main>`;
     let t; $("#q").oninput = () => { clearTimeout(t); t = setTimeout(loadUsers, 250); };
     $("#actdays").onchange = loadActivity;
-    loadStats(); loadUsers(); loadFeedback(); loadActivity(); loadNews(); loadCharity(); loadCenters(); loadBookList(); loadLectures();
+    loadStats(); loadUsers(); loadFeedback(); loadActivity(); loadNews(); loadCharity(); loadCenters(); loadBookList(); loadLectures(); loadTalkMeta();
     loadTafsir(); tfList(); $("#tf-sync").onclick = tfSync; $("#tf-rev-add").onclick = tfRevAdd; let tft; $("#tf-filters").oninput = () => { clearTimeout(tft); tft = setTimeout(() => { tfPage = 0; tfList(); }, 300); };
     $("#nw-send").onclick = saveNews; $("#nw-clear").onclick = () => editNews(null);
     $("#ch-go").onclick = searchCharity; $("#ch-q").onkeydown = ev => { if (ev.key === "Enter") searchCharity(); };
@@ -145,10 +149,47 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
       if (b.dataset.nw === "del") { if (!confirm(`Delete “${x.title}”? Members will no longer see it.`)) return; await api("DELETE", "/api/admin/news/" + x.id); }
       loadNews(); });
   }
+  /* ---------- every talk of the shared list: the admins' subcategory, audience, order, and off the lists (Dec 23 2026) ---------- */
+  let TM = { cat: null, meta: {}, opened: {} };
+  const TM_AUD = { muslim: "Muslim", christian: "Christian", jewish: "Jewish", all: "Universal" };
+  async function loadTalkMeta() {
+    try {
+      if (!TM.cat) TM.cat = (await (await fetch("/data/lectures.json")).json()).list || [];
+      const j = await api("GET", "/api/admin/talks/meta"); TM.meta = j.meta || {}; TM.opened = j.opened || {};
+    } catch (e) { $("#tmlist").innerHTML = `<p class="empty">Couldn’t load the talks.</p>`; return; }
+    $("#tm-mod").onchange = drawTalkMeta; $("#tm-q").oninput = drawTalkMeta; $("#tm-ch").onchange = drawTalkMeta; drawTalkMeta();
+  }
+  function tmAll() { /* the sheet's talks, then the members' talks an admin approved */
+    const shared = LC.filter(x => x.status === "approved").map(x => ({ id: x.id, title: (x.data || {}).title || "", by: [(x.data || {}).by || "a member"], mod: x.mod || "faith", sub: "Added by a member", aud: "all", member: true }));
+    return [...(TM.cat || []), ...shared];
+  }
+  function drawTalkMeta() {
+    const mod = $("#tm-mod").value, qq = ($("#tm-q").value || "").toLowerCase(), only = $("#tm-ch").checked, all = tmAll();
+    const subs = [...new Set(all.filter(l => l.mod === mod).flatMap(l => [l.sub, (TM.meta[l.id] || {}).sub]).filter(Boolean))].sort();
+    $("#tm-subs").innerHTML = subs.map(x => `<option value="${esc(x)}">`).join("");
+    const rows = all.filter(l => l.mod === mod && (!qq || (l.title + " " + (l.by || []).join(" ")).toLowerCase().includes(qq)) && (!only || TM.meta[l.id]))
+      .sort((a, b) => (((TM.meta[a.id] || {}).ord || 9e9) - ((TM.meta[b.id] || {}).ord || 9e9)));
+    $("#tm-n").textContent = `· ${Object.keys(TM.meta).length} changed · ${all.length} in all`;
+    $("#tmlist").innerHTML = rows.length ? `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr class="small" style="text-align:left"><th style="padding:4px 6px">Talk</th><th style="padding:4px 6px">Subcategory</th><th style="padding:4px 6px">First for</th><th style="padding:4px 6px">Order</th><th style="padding:4px 6px">Off the lists</th><th style="padding:4px 6px">Opened by</th></tr></thead><tbody>${rows.map(l => { const m = TM.meta[l.id] || {};
+      return `<tr data-tm="${esc(l.id)}" style="border-top:1px solid var(--line,#ddd);${m.hide ? "opacity:.55" : ""}"><td style="padding:6px;min-width:220px"><b>${esc(l.title)}</b><br><span class="muted small">${esc(l.id)} · ${esc((l.by || []).join(", "))}${l.member ? " · added by a member" : ""}</span></td>
+        <td style="padding:6px"><input data-tmf="sub" list="tm-subs" value="${esc(m.sub || "")}" placeholder="${esc(l.sub || "")}" maxlength="60" style="min-height:32px;width:200px" aria-label="Subcategory for ${esc(l.title)}"></td>
+        <td style="padding:6px"><select data-tmf="aud" style="min-height:32px" aria-label="Who ${esc(l.title)} is first for"><option value="">Sheet: ${esc(TM_AUD[l.aud || "all"])}</option>${Object.entries(TM_AUD).map(([k, v]) => `<option value="${k}"${m.aud === k ? " selected" : ""}>${v}</option>`).join("")}</select></td>
+        <td style="padding:6px"><input data-tmf="ord" type="number" min="1" max="9999" value="${m.ord || ""}" placeholder="sheet" style="min-height:32px;width:76px" aria-label="Order for ${esc(l.title)}"></td>
+        <td style="padding:6px"><label class="small"><input data-tmf="hide" type="checkbox"${m.hide ? " checked" : ""}> Hide</label></td>
+        <td style="padding:6px" class="small muted">${TM.opened[l.id] || 0} <span data-tms></span></td></tr>`; }).join("")}</tbody></table></div>` : `<p class="empty">No talk here matches.</p>`;
+    document.querySelectorAll("#tmlist [data-tmf]").forEach(el => el.onchange = async () => {
+      const tr = el.closest("[data-tm]"), id = tr.dataset.tm, g = k => tr.querySelector(`[data-tmf="${k}"]`), say = tr.querySelector("[data-tms]");
+      try { const j = await api("POST", "/api/admin/talks/meta/" + encodeURIComponent(id), { sub: g("sub").value, aud: g("aud").value, ord: g("ord").value, hide: g("hide").checked });
+        if (j.data && Object.keys(j.data).length) TM.meta[id] = j.data; else delete TM.meta[id];
+        say.textContent = "· saved"; tr.style.opacity = j.data && j.data.hide ? ".55" : ""; $("#tm-n").textContent = `· ${Object.keys(TM.meta).length} changed · ${tmAll().length} in all`; setTimeout(() => { say.textContent = ""; }, 2500);
+      } catch (e) { say.textContent = "· not saved"; }
+    });
+  }
   /* ---------- lectures members asked to share ---------- */
   let LC = [], lcEdit = "";
   async function loadLectures() {
     try { const j = await api("GET", "/api/admin/lectures"); LC = j.lectures || []; } catch (e) { $("#lclist").innerHTML = `<p class="empty">Couldn’t load the talks.</p>`; return; }
+    if (TM.cat) drawTalkMeta();
     const wait = LC.filter(x => x.status === "pending").length; $("#lc-n").textContent = LC.length ? `· ${wait} waiting · ${LC.length} in all` : "";
     const word = { pending: "Waiting for review", approved: "Shared with everyone", declined: "Declined" }, MODN = { faith: "Faith", thinkers: "Great Thinkers", health: "Health", other: "Other" };
     const basis = a => { const s = a.src; return s && s.how && s.how !== "name" ? `Read from the opening of the ${s.how === "page" ? "page" : s.how === "pdf" ? "PDF" : "document"} (${s.words || 0} words${s.cut ? ", not the rest" : ""}).` : "Read from the name and the member's note only; the Companion did not open or watch it."; };

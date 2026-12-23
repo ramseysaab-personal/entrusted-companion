@@ -3,7 +3,8 @@
 var seg = (items, cur, cls) => `<nav class="seg${cls ? " " + cls : ""}" aria-label="Sections">${items.map(([h, l]) => `<a href="#${h}"${h === cur ? ' aria-current="page"' : ""}>${esc(l)}</a>`).join("")}</nav>`;
 /* The Entrusted module holds four tabs since Dec 22 2026 (Ramsey: "Study Guide, Seven Truths, Virtues, Diseases"): the book's
    study guide and audiobook, the Seven Truths, the forty virtues and the forty diseases of the heart. Virtues left the bottom bar. */
-var BOOK_SEG = cur => seg([["book", "Study Guide"], ["truths", "Seven Truths"], ["virtues", "Virtues"], ["diseases", "Diseases"]], cur, "ap4");
+/* Dec 23 2026: the tab reads "Truths" ("it starts to feel jumbled" at a larger type size); the page itself names them the Seven Universal Truths. */
+var BOOK_SEG = cur => seg([["book", "Study Guide"], ["truths", "Truths"], ["virtues", "Virtues"], ["diseases", "Diseases"]], cur, "ap4");
 var QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read/Listen"], ["quran-my", "My Qur’an"]], cur);
 var studyBySurah = n => KB && KB.study.find(x => x.surah === n);
 var firstSentences = (t, n = 2) => (String(t || "").match(/[^.!?]+[.!?]+["”’)]*\s*/g) || [t]).slice(0, n).join("").trim();

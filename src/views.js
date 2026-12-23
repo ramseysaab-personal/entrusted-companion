@@ -292,6 +292,7 @@ function viewVirtue(v) {
   </article>` : ""}
   ${typeof virtueConnect === "function" ? virtueConnect(v) : ""}
   ${typeof virtueDiseases === "function" ? virtueDiseases(v) : ""}
+  ${typeof tfVirtueTalks === "function" ? tfVirtueTalks(v.n) : ""}
   ${typeof virtueRefs === "function" ? virtueRefs(v) : ""}
   ${virtueExtras(v)}
   ${(() => { const cs = (v.watch || []).map(w => ({ ...CHAP[w.n], sec: w.sec, q: w.q })).filter(c => c.n && ytLink(c.day, c.start)); return cs.length ? `<article class="card" style="display:flex;flex-direction:column;gap:4px"><p class="kick">Watch for it in the book</p>
@@ -313,11 +314,12 @@ const DECL_MEANS = `<div class="soft fcol" style="gap:8px"><p class="kick" style
 function viewTruths() {
   const start = new Date(new Date().getFullYear(), 0, 0); const doy = Math.floor((Date.now() - start) / 864e5); const t = TRUTHS[doy % 7];
   const signed = S.profile.signed;
-  return `${BOOK_SEG("truths")}<article class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick">Today’s truth · ${t.number} of 7</p>
+  return `${BOOK_SEG("truths")}<article class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick" id="truths-name">The Seven Universal Truths of Entrusted Living</p><p class="muted small" style="margin-top:-6px">Today’s truth · ${t.number} of 7</p>
   <p class="serif" style="font-size:28px;line-height:1.15;color:var(--ink)">${esc(t.title)}.</p><p class="muted">${esc(t.subtitle)}</p>
   <div class="row"><a class="btn sec sp" href="#truth-${t.number}">Learn this truth</a><button class="btn sec sp" data-act="writeprompt" data-p="${esc(t.title)}: where did I live this today, and where did I drift?">Reflect on it</button></div></article>
   ${typeof truthsRecCard === "function" ? truthsRecCard() : ""}
-  <section class="card"><h2 style="margin-bottom:4px">The Seven Truths of Entrusted Living</h2>
+  <section class="card"><h2 style="margin-bottom:4px">The Seven Universal Truths of Entrusted Living</h2>
+  <p class="muted small" style="margin-bottom:6px">Universal because they are offered to every reader, whatever your faith.</p>
   ${TRUTHS.map(x => `<a class="truth tl2" href="#truth-${x.number}"><span class="num">${x.number}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.title)}</span><span class="muted small">${esc(x.subtitle)}</span></span>${svg("chev", 16)}</a>`).join("")}</section>
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>The Entrusted Living Declaration</h2>
   ${signed ? `<p>You signed the Declaration on <b>${esc(new Date(signed).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }))}</b>. Return to it whenever you need to remember.</p>` : `<p class="muted">Read it slowly. Sign it when you can honestly affirm it. It stays private to you.</p>`}

@@ -31,7 +31,7 @@ LOC = {"lat": 42.31, "lng": -83.48, "name": "Canton Township", "admin1": "Michig
 async def run(b, name, vp):
     user = f"{name}55@example.com"; other = f"{name}55b@example.com"; admin = "admin@example.com"; phone = vp["width"] < 500
     prof = lambda u=None: api(u or user, "GET", "/api/docs/profile/me").get("data", {})
-    base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "qfHide": 1, "qidAsk": {"no": 1}}
+    base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "qfHide": 1, "qidAsk": {"no": 1}, "lview": "list"}   # these checks were written for the plain list; the pictures are in shot56.py
     for u in (user, other):
         api(u, "PUT", "/api/docs/profile/me", {"data": base})
         for d in api(u, "GET", "/api/docs/entries")["docs"]: api(u, "DELETE", "/api/docs/entries/" + d["id"])
@@ -74,7 +74,7 @@ async def run(b, name, vp):
     await go("#lecture-L119", 1500); L = BYID["L119"]; t = await J(V)
     check(name, "7 a web page is shown as a card with what it is and where it lives, not a player", await J("!!document.querySelector('#l-doc')") and not await J("!!document.querySelector('#l-head [data-act=vid-play], #l-head .lplayer')") and "Web page" in await J(Q("#l-doc")) and "heart.org" in await J(Q("#l-doc")), await J(Q("#l-head")))
     a = await J("(a=>({h:a.href,t:a.target,r:a.rel,x:a.innerText.trim()}))(document.querySelector('#l-open'))"); check(name, "7 Open and read goes to the sheet's address, in a new tab", a == {"h": SHEET["L119"]["Resource URL"], "t": "_blank", "r": "noopener", "x": "Open and read"}, a)
-    check(name, "7 its kicker, length and words are the sheet's", "HEALTH · ARTICLE" in t.upper() and "HEALTH · HEALTH" not in t.upper() and "American Heart Association · 5 min read" in t and all(x in t for x in [L["when"], L["sum"], L["link"], L["practice"]]), t[:300])
+    check(name, "7 its kicker, length and words are the sheet's", "HEALTH · FOOD AND NUTRITION · ARTICLE" in t.upper() and "HEALTH · HEALTH" not in t.upper() and "American Heart Association · 5 min read" in t and all(x in t for x in [L["when"], L["sum"], L["link"], L["practice"]]), t[:300])
     check(name, "7 it still has verses, virtues, the heart, reflection and the listing", await J("['#l-quran','#l-live','#l-heart','#l-reflect','#l-about'].every(s=>!!document.querySelector(s))") and "The author may not cite them." in await J(Q("#l-quran")))
     await pg.wait_for_timeout(600); p = prof(); check(name, "10 opening a page makes it the place to pick up, and puts it in Recently opened", (p.get("lplace") or {}).get("id") == "L119" and "L119" in (p.get("lpos") or {}), p.get("lplace"))
     await wide("a page talk"); await shot("doc", full=True)
@@ -94,7 +94,7 @@ async def run(b, name, vp):
     p = prof(); now = await J("Date.now()"); p["lpos"] = {**(p.get("lpos") or {}), "L005": {"t": 300, "at": now - 3600000}}; p["marks"] = [{"r": "lecture-L041", "kind": "lectures", "label": "The Power of Vulnerability · Brené Brown", "at": now - 5000}]
     await pg.goto("about:blank"); await pg.wait_for_timeout(300); api(user, "PUT", "/api/docs/profile/me", {"data": p}); await reload("lectures-my")
     secs = await J("[...document.querySelectorAll('#view > section')].map(s=>s.id+'|'+s.querySelector('.kick').innerText.replace(/ · \\d+$/,''))")
-    check(name, "2/6/10 My Talks: saved talks, Recently opened, chats, Talks I added", [x.upper() for x in secs if x.startswith("myl-")] == ["MYL-SAVED|MY BOOKMARKS AND SAVED TALKS", "MYL-RECENT|RECENTLY OPENED", "MYL-CHATS|MY CHATS, NOTES AND REFLECTIONS", "MYL-MINE|TALKS I ADDED"], secs)
+    check(name, "2/6/10 My Talks: saved talks, Recently opened, chats, Talks I added", [x.upper() for x in secs if x.startswith("myl-")] == ["MYL-SAVED|MY BOOKMARKS AND SAVED TALKS", "MYL-LISTS|MY PLAYLISTS", "MYL-RECENT|RECENTLY OPENED", "MYL-CHATS|MY CHATS, NOTES AND REFLECTIONS", "MYL-MINE|TALKS I ADDED"], secs)
     order = await J("[...document.querySelectorAll('#view > *')].map(e=>e.id||e.tagName).filter(x=>/l-addrow|l-search|myl-saved/.test(x))"); check(name, "8/9 My Talks has + Add a talk and its own search box, above the lists", order == ["l-addrow", "l-search", "myl-saved"] and await J("document.querySelector('#l-q').placeholder") == "Search my talks", order)
     t = await J(Q("#myl-recent")); check(name, "10 Recently opened holds a page that was opened and a recording that was played", "What Is the Mediterranean Diet?" in t and "Beyond Burnout" in t and "at 5:00" in t, t)
     t = await J(Q("#myl-chats")); check(name, "11 what was written while reading is kept under My chats", "Olive oil instead of butter" in t, t)

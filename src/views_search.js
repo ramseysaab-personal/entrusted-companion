@@ -93,7 +93,7 @@ async function searchLocal(q, extra) {
     res.virtues.sort((a, b) => (!!a.rel - !!b.rel) || b.s - a.s);
   } else if (typeof disLoad === "function") disLoad();
   /* the Talks module: the shared list and the member's own, by title, speaker, topic, summary and linked virtues */
-  if (typeof LEC !== "undefined" && LEC) { const hid = lecHid(); srank(lecAll().filter(l => !hid[l.id]), Q, lecText, 12).forEach(x => res.lectures.push({ l: x.it, s: x.s, rel: x.rel })); }
+  if (typeof LEC !== "undefined" && LEC) { const hid = lecHid(); srank(lecAll().filter(l => !hid[l.id] && !l.off), Q, lecText, 12).forEach(x => res.lectures.push({ l: x.it, s: x.s, rel: x.rel })); }
   else if (typeof lecLoad === "function") lecLoad();
   /* the glossary: the term itself first, then its definition */
   const fq = fold(q).trim(), wb = new RegExp("(^|[^a-z0-9])" + fq.replace(/[^a-z0-9 ]/g, ""));

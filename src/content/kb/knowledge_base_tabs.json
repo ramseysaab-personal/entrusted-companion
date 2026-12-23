@@ -33337,7 +33337,9 @@
    "Access type",
    "Open method",
    "Page count",
-   "Estimated reading minutes"
+   "Estimated reading minutes",
+   "Subcategory",
+   "Audience"
   ],
   [
    "L001",
@@ -33392,7 +33394,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Islamic psychology",
+   "Muslim"
   ],
   [
    "L002",
@@ -33447,7 +33453,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Islamic psychology",
+   "Muslim"
   ],
   [
    "L003",
@@ -33502,7 +33512,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Islamic psychology",
+   "Muslim"
   ],
   [
    "L004",
@@ -33557,7 +33571,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Islamic psychology",
+   "Muslim"
   ],
   [
    "L005",
@@ -33612,7 +33630,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Trust, patience and hardship",
+   "Muslim"
   ],
   [
    "L006",
@@ -33667,7 +33689,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "The heart and its purification",
+   "Muslim"
   ],
   [
    "L007",
@@ -33722,7 +33748,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Love, family and community",
+   "Muslim"
   ],
   [
    "L008",
@@ -33777,7 +33807,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Trust, patience and hardship",
+   "Muslim"
   ],
   [
    "L009",
@@ -33832,7 +33866,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Trust, patience and hardship",
+   "Muslim"
   ],
   [
    "L010",
@@ -33887,7 +33925,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Trust, patience and hardship",
+   "Muslim"
   ],
   [
    "L011",
@@ -33942,7 +33984,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Trust, patience and hardship",
+   "Muslim"
   ],
   [
    "L012",
@@ -33997,7 +34043,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Sincerity and approval",
+   "Muslim"
   ],
   [
    "L013",
@@ -34052,7 +34102,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and conduct",
+   "Muslim"
   ],
   [
    "L014",
@@ -34107,7 +34161,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and conduct",
+   "Muslim"
   ],
   [
    "L015",
@@ -34162,7 +34220,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and conduct",
+   "Muslim"
   ],
   [
    "L016",
@@ -34217,7 +34279,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and conduct",
+   "Muslim"
   ],
   [
    "L017",
@@ -34272,7 +34338,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Forgiveness and return",
+   "Muslim"
   ],
   [
    "L018",
@@ -34327,7 +34397,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Love, family and community",
+   "Muslim"
   ],
   [
    "L019",
@@ -34382,7 +34456,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and conduct",
+   "Muslim"
   ],
   [
    "L020",
@@ -34437,7 +34515,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and conduct",
+   "Muslim"
   ],
   [
    "L021",
@@ -34492,7 +34574,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "The heart and its purification",
+   "Muslim"
   ],
   [
    "L022",
@@ -34547,7 +34633,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and conduct",
+   "Muslim"
   ],
   [
    "L023",
@@ -34602,7 +34692,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Forgiveness and return",
+   "Muslim"
   ],
   [
    "L024",
@@ -34657,7 +34751,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and conduct",
+   "Muslim"
   ],
   [
    "L025",
@@ -34712,7 +34810,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and conduct",
+   "Muslim"
   ],
   [
    "L026",
@@ -34767,7 +34869,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and conduct",
+   "Muslim"
   ],
   [
    "L027",
@@ -34822,7 +34928,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and conduct",
+   "Muslim"
   ],
   [
    "L028",
@@ -34877,7 +34987,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "The heart and its purification",
+   "Muslim"
   ],
   [
    "L029",
@@ -34932,7 +35046,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Sincerity and approval",
+   "Muslim"
   ],
   [
    "L030",
@@ -34987,7 +35105,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "The heart and its purification",
+   "Muslim"
   ],
   [
    "L031",
@@ -35042,7 +35164,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Trust, patience and hardship",
+   "Muslim"
   ],
   [
    "L032",
@@ -35097,7 +35223,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Trust, patience and hardship",
+   "Muslim"
   ],
   [
    "L033",
@@ -35152,7 +35282,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Forgiveness and return",
+   "Muslim"
   ],
   [
    "L034",
@@ -35207,7 +35341,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Islamic psychology",
+   "Muslim"
   ],
   [
    "L035",
@@ -35262,7 +35400,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Trust, patience and hardship",
+   "Muslim"
   ],
   [
    "L036",
@@ -35317,7 +35459,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Islamic psychology",
+   "Muslim"
   ],
   [
    "L037",
@@ -35372,7 +35518,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Psychology and mental health",
+   "Universal"
   ],
   [
    "L038",
@@ -35427,7 +35577,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Psychology and mental health",
+   "Universal"
   ],
   [
    "L039",
@@ -35482,7 +35636,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Psychology and mental health",
+   "Universal"
   ],
   [
    "L040",
@@ -35537,7 +35695,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Psychology and mental health",
+   "Universal"
   ],
   [
    "L041",
@@ -35592,7 +35754,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Psychology and mental health",
+   "Universal"
   ],
   [
    "L042",
@@ -35647,7 +35813,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Psychology and mental health",
+   "Universal"
   ],
   [
    "L043",
@@ -35702,7 +35872,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Psychology and mental health",
+   "Universal"
   ],
   [
    "L044",
@@ -35757,7 +35931,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Psychology and mental health",
+   "Universal"
   ],
   [
    "L045",
@@ -35812,7 +35990,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Psychology and mental health",
+   "Universal"
   ],
   [
    "L046",
@@ -35867,7 +36049,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Psychology and mental health",
+   "Universal"
   ],
   [
    "L047",
@@ -35922,7 +36108,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Psychology and mental health",
+   "Universal"
   ],
   [
    "L048",
@@ -35977,7 +36167,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Psychology and mental health",
+   "Universal"
   ],
   [
    "L049",
@@ -36032,7 +36226,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Psychology and mental health",
+   "Universal"
   ],
   [
    "L050",
@@ -36087,7 +36285,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Wisdom across faiths",
+   "Universal"
   ],
   [
    "L051",
@@ -36142,7 +36344,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "The heart and its purification",
+   "Muslim"
   ],
   [
    "L052",
@@ -36197,7 +36403,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "The heart and its purification",
+   "Muslim"
   ],
   [
    "L053",
@@ -36252,7 +36462,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Trust, patience and hardship",
+   "Muslim"
   ],
   [
    "L054",
@@ -36307,7 +36521,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Forgiveness and return",
+   "Muslim"
   ],
   [
    "L055",
@@ -36362,7 +36580,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "The heart and its purification",
+   "Muslim"
   ],
   [
    "L056",
@@ -36417,7 +36639,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Love, family and community",
+   "Muslim"
   ],
   [
    "L057",
@@ -36472,7 +36698,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Love, family and community",
+   "Muslim"
   ],
   [
    "L058",
@@ -36527,7 +36757,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Sincerity and approval",
+   "Muslim"
   ],
   [
    "L059",
@@ -36582,7 +36816,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "The heart and its purification",
+   "Muslim"
   ],
   [
    "L060",
@@ -36637,7 +36875,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Trust, patience and hardship",
+   "Muslim"
   ],
   [
    "L061",
@@ -36692,7 +36934,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Love, family and community",
+   "Muslim"
   ],
   [
    "L062",
@@ -36747,7 +36993,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Forgiveness and return",
+   "Muslim"
   ],
   [
    "L063",
@@ -36802,7 +37052,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Trust, patience and hardship",
+   "Muslim"
   ],
   [
    "L064",
@@ -36857,7 +37111,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Love, family and community",
+   "Muslim"
   ],
   [
    "L065",
@@ -36912,7 +37170,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Food and nutrition",
+   "Universal"
   ],
   [
    "L066",
@@ -36967,7 +37229,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Movement and exercise",
+   "Universal"
   ],
   [
    "L067",
@@ -37022,7 +37288,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Movement and exercise",
+   "Universal"
   ],
   [
    "L068",
@@ -37077,7 +37347,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Food and nutrition",
+   "Universal"
   ],
   [
    "L069",
@@ -37132,7 +37406,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Food and nutrition",
+   "Universal"
   ],
   [
    "L070",
@@ -37187,7 +37465,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Food and nutrition",
+   "Universal"
   ],
   [
    "L071",
@@ -37242,7 +37524,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Sleep and rest",
+   "Universal"
   ],
   [
    "L072",
@@ -37297,7 +37583,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Time outdoors",
+   "Universal"
   ],
   [
    "L073",
@@ -37352,7 +37642,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Movement and exercise",
+   "Universal"
   ],
   [
    "L074",
@@ -37407,7 +37701,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Movement and exercise",
+   "Universal"
   ],
   [
    "L075",
@@ -37462,7 +37760,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Time outdoors",
+   "Universal"
   ],
   [
    "L076",
@@ -37517,7 +37819,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Sleep and rest",
+   "Universal"
   ],
   [
    "L077",
@@ -37572,7 +37878,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Stress and well-being",
+   "Universal"
   ],
   [
    "L078",
@@ -37627,7 +37937,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Stress and well-being",
+   "Universal"
   ],
   [
    "L079",
@@ -37682,7 +37996,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Stress and well-being",
+   "Universal"
   ],
   [
    "L080",
@@ -37737,7 +38055,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Movement and exercise",
+   "Universal"
   ],
   [
    "L081",
@@ -37792,7 +38114,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Movement and exercise",
+   "Universal"
   ],
   [
    "L082",
@@ -37847,7 +38173,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Stress and well-being",
+   "Universal"
   ],
   [
    "L083",
@@ -37902,7 +38232,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Stress and well-being",
+   "Universal"
   ],
   [
    "L084",
@@ -37957,7 +38291,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Movement and exercise",
+   "Universal"
   ],
   [
    "L085",
@@ -38012,7 +38350,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Habits and productivity",
+   "Universal"
   ],
   [
    "L086",
@@ -38067,7 +38409,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Habits and productivity",
+   "Universal"
   ],
   [
    "L087",
@@ -38122,7 +38468,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Habits and productivity",
+   "Universal"
   ],
   [
    "L088",
@@ -38177,7 +38527,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Habits and productivity",
+   "Universal"
   ],
   [
    "L089",
@@ -38232,7 +38586,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Philosophy",
+   "Universal"
   ],
   [
    "L090",
@@ -38287,7 +38645,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Philosophy",
+   "Universal"
   ],
   [
    "L091",
@@ -38342,7 +38704,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Philosophy",
+   "Universal"
   ],
   [
    "L092",
@@ -38397,7 +38763,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Philosophy",
+   "Universal"
   ],
   [
    "L093",
@@ -38452,7 +38822,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Philosophy",
+   "Universal"
   ],
   [
    "L094",
@@ -38507,7 +38881,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Philosophy",
+   "Universal"
   ],
   [
    "L095",
@@ -38562,7 +38940,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Philosophy",
+   "Universal"
   ],
   [
    "L096",
@@ -38617,7 +38999,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Literature and character",
+   "Universal"
   ],
   [
    "L097",
@@ -38672,7 +39058,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Philosophy",
+   "Universal"
   ],
   [
    "L098",
@@ -38727,7 +39117,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "History and biography",
+   "Universal"
   ],
   [
    "L099",
@@ -38782,7 +39176,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Philosophy",
+   "Universal"
   ],
   [
    "L100",
@@ -38837,7 +39235,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and purpose",
+   "Universal"
   ],
   [
    "L101",
@@ -38892,7 +39294,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and purpose",
+   "Universal"
   ],
   [
    "L102",
@@ -38947,7 +39353,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and purpose",
+   "Universal"
   ],
   [
    "L103",
@@ -39002,7 +39412,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Habits and productivity",
+   "Universal"
   ],
   [
    "L104",
@@ -39057,7 +39471,11 @@
    "",
    "",
    "Free",
-   "YouTube player"
+   "YouTube player",
+   "",
+   "",
+   "Character and purpose",
+   "Universal"
   ],
   [
    "L105",
@@ -39112,7 +39530,11 @@
    "",
    "HTML",
    "Free",
-   "External link"
+   "External link",
+   "",
+   "",
+   "Qur’an, prayer and study",
+   "Muslim"
   ],
   [
    "L106",
@@ -39167,7 +39589,11 @@
    "",
    "HTML",
    "Free",
-   "External link"
+   "External link",
+   "",
+   "",
+   "Qur’an, prayer and study",
+   "Muslim"
   ],
   [
    "L107",
@@ -39222,7 +39648,11 @@
    "",
    "HTML",
    "Free",
-   "External link"
+   "External link",
+   "",
+   "",
+   "Qur’an, prayer and study",
+   "Muslim"
   ],
   [
    "L108",
@@ -39278,7 +39708,10 @@
    "PDF",
    "Free",
    "External link",
-   "29"
+   "29",
+   "",
+   "Character and conduct",
+   "Muslim"
   ],
   [
    "L109",
@@ -39333,7 +39766,11 @@
    "",
    "HTML",
    "Free",
-   "External link"
+   "External link",
+   "",
+   "",
+   "Character and conduct",
+   "Muslim"
   ],
   [
    "L110",
@@ -39389,7 +39826,10 @@
    "PDF",
    "Free",
    "External link",
-   "24"
+   "24",
+   "",
+   "Islamic psychology",
+   "Muslim"
   ],
   [
    "L111",
@@ -39446,7 +39886,9 @@
    "Free",
    "External link",
    "",
-   "12"
+   "12",
+   "Habits and productivity",
+   "Universal"
   ],
   [
    "L112",
@@ -39501,7 +39943,11 @@
    "https://brenebrown.com/wp-content/uploads/2022/01/22_0120-Values-Document-BBbrandedUU.pdf",
    "PDF",
    "Free",
-   "External link"
+   "External link",
+   "",
+   "",
+   "Character and purpose",
+   "Universal"
   ],
   [
    "L113",
@@ -39556,7 +40002,11 @@
    "https://www.gutenberg.org/ebooks/2680.epub3.images",
    "EPUB",
    "Free",
-   "External link"
+   "External link",
+   "",
+   "",
+   "Philosophy",
+   "Universal"
   ],
   [
    "L114",
@@ -39611,7 +40061,11 @@
    "",
    "HTML",
    "Free",
-   "External link"
+   "External link",
+   "",
+   "",
+   "Philosophy",
+   "Universal"
   ],
   [
    "L115",
@@ -39666,7 +40120,11 @@
    "https://www.gutenberg.org/ebooks/148.epub3.images",
    "EPUB",
    "Free",
-   "External link"
+   "External link",
+   "",
+   "",
+   "History and biography",
+   "Universal"
   ],
   [
    "L116",
@@ -39721,7 +40179,11 @@
    "",
    "HTML",
    "Free",
-   "External link"
+   "External link",
+   "",
+   "",
+   "Literature and character",
+   "Universal"
   ],
   [
    "L117",
@@ -39778,7 +40240,9 @@
    "Free",
    "External link",
    "",
-   "3"
+   "3",
+   "Philosophy",
+   "Universal"
   ],
   [
    "L118",
@@ -39835,7 +40299,9 @@
    "Free",
    "External link",
    "",
-   "5"
+   "5",
+   "Habits and productivity",
+   "Universal"
   ],
   [
    "L119",
@@ -39892,7 +40358,9 @@
    "Free",
    "External link",
    "",
-   "5"
+   "5",
+   "Food and nutrition",
+   "Universal"
   ],
   [
    "L120",
@@ -39949,7 +40417,9 @@
    "Free",
    "External link",
    "",
-   "5"
+   "5",
+   "Food and nutrition",
+   "Universal"
   ],
   [
    "L121",
@@ -40006,7 +40476,9 @@
    "Free",
    "External link",
    "",
-   "8"
+   "8",
+   "Movement and exercise",
+   "Universal"
   ],
   [
    "L122",
@@ -40063,7 +40535,9 @@
    "Free",
    "External link",
    "1",
-   "2"
+   "2",
+   "Movement and exercise",
+   "Universal"
   ],
   [
    "L123",
@@ -40119,7 +40593,10 @@
    "PDF",
    "Free",
    "External link",
-   "72"
+   "72",
+   "",
+   "Sleep and rest",
+   "Universal"
   ],
   [
    "L124",
@@ -40175,7 +40652,10 @@
    "PDF",
    "Free",
    "External link",
-   "132"
+   "132",
+   "",
+   "Stress and well-being",
+   "Universal"
   ],
   [
    "L125",
@@ -40232,7 +40712,9 @@
    "Free",
    "External link",
    "",
-   "15"
+   "15",
+   "Stress and well-being",
+   "Universal"
   ],
   [
    "L126",
@@ -40289,7 +40771,9 @@
    "Free",
    "External link",
    "",
-   "8"
+   "8",
+   "Time outdoors",
+   "Universal"
   ],
   [
    "L127",
@@ -40346,7 +40830,9 @@
    "Free",
    "External link",
    "6",
-   "5"
+   "5",
+   "Practical life",
+   "Universal"
   ],
   [
    "L128",
@@ -40403,7 +40889,9 @@
    "Free",
    "External link",
    "",
-   "7"
+   "7",
+   "Practical life",
+   "Universal"
   ]
  ],
  "_virtue_ids": "v2"

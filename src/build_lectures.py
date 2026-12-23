@@ -14,6 +14,9 @@ A row is left out, and named when this runs, when
     made public comes from the server, never from this file);
   - its words name what the app never draws on (the BANNED list in build_kb.py: Ramsey's rule, "never mindfulness", no
     Buddhism). The sheet is not changed; the row waits there for Ramsey.
+"Subcategory" (the chips above each list, and the admin page's choices) and "Audience" (Muslim, Christian, Jewish or
+Universal: which faith a talk is first for) are the sheet's last two columns, added on Dec 23 2026; a row without a
+subcategory takes its Category, and one without an audience is for everyone.
 The virtue numbers, disease IDs, chambers and verses of each row are checked against the app's own lists.
 The sheet's review columns are kept beside each talk, and its "Mapping basis" is shown on every talk's page: the links
 to verses, virtues and diseases are the Entrusted team's, not the speaker's or the author's.
@@ -27,7 +30,11 @@ DN = {r[1] for r in T["The Forty Diseases"][1:] if len(r) > 1 and re.match(r"D\d
 clean = lambda s: re.sub(r"[ \t]+", " ", str(s or "")).strip()
 semi = lambda s: [clean(x) for x in str(s or "").split(";") if x.strip()]
 MOD = {"Faith": "faith", "Great Thinkers": "thinkers", "Health": "health", "Other": "other"}
-KIND = {"YouTube video": "yt", "Website": "site", "Web article": "article", "E-book": "ebook", "PDF document": "pdf"}
+KIND = {"YouTube video": "yt", "Website": "site", "Web article": "article", "E-book": "ebook", "PDF document": "pdf",
+        # kinds the feed can name and filter by, for rows added later (Ramsey, Dec 23 2026: "a reel, a podcast, a document")
+        "YouTube Short": "yt", "Podcast": "podcast", "Podcast episode": "podcast", "Reel": "reel", "Short video": "reel", "Document": "doc"}
+# who a talk is first for (Dec 23 2026: "filtered out by religion… universal be the general"). Never Sunni or Shia: the lists name no tradition.
+AUD = {"muslim": "muslim", "christian": "christian", "jewish": "jewish", "universal": "all", "": "all"}
 BANNED = re.compile(re.search(r'BANNED = re\.compile\(r"(.+)"\)', open(os.path.join(HERE, "build_kb.py"), encoding="utf-8").read()).group(1))
 num = lambda s: int(float(s)) if re.match(r"^\d+(\.\d+)?$", str(s or "").strip()) else 0
 web = lambda u: u if re.match(r"^https://[^\s\"<>]+$", u) else ""
@@ -62,7 +69,7 @@ for i, r in enumerate(rs):
     secs = 0
     if kind == "yt":
         hh, mm, ss = (int(x) for x in r["Exact duration (hh:mm:ss)"].split(":")); secs = num(r["Duration seconds"]) or hh * 3600 + mm * 60 + ss
-    x = {"id": L, "n": len(out) + 1, "kind": kind, "title": title, "by": semi(r["Author / speaker / creator"]), "mod": MOD[r["Module"]], "cat": clean(r["Category"]), "format": clean(r["Format"]),
+    x = {"id": L, "n": len(out) + 1, "kind": kind, "title": title, "by": semi(r["Author / speaker / creator"]), "mod": MOD[r["Module"]], "cat": clean(r["Category"]), "sub": clean(r.get("Subcategory", "")) or clean(r["Category"]), "aud": AUD[clean(r.get("Audience", "")).lower()], "short": r["Resource type"] == "YouTube Short", "format": clean(r["Format"]),
          "tags": semi(r["Topic tags"]), "when": clean(r["When to choose"]), "sum": clean(r["Resource summary"]), "link": clean(r["Entrusted Living connection"]),
          "virtues": vs, "diseases": ds, "chambers": ch, "quran": refs, "practice": clean(r["Reflection / practice"]), "r5": semi(r["5Rs tags"]),
          "vid": vid if kind == "yt" else "", "t": t, "secs": secs, "views": num(r["YouTube views"]),

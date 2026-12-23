@@ -28,7 +28,7 @@ norm = lambda s: re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}|\[\[|\]\]|\*", "", s)).s
 async def run(b, name, vp):
     user = f"{name}54@example.com"; other = f"{name}54b@example.com"; admin = "admin@example.com"
     prof = lambda u=None: api(u or user, "GET", "/api/docs/profile/me").get("data", {})
-    base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "qfHide": 1, "qidAsk": {"no": 1}}
+    base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "qfHide": 1, "qidAsk": {"no": 1}, "lview": "list"}   # these checks were written for the plain list; the pictures are in shot56.py
     for u in (user, other):
         api(u, "PUT", "/api/docs/profile/me", {"data": base})
         for d in api(u, "GET", "/api/docs/entries")["docs"]: api(u, "DELETE", "/api/docs/entries/" + d["id"])
@@ -48,9 +48,9 @@ async def run(b, name, vp):
 
     # ================= 4. the Entrusted module: four tabs; Lectures on the bar =================
     await reload("book")
-    tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+'>'+a.getAttribute('href'))"); check(name, "4.1 the Entrusted module has four tabs: Study Guide, Seven Truths, Virtues, Diseases", tabs == ["Study Guide>#book", "Seven Truths>#truths", "Virtues>#virtues", "Diseases>#diseases"], tabs)
+    tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+'>'+a.getAttribute('href'))"); check(name, "4.1 the Entrusted module has four tabs: Study Guide, Seven Truths, Virtues, Diseases", tabs == ["Study Guide>#book", "Truths>#truths", "Virtues>#virtues", "Diseases>#diseases"], tabs)
     bar = await J("[...document.querySelectorAll('#tabs a:not(.side-brand)')].map(a=>a.innerText.trim()+'>'+a.getAttribute('href'))"); check(name, "4.2 the bar reads Entrusted, Lectures, Chat, Prayers, Qur’an: Virtues is gone from it", [x.split(">")[0] for x in bar] == ["Entrusted", "Talks", "Chat", "Prayers", "Qur’an"] and bar[1] == "Talks>#lectures", bar)
-    for h, cur in (("book", "Study Guide"), ("truths", "Seven Truths"), ("virtues", "Virtues"), ("diseases", "Diseases")):
+    for h, cur in (("book", "Study Guide"), ("truths", "Truths"), ("virtues", "Virtues"), ("diseases", "Diseases")):
         await go("#" + h, 1500)
         first = await J("(e=>e&&e.tagName+'.'+e.className)(document.querySelector('#view').firstElementChild)"); on = await J("(a=>a&&a.innerText.trim())(document.querySelector('#view nav.seg a[aria-current]'))"); ttl = await J("document.querySelector('#top h1').innerText"); cb = await J("(a=>a&&a.innerText.trim())(document.querySelector('#tabs a[aria-current]'))")
         check(name, f"4.3 #{h}: the tabs come first, “{cur}” is lit, the heading is Entrusted and so is the bar", first.startswith("NAV.seg") and on == cur and ttl == "Entrusted" and cb == "Entrusted", f"{first} {on} {ttl} {cb}")
@@ -185,7 +185,7 @@ async def run(b, name, vp):
     m = [x for x in prof().get("marks", []) if x["r"] == "lecture-L041"]; check(name, "5.1 a lecture can be saved and pinned", len(m) == 1 and m[0]["kind"] == "lectures" and m[0].get("pinned") and "The Power of Vulnerability" in m[0]["label"], m)
     check(name, "5.1 and filed in a folder of one's own", await J("!!document.querySelector('.markrow [data-act=f-file]')"))
     await go("#lectures-thinkers", 1500); t = await J(Q("#pinned-top")); order = await J("[...document.querySelectorAll('#view > *')].slice(0,4).map(e=>e.id||e.tagName)"); check(name, "5.1 pinned lectures head the tabs, after Continue", "The Power of Vulnerability" in t and order[:3] == ["NAV", "l-continue", "pinned-top"], order)
-    await go("#lectures-my", 1200); t = await J(Q("#myl-saved")); check(name, "5.6 My Lectures: bookmarks first, then recently listened, then chats, as in My Qur’an", "The Power of Vulnerability" in t and "PINNED" in t.upper() and await J("[...document.querySelectorAll('#view > section')].map(s=>s.id).filter(i=>/^myl-/.test(i))") == ["myl-saved", "myl-recent", "myl-chats", "myl-mine"], t); await wide("My Lectures"); await shot("mylectures", full=True)
+    await go("#lectures-my", 1200); t = await J(Q("#myl-saved")); check(name, "5.6 My Lectures: bookmarks first, then recently listened, then chats, as in My Qur’an", "The Power of Vulnerability" in t and "PINNED" in t.upper() and await J("[...document.querySelectorAll('#view > section')].map(s=>s.id).filter(i=>/^myl-/.test(i))") == ["myl-saved", "myl-lists", "myl-recent", "myl-chats", "myl-mine"], t); await wide("My Lectures"); await shot("mylectures", full=True)
     # remove from one's own lists, with a reason
     await go("#lectures", 1500)
     if phone:
