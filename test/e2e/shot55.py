@@ -36,6 +36,7 @@ async def run(b, name, vp):
         api(u, "PUT", "/api/docs/profile/me", {"data": base})
         for d in api(u, "GET", "/api/docs/entries")["docs"]: api(u, "DELETE", "/api/docs/entries/" + d["id"])
     ids = f"(SELECT id FROM app_users WHERE email IN ('{user}','{other}'))"
+    sql("DELETE FROM app_talk_meta"); api(admin, "GET", "/api/admin/talks/meta")
     sql(f"DELETE FROM app_lectures; DELETE FROM app_talk_files WHERE user_id IN {ids}; DELETE FROM app_feedback WHERE user_id IN {ids}; DELETE FROM app_activity WHERE ref = 'lecture:L120'")
     # two members open one Health page before anything else: the count the Popular order uses
     for u in (user, other): api(u, "POST", "/api/activity", {"items": [{"kind": "screen", "ref": "lecture:L120", "label": "Talk", "opens": 1}]})
@@ -177,7 +178,7 @@ async def run(b, name, vp):
 
     # ---- the rest of the app says Talks
     await go("#folders", 1200); check(name, "6 the folder is Talks, Podcasts, Links, Other Content and opens My Talks", await J("document.querySelector('.fls a.fl-row[href=\"#lectures-my\"] .fl-n').innerText") == "Talks, Podcasts, Links, Other Content"); await wide("Folders")
-    await go("#search", 1000); chips = await J("[...document.querySelectorAll('[data-act=s-filter]')].map(c=>c.innerText)"); check(name, "6 Search's chip is Talks", chips[-1] == "Talks", chips)
+    await go("#search", 1000); chips = await J("[...document.querySelectorAll('[data-act=s-filter]')].map(c=>c.innerText)"); check(name, "6 Search's chip is Talks", chips[-2] == "Talks", chips)
     await pg.fill("#view input[type=search]", "mediterranean"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(2500); await pg.click("[data-act=s-filter][data-f=lectures]"); await pg.wait_for_timeout(900); t = await J(V)
     check(name, "6 Search finds pages as well as recordings, under Talks, and names each one's tab and kind", "What Is the Mediterranean Diet?" in t and "HEALTH · WEB PAGE · AMERICAN HEART ASSOCIATION · 5 MIN READ" in t.upper() and "Doctor reviews the Mediterranean Diet" in t and not re.search(r"\blectures?\b", t, re.I), t[:400])
     await go("#chat", 1500); t = await J(Q("#rec-pickup")); check(name, "6 Entrusted Coaching's pick-up calls it a talk", "TALK" in t.upper() and "LECTURE" not in t.upper(), t[:200])

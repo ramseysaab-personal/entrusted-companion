@@ -145,11 +145,37 @@ if SG and SG[0]:
         suggest.append({"id": sid or "TS" + lid, "l": lid, "mod": x["mod"], "times": times, "days": days, "virtues": vs, "pri": num(r.get("Priority")) or 9,
                         "why": why, **({"who": who} if who else {}), **({"need": r["Need or situation"]} if r.get("Need or situation") else {})})
     assert len({s["id"] for s in suggest}) == len(suggest), "two rows of Talk Suggestions share a Suggestion ID"
-data = {"about": "From the master sheet's tab 'Lectures to Learn', word for word (src/build_lectures.py).", "checked": max((x["checked"] for x in out), default=""), "list": out, "suggest": suggest}
+# ---- Prayer entries (Ramsey, Dec 23 2026, 9:40 pm): "subcategorize all the prayer entries by religion too the same way we did the talks.
+# You'll have to update the virtue master file if that's where the prayer entries are… create sort fields in the knowledge base as well."
+# The sheet's tab "Prayer Entries" names every prayer entry the app holds by its ID (pl-…, word-…, pg-…) and says how it is listed:
+# its category, who it is first for, its place as listed, whether it shows, whether it is in the spotlight. The entry's words stay
+# where they are; only these few facts are read here.
+PE = T.get("Prayer Entries") or [[]]
+PCAT = lambda v: next((k for k, rx in (("guided", r"guided|meditat"), ("dhikr", r"dhikr|remembr|zikr"), ("surah", r"surah|qur"), ("dua", r"du.?a|supplic")) if re.search(rx, v, re.I)), "")
+PAUD = lambda v: next((k for k, rx in (("muslim", r"muslim"), ("christian", r"christ"), ("jewish", r"jew"), ("all", r"every|all|universal")) if re.search(rx, v, re.I)), "")
+yes = lambda v: str(v or "").strip().lower() in ("yes", "true", "1", "y")
+prayers = []
+if PE and PE[0]:
+    H = [clean(h) for h in PE[0]]
+    for raw in PE[1:]:
+        r = {h: (clean(raw[i]) if i < len(raw) else "") for i, h in enumerate(H) if h}
+        pid = r.get("Entry ID", "")
+        if not re.match(r"^(pl|pg|word)-[\w-]{1,60}$", pid): continue
+        e = {"id": pid}
+        if PCAT(r.get("Category", "")): e["cat"] = PCAT(r["Category"])
+        if PAUD(r.get("Audience", "")): e["aud"] = PAUD(r["Audience"])
+        o = num(r.get("Order"))
+        if o: e["ord"] = o
+        if r.get("Show", "") and not yes(r["Show"]): e["hide"] = True
+        if yes(r.get("Spotlight")): e["spot"] = True
+        prayers.append(e)
+    assert len({e["id"] for e in prayers}) == len(prayers), "two rows of Prayer Entries share an Entry ID"
+data = {"about": "From the master sheet's tab 'Lectures to Learn', word for word (src/build_lectures.py).", "checked": max((x["checked"] for x in out), default=""), "list": out, "suggest": suggest, "prayers": prayers}
 P = os.path.join(ROOT, "public/data/lectures.json")
 json.dump(data, open(P, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 for s in skipped: print("  left out:", *s)
 for g in sg_out: print("  suggestion left out:", *g)
+print(f"{len(prayers)} prayer entries with the sheet's word on how they are listed")
 print(f"{len(suggest)} suggestions (" + ", ".join(f"{sum(g['mod'] == m for g in suggest)} {n}" for m, n in (("faith", "Faith"), ("thinkers", "Great Thinkers"), ("health", "Health"), ("other", "Other"))) + ")")
 cnt = lambda m: sum(x["mod"] == m for x in out)
 print(f"{len(out)} talks ({cnt('faith')} Faith, {cnt('thinkers')} Great Thinkers, {cnt('health')} Health, {cnt('other')} Other; {len(vids)} recordings, {len(out) - len(vids)} pages and files), {sum(x['secs'] for x in out) // 3600} hours of recordings, lectures.json {os.path.getsize(P):,} bytes")

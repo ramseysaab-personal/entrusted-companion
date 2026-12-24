@@ -13,9 +13,17 @@ var BOOK_SEG = cur => seg([["virtues", "Virtues"], ["diseases", "Diseases"], ["t
 var SEG_SUB = {
   lectures: "Talks on faith and the heart", "lectures-thinkers": "Great thinkers on the inner life and philosophy", "lectures-health": "Caring for the body you were entrusted with",
   "lectures-other": "Other content for the life entrusted to you", "lectures-my": "My talks, videos, podcasts, books, links, etc.",
-  virtues: "Forty virtues to form the heart", diseases: "Forty diseases of the heart to heal", truths: "The Seven Universal Truths of Entrusted Living", book: "A 10-day reading and listening journey",
+  virtues: "Forty Entrusted virtues to form the heart", diseases: "Forty diseases of the heart to heal", truths: "The Seven Universal Truths of Entrusted Living", book: "A 10-day reading and listening journey",
   quran: "Qur’an study and reflection", "quran-read": "Read and listen to the Qur’an", "quran-my": "My bookmarks, notes and reflections" };
-var segSub = r => (SEG_SUB[r] ? `<p class="kick segsub" id="seg-sub">${esc(SEG_SUB[r])}</p>` : "");
+/* A sentence or two under that line, where a tab needs saying what it is (Ramsey, Dec 23 2026, 9:40 pm). Virtues is his wording; Truths and
+   Guide are Claude's drafts from what he asked for ("Walk through a real life story of the author's journey of awakening to better
+   understand the lessons of life taught in the Qur'an"). The three Prayers tabs got their lines the same evening. */
+var SEG_NOTE = {
+  virtues: "Living entrusted to God asks us to shape our character and heart before Him. Forty Entrusted Virtues are meant to be studied, practiced and returned to, again and again.",
+  truths: "Seven truths the Qur’an teaches about God, your worth and the life entrusted to you. Everything else in Entrusted Living rests on them: read one a day, and return to them whenever you drift.",
+  book: "A ten-day guide through the book Entrusted. Walk through the real-life story of the author’s journey of awakening, to better understand the lessons of life taught in the Qur’an." };
+Object.assign(SEG_SUB, { remember: "Prayers, surahs and remembrance to return to", "prayers-med": "Guided remembrance and meditations", "prayers-my": "My prayers, bookmarks and reflections" });
+var segSub = r => (SEG_SUB[r] ? `<p class="kick segsub" id="seg-sub">${esc(SEG_SUB[r])}</p>${SEG_NOTE[r] ? `<p class="muted segnote" id="seg-note">${esc(SEG_NOTE[r])}</p>` : ""}` : "");
 var QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read/Listen"], ["quran-my", "My Qur’an"]], cur);
 var studyBySurah = n => KB && KB.study.find(x => x.surah === n);
 var firstSentences = (t, n = 2) => (String(t || "").match(/[^.!?]+[.!?]+["”’)]*\s*/g) || [t]).slice(0, n).join("").trim();

@@ -139,7 +139,10 @@ function startSearch(q) {
       S.sq.aiBusy = false; if (mine()) render(); })
     .catch(() => { if (S.sq && S.sq.id === id) { S.sq.aiBusy = false; if (mine()) render(); } });
 }
-var SRCH_F = [["all", "All"], ["quran", "Qur’an"], ["book", "Book"], ["journal", "Journal and chats"], ["virtues", "Virtues and diseases"], ["glossary", "Appendix"], ["centers", "Religious centers"], ["lectures", "Talks"]];
+var SRCH_F = [["all", "All"], ["quran", "Qur’an"], ["book", "Book"], ["journal", "Journal and chats"], ["virtues", "Virtues and diseases"], ["glossary", "Appendix"], ["centers", "Religious centers"], ["lectures", "Talks"], ["prayers", "Prayers"]];
+/* Prayers in Search (Dec 23 2026, 9:40 pm: "I want to be able to search for a du'a or surah or dzikr based on the name or the keyword"): the same
+   list the Prayers module searches (prayItems, views_prayers.js), by name, by its words, or by what it is for */
+var searchPrayers = q => (typeof prFind === "function" ? prFind(prayItems().filter(it => (!it.off || prIsAdmin()) && (!it.l || it.pub || it.mine)), q) : []);
 var centerRes = c => `<a class="res" href="#center-${esc(c.id)}"><span class="k">${esc([c.kind || "Religious center", cFar(c)].filter(Boolean).join(" · "))}${S.profile.center && S.profile.center.id === c.id ? " · My " + esc(cWord()) : ""}</span><span class="t">${esc(c.name)}</span><span class="x">${esc([c.street, c.city, c.region, c.cc && c.cc !== "US" ? c.cc : ""].filter(Boolean).join(", "))}</span></a>`;
 /* before anything is typed under "Religious centers": the ones near the place in the profile */
 function centersStart() {
@@ -163,7 +166,8 @@ function viewSearch() {
   if (!sq && f === "centers") return `${head}${centersStart()}`;
   if (!sq) return `${head}${savedSection()}<p class="muted">Type a word, a phrase, or what you remember of a verse, then press Search. It looks through the whole Qur’an, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Forty Diseases of the Heart, the Seven Truths, the talks, the appendix, the directory of religious centers, and everything you’ve written and talked through. Your own writing is searched on your device.</p>
   <a class="card" href="#appendix" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span class="sp"><span class="kick">Appendix</span><br><b style="color:var(--ink);font-size:17px">Glossary, Visuals, Frameworks, Sources</b><br><span class="muted small">${GLOSS.length} terms, ${apIn("visuals").length} visuals, ${apIn("frameworks").length} frameworks, and where the book’s teaching comes from</span></span>${svg("chev", 18)}</a>`;
-  const res = sq.res, Q = res && res.Q, one = f !== "all", show = k => !one || f === k;
+  const res = sq.res, Q = res && res.Q, one = f !== "all", show = k => !one || f === k, prs = show("prayers") ? searchPrayers(sq.q) : [];
+  if (res && res.lectures && typeof lecIsPrayer === "function") res.lectures = res.lectures.filter(x => !lecIsPrayer(x.l)); /* a prayer a member added is listed under Prayers */
   const verseRow = (v, why) => `<button class="res" data-act="goverse" data-r="${v[0]}:${v[1]}" style="text-align:left;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;cursor:pointer"><span class="k">Qur’an ${v[0]}:${v[1]} · ${esc((sName(v[0]) || [])[2] || "")}${why ? " · " + why : ""}</span><span class="t" style="font-weight:500">${Q ? smark(v[3], Q) : esc(v[3])}</span></button>`;
   const grp = (k, label, rows, total, cap) => { if (!show(k) || !rows.length) return ""; const lim = one ? 40 : cap; const more = !one && rows.length > lim;
     return `<section><h2 class="kick" style="color:var(--muted)">${label} · ${total || rows.length}</h2>${rows.slice(0, lim).join("")}${more ? `<button class="chip" style="margin-top:8px" data-act="s-filter" data-f="${k}">Show all ${Math.min(rows.length, 40)} in ${label}</button>` : ""}</section>`; };
@@ -180,7 +184,7 @@ function viewSearch() {
   else {
     const dup = new Set(aiV.map(v => v[0] + ":" + v[1]));
     const qr = res.quran.filter(x => x.k !== "v" || !dup.has(x.v[0] + ":" + x.v[1]));
-    direct = [res.quran, res.book, res.journal, res.virtues, res.glossary.concat(res.appx)].reduce((n, a, i) => n + (show(SRCH_F[i + 1][0]) ? a.filter(x => !x.rel).length : 0), 0) + (f === "centers" ? res.centers.length : 0) + (show("lectures") ? (res.lectures || []).filter(x => !x.rel).length : 0);
+    direct = [res.quran, res.book, res.journal, res.virtues, res.glossary.concat(res.appx)].reduce((n, a, i) => n + (show(SRCH_F[i + 1][0]) ? a.filter(x => !x.rel).length : 0), 0) + (f === "centers" ? res.centers.length : 0) + (show("lectures") ? (res.lectures || []).filter(x => !x.rel).length : 0) + prs.length;
     out += grp("quran", "The Qur’an", qr.map(x => x.k === "s" ? `<a class="res" href="#surah-${x.sur[0]}"><span class="k">Surah ${x.sur[0]}</span><span class="t">${esc(x.sur[2])} · ${esc(x.sur[3])}</span></a>` : verseRow(x.v, x.rel ? "related words" : "")), res.quranAll > 40 ? res.quranAll : 0, 6)
       + grp("book", "The book", res.book.map(x => {
           if (x.k === "b") { const m = String(x.c.c).match(/Chapter (\d+)/), ch = m && CHAP[+m[1]]; const body = `<span class="k">${esc(x.c.c)}${x.rel ? " · related words" : ""}</span>${x.c.s ? `<span class="t">${esc(x.c.s)}</span>` : ""}<span class="x">${smark(x.c.t, Q, 34)}</span>`; return ch ? `<a class="res" href="#day-${ch.day}">${body}</a>` : `<div class="res">${body}</div>`; }
@@ -192,6 +196,7 @@ function viewSearch() {
       + grp("virtues", "Virtues and diseases of the heart", res.virtues.map(x => x.sh ? `<a class="res" href="#sound-heart"><span class="k">The heart both lists serve</span><span class="t">The Sound Heart · ${esc(DIS.sound.ar)}</span><span class="x">${esc(DIS.sound.def)}</span></a>` : x.d ? `<a class="res" href="#disease-${x.d.id}"><span class="k">Disease of the heart ${x.d.no}${x.rel ? " · related words" : ""}</span><span class="t">${esc(x.d.en)} · ${esc(x.d.ar)}</span><span class="x">${esc(x.d.care.meaning)}</span></a>` : `<a class="res" href="#virtue-${x.v.n}"><span class="k">Virtue ${x.v.n}${x.rel ? " · related words" : ""}</span><span class="t">${esc(x.v.en)} · ${esc(x.v.ar)}</span><span class="x">${esc(x.v.def)}</span></a>`), 0, 4)
       + grp("lectures", "Talks", (res.lectures || []).map(x => `<a class="res" href="#lecture-${esc(x.l.id)}"><span class="k">${esc(lecMod(x.l.mod)[1])}${x.l.mine ? " · added by you" : ""} · ${esc([x.l.vid ? "" : lecKind(x.l)[0], x.l.by.join(", "), lecLong(x.l)].filter(Boolean).join(" · "))}${x.rel ? " · related words" : ""}</span><span class="t">${esc(x.l.title)}</span><span class="x">${esc(x.l.when || x.l.sum || x.l.why || "")}</span></a>`), 0, 4)
       + grp("glossary", "Appendix", res.appx.map(x => apRow(x.p, AP_ONE[x.p.sec] + (x.rel ? " · related words" : ""))).concat(res.glossary.map((x, i) => glossItem(x.g, !!x.open && i < 2))), 0, 6)
+      + (prs.length && show("prayers") ? `<section id="s-prayers" class="fcol" style="gap:8px"><h2 class="kick" style="color:var(--muted)">Prayers · ${prs.length}</h2>${prs.slice(0, one ? 40 : 4).map(it => prSmallRow(it)).join("")}${!one && prs.length > 4 ? `<button class="chip" style="align-self:flex-start" data-act="s-filter" data-f="prayers">Show all ${Math.min(prs.length, 40)} in Prayers</button>` : ""}</section>` : "")
       + grp("centers", "Religious centers", res.centers.map(centerRes), 0, 4);
     if (f === "centers" && !res.centers.length) out += !CENTERS ? `<p class="muted dots">Opening the directory</p>` : `<p class="muted">No mosque, Islamic center or school in the directory matches “${esc(sq.q)}”. Try its city, or part of its name.</p>`;
   }

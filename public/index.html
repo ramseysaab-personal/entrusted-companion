@@ -452,6 +452,13 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 body.pod main#view{padding-bottom:236px}body.kb #pod-bar{display:none}
 @media (min-width:1024px){#pod-bar{left:auto;right:28px;transform:none;bottom:22px;width:420px}body.pod main#view{padding-bottom:150px}}
 .fl-gh{color:var(--ol800)}.fl-e .ib.xs,.fl-m .ib.xs{flex:none}
+/* Dec 23 2026 (9:40 pm): the lines under a subtitle, pinned rows with pictures, the admins' bar on a card */
+.segnote{margin:-2px 2px -2px;font-size:15px;line-height:1.5}
+.pinrows{gap:8px}.pinrows .med{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.admbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;padding:8px;border:1px dashed var(--gold);border-radius:12px}
+.admbar .mini{min-height:30px;padding:0 9px;display:inline-flex;align-items:center;gap:4px}.admbar .mini[aria-pressed=true]{background:var(--ol100);border-color:transparent}
+.admtag{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);flex:1 0 100%}
+.tcard.admoff .tth,.tcard.admoff .ttitle,.tcard.admoff .tmeta,.tcard.admoff .tsum{opacity:.45}
 /* Dec 23 2026 (evening): one line in capitals under a module's tabs; small rows for Pick up, Suggested now and Recently opened; the pager */
 .segsub{margin:-4px 2px -4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.9px}
 @media (max-width:400px){.segsub{letter-spacing:.5px;font-size:10.5px}}
@@ -507,7 +514,7 @@ details.qs.lec summary .n{color:var(--ol800)}details.qs.lec[open] summary .n{bac
 
 </script>
 
-<script>window.BUILD_ID="3672837cf352";</script>
+<script>window.BUILD_ID="4ac8195a0ec6";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=58d24a812d"></script>
 <script>
@@ -1095,11 +1102,11 @@ function render() {
   /* A module's tabs sit first, right under the header (Ramsey, Dec 21 2026: "the tabs at the very top under the home icon"),
      above Continue Reading, Pick up where you left off, Pinned and the pin and save row. */
   let segTop = ""; { const m = /^\s*<nav class="seg[^"]*"[\s\S]*?<\/nav>/.exec(html); if (m) { segTop = m[0]; html = html.slice(m[0].length); } }
-  if (typeof markRow === "function") html = (typeof pinnedTop === "function" && r !== "remember" && !/^community/.test(r) ? pinnedTop(r) : "") + markRow(r) + html;
+  if (typeof markRow === "function") html = (typeof pinnedTop === "function" && r !== "remember" && !/^prayers-/.test(r) && !/^community/.test(r) ? pinnedTop(r) : "") + markRow(r) + html;
   if (/^quran(-read|-my)?$/.test(r) && typeof qContinue === "function") html = qContinue() + html;
   if ((r === "book" || r === "truths" || /^listen(-|$)/.test(r)) && typeof bookContinue === "function") html = bookContinue() + html;
   /* Talks (Dec 23 2026, evening): "Continue Watching will be above it and the pin will be below it and everything else": pick up, Suggested now, pinned, the rest */
-  if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r) && typeof lecContinue === "function") html = lecContinue() + (typeof tfSuggestCard === "function" ? tfSuggestCard(r) : "") + html;
+  if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r) && typeof lecContinue === "function") html = lecContinue() + (typeof tfSpotCard === "function" ? tfSpotCard(r) : "") + (typeof tfSuggestCard === "function" ? tfSuggestCard(r) : "") + html;
   html = segTop + (segTop && typeof segSub === "function" ? segSub(r) : "") + html;
   if (typeof carryPaint === "function" && S.med != null && document.getElementById("carry-sheet")) carryPaint();
   if (typeof myReflections === "function") html += myReflections(r);
@@ -1122,7 +1129,7 @@ window.addEventListener("hashchange", () => {
   if (prev) scrolls[prev] = window.scrollY;
   if (navTab) trail = [];
   else if (trail[trail.length - 1] === cur) { trail.pop(); S.restoreY = scrolls[cur]; }
-  else if (prev && prev !== cur && prev !== "write") { trail.push(prev); if (trail.length > 40) trail.shift(); }
+  else if (prev && prev !== cur && prev !== "write" && !/^(lecture-add|prayer-add)$/.test(prev)) { trail.push(prev); if (trail.length > 40) trail.shift(); } /* a form just sent is not a place to go back to */
   navTab = false; render();
 });
 
@@ -1136,9 +1143,11 @@ function page(r) {
   if (r === "playlists") return ["My Playlists", "#folders", "Talks", viewPlaylists()];
   if (r.startsWith("lectures-list-")) return ["Playlist", "#lectures-my", "Talks", viewPlaylist(r.slice(14))];
   if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) return ["Talks", "", "Talks", viewLectures(r)];
-  if (r === "lecture-add" || r.startsWith("lecture-edit-")) return ["My talk", "#lectures-my", "Talks", viewLectureForm(r === "lecture-add" ? "" : r.slice(13))];
+  if (r === "prayer-add") return ["My prayer", "#prayers-my", "Prayers", viewLectureForm("", true)];
+  if (r === "prayers-med" || r === "prayers-my") return ["Prayers", "", "Prayers", viewPrayers(r)];
+  if (r === "lecture-add" || r.startsWith("lecture-edit-")) { const mine = r === "lecture-add" ? null : lecMine().find(y => y.id === r.slice(13)), pr = !!(mine && mine.mod === "prayer"); return [pr ? "My prayer" : "My talk", pr ? "#prayers-my" : "#lectures-my", pr ? "Prayers" : "Talks", viewLectureForm(r === "lecture-add" ? "" : r.slice(13))]; }
   if (r.startsWith("lecture-from-")) return ["Shared with you", "#lectures", "Talks", viewLectureShared(r.slice(13))];
-  if (r.startsWith("lecture-")) { const l = lecById(r.slice(8)); return [l ? "Talk" : "Talks", "#" + (l && l.mine ? "lectures-my" : l ? lecHome(l) : "lectures"), "Talks", viewLecture(r.slice(8))]; }
+  if (r.startsWith("lecture-")) { const l = lecById(r.slice(8)), pr = lecIsPrayer(l); return [l ? (pr ? "Prayer" : "Talk") : "Talks", "#" + (pr ? (l.mine ? "prayers-my" : l.pcat === "guided" ? "prayers-med" : "remember") : l && l.mine ? "lectures-my" : l ? lecHome(l) : "lectures"), pr ? "Prayers" : "Talks", viewLecture(r.slice(8))]; }
   if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
@@ -1152,7 +1161,7 @@ function page(r) {
   if (r === "sound-heart") return ["The Sound Heart", "#virtues", "Entrusted", viewSoundHeart()];
   if (r.startsWith("disease-")) { const d = disById(r.slice(8)); return [d ? d.en : "Diseases of the Heart", "#diseases", "Entrusted", d ? viewDisease(d) : (disLoad(), `<p class="muted dots">Opening the lesson</p>`)]; }
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Entrusted", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
-  if (r === "remember") return ["Prayers", "", "Prayers", viewRemember()];
+  if (r === "remember") return ["Prayers", "", "Prayers", typeof viewPrayers === "function" ? viewPrayers(r) : viewRemember()];
   if (r === "tasbih") return ["Tasbīḥ", "#remember", "Prayers", viewTasbih()];
   if (r === "learn-J" || r === "learn-H") return ["How to pray", "#remember", "Prayers", viewLearnPath(r.slice(6))];
   if (r === "pray-J" || r === "pray-H") return ["Pray along", "#learn-" + r.slice(5), "Prayers", viewPrayAlong(r.slice(5))];
@@ -1435,7 +1444,6 @@ function viewVirtues() {
   const last = (vl && VIRT.find(v => v.n === +vl.n)) || (old && VIRT.find(v => v.n === +old[0])) || null, cur = last || VIRT[0];
   const after = last ? VIRT.find(v => v.n === last.n + 1) : null;
   return `${typeof VIRT_SEG === "function" ? VIRT_SEG("virtues") : ""}
-  <p class="muted">Forty lessons for forming character before God. Take one a day for forty days, or open any of them whenever life calls for it. They are meant to be studied, practiced and returned to, again and again.</p>
   <section class="card fcol" id="v-recent" style="gap:6px">
     <a href="#virtue-${cur.n}" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
     <p class="kick">${last ? "Your most recent virtue" : "Begin here"} · Virtue ${cur.n} of 40</p>
@@ -2355,9 +2363,17 @@ var BOOK_SEG = cur => seg([["virtues", "Virtues"], ["diseases", "Diseases"], ["t
 var SEG_SUB = {
   lectures: "Talks on faith and the heart", "lectures-thinkers": "Great thinkers on the inner life and philosophy", "lectures-health": "Caring for the body you were entrusted with",
   "lectures-other": "Other content for the life entrusted to you", "lectures-my": "My talks, videos, podcasts, books, links, etc.",
-  virtues: "Forty virtues to form the heart", diseases: "Forty diseases of the heart to heal", truths: "The Seven Universal Truths of Entrusted Living", book: "A 10-day reading and listening journey",
+  virtues: "Forty Entrusted virtues to form the heart", diseases: "Forty diseases of the heart to heal", truths: "The Seven Universal Truths of Entrusted Living", book: "A 10-day reading and listening journey",
   quran: "Qur’an study and reflection", "quran-read": "Read and listen to the Qur’an", "quran-my": "My bookmarks, notes and reflections" };
-var segSub = r => (SEG_SUB[r] ? `<p class="kick segsub" id="seg-sub">${esc(SEG_SUB[r])}</p>` : "");
+/* A sentence or two under that line, where a tab needs saying what it is (Ramsey, Dec 23 2026, 9:40 pm). Virtues is his wording; Truths and
+   Guide are Claude's drafts from what he asked for ("Walk through a real life story of the author's journey of awakening to better
+   understand the lessons of life taught in the Qur'an"). The three Prayers tabs got their lines the same evening. */
+var SEG_NOTE = {
+  virtues: "Living entrusted to God asks us to shape our character and heart before Him. Forty Entrusted Virtues are meant to be studied, practiced and returned to, again and again.",
+  truths: "Seven truths the Qur’an teaches about God, your worth and the life entrusted to you. Everything else in Entrusted Living rests on them: read one a day, and return to them whenever you drift.",
+  book: "A ten-day guide through the book Entrusted. Walk through the real-life story of the author’s journey of awakening, to better understand the lessons of life taught in the Qur’an." };
+Object.assign(SEG_SUB, { remember: "Prayers, surahs and remembrance to return to", "prayers-med": "Guided remembrance and meditations", "prayers-my": "My prayers, bookmarks and reflections" });
+var segSub = r => (SEG_SUB[r] ? `<p class="kick segsub" id="seg-sub">${esc(SEG_SUB[r])}</p>${SEG_NOTE[r] ? `<p class="muted segnote" id="seg-note">${esc(SEG_NOTE[r])}</p>` : ""}` : "");
 var QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read/Listen"], ["quran-my", "My Qur’an"]], cur);
 var studyBySurah = n => KB && KB.study.find(x => x.surah === n);
 var firstSentences = (t, n = 2) => (String(t || "").match(/[^.!?]+[.!?]+["”’)]*\s*/g) || [t]).slice(0, n).join("").trim();
@@ -4692,7 +4708,10 @@ function startSearch(q) {
       S.sq.aiBusy = false; if (mine()) render(); })
     .catch(() => { if (S.sq && S.sq.id === id) { S.sq.aiBusy = false; if (mine()) render(); } });
 }
-var SRCH_F = [["all", "All"], ["quran", "Qur’an"], ["book", "Book"], ["journal", "Journal and chats"], ["virtues", "Virtues and diseases"], ["glossary", "Appendix"], ["centers", "Religious centers"], ["lectures", "Talks"]];
+var SRCH_F = [["all", "All"], ["quran", "Qur’an"], ["book", "Book"], ["journal", "Journal and chats"], ["virtues", "Virtues and diseases"], ["glossary", "Appendix"], ["centers", "Religious centers"], ["lectures", "Talks"], ["prayers", "Prayers"]];
+/* Prayers in Search (Dec 23 2026, 9:40 pm: "I want to be able to search for a du'a or surah or dzikr based on the name or the keyword"): the same
+   list the Prayers module searches (prayItems, views_prayers.js), by name, by its words, or by what it is for */
+var searchPrayers = q => (typeof prFind === "function" ? prFind(prayItems().filter(it => (!it.off || prIsAdmin()) && (!it.l || it.pub || it.mine)), q) : []);
 var centerRes = c => `<a class="res" href="#center-${esc(c.id)}"><span class="k">${esc([c.kind || "Religious center", cFar(c)].filter(Boolean).join(" · "))}${S.profile.center && S.profile.center.id === c.id ? " · My " + esc(cWord()) : ""}</span><span class="t">${esc(c.name)}</span><span class="x">${esc([c.street, c.city, c.region, c.cc && c.cc !== "US" ? c.cc : ""].filter(Boolean).join(", "))}</span></a>`;
 /* before anything is typed under "Religious centers": the ones near the place in the profile */
 function centersStart() {
@@ -4716,7 +4735,8 @@ function viewSearch() {
   if (!sq && f === "centers") return `${head}${centersStart()}`;
   if (!sq) return `${head}${savedSection()}<p class="muted">Type a word, a phrase, or what you remember of a verse, then press Search. It looks through the whole Qur’an, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Forty Diseases of the Heart, the Seven Truths, the talks, the appendix, the directory of religious centers, and everything you’ve written and talked through. Your own writing is searched on your device.</p>
   <a class="card" href="#appendix" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit"><span class="sp"><span class="kick">Appendix</span><br><b style="color:var(--ink);font-size:17px">Glossary, Visuals, Frameworks, Sources</b><br><span class="muted small">${GLOSS.length} terms, ${apIn("visuals").length} visuals, ${apIn("frameworks").length} frameworks, and where the book’s teaching comes from</span></span>${svg("chev", 18)}</a>`;
-  const res = sq.res, Q = res && res.Q, one = f !== "all", show = k => !one || f === k;
+  const res = sq.res, Q = res && res.Q, one = f !== "all", show = k => !one || f === k, prs = show("prayers") ? searchPrayers(sq.q) : [];
+  if (res && res.lectures && typeof lecIsPrayer === "function") res.lectures = res.lectures.filter(x => !lecIsPrayer(x.l)); /* a prayer a member added is listed under Prayers */
   const verseRow = (v, why) => `<button class="res" data-act="goverse" data-r="${v[0]}:${v[1]}" style="text-align:left;width:100%;border:0;border-top:1px solid var(--line);background:none;font:inherit;cursor:pointer"><span class="k">Qur’an ${v[0]}:${v[1]} · ${esc((sName(v[0]) || [])[2] || "")}${why ? " · " + why : ""}</span><span class="t" style="font-weight:500">${Q ? smark(v[3], Q) : esc(v[3])}</span></button>`;
   const grp = (k, label, rows, total, cap) => { if (!show(k) || !rows.length) return ""; const lim = one ? 40 : cap; const more = !one && rows.length > lim;
     return `<section><h2 class="kick" style="color:var(--muted)">${label} · ${total || rows.length}</h2>${rows.slice(0, lim).join("")}${more ? `<button class="chip" style="margin-top:8px" data-act="s-filter" data-f="${k}">Show all ${Math.min(rows.length, 40)} in ${label}</button>` : ""}</section>`; };
@@ -4733,7 +4753,7 @@ function viewSearch() {
   else {
     const dup = new Set(aiV.map(v => v[0] + ":" + v[1]));
     const qr = res.quran.filter(x => x.k !== "v" || !dup.has(x.v[0] + ":" + x.v[1]));
-    direct = [res.quran, res.book, res.journal, res.virtues, res.glossary.concat(res.appx)].reduce((n, a, i) => n + (show(SRCH_F[i + 1][0]) ? a.filter(x => !x.rel).length : 0), 0) + (f === "centers" ? res.centers.length : 0) + (show("lectures") ? (res.lectures || []).filter(x => !x.rel).length : 0);
+    direct = [res.quran, res.book, res.journal, res.virtues, res.glossary.concat(res.appx)].reduce((n, a, i) => n + (show(SRCH_F[i + 1][0]) ? a.filter(x => !x.rel).length : 0), 0) + (f === "centers" ? res.centers.length : 0) + (show("lectures") ? (res.lectures || []).filter(x => !x.rel).length : 0) + prs.length;
     out += grp("quran", "The Qur’an", qr.map(x => x.k === "s" ? `<a class="res" href="#surah-${x.sur[0]}"><span class="k">Surah ${x.sur[0]}</span><span class="t">${esc(x.sur[2])} · ${esc(x.sur[3])}</span></a>` : verseRow(x.v, x.rel ? "related words" : "")), res.quranAll > 40 ? res.quranAll : 0, 6)
       + grp("book", "The book", res.book.map(x => {
           if (x.k === "b") { const m = String(x.c.c).match(/Chapter (\d+)/), ch = m && CHAP[+m[1]]; const body = `<span class="k">${esc(x.c.c)}${x.rel ? " · related words" : ""}</span>${x.c.s ? `<span class="t">${esc(x.c.s)}</span>` : ""}<span class="x">${smark(x.c.t, Q, 34)}</span>`; return ch ? `<a class="res" href="#day-${ch.day}">${body}</a>` : `<div class="res">${body}</div>`; }
@@ -4745,6 +4765,7 @@ function viewSearch() {
       + grp("virtues", "Virtues and diseases of the heart", res.virtues.map(x => x.sh ? `<a class="res" href="#sound-heart"><span class="k">The heart both lists serve</span><span class="t">The Sound Heart · ${esc(DIS.sound.ar)}</span><span class="x">${esc(DIS.sound.def)}</span></a>` : x.d ? `<a class="res" href="#disease-${x.d.id}"><span class="k">Disease of the heart ${x.d.no}${x.rel ? " · related words" : ""}</span><span class="t">${esc(x.d.en)} · ${esc(x.d.ar)}</span><span class="x">${esc(x.d.care.meaning)}</span></a>` : `<a class="res" href="#virtue-${x.v.n}"><span class="k">Virtue ${x.v.n}${x.rel ? " · related words" : ""}</span><span class="t">${esc(x.v.en)} · ${esc(x.v.ar)}</span><span class="x">${esc(x.v.def)}</span></a>`), 0, 4)
       + grp("lectures", "Talks", (res.lectures || []).map(x => `<a class="res" href="#lecture-${esc(x.l.id)}"><span class="k">${esc(lecMod(x.l.mod)[1])}${x.l.mine ? " · added by you" : ""} · ${esc([x.l.vid ? "" : lecKind(x.l)[0], x.l.by.join(", "), lecLong(x.l)].filter(Boolean).join(" · "))}${x.rel ? " · related words" : ""}</span><span class="t">${esc(x.l.title)}</span><span class="x">${esc(x.l.when || x.l.sum || x.l.why || "")}</span></a>`), 0, 4)
       + grp("glossary", "Appendix", res.appx.map(x => apRow(x.p, AP_ONE[x.p.sec] + (x.rel ? " · related words" : ""))).concat(res.glossary.map((x, i) => glossItem(x.g, !!x.open && i < 2))), 0, 6)
+      + (prs.length && show("prayers") ? `<section id="s-prayers" class="fcol" style="gap:8px"><h2 class="kick" style="color:var(--muted)">Prayers · ${prs.length}</h2>${prs.slice(0, one ? 40 : 4).map(it => prSmallRow(it)).join("")}${!one && prs.length > 4 ? `<button class="chip" style="align-self:flex-start" data-act="s-filter" data-f="prayers">Show all ${Math.min(prs.length, 40)} in Prayers</button>` : ""}</section>` : "")
       + grp("centers", "Religious centers", res.centers.map(centerRes), 0, 4);
     if (f === "centers" && !res.centers.length) out += !CENTERS ? `<p class="muted dots">Opening the directory</p>` : `<p class="muted">No mosque, Islamic center or school in the directory matches “${esc(sq.q)}”. Try its city, or part of its name.</p>`;
   }
@@ -5085,7 +5106,7 @@ function markFor(r) {
   if ((m = /^day-(\d+)$/.exec(r))) { const d = DAYS.find(x => String(x.day) === m[1]); return d && { r, kind: "book", label: `Day ${d.day} · ${d.title}` }; }
   if ((m = /^truth-(\d+)$/.exec(r))) { const t = TRUTHS.find(x => +x.number === +m[1]); return t && { r, kind: "book", label: `Truth ${t.number} · ${t.title}` }; }
   if ((m = /^(study|surah|watch)-(\d+)$/.exec(r))) { const s = typeof sName === "function" && typeof QURAN !== "undefined" && QURAN ? sName(+m[2]) : null; return { r, kind: "quran", label: `${{ study: "Qur’an study", surah: "Surah", watch: "Watch and reflect" }[m[1]]} · ${s ? s[2] : m[2]}` }; }
-  if ((m = /^lecture-(.+)$/.exec(r)) && !/^(add|edit-|from-)/.test(m[1])) { const l = typeof lecById === "function" ? lecById(m[1]) : null; return l && { r, kind: "lectures", label: `${l.title}${l.by.length ? " · " + l.by.join(", ") : ""}` }; }
+  if ((m = /^lecture-(.+)$/.exec(r)) && !/^(add|edit-|from-)/.test(m[1])) { const l = typeof lecById === "function" ? lecById(m[1]) : null; return l && { r, kind: typeof lecIsPrayer === "function" && lecIsPrayer(l) ? "prayer" : "lectures", label: `${l.title}${l.by.length ? " · " + l.by.join(", ") : ""}` }; }
   if ((m = /^pl-(.+)$/.exec(r))) { const x = typeof listenItem === "function" ? listenItem(m[1]) : null; return x && { r, kind: "prayer", label: x.title }; }
   if ((m = /^pg-(.+)$/.exec(r))) { const g = typeof GUIDED !== "undefined" ? GUIDED.find(y => y.id === m[1]) : null; return g && { r, kind: "prayer", label: "Guided · " + g.name }; }
   if ((m = /^word-([a-z]+)$/.exec(r))) { const w = typeof carryList === "function" ? carryList().find(x => x.k === m[1]) : null; return w && { r, kind: "prayer", label: `${w.tr} · ${w.en}` }; }
@@ -5118,7 +5139,7 @@ function pinnedTop(r) {
   const ms = fMarksAll().filter(m => m.pinned && kinds.includes(m.kind)).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0));
   const pv = r === "quran" && typeof vSaved === "function" ? vSaved().filter(v => v.pinned).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0)) : [];
   if (!ms.length && !pv.length) return "";
-  return `<section class="card" id="pinned-top" aria-label="Pinned"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pv.map(v => `<button class="med" data-act="goverse" data-r="${esc(v.k)}"><span class="sp" style="font-weight:600;color:var(--ink)">${esc(vName(+v.k.split(":")[0]))} ${esc(v.k)}</span>${svg("chev", 18)}</button>`).join("")}${ms.map(m => { const word = /^word-/.test(m.r), inner = `<span class="sp" style="font-weight:600;color:var(--ink)">${esc(m.label)}</span>${svg("chev", 18)}`; return word ? `<button class="med" data-act="med-open" data-k="${esc(m.r.slice(5))}">${inner}</button>` : `<a class="med" href="#${esc(m.r)}" style="text-decoration:none">${inner}</a>`; }).join("")}</section>`;
+  return `<section class="card${/^(lectures|remember)$/.test(r) ? " fcol pinrows" : ""}" id="pinned-top" aria-label="Pinned"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pv.map(v => `<button class="med" data-act="goverse" data-r="${esc(v.k)}"><span class="sp" style="font-weight:600;color:var(--ink)">${esc(vName(+v.k.split(":")[0]))} ${esc(v.k)}</span>${svg("chev", 18)}</button>`).join("")}${ms.map(m => { const small = typeof pinSmall === "function" ? pinSmall(m) : ""; if (small) return small; const word = /^word-/.test(m.r), inner = `<span class="sp" style="font-weight:600;color:var(--ink)">${esc(m.label)}</span>${svg("chev", 18)}`; return word ? `<button class="med" data-act="med-open" data-k="${esc(m.r.slice(5))}">${inner}</button>` : `<a class="med" href="#${esc(m.r)}" style="text-decoration:none">${inner}</a>`; }).join("")}</section>`;
 }
 
 /* ---------- filing: add to a folder, move, remove ---------- */
@@ -7438,14 +7459,20 @@ var LEC_FILE_MAX = 8 * 1024 * 1024;
 var lecKind = l => (l.kind === "feed" && l.feed ? (l.feed.type === "ytpl" || l.feed.what === "playlist" ? ["Playlist", "ul"] : ["Podcast", "mic"]) : LEC_KINDS[l.kind] || LEC_KINDS.link);
 /* the sheet names a recording's format "Lecture" or "Lecture excerpt"; a member reads "Talk" ("everywhere else that refers to lectures. Let's call it all Talks") */
 var lecFmt = l => String(l.format || "").replace(/\bLecture\b/g, "Talk");
-var lecMod = m => LEC_MODS.find(x => x[0] === m) || LEC_MODS[0];
+/* A prayer a member adds (Dec 23 2026, 9:40 pm: "allow a user to add a link to a video of a prayer or guided meditation just the same way you
+   can add to a talk") is kept as a talk whose tab is "prayer": everything a talk can do, it can do, and it lives in the Prayers module. */
+var PRAY_MOD = ["prayer", "Prayers", "remember"];
+var PRAY_CATS = [["surah", "Surah in Qur’an"], ["dua", "Supplication · Duʿāʾ"], ["dhikr", "Remembrance · Dhikr"], ["guided", "Guided Meditation"]];
+var PRAY_AUDS = [["all", "Everyone"], ["muslim", "Muslim"], ["christian", "Christian"], ["jewish", "Jewish"]];
+var lecMod = m => (m === "prayer" ? PRAY_MOD : LEC_MODS.find(x => x[0] === m) || LEC_MODS[0]);
+var lecIsPrayer = l => !!l && l.mod === "prayer";
 var lecRoute = r => (r === "lectures-my" ? "my" : (LEC_MODS.find(x => x[2] === r) || LEC_MODS[0])[0]);
 var lecWeb = u => { try { const x = new URL(String(u || "").trim()); return /^https?:$/.test(x.protocol) && x.hostname.includes(".") ? x.href : ""; } catch (e) { return ""; } };
 var lecHost = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
 var lecSize = n => (n >= 1048576 ? (n / 1048576).toFixed(1).replace(/\.0$/, "") + " MB" : Math.max(1, Math.round((n || 0) / 1024)) + " KB");
 function lecLoad() {
   if (LEC) return Promise.resolve(LEC); if (LEC_BUSY) return LEC_BUSY;
-  return (LEC_BUSY = fetch("data/lectures.json").then(r => r.json()).then(d => { LEC = d; LEC_BUSY = null; if (S.loaded && /^(chat$|reminders$|lectures|lecture-|playlists$|day-|disease-|virtue-|search|folder-|folders$)/.test(route())) render(); return d; })
+  return (LEC_BUSY = fetch("data/lectures.json").then(r => r.json()).then(d => { LEC = d; LEC_BUSY = null; if (S.loaded && /^(chat$|reminders$|lectures|lecture-|playlists$|day-|disease-|virtue-|search|folder-|folders$|remember$|prayers-|prayer-add$)/.test(route())) render(); return d; })
     .catch(() => { LEC_BUSY = null; return null; }));
 }
 /* talks members added that an admin made public, where the member's own requests stand, and how many members opened each talk (the live app only) */
@@ -7458,7 +7485,7 @@ function lecPubLoad(force) {
     /* an admin's answer reaches the member's own copy the next time the module is opened */
     const ml = lecMine(); let ch = false; const next = ml.map(x => { const s = st[x.id]; if (x.ask && s && s !== x.ask) { ch = true; return { ...x, ask: s }; } if (x.ask && !s) { ch = true; return { ...x, ask: "" }; } return x; });
     if (ch) Store.saveProfile({ mylecs: next });
-    if (/^(lectures|lecture-|day-|virtue-\d|playlists$)/.test(route())) render();
+    if (/^(lectures|lecture-|day-|virtue-\d|playlists$|remember$|prayers-)/.test(route())) render();
   }).catch(() => {});
 }
 var lecMine = () => (S.profile && S.profile.mylecs) || [];
@@ -7482,7 +7509,7 @@ function lecShape(x, own) {
   const kind = vid ? "yt" : f ? (f.kind === "image" ? "image" : "file") : feed ? "feed" : /\.pdf($|[?#])/i.test(url) ? "pdf" : "link";
   /* a talk added from a link alone belongs to no tab until the member or the Companion places it (Dec 23 2026, 2 pm) */
   return { id: String(x.id), mine: !!own, member: !own, kind, feed, pv: /^[A-Za-z0-9_-]{11}$/.test(String(x.pv || "")) ? String(x.pv) : "", img: /^https:\/\//.test(String(x.img || "")) ? String(x.img) : "", fn: +x.fn || 0, fmore: !!x.fmore, tauto: !!x.tauto,
-    title: String(x.title || "A talk"), by: x.by ? [String(x.by)] : [], mod: own && !x.mod ? "" : lecMod(x.mod)[0], cat: own ? "Added by you" : "Added by a member", sub: x.sub ? String(x.sub) : own ? "" : "Added by a member", aud: "all", format: "", tags: [],
+    title: String(x.title || "A talk"), by: x.by ? [String(x.by)] : [], mod: own && !x.mod ? "" : lecMod(x.mod)[0], cat: own ? "Added by you" : "Added by a member", sub: x.sub ? String(x.sub) : own ? "" : "Added by a member", aud: PRAY_AUDS.some(a => a[0] === x.aud) ? x.aud : "all", pcat: PRAY_CATS.some(c => c[0] === x.pcat) ? x.pcat : "", format: "", tags: [],
     when: "", sum: String(an.sum || ""), link: String(an.link || ""), virtues: [...new Set([...(x.vsel || []), ...(an.virtues || [])].map(Number))].filter(n => VIRT.some(v => v.n === n)), diseases: [...new Set([...(x.dsel || []), ...(an.diseases || [])].map(String))], vsel: x.vsel || [], dsel: x.dsel || [], chambers: an.chambers || [], quran: an.quran || [], practice: String(an.practice || ""), r5: [],
     vid, t: +x.t || 0, secs: 0, views: 0, url, file: f, fmt: f ? String(f.kind || "").toUpperCase() : "", pages: 0, mins: 0, pub: x.by ? String(x.by) : "", src: "", note: "", basis: lecBasis(x, x.an), read: !!x.an, readHow: (an.src && an.src.how) || "name", why: String(x.why || ""), ask: x.ask || "", at: +x.at || 0, n: 0 };
 }
@@ -7557,7 +7584,7 @@ function lecRow(l) {
 function viewLectures(r) {
   const tab = lecRoute(r); if (!LEC) { lecLoad(); return `${LEC_SEG(r)}<p class="muted dots">Opening the talks</p>`; }
   if (tab === "my") return viewMyLectures();
-  const hid = lecHid(), all = lecAll().filter(l => !hid[l.id] && !l.off && (!l.mine || l.ask === "approved")), base = all.filter(l => l.mod === tab), q = LECS.q; /* a member's own talk is in My Talks; it joins the shared lists once an admin has made it public */
+  const hid = lecHid(), all = lecAll().filter(l => !hid[l.id] && (!l.off || (typeof prIsAdmin === "function" && prIsAdmin())) && (!l.mine || l.ask === "approved")), base = all.filter(l => l.mod === tab), q = LECS.q; /* a member's own talk is in My Talks; it joins the shared lists once an admin has made it public */
   const forMe = tfAudFilter(base), narrowed = tfApply(forMe, tab), found = lecSorted(lecFind(narrowed, q)), mode = (S.profile && S.profile.lsort) || "", grid = tfView() !== "list";
   const others = q ? LEC_MODS.filter(m => m[0] !== tab).map(m => [m, lecFind(tfAudFilter(all.filter(l => l.mod === m[0])), q).length]).filter(x => x[1]) : [];
   const cut = found.length < base.length;
@@ -7581,9 +7608,9 @@ function viewMyLectures() {
   const q = LECS.qm, ws = lecWords(q), has = t => { const h = fold(t); return ws.every(w => h.includes(w)); }, hitL = l => !ws.length || has(lecText(l));
   const marks = fMarks("lectures").slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at).filter(m => { if (!ws.length) return true; const l = lecById(String(m.r).replace(/^lecture-/, "")); return has(m.label || "") || (l && hitL(l)); });
   const pos = lecPos(), hid = lecHid();
-  const recent = Object.keys(pos).map(id => ({ l: lecById(id), ...pos[id] })).filter(x => x.l && !hid[x.l.id] && hitL(x.l)).sort((a, b) => b.at - a.at), shown = LECS.all || ws.length ? recent : recent.slice(0, 6);
+  const recent = Object.keys(pos).map(id => ({ l: lecById(id), ...pos[id] })).filter(x => x.l && !lecIsPrayer(x.l) && !hid[x.l.id] && hitL(x.l)).sort((a, b) => b.at - a.at), shown = LECS.all || ws.length ? recent : recent.slice(0, 6);
   const chats = fSorted("lectures", fEntries("lectures")).filter(e => !ws.length || has((e.title || "") + " " + (e.text || "") + " " + ((e.ctx && e.ctx.label) || "")));
-  const mine = lecMine().map(x => lecShape(x, true)).filter(Boolean).filter(hitL).sort((a, b) => b.at - a.at), gone = Object.keys(hid).map(lecById).filter(Boolean).filter(hitL);
+  const mine = lecMine().map(x => lecShape(x, true)).filter(Boolean).filter(l => !lecIsPrayer(l)).filter(hitL).sort((a, b) => b.at - a.at), gone = Object.keys(hid).map(lecById).filter(Boolean).filter(l => !lecIsPrayer(l)).filter(hitL);
   const none = `<p class="muted small" style="margin-top:8px">Nothing here matches “${esc(q)}”.</p>`, total = marks.length + recent.length + chats.length + mine.length;
   return `${LEC_SEG("lectures-my")}
   ${lecAddLink("")}
@@ -7711,13 +7738,15 @@ function lecGuessTitle(p) {
   if (/[a-z]{3}/i.test(words) && words.split(" ").length >= 2 && words.length <= 90 && !/^[0-9a-f\s]+$/i.test(words)) return words.charAt(0).toUpperCase() + words.slice(1);
   return (/\.pdf$/i.test(path) ? "A PDF from " : "A page on ") + (h || "the web");
 }
-function viewLectureForm(id) {
+function viewLectureForm(id, asPrayer) {
   const x = id ? lecMine().find(y => y.id === id) : null; if (id && !x) return `<p class="empty">This talk isn’t here anymore.</p><a class="btn sec" href="#lectures-my">Back to My Talks</a>`;
+  const pray = !!asPrayer || !!(x && x.mod === "prayer");
   /* nothing is chosen for the member: no tab, no name, no reason. A name the app gave (tauto) is not put in the box, so it can still be replaced by the talk's own title. */
-  const f = LECS.form && LECS.form.id === (id || "") ? LECS.form : (LECS.form = { id: id || "", title: x && !x.tauto ? x.title : "", url: x && !x.file ? x.url || "" : "", why: x ? x.why || "" : "", mod: x && x.mod ? lecMod(x.mod)[0] : "", modSet: !!(x && x.modSet), file: null, keep: x && x.file ? x.file : null, sub: x ? x.sub || "" : "", subOther: "", vs: x ? (x.vsel || []).slice() : [], ds: x ? (x.dsel || []).slice() : [], share: false, more: !!(x && (x.sub || (x.vsel || []).length || (x.dsel || []).length)) });
+  const f = LECS.form && LECS.form.id === (id || "") ? LECS.form : (LECS.form = { id: id || "", title: x && !x.tauto ? x.title : "", url: x && !x.file ? x.url || "" : "", why: x ? x.why || "" : "", mod: x && x.mod ? lecMod(x.mod)[0] : "", modSet: !!(x && x.modSet), file: null, keep: x && x.file ? x.file : null, sub: x ? x.sub || "" : "", subOther: "", vs: x ? (x.vsel || []).slice() : [], ds: x ? (x.dsel || []).slice() : [], share: false, more: !!(x && (x.sub || (x.vsel || []).length || (x.dsel || []).length)), pray, pcat: x ? x.pcat || "" : "", aud: x ? x.aud || "" : "" });
+  f.pray = pray;
   const live = !!(window.APP_PLATFORM && APP_PLATFORM.api), has = f.file || f.keep, opt = `<span class="fopt">optional</span>`;
-  return `<form class="card fcol" id="lec-form" style="gap:10px"><p class="kick">${x ? "Edit your talk" : "Add a talk"}</p>
-    <p style="font-size:15px">Paste a link or add a file: that is all it takes. A YouTube video or playlist, a podcast, a reel from Instagram, TikTok or Facebook, a post on X or LinkedIn, a Substack or blog article, a Google Doc, a PDF, or a file of your own.</p>
+  return `<form class="card fcol" id="lec-form" style="gap:10px"><p class="kick">${pray ? (x ? "Edit your prayer" : "Add a prayer") : x ? "Edit your talk" : "Add a talk"}</p>
+    <p style="font-size:15px">${pray ? "A recitation, a supplication, words of remembrance or a guided meditation you return to. " : ""}Paste a link or add a file: that is all it takes. A YouTube video or playlist, a podcast, a reel from Instagram, TikTok or Facebook, a post on X or LinkedIn, a Substack or blog article, a Google Doc, a PDF, or a file of your own.</p>
     <div class="chips" id="lf-kinds" aria-hidden="true">${[["play", "YouTube"], ["ul", "Playlists"], ["mic", "Podcasts"], ["play", "Reels"], ["play", "TikTok"], ["link", "Facebook"], ["link", "X"], ["link", "LinkedIn"], ["scroll", "Substack and blogs"], ["file", "Google Docs"], ["file", "PDFs and files"]].map(([ic, lab]) => `<span class="chip out" style="cursor:default">${svg(ic, 12)} ${lab}</span>`).join("")}</div>
     ${has ? `<span class="fl">Your file</span><div class="ldoc" id="lf-chosen"><span class="ldi">${svg(f.file && f.file.image || (f.keep && f.keep.kind === "image") ? "image" : "file", 22)}</span><span class="sp" style="min-width:0"><span class="ldt">${esc((f.file || f.keep).name || "File")}</span><span class="muted small">${esc(lecSize((f.file || f.keep).size))}${f.file ? "" : " · saved"}</span></span><button type="button" class="ib xs" data-act="lf-drop" aria-label="Remove this file and use a link instead">${svg("x", 16)}</button></div>`
       : `<label class="fl" for="lf-url">Its link <span class="fopt need">the one thing needed, or a file</span></label><input id="lf-url" class="fi" inputmode="url" maxlength="600" value="${esc(f.url)}" placeholder="Paste any link: a video, a playlist, a podcast, a reel, an article, a doc" autocomplete="off">
@@ -7725,10 +7754,12 @@ function viewLectureForm(id) {
     <label class="fl" for="lf-title">Its name ${opt}</label><input id="lf-title" class="fi" maxlength="140" value="${esc(f.title)}" placeholder="${x && x.tauto ? esc("Named for you: " + x.title) : "Leave it empty and it is named from the link or the file"}" autocomplete="off">
     <label class="fl" for="lf-why">Why you are adding it ${opt}</label><textarea id="lf-why" class="fi" rows="3" maxlength="1200" placeholder="What it gave you, or what you hope to learn from it">${esc(f.why)}</textarea>
     <p class="muted small" id="lf-auto">Leave the name and the reason empty if you like. The name is taken from the link or the file, and your Companion writes a line on what it is about. You can change both later.</p>
-    <div class="fcol" style="gap:6px"><span class="fl">Where it belongs ${opt}</span><div class="chips" id="lf-mods" role="group" aria-label="Where it belongs">${LEC_MODS.map(([k, lab]) => `<button type="button" class="chip${f.mod === k ? " gold" : ""}" aria-pressed="${f.mod === k}" data-act="lf-mod" data-k="${k}">${lab}</button>`).join("")}</div><span class="muted small">${f.mod ? "Tap it again to leave the choice to your Companion." : "Leave it and your Companion places it."}</span></div>
+    ${pray ? `<div class="fcol" style="gap:6px"><span class="fl">What kind of prayer ${opt}</span><div class="chips" id="lf-pcats" role="group" aria-label="What kind of prayer">${PRAY_CATS.map(([k, lab]) => `<button type="button" class="chip${f.pcat === k ? " gold" : ""}" aria-pressed="${f.pcat === k}" data-act="lf-pcat" data-k="${k}">${lab}</button>`).join("")}</div><span class="muted small">A guided meditation is listed under Meditations; the rest under Prayers.</span></div>
+    <div class="fcol" style="gap:6px"><span class="fl">Who it is first for ${opt}</span><div class="chips" id="lf-auds" role="group" aria-label="Who it is first for">${PRAY_AUDS.map(([k, lab]) => `<button type="button" class="chip${(f.aud || "all") === k ? " gold" : ""}" aria-pressed="${(f.aud || "all") === k}" data-act="lf-aud" data-k="${k}">${lab}</button>`).join("")}</div></div>`
+    : `<div class="fcol" style="gap:6px"><span class="fl">Where it belongs ${opt}</span><div class="chips" id="lf-mods" role="group" aria-label="Where it belongs">${LEC_MODS.map(([k, lab]) => `<button type="button" class="chip${f.mod === k ? " gold" : ""}" aria-pressed="${f.mod === k}" data-act="lf-mod" data-k="${k}">${lab}</button>`).join("")}</div><span class="muted small">${f.mod ? "Tap it again to leave the choice to your Companion." : "Leave it and your Companion places it."}</span></div>`}
     ${typeof tfFormMore === "function" ? tfFormMore(f, x) : ""}
     <p class="note" id="lf-err" role="alert" style="text-align:left;color:var(--gold)" hidden></p>
-    <button class="btn" type="submit">${x ? "Save changes" : "Add it to My Talks"}</button>
+    <button class="btn" type="submit">${x ? "Save changes" : pray ? "Add it to My Prayers" : "Add it to My Talks"}</button>
     ${x ? `<button class="btn sec" type="button" data-act="lec-del" data-id="${esc(x.id)}">${svg("trash", 16)} Delete this talk</button>` : ""}
     <p class="muted small">After it is added, your Companion relates it to the Entrusted virtues, the diseases of the heart and the four chambers. For a page, a Google Doc anyone with the link can view, a PDF or a Word document, it reads the opening (about 2,000 words). It cannot watch a video or hear a podcast, and a picture is never sent to it: for those it reads from the name, the episodes’ titles and your note, and says so.</p></form>`;
 }
@@ -7818,7 +7849,7 @@ function viewLectureShared(code) {
 }
 async function lecSubmit(x) {
   const P = window.APP_PLATFORM; if (!P || !P.api || x.file) throw new Error("no server");
-  return P.api("POST", "/api/lectures/ask", { lecture: { id: x.id, title: x.title, url: x.url, vid: x.vid || "", t: x.t || 0, why: x.why || "", by: x.by || "", mod: lecMod(x.mod)[0], an: x.an || null, ...(x.feed ? { feed: x.feed } : {}), ...(x.pv ? { pv: x.pv } : {}), ...(x.img ? { img: x.img } : {}) } });
+  return P.api("POST", "/api/lectures/ask", { lecture: { id: x.id, title: x.title, url: x.url, vid: x.vid || "", t: x.t || 0, why: x.why || "", by: x.by || "", mod: lecMod(x.mod)[0], ...(x.mod === "prayer" ? { pcat: x.pcat || "dua", aud: x.aud || "all" } : {}), an: x.an || null, ...(x.feed ? { feed: x.feed } : {}), ...(x.pv ? { pv: x.pv } : {}), ...(x.img ? { img: x.img } : {}) } });
 }
 /* a member's own file: fetched for its owner only, and handed to the page as a private address */
 async function lecFileUrl(id) {
@@ -7852,7 +7883,7 @@ document.addEventListener("submit", async ev => {
   if (part && !part.vid && ml.some(y => !y.vid && !y.file && y.url === part.url && y.id !== id)) return say("You have already added this link.");
   const so = $("#lf-subother"), sub = fm.sub === "__other" ? String((so && so.value) || fm.subOther || "").replace(/\s+/g, " ").trim().slice(0, 60) : String(fm.sub || "").slice(0, 60);
   const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
-  const rec = { ...(old || { id: "u" + uid(), at: Date.now(), ask: "" }), why: why.slice(0, 1200), mod: fm.mod ? lecMod(fm.mod)[0] : "", modSet: !!fm.modSet && !!fm.mod, sub, vsel: (fm.vs || []).slice(0, 12), dsel: (fm.ds || []).slice(0, 12) };
+  const rec = { ...(old || { id: "u" + uid(), at: Date.now(), ask: "" }), why: why.slice(0, 1200), ...(fm.pray ? { mod: "prayer", modSet: true, pcat: fm.pcat || "dua", aud: fm.aud || "all" } : { mod: fm.mod ? lecMod(fm.mod)[0] : "", modSet: !!fm.modSet && !!fm.mod }), sub, vsel: (fm.vs || []).slice(0, 12), dsel: (fm.ds || []).slice(0, 12) };
   let changed = !old || (!!title && old.title !== title) || (old.why || "") !== why, moved = false; /* moved: it is now another link or file */
   if (fm.file) {
     /* the file goes to the server first; a talk is never saved pointing at a file that did not arrive */
@@ -7871,7 +7902,7 @@ document.addEventListener("submit", async ev => {
   if (rec.file && rec.ask) rec.ask = "";
   await Store.putProfile({ mylecs: old ? ml.map(y => y.id === id ? rec : y) : ml.concat([rec]) });
   const offer = !!fm.share && !rec.file && !(old && (old.ask === "pending" || old.ask === "approved"));
-  LECS.form = null; LECS.addMod = ""; toast(old ? "Saved." : "Added to My Talks.");
+  LECS.form = null; LECS.addMod = ""; toast(old ? "Saved." : rec.mod === "prayer" ? "Added to My Prayers." : "Added to My Talks.");
   location.hash = "#lecture-" + rec.id;
   /* its own title, channel, picture and episodes first (so what is offered to everyone is named), then the Companion's reading */
   await lecLook(rec.id);
@@ -7907,6 +7938,7 @@ document.addEventListener("click", async ev => {
   if (a === "lec-out") { if (b.getAttribute("aria-disabled") === "true") { ev.preventDefault(); return; } lecNote(id, 0, true); return; } /* the link opens in a new tab; the talk becomes the place to pick up */
   if (a === "lec-addhere") { LECS.addMod = b.dataset.mod || ""; LECS.form = null; return; }
   ev.preventDefault();
+  if (a === "lf-pcat" || a === "lf-aud") { if (LECS.form) { if (typeof tfFormKeep === "function") tfFormKeep(); const k = a === "lf-pcat" ? "pcat" : "aud"; LECS.form[k] = LECS.form[k] === b.dataset.k && k === "pcat" ? "" : b.dataset.k; } render(); return; }
   if (a === "lf-mod") { if (LECS.form) { const on = LECS.form.mod === b.dataset.k; LECS.form.mod = on ? "" : b.dataset.k; LECS.form.modSet = !on; if (typeof tfFormKeep === "function") tfFormKeep(); } render(); }
   else if (a === "lec-take") { /* a talk someone shared, kept as the member's own */
     const sh = lecShared(b.dataset.code); if (!sh) return; b.disabled = true;
@@ -7923,7 +7955,7 @@ document.addEventListener("click", async ev => {
   else if (a === "lec-read") lecRead(id);
   else if (a === "lec-ask") {
     const x = lecMine().find(y => y.id === id); if (!x) return; b.disabled = true;
-    try { await lecSubmit(x); await Store.putProfile({ mylecs: lecMine().map(y => y.id === id ? { ...y, ask: "pending" } : y) }); toast("Sent to the Entrusted team. Nobody else sees it until it is reviewed."); }
+    try { const ans = await lecSubmit(x), now = ans && ans.status === "approved"; await Store.putProfile({ mylecs: lecMine().map(y => y.id === id ? { ...y, ask: now ? "approved" : "pending" } : y) }); LECS.pubAt = 0; toast(now ? "Published for everyone. You are an admin, so it needed no second review." : "Sent to the Entrusted team. Nobody else sees it until it is reviewed."); }
     catch (e) { b.disabled = false; toast("That didn’t go through. Please try again in a moment."); }
   } else if (a === "lec-unask") {
     b.disabled = true; try { if (window.APP_PLATFORM) await APP_PLATFORM.api("DELETE", "/api/lectures/ask/" + encodeURIComponent(id)); } catch (e) {}
@@ -7938,7 +7970,7 @@ async function lecDelete(id) {
   const was = lecMine().find(y => y.id === id); if (was && was.file) await lecFileDrop(was.file);
   const pos = { ...lecPos() }; delete pos[id];
   await Store.saveProfile({ mylecs: lecMine().filter(y => y.id !== id), marks: fMarksAll().filter(m => m.r !== "lecture-" + id), lists: ((S.profile && S.profile.lists) || []).map(p => ({ ...p, items: (p.items || []).filter(x => x !== id) })), lpos: pos, ...(S.profile.lplace && S.profile.lplace.id === id ? { lplace: null } : {}) });
-  LECS.form = null; if (/^(lectures-my$|folder-|folders$|playlists$|lectures-list-)/.test(route())) render(); else location.hash = "#lectures-my";
+  LECS.form = null; if (/^(lectures-my$|prayers-my$|folder-|folders$|playlists$|lectures-list-)/.test(route())) render(); else location.hash = was && was.mod === "prayer" ? "#prayers-my" : "#lectures-my";
 }
 /* what the Companion may offer: the shared list, by ID. It has heard and read none of them. */
 function lecCorpus() {
@@ -7947,13 +7979,13 @@ function lecCorpus() {
     + (typeof tfCatalog === "function" ? tfCatalog().filter(l => !l.off) : LEC.list).map(l => `${l.id} | ${l.vid ? "recording" : lecKind(l)[0].toLowerCase()} | ${l.by.join(", ")} | ${l.title} | ${l.when}`).join("\n");
 }
 function wireLectures(r) {
-  if (/^(lectures|lecture-)/.test(r)) { if (!LEC) lecLoad(); lecPubLoad(); }
+  if (/^(lectures|lecture-|prayer-add$)/.test(r)) { if (!LEC) lecLoad(); lecPubLoad(); }
   else if (/^(day-|virtue-\d)/.test(r)) lecPubLoad(); /* a day's and a virtue's talks follow the admins' changes too (a talk taken off the lists, or moved to another day) */
   if (/^lecture-(?!add$|edit-)/.test(r)) {
     if (typeof dFillVerses === "function") dFillVerses(); lecFileFill();
     const l = LEC ? lecById(r.slice(8)) : null; if (l && !l.vid) { const p = lecPos()[l.id]; if (!p || Date.now() - p.at > 60e3) lecNote(l.id, 0, true); } /* a page or a file is "opened" when its screen is; a recording when it is played */
   }
-  if (r !== "lecture-add" && !r.startsWith("lecture-edit-")) LECS.form = null;
+  if (r !== "lecture-add" && r !== "prayer-add" && !r.startsWith("lecture-edit-")) LECS.form = null;
   if (typeof tfWire === "function") tfWire(r);
 }
 /* open the list quietly once the app is up, so the Companion, the coaching card and the disease lessons can point to it */
@@ -7992,7 +8024,7 @@ var TF_TYPES = { video: ["Video", "play"], short: ["Short", "play"], reel: ["Ree
 
 /* ---------- the sheet's list with the admins' changes over it ---------- */
 function tfReset() { TF.cat = null; }
-function tfOver(l) { const m = (LECS.meta || {})[l.id]; return m ? { ...l, sub: m.sub || l.sub, aud: m.aud || l.aud, ord: +m.ord || 0, off: !!m.hide, day: m.day === "none" ? null : m.day != null && m.day !== "" ? +m.day : l.day } : l; }
+function tfOver(l) { const m = (LECS.meta || {})[l.id]; return m ? { ...l, sub: m.sub || l.sub, aud: m.aud || l.aud, ord: +m.ord || 0, off: !!m.hide, spot: !!m.spot, day: m.day === "none" ? null : m.day != null && m.day !== "" ? +m.day : l.day } : l; }
 function tfCatalog() { if (!LEC) return []; if (TF.cat && TF.catOf === LEC) return TF.cat; TF.catOf = LEC; return (TF.cat = LEC.list.map(tfOver)); }
 
 /* ---------- what kind of thing a talk is, as the feed names it ---------- */
@@ -8081,11 +8113,11 @@ function tfThumbsLoad() {
 function tfCard(l) {
   const r = "lecture-" + l.id, mk = fMarksAll().find(x => x.r === r), pls = tfInLists(l.id).length, line = l.when || l.sum || l.why || "";
   const meta = [l.by.join(", "), lecFmt(l), (l.sub || l.cat) !== lecMod(l.mod)[1] ? l.sub || l.cat : ""].filter(Boolean).join(" · ");
-  return `<article class="tcard" data-lec="${esc(l.id)}" data-op="${(LECS.opened || {})[l.id] || 0}" data-type="${tfType(l)}" data-sub="${esc(l.sub || l.cat || "")}">
+  return `<article class="tcard${l.off ? " admoff" : ""}" data-lec="${esc(l.id)}" data-op="${(LECS.opened || {})[l.id] || 0}" data-type="${tfType(l)}" data-sub="${esc(l.sub || l.cat || "")}">
     <a class="tth" href="#${r}" aria-label="Open ${esc(l.title)}">${tfThumb(l)}</a>
     <div class="fcol" style="gap:0"><a class="ttitle" href="#${r}">${esc(l.title)}</a>
       <p class="tmeta">${esc(meta)}</p>${line ? `<p class="tsum">${esc(line)}</p>` : ""}
-      <div class="tact"><button class="mini${mk ? " on" : ""}" data-act="tf-mark" data-r="${r}" aria-pressed="${!!mk}" aria-label="${mk ? "Saved for later. Tap to remove" : "Save " + esc(l.title) + " for later"}">${svg("bookmark", 14, 2)} ${mk ? "Saved" : "Save"}</button><button class="mini${mk && mk.pinned ? " on" : ""}" data-act="f-pinmark" data-r="${r}" aria-pressed="${!!(mk && mk.pinned)}" aria-label="${mk && mk.pinned ? "Pinned to the top of Talks. Tap to unpin" : "Pin " + esc(l.title) + " to the top of Talks"}">${svg("tack", 14, 2)} ${mk && mk.pinned ? "Pinned" : "Pin"}</button><button class="mini${pls ? " on" : ""}" data-act="tf-save" data-id="${esc(l.id)}" aria-label="${pls ? "In " + pls + (pls === 1 ? " playlist" : " playlists") + ". Change" : "Add " + esc(l.title) + " to a playlist"}">${svg("plus", 14, 2.2)} Playlist${pls ? " · " + pls : ""}</button>${l.mine && !l.vid && !l.url ? "" : `<button class="mini" data-act="share" data-r="${r}" aria-label="Share ${esc(l.title)}">${svg("share", 14, 2)} Share</button>`}</div></div></article>`;
+      <div class="tact"><button class="mini${mk ? " on" : ""}" data-act="tf-mark" data-r="${r}" aria-pressed="${!!mk}" aria-label="${mk ? "Saved for later. Tap to remove" : "Save " + esc(l.title) + " for later"}">${svg("bookmark", 14, 2)} ${mk ? "Saved" : "Save"}</button><button class="mini${mk && mk.pinned ? " on" : ""}" data-act="f-pinmark" data-r="${r}" aria-pressed="${!!(mk && mk.pinned)}" aria-label="${mk && mk.pinned ? "Pinned to the top of Talks. Tap to unpin" : "Pin " + esc(l.title) + " to the top of Talks"}">${svg("tack", 14, 2)} ${mk && mk.pinned ? "Pinned" : "Pin"}</button><button class="mini${pls ? " on" : ""}" data-act="tf-save" data-id="${esc(l.id)}" aria-label="${pls ? "In " + pls + (pls === 1 ? " playlist" : " playlists") + ". Change" : "Add " + esc(l.title) + " to a playlist"}">${svg("plus", 14, 2.2)} Playlist${pls ? " · " + pls : ""}</button>${l.mine && !l.vid && !l.url ? "" : `<button class="mini" data-act="share" data-r="${r}" aria-label="Share ${esc(l.title)}">${svg("share", 14, 2)} Share</button>`}</div>${typeof admBar === "function" && !l.mine ? admBar(l.id, "talk", l) : ""}</div></article>`;
 }
 /* a talk as one small row with its picture: on a virtue's page and inside a playlist */
 function tfMini(l, extra, pl) {
@@ -8404,6 +8436,210 @@ document.addEventListener("click", async ev => {
   else if (a === "tf-delpl") {
     const pid = b.dataset.pl; if (TF.sure !== pid) { TF.sure = pid; render(); setTimeout(() => { if (TF.sure === pid) { TF.sure = ""; if (route() === "lectures-list-" + pid) render(); } }, 4000); return; }
     TF.sure = ""; if (TF.pl === pid) TF.pl = ""; await tfPutLists(tfLists().filter(p => p.id !== pid)); toast("Playlist deleted. Its talks are still in Talks."); location.hash = "#lectures-my";
+  }
+});
+
+/* ---------- The Prayers module in three tabs, and the admins' controls on a card (Ramsey, Dec 23 2026, 9:40 pm) ----------
+   "In the prayers module, let's add a header tab breakout… just above prayer times, place the following 3 tabs: Prayers (Prayers, Surahs
+    and Passages to listen to; Remembrance with a prayer bead counter; How to pray at the bottom), Meditations (Guided Remembrance and
+    Meditations), My Prayers (the same type of presentation for My Talks)."
+   "allow a user to add a search… I want to be able to search for a du'a or surah or dzikr based on the name or the keyword."
+   "let's make it scaleable for other religions… subcategorize all the prayer entries by religion too the same way we did the talks…
+    Make the prayer entries present the same way you do in the talks module… allow a user to add a link to a video of a prayer or guided
+    meditation just the same way you can add to a talk… + Add a prayer… The categories for the Prayer will be Surah in Quran,
+    Supplication/Dua, Remembrance/Dzikr, Guided Meditation. Include the Ask to publish it for everyone option."
+
+   One list of prayer entries, whatever their source (prayItems):
+     - the prayers, surahs and passages to listen to (listenItems, views_quran.js)          key "pl-<id>"
+     - the words of remembrance with the counter (carryList, views_kb.js)                    key "word-<k>"
+     - the guided sittings (GUIDED, views_kb.js)                                             key "pg-<id>"
+     - a prayer a member added, theirs or one the Entrusted team published                   key "lecture-<id>"  (a talk whose tab is "prayer")
+   Each has a category (PRAY_CATS) and who it is first for (PRAY_AUDS: a faith or everyone; never Sunni or Shia). The built-in ones are
+   Muslim; the sheet's tab "Prayer Entries" (LEC.prayers, built by src/build_lectures.py) and the admins' changes (LECS.meta, by key)
+   can give an entry another category, audience, place in the order, hide it or spotlight it. Hidden is never deleted.
+   The remembrance words stay a list: each opens its counter, which is a tool, not a recording. */
+var PR = { q: "", cat: "", aud: "" };
+var PR_TABS = [["remember", "Prayers"], ["prayers-med", "Meditations"], ["prayers-my", "My Prayers"]];
+var PR_SEG = cur => seg(PR_TABS, cur);
+var prCatName = k => (PRAY_CATS.find(c => c[0] === k) || ["", ""])[1];
+var prAudName = k => (PRAY_AUDS.find(a => a[0] === k) || ["", ""])[1];
+var prIsAdmin = () => { const P = window.APP_PLATFORM; try { return !!(P && P.me && (P.me() || {}).isAdmin); } catch (e) { return false; } };
+var prMeta = key => ((typeof LECS !== "undefined" && LECS.meta) || {})[key] || null;
+
+function prayItems() {
+  const out = [], vname = n => ((typeof VIRT !== "undefined" && VIRT.find(v => v.n === n)) || {}).en || "";
+  if (typeof listenItems === "function") for (const it of listenItems()) {
+    const x = it.x || {}, quran = it.feat === "opening" || it.feat === "rahman" || it.feat === "surah" || /Kurs/i.test(it.name || "");
+    out.push({ key: "pl-" + it.id, href: "#pl-" + it.id, title: it.title, ar: it.ar || "", line: it.why || "", cat: quran ? "surah" : "dua", aud: "muslim", yt: x.yt || "", tab: "remember",
+      text: [it.title, it.name, it.short, it.ar, it.why, x.summary, x.lessons, x.focus, vname(x.virtue)].join(" ") });
+  }
+  if (typeof carryList === "function") for (const w of carryList()) out.push({ key: "word-" + w.k, word: w.k, title: w.title || w.en, line: w.when || w.use || "", sub: w.tr, cat: "dhikr", aud: "muslim", yt: "", tab: "remember", list: true,
+    text: [w.title, w.en, w.tr, w.ar, w.when, w.use, w.ref].join(" ") });
+  if (typeof GUIDED !== "undefined") for (const g of GUIDED) out.push({ key: "pg-" + g.id, href: "#pg-" + g.id, title: g.name, line: g.when || "", cat: "guided", aud: "muslim", yt: g.yt || "", time: g.time || "", by: "Sheikh Javad", tab: "prayers-med",
+    text: [g.name, g.when, g.about, g.video].join(" ") });
+  if (typeof lecAll === "function" && typeof LEC !== "undefined" && LEC) { const hid = lecHid();
+    for (const l of lecAll()) if (lecIsPrayer(l) && !hid[l.id]) out.push({ key: "lecture-" + l.id, mid: l.id, href: "#lecture-" + l.id, title: l.title, line: l.why || (l.read && l.read.sum) || "", cat: l.pcat || "dua", aud: l.aud || "all", l, mine: !!l.mine,
+      pub: !l.mine || l.ask === "approved", by: l.by.join(", "), tab: (l.pcat || "dua") === "guided" ? "prayers-med" : "remember", text: lecText(l) }); }
+  /* the sheet's own word on an entry, then the admins' */
+  const sheet = {}; for (const p of ((typeof LEC !== "undefined" && LEC && LEC.prayers) || [])) sheet[p.id] = p;
+  out.forEach((it, i) => {
+    const s = sheet[it.key] || {}, m = prMeta(it.mid || it.key) || {};
+    it.n = i; it.cat = (PRAY_CATS.some(c => c[0] === m.cat) && m.cat) || (PRAY_CATS.some(c => c[0] === s.cat) && s.cat) || it.cat; it.aud = (PRAY_AUDS.some(a => a[0] === m.aud) && m.aud) || (PRAY_AUDS.some(a => a[0] === s.aud) && s.aud) || it.aud;
+    it.ord = +m.ord || +s.ord || 0; it.off = m.hide != null ? !!m.hide : !!s.hide; it.spot = m.spot != null ? !!m.spot : !!s.spot;
+    if (!it.l) it.tab = it.cat === "guided" ? "prayers-med" : "remember";
+  });
+  return out.some(x => x.ord) ? out.slice().sort((a, b) => ((a.ord || 9e9) - (b.ord || 9e9)) || a.n - b.n) : out;
+}
+/* what a member sees on a tab: nothing hidden (an admin sees those too, marked), and of a member's own prayers only the published ones */
+var prShown = tab => prayItems().filter(it => it.tab === tab && (!it.off || prIsAdmin()) && (!it.l || it.pub));
+var prWords = q => fold(String(q || "")).split(/\s+/).filter(w => w.length > 1);
+function prFind(items, q) { const ws = prWords(q); return ws.length ? items.filter(it => { const h = fold(it.text || ""); return ws.every(w => h.includes(w)); }) : items; }
+
+/* the picture: YouTube's own for a recording (loaded from YouTube by the member's device), otherwise a drawn tile */
+function prThumb(it) {
+  if (it.l) return tfThumb(it.l);
+  const ic = it.cat === "guided" ? "bulb" : it.cat === "dhikr" ? "beads" : it.cat === "surah" ? "quran" : "heart";
+  return `<span class="ttile">${svg(ic, 26, 1.6)}<span>${esc(prCatName(it.cat))}</span></span>${it.yt ? `<img class="tthi" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/${esc(it.yt)}/hqdefault.jpg">` : ""}${it.time ? `<span class="tdur">${esc(it.time)}</span>` : ""}`;
+}
+var prGo = it => (it.word ? `href="#remember" data-act="med-open" data-k="${esc(it.word)}"` : `href="${esc(it.href)}"`);
+var prMetaLine = it => [prCatName(it.cat), it.by || "", it.aud && it.aud !== "muslim" && it.aud !== "all" ? "For " + prAudName(it.aud) + " readers first" : ""].filter(Boolean).join(" · ");
+function prCard(it) {
+  const r = it.key, can = !it.word, mk = can ? fMarksAll().find(x => x.r === r) : null;
+  return `<article class="tcard prc${it.off ? " admoff" : ""}" data-pr="${esc(it.key)}" data-cat="${it.cat}" data-aud="${it.aud}">
+    <a class="tth" ${prGo(it)} aria-label="Open ${esc(it.title)}">${prThumb(it)}</a>
+    <div class="fcol" style="gap:0"><a class="ttitle" ${prGo(it)}>${esc(it.title)}</a>
+      <p class="tmeta">${esc(prMetaLine(it))}${it.ar ? ` · <span lang="ar">${esc(it.ar)}</span>` : ""}</p>${it.line ? `<p class="tsum">${esc(it.line)}</p>` : ""}
+      ${can ? `<div class="tact"><button class="mini${mk ? " on" : ""}" data-act="tf-mark" data-r="${esc(r)}" aria-pressed="${!!mk}" aria-label="${mk ? "Saved for later. Tap to remove" : "Save " + esc(it.title) + " for later"}">${svg("bookmark", 14, 2)} ${mk ? "Saved" : "Save"}</button><button class="mini${mk && mk.pinned ? " on" : ""}" data-act="f-pinmark" data-r="${esc(r)}" aria-pressed="${!!(mk && mk.pinned)}" aria-label="${mk && mk.pinned ? "Pinned to the top of Prayers. Tap to unpin" : "Pin " + esc(it.title) + " to the top of Prayers"}">${svg("tack", 14, 2)} ${mk && mk.pinned ? "Pinned" : "Pin"}</button>${typeof SHAREABLE !== "undefined" && (SHAREABLE.test(r) || (it.l && (it.l.vid || it.l.url))) ? `<button class="mini" data-act="share" data-r="${esc(r)}" aria-label="Share ${esc(it.title)}">${svg("share", 14, 2)} Share</button>` : ""}</div>` : ""}
+      ${admBar(it.mid || it.key, "prayer", it)}</div></article>`;
+}
+/* the same entry as one small row with its picture: pinned, spotlight, search results, My Prayers */
+function prSmallRow(it, o) {
+  o = o || {}; if (it.l) return lecSmallRow(it.l, { lines: [[prCatName(it.cat), it.by].filter(Boolean).join(" · "), it.line].concat(o.lines || []) });
+  return `<a class="chrow eprow tsm" ${prGo(it)} data-pr="${esc(it.key)}" aria-label="Open ${esc(it.title)}" style="text-decoration:none"><span class="tth epth">${prThumb(it)}</span><span class="sp" style="min-width:0"><span class="cht">${esc(it.title)}</span><span class="chm">${esc([prCatName(it.cat), it.by || it.sub || ""].filter(Boolean).join(" · "))}</span>${it.line ? `<span class="chm">${esc(it.line)}</span>` : ""}</span></a>`;
+}
+/* a pinned bookmark as a small row with its picture ("I love how you did the thumbnails, use that same view for the pinned talks and prayers") */
+function pinSmall(m) {
+  let x;
+  if ((x = /^lecture-(.+)$/.exec(m.r)) && typeof lecById === "function") { const l = lecById(x[1]); if (l) return lecSmallRow(l, { lines: [[l.by.join(", "), lecLong(l) || (typeof tfTypeName === "function" ? tfTypeName(l)[0] : "")].filter(Boolean).join(" · ")] }); }
+  if (/^(pl|pg)-/.test(m.r)) { const it = prayItems().find(y => y.key === m.r); if (it) return prSmallRow(it); }
+  return "";
+}
+
+/* + Add a prayer, the search box, the category chips */
+var prAddLink = () => `<div class="row" id="pr-addrow" style="justify-content:flex-end;margin:-4px 0"><a class="ladd" id="pr-add" href="#prayer-add" data-act="lec-addhere" data-mod="">${svg("plus", 14, 2.2)} Add a prayer</a></div>`;
+var prBox = (ph) => `<form class="lsearch" id="pr-search" role="search"><input id="pr-q" class="search" type="search" placeholder="${ph}" value="${esc(PR.q || "")}" autocomplete="off" enterkeyhint="search" aria-label="Search the prayers"><button class="btn" type="submit" style="flex:none;width:auto;padding:0 18px">${svg("search", 16)} Search</button></form>`;
+function prChips(items, cats) {
+  const auds = [...new Set(items.map(i => i.aud))].filter(a => a && a !== "all");
+  return `${cats.length > 1 ? `<div class="chips" id="pr-cats" role="group" aria-label="Kinds of prayer"><button class="chip${!PR.cat ? " gold" : ""}" data-act="pr-cat" data-k="" aria-pressed="${!PR.cat}">All</button>${cats.filter(c => items.some(i => i.cat === c)).map(c => `<button class="chip${PR.cat === c ? " gold" : ""}" data-act="pr-cat" data-k="${c}" aria-pressed="${PR.cat === c}">${esc(prCatName(c))}</button>`).join("")}</div>` : ""}
+  ${auds.length > 1 ? `<div class="chips" id="pr-auds" role="group" aria-label="Who it is first for"><button class="chip${!PR.aud ? " gold" : ""}" data-act="pr-aud" data-k="" aria-pressed="${!PR.aud}">Everyone’s</button>${auds.map(a => `<button class="chip${PR.aud === a ? " gold" : ""}" data-act="pr-aud" data-k="${a}" aria-pressed="${PR.aud === a}">${esc(prAudName(a))}</button>`).join("")}</div>` : ""}`;
+}
+var prNarrow = items => items.filter(i => (!PR.cat || i.cat === PR.cat) && (!PR.aud || i.aud === PR.aud || i.aud === "all"));
+/* what the team put front and center on a tab (an admin's Spotlight, or the sheet's): small rows, above Suggested now */
+function prSpotCard(rows, id) { return rows.length ? `<section class="card fcol" id="${id || "pr-spot"}" style="gap:8px"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("spark", 13)} Spotlight</p>${rows.join("")}</section>` : ""; }
+function tfSpotCard(r) {
+  const m = LEC_MODS.find(x => x[2] === r); if (!m || typeof LEC === "undefined" || !LEC) return ""; const hid = lecHid();
+  return prSpotCard(lecAll().filter(l => l.mod === m[0] && l.spot && !l.off && !hid[l.id] && (!l.mine || l.ask === "approved")).slice(0, 3).map(l => lecSmallRow(l, { lines: [[l.by.join(", "), lecLong(l) || tfTypeName(l)[0]].filter(Boolean).join(" · "), l.when || l.sum || l.why || ""] })), "l-spot");
+}
+function prResults(q) {
+  const hits = prFind(prayItems().filter(it => (!it.off || prIsAdmin()) && (!it.l || it.pub || it.mine)), q);
+  return `<section class="card fcol" id="pr-found" style="gap:8px"><p class="kick">${hits.length ? hits.length + (hits.length === 1 ? " prayer" : " prayers") : "Nothing"} for “${esc(q)}”</p>${hits.length ? hits.slice(0, 40).map(it => prSmallRow(it)).join("") : `<p class="muted small">Try the name of a surah or a supplication, a word of remembrance, or what you are facing: fear, gratitude, forgiveness, sleep.</p>`}<button class="mini" data-act="pr-clear" style="align-self:flex-start">Clear the search</button></section>`;
+}
+
+function viewPrayers(r) {
+  if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad(); /* prayers members added, the sheet's word on each entry, the admins' changes */
+  if (typeof lecPubLoad === "function") lecPubLoad();
+  if (r === "prayers-my") return viewMyPrayers();
+  const med = r === "prayers-med", all = prShown(r), cats = med ? ["guided"] : ["surah", "dua", "dhikr"];
+  if (med && PR.cat && PR.cat !== "guided") PR.cat = ""; if (!med && PR.cat === "guided") PR.cat = "";
+  const cards = prNarrow(all.filter(i => !i.list)), words = !med && (!PR.cat || PR.cat === "dhikr") && (!PR.aud || PR.aud === "muslim");
+  const spot = prSpotCard(all.filter(i => i.spot && !i.off).slice(0, 3).map(it => prSmallRow(it)));
+  const grid = (items, id) => `<div class="tgrid" id="${id}">${items.map(prCard).join("")}</div>`;
+  const head = med ? "" : `${prayerCard()}\n  ${typeof tasbihCard === "function" ? tasbihCard() : ""}`;
+  const listen = med || (PR.cat === "dhikr" && !cards.length) ? "" : hidable("duas", "Prayers, Surahs and Passages to listen to", cards.length ? `<p class="muted small" style="margin:4px 0 12px">Each one says what it’s for, so you can pick the one that fits your day. Open one to listen, read along, save it or pin it to the top.</p>${grid(cards, "pr-list")}` : `<p class="muted small" style="margin-top:6px">Nothing of that kind is listed here yet.</p>`, "duas-list");
+  const list = typeof carryList === "function" ? carryList() : [];
+  const carry = words ? hidable("carry", "Remembrance with a prayer bead counter", `<p class="muted small" style="margin:4px 0 6px">Tasbīḥ and short words to carry through your day. Open one to hear how it is said, and count as you say it. Each tap is one prayer bead.</p>
+  <a class="med" href="#tasbih" id="carry-tasbih" style="text-decoration:none"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">Tasbīḥ of Fāṭimah · <span class="serif" style="font-weight:500">33 · 33 · 34</span></span><span class="muted small">Subḥān Allāh, al-ḥamdu lillāh and Allāhu akbar: one hundred prayer beads, after prayer or any time.</span></span>${svg("chev", 18)}</a>
+  ${list.map(carryRow).join("")}`, "carry-list") : "";
+  const guided = med ? hidable("guided", "Guided Remembrance and Meditations", `<p class="muted small" style="margin:4px 0 12px">Remembrance comes first. These guided sittings help you give God your presence and attention. Choose the one that fits where you are.</p>${cards.length ? grid(cards, "pr-list") : `<p class="muted small">Nothing is listed here yet.</p>`}`, "guided-list") : "";
+  return `${PR_SEG(r)}
+  ${head}
+  ${spot}
+  ${med ? "" : sugPrayerCard()}
+  ${typeof pinnedTop === "function" ? pinnedTop("remember") : ""}
+  ${prAddLink()}
+  ${prBox(med ? "A meditation by name or by need" : "A surah, a duʿāʾ, a dhikr, or a need")}
+  ${PR.q ? prResults(PR.q) : `${prChips(all.filter(i => !i.list || !med), cats)}
+  ${listen}${carry}${guided}`}
+  ${med ? "" : learnSection()}
+  <p class="note">These support your daily prayers. They never replace them.</p>`;
+}
+
+/* My Prayers: what I saved, what I added, what I wrote here: the way My Talks is set out */
+function viewMyPrayers() {
+  const q = PR.q, ws = prWords(q), has = t => { const h = fold(t || ""); return ws.every(w => h.includes(w)); }, items = prayItems();
+  const marks = fMarks("prayer").slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at).filter(m => { if (!ws.length) return true; const it = items.find(y => y.key === m.r); return has(m.label) || (it && has(it.text)); });
+  const mine = items.filter(it => it.mine).filter(it => !ws.length || has(it.text)).sort((a, b) => (b.l.at || 0) - (a.l.at || 0));
+  const chats = typeof fSorted === "function" ? fSorted("prayer", fEntries("prayer")).filter(e => !ws.length || has((e.title || "") + " " + (e.text || "") + " " + ((e.ctx && e.ctx.label) || ""))) : [];
+  const none = `<p class="muted small" style="margin-top:8px">Nothing here matches “${esc(q)}”.</p>`, total = marks.length + mine.length + chats.length;
+  return `${PR_SEG("prayers-my")}
+  ${prAddLink()}
+  ${prBox("Search my prayers")}
+  ${q ? `<p class="muted small" id="pr-myfound">${total ? total + (total === 1 ? " match" : " matches") : "Nothing"} for “${esc(q)}” in what you saved, added and wrote.</p>` : ""}
+  <section class="card fcol" id="myp-saved" style="gap:0"><p class="kick">My bookmarks and saved prayers${marks.length ? " · " + marks.length : ""}</p>
+    ${marks.length ? marks.map(m => fMarkRow(m, "prayer")).join("") : q ? none : `<p class="muted small" style="margin-top:8px">Nothing saved yet. Tap Save on a prayer, and it is kept here. Pin one and it heads the Prayers page.</p>`}</section>
+  <section class="card fcol" id="myp-mine" style="gap:8px"><p class="kick">Prayers I added${mine.length ? " · " + mine.length : ""}</p>
+    ${mine.length ? mine.map(it => lecSmallRow(it.l, { lines: [[prCatName(it.cat), it.by].filter(Boolean).join(" · "), it.l.ask === "pending" ? "Asked to publish · waiting for review" : it.l.ask === "approved" ? "Published for everyone" : it.l.ask === "declined" ? "Not published · kept for you" : "Only you can see it"] })).join("") : q ? none : `<p class="muted small">A recitation, a supplication, words of remembrance or a guided meditation you return to: add its link, and it is kept here. Only you see it, unless you ask to publish it for everyone and the Entrusted team approves it.</p><a class="btn sec" href="#prayer-add">${svg("plus", 16)} Add a prayer</a>`}</section>
+  <section class="card fcol" id="myp-chats" style="gap:0"><p class="kick">My chats, notes and reflections${chats.length ? " · " + chats.length : ""}</p>
+    ${chats.length ? chats.slice(0, 30).map(e => fRow(e, "prayer", false, 0, 0)).join("") : q ? none : `<p class="muted small" style="margin-top:8px">What you write while praying, listening or counting is kept here.</p>`}</section>`;
+}
+
+/* ---------- the admins' controls on a card (Dec 23 2026, 9:40 pm) ----------
+   "Maybe admin has special access when logged in the regular app… reveal an up, down arrow, hide, delete, spotlight when looking at the
+    thumbnail listings." "I don't always want to delete the entry. Sometimes I just want to hide it from the app for a while."
+   Shown only to an admin (the server decides who that is, and checks again on every change). Up and Down move a card among the ones in
+   view and save the whole tab's order (As listed). Hide takes it off the lists for members and keeps everything about it: an admin
+   still sees it here, marked, and Show brings it back. Spotlight puts it at the top of its tab for everyone. Nothing here deletes:
+   a sheet's entry leaves only by leaving the sheet, and a member's published one is unpublished on /admin.html. */
+function admBar(id, scope, x) {
+  if (!prIsAdmin() || !id) return "";
+  const off = !!(x && x.off), spot = !!(x && x.spot), b = (act, lab, extra) => `<button class="mini" data-act="${act}" data-id="${esc(id)}" data-scope="${scope}"${extra || ""}>${lab}</button>`;
+  return `<div class="admbar" data-adm="${esc(id)}" role="group" aria-label="Admin"><span class="admtag">${off ? "Hidden from members" : "Admin"}</span>${b("adm-move", svg("up", 14, 2.2) + " Up", ' data-d="-1" aria-label="Move up"')}${b("adm-move", svg("down", 14, 2.2) + " Down", ' data-d="1" aria-label="Move down"')}${b("adm-hide", off ? "Show" : "Hide", ` aria-pressed="${off}"`)}${b("adm-spot", (spot ? svg("check", 13, 2.4) + " " : "") + "Spotlight", ` aria-pressed="${spot}"`)}</div>`;
+}
+async function admSave(id, change) {
+  const P = window.APP_PLATFORM, cur = { ...(prMeta(id) || {}) }; for (const k of Object.keys(change)) { if (change[k]) cur[k] = change[k]; else delete cur[k]; }
+  const d = await P.api("POST", "/api/admin/talks/meta/" + encodeURIComponent(id), cur);
+  LECS.meta = { ...(LECS.meta || {}) }; if (d && d.data && Object.keys(d.data).length) LECS.meta[id] = d.data; else delete LECS.meta[id];
+  if (typeof tfReset === "function") tfReset();
+}
+
+document.addEventListener("submit", ev => {
+  const f = ev.target.closest && ev.target.closest("form#pr-search"); if (!f) return; ev.preventDefault();
+  const i = f.querySelector("input"); PR.q = i.value.trim(); i.blur(); render(); /* it runs when Search is pressed or on Enter, never while typing */
+});
+document.addEventListener("input", ev => { const t = ev.target; if (t && t.id === "pr-q" && t.value === "" && PR.q) { PR.q = ""; render(); const el = $("#pr-q"); if (el) el.focus(); } });
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+  if (a === "pr-cat") { PR.cat = b.dataset.k || ""; render(); }
+  else if (a === "pr-aud") { PR.aud = b.dataset.k || ""; render(); }
+  else if (a === "pr-clear") { PR.q = ""; render(); }
+  else if (a === "adm-hide" || a === "adm-spot") {
+    ev.preventDefault(); const id = b.dataset.id, m = prMeta(id) || {}, on = b.getAttribute("aria-pressed") === "true"; b.disabled = true;
+    try { await admSave(id, a === "adm-hide" ? { hide: !on } : { spot: !on }); toast(a === "adm-hide" ? (on ? "Members see it again." : "Hidden from members. It is kept, and Show brings it back.") : on ? "Taken out of the spotlight." : "In the spotlight at the top of its tab."); }
+    catch (e) { toast("That didn’t go through. Are you still signed in as an admin?"); }
+    render();
+  } else if (a === "adm-move") {
+    ev.preventDefault(); const id = b.dataset.id, scope = b.dataset.scope, d = +b.dataset.d, card = b.closest("article"), box = card && card.parentElement; if (!box) return;
+    const idOf = el => (scope === "talk" ? el.dataset.lec : (el.querySelector(".admbar") || {}).dataset && el.querySelector(".admbar").dataset.adm) || "";
+    const seen = [...box.children].filter(el => el.matches("article")).map(idOf).filter(Boolean), at = seen.indexOf(id), other = seen[at + d]; if (at < 0 || !other) { toast(d < 0 ? "It is already first here." : "It is already last here."); return; }
+    /* the whole tab in its order as listed, with this one put before (or after) the neighbour in view */
+    let full;
+    if (scope === "talk") { const l = lecById(id); if (!l) return; const prev = S.profile.lsort; if (prev) { toast("Choose As listed first: that is the order this changes."); return; } full = lecSorted(lecAll().filter(x => x.mod === l.mod && (!x.mine || x.ask === "approved"))).map(x => x.id); }
+    else { const it = prayItems().find(y => (y.mid || y.key) === id); if (!it) return; full = prayItems().filter(y => y.tab === it.tab && (!y.l || y.pub)).map(y => y.mid || y.key); }
+    full = full.filter(x => x !== id); const j = full.indexOf(other); if (j < 0) return; full.splice(d < 0 ? j : j + 1, 0, id);
+    b.disabled = true;
+    try { await window.APP_PLATFORM.api("POST", "/api/admin/talks/order", { ids: full }); LECS.meta = { ...(LECS.meta || {}) }; full.forEach((x, i) => { LECS.meta[x] = { ...(LECS.meta[x] || {}), ord: (i + 1) * 10 }; }); if (typeof tfReset === "function") tfReset(); }
+    catch (e) { toast("That didn’t go through. Are you still signed in as an admin?"); }
+    render();
   }
 });
 

@@ -176,11 +176,11 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
         <td style="padding:6px"><select data-tmf="aud" style="min-height:32px" aria-label="Who ${esc(l.title)} is first for"><option value="">Sheet: ${esc(TM_AUD[l.aud || "all"])}</option>${Object.entries(TM_AUD).map(([k, v]) => `<option value="${k}"${m.aud === k ? " selected" : ""}>${v}</option>`).join("")}</select></td>
         <td style="padding:6px"><input data-tmf="ord" type="number" min="1" max="9999" value="${m.ord || ""}" placeholder="sheet" style="min-height:32px;width:76px" aria-label="Order for ${esc(l.title)}"></td>
         <td style="padding:6px"><select data-tmf="day" style="min-height:32px" aria-label="The day of the book ${esc(l.title)} goes with"><option value="">Sheet: ${l.day == null ? "none" : "Day " + l.day}</option><option value="none"${m.day === "none" ? " selected" : ""}>No day</option>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(d => `<option value="${d}"${m.day === d ? " selected" : ""}>Day ${d}</option>`).join("")}</select></td>
-        <td style="padding:6px"><label class="small"><input data-tmf="hide" type="checkbox"${m.hide ? " checked" : ""}> Hide</label></td>
+        <td style="padding:6px"><label class="small"><input data-tmf="hide" type="checkbox"${m.hide ? " checked" : ""}> Hide</label> <label class="small" style="margin-left:8px"><input data-tmf="spot" type="checkbox"${m.spot ? " checked" : ""}> Spotlight</label></td>
         <td style="padding:6px" class="small muted">${TM.opened[l.id] || 0} <span data-tms></span></td></tr>`; }).join("")}</tbody></table></div>` : `<p class="empty">No talk here matches.</p>`;
     document.querySelectorAll("#tmlist [data-tmf]").forEach(el => el.onchange = async () => {
       const tr = el.closest("[data-tm]"), id = tr.dataset.tm, g = k => tr.querySelector(`[data-tmf="${k}"]`), say = tr.querySelector("[data-tms]");
-      try { const j = await api("POST", "/api/admin/talks/meta/" + encodeURIComponent(id), { sub: g("sub").value, aud: g("aud").value, ord: g("ord").value, day: g("day").value, hide: g("hide").checked });
+      try { const j = await api("POST", "/api/admin/talks/meta/" + encodeURIComponent(id), { sub: g("sub").value, aud: g("aud").value, ord: g("ord").value, day: g("day").value, hide: g("hide").checked, spot: g("spot").checked });
         if (j.data && Object.keys(j.data).length) TM.meta[id] = j.data; else delete TM.meta[id];
         say.textContent = "· saved"; tr.style.opacity = j.data && j.data.hide ? ".55" : ""; $("#tm-n").textContent = `· ${Object.keys(TM.meta).length} changed · ${tmAll().length} in all`; setTimeout(() => { say.textContent = ""; }, 2500);
       } catch (e) { say.textContent = "· not saved"; }

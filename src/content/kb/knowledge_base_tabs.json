@@ -45610,6 +45610,478 @@
    "Claude’s draft, Dec 23 2026"
   ]
  ],
+ "Prayer Entries": [
+  [
+   "Entry ID",
+   "Title",
+   "Category",
+   "Audience",
+   "Tab",
+   "Order",
+   "Show",
+   "Spotlight",
+   "Notes",
+   "",
+   "How this tab works"
+  ],
+  [
+   "pl-D002",
+   "Āyat al-Kursī · The Verse of the Throne",
+   "Surah in Qur’an",
+   "Muslim",
+   "Prayers",
+   "10",
+   "Yes",
+   "No",
+   "",
+   "",
+   "Every prayer entry the app holds, by its ID. The entry’s own words live where they always have (Qur’an Study, Surahs to Return To, Remembrance words, or the app’s own files); this tab decides how each one is listed in the Prayers module."
+  ],
+  [
+   "pl-opening",
+   "Al-Fātiḥah and the Four Quls · The Opening and the chapters of protection",
+   "Surah in Qur’an",
+   "Muslim",
+   "Prayers",
+   "20",
+   "Yes",
+   "No",
+   "",
+   "",
+   "Category: Surah in Qur’an, Supplication / Duʿāʾ, Remembrance / Dhikr or Guided Meditation. A Guided Meditation is listed under the Meditations tab; the rest under Prayers."
+  ],
+  [
+   "pl-rahman",
+   "Sūrat ar-Raḥmān · The Most Merciful",
+   "Surah in Qur’an",
+   "Muslim",
+   "Prayers",
+   "30",
+   "Yes",
+   "No",
+   "",
+   "",
+   "Audience: who the entry is first for: Muslim, Christian, Jewish or Everyone. Never a school or sect. Members can filter by it once more than one is present."
+  ],
+  [
+   "pl-s18",
+   "Al-Kahf · The Cave",
+   "Surah in Qur’an",
+   "Muslim",
+   "Prayers",
+   "40",
+   "Yes",
+   "No",
+   "",
+   "",
+   "Order: the order as listed, smallest first, within its tab. Leave gaps (10, 20, 30) so a row can be moved between two others. An admin’s Up and Down in the app override this."
+  ],
+  [
+   "pl-s62-63",
+   "Al-Jumu‘ah & Al-Munafiqun · Friday and Hypocrites",
+   "Surah in Qur’an",
+   "Muslim",
+   "Prayers",
+   "50",
+   "Yes",
+   "No",
+   "",
+   "",
+   "Show: No hides the entry from members without deleting anything; Yes brings it back. An admin’s Hide in the app overrides this."
+  ],
+  [
+   "pl-s94",
+   "Ash-Sharh / Al-Inshirah · Heart's Opening",
+   "Surah in Qur’an",
+   "Muslim",
+   "Prayers",
+   "60",
+   "Yes",
+   "No",
+   "",
+   "",
+   "Spotlight: Yes puts the entry at the top of its tab for everyone, above Suggested now."
+  ],
+  [
+   "pl-s93",
+   "Ad-Duha · Morning Brightness",
+   "Surah in Qur’an",
+   "Muslim",
+   "Prayers",
+   "70",
+   "Yes",
+   "No",
+   "",
+   "",
+   "The remembrance words (IDs beginning word-) stay a list with the prayer bead counter; Category, Audience and Show apply to them, Order does not."
+  ],
+  [
+   "pl-s102",
+   "At-Takathur",
+   "Surah in Qur’an",
+   "Muslim",
+   "Prayers",
+   "80",
+   "Yes",
+   "No",
+   "",
+   "",
+   "A prayer a member adds and the team publishes is not listed here: it is managed in the app (Up, Down, Hide, Spotlight) and on the admin page."
+  ],
+  [
+   "pl-s103",
+   "Al-‘Asr · Declining Day",
+   "Surah in Qur’an",
+   "Muslim",
+   "Prayers",
+   "90",
+   "Yes",
+   "No",
+   "",
+   "",
+   "A change here reaches the app at the next export and build."
+  ],
+  [
+   "pl-s56",
+   "Al-Waqi‘ah · The Inevitable",
+   "Surah in Qur’an",
+   "Muslim",
+   "Prayers",
+   "100",
+   "Yes",
+   "No"
+  ],
+  [
+   "pl-D001",
+   "Morning adhkār · Morning remembrance",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "110",
+   "Yes",
+   "No"
+  ],
+  [
+   "pl-D003",
+   "Āyat an-Nūr · The Verse of Light",
+   "Surah in Qur’an",
+   "Muslim",
+   "Prayers",
+   "120",
+   "Yes",
+   "No"
+  ],
+  [
+   "pl-D004",
+   "Evening adhkār · Evening remembrance",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "130",
+   "Yes",
+   "No"
+  ],
+  [
+   "pl-D005",
+   "Ruqyah · Healing recitation",
+   "Supplication / Duʿāʾ",
+   "Muslim",
+   "Prayers",
+   "140",
+   "Yes",
+   "No"
+  ],
+  [
+   "pl-D006",
+   "Sūrat al-Mulk · Before sleep",
+   "Surah in Qur’an",
+   "Muslim",
+   "Prayers",
+   "150",
+   "Yes",
+   "No"
+  ],
+  [
+   "pl-D007",
+   "The last two verses of al-Baqarah · Before sleep",
+   "Surah in Qur’an",
+   "Muslim",
+   "Prayers",
+   "160",
+   "Yes",
+   "No"
+  ],
+  [
+   "pl-D008",
+   "Duʿāʾ Kumayl · The Prayer of Kumayl",
+   "Supplication / Duʿāʾ",
+   "Muslim",
+   "Prayers",
+   "170",
+   "Yes",
+   "No"
+  ],
+  [
+   "pl-closing",
+   "The Entrusted Closing Prayer · My Prayer to Live Entrusted to God",
+   "Supplication / Duʿāʾ",
+   "Muslim",
+   "Prayers",
+   "180",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-allahuakbar",
+   "God is Greater · Allāhu akbar",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-alhamdulillah",
+   "Gratitude · Al-ḥamdu lillāh",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-subhanallah",
+   "Wonder · Subḥān Allāh",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-lailahaillaallah",
+   "Center · Lā ilāha illā Allāh",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-hasbunallahuwanimalwakil",
+   "Enough · Ḥasbunallāhu wa niʿmal wakīl",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-bismillah",
+   "Bismillāh pause · Bismillāh",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-subhanakalailmalanaillamaallamtana",
+   "Knowledge · Subḥānaka lā ʿilma lanā illā mā ʿallamtanā",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-rabbizidniilma",
+   "My Lord, increase me in knowledge · Rabbi zidnī ʿilmā",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-hasbiyallah",
+   "God is sufficient for me · Ḥasbiyallāh",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-astaghfirullahwaatubuilayh",
+   "Return · Astaghfirullāh wa atūbu ilayh",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-yahayyuyaqayyum",
+   "Ever-Living · Yā Ḥayyu, yā Qayyūm",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-yadhaaljalalwalikram",
+   "Majesty and Honor · Yā Dhā al-Jalāl wa-l-Ikrām",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-subhanarabbiyalalawabihamdih",
+   "In sujūd · Subḥāna rabbiyal-aʿlā wa biḥamdih",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-rabbiishrahlisadri",
+   "My Lord, give me ease in my heart · Rabbi ishraḥ lī ṣadrī",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-rabbiinnilimaanzaltailayyaminkhayrinfaqir",
+   "My Lord, I am in need of whatever good You send me · Rabbi innī limā anzalta ilayya min khayrin faqīr",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-innalillahiwainnailayhirajiun",
+   "We belong to God, and to Him we return · Innā lillāhi wa innā ilayhi rājiʿūn",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-astaghfirullah",
+   "I ask God’s forgiveness · Astaghfirullāh",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-innamaashkubaththiwahuzniilaallah",
+   "I bring my anguish and my sorrow to God · Innamā ashkū baththī wa-ḥuznī ilā Allāh",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "word-lailahaillaantasubhanakainnikuntuminazzalimin",
+   "There is no god but You. Glory be to You. I was among those who did wrong · Lā ilāha illā anta subḥānaka innī kuntu mina ẓ-ẓālimīn",
+   "Remembrance / Dhikr",
+   "Muslim",
+   "Prayers",
+   "",
+   "Yes",
+   "No"
+  ],
+  [
+   "pg-GM1",
+   "Gratitude · Al-ḥamdu lillāh",
+   "Guided Meditation",
+   "Muslim",
+   "Meditations",
+   "10",
+   "Yes",
+   "No"
+  ],
+  [
+   "pg-GM2",
+   "Morning · Murāqabah",
+   "Guided Meditation",
+   "Muslim",
+   "Meditations",
+   "20",
+   "Yes",
+   "No"
+  ],
+  [
+   "pg-GM3",
+   "Evening, before sleep · Muḥāsabah",
+   "Guided Meditation",
+   "Muslim",
+   "Meditations",
+   "30",
+   "Yes",
+   "No"
+  ],
+  [
+   "pg-GM4",
+   "Dhikr · the remembrance of God",
+   "Guided Meditation",
+   "Muslim",
+   "Meditations",
+   "40",
+   "Yes",
+   "No"
+  ],
+  [
+   "pg-GM5",
+   "Before ṣalāh",
+   "Guided Meditation",
+   "Muslim",
+   "Meditations",
+   "50",
+   "Yes",
+   "No"
+  ],
+  [
+   "pg-GM6",
+   "At a meal · eating with attention",
+   "Guided Meditation",
+   "Muslim",
+   "Meditations",
+   "60",
+   "Yes",
+   "No"
+  ]
+ ],
  "Influencer Review": [
   [
    "Creator ID",

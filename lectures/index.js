@@ -49,7 +49,7 @@ import zlib from "node:zlib";
 import crypto from "node:crypto";
 import { mountFeeds, cleanFeed } from "./feeds.js";
 
-const VID = /^[A-Za-z0-9_-]{11}$/, LID = /^u[a-z0-9]{6,40}$/, MODS = new Set(["faith", "thinkers", "health", "other"]);
+const VID = /^[A-Za-z0-9_-]{11}$/, LID = /^u[a-z0-9]{6,40}$/, MODS = new Set(["faith", "thinkers", "health", "other", "prayer"]), PCATS = new Set(["surah", "dua", "dhikr", "guided"]), AUDS = new Set(["muslim", "christian", "jewish", "all"]);
 const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, n);
 export const webUrl = u => { try { const x = new URL(String(u || "").trim()); return /^https?:$/.test(x.protocol) && x.hostname.includes(".") && !x.username && !x.password && x.href.length <= 600 ? x.href : ""; } catch (e) { return ""; } };
 export function cleanLecture(x) {
@@ -64,7 +64,7 @@ export function cleanLecture(x) {
   const title = str(x.title, 140); if (!title) return null;
   /* a playlist or a podcast (lectures/feeds.js) keeps its feed, the video its picture is taken from, or its picture's https address */
   const feed = vid ? null : cleanFeed(x.feed), pv = VID.test(String(x.pv || "")) ? String(x.pv) : "", img = !pv && /^https:\/\/[^\s"'<>]{4,600}$/.test(String(x.img || "")) ? String(x.img) : "";
-  return { id: String(x.id), kind: vid ? "yt" : feed ? "feed" : "link", title, url, vid, t: vid ? Math.max(0, Math.min(86400, Math.floor(+x.t || 0))) : 0, why: str(x.why, 1200), by: str(x.by, 80), mod: MODS.has(x.mod) ? x.mod : "faith", an, ...(feed ? { feed } : {}), ...(pv ? { pv } : {}), ...(img ? { img } : {}) };
+  return { id: String(x.id), kind: vid ? "yt" : feed ? "feed" : "link", title, url, vid, t: vid ? Math.max(0, Math.min(86400, Math.floor(+x.t || 0))) : 0, why: str(x.why, 1200), by: str(x.by, 80), mod: MODS.has(x.mod) ? x.mod : "faith", ...(x.mod === "prayer" ? { pcat: PCATS.has(x.pcat) ? x.pcat : "dua", aud: AUDS.has(x.aud) ? x.aud : "all" } : {}), an, ...(feed ? { feed } : {}), ...(pv ? { pv } : {}), ...(img ? { img } : {}) };
 }
 
 /* ---------- opening an address a member typed ---------- */
@@ -167,9 +167,11 @@ export function cleanMeta(b) {
   if (sub) d.sub = sub; if (["muslim", "christian", "jewish", "all"].includes(aud)) d.aud = aud; if (ord > 0 && ord < 100000) d.ord = ord; if (b.hide === true || b.hide === "1" || b.hide === 1) d.hide = true;
   /* the day of the book a talk goes with (Dec 23 2026, 2 pm: "There are a few I want to remove"): "none" takes it off its day, 0 to 10 moves it; empty leaves the sheet's own */
   const day = String(b.day == null ? "" : b.day).trim(); if (day === "none") d.day = "none"; else if (/^(10|[0-9])$/.test(day)) d.day = +day;
+  /* (Dec 23 2026, 9:40 pm) spotlight: at the top of its tab for everyone; cat: a prayer entry's category, when an admin gives it another */
+  if (b.spot === true || b.spot === 1 || b.spot === "1") d.spot = true; if (PCATS.has(b.cat)) d.cat = b.cat;
   return d;
 }
-export async function mountLectures({ app, admin, q, requireUser, env, ai, devAuth }) {
+export async function mountLectures({ app, admin, q, requireUser, env, ai, devAuth, isAdmin }) {
   const local = !!devAuth && env.TALKS_FETCH_LOCAL === "1";
   await q(`CREATE TABLE IF NOT EXISTS app_lectures (
     id          text PRIMARY KEY,
@@ -234,10 +236,12 @@ export async function mountLectures({ app, admin, q, requireUser, env, ai, devAu
       if (had.rows.length && had.rows[0].user_id !== req.user.id) return res.status(403).json({ error: "not_yours" });
       const n = await q(`SELECT count(*)::int AS n FROM app_lectures WHERE user_id = $1 AND status = 'pending' AND id <> $2`, [req.user.id, L.id]);
       if (n.rows[0].n >= 20) return res.status(429).json({ error: "too_many", message: "You have twenty lectures waiting for review. Please wait for some to be reviewed." });
-      /* a new request, or an edit of one: either way it waits for review again */
-      await q(`INSERT INTO app_lectures (id, user_id, data, mod, status) VALUES ($1, $2, $3, $4, 'pending')
-               ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, mod = EXCLUDED.mod, status = 'pending', decided_at = NULL`, [L.id, req.user.id, JSON.stringify(L), L.mod]);
-      res.json({ ok: true, status: "pending" });
+      /* a new request, or an edit of one: either way it waits for review again. An admin is the reviewer, so an admin's own is published at once
+         (Dec 23 2026, 9:40 pm: "How do I add a playlist/podcast as an admin? It's perfect the way you can add it from the app directly as a user"). */
+      const now = typeof isAdmin === "function" && isAdmin(req.user), st = now ? "approved" : "pending";
+      await q(`INSERT INTO app_lectures (id, user_id, data, mod, status, decided_at) VALUES ($1, $2, $3, $4, $5, CASE WHEN $5 = 'approved' THEN now() ELSE NULL END)
+               ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, mod = EXCLUDED.mod, status = EXCLUDED.status, decided_at = EXCLUDED.decided_at`, [L.id, req.user.id, JSON.stringify(L), L.mod, st]);
+      res.json({ ok: true, status: st });
     } catch (e) { next(e); }
   });
   app.delete("/api/lectures/ask/:id", requireUser, async (req, res, next) => {
@@ -314,6 +318,15 @@ export async function mountLectures({ app, admin, q, requireUser, env, ai, devAu
       if (Object.keys(d).length) await q(`INSERT INTO app_talk_meta (id, data) VALUES ($1, $2) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`, [id, JSON.stringify(d)]);
       else await q(`DELETE FROM app_talk_meta WHERE id = $1`, [id]);
       await metaMap(true); res.json({ ok: true, data: d });
+    } catch (e) { next(e); }
+  });
+  /* the order of a tab, as listed: every id gets its place, ten apart, and keeps whatever else is known about it */
+  admin.post("/talks/order", async (req, res, next) => {
+    try {
+      const ids = [...new Set((Array.isArray(req.body && req.body.ids) ? req.body.ids : []).map(String))].filter(id => /^[A-Za-z0-9_-]{2,40}$/.test(id)).slice(0, 600); if (!ids.length) return res.status(400).json({ error: "no_ids" });
+      await q(`INSERT INTO app_talk_meta (id, data) SELECT x.id, jsonb_build_object('ord', x.n) FROM unnest($1::text[], $2::int[]) AS x(id, n)
+               ON CONFLICT (id) DO UPDATE SET data = app_talk_meta.data || EXCLUDED.data, updated_at = now()`, [ids, ids.map((_, i) => (i + 1) * 10)]);
+      await metaMap(true); res.json({ ok: true, n: ids.length });
     } catch (e) { next(e); }
   });
   admin.get("/lectures", async (req, res, next) => {

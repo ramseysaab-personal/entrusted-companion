@@ -31,7 +31,7 @@ var TF_TYPES = { video: ["Video", "play"], short: ["Short", "play"], reel: ["Ree
 
 /* ---------- the sheet's list with the admins' changes over it ---------- */
 function tfReset() { TF.cat = null; }
-function tfOver(l) { const m = (LECS.meta || {})[l.id]; return m ? { ...l, sub: m.sub || l.sub, aud: m.aud || l.aud, ord: +m.ord || 0, off: !!m.hide, day: m.day === "none" ? null : m.day != null && m.day !== "" ? +m.day : l.day } : l; }
+function tfOver(l) { const m = (LECS.meta || {})[l.id]; return m ? { ...l, sub: m.sub || l.sub, aud: m.aud || l.aud, ord: +m.ord || 0, off: !!m.hide, spot: !!m.spot, day: m.day === "none" ? null : m.day != null && m.day !== "" ? +m.day : l.day } : l; }
 function tfCatalog() { if (!LEC) return []; if (TF.cat && TF.catOf === LEC) return TF.cat; TF.catOf = LEC; return (TF.cat = LEC.list.map(tfOver)); }
 
 /* ---------- what kind of thing a talk is, as the feed names it ---------- */
@@ -120,11 +120,11 @@ function tfThumbsLoad() {
 function tfCard(l) {
   const r = "lecture-" + l.id, mk = fMarksAll().find(x => x.r === r), pls = tfInLists(l.id).length, line = l.when || l.sum || l.why || "";
   const meta = [l.by.join(", "), lecFmt(l), (l.sub || l.cat) !== lecMod(l.mod)[1] ? l.sub || l.cat : ""].filter(Boolean).join(" · ");
-  return `<article class="tcard" data-lec="${esc(l.id)}" data-op="${(LECS.opened || {})[l.id] || 0}" data-type="${tfType(l)}" data-sub="${esc(l.sub || l.cat || "")}">
+  return `<article class="tcard${l.off ? " admoff" : ""}" data-lec="${esc(l.id)}" data-op="${(LECS.opened || {})[l.id] || 0}" data-type="${tfType(l)}" data-sub="${esc(l.sub || l.cat || "")}">
     <a class="tth" href="#${r}" aria-label="Open ${esc(l.title)}">${tfThumb(l)}</a>
     <div class="fcol" style="gap:0"><a class="ttitle" href="#${r}">${esc(l.title)}</a>
       <p class="tmeta">${esc(meta)}</p>${line ? `<p class="tsum">${esc(line)}</p>` : ""}
-      <div class="tact"><button class="mini${mk ? " on" : ""}" data-act="tf-mark" data-r="${r}" aria-pressed="${!!mk}" aria-label="${mk ? "Saved for later. Tap to remove" : "Save " + esc(l.title) + " for later"}">${svg("bookmark", 14, 2)} ${mk ? "Saved" : "Save"}</button><button class="mini${mk && mk.pinned ? " on" : ""}" data-act="f-pinmark" data-r="${r}" aria-pressed="${!!(mk && mk.pinned)}" aria-label="${mk && mk.pinned ? "Pinned to the top of Talks. Tap to unpin" : "Pin " + esc(l.title) + " to the top of Talks"}">${svg("tack", 14, 2)} ${mk && mk.pinned ? "Pinned" : "Pin"}</button><button class="mini${pls ? " on" : ""}" data-act="tf-save" data-id="${esc(l.id)}" aria-label="${pls ? "In " + pls + (pls === 1 ? " playlist" : " playlists") + ". Change" : "Add " + esc(l.title) + " to a playlist"}">${svg("plus", 14, 2.2)} Playlist${pls ? " · " + pls : ""}</button>${l.mine && !l.vid && !l.url ? "" : `<button class="mini" data-act="share" data-r="${r}" aria-label="Share ${esc(l.title)}">${svg("share", 14, 2)} Share</button>`}</div></div></article>`;
+      <div class="tact"><button class="mini${mk ? " on" : ""}" data-act="tf-mark" data-r="${r}" aria-pressed="${!!mk}" aria-label="${mk ? "Saved for later. Tap to remove" : "Save " + esc(l.title) + " for later"}">${svg("bookmark", 14, 2)} ${mk ? "Saved" : "Save"}</button><button class="mini${mk && mk.pinned ? " on" : ""}" data-act="f-pinmark" data-r="${r}" aria-pressed="${!!(mk && mk.pinned)}" aria-label="${mk && mk.pinned ? "Pinned to the top of Talks. Tap to unpin" : "Pin " + esc(l.title) + " to the top of Talks"}">${svg("tack", 14, 2)} ${mk && mk.pinned ? "Pinned" : "Pin"}</button><button class="mini${pls ? " on" : ""}" data-act="tf-save" data-id="${esc(l.id)}" aria-label="${pls ? "In " + pls + (pls === 1 ? " playlist" : " playlists") + ". Change" : "Add " + esc(l.title) + " to a playlist"}">${svg("plus", 14, 2.2)} Playlist${pls ? " · " + pls : ""}</button>${l.mine && !l.vid && !l.url ? "" : `<button class="mini" data-act="share" data-r="${r}" aria-label="Share ${esc(l.title)}">${svg("share", 14, 2)} Share</button>`}</div>${typeof admBar === "function" && !l.mine ? admBar(l.id, "talk", l) : ""}</div></article>`;
 }
 /* a talk as one small row with its picture: on a virtue's page and inside a playlist */
 function tfMini(l, extra, pl) {

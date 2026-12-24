@@ -247,7 +247,6 @@ function viewVirtues() {
   const last = (vl && VIRT.find(v => v.n === +vl.n)) || (old && VIRT.find(v => v.n === +old[0])) || null, cur = last || VIRT[0];
   const after = last ? VIRT.find(v => v.n === last.n + 1) : null;
   return `${typeof VIRT_SEG === "function" ? VIRT_SEG("virtues") : ""}
-  <p class="muted">Forty lessons for forming character before God. Take one a day for forty days, or open any of them whenever life calls for it. They are meant to be studied, practiced and returned to, again and again.</p>
   <section class="card fcol" id="v-recent" style="gap:6px">
     <a href="#virtue-${cur.n}" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
     <p class="kick">${last ? "Your most recent virtue" : "Begin here"} · Virtue ${cur.n} of 40</p>
