@@ -2,7 +2,7 @@
 # logo.svg beside it (see CLAUDE.md, Testing). Run from test/e2e:  python3 shot47.py
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
-STUB = open("shot2.py").read().split('STUB = """')[1].split('"""')[0].replace('faith:"muslim"}', 'faith:"muslim"},loc:{name:"Canton",admin1:"Michigan",country:"United States",cc:"US",lat:42.3087,lng:-83.4822,mode:"manual"}')
+STUB = open("shot2.py").read().split('STUB = """')[1].split('"""')[0].replace('faith:"muslim"}', 'faith:"muslim"},loc:{name:"Canton",admin1:"Michigan",country:"United States",cc:"US",lat:42.3087,lng:-83.4822,mode:"manual"},pview:"grid"')   # the older Prayers checks were written for the pictures; the list (the default since Dec 24, 4 pm) is checked at the end
 OK = []; BAD = []
 def check(name, what, ok, detail=""):
     (OK if ok else BAD).append(f"{name} {what}"); print(("  ok   " if ok else "  FAIL ") + f"{name} {what}" + (f"  [{detail}]" if detail and not ok else ""))
@@ -136,7 +136,7 @@ async def run(b, name, vp):
     await go("#lecture-L149", 1500); t = await J(T + "(document.querySelector('#l-head'))"); check(name, "Dec 23 pm: a post on X opens on X", "Read on X" in t and "candidate" not in t, t[:200])
     await go("#lectures-thinkers", 1500); ig = next(l for l in LEC if l["kind"] == "reel" and l["mod"] == "thinkers"); check(name, "Dec 23 pm: a reel is drawn as an upright frame with its platform's name", await J(f"(a=>!!a && !!a.querySelector('.ttile.reel .tphone') && a.querySelector('.ttile').innerText.trim()==='{ig['plat']}')(document.querySelector('#l-list .tcard[data-lec={ig['id']}]'))"))
     # ---- Dec 23, evening, in the preview: the one-line subtitles, the Entrusted tabs, Suggested now, the small rows
-    SUBS = {"lectures": "Enrich your faith, religion, heart and soul", "lectures-thinkers": "Enlighten your mind: psychology, philosophy, poetry, productivity", "lectures-health": "Care for your body: wellness, nutrition, fitness", "lectures-other": "Talks about anything: Wealth, World Affairs, and more", "lectures-my": "My talks, videos, podcasts, books, links, etc.",
+    SUBS = {"lectures": "Enrich your faith, religion, heart and soul", "lectures-thinkers": "Enlighten your mind: psychology, philosophy, poetry, productivity, and mindset", "lectures-health": "Care for your body: wellness, nutrition, fitness", "lectures-other": "Talks about anything: Wealth, World Affairs, and more", "lectures-my": "My talks, videos, podcasts, books, links, etc.",
             "virtues": "Forty Entrusted virtues to form the heart", "diseases": "Forty diseases of the heart to heal", "truths": "The Seven Universal Truths of Entrusted Living", "book": "A 10-day reading and listening journey", "quran": "Qur’an study and reflection", "quran-read": "Read and listen to the Qur’an", "quran-my": "My bookmarks, notes and reflections"}
     bad = []
     for h, want in SUBS.items():
@@ -156,6 +156,25 @@ async def run(b, name, vp):
     o = await J("(e=>e?{btn:!!e.querySelector('.btn'),w:Math.round(e.querySelector('.tth').getBoundingClientRect().width),href:e.querySelector('.chrow').getAttribute('href')}:null)(document.querySelector('#l-continue'))")
     check(name, "Dec 23 eve: tapping the suggestion opens its talk, and Pick up where you left off is a small row above it, never the same talk", h1.startswith("#lecture-L") and bool(o) and not o["btn"] and 70 <= o["w"] <= 120 and o["href"].startswith("#lecture-") and await J("(e=>e&&e.querySelector('.chrow').getAttribute('href'))(document.querySelector('#l-suggest'))") != o["href"] and await J("[...document.querySelectorAll('#view > *')].map(e=>e.id).filter(x=>x==='l-continue'||x==='l-suggest').join()") == "l-continue,l-suggest", [h1, o])
     await wide("Talks with Pick up and Suggested now"); await pg.screenshot(path=f"shots/p_sug_{name}.png")
+    # ---- Dec 24, 4 pm, in the preview: the Qibla Finder, the chip, the following lists, Prayers as a list, collections in the book, the welcome
+    QF = "https://qiblafinder.withgoogle.com/"
+    await go("#remember", 1500); check(name, "Dec 24 4pm: the prayer times box links Google's Qibla Finder", await J("(a=>a&&a.getAttribute('href'))(document.querySelector('#pt-card #pt-qibla'))") == QF and await J("(a=>a&&a.getAttribute('href'))(document.querySelector('#pt-card a.ptimes'))") == "#prayer")
+    await go("#prayer", 1200); check(name, "Dec 24 4pm: and the Qibla card", await J("(a=>a&&a.getAttribute('href'))(document.querySelector('#q-finder'))") == QF); await wide("the prayer schedule")
+    await go("#search", 1000); chips = await J("[...document.querySelectorAll('[data-act=s-filter]')].map(c=>c.innerText.trim())"); check(name, "Dec 24 4pm: Search ends with Speakers and channels", chips[9:10] == ["Speakers and channels"], chips)   # an earlier search can leave a "Show all" button after the chips
+    await pg.click("[data-act=s-filter][data-f=people]"); await pg.wait_for_timeout(500); await pg.fill("#s-q", "Yaqeen"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(2500)
+    check(name, "Dec 24 4pm: it finds people and channels without a server", await J("document.querySelectorAll('#s-people [data-who]').length") >= 2); await pg.click("[data-act=s-filter][data-f=all]"); await pg.wait_for_timeout(400)
+    for h, sec in (("lectures-my", "#myl-mine"), ("prayers-my", "#myp-mine")):
+        await go("#" + h, 1300); o = await J("(f=>f?[f.querySelector('.kick').innerText.trim().toUpperCase(), !!(document.querySelector('" + sec + "').compareDocumentPosition(f) & 4), !!f.querySelector('[data-act=fol-find]')]:null)(document.querySelector('#fol-my'))")
+        check(name, f"Dec 24 4pm: #{h} ends its I-added section with Speakers and channels I’m following", bool(o) and o[0].startswith("SPEAKERS AND CHANNELS I’M FOLLOWING") and o[1] and o[2], o); await wide(h)
+    await go("#ap-forty-diseases", 1300); t = await J(T + "(document.querySelector('#view'))"); check(name, "Dec 24 4pm: the Appendix says collections, as the manuscript now does", "five families" not in t.lower())
+    await go("#lectures-thinkers", 1000); o = await J("(e=>[e.innerText.trim().toUpperCase(), e.scrollWidth>e.clientWidth+1])(document.querySelector('#seg-sub'))"); check(name, "Dec 24 4pm: the Mind title is whole", o == ["ENLIGHTEN YOUR MIND: PSYCHOLOGY, PHILOSOPHY, POETRY, PRODUCTIVITY, AND MINDSET", False], o)
+    c2 = await b.new_context(viewport=vp, device_scale_factor=2 if vp["width"] < 500 else 1); p2 = await c2.new_page(); await p2.add_init_script(STUB.replace(',pview:"grid"', "")); e2 = []; p2.on("pageerror", lambda e: e2.append(str(e)[:300]))
+    await p2.goto("http://127.0.0.1:8771/index.html#remember"); await p2.wait_for_timeout(3500)
+    o = await p2.evaluate("[document.querySelector('#pr-list').dataset.view, document.querySelectorAll('#pr-list a[data-pr]').length, document.querySelectorAll('#pr-list article').length]"); check(name, "Dec 24 4pm: Prayers opens as the list for a member who never chose", o[0] == "list" and o[1] > 5 and o[2] == 0, o)
+    await p2.screenshot(path=f"shots/p_prlist_{name}.png"); await p2.goto("http://127.0.0.1:8771/index.html?w=1#new"); await p2.wait_for_timeout(3500)
+    o = await p2.evaluate("['#w0-kick','#w0-title','#w0-body'].map(s=>(document.querySelector('#onb '+s)||{innerText:''}).innerText.trim())")
+    check(name, "Dec 24 4pm: the welcome's words", o[0].upper() == "A GOD-CENTERED AI LIFE COMPANION" and o[1] == "Organize your life around God." and "Like a righteous friend" in o[2], o); await p2.screenshot(path=f"shots/p_welcome_{name}.png")
+    check(name, "Dec 24 4pm: no page errors there", not e2, str(e2)); await c2.close()
     check(name, "no page errors", not errs, str(errs)); await ctx.close()
 async def main():
     os.makedirs("shots", exist_ok=True)

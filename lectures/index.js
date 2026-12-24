@@ -64,7 +64,7 @@ export function cleanLecture(x) {
   const title = str(x.title, 140); if (!title) return null;
   /* a playlist or a podcast (lectures/feeds.js) keeps its feed, the video its picture is taken from, or its picture's https address */
   const feed = vid ? null : cleanFeed(x.feed), pv = VID.test(String(x.pv || "")) ? String(x.pv) : "", img = !pv && /^https:\/\/[^\s"'<>]{4,600}$/.test(String(x.img || "")) ? String(x.img) : "";
-  return { id: String(x.id), kind: vid ? "yt" : feed ? "feed" : "link", title, url, vid, t: vid ? Math.max(0, Math.min(86400, Math.floor(+x.t || 0))) : 0, why: str(x.why, 1200), by: str(x.by, 80), mod: MODS.has(x.mod) ? x.mod : "faith", ...(x.mod === "prayer" ? { pcat: PCATS.has(x.pcat) ? x.pcat : "dua", aud: AUDS.has(x.aud) ? x.aud : "all" } : {}), an, ...(feed ? { feed } : {}), ...(pv ? { pv } : {}), ...(img ? { img } : {}) };
+  return { id: String(x.id), kind: vid ? "yt" : feed ? "feed" : "link", title, url, vid, t: vid ? Math.max(0, Math.min(86400, Math.floor(+x.t || 0))) : 0, why: str(x.why, 1200), by: str(x.by, 80), mod: MODS.has(x.mod) ? x.mod : "faith", ...(x.mod === "prayer" ? { pcat: PCATS.has(x.pcat) ? x.pcat : "dua", aud: AUDS.has(x.aud) ? x.aud : "all" } : {}), an, ...(feed ? { feed } : {}), ...(pv ? { pv } : {}), ...(img ? { img } : {}), ...(x.app && !vid && !feed ? { app: 1 } : {}) };
 }
 
 /* ---------- opening an address a member typed ---------- */

@@ -12,7 +12,7 @@ var BOOK_SEG = cur => seg([["virtues", "Virtues"], ["diseases", "Diseases"], ["t
    Pick up where you left off, Suggested now and Pinned, never inside a card. The five for Talks are his words. */
 var SEG_SUB = {
   /* Ramsey, Dec 24 2026: the tabs read Faith, Mind, Body, Other, My Talks, and these four lines are his words */
-  lectures: "Enrich your faith, religion, heart and soul", "lectures-thinkers": "Enlighten your mind: psychology, philosophy, poetry, productivity", "lectures-health": "Care for your body: wellness, nutrition, fitness",
+  lectures: "Enrich your faith, religion, heart and soul", "lectures-thinkers": "Enlighten your mind: psychology, philosophy, poetry, productivity, and mindset", "lectures-health": "Care for your body: wellness, nutrition, fitness",
   "lectures-other": "Talks about anything: Wealth, World Affairs, and more", "lectures-my": "My talks, videos, podcasts, books, links, etc.",
   virtues: "Forty Entrusted virtues to form the heart", diseases: "Forty diseases of the heart to heal", truths: "The Seven Universal Truths of Entrusted Living", book: "A 10-day reading and listening journey",
   quran: "Qur’an study and reflection", "quran-read": "Read and listen to the Qur’an", "quran-my": "My bookmarks, notes and reflections" };

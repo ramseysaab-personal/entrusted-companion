@@ -36,7 +36,7 @@ async def run(b, name, vp):
     user = f"{name}58@example.com"; other = f"{name}58b@example.com"; admin = "admin@example.com"; phone = vp["width"] < 500
     prof = lambda u=None: api(u or user, "GET", "/api/docs/profile/me").get("data", {})
     mine = lambda u=None: prof(u).get("mylecs", [])
-    base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "qfHide": 1, "qidAsk": {"no": 1}}
+    base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "qfHide": 1, "qidAsk": {"no": 1}, "pview": "grid"}
     for u in (user, other, admin):
         api(u, "PUT", "/api/docs/profile/me", {"data": base})
         for d in api(u, "GET", "/api/docs/entries")["docs"]: api(u, "DELETE", "/api/docs/entries/" + d["id"])

@@ -36,6 +36,7 @@ MOD = {"Faith": "faith", "Great Thinkers": "thinkers", "Mind": "thinkers", "Heal
 KIND = {"YouTube video": "yt", "Website": "site", "Web article": "article", "E-book": "ebook", "PDF document": "pdf",
         # kinds the feed can name and filter by, for rows added later (Ramsey, Dec 23 2026: "a reel, a podcast, a document")
         "YouTube playlist": "feed", "Podcast show": "feed", "Social video": "reel", "Social post": "post", "YouTube Short": "yt", "Podcast": "podcast", "Podcast episode": "podcast", "Reel": "reel", "Short video": "reel", "Document": "doc",
+        "App": "site", "Mobile app": "site", "Web app": "site",   # Ramsey, Dec 24 2026, 4 pm: "app links are also a file type… the Lose It app… a prayer app": it opens on its own page or store; the feed names it App
         "Literary text": "article"}   # Astra, Dec 24 2026: a poem or a letter on its publisher's page; it opens there, like any article
 # who a talk is first for (Dec 23 2026: "filtered out by religion… universal be the general"). Never Sunni or Shia: the lists name no tradition.
 AUD = {"muslim": "muslim", "christian": "christian", "jewish": "jewish", "universal": "all", "general": "all", "": "all"}
@@ -111,6 +112,7 @@ for i, r in enumerate(rs):
          "vid": vid if kind == "yt" else "", "t": t, "secs": secs, "views": num(r["YouTube views"]),
          "pub": clean(r["Publisher / source"]), "src": clean(r["Primary source URL"]), "lang": clean(r["Language"]),
          "note": clean(r["Use and interpretation notes"]), "basis": clean(r["Mapping basis"]), "review": clean(r["App review status"]), "checked": clean(r["Checked on"])}
+    if r["Resource type"] in ("App", "Mobile app", "Web app"): x["app"] = 1
     if kind != "yt":
         if feed: x["feed"] = feed
         f = web(clean(r["File URL"])); x.update({"url": url, "file": f if f != url else "", "fmt": clean(r["File format"]), "pages": num(r["Page count"]), "mins": num(r["Estimated reading minutes"]), "use": clean(r["Embedding / use status"])})

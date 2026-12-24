@@ -27,7 +27,9 @@
    listening, so they can return to it. A playlist is theirs alone and is never sent anywhere but their own profile. */
 var TF = { f: {}, open: {}, cat: null, catOf: null, pl: "", ren: "", sure: "", feeds: {}, ep: {}, epAll: {}, th: {}, thBusy: false };
 var TF_AUD = [["any", "Everything"], ["muslim", "Muslim"], ["christian", "Christian"], ["jewish", "Jewish"], ["all", "Universal"]];
-var TF_TYPES = { video: ["Video", "play"], short: ["Short", "play"], reel: ["Reel", "play"], playlist: ["Playlist", "ul"], podcast: ["Podcast", "mic"], post: ["Post", "chat"], site: ["Website", "link"], article: ["Article", "scroll"], ebook: ["Book", "book"], pdf: ["PDF", "file"], doc: ["Document", "file"], link: ["Link", "link"], file: ["File", "file"], image: ["Picture", "image"] };
+var TF_TYPES = { video: ["Video", "play"], short: ["Short", "play"], reel: ["Reel", "play"], playlist: ["Playlist", "ul"], podcast: ["Podcast", "mic"], post: ["Post", "chat"], site: ["Website", "link"], article: ["Article", "scroll"], ebook: ["Book", "book"], pdf: ["PDF", "file"], doc: ["Document", "file"], app: ["App", "grid"], link: ["Link", "link"], file: ["File", "file"], image: ["Picture", "image"] };
+/* an app's own page in a store (Ramsey, Dec 24 2026: "link related apps like the Lose it app… app links are also a file type to be able to add to a Talk") */
+var tfIsApp = u => { const h = u ? lecHost(u) : ""; return /^apps\.apple\.com$/.test(h) || (/^play\.google\.com$/.test(h) && /\/store\/apps/.test(String(u))) || /^apps\.microsoft\.com$/.test(h); };
 
 /* ---------- the sheet's list with the admins' changes over it ---------- */
 function tfReset() { TF.cat = null; }
@@ -38,6 +40,7 @@ function tfCatalog() { if (!LEC) return []; if (TF.cat && TF.catOf === LEC) retu
 function tfType(l) {
   const u = String(l.url || "").toLowerCase(), h = l.url ? lecHost(l.url) : "";
   if (l.kind === "feed" && l.feed) return l.feed.type === "ytpl" || l.feed.what === "playlist" ? "playlist" : "podcast";
+  if (!l.vid && l.url && (l.app || tfIsApp(l.url))) return "app";   /* an app's store page, a link its member marked as an app, or the sheet's Resource type "App" */
   if (l.vid) return l.short ? "short" : /podcast/i.test(l.format || "") ? "podcast" : "video";
   if (l.kind === "image" || l.kind === "file") return l.kind === "file" && l.file && /pdf/i.test(l.file.kind || "") ? "pdf" : l.kind;
   if (l.kind === "link") {
@@ -234,7 +237,7 @@ function tfForVirtue(n) {
   const fresh = ts.filter(l => !pos[l.id]), pool = fresh.length ? fresh : ts, d = new Date(); return pool[(d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % pool.length];
 }
 /* ---------- the Add a talk form: the member's own choices, and the offer to share ---------- */
-function tfFormKeep() { const g = id => { const el = $("#" + id); return el ? el.value : null; }, f = LECS.form; if (!f) return; const t = g("lf-title"), u = g("lf-url"), w = g("lf-why"), o = g("lf-subother"); if (t != null) f.title = t; if (u != null) f.url = u; if (w != null) f.why = w; if (o != null) f.subOther = o; }
+function tfFormKeep() { const g = id => { const el = $("#" + id); return el ? el.value : null; }, f = LECS.form; if (!f) return; const t = g("lf-title"), u = g("lf-url"), w = g("lf-why"), o = g("lf-subother"); if (t != null) f.title = t; if (u != null) f.url = u; if (w != null) f.why = w; if (o != null) f.subOther = o; const ap = $("#lf-app"); if (ap) f.app = ap.checked; }
 /* Dec 23 2026, 2 pm: "Categorize the Shaping of the Talk": a subcategory (or Other, in the member's own words), and as many virtues
    and diseases of the heart as fit ("allow the user to select multiple"). */
 function tfFormMore(f, x) {

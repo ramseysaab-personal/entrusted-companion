@@ -479,7 +479,7 @@ app.get("/s/:id", async (req, res, next) => {
 function sharePage(site, title, date, body) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escH(title)} · Entrusted Companion</title><meta name="robots" content="noindex">
-<meta property="og:title" content="${escH(title)} · Entrusted Companion"><meta property="og:description" content="A conversation shared from Entrusted Companion, a Qur’an-centered companion for reflection and faithful living.">
+<meta property="og:title" content="${escH(title)} · Entrusted Companion"><meta property="og:description" content="A conversation shared from Entrusted Companion, a God-centered AI life companion, rooted in the Qur’an.">
 <meta property="og:image" content="${site}/og-image.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/logo.svg">
 <style>body{margin:0;background:#F6F5EE;color:#2F4F4B;font:16px/1.6 system-ui,-apple-system,sans-serif}main{max-width:680px;margin:0 auto;padding:24px 16px 48px}
 header{display:flex;align-items:center;gap:10px;margin-bottom:18px}header img{width:40px;height:40px}header b{font-family:Garamond,"EB Garamond",Georgia,serif;font-size:22px;font-weight:500}
@@ -566,6 +566,19 @@ admin.use(requireUser, requireAdmin);
 await q(`CREATE TABLE IF NOT EXISTS app_settings (key text PRIMARY KEY, value text NOT NULL DEFAULT '', updated_by text, updated_at timestamptz NOT NULL DEFAULT now())`);
 const setting = async key => { const { rows } = await q(`SELECT value, updated_at FROM app_settings WHERE key = $1`, [key]); return rows[0] || { value: "", updated_at: null }; };
 app.get("/api/companion/guide", requireUser, async (req, res, next) => { try { const s = await setting("companion_guide"); res.json({ text: s.value || "" }); } catch (e) { next(e); } });
+/* the words of the welcome and of the invitation to share (Dec 24 2026, 4 pm): an admin's own wording over the app's defaults (APP_WORDS in src/views_trust.js) */
+const WORD_KEYS = { title: 120, kicker: 80, body: 700, share: 1200 };
+const appWords = async () => { const { rows } = await q(`SELECT key, value FROM app_settings WHERE key LIKE 'words_%'`); const o = {}; for (const r of rows) if (r.value) o[r.key.slice(6)] = r.value; return o; };
+app.get("/api/app/words", requireUser, async (req, res, next) => { try { res.json({ words: await appWords() }); } catch (e) { next(e); } });
+admin.get("/app/words", async (req, res, next) => { try { res.json({ words: await appWords() }); } catch (e) { next(e); } });
+admin.post("/app/words", async (req, res, next) => {
+  try {
+    const b = (req.body && req.body.words) || {};
+    for (const k of Object.keys(WORD_KEYS)) { if (!(k in b)) continue; const v = String(b[k] || "").replace(/\r/g, "").trim().slice(0, WORD_KEYS[k]);
+      await q(`INSERT INTO app_settings (key, value, updated_by, updated_at) VALUES ($1, $2, $3, now()) ON CONFLICT (key) DO UPDATE SET value = $2, updated_by = $3, updated_at = now()`, ["words_" + k, v, req.user.id]); }
+    res.json({ ok: true, words: await appWords() });
+  } catch (e) { next(e); }
+});
 admin.get("/companion/guide", async (req, res, next) => { try { const s = await setting("companion_guide"); res.json({ text: s.value || "", updated_at: s.updated_at }); } catch (e) { next(e); } });
 admin.post("/companion/guide", async (req, res, next) => {
   try {

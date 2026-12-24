@@ -13,7 +13,7 @@ function clip(s, n) { s = String(s || "").replace(/\s+/g, " ").trim(); return s.
 function shareFor(r) {
   if (r === "invite") return {
     title: "Entrusted Companion",
-    text: "Check out the Entrusted Companion App. It’s a Qur’an-centered AI companion for spiritual reflection and faithful living. It allows you to bring your life to the Qur’an so you can become closer to God. You can ask it anything about what’s going on in your life, how you’re feeling, and your faith. It responds based on the Qur’an, psychology, and great thinkers. It guides your actions to grow closer to God, purify your heart, and strive from inner peace.\n\nChat. Study. Reflect. Journal. Pray. Return.",
+    text: typeof appWord === "function" ? appWord("share") : "Entrusted Companion: a God-centered AI life companion.", /* the words are APP_WORDS in views_trust.js, or an admin's own on /admin.html */
     url: shareLink(""), label: "Entrusted Companion",
   };
   if (r.startsWith("virtue-")) {
@@ -124,7 +124,7 @@ async function copyText(t) {
 }
 
 /* Buttons the views use. */
-function shareButton(r, label) { return `<button class="btn sec" data-act="share" data-r="${esc(r)}">${svg("share", 16)} ${esc(label)}</button>`; }
+function shareButton(r, label) { if (r === "invite" && typeof appWordsLoad === "function") appWordsLoad(); /* so the invitation is the admins' wording by the time it is tapped */ return `<button class="btn sec" data-act="share" data-r="${esc(r)}">${svg("share", 16)} ${esc(label)}</button>`; }
 /* The foot of every shareable screen: the feedback form, and the link to share that screen right under it. */
 function pageFoot(r0) {
   const r = shareKey(r0); if (!SHAREABLE.test(r)) return ""; const s = shareFor(r); if (!s) return "";

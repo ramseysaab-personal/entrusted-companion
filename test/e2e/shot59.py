@@ -66,7 +66,7 @@ async def run(b, name, vp):
 
     # ---- A. the names: Mind and Body, Collections, the folded introduction, pictures or a list in Prayers
     tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim())"); check(name, "A the Talks tabs read Faith, Mind, Body, Other, My Talks", tabs == ["Faith", "Mind", "Body", "Other", "My Talks"], tabs)
-    check(name, "A Mind's title is his", (await J(Q("#seg-sub"))).upper() == "ENLIGHTEN YOUR MIND: PSYCHOLOGY, PHILOSOPHY, POETRY, PRODUCTIVITY" and not await J("(e=>e.scrollWidth>e.clientWidth+1)(document.querySelector('#seg-sub'))"), await J(Q("#seg-sub")))
+    check(name, "A Mind's title is his", (await J(Q("#seg-sub"))).upper() == "ENLIGHTEN YOUR MIND: PSYCHOLOGY, PHILOSOPHY, POETRY, PRODUCTIVITY, AND MINDSET" and "…" not in await J(Q("#seg-sub")) and not await J("(e=>e.scrollWidth>e.clientWidth+1)(document.querySelector('#seg-sub'))"), await J(Q("#seg-sub")))
     for h, want in (("lectures", "ENRICH YOUR FAITH, RELIGION, HEART AND SOUL"), ("lectures-health", "CARE FOR YOUR BODY: WELLNESS, NUTRITION, FITNESS"), ("lectures-other", "TALKS ABOUT ANYTHING: WEALTH, WORLD AFFAIRS, AND MORE")):
         await go("#" + h, 900); check(name, f"A #{h}: {want}", (await J(Q("#seg-sub"))).upper() == want, await J(Q("#seg-sub")))
     await go("#diseases", 1800); o = await J("[document.querySelector('#d-understand').open, document.querySelector('#d-understand summary').innerText.trim(), document.querySelector('.dfam .kick').innerText.trim().toUpperCase(), [...document.querySelectorAll('#d-before details')].length, Math.round(document.querySelector('.dfam').getBoundingClientRect().top + scrollY)]")
@@ -75,11 +75,11 @@ async def run(b, name, vp):
     await J("document.querySelector('#d-understand').open = true"); check(name, "A opened, nothing of the introduction is lost", "Every virtue has a shadow." in await J(Q("#d-before")) and "five collections" in await J(Q("#d-before")))
     await go("#virtues", 1500); check(name, "A Virtues: Collection 1 to 5", await J("[...document.querySelectorAll('#view section.card > .kick')].map(k=>k.innerText.trim().toUpperCase()).filter(t=>/^COLLECTION/.test(t))") == [f"COLLECTION {i}" for i in range(1, 6)])
     await go("#ap-forty-virtues", 1500); t = await J(V); check(name, "A the one-page picture's page says Collection too", "COLLECTION ONE" in t.upper() and "FAMILY ONE" not in t.upper())
-    await go("#remember", 1800); check(name, "A Prayers opens on pictures, with the switch", await J("document.querySelectorAll('#pr-list article').length") > 5 and await J("document.querySelectorAll('#pr-bar [data-act=pr-view]').length") == 2)
-    await tap("#pr-bar [data-act=pr-view][data-k=list]", 900); o = await J("[document.querySelector('#pr-list').dataset.view, document.querySelectorAll('#pr-list a[data-pr]').length, document.querySelectorAll('#pr-list article').length]")
-    check(name, "A the list view shows the same prayers as rows, and is remembered", o[0] == "list" and o[1] > 5 and o[2] == 0 and prof().get("pview") == "list", o); await shot("prayers_list"); await wide("Prayers as a list")
-    await tap("#pr-bar [data-act=pr-view][data-k='']", 900); check(name, "A and back to pictures", await J("document.querySelectorAll('#pr-list article').length") > 5 and not prof().get("pview"))
-
+    await go("#remember", 1800); o = await J("[document.querySelector('#pr-list').dataset.view, document.querySelectorAll('#pr-list a[data-pr]').length, document.querySelectorAll('#pr-list article').length, document.querySelectorAll('#pr-bar [data-act=pr-view]').length]")
+    check(name, "A Prayers opens as the list of small rows (Dec 24, 4 pm), with the switch", o[0] == "list" and o[1] > 5 and o[2] == 0 and o[3] == 2 and not prof().get("pview"), o); await shot("prayers_list"); await wide("Prayers as a list")
+    await tap("#pr-bar [data-act=pr-view][data-k=grid]", 900); check(name, "A pictures are one tap away, and remembered", await J("document.querySelectorAll('#pr-list article').length") > 5 and prof().get("pview") == "grid")
+    await reload("remember"); check(name, "A and still pictures after the app is opened again", await J("document.querySelectorAll('#pr-list article').length") > 5)
+    await tap("#pr-bar [data-act=pr-view][data-k=list]", 900); check(name, "A and back to the list", await J("document.querySelector('#pr-list').dataset.view") == "list" and prof().get("pview") == "list")
     # ---- B. the Companion: my instructions, my tradition only, the team's guidance, a link in an entry
     await go("#profile", 1500); await pg.fill("#ci-text", "Call me Ramsey. Keep it short and practical."); await tap("#ci-card [data-act=ci-save]", 1200)
     check(name, "B Profile: Instructions for your Companion are saved", prof()["persona"].get("instr") == "Call me Ramsey. Keep it short and practical." and "Who am I" in await J(Q("#ci-card")), prof()["persona"])
@@ -182,7 +182,67 @@ async def run(b, name, vp):
     check(name, "D its page plays whatever the channel is streaming, from YouTube, and says when it is live", "live_stream?channel=UC" in o[0] and "Live every" in o[1] and "LIVE" in o[1], o); await shot("live_page"); await wide("a live stream's page")
     api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "center": {"id": "c-other", "name": "Other Mosque"}}}); await reload("lectures")
     o = await J("[...document.querySelectorAll('#l-live [data-lec]')].map(a=>a.dataset.lec)"); check(name, "D a member whose primary mosque it is sees that mosque's stream in the spotlight too", sorted(o) == ["LS901", "LS902"], o)
-    check(name, "no script errors", not errs and not e2r and not ae, [errs, e2r, ae]); await ctx.close(); await c2.close(); await ca.close()
+
+    # ---- E. Dec 24, 4 pm: the Qibla Finder, the Speakers and channels chip, who I follow in My Talks and My Prayers, an app as a talk, the welcome and the invitation
+    QF = "https://qiblafinder.withgoogle.com/"
+    await go("#remember", 1500); o = await J("[(a=>a&&[a.getAttribute('href'),a.target,a.innerText.trim()])(document.querySelector('#pt-card #pt-qibla')), (a=>a&&a.getAttribute('href'))(document.querySelector('#pt-card a.ptimes')), !!document.querySelector('#pt-card a a')]")
+    check(name, "E the prayer times box links Google's Qibla Finder in a new tab; the times still open the schedule; no link inside a link", o[0] == [QF, "_blank", "Find the Qibla · Google’s Qibla Finder"] and o[1] == "#prayer" and not o[2], o); await shot("qibla_box")
+    await go("#prayer", 1500); o = await J("(a=>a&&[a.getAttribute('href'),a.target])(document.querySelector('#q-finder'))"); check(name, "E the Qibla card links it too", o == [QF, "_blank"], o); await wide("the prayer schedule")
+    await go("#search", 1200); chips = await J("[...document.querySelectorAll('[data-act=s-filter]')].map(c=>c.innerText.trim())"); check(name, "E Search has a Speakers and channels chip", chips[-1] == "Speakers and channels", chips)
+    await tap("[data-act=s-filter][data-f=people]", 600); await pg.fill("#s-q", "Omar"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(2500)
+    o = await J("[[...document.querySelectorAll('#s-people [data-who]')].map(a=>a.dataset.who), document.querySelectorAll('#view a[href^=\"#lecture-\"]').length]")
+    check(name, "E chosen, it lists the people and channels alone", "C002" in o[0] and "C035" in o[0] and o[1] == 0, o); await shot("search_people"); await wide("Search by speaker")
+    await tap("[data-act=s-filter][data-f=all]", 500)
+    for w in ("C002", "C035"):
+        await go("#who-" + w, 1500)
+        if (await J("document.querySelector('#who-follow').innerText.trim()")) == "Follow": await tap("#who-follow", 1500)
+    check(name, "E a reciter's page says Reciter", "RECITER" in (await J("document.querySelector('#who-head .kick').innerText")).upper())
+    fs = {x["id"]: x["scope"] for x in api(user, "GET", "/api/follows")["follows"] if x["state"] == "active"}; check(name, "E (setup) two are followed: a speaker for talks, a reciter", fs.get("C002") == "talks" and fs.get("C035") == "both", fs)
+    ORD = lambda a, b: f"!!(document.querySelector('{a}').compareDocumentPosition(document.querySelector('{b}')) & 4)"
+    await reload("lectures-my"); await pg.wait_for_timeout(1200)
+    o = await J("[document.querySelector('#fol-my .kick').innerText.trim().toUpperCase(), [...document.querySelectorAll('#fol-my [data-who]')].map(a=>a.dataset.who), " + ORD("#myl-mine", "#fol-my") + ", document.querySelectorAll('#fol-my').length]")
+    check(name, "E My Talks: Speakers and channels I’m following, under Talks I added, naming the speaker and not the reciter", o[0].startswith("SPEAKERS AND CHANNELS I’M FOLLOWING") and o[1] == ["C002"] and o[2] and o[3] == 1, o)
+    await J("document.querySelector('#fol-my').scrollIntoView({block:'center'})"); await shot("my_talks_following"); await wide("My Talks")
+    await go("#prayers-my", 1500); o = await J("[document.querySelector('#fol-my .kick').innerText.trim().toUpperCase(), [...document.querySelectorAll('#fol-my [data-who]')].map(a=>a.dataset.who+'|'+a.querySelector('.chm').innerText), " + ORD("#myp-mine", "#fol-my") + "]")
+    check(name, "E My Prayers: the same heading under Prayers I added, listing the reciter alone, marked Reciter", o[0].startswith("SPEAKERS AND CHANNELS I’M FOLLOWING") and len(o[1]) == 1 and o[1][0].startswith("C035|") and "Reciter" in o[1][0] and o[2], o)
+    await J("document.querySelector('#fol-my').scrollIntoView({block:'center'})"); await shot("my_prayers_following"); await wide("My Prayers")
+    check(name, "E no count of followers anywhere in the list", not re.search(r"\d+ followers?", await J(Q("#fol-my"))))
+    await tap("#fol-my [data-act=fol-find]", 1200); check(name, "E Find a reciter opens Search on Speakers and channels", await J("location.hash") == "#search" and await J("(c=>c&&/gold|on/.test(c.className)||c&&c.getAttribute('aria-pressed')==='true')(document.querySelector('[data-act=s-filter][data-f=people]'))"))
+    await tap("[data-act=s-filter][data-f=all]", 500)
+    # a prayer a member added from a reciter's channel, and an app as a talk
+    api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "mylecs": mine() + [
+        {"id": "uE59p", "at": 1, "ask": "", "title": "Surah Yusuf for the test", "url": "https://www.youtube.com/watch?v=AbCdEfGhIjK", "vid": "AbCdEfGhIjK", "by": "Omar Hisham Al Arabi", "mod": "prayer", "modSet": True, "pcat": "surah", "aud": "muslim", "why": ""},
+        {"id": "uE59a", "at": 2, "ask": "", "title": "Lose It!", "url": "https://apps.apple.com/us/app/lose-it-calorie-counter/id297368629", "mod": "health", "modSet": True, "why": ""}]}})
+    await reload("lecture-uE59p"); await pg.wait_for_timeout(800); o = await J("[(document.querySelector('#l-credits')||{innerText:''}).innerText.replace(/\\n+/g,' '), [...document.querySelectorAll('#l-credits [data-who]')].map(a=>a.dataset.who)]")
+    check(name, "E a prayer added from a reciter's channel is recognized: It seems to be recited by, with the way to follow them, and says nobody has checked it", "It seems to be recited by" in o[0] and ("C035" in o[1] or "SC002" in o[1]) and "Nobody has checked it" in o[0], o)
+    await go("#lectures-my", 1500); o = await J("(a=>a?a.innerText.replace(/\\n+/g,' / '):'')(document.querySelector('#myl-mine a[href=\"#lecture-uE59a\"]'))"); check(name, "E an app's store link is a talk of the kind App", bool(re.search(r"\bApp\b", o, re.I)), o)
+    await go("#lecture-add", 1200); check(name, "E the form has a tick for an app that is not on a store", await J("!!document.querySelector('#lf-app') && !document.querySelector('#lf-app').checked"))
+    await pg.fill("#lf-url", QF); await pg.check("#lf-app"); await pg.fill("#lf-title", "Qibla Finder"); await tap("#lec-form button[type=submit]", 6000)
+    rec = [y for y in mine() if y.get("url") == QF]; check(name, "E a link ticked as an app is kept as one", len(rec) == 1 and rec[0].get("app") == 1, rec)
+    await go("#lectures-my", 1500); o = await J("(a=>a?a.innerText.replace(/\\n+/g,' / '):'')(document.querySelector('#myl-mine a[href=\"#lecture-" + (rec[0]["id"] if rec else "x") + "\"]'))"); check(name, "E and it is named App in the list", bool(re.search(r"\bApp\b", o, re.I)), o); await shot("app_talk")
+    # the welcome and the invitation: the app's words, then an admin's
+    new = f"{name}59new@example.com"; api(new, "PUT", "/api/docs/profile/me", {"data": {}})
+    cn, pn = await page_for(new); ne = []; pn.on("pageerror", lambda e: ne.append(str(e)[:300])); await reload("chat", pn)
+    o = await pn.evaluate("['#w0-kick','#w0-title','#w0-body'].map(s=>(document.querySelector('#onb '+s)||{innerText:''}).innerText.trim())")
+    check(name, "E a new member's first screen: a God-centered AI life companion, Organize your life around God, the righteous friend", o[0].upper() == "A GOD-CENTERED AI LIFE COMPANION" and o[1] == "Organize your life around God." and "Like a righteous friend" in o[2] and "rooted in the Qur’an" in o[2], o)
+    await shot("welcome", p=pn); await wide("the welcome", pn); check(name, "E the welcome fits the screen (the button to go on is in view)", await pn.evaluate("(b=>!!b&&b.getBoundingClientRect().bottom<=innerHeight+1)(document.querySelector('#onb [data-act=w-next]'))"))
+    await go("#chat", 1200); await J("document.querySelector('#home-share').scrollIntoView({block:'center'})"); await tap("#home-share button", 1000)
+    href = await J("(a=>a?decodeURIComponent(a.getAttribute('href')):'')(document.querySelector('#share-sites a[href*=\"wa.me\"]'))")
+    check(name, "E Home's invitation says what the app now is, and never promises an outcome", "God-centered AI life companion" in href and "organize your life around God" in href and "Qur’an-centered AI companion" not in href and not re.search(r"guarantee|will heal|will fix", href), href[:300]); await shot("invite")
+    await J("document.querySelectorAll('.sheet').forEach(x=>x.remove())")
+    check(name, "E a member cannot change the wording", api(user, "POST", "/api/admin/app/words", {"words": {"title": "x"}}, raw=True).get("_status") in (401, 403))
+    d = api(admin, "POST", "/api/admin/app/words", {"words": {"title": "A heading for the test", "share": "Come and see, a test."}}); check(name, "E an admin can, one box at a time", d.get("words") == {"title": "A heading for the test", "share": "Come and see, a test."}, d)
+    await reload("chat", pn); await pn.wait_for_timeout(1500); o = await pn.evaluate("['#w0-kick','#w0-title','#w0-body'].map(s=>(document.querySelector('#onb '+s)||{innerText:''}).innerText.trim())")
+    check(name, "E the welcome then shows the admin's heading, and the app's own words where a box was left empty", o[1] == "A heading for the test" and o[0].upper() == "A GOD-CENTERED AI LIFE COMPANION" and "Like a righteous friend" in o[2], o)
+    await reload("chat"); await pg.wait_for_timeout(1200); await J("document.querySelector('#home-share').scrollIntoView({block:'center'})"); await tap("#home-share button", 1000)
+    href = await J("(a=>a?decodeURIComponent(a.getAttribute('href')):'')(document.querySelector('#share-sites a[href*=\"wa.me\"]'))"); check(name, "E and the invitation is the admin's", href.split("text=")[-1].startswith("Come and see, a test."), href[:200])
+    await J("document.querySelectorAll('.sheet').forEach(x=>x.remove())")
+    api(admin, "POST", "/api/admin/app/words", {"words": {"title": "", "share": ""}}); check(name, "E emptied, the app's own words return", api(user, "GET", "/api/app/words").get("words") == {})
+    await pa.goto(B + "/admin.html"); await pa.wait_for_timeout(2500); o = await pa.evaluate("['kicker','title','body','share'].map(k=>(e=>e?[e.value,e.placeholder.slice(0,24)]:null)(document.querySelector('#aw-'+k)))")
+    check(name, "E the admin page has the four boxes, empty, with the app's wording shown in grey", all(x and x[0] == "" and x[1] for x in o) and o[1][1].startswith("Organize your life"), o)
+    await pa.fill("#aw-title", "From the admin page"); await pa.click("#aw-save"); await pa.wait_for_timeout(1500); check(name, "E saving there works", api(user, "GET", "/api/app/words").get("words") == {"title": "From the admin page"} and "Saved" in await pa.evaluate("document.querySelector('#aw-msg').innerText"))
+    await pa.evaluate("document.querySelector('#words').scrollIntoView()"); await pa.screenshot(path=f"shots/y_admin_words_{name}.png"); api(admin, "POST", "/api/admin/app/words", {"words": {"title": ""}})
+    check(name, "no script errors", not errs and not e2r and not ae and not ne, [errs, e2r, ae, ne]); await ctx.close(); await c2.close(); await ca.close(); await cn.close()
 
 async def main():
     async with async_playwright() as p:

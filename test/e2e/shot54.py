@@ -28,7 +28,7 @@ norm = lambda s: re.sub(r"\s+", " ", re.sub(r"\{\{|\}\}|\[\[|\]\]|\*", "", s)).s
 async def run(b, name, vp):
     user = f"{name}54@example.com"; other = f"{name}54b@example.com"; admin = "admin@example.com"
     prof = lambda u=None: api(u or user, "GET", "/api/docs/profile/me").get("data", {})
-    base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "qfHide": 1, "qidAsk": {"no": 1}, "lview": "list"}   # these checks were written for the plain list; the pictures are in shot56.py
+    base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "qfHide": 1, "qidAsk": {"no": 1}, "lview": "list", "pview": "grid"}   # these checks were written for the plain list; the pictures are in shot56.py
     for u in (user, other):
         api(u, "PUT", "/api/docs/profile/me", {"data": base})
         for d in api(u, "GET", "/api/docs/entries")["docs"]: api(u, "DELETE", "/api/docs/entries/" + d["id"])
@@ -242,7 +242,7 @@ async def run(b, name, vp):
     await go("#lecture-" + uid, 1500); await pg.click("#l-mine [data-act=lec-del]"); await pg.wait_for_timeout(500); check(name, "5.7.2 Delete asks for a second tap", "Tap again to delete" in await J(Q("#l-mine [data-act=lec-del]")) and len(prof().get("mylecs", [])) == 1)
     await pg.click("#l-mine [data-act=lec-del]"); await pg.wait_for_timeout(1500); check(name, "5.7.2 and then removes it from the profile and from the server", prof().get("mylecs") == [] and sql(f"SELECT count(*) FROM app_lectures WHERE id = '{uid}'") == "0" and await J("location.hash") == "#lectures-my")
     # search, folders
-    await go("#search", 1200); chips = await J("[...document.querySelectorAll('[data-act=s-filter]')].map(c=>c.innerText)"); check(name, "5.8 Search has a Talks chip (and, since Dec 23, Prayers after it)", chips[-2:] == ["Talks", "Prayers"] and chips[0] == "All", chips)
+    await go("#search", 1200); chips = await J("[...document.querySelectorAll('[data-act=s-filter]')].map(c=>c.innerText)"); check(name, "5.8 Search has a Talks chip (and, since Dec 23, Prayers after it)", chips[-3:] == ["Talks", "Prayers", "Speakers and channels"] and chips[0] == "All", chips)
     await pg.fill("#s-q", "burnout"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(3500); hs = await J("[...document.querySelectorAll('#view a.res[href^=\"#lecture-\"]')].map(a=>a.getAttribute('href'))"); check(name, "5.8 a search of everything finds lectures too", "#lecture-L005" in hs, hs)
     await pg.click("[data-act=s-filter][data-f=lectures]"); await pg.wait_for_timeout(900); n = await J("document.querySelectorAll('#view a.res').length"); check(name, "5.8 and the chip shows only lectures", n >= 1 and n == await J("document.querySelectorAll('#view a.res[href^=\"#lecture-\"]').length"), n); await shot("search")
     await go("#folders", 1500); rows = await J("[...document.querySelectorAll('#view section.fls')].map(s=>[s.querySelector('.kick').innerText.toUpperCase(), ...[...s.querySelectorAll('.fl-n')].map(n=>n.innerText)])")

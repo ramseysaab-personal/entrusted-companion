@@ -62,8 +62,10 @@ MID = {m["id"]: m for m in media}
 TALKS = {l["id"] for l in LEC["list"]}
 
 credits, pending, unk = {}, 0, 0
+PRAY = {w["id"] for w in who if re.search(r"recit|qāri|qari\b|du.?ā|supplicat", w["role"], re.I)}
 for r in rows("Content Credits"):
     ctype = clean(r["Content type"]).lower(); cid = clean(r["Content ID"]); tid = clean(r["Target ID"]); role = clean(r["Role"])
+    if ctype != "talk" or re.search(r"recit", role, re.I): PRAY.add(tid)   # a way to list them under Prayers; not a credit, and never a match by itself
     known = (tid in WID) if clean(r["Target type"]).lower() == "creator" else (tid in SID)
     if not known: unk += 1; report.append(f"{clean(r['Credit ID'])}: {tid} is not an identity or channel the app offers"); continue
     if ctype == "talk" and cid not in TALKS: continue          # a talk the build left out (held, or it names what the app never draws on)
@@ -73,6 +75,8 @@ for r in rows("Content Credits"):
     credits.setdefault(cid, [])
     if [tid, role] not in credits[cid]: credits[cid].append([tid, role])
 
+for t in who + chan:
+    if t["id"] in PRAY: t["pray"] = 1
 out = {"v": "1.0", "who": who, "chan": chan, "credits": credits, "media": [m for m in media if m["live"]], "pending": pending}
 json.dump(out, open(os.path.join(PUB, "follow.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 for line in report[:40]: print("  " + line)

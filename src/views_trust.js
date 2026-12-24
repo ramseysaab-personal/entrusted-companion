@@ -10,12 +10,28 @@ var LIMITS_HTML = `<p>Entrusted Companion is a tool for reflection and study. It
   <p>The Qur’an is the guidance. The Companion’s interpretations can be mistaken, so weigh them alongside qualified Islamic scholarship and, when you need it, professional help.</p>`;
 function crisisLine() { return `If you are in crisis or thinking of harming yourself, please don’t wait: ${esc(CARE.crisis_resources.US)} in the US, or ${esc(CARE.crisis_resources.default.toLowerCase())}.`; }
 
+/* The words that introduce the app (Ramsey, Dec 24 2026, 4 pm: "update the onboarding of new users with the new intro, as well as the main share
+   link… based on the new premise… a God Centered AI Life Companion app. Where can I find and edit the language"). These are the defaults, drawn
+   from his own description of the app. An admin can write over any of them on /admin.html ("The welcome and the invitation"); the app reads
+   those from /api/app/words. The letter further down (LETTER) is his own and is not touched by this. */
+var APP_WORDS = {
+  title: "Organize your life around God.",
+  kicker: "A God-centered AI life companion",
+  body: "Entrusted is an AI companion you can talk to and learn from about anything in your life. Like a righteous friend, it listens, answers your questions and guides you toward a faithful response. It is rooted in the Qur’an, with psychology and the great thinkers beside it, to help you grow closer to God.",
+  share: "Check out the Entrusted Companion app. It’s a God-centered AI life companion that helps you organize your life around God. Like a righteous friend, it listens, answers your questions about anything in your life, and guides you toward a faithful response. It is rooted in the Qur’an, with psychology and the great thinkers beside it. In one place you can talk and journal, study the Qur’an, pray, learn from talks by scholars and thinkers, and plan your day.\n\nCenter your heart on God. Shape your character. Strive from inner peace.",
+};
+var APP_WORDS_SET = {}; let appWordsAt = 0;
+var appWord = k => String(APP_WORDS_SET[k] || APP_WORDS[k] || "");
+function appWordsLoad() { const P = window.APP_PLATFORM; if (!P || !P.api || Date.now() - appWordsAt < 10 * 60 * 1000) return; appWordsAt = Date.now();
+  P.api("GET", "/api/app/words").then(d => { if (d && d.words) { APP_WORDS_SET = d.words; if ($("#onb") && typeof renderWelcome === "function" && !S.ws) renderWelcome(); } }).catch(() => {}); }
 /* Step 0 of the welcome: a short letter, then the safe space, then the limits to acknowledge. */
 function welcomeLetter() {
+  appWordsLoad();
   return `<div class="w0">
   <div class="w0top"><img src="${LOGO}" alt="" style="width:52px;height:52px">
-    <h2 class="serif" style="font-size:27px;font-weight:500;line-height:1.15">Bring your life to the Qur’an.</h2></div>
-  <p>A Qur’an-centered companion for reflection and faithful living. Bring it your day, how you’re feeling, or a question about your faith. It responds from the Qur’an, with psychology and the great thinkers, to help you grow closer to God.</p>
+    <p class="kick" id="w0-kick" style="color:var(--ol800);font-size:11px;margin:0">${esc(appWord("kicker"))}</p>
+    <h2 class="serif" id="w0-title" style="font-size:27px;font-weight:500;line-height:1.15">${esc(appWord("title"))}</h2></div>
+  <p id="w0-body">${esc(appWord("body"))}</p>
   <p class="soft small" style="padding:10px 12px"><b style="color:var(--ink)">A safe space.</b> Be honest with God and with yourself; there’s nothing to perform here. ${esc(shortPrivacy())}</p>
   <p class="serif" style="text-align:center;font-size:17px;line-height:1.35;color:var(--ink)">Center your heart on God. Shape your character. Strive from inner peace.</p>
   <p class="kick w0tag" style="text-align:center;color:var(--ol800);font-size:11px">Chat · Study · Reflect · Journal · Pray · Return</p>

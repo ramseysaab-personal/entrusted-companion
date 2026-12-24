@@ -132,7 +132,7 @@ export async function mountFollows({ app, admin, q, requireUser }) {
       const id = String((req.body && req.body.id) || ""), ids = (Array.isArray(req.body && req.body.targets) ? req.body.targets : []).map(String).filter(x => dir.ids.has(x)).slice(0, 12);
       const { rows } = await q(`SELECT data, status FROM app_lectures WHERE id = $1`, [id]); if (!rows.length) return res.status(404).json({ error: "not_found" });
       await q(`DELETE FROM app_follow_credits WHERE content_id = $1`, [id]);
-      for (const t of ids) await q(`INSERT INTO app_follow_credits (content_id, target_id, role, by_user) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`, [id, t, /^SC/.test(t) ? "Source channel" : "Speaker", req.user.id]);
+      for (const t of ids) await q(`INSERT INTO app_follow_credits (content_id, target_id, role, by_user) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`, [id, t, /^SC/.test(t) ? "Source channel" : rows[0].data && rows[0].data.mod === "prayer" ? "Reciter" : "Speaker", req.user.id]);
       if (rows[0].status === "approved") await app.locals.followPublish({ id, data: rows[0].data });
       res.json({ ok: true, targets: ids });
     } catch (e) { next(e); }

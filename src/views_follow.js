@@ -53,12 +53,12 @@ async function folSet(id, patch) {
 var folChip = (id, role) => { const t = folGet(id); return t ? `<a class="chip" href="#who-${esc(id)}" data-who="${esc(id)}">${svg(folIcon(t.kind), 13)} ${esc(t.kind === "channel" ? String(t.name).split(" — ")[0] : t.name)}${role ? ` <span class="muted" style="font-weight:400">${esc(role)}</span>` : ""}</a>` : ""; };
 /* a row for a person, an organization or a channel: its kind is always said, so two alike are never mistaken for one */
 function folRow(t) { const n = folTalks(t.id).length, on = folOf(t.id);
-  return `<a class="chrow" href="#who-${esc(t.id)}" data-who="${esc(t.id)}" style="text-decoration:none"><span class="ldi" style="flex:none">${svg(folIcon(t.kind), 20)}</span><span class="sp" style="min-width:0"><span class="cht">${esc(t.name)}</span><span class="chm">${FOL_KIND[t.kind][0]}${t.kind === "channel" && t.plat ? " · " + esc(t.plat) : ""} · ${n ? n + (n === 1 ? " talk" : " talks") + " in Entrusted" : "nothing in Entrusted yet"}${on ? " · Following" : ""}</span></span>${svg("chev", 18)}</a>`; }
+  return `<a class="chrow" href="#who-${esc(t.id)}" data-who="${esc(t.id)}" style="text-decoration:none"><span class="ldi" style="flex:none">${svg(folIcon(t.kind), 20)}</span><span class="sp" style="min-width:0"><span class="cht">${esc(t.name)}</span><span class="chm">${FOL_KIND[t.kind][0]}${t.pray ? " · Reciter" : ""}${t.kind === "channel" && t.plat ? " · " + esc(t.plat) : ""} · ${n ? n + (n === 1 ? " talk" : " talks") + " in Entrusted" : "nothing in Entrusted yet"}${on ? " · Following" : ""}</span></span>${svg("chev", 18)}</a>`; }
 /* on a talk's page: who is in it, each a way to their page */
 function folTalkCredits(l) {
   if (!FOL) { folLoad(); return ""; } const cs = folCredits(l).filter(c => folGet(c[0]));
   if (cs.length) return `<div class="fcol" id="l-credits" style="gap:6px"><span class="fl">In this talk</span><div class="chips">${cs.map(c => folChip(c[0], c[1] === "Source channel" ? "channel" : c[1].toLowerCase())).join("")}</div></div>`;
-  const pr = l.mine ? folPropose(l) : []; return pr.length ? `<div class="fcol" id="l-credits" style="gap:6px"><span class="fl">It seems to be from</span><div class="chips">${pr.map(t => folChip(t.id)).join("")}</div><span class="muted small">Matched by the name on the link. Nobody has checked it.</span></div>` : "";
+  const pr = l.mine ? folPropose(l) : []; return pr.length ? `<div class="fcol" id="l-credits" style="gap:6px"><span class="fl">${l.mod === "prayer" && pr.some(t => t.pray) ? "It seems to be recited by" : "It seems to be from"}</span><div class="chips">${pr.map(t => folChip(t.id)).join("")}</div><span class="muted small">Matched by the name on the link. Nobody has checked it.</span></div>` : "";
 }
 /* in the Talks filter: a speaker, an organization or a channel with something in this tab */
 function folFilterSelect(ls, f) {
@@ -76,7 +76,7 @@ function viewWho(id) {
   const on = folOf(t.id), talks = folTalks(t.id), k = FOL_KIND[t.kind], links = [t.kind === "channel" ? [t.url, "Their channel on " + (t.plat || "its site")] : null, t.site ? [t.site, "Their own site"] : null, t.yt && t.kind !== "channel" ? [t.yt, "On YouTube"] : null].filter(x => x && x[0]);
   const near = t.kind === "channel" ? (t.who || []).map(c => folChip(c)).filter(Boolean) : FOL.chan.filter(c => c.follow !== false && (c.who || []).includes(t.id)).map(c => folChip(c.id));
   const sc = on ? on.scope || "both" : "both", dl = on ? on.delivery || "inapp" : "inapp";
-  return `<article class="card fcol" id="who-head" style="gap:10px"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg(folIcon(t.kind), 14)} ${k[0]}${t.kind === "channel" && t.plat ? " · " + esc(t.plat) : ""}</p>
+  return `<article class="card fcol" id="who-head" style="gap:10px"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg(folIcon(t.kind), 14)} ${k[0]}${t.kind === "channel" && t.plat ? " · " + esc(t.plat) : ""}${t.pray ? " · Reciter" : ""}</p>
     <h2 style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(t.name)}</h2>
     ${t.role ? `<p>${esc(t.role)}</p>` : ""}${t.topics ? `<p class="muted small">${esc(t.topics)}</p>` : ""}
     <button class="btn${on ? " sec" : ""}" id="who-follow" data-act="fol-toggle" data-id="${esc(t.id)}" aria-pressed="${!!on}">${on ? svg("check", 16, 2.4) + " Following" : svg("plus", 16, 2.2) + " Follow"}</button>
@@ -96,12 +96,25 @@ function viewFollowing() {
   if (FOLS.unread && window.APP_PLATFORM && APP_PLATFORM.api) setTimeout(() => { APP_PLATFORM.api("POST", "/api/follows/read", {}).then(() => { FOLS.unread = 0; }).catch(() => {}); }, 1500);
   return `<section class="card fcol" id="fol-news" style="gap:8px"><p class="kick">New in Entrusted from those you follow</p>${news.length ? news.map(([n, l]) => lecSmallRow(l, { lines: [(n.read ? "" : "New · ") + "because you follow " + (n.targets || []).map(id => (folGet(id) || {}).name).filter(Boolean).join(" and "), (l.by || []).join(", ")] })).join("") : `<p class="muted">Nothing new yet. When a talk or a prayer by someone you follow is added to Entrusted, it is listed here.</p>`}</section>
   <section class="card fcol" id="fol-mine" style="gap:8px"><p class="kick">Following · ${mine.length}</p>${mine.length ? mine.map(([f, t]) => folRow(t)).join("") : `<p class="muted">You are not following anyone yet. Search a name in Talks, or open a talk and tap who is in it.</p>`}
-    <a class="btn sec" href="#search">${svg("search", 16)} Find a speaker or a channel</a></section>`;
+    <a class="btn sec" href="#search" data-act="fol-find">${svg("search", 16)} Find a speaker or a channel</a></section>`;
 }
 /* a notice at the top of Talks and Prayers, only while something is new */
 function folNewCard() { if (window.APP_PLATFORM && APP_PLATFORM.api) folMineLoad(); return FOLS.unread ? `<a class="card chrow" id="fol-new" href="#following" style="text-decoration:none">${svg("spark", 18)}<span class="sp"><span class="cht">${FOLS.unread} new from those you follow</span><span class="chm">New in Entrusted</span></span>${svg("chev", 18)}</a>` : ""; }
-/* in My Talks: the way to the Following page */
-function folMyCard() { const n = folMine().length; return `<a class="card chrow" id="fol-my" href="#following" style="text-decoration:none">${svg(folIcon("person"), 20)}<span class="sp"><span class="cht">Following${n ? " · " + n : ""}</span><span class="chm">${FOLS.unread ? FOLS.unread + " new in Entrusted" : "Speakers, organizations and channels you follow"}</span></span>${svg("chev", 18)}</a>`; }
+/* in My Talks and My Prayers, under what the member added: the speakers and channels they follow, each named (Ramsey, Dec 24 2026, 4 pm:
+   "show the list of speakers in this view… 'Speakers and Channels I'm Following'… On the My Prayers tab… this will be speakers that you post
+   prayers to. This would include people like Omar Hisham that recite the Qur'an and read du'a").
+   Who belongs under Prayers: someone the sheet names as a reciter on a prayer recording or describes as one (t.pray), someone credited on a
+   prayer here, or anyone the member follows for prayers only. Everyone else followed is under Talks; a reciter with talks here is in both. */
+var folPrayers = id => (typeof prayItems === "function" ? prayItems().filter(it => it.l && !it.off && folHas(it.l, id)) : []);
+function folSide(f, t) { const prayers = f.scope !== "talks" && (!!t.pray || f.scope === "prayers" || folPrayers(t.id).length > 0); return { prayers, talks: f.scope !== "prayers" && (!prayers || folTalks(t.id).length > 0) }; }
+function folMyCard(prayers) {
+  if (!FOL) { folLoad(); return ""; } if (window.APP_PLATFORM && APP_PLATFORM.api) folMineLoad();
+  const rows = folMine().map(f => [f, folGet(f.id)]).filter(x => x[1] && folSide(x[0], x[1])[prayers ? "prayers" : "talks"]).map(x => x[1]);
+  return `<section class="card fcol" id="fol-my" style="gap:8px"><p class="kick">Speakers and channels I’m following${rows.length ? " · " + rows.length : ""}</p>
+    ${rows.length ? rows.map(folRow).join("") : `<p class="muted small">${prayers ? "No reciters yet. Follow someone who recites the Qur’an or reads supplications, and they are listed here." : "No one yet. Search a name, or open a talk and tap who is in it, then Follow."}</p>`}
+    ${FOLS.unread ? `<a class="vref" href="#following" id="fol-my-new" style="align-self:flex-start">${FOLS.unread} new in Entrusted from those you follow</a>` : ""}
+    <a class="btn sec" href="#search" data-act="fol-find" style="margin-top:4px">${svg("search", 16)} Find a ${prayers ? "reciter" : "speaker"} or a channel</a></section>`;
+}
 
 /* ---- a recommended order (Ramsey, Dec 24 2026: "a recommended listing if they're in the faith category, the mind category…") ----
    Rules, not a model, and nothing leaves the device: the virtues the member's last five entries touched, the virtue they opened last, the
@@ -171,6 +184,7 @@ document.addEventListener("click", async ev => {
   if (a === "fol-toggle") { if (folOf(id)) { FOLS.open = FOLS.open === id ? "" : id; render(); return; } b.disabled = true; await folSet(id, { on: true }); toast("Following. You will be told here when something new of theirs is added."); render(); }
   else if (a === "fol-scope") { await folSet(id, { on: true, scope: b.dataset.v }); render(); }
   else if (a === "fol-deliv") { await folSet(id, { on: true, delivery: b.dataset.v }); render(); }
+  else if (a === "fol-find") { if (typeof S !== "undefined") { S.sf = "people"; } }
   else if (a === "fol-stop") { await folSet(id, { on: false }); toast("Stopped following."); render(); }
   else if (a === "adm-credit") { const pk = ADMR.pick[id] || (ADMR.pick[id] = {}); pk[b.dataset.t] = !pk[b.dataset.t]; render(); }
   else if (a === "adm-approve" || a === "adm-decline") {

@@ -110,6 +110,26 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - **Writing to the sheet.** On December 19 the Sheets connector could read the master but refused every change ("Permission denied for document"), and could not open files made with the Drive connector. What worked: build an .xlsx here, upload it with Drive `create_file` (`disableConversionToGoogleType: true`), then in Chrome open the master, File → Import → paste the file's link → **Insert new sheet(s)** (never "Replace spreadsheet"), copy and paste values only where an existing tab changes, delete the helper tabs, and read everything back with the Sheets connector to compare.
 - Check: `test/e2e/shot50.py` (57 checks on the preview: phone, desktop and a reader whose profile includes the Bible).
 
+## December 24 (4 pm): a God-centered AI life companion; app links; the Qibla Finder; who I follow; Prayers as a list
+
+**The words that introduce the app.** A new member's first screen and the invitation behind "Share Entrusted with someone" now describe the app as Ramsey positions it: a God-centered AI life companion that helps a person organize their life around God, like a righteous friend, rooted in the Qur’an with psychology and the great thinkers beside it. The four pieces of wording are `APP_WORDS` at the top of `src/views_trust.js`: `kicker` (the small line), `title` (the heading), `body` (the paragraph) and `share` (the invitation). An admin can write over any of them without a push on `/admin.html`, in the section "The welcome and the invitation": each box left empty uses the app's wording, which the page shows in grey (the build writes it to `public/data/app_words.json`). They are kept in `app_settings` under `words_kicker`, `words_title`, `words_body` and `words_share`; members read them from `GET /api/app/words` when the welcome or an invite button is drawn. Ramsey's own letter (`LETTER`) is untouched. The home-screen description (`public/manifest.webmanifest`) and the line a shared conversation carries (`server.js`) say the same thing and change only with a push.
+
+**An app as a talk.** A link to an app's store page (App Store, Google Play, Microsoft Store) is recognized by its address and named App in the feed, the Filter and My Talks (`tfIsApp`, `TF_TYPES.app`). For an app that lives on a web page, the Add form has a tick, "This link is an app or a tool" (`app: 1` on the member's record; the server keeps it when the talk is published). In the master sheet a row's Resource type may be App, Mobile app or Web app. It opens on its own page; it can be placed in any tab and given a subcategory, virtues and diseases like any talk, and it works the same as a prayer (a prayer app added from + Add a prayer).
+
+**Google's Qibla Finder.** `QIBLA_URL` in `src/views_profile.js`. A link under the prayer times (`#pt-qibla`) and a button on the Qibla card of the full schedule (`#q-finder`). Both open Google's page in a new tab; the app's own compass bearing stays where it was.
+
+**Who I follow.** My Talks and My Prayers each end their "I added" section with "Speakers and channels I’m following" (`folMyCard`, `#fol-my`): every followed name as a row that opens its page, a line when something new has come from them, and a button that opens Search with the Speakers and channels chip chosen. Under Prayers the list is the reciters: `build_follow.py` marks an identity `pray` when the sheet names them a reciter, credits them on a prayer recording (in any state), or describes them as one; someone followed for prayers only is listed there too. The mark only sorts the two lists. A prayer a member adds from a reciter's channel reads "It seems to be recited by…", still marked as unchecked, and an admin's confirmation on a prayer is stored with the role Reciter.
+
+**Search.** A tenth chip, Speakers and channels, lists people, organizations and channels alone.
+
+**Prayers.** The list of small rows is now what opens; pictures are one tap away and remembered (`profile.pview` is `"grid"` for pictures). The admins' bar is on the pictures.
+
+**The book.** The manuscript was read again (Dec 24): the virtues and diseases are in five collections in the book's own sentences too, the Keep learning paragraph was reworded, and two short paragraphs were added. `public/data/book.json`, `src/content/appendix_pages.json` and `src/appendix.txt` were rebuilt from it. The recordings' guides were left as recorded.
+
+**The Mind title** is "Enlighten your mind: psychology, philosophy, poetry, productivity, and mindset" and takes a second line rather than being cut.
+
+Checks: `shot59.py` part E (and part A for the list); see `CLAUDE.md`.
+
 ## December 24: names, a link in an entry, the Companion's instructions, following, For you, live streams
 
 **Names.** `LEC_MODS` labels are Faith, Mind, Body, Other (keys unchanged); `SEG_SUB` holds Ramsey's four titles; `.segsub.long` lets a long one take a second line on a phone. "Collection" replaces "Family" in every label the app writes (`views.js`, `views_diseases.js`, `views_share.js`, the typed headings of the two Appendix pages in `build_appendix.py`). The Diseases introduction is `#d-understand` (a `details` beside How the heart heals and How to read a lesson). `src/make_onepage.py` draws the two one-page pictures as SVG and PNG and writes the app's webp copies.

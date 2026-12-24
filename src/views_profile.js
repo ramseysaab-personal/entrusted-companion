@@ -102,15 +102,19 @@ function viewPlace() {
 }
 
 /* ---------- Remember: the prayer card ---------- */
+/* Google's Qibla Finder (Ramsey, Dec 24 2026: "my favorite web app I use all the time for my prayers… Place a link inside the Prayer times box
+   AND also include it in the Qibla" card). It opens on Google's own page, which uses the phone's compass and camera. */
+var QIBLA_URL = "https://qiblafinder.withgoogle.com/";
+var qiblaLink = id => `<a class="vref" id="${id}" href="${QIBLA_URL}" target="_blank" rel="noopener" style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px">${svg("pin", 14)} Find the Qibla · Google’s Qibla Finder</a>`;
 function prayerCard() {
   if (!showPrayer() || !window.adhan) return "";
   const loc = S.profile.loc;
   if (!loc || loc.lat == null) return `<a class="card pcard" href="#place"><span style="color:var(--ol600)">${svg("pin", 22)}</span><span class="sp"><span class="kick">Prayer times</span><span class="pl">See today’s prayer times where you are</span><span class="muted small">Add your city or use your location. The Qibla comes with it.</span></span>${svg("chev", 18)}</a>`;
   const n = nextPrayer(loc); const d = prayerDay(loc, 0);
-  return `<a class="card ptimes" href="#prayer" aria-label="Prayer times for ${esc(placeName(loc))}. Next: ${esc(n.label)} at ${esc(ptime(loc, n.at))}. Open the full schedule.">
+  return `<section class="card ptimes" id="pt-card"><a class="ptimes" href="#prayer" style="color:inherit" aria-label="Prayer times for ${esc(placeName(loc))}. Next: ${esc(n.label)} at ${esc(ptime(loc, n.at))}. Open the full schedule.">
     <div class="row"><span class="kick sp">Prayer times · ${esc(loc.name || "Your location")}</span>${svg("chev", 16)}</div>
     <div class="row" style="align-items:baseline"><span class="serif" style="font-size:26px;color:var(--ink)">${esc(n.label)} ${esc(ptime(loc, n.at))}</span><span class="muted" id="pnext-in" data-at="${n.at.getTime()}">${n.tomorrow ? "tomorrow" : esc(untilText(n.at - Date.now()))}</span></div>
-    <div class="prow">${d.times.filter(x => x.k !== "sunrise").map(x => `<span class="${x.k === n.k && !n.tomorrow ? "on" : x.at < Date.now() ? "past" : ""}"><b>${esc(x.label)}</b>${esc(ptime(loc, x.at))}</span>`).join("")}</div></a>`;
+    <div class="prow">${d.times.filter(x => x.k !== "sunrise").map(x => `<span class="${x.k === n.k && !n.tomorrow ? "on" : x.at < Date.now() ? "past" : ""}"><b>${esc(x.label)}</b>${esc(ptime(loc, x.at))}</span>`).join("")}</div></a>${qiblaLink("pt-qibla")}</section>`;
 }
 
 /* ---------- Full prayer schedule ---------- */
@@ -133,7 +137,8 @@ function viewPrayer() {
         <circle cx="60" cy="60" r="5" fill="var(--ol800)"/></svg>
       <div class="sp"><p class="serif" style="font-size:24px;color:var(--ink);line-height:1.15">${Math.round(q.deg)}°</p><p>from true north, toward the ${esc(q.dir)}</p>
       <p class="muted small" style="margin-top:4px">About ${Math.round(q.km).toLocaleString()} km (${Math.round(q.km * 0.621371).toLocaleString()} mi) to the Kaaba in Makkah.</p></div></div>
-    <p class="note" style="text-align:left">Turn to face this angle using a compass or your phone’s compass app. North here is true north.</p></section>
+    <p class="note" style="text-align:left">Turn to face this angle using a compass or your phone’s compass app. North here is true north.</p>
+    <a class="btn sec" id="q-finder" href="${QIBLA_URL}" target="_blank" rel="noopener">${svg("pin", 16)} Open Google’s Qibla Finder</a><p class="muted small" style="text-align:center">It points the way with your phone’s compass and camera, on Google’s own page.</p></section>
   <section class="card fcol"><h2>The week ahead</h2>
     <div style="overflow-x:auto"><table class="pt wk"><thead><tr><th></th>${d.times.filter(x => x.k !== "sunrise").map(x => `<th scope="col">${esc(x.label)}</th>`).join("")}</tr></thead>
     <tbody>${days.map(dd => `<tr><th scope="row">${esc(dl(dd.date))}</th>${dd.times.filter(x => x.k !== "sunrise").map(x => `<td>${esc(ptime(loc, x.at))}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>

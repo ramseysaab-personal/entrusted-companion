@@ -20,7 +20,7 @@ def check(name, what, ok, detail=""):
 LOC = {"lat": 42.31, "lng": -83.48, "name": "Canton Township", "admin1": "Michigan", "country": "United States", "cc": "US", "tz": "America/Detroit", "mode": "manual", "at": 1}
 async def run(b, name, vp):
     user = f"{name}53@example.com"; prof = lambda: api(user, "GET", "/api/docs/profile/me").get("data", {})
-    base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC}
+    base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "pview": "grid"}
     api(user, "PUT", "/api/docs/profile/me", {"data": base})
     for d in api(user, "GET", "/api/docs/entries")["docs"]: api(user, "DELETE", "/api/docs/entries/" + d["id"])
     ctx = await b.new_context(viewport=vp, device_scale_factor=2 if vp["width"] < 500 else 1); pg = await ctx.new_page()

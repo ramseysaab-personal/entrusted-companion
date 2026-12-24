@@ -443,7 +443,7 @@ body.pod main#view{padding-bottom:236px}body.kb #pod-bar{display:none}
 /* Dec 23 2026 (evening): one line in capitals under a module's tabs; small rows for Pick up, Suggested now and Recently opened; the pager */
 .segsub{margin:-4px 2px -4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.9px}
 @media (max-width:400px){.segsub{letter-spacing:.5px;font-size:10.5px}}
-@media (max-width:560px){.segsub.long{white-space:normal;overflow:visible;line-height:1.45}} /* his longer titles of Dec 24 take a second line on a phone, never an ellipsis */
+.segsub.long{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45} /* his longer titles of Dec 24 take a second line wherever they do not fit, never an ellipsis ("I don't like how it cuts off with the ...") */
 .tsm .tth .tbadge{display:none}.tsm .ttile{padding:4px;font-size:10px;gap:2px}.tsm .ttile svg{width:18px;height:18px}.tsm .tdur{bottom:3px;right:3px;font-size:10px;padding:1px 4px}.tsm .ttile.reel .tphone{transform:scale(.7)}
 .tsm .chm{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tsm .cht{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tgo{flex:none;width:30px;height:30px;border-radius:15px;background:var(--ol600);color:var(--onacc);display:inline-flex;align-items:center;justify-content:center}
@@ -673,7 +673,7 @@ function aiError(e) {
 }
 async function readEntry(e) {
   if (!S.sample) { e.status = "nocomp"; await Store.putEntry(e); return; }
-  teamGuideLoad();
+  teamGuideLoad(); if (typeof appWordsLoad === "function") appWordsLoad();
   e.status = "reading"; render();
   const prompt = `You read a new entry the person just saved in the Entrusted Companion app. ${nameLine()}${e.ctx ? " They wrote it while on " + e.ctx.label + " in the app; a question about it is a question." : ""}
 Reply with ONLY one JSON object:
