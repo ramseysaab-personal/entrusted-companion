@@ -9,7 +9,7 @@
 # It empties app_talk_meta, app_lectures and app_talk_feeds, so run it after shot54.py, shot55.py and shot56.py.
 # Run from test/e2e:  python3 shot57.py   Pictures go to ./shots.
 import subprocess, struct, zlib, base64
-import asyncio, json, os, re, sys, time, urllib.request, urllib.error
+import asyncio, json, os, re, sys, time, urllib.request, urllib.error, urllib.parse
 from playwright.async_api import async_playwright
 B = "http://127.0.0.1:8791"; M = "http://127.0.0.1:8794"; OK = []; BAD = []
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -342,6 +342,106 @@ async def run(b, name, vp):
     await go("#folders", 1100)
     o = await J("(()=>{const w=document.createTreeWalker(document.querySelector('#view'),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.includes('Saved for Later (not in folder)')){const r=document.createRange();r.selectNodeContents(n);return {lines:new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size,t:n.nodeValue.trim()};}}return null;})()")
     check(name, "N the folder is named Saved for Later (not in folder) and stays on one line", bool(o) and o["lines"] == 1 and "not in a folder yet" not in await J(V), o); await shot("folders2")
+    # ---- P. Dec 23, evening: Suggested now, small rows for continue watching, ten at a time with an order, one-line subtitles, the Entrusted tabs
+    SUBS = {"lectures": "Talks on faith and the heart", "lectures-thinkers": "Great thinkers on the inner life and philosophy", "lectures-health": "Caring for the body you were entrusted with", "lectures-other": "Other content for the life entrusted to you", "lectures-my": "My talks, videos, podcasts, books, links, etc.",
+            "virtues": "Forty virtues to form the heart", "diseases": "Forty diseases of the heart to heal", "truths": "The Seven Universal Truths of Entrusted Living", "book": "A 10-day reading and listening journey", "quran": "Qur’an study and reflection", "quran-read": "Read and listen to the Qur’an", "quran-my": "My bookmarks, notes and reflections"}
+    for h, want in SUBS.items():
+        await go("#" + h, 900 if h != "virtues" else 1500)
+        o = await J("(e=>e?{t:e.innerText.trim(),up:getComputedStyle(e).textTransform,prev:e.previousElementSibling&&e.previousElementSibling.matches('nav.seg'),card:!!e.closest('.card'),cut:e.scrollWidth>e.clientWidth+1,h:Math.round(e.getBoundingClientRect().height)}:null)(document.querySelector('#seg-sub'))")
+        check(name, f"P #{h}: one line in capitals right under the tabs, outside any card: {want}", bool(o) and o["t"].upper() == want.upper() and o["up"] == "uppercase" and o["prev"] and not o["card"] and not o["cut"] and o["h"] <= 20, o)
+    await go("#virtues", 1200); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+'>'+a.getAttribute('href'))")
+    check(name, "P the Entrusted tabs read Virtues, Diseases, Truths, Guide", tabs == ["Virtues>#virtues", "Diseases>#diseases", "Truths>#truths", "Guide>#book"], tabs)
+    check(name, "P the bottom bar's Entrusted opens Virtues", await J("(a=>a&&a.getAttribute('href'))([...document.querySelectorAll('#tabs a:not(.side-brand)')].find(a=>/Entrusted/.test(a.innerText)))") == "#virtues")
+    await go("#lectures", 1200); t = await J(V)
+    check(name, "P the card that introduced each Talks tab is gone", not await J("!!document.querySelector('#l-intro')") and "hours of recordings" not in t and "Teachers of the Qur’an and the heart" not in t)
+    await go("#lectures-health", 900); check(name, "P Health still says nothing here is medical advice", "Nothing here is medical advice" in await J(V))
+    await shot("subs")
+    # Suggested now, with the clock held (a second page, in the member's own timezone)
+    async def at(when, prof2, tz="America/Detroit"):
+        u2 = f"{name}57c@example.com"; api(u2, "PUT", "/api/docs/profile/me", {"data": {**base, **prof2}})
+        c2 = await b.new_context(viewport=vp, device_scale_factor=1, has_touch=phone, timezone_id=tz); p2 = await c2.new_page()
+        await c2.route("**/i.ytimg.com/**", lambda r: r.fulfill(body=png(), content_type="image/png"))
+        await p2.add_init_script(f"try{{localStorage.setItem('entrusted-dev-user','{u2}')}}catch(e){{}}"); await p2.clock.set_fixed_time(when)
+        n[0] += 1; await p2.goto(B + f"/?r={n[0]}#lectures"); await p2.wait_for_timeout(4200); return c2, p2
+    SG = "(e=>e?{k:e.querySelector('.kick').innerText.trim(),id:e.querySelector('.chrow').dataset.lec,t:e.querySelector('.cht').innerText.trim(),lines:[...e.querySelectorAll('.chm')].map(x=>x.innerText.trim()),v:(e.querySelector('#l-sug-v')||{}).innerText||'',sg:e.dataset.sg,w:Math.round(e.querySelector('.tth').getBoundingClientRect().width)}:null)(document.querySelector('#l-suggest'))"
+    async def tabsg(p2, h): await p2.evaluate(f"location.hash='#{h}'"); await p2.wait_for_timeout(900); return await p2.evaluate(SG)
+    WED8, FRI8, WED2230, SAT15 = "2026-12-23T08:00:00-05:00", "2026-12-25T08:00:00-05:00", "2026-12-23T22:30:00-05:00", "2026-12-26T15:00:00-05:00"
+    c2, p2 = await at(WED8, {}); o = await p2.evaluate(SG)
+    check(name, "P Suggested now on a Wednesday morning: the sheet's first morning row for Faith, with its Why now line", bool(o) and o["id"] == "L010" and o["k"].upper() == "SUGGESTED NOW · THIS MORNING" and o["sg"] == "TS001" and "Omar Suleiman · 5 min" in o["lines"][0] and o["lines"][1] == "Five minutes before the day’s work, on effort that God sees." and not o["v"], o)
+    check(name, "P it is a small row with a small picture, like a playlist's video", bool(o) and 70 <= o["w"] <= 120, o and o["w"])
+    kids = await p2.evaluate("[...document.querySelectorAll('#view > *')].slice(0,5).map(e=>e.id||e.tagName)")
+    check(name, "P with nothing to continue it sits right under the subtitle", kids[:3] == ["NAV", "seg-sub", "l-suggest"], kids)
+    for h, lid in (("lectures-thinkers", "L085"), ("lectures-health", "L071"), ("lectures-other", "L127")):
+        o = await tabsg(p2, h); check(name, f"P each tab has its own suggestion from its own rows (#{h})", bool(o) and o["id"] == lid, o)
+    check(name, "P My Talks has none", await tabsg(p2, "lectures-my") is None)
+    await p2.evaluate("location.hash='#lectures'"); await p2.wait_for_timeout(700); await p2.click("#l-sug-go"); await p2.wait_for_timeout(1200)
+    check(name, "P tapping it opens the talk", await p2.evaluate("location.hash") == "#lecture-L010"); await p2.screenshot(path=f"shots/y_sug_{name}.png"); await c2.close()
+    now = int(time.time() * 1000)
+    c2, p2 = await at(WED8, {"vlast": {"n": 4, "at": now}}); o = await p2.evaluate(SG)
+    check(name, "P a row tied to the virtue the member opened last comes first, and says so", bool(o) and o["id"] == "L050" and "Tied to Gratitude, the virtue you opened last." in o["v"], o); await c2.close()
+    c2, p2 = await at(WED8, {"lpos": {"L010": {"t": 40, "at": now - 86400e3}}}); o = await p2.evaluate(SG)
+    check(name, "P a talk already opened gives way to one that has not been", bool(o) and o["id"] == "L050", o); await c2.close()
+    c2, p2 = await at(WED8, {"lplace": {"id": "L010", "t": 40, "at": now - 3600e3}, "lpos": {"L010": {"t": 40, "at": now - 3600e3}}, "lhide": {"L050": now}, "marks": [{"r": "lecture-L001", "kind": "lectures", "label": "Dr Abdallah Rothman on Islamic Psychology", "at": now, "pinned": True, "pinnedAt": now}]}); o = await p2.evaluate(SG)
+    check(name, "P the talk under Pick up where you left off, and one the member removed, are never suggested", bool(o) and o["id"] == "L021", o)
+    kids = await p2.evaluate("[...document.querySelectorAll('#view > *')].slice(0,6).map(e=>e.id||e.tagName)")
+    check(name, "P the order: tabs, subtitle, pick up, Suggested now, pinned, then the rest", kids[:5] == ["NAV", "seg-sub", "l-continue", "l-suggest", "pinned-top"], kids)
+    o = await p2.evaluate("(e=>({btn:!!e.querySelector('.btn'),w:Math.round(e.querySelector('.tth').getBoundingClientRect().width),t:e.querySelector('.cht').innerText.trim(),lines:[...e.querySelectorAll('.chm')].map(x=>x.innerText.trim()),act:e.querySelector('.chrow').dataset.act}))(document.querySelector('#l-continue'))")
+    check(name, "P Pick up where you left off is a small row with the talk's picture, its place and when", not o["btn"] and 70 <= o["w"] <= 120 and o["t"].startswith("Allah Loves Those Who Are Trying") and "left at 0:40" in o["lines"][0] and o["lines"][1].startswith("Last here ") and o["act"] == "lec-resume", o)
+    await p2.screenshot(path=f"shots/y_cont_{name}.png")
+    await p2.evaluate("location.hash='#lectures-my'"); await p2.wait_for_timeout(1000)
+    o = await p2.evaluate("[...document.querySelectorAll('#myl-recent .chrow')].map(e=>({w:Math.round(e.querySelector('.tth').getBoundingClientRect().width),t:e.querySelector('.cht').innerText.trim(),m:[...e.querySelectorAll('.chm')].map(x=>x.innerText.trim())}))")
+    check(name, "P Recently opened in My Talks uses the same small rows", len(o) == 1 and 70 <= o[0]["w"] <= 120 and o[0]["t"].startswith("Allah Loves Those Who Are Trying") and "at 0:40" in o[0]["m"][0], o)
+    await p2.click("#l-continue .chrow"); await p2.wait_for_timeout(1200); check(name, "P tapping the pick-up row opens the talk where it was left", await p2.evaluate("location.hash") == "#lecture-L010"); await c2.close()
+    c2, p2 = await at(FRI8, {}); o = await p2.evaluate(SG)
+    check(name, "P on a Friday the row written for Friday leads, and the card names the day", bool(o) and o["id"] == "L140" and o["k"].upper() == "SUGGESTED NOW · FRIDAY", o); await c2.close()
+    c2, p2 = await at(WED2230, {}); o = await p2.evaluate(SG); o2 = await tabsg(p2, "lectures-thinkers"); o3 = await tabsg(p2, "lectures-health")
+    check(name, "P late at night each tab offers its night row", bool(o) and o["id"] == "L023" and o["k"].upper() == "SUGGESTED NOW · TONIGHT" and o2["id"] == "L102" and o3["id"] == "L076", [o, o2, o3]); await c2.close()
+    c2, p2 = await at(SAT15, {}); o = await tabsg(p2, "lectures-other")
+    check(name, "P Other's weekend row shows only at the weekend", bool(o) and o["id"] in ("L127", "L128") and o["k"].upper() in ("SUGGESTED NOW · THIS AFTERNOON", "SUGGESTED NOW · SATURDAY"), o); await c2.close()
+    sgs = json.load(open(ROOT + "/public/data/lectures.json", encoding="utf-8"))["suggest"]
+    check(name, "P every suggestion names an entry of its own tab, with a Why now line, and nothing the team wrote for itself reaches the app", len(sgs) >= 30 and all(BYID.get(g["l"]) and BYID[g["l"]]["mod"] == g["mod"] and g["why"] for g in sgs) and "When to use" not in json.dumps(sgs) and "second choice" not in json.dumps(sgs), len(sgs))
+    # a long playlist: ten at a time, Next and Previous, and an order
+    sql("DELETE FROM app_talk_feeds"); BIG = "PLBIGxxxxxxxxxxxx1"
+    await add(f"https://www.youtube.com/playlist?list={BIG}", w=6500); x = rec(lambda y: (y.get("feed") or {}).get("id") == BIG); bid = x and x["id"]
+    await go(f"#lecture-{bid}", 1800)
+    EP = "[...document.querySelectorAll('#l-eplist .eprow')].map(b=>b.querySelector('.cht').innerText.trim())"; POS = "(e=>e?e.innerText.trim():'')(document.querySelector('#l-epos'))"
+    eps = await J(EP); pos = await J(POS)
+    check(name, "P a long playlist lists ten, in its creator's order, and says where it is", eps == [f"Long series, part {i}" for i in range(1, 11)] and pos == "1–10 of 15+" and "VIDEOS · 15+" in (await J(Q("#l-eps"))).upper(), [eps, pos])
+    check(name, "P Previous is off on the first ten, and Next says how many come next", await J("document.querySelector('#l-eprev').disabled") and not await J("document.querySelector('#l-enext').disabled") and (await J("document.querySelector('#l-enext').innerText.trim()")).startswith("Next 5"), await J("document.querySelector('#l-enext').innerText"))
+    await tap("#l-enext", 1300); eps = await J(EP); pos = await J(POS)
+    check(name, "P Next brings the next ones from the server", eps == [f"Long series, part {i}" for i in range(11, 16)] and pos == "11–15 of 15+" and await J("document.querySelector('#l-enext').disabled"), [eps, pos])
+    await tap("#l-eprev", 1300); check(name, "P Previous goes back", (await J(EP))[0] == "Long series, part 1")
+    chips = await J("[...document.querySelectorAll('#l-eord .chip')].map(c=>c.innerText.trim())"); line = await J("new Set([...document.querySelectorAll('#l-eord .chip')].map(c=>Math.round(c.getBoundingClientRect().top))).size")
+    check(name, "P the order can be chosen, as YouTube allows: As listed, Newest, Oldest, Popular, on one line", chips == ["As listed", "Newest", "Oldest", "Popular"] and line == 1, [chips, line])
+    await tap("#l-eord [data-k=pop]", 1300); eps = await J(EP); metas = await J("[...document.querySelectorAll('#l-eplist .eprow .chm')].map(x=>x.innerText)")
+    views = [int(re.search(r"(\d+) views", m).group(1)) for m in metas if re.search(r"(\d+) views", m)]
+    check(name, "P Popular puts the most watched first and shows the views", len(views) == 10 and views == sorted(views, reverse=True) and eps[0] == "Long series, part 15" and prof().get("lford", {}).get(bid) == "pop", [eps[:3], views[:4], prof().get("lford")])
+    await tap("#l-eord [data-k=new]", 1300); d1 = await J("[...document.querySelectorAll('#l-eplist .eprow .chm')].map(x=>Date.parse(x.innerText.split(' · ')[0]))")
+    check(name, "P Newest puts the latest first", d1 == sorted(d1, reverse=True) and len(d1) == 10, d1[:4])
+    await reload(f"lecture-{bid}"); check(name, "P the order a member chose is kept for that playlist", await J("(c=>c&&c.innerText.trim())(document.querySelector('#l-eord .chip[aria-pressed=true]'))") == "Newest")
+    await wide("a long playlist"); await J("(e=>scrollTo(0,e.getBoundingClientRect().top+scrollY-80))(document.querySelector('#l-eord'))"); await pg.wait_for_timeout(300); await shot("longpl")
+    await tap("#l-eplist .eprow >> nth=2", 1300); src = await J("(p=>p&&p.dataset.src)(document.querySelector('#view .lplayer'))")
+    check(name, "P a video tapped in any order plays inside the playlist", bool(src) and f"?list={BIG}" in src and "/embed/big" in src, src); await tap("[data-act=vid-close]", 500)
+    # a long podcast
+    n0 = len(asked()); await add(M + "/page/bigpod.xml", w=7000); x = rec(lambda y: (y.get("feed") or {}).get("url", "").endswith("/page/bigpod.xml")); did = x and x["id"]
+    check(name, "P a podcast of 143 episodes is one talk, counted whole", bool(x) and x.get("fn") == 143 and not x.get("fmore") and x["title"] == "The Long Road Podcast", x)
+    q = [a for a in asked()[n0:] if "a podcast" in a]
+    check(name, "P the Companion's reading is told there are 143 and which is newest", bool(q) and "It lists 143 in all." in q[-1] and "Episode 143: the long road" in q[-1].split("Its newest is ")[1][:60], q[-1][-600:] if q else "")
+    await go(f"#lecture-{did}", 1800); eps = await J(EP); pos = await J(POS); chips = await J("[...document.querySelectorAll('#l-eord .chip')].map(c=>c.innerText.trim())")
+    check(name, "P it lists the ten newest first, as its feed gives them, with no Popular (a feed has no view counts)", eps == [f"Episode {i}: the long road" for i in range(143, 133, -1)] and pos == "1–10 of 143" and chips == ["As listed", "Newest", "Oldest"], [eps[:2], pos, chips])
+    await tap("#l-enext", 1200); await tap("#l-enext", 1200); eps = await J(EP)
+    check(name, "P Next, and Next again: the third ten", eps[0] == "Episode 123: the long road" and await J(POS) == "21–30 of 143", [eps[0], await J(POS)])
+    await tap("#l-eplist .eprow >> nth=4", 1200)
+    check(name, "P an episode from a later page plays in the small player", "Episode 119: the long road" in await J(Q("#pod-t")) and prof().get("lpos", {}).get(did, {}).get("ep", "").startswith("e"), await J(Q("#pod-t")))
+    await tap("[data-act=tf-podx]", 400); await reload(f"lecture-{did}"); t = await J(Q("#l-fplay")); eps = await J(EP)
+    check(name, "P after coming back, the first ten are listed and the button still names the episode left off at", "Episode 119: the long road" in t and eps[0] == "Episode 143: the long road", [t, eps[0]])
+    await tap("#l-eord [data-k=old]", 1300); eps = await J(EP)
+    check(name, "P Oldest begins at the first episode", eps[:2] == ["Episode 1: the long road", "Episode 2: the long road"], eps[:2])
+    await J("document.querySelector('#l-epager').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(300); await shot("longpod"); await wide("a long podcast")
+    d = api(user, "GET", "/api/lectures/feed?type=rss&u=" + urllib.parse.quote(M + "/page/bigpod.xml", safe="") + "&offset=140")
+    check(name, "P the server hands over ten at most, and the last page holds what is left", d["size"] == 10 and len(d["eps"]) == 3 and d["total"] == 143 and d["offset"] == 140, [d["size"], len(d["eps"])])
+    await go("#lectures-my", 1000); t = await J(Q("#l-continue"))
+    check(name, "P Pick up where you left off names the podcast and its episode", "The Long Road Podcast" in t and "Episode 119" in t, t)
     check(name, "no script errors", not errs, errs); await ctx.close()
 
 async def main():

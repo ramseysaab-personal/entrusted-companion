@@ -110,6 +110,18 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - **Writing to the sheet.** On December 19 the Sheets connector could read the master but refused every change ("Permission denied for document"), and could not open files made with the Drive connector. What worked: build an .xlsx here, upload it with Drive `create_file` (`disableConversionToGoogleType: true`), then in Chrome open the master, File → Import → paste the file's link → **Insert new sheet(s)** (never "Replace spreadsheet"), copy and paste values only where an existing tab changes, delete the helper tabs, and read everything back with the Sheets connector to compare.
 - Check: `test/e2e/shot50.py` (57 checks on the preview: phone, desktop and a reader whose profile includes the Bible).
 
+## December 23 (8 pm): Suggested now, ten at a time, one line under the tabs, Entrusted leads with Virtues
+
+**Suggested now in Talks.** The master sheet has a new tab, **Talk Suggestions**: one row offers one entry of Lectures to Learn at the top of its Talks tab. Columns: Suggestion ID, Active, Entry ID, Entry title (for reading only), Category tab, Time of day (Morning 4–10, Midday 10–1, Afternoon 1–5, Evening 5–9, Night 9–4, Any), Day, Virtues, For whom, Need or situation, Priority, Why now (the line a member reads), When to use it (the team's; never sent to the app), Notes; column P explains the tab. Several values are separated with semicolons (commas can be turned into dates by Sheets). `src/build_lectures.py` writes the usable rows into `public/data/lectures.json` as `suggest: [{ id, l, mod, times, days, virtues, pri, why, who?, need? }]` and prints every row it leaves out with the reason. `tfSuggest(tab)` and `tfSuggestCard(r)` (`src/views_talkfeed.js`) choose and draw one; the order of preference is in the comment above them and in `CLAUDE.md`. `render()` (template) places it after Pick up where you left off and before Pinned.
+
+**Small rows.** `lecSmallRow(l, o)` (`src/views_lectures.js`) draws a talk as a small picture, a name and two lines; Pick up where you left off, Suggested now and My Talks → Recently opened use it.
+
+**Ten at a time.** `GET /api/lectures/feed` takes `order` ("" | `new` | `old` | `pop`), `offset` and `ep`, and answers `{ total, more, order, orders, offset, size, eps (ten), newest, cur }` (`pageOf`, `lectures/feeds.js`). The app keeps what it has been handed for a talk (`TF.feeds[key].eps`) so an episode from any page can play; `#l-eord` are the order chips, `#l-epager` the pager (`tf-ford`, `tf-fpage`). With `YOUTUBE_API_KEY` a playlist is read to 1,000 videos (fifty a call) and view counts are asked for once, when Popular is first chosen (`ytStats`). A podcast's feed is read to 3,000 episodes and 16 MB.
+
+**One line under the tabs.** `SEG_SUB` / `segSub(r)` (`src/views_quran.js`) and `.segsub` (template). The cards that repeated those lines lost their headings; the Talks summary cards are gone.
+
+**Entrusted.** `BOOK_SEG` is Virtues, Diseases, Truths, Guide; `TABS` sends the bar's Entrusted to `#virtues`.
+
 ## December 23 (5 pm): the reading had no room to answer; publish, not share
 
 **What broke.** On the live app every "Ask your Companion to read it" failed with a toast. The model (`claude-haiku-5-5`) now thinks before it answers and returns a `thinking` block ahead of the text; that thinking is counted against `max_tokens`. The reading asked for 600: 341 went to thinking, the reply stopped with `stop_reason: "max_tokens"`, and the JSON was cut off before its closing brace, so `sample.json` could not read it. The stand-in used in the checks never thought, so every suite passed.

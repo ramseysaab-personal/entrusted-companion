@@ -4,7 +4,18 @@ var seg = (items, cur, cls) => `<nav class="seg${cls ? " " + cls : ""}" aria-lab
 /* The Entrusted module holds four tabs since Dec 22 2026 (Ramsey: "Study Guide, Seven Truths, Virtues, Diseases"): the book's
    study guide and audiobook, the Seven Truths, the forty virtues and the forty diseases of the heart. Virtues left the bottom bar. */
 /* Dec 23 2026: the tab reads "Truths" ("it starts to feel jumbled" at a larger type size); the page itself names them the Seven Universal Truths. */
-var BOOK_SEG = cur => seg([["book", "Study Guide"], ["truths", "Truths"], ["virtues", "Virtues"], ["diseases", "Diseases"]], cur, "ap4");
+/* (Ramsey, Dec 23 2026, evening) "I feel like the book is now secondary to the app capabilities. It's important but it shouldn't lead anymore…
+   reorder the top Tabs of the Entrusted module: Virtues, Diseases, Truths, Guide." The bottom bar's Entrusted opens Virtues. */
+var BOOK_SEG = cur => seg([["virtues", "Virtues"], ["diseases", "Diseases"], ["truths", "Truths"], ["book", "Guide"]], cur, "ap4");
+/* One line, in capitals, right under a module's tabs, naming the tab that is open (same day: "just put the subtitle in one line just under
+   the main tab header… all caps… for the rest of the site where the main module is broken up in submodule tabs"). It stands alone, above
+   Pick up where you left off, Suggested now and Pinned, never inside a card. The five for Talks are his words. */
+var SEG_SUB = {
+  lectures: "Talks on faith and the heart", "lectures-thinkers": "Great thinkers on the inner life and philosophy", "lectures-health": "Caring for the body you were entrusted with",
+  "lectures-other": "Other content for the life entrusted to you", "lectures-my": "My talks, videos, podcasts, books, links, etc.",
+  virtues: "Forty virtues to form the heart", diseases: "Forty diseases of the heart to heal", truths: "The Seven Universal Truths of Entrusted Living", book: "A 10-day reading and listening journey",
+  quran: "Qur’an study and reflection", "quran-read": "Read and listen to the Qur’an", "quran-my": "My bookmarks, notes and reflections" };
+var segSub = r => (SEG_SUB[r] ? `<p class="kick segsub" id="seg-sub">${esc(SEG_SUB[r])}</p>` : "");
 var QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read/Listen"], ["quran-my", "My Qur’an"]], cur);
 var studyBySurah = n => KB && KB.study.find(x => x.surah === n);
 var firstSentences = (t, n = 2) => (String(t || "").match(/[^.!?]+[.!?]+["”’)]*\s*/g) || [t]).slice(0, n).join("").trim();
@@ -49,8 +60,8 @@ function viewQuranStudy() {
   const list = KB.study.filter(x => ad ? x.surah === ad[0] : !f || fold(x.name + " " + x.ar + " " + x.surah + " " + x.summary).includes(f));
   return `${QURAN_SEG("quran")}
   ${typeof qidAsk === "function" ? qidAsk() : ""}
-  <div class="card"><p class="kick">Qur’an Study and Reflection</p>
-    <p style="margin-top:6px">Listen to a surah, read along, and bring it into your life: what it teaches, the virtue it forms, and the truth it holds. Tap a surah to see what it carries.</p></div>
+  <div class="card" id="q-intro">
+    <p>Listen to a surah, read along, and bring it into your life: what it teaches, the virtue it forms, and the truth it holds. Tap a surah to see what it carries.</p></div>
   ${qBox("q-filter", S.qf)}
   ${hits}
   <div class="fcol" style="gap:8px">${list.map(x => `<details class="card qs"${S.qopen === x.surah ? " open" : ""} data-n="${x.surah}">

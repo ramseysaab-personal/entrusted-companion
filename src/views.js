@@ -168,8 +168,8 @@ ${old ? "" : msgBar(e, reflMsg(e))}`;
 
 function viewBook() {
   const seen = S.profile.seen || {};
-  return `${BOOK_SEG("book")}<div class="card"><p class="kick">10-Day Reading and Listening Journey</p>
-  <p style="margin-top:6px">Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. Reflect with us for 10 days. Each session is less than an hour, ending with a verse to hold, a few honest questions, and one small practice.</p>
+  return `${BOOK_SEG("book")}<div class="card" id="b-intro">
+  <p>Read or listen to <i>Entrusted: A Journey and Guide to Faithful Living</i>. Reflect with us for 10 days. Each session is less than an hour, ending with a verse to hold, a few honest questions, and one small practice.</p>
   <p class="muted small" style="margin-top:8px">${svg("play", 12, 2)} Open a day and tap any chapter to listen in the app.</p></div>
   ${typeof bookAskCard === "function" ? bookAskCard() : ""}
   ${DAYS.map(d => `<a class="day${seen[d.day] ? " seen" : ""}" href="#day-${d.day}"><span class="n">${seen[d.day] ? svg("check", 16, 2.4) : d.day}</span>
@@ -315,7 +315,7 @@ const DECL_MEANS = `<div class="soft fcol" style="gap:8px"><p class="kick" style
 function viewTruths() {
   const start = new Date(new Date().getFullYear(), 0, 0); const doy = Math.floor((Date.now() - start) / 864e5); const t = TRUTHS[doy % 7];
   const signed = S.profile.signed;
-  return `${BOOK_SEG("truths")}<article class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick" id="truths-name">The Seven Universal Truths of Entrusted Living</p><p class="muted small" style="margin-top:-6px">Today’s truth · ${t.number} of 7</p>
+  return `${BOOK_SEG("truths")}<article class="card" style="display:flex;flex-direction:column;gap:10px"><p class="kick" id="truths-today">Today’s truth · ${t.number} of 7</p>
   <p class="serif" style="font-size:28px;line-height:1.15;color:var(--ink)">${esc(t.title)}.</p><p class="muted">${esc(t.subtitle)}</p>
   <div class="row"><a class="btn sec sp" href="#truth-${t.number}">Learn this truth</a><button class="btn sec sp" data-act="writeprompt" data-p="${esc(t.title)}: where did I live this today, and where did I drift?">Reflect on it</button></div></article>
   ${typeof truthsRecCard === "function" ? truthsRecCard() : ""}

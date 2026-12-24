@@ -111,9 +111,45 @@ for i, r in enumerate(rs):
     out.append(x)
 vids = [x["vid"] for x in out if x["vid"]]
 assert len({x["id"] for x in out}) == len(out) and len(set(vids)) == len(vids)
-data = {"about": "From the master sheet's tab 'Lectures to Learn', word for word (src/build_lectures.py).", "checked": max((x["checked"] for x in out), default=""), "list": out}
+# ---- Suggested now (Ramsey, Dec 23 2026, evening): "make me a new tab that makes it easy to shape the recommendations for specific
+# entries with instructions on when to use them… Make sure it's associated to the correct category tab too."
+# The sheet's tab "Talk Suggestions": one row offers one entry of Lectures to Learn at the top of its Talks tab. The app gets the
+# entry's ID, the hours and days it fits, the virtues it is preferred for, its priority and the one line a member reads ("Why now").
+# "When to use it" is the team's own instruction and is never sent to the app. "For whom" and "Need or situation" are carried for
+# later and not acted on yet. A row is left out, and named here, when it is not active, names an entry the build did not keep,
+# or names a tab its entry does not sit in.
+SG = T.get("Talk Suggestions") or [[]]
+TIMES = {"morning": "morning", "midday": "midday", "noon": "midday", "afternoon": "afternoon", "evening": "evening", "night": "night"}
+DAYS = {"sun": 0, "mon": 1, "tue": 2, "wed": 3, "thu": 4, "fri": 5, "sat": 6}
+TABMOD = {"faith": "faith", "great thinkers": "thinkers", "thinkers": "thinkers", "health": "health", "other": "other"}
+parts = lambda v: [p.strip() for p in re.split(r"[;,/]", str(v or "")) if p.strip()]
+suggest, sg_out = [], []
+if SG and SG[0]:
+    H = [clean(h) for h in SG[0]]; byid = {x["id"]: x for x in out}
+    for raw in SG[1:]:
+        r = {h: (clean(raw[i]) if i < len(raw) else "") for i, h in enumerate(H) if h}
+        sid, lid = r.get("Suggestion ID", ""), r.get("Entry ID", "")
+        if not sid and not lid: continue
+        if r.get("Active", "Yes").lower() not in ("yes", "true", ""): sg_out.append((sid, lid, "not active")); continue
+        x = byid.get(lid)
+        if not x: sg_out.append((sid, lid, "its entry is not in the app (unknown ID, on hold, or left out by the build)")); continue
+        tab = TABMOD.get(r.get("Category tab", "").lower())
+        if tab != x["mod"]: sg_out.append((sid, lid, f"its Category tab says {r.get('Category tab') or 'nothing'}; the entry sits in {x['mod']}")); continue
+        why = r.get("Why now", "")
+        if not why: sg_out.append((sid, lid, "no Why now line")); continue
+        if BANNED.search(why): sg_out.append((sid, lid, "its Why now names what the app never draws on")); continue
+        times = sorted({TIMES[t.lower()] for t in parts(r.get("Time of day")) if t.lower() in TIMES})
+        days = sorted({DAYS[d.lower()[:3]] for d in parts(r.get("Day")) if d.lower()[:3] in DAYS})
+        vs = [int(v) for v in parts(r.get("Virtues")) if v.isdigit() and 1 <= int(v) <= 40]
+        who = r.get("For whom", ""); who = "" if who.lower() in ("", "everyone", "all", "any") else who
+        suggest.append({"id": sid or "TS" + lid, "l": lid, "mod": x["mod"], "times": times, "days": days, "virtues": vs, "pri": num(r.get("Priority")) or 9,
+                        "why": why, **({"who": who} if who else {}), **({"need": r["Need or situation"]} if r.get("Need or situation") else {})})
+    assert len({s["id"] for s in suggest}) == len(suggest), "two rows of Talk Suggestions share a Suggestion ID"
+data = {"about": "From the master sheet's tab 'Lectures to Learn', word for word (src/build_lectures.py).", "checked": max((x["checked"] for x in out), default=""), "list": out, "suggest": suggest}
 P = os.path.join(ROOT, "public/data/lectures.json")
 json.dump(data, open(P, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 for s in skipped: print("  left out:", *s)
+for g in sg_out: print("  suggestion left out:", *g)
+print(f"{len(suggest)} suggestions (" + ", ".join(f"{sum(g['mod'] == m for g in suggest)} {n}" for m, n in (("faith", "Faith"), ("thinkers", "Great Thinkers"), ("health", "Health"), ("other", "Other"))) + ")")
 cnt = lambda m: sum(x["mod"] == m for x in out)
 print(f"{len(out)} talks ({cnt('faith')} Faith, {cnt('thinkers')} Great Thinkers, {cnt('health')} Health, {cnt('other')} Other; {len(vids)} recordings, {len(out) - len(vids)} pages and files), {sum(x['secs'] for x in out) // 3600} hours of recordings, lectures.json {os.path.getsize(P):,} bytes")

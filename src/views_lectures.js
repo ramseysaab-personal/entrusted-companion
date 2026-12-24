@@ -127,14 +127,23 @@ function lecFind(ls, q) { const ws = lecWords(q); if (!ws.length) return ls; ret
 function lecContinue() {
   if (!S.loaded || !LEC) return ""; const p = S.profile.lplace, l = p && lecById(p.id); if (!l || lecHid()[l.id]) return "";
   const dt = new Date(p.at), when = dt.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + " at " + dt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  return `<section class="card fcol" id="l-continue" style="gap:10px"><p class="kick">Pick up where you left off</p>
-    <a class="btn" href="#lecture-${esc(l.id)}" data-act="lec-resume" data-id="${esc(l.id)}" data-t="${p.t || 0}" style="white-space:normal;text-align:center;height:auto;padding-top:10px;padding-bottom:10px">Continue · ${esc(l.title)}${l.vid && p.t > 0 ? " · " + mmss(p.t) : ""}</a>
-    <p class="muted small">${esc(l.by.join(", "))}${l.by.length ? ". " : ""}You were last here ${esc(when)}.</p></section>`;
+  /* (Dec 23 2026, evening) "let's use smaller thumbnail view all the continue watching submodules in the talk app": one row, the
+     talk's picture small on the left, as a playlist's videos are listed */
+  const ep = typeof tfNowEp === "function" && l.feed ? tfNowEp(l) : "", at = l.vid && p.t > 0 ? mmss(p.t) : "";
+  return `<section class="card fcol" id="l-continue" style="gap:8px"><p class="kick">Pick up where you left off</p>
+    ${lecSmallRow(l, { act: "lec-resume", t: p.t || 0, id: "l-cont-go", label: "Continue " + l.title, lines: [[l.by.join(", "), at ? "left at " + at : "", ep].filter(Boolean).join(" · "), "Last here " + when], go: "Continue" })}</section>`;
 }
-function lecNote(id, t, force, ep) {
+/* one talk as a small row: its picture (YouTube's own, a podcast's artwork or the drawn tile), its name, and up to two short lines.
+   Used by Pick up where you left off, Suggested now and Recently opened. */
+function lecSmallRow(l, o) {
+  o = o || {}; const pic = typeof tfThumb === "function" ? `<span class="tth epth">${tfThumb(l)}</span>` : "";
+  return `<a class="chrow eprow tsm"${o.id ? ` id="${o.id}"` : ""} href="#lecture-${esc(l.id)}"${o.act ? ` data-act="${o.act}" data-id="${esc(l.id)}" data-t="${o.t || 0}"` : ""} data-lec="${esc(l.id)}" aria-label="${esc(o.label || "Open " + l.title)}" style="text-decoration:none">${pic}<span class="sp" style="min-width:0"><span class="cht">${esc(l.title)}</span>${(o.lines || []).filter(Boolean).map(x => `<span class="chm">${esc(x)}</span>`).join("")}</span>${o.go ? `<span class="tgo" aria-hidden="true">${svg("play", 14, 2.2)}</span>` : ""}</a>`;
+}
+function lecNote(id, t, force, ep, epn) {
   if (!S.loaded || !lecById(id)) return; const now = Date.now(), cur = S.profile.lplace, tt = Math.max(0, Math.floor(t || 0)), was = lecPos()[id], e = ep || (was && was.ep) || "";
+  const en = String(epn || (was && was.ep === e && was.epn) || "").slice(0, 120); /* the episode's name, so Pick up where you left off can say it before the feed is read again */
   if (!force && cur && cur.id === id && Math.abs((cur.t || 0) - tt) < 15 && now - cur.at < 60e3) return;
-  const pos = { ...lecPos(), [id]: { t: tt, at: now, ...(e ? { ep: e } : {}) } }, keys = Object.keys(pos).sort((a, b) => pos[b].at - pos[a].at); for (const k of keys.slice(60)) delete pos[k];
+  const pos = { ...lecPos(), [id]: { t: tt, at: now, ...(e ? { ep: e } : {}), ...(e && en ? { epn: en } : {}) } }, keys = Object.keys(pos).sort((a, b) => pos[b].at - pos[a].at); for (const k of keys.slice(60)) delete pos[k];
   Store.saveProfile({ lplace: { id, t: tt, at: now }, lpos: pos });
 }
 /* while a recording plays, its place is kept (YouTube reports the position to views_track.js) */
@@ -144,11 +153,8 @@ setInterval(() => {
 }, 15000);
 
 /* ---------- the lists: Faith, Great Thinkers, Health, Other ---------- */
-var LEC_INTRO = {
-  faith: ["Talks on faith and the heart", "Teachers of the Qur’an and the heart, and Islamic psychology, with pages and books to read beside them. Listen or read, write as you go, and bring it into your life: each talk is tied to the virtues it forms, the verses to read with it, and one practice."],
-  thinkers: ["Great thinkers on the inner life", "Researchers, philosophers and writers on shame, courage, habit, attention and what makes a good life. They are witnesses, not authorities: each one is set beside the Qur’an, a virtue and one practice."],
-  health: ["Caring for the body you were entrusted with", "Physicians and researchers on food, movement, sleep, time outdoors and stress. The body is a trust too. Each talk is set beside a virtue, a verse and one practice. This is learning, not medical advice: for your own health, see a doctor."],
-  other: ["Useful for the life entrusted to you", "Practical guides worth keeping: protecting your household from fraud, being ready for an emergency. Plain help, with no spiritual reading forced onto it."] };
+/* (the cards that introduced each tab were taken out on Dec 23 2026: "it distracts from the videos in each module". The tab's one line
+   now sits under the tabs, SEG_SUB in views_quran.js; "Nothing here is medical advice" stays in the note under the Health list.) */
 var lecAddLink = mod => `<div class="row" id="l-addrow" style="justify-content:flex-end;margin:-4px 0"><a class="ladd" href="#lecture-add" data-act="lec-addhere" data-mod="${esc(mod || "")}">${svg("plus", 14, 2.2)} Add a talk</a></div>`;
 var lecBox = (val, mine) => `<form class="lsearch" id="l-search" role="search"><input id="l-q" class="search" type="search" placeholder="${mine ? "Search my talks" : "Topic, speaker or word"}" value="${esc(val || "")}" autocomplete="off" enterkeyhint="search" aria-label="${mine ? "Search my saved, added and recently opened talks" : "Find a talk by topic, speaker or word"}"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>`;
 function lecRow(l) {
@@ -163,13 +169,10 @@ function viewLectures(r) {
   const tab = lecRoute(r); if (!LEC) { lecLoad(); return `${LEC_SEG(r)}<p class="muted dots">Opening the talks</p>`; }
   if (tab === "my") return viewMyLectures();
   const hid = lecHid(), all = lecAll().filter(l => !hid[l.id] && !l.off && (!l.mine || l.ask === "approved")), base = all.filter(l => l.mod === tab), q = LECS.q; /* a member's own talk is in My Talks; it joins the shared lists once an admin has made it public */
-  const forMe = tfAudFilter(base), narrowed = tfApply(forMe, tab), found = lecSorted(lecFind(narrowed, q)), mode = (S.profile && S.profile.lsort) || "", intro = LEC_INTRO[tab], grid = tfView() !== "list";
+  const forMe = tfAudFilter(base), narrowed = tfApply(forMe, tab), found = lecSorted(lecFind(narrowed, q)), mode = (S.profile && S.profile.lsort) || "", grid = tfView() !== "list";
   const others = q ? LEC_MODS.filter(m => m[0] !== tab).map(m => [m, lecFind(tfAudFilter(all.filter(l => l.mod === m[0])), q).length]).filter(x => x[1]) : [];
-  const hours = Math.round(base.reduce((n, l) => n + (l.secs || 0), 0) / 3600), docs = base.filter(l => !l.vid).length, cut = found.length < base.length;
+  const cut = found.length < base.length;
   return `${LEC_SEG(r)}
-  <div class="card" id="l-intro"><p class="kick">${intro[0]}</p>
-    <p style="margin-top:6px">${intro[1]}</p>
-    <p class="muted small" style="margin-top:6px">${base.length} ${base.length === 1 ? "talk" : "talks"}${hours ? ", about " + hours + " hours of recordings" : ""}${docs && docs < base.length ? ", " + docs + " to read" : ""}. Tap one to see what it carries.</p></div>
   ${lecAddLink(tab)}
   ${lecBox(q)}
   ${tfBar(forMe, tab)}
@@ -201,7 +204,7 @@ function viewMyLectures() {
     ${marks.length ? marks.map(m => fMarkRow(m, "lectures")).join("") : q ? none : `<p class="muted small" style="margin-top:8px">Nothing saved yet. Tap the bookmark at the top of a talk, and it is kept here. Pin one and it heads every tab.</p>`}</section>
   ${typeof tfMyLists === "function" ? tfMyLists(q) : ""}
   <section class="card fcol" id="myl-recent" style="gap:0"><p class="kick">Recently opened${recent.length ? " · " + recent.length : ""}</p>
-    ${recent.length ? shown.map(x => `<a class="res" href="#lecture-${esc(x.l.id)}" data-act="lec-resume" data-id="${esc(x.l.id)}" data-t="${x.t || 0}" style="display:flex;align-items:center;gap:12px"><span class="sp" style="min-width:0"><span class="t">${esc(x.l.title)}</span><span class="x">${esc(x.l.by.join(", "))}${x.l.by.length ? " · " : ""}${x.l.vid && x.t > 0 ? "at " + mmss(x.t) + " · " : ""}${esc(qLongDate(x.at))}</span></span>${svg(lecKind(x.l)[1], 16)}</a>`).join("") + (recent.length > shown.length ? `<button class="mini" data-act="lec-all" style="align-self:flex-start;margin-top:10px">Show all ${recent.length}</button>` : "")
+    ${recent.length ? `<div class="chlist" id="myl-rlist" style="margin-top:10px">` + shown.map(x => lecSmallRow(x.l, { act: "lec-resume", t: x.t || 0, lines: [[x.l.by.join(", "), x.l.vid && x.t > 0 ? "at " + mmss(x.t) : ""].filter(Boolean).join(" · "), qLongDate(x.at)] })).join("") + `</div>` + (recent.length > shown.length ? `<button class="mini" data-act="lec-all" style="align-self:flex-start;margin-top:10px">Show all ${recent.length}</button>` : "")
       : q ? none : `<p class="muted small" style="margin-top:8px">Nothing yet. When you play or open a talk, it is kept here, with the place you reached, so you can return to it.</p>`}</section>
   <section class="card fcol" id="myl-chats" style="gap:0"><p class="kick">My chats, notes and reflections${chats.length ? " · " + chats.length : ""}</p>
     ${chats.length ? "" : q ? none : `<p class="muted small" style="margin-top:8px">Nothing yet. While a talk plays, or as you read one, tap Chat to write what you are taking in or ask about it, and it is kept here.</p>`}
@@ -352,7 +355,7 @@ async function lecRead(id) {
     const what = isVid ? "a recorded talk from YouTube" : isFeed ? (fd.type === "ytpl" || fd.what === "playlist" ? "a playlist of recordings" : "a podcast") : isPic ? "a picture of their own" : x.file ? "a document of their own" : "a link to a page or document";
     /* a playlist's or a podcast's episodes are named by their publisher: their titles are given, so the reading rests on more than a name */
     /* (Dec 23, 5 pm: "can it take the meta data from the playlist and the last uploaded video") how many there are, and the newest by its date, go with the titles */
-    let eps = ""; if (isFeed && typeof tfFeedLoad === "function") { try { await tfFeedLoad(shaped); const st = tfFeedGet(shaped); if (st && st.d && st.d.eps.length) { const d = st.d, newest = d.eps.filter(e => e.at).sort((a, b) => b.at - a.at)[0];
+    let eps = ""; if (isFeed && typeof tfFeedLoad === "function") { try { await tfFeedLoad(shaped); const st = tfFeedGet(shaped); if (st && st.d && st.d.eps.length) { const d = st.d, newest = d.newest || d.eps.filter(e => e.at).sort((a, b) => b.at - a.at)[0];
       eps = d.eps.slice(0, 14).map(e => '"' + q1(String(e.title).slice(0, 90)) + '"').join("; ") + `\nIt lists ${d.total}${d.more ? " or more" : ""} in all.` + (newest ? ` Its newest is "${q1(String(newest.title).slice(0, 90))}" (${new Date(newest.at).toLocaleDateString("en-US", { month: "long", year: "numeric" })}).` : ""); } } catch (e) {} }
     let addr = ""; if (!isVid && !x.file && x.url) { try { const u = new URL(x.url); addr = (u.hostname.replace(/^www\./, "") + decodeURIComponent(u.pathname)).slice(0, 160); } catch (e) {} }
     const blind = isVid || isFeed ? "You have NOT " + (isFeed ? "heard" : "watched") + " it and cannot. Judge only from its name, its channel" + (eps ? ", the titles of its episodes" : "") + " and the person's own note. Be modest: say what it \"seems to\" be about, and never claim what the speaker says."

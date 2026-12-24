@@ -132,6 +132,39 @@ function tfMini(l, extra, pl) {
   return `<div class="tmini" data-lec="${esc(l.id)}"><a class="tth" ${go} aria-label="Open ${esc(l.title)}">${tfThumb(l)}</a><div class="sp" style="min-width:0"><a class="tmt" ${go} style="display:block;text-decoration:none"><span class="ttitle" style="font-size:15px">${esc(l.title)}</span><span class="tmeta" style="display:block">${esc([l.by.join(", "), tfTypeName(l)[0]].filter(Boolean).join(" · "))}</span></a>${extra || ""}</div></div>`;
 }
 
+/* ---------- Suggested now (Ramsey, Dec 23 2026, evening) ----------
+   "I love how you created a Suggested Now on the prayers module. Let's do the same for the Talks module… make me a new tab that makes it
+    easy to shape the recommendations for specific entries with instructions on when to use them… associated to the correct category tab
+    too. It should also become personalized by the user background and needs. We can expand that logic in the future… Continue Watching
+    will be above it and the pin will be below it… similar to the playlist sub-video entry with a smaller thumbnail."
+   The rows are the master sheet's tab "Talk Suggestions" (LEC.suggest, built by src/build_lectures.py): an entry's ID, its tab, the hours
+   and days it fits, the virtues it is preferred for, a priority, and the one line a member reads. What decides today, in this order:
+   an entry not yet opened; a row written for this day of the week; a row tied to the virtue the member opened last (their own act,
+   never a reading of their heart); a row written for this time of day; the sheet's priority. Among equals it moves on each day.
+   "For whom" and "Need or situation" are carried and not acted on yet (the rule of 11 am the same day stands: no logic by religion
+   for now). A talk taken off the lists, removed by the member, or already under Pick up where you left off is never offered.
+   It is an offer for study: nothing is counted, and a talk is never prescribed. */
+var TF_NOW = [["morning", 4, 10, "This morning"], ["midday", 10, 13, "Midday"], ["afternoon", 13, 17, "This afternoon"], ["evening", 17, 21, "This evening"], ["night", 21, 28, "Tonight"]];
+var tfNowSlot = d => { const h = (d || new Date()).getHours(), hh = h < 4 ? h + 24 : h; return TF_NOW.find(s => hh >= s[1] && hh < s[2]) || TF_NOW[0]; };
+function tfSuggest(tab, d) {
+  if (typeof LEC === "undefined" || !LEC || !Array.isArray(LEC.suggest) || !S.loaded) return null;
+  d = d || new Date(); const slot = tfNowSlot(d), day = d.getDay(), hid = lecHid(), pos = lecPos(), cont = (S.profile.lplace || {}).id, vl = S.profile.vlast ? +S.profile.vlast.n : 0;
+  const rows = LEC.suggest.filter(g => g.mod === tab && (!g.times.length || g.times.includes(slot[0])) && (!g.days.length || g.days.includes(day)))
+    .map(g => ({ g, l: lecById(g.l) })).filter(x => x.l && x.l.mod === tab && !x.l.off && !hid[x.l.id] && x.l.id !== cont);
+  if (!rows.length) return null;
+  const key = x => [pos[x.l.id] ? 1 : 0, x.g.days.length ? 0 : 1, vl && x.g.virtues.includes(vl) ? 0 : 1, x.g.times.length ? 0 : 1, x.g.pri || 9], cmp = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
+  rows.forEach(x => { x.k = key(x); }); rows.sort((a, b) => cmp(a.k, b.k));
+  const best = rows.filter(x => cmp(x.k, rows[0].k) === 0), pick = best[(d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % best.length];
+  return { l: pick.l, g: pick.g, when: pick.g.days.length ? d.toLocaleDateString(undefined, { weekday: "long" }) : slot[3], virtue: vl && pick.g.virtues.includes(vl) ? vl : 0 };
+}
+function tfSuggestCard(r) {
+  const m = LEC_MODS.find(x => x[2] === r); if (!m) return ""; const sg = tfSuggest(m[0]); if (!sg) return "";
+  const l = sg.l, v = sg.virtue && typeof VIRT !== "undefined" ? VIRT.find(x => x.n === sg.virtue) : null;
+  return `<section class="card fcol" id="l-suggest" data-sg="${esc(sg.g.id)}" style="gap:8px"><p class="kick">Suggested now · ${esc(sg.when)}</p>
+    ${lecSmallRow(l, { id: "l-sug-go", label: "Open " + l.title, lines: [[l.by.join(", "), lecLong(l) || tfTypeName(l)[0]].filter(Boolean).join(" · "), sg.g.why] })}
+    ${v ? `<p class="muted small" id="l-sug-v">Tied to ${esc(v.en)}, the virtue you opened last.</p>` : ""}</section>`;
+}
+
 /* ---------- playlists ---------- */
 var tfLists = () => (S.profile && S.profile.lists) || [];
 var tfInLists = id => tfLists().filter(p => (p.items || []).includes(id));
@@ -245,12 +278,15 @@ async function tfFeedLoad(l, fresh) {
   const f = l && l.feed, P = window.APP_PLATFORM; if (!tfFeedListed(f) || !P || !P.api) return;
   /* fresh: true = the Refresh button; "open" = the talk was opened (Dec 23, 5 pm: "have it automatically refresh when the playlist opens"), which asks
      the publisher again unless it was asked in the last two minutes; nothing = whatever was kept (the Companion's reading) */
-  const k = tfFeedKey(f), st = TF.feeds[k] || (TF.feeds[k] = {}); if (st.busy) return st.busy; if (st.d && Date.now() - st.got < (fresh === "open" ? 2 * 60e3 : fresh ? 0 : 20 * 60e3)) return;
+  /* "page" = another ten, or another order: asked of the server, which answers from what it kept (Dec 23 2026, evening: ten at a time) */
+  const k = tfFeedKey(f), st = TF.feeds[k] || (TF.feeds[k] = { eps: {}, off: 0, ord: tfFord(l) }); if (st.busy) return st.busy; if (fresh !== "page" && st.d && Date.now() - st.got < (fresh === "open" ? 2 * 60e3 : fresh ? 0 : 20 * 60e3)) return;
+  const want = tfEpId(l), askEp = want && !st.eps[want] ? want : "";
   const show = () => { if (route() === "lecture-" + l.id) render(); };
   st.busy = (async () => {
     try {
-      const d = await P.api("GET", "/api/lectures/feed?type=" + f.type + (f.type === "ytpl" ? "&id=" + encodeURIComponent(f.id) : "&u=" + encodeURIComponent(f.url)) + (fresh ? "&fresh=1" : ""));
-      st.d = d; st.got = Date.now(); st.err = "";
+      const d = await P.api("GET", "/api/lectures/feed?type=" + f.type + (f.type === "ytpl" ? "&id=" + encodeURIComponent(f.id) : "&u=" + encodeURIComponent(f.url)) + (fresh && fresh !== "page" ? "&fresh=1" : "") + (st.ord ? "&order=" + st.ord : "") + (st.off ? "&offset=" + st.off : "") + (askEp ? "&ep=" + encodeURIComponent(askEp) : ""));
+      st.d = d; if (fresh !== "page" || !st.got) st.got = Date.now(); st.err = ""; st.off = d.offset || 0; st.ord = d.order || "";
+      for (const e of d.eps || []) st.eps[e.id] = e; if (d.cur) st.eps[d.cur.id] = d.cur;
       /* the picture and the count are kept on the member's own talk, so the lists can show them; a name the app gave gives way to the feed's own */
       const x = l.mine ? lecMine().find(y => y.id === l.id) : null;
       if (x) { const p = {}; if (d.pv && x.pv !== d.pv) p.pv = d.pv; if (!d.pv && d.img && x.img !== d.img) p.img = d.img; if ((+d.total || 0) !== (+x.fn || 0)) p.fn = +d.total || 0; if (!!d.more !== !!x.fmore) p.fmore = !!d.more; if (x.tauto && d.title) { p.title = String(d.title).slice(0, 140); p.tauto = false; } if (!x.by && d.by) p.by = String(d.by).slice(0, 80);
@@ -258,11 +294,17 @@ async function tfFeedLoad(l, fresh) {
     } catch (e) { st.err = (e && e.message) || "Its publisher couldn’t be reached just now."; }
     st.busy = null; show();
   })();
-  if (fresh === true || !st.d) show(); return st.busy;
+  if (fresh === true || fresh === "page" || !st.d) show(); return st.busy;
 }
 /* which episode is open: the one tapped, else the one left off at, else the first listed */
-function tfCurEp(l, eps) { const id = TF.ep[l.id] || (lecPos()[l.id] || {}).ep || ""; return (eps || []).find(e => e.id === id) || (eps || [])[0] || null; }
-function tfNowEp(l) { const st = tfFeedGet(l), e = st && st.d ? tfCurEp(l, st.d.eps) : null; return e && (TF.ep[l.id] || (lecPos()[l.id] || {}).ep) ? e.title : ""; }
+function tfEpId(l) { return TF.ep[l.id] || (lecPos()[l.id] || {}).ep || ""; }
+function tfEpKnown(l, id) { const st = tfFeedGet(l); return (st && st.eps && st.eps[id]) || null; }
+function tfCurEp(l, eps) { const id = tfEpId(l); return (id && tfEpKnown(l, id)) || (eps || []).find(e => e.id === id) || (id ? null : (eps || [])[0]) || (eps || [])[0] || null; }
+function tfNowEp(l) { const id = tfEpId(l), e = id ? tfEpKnown(l, id) : null, p = lecPos()[l.id]; return e ? e.title : id && p && p.ep === id && p.epn ? p.epn : ""; }
+/* the order a member chose for a playlist's or podcast's list, kept on their profile for the newest sixty */
+var TF_EORD = [["", "As listed"], ["new", "Newest"], ["old", "Oldest"], ["pop", "Popular"]];
+var tfFord = l => ((S.profile && S.profile.lford) || {})[l.id] || "";
+var tfViews = n => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n)) + " views";
 var tfWhen = t => (t ? new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "");
 var tfAgo = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 2 ? "just now" : m < 60 ? m + " minutes ago" : m < 120 ? "an hour ago" : m < 1440 ? Math.round(m / 60) + " hours ago" : "on " + tfWhen(t); };
 /* the day and the time a feed was last read from its publisher */
@@ -299,14 +341,15 @@ function tfEpisodes(l) {
   if (!live) return `<section class="card fcol" id="l-eps" style="gap:6px"><p class="kick">${word}</p><p class="muted">The list is read from ${yt ? "YouTube" : "the podcast’s own feed"} in the live app, where you are signed in.${yt ? " Here, the player above plays the whole playlist." : ""}</p></section>`;
   const head = n => `<div class="row" style="align-items:center"><p class="kick sp">${word}${n}</p><button class="mini" id="l-frefresh" data-act="tf-frefresh" data-id="${esc(l.id)}"${st.busy ? " disabled" : ""} style="display:inline-flex;align-items:center;gap:5px">${svg("refresh", 14, 2)} ${st.busy ? "Reading…" : "Refresh"}</button></div>`;
   if (!d) return `<section class="card fcol" id="l-eps" style="gap:8px">${head("")}${st.err ? `<p class="muted">${esc(st.err)}</p>` : `<p class="muted dots">Reading its feed</p>`}</section>`;
-  const cur = tfCurEp(l, d.eps), chosen = TF.ep[l.id] || (lecPos()[l.id] || {}).ep || "", all = !!TF.epAll[l.id], shown = all ? d.eps : d.eps.slice(0, 8);
-  const row = e => { const meta = [tfWhen(e.at), e.secs ? lecDur(e.secs) : ""].filter(Boolean).join(" · "), isOn = chosen && cur && cur.id === e.id, inner = `${yt ? `<span class="tth epth"><img class="tthi" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/${esc(e.vid)}/mqdefault.jpg"></span>` : `<span class="chplay" aria-hidden="true">${svg(e.audio ? "play" : "link", 14, 2)}</span>`}<span class="sp" style="min-width:0"><span class="cht">${esc(e.title)}</span>${meta || isOn ? `<span class="chm">${isOn ? "Open now" + (meta ? " · " : "") : ""}${esc(meta)}</span>` : ""}</span>`;
+  const cur = tfCurEp(l, d.eps), chosen = tfEpId(l), shown = d.eps, size = d.size || 10, off = d.offset || 0, total = d.total || shown.length, orders = d.orders || [""], nf = n => Number(n).toLocaleString();
+  const row = e => { const meta = [tfWhen(e.at), e.secs ? lecDur(e.secs) : "", d.order === "pop" && e.views ? tfViews(e.views) : ""].filter(Boolean).join(" · "), isOn = chosen && cur && cur.id === e.id, inner = `${yt ? `<span class="tth epth"><img class="tthi" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/${esc(e.vid)}/mqdefault.jpg"></span>` : `<span class="chplay" aria-hidden="true">${svg(e.audio ? "play" : "link", 14, 2)}</span>`}<span class="sp" style="min-width:0"><span class="cht">${esc(e.title)}</span>${meta || isOn ? `<span class="chm">${isOn ? "Open now" + (meta ? " · " : "") : ""}${esc(meta)}</span>` : ""}</span>`;
     return e.vid || e.audio ? `<button class="chrow eprow${isOn ? " on" : ""}" data-act="tf-fplay" data-id="${esc(l.id)}" data-ep="${esc(e.id)}" aria-label="Play ${esc(e.title)}"${isOn ? ' aria-current="true"' : ""}>${inner}</button>` : `<a class="chrow eprow" href="${esc(e.link)}" target="_blank" rel="noopener" style="text-decoration:none" aria-label="Open ${esc(e.title)} on its own page">${inner}</a>`; };
   return `<section class="card fcol" id="l-eps" style="gap:8px">${head(" · " + d.total + (d.more ? "+" : ""))}
     <p class="small" id="l-epdate" style="margin-top:-2px"><b style="color:var(--ink)">Last refreshed</b> ${esc(tfStamp(d.at || st.got))}${st.busy ? " · reading it again" : ""}${d.stale ? " · its publisher could not be reached just now" : ""}</p>
-    <div class="chlist" id="l-eplist" aria-label="${word}">${shown.map(row).join("") || `<p class="muted">Nothing is listed yet.</p>`}</div>
-    ${d.eps.length > shown.length ? `<button class="mini" data-act="tf-fall" data-id="${esc(l.id)}" style="align-self:flex-start">Show all ${d.eps.length}</button>` : ""}
-    <p class="muted small" id="l-epnote">Read from ${yt ? (d.from === "api" ? "YouTube" : "YouTube’s feed for this playlist") : "the podcast’s own feed"}. It is read again by itself each time you open this talk; Refresh asks now.${yt && d.more && d.from !== "api" ? " YouTube’s feed lists the first fifteen; the player above plays the whole playlist." : ""}</p></section>`;
+    ${orders.length > 1 && total > 1 ? `<div class="row tsort" id="l-eord" role="group" aria-label="Order the ${word.toLowerCase()}">${TF_EORD.filter(o => orders.includes(o[0])).map(([k, lab]) => `<button class="chip${(d.order || "") === k ? " gold" : ""}" data-act="tf-ford" data-id="${esc(l.id)}" data-k="${k}" aria-pressed="${(d.order || "") === k}"${st.busy ? " disabled" : ""}>${lab}</button>`).join("")}</div>` : ""}
+    <div class="chlist" id="l-eplist" aria-label="${word}" data-off="${off}" data-order="${esc(d.order || "")}">${shown.map(row).join("") || `<p class="muted">Nothing is listed yet.</p>`}</div>
+    ${total > size ? `<div class="eppager" id="l-epager"><button class="mini" id="l-eprev" data-act="tf-fpage" data-id="${esc(l.id)}" data-off="${off - size}"${off <= 0 || st.busy ? " disabled" : ""}>${svg("back", 14, 2)} Previous ${size}</button><span class="sp muted small" id="l-epos" style="text-align:center">${nf(off + 1)}–${nf(Math.min(total, off + size))} of ${nf(total)}${d.more ? "+" : ""}</span><button class="mini" id="l-enext" data-act="tf-fpage" data-id="${esc(l.id)}" data-off="${off + size}"${off + size >= total || st.busy ? " disabled" : ""}>Next ${Math.min(size, Math.max(0, total - off - size)) || size} ${svg("chev", 14, 2)}</button></div>` : ""}
+    <p class="muted small" id="l-epnote">Read from ${yt ? (d.from === "api" ? "YouTube" : "YouTube’s feed for this playlist") : "the podcast’s own feed"}. It is read again by itself each time you open this talk; Refresh asks now.${total > size ? " Ten are shown at a time." : ""}${yt && d.more && d.from !== "api" ? " YouTube’s feed lists the first fifteen; the player above plays the whole playlist." : yt && d.more ? " The first " + nf(total) + " are listed; the player above plays the whole playlist." : !yt && d.more ? " The first " + nf(total) + " episodes its feed gives are listed." : ""}</p></section>`;
 }
 /* a podcast's episode: one small player that stays above the bottom bar on every screen until it is closed */
 var POD = { id: "", ep: "", at: 0 };
@@ -321,7 +364,7 @@ function podPlay(l, ep, from) {
   t.textContent = ep.title + " · " + l.title; t.href = "#lecture-" + l.id; a.src = ep.audio; a.dataset.ep = ep.id;
   if (from > 0) a.addEventListener("loadedmetadata", () => { try { a.currentTime = from; } catch (e) {} }, { once: true });
   const pr = a.play(); if (pr && pr.catch) pr.catch(() => {});
-  document.body.classList.add("pod"); if (typeof trk === "function") trk("video", "lecture:" + l.id, l.title, { plays: 1 }); lecNote(l.id, from || 0, true, ep.id);
+  document.body.classList.add("pod"); if (typeof trk === "function") trk("video", "lecture:" + l.id, l.title, { plays: 1 }); lecNote(l.id, from || 0, true, ep.id, ep.title);
 }
 function podClose() { const a = $("#pod-a"); if (a) { try { a.pause(); } catch (e) {} if (POD.id && a.currentTime > 0) lecNote(POD.id, a.currentTime, true, POD.ep); } const bar = $("#pod-bar"); if (bar) bar.remove(); POD = { id: "", ep: "", at: 0 }; document.body.classList.remove("pod"); }
 
@@ -369,14 +412,17 @@ document.addEventListener("click", async ev => {
   else if (a === "tf-file") { /* a talk I added, put in a folder: it is bookmarked first, since a folder holds bookmarks */
     const r = b.dataset.r, ms = fMarksAll(); if (!ms.some(x => x.r === r)) { const mk = markFor(r); if (!mk) return; await Store.putProfile({ marks: ms.concat([{ ...mk, at: Date.now(), folder: null }]).slice(-500) }); } if (typeof openFile === "function") openFile({ mark: r }); }
   else if (a === "tf-fplay") { /* play the playlist, one of its videos, or a podcast's episode */
-    const l = lecById(b.dataset.id); if (!l || !l.feed) return; const st = tfFeedGet(l), eps = st && st.d ? st.d.eps : [], ep = b.dataset.ep ? eps.find(e => e.id === b.dataset.ep) : null, key = lecKey(l), track = "lecture:" + l.id;
+    const l = lecById(b.dataset.id); if (!l || !l.feed) return; const st = tfFeedGet(l), eps = st && st.d ? st.d.eps : [], ep = b.dataset.ep ? tfEpKnown(l, b.dataset.ep) || eps.find(e => e.id === b.dataset.ep) : null, key = lecKey(l), track = "lecture:" + l.id;
     if (ep) TF.ep[l.id] = ep.id;
     if (l.feed.type === "rss") { const e = ep || tfCurEp(l, eps); if (!e || !e.audio) return; if (typeof vidClose === "function" && VID.key) vidClose(); const p = lecPos()[l.id]; podPlay(l, e, p && p.ep === e.id && p.t > 30 ? p.t : 0); render(); return; }
     podClose(); VID = { key, id: ep && ep.vid ? ep.vid : "", t: 0, seq: (VID.seq || 0) + 1, title: ep ? ep.title + " · " + l.title : l.title, track }; LSN.day = null; LSN.go = true;
-    if (typeof trk === "function") trk("video", track, l.title, { plays: 1 }); lecNote(l.id, 0, true, ep ? ep.id : ""); render();
+    if (typeof trk === "function") trk("video", track, l.title, { plays: 1 }); lecNote(l.id, 0, true, ep ? ep.id : "", ep ? ep.title : ""); render();
     setTimeout(() => { const el = $("#l-fplayer"); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 60); }
   else if (a === "tf-frefresh") { const l = lecById(b.dataset.id); if (l) { await tfFeedLoad(l, true); const st = tfFeedGet(l); toast(st && st.err ? st.err : "Read again from its publisher."); } }
-  else if (a === "tf-fall") { TF.epAll[b.dataset.id] = true; render(); }
+  else if (a === "tf-fpage") { const l = lecById(b.dataset.id), st = l && tfFeedGet(l); if (!st) return; st.off = Math.max(0, +b.dataset.off || 0); await tfFeedLoad(l, "page"); const el = $("#l-eps"); if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" }); }
+  else if (a === "tf-ford") { const l = lecById(b.dataset.id), st = l && tfFeedGet(l); if (!st) return; const k = b.dataset.k || ""; st.ord = k; st.off = 0;
+    const m = { ...((S.profile && S.profile.lford) || {}) }; if (k) m[l.id] = k; else delete m[l.id]; const ks = Object.keys(m); for (const x of ks.slice(0, Math.max(0, ks.length - 60))) delete m[x]; Store.saveProfile({ lford: m }); /* the member's own choice, kept */
+    await tfFeedLoad(l, "page"); }
   else if (a === "tf-podx") podClose();
   else if (a === "tf-kind") { f.kind = b.dataset.k || ""; render(); }
   else if (a === "tf-open") { TF.open[tab] = !TF.open[tab]; render(); }

@@ -62,13 +62,13 @@ async def run(b, name, vp):
         await go("#" + h, 900); mod = {"lectures": "faith", "lectures-thinkers": "thinkers", "lectures-health": "health", "lectures-other": "other"}[h]; want = [l["id"] for l in LEC if l["mod"] == mod]
         got = await J(listed); check(name, f"4 #{h} lists the sheet's {len(want)} for that tab, in its order", got == want and len(want) > 0, got[:5])
         order = await J("[...document.querySelectorAll('#view > *')].map(e=>e.id||e.tagName).filter(x=>/l-addrow|l-search|l-intro|l-sort/.test(x))")
-        check(name, f"8 #{h} has + Add a talk just above the search box", order == ["l-intro", "l-addrow", "l-search", "l-sort"] and await J("document.querySelector('#l-addrow a').innerText.trim()") == "Add a talk" and await J("document.querySelector('#l-addrow a').getAttribute('href')") == "#lecture-add" and await J("document.querySelector('#l-addrow a').getBoundingClientRect().height") < 40, order)
+        check(name, f"8 #{h} has + Add a talk just above the search box", order == ["l-addrow", "l-search", "l-sort"] and await J("document.querySelector('#l-addrow a').innerText.trim()") == "Add a talk" and await J("document.querySelector('#l-addrow a').getAttribute('href')") == "#lecture-add" and await J("document.querySelector('#l-addrow a').getBoundingClientRect().height") < 40, order)
         t = await J(V); check(name, f"6 nothing on #{h} says lecture", not re.search(r"lecture", t, re.I), re.findall(r".{30}lecture.{20}", t, re.I)[:2])
-    await go("#lectures-health", 900); t = await J(Q("#l-intro")); check(name, "4 Health says plainly that it is learning, not medical advice", "not medical advice" in t and "The body is a trust too." in t and "Nothing here is medical advice." in await J(V), t)
+    await go("#lectures-health", 900); t = await J(Q("#seg-sub")); check(name, "4 Health is named for the body entrusted, and still says nothing here is medical advice", t.upper() == "CARING FOR THE BODY YOU WERE ENTRUSTED WITH" and "Nothing here is medical advice." in await J(V) and not await J("!!document.querySelector('#l-intro')"), t)
     await shot("health"); sorts = await J("[...document.querySelectorAll('#l-sort [data-act=lec-sort]')].map(b=>b.innerText.trim())"); check(name, "5 the orders are As listed, Newest, Popular, Shortest", sorts == ["As listed", "Newest", "Popular", "Shortest"], sorts)
     left = [i for i in SHEET if i not in BYID]; check(name, "4 the six rows the app never draws on are left out of the build (the two X posts were released on Dec 23)", sorted(left) == ["L077", "L078", "L079", "L091", "L110", "L125"], left)
     await go("#lecture-L079", 900); check(name, "4 and cannot be opened", "isn’t here anymore" in await J(V))
-    await go("#lectures-other", 900); t = await J(Q("#l-intro")); check(name, "4 Other holds the two practical guides, with no spiritual reading forced on them", "no spiritual reading forced" in t and await J(listed) == ["L127", "L128"])
+    await go("#lectures-other", 900); t = await J(Q("#seg-sub")); check(name, "4 Other holds the two practical guides", t.upper() == "OTHER CONTENT FOR THE LIFE ENTRUSTED TO YOU" and await J(listed) == ["L127", "L128"])
 
     # ---- 7, 11. a talk that is a page, a book, a PDF
     await go("#lecture-L119", 1500); L = BYID["L119"]; t = await J(V)

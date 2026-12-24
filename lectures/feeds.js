@@ -25,8 +25,18 @@
    admin approves it.
 
      GET  /api/lectures/look?u=<address>            what a link is: { kind, title, by, img, pv, n, feed }
-     GET  /api/lectures/feed?type=ytpl&id=<id>      the episodes: { title, by, img, pv, at, total, more, from, eps: [...] }
-     GET  /api/lectures/feed?type=rss&u=<feed>      (fresh=1 asks the publisher again, at most once in two minutes)
+     GET  /api/lectures/feed?type=ytpl&id=<id>      ten episodes at a time: { title, by, img, pv, at, total, more, from, order, orders,
+     GET  /api/lectures/feed?type=rss&u=<feed>        offset, size, eps: [...ten], newest, cur }
+                                                    order = "" (as its creator lists it) | new | old | pop;  offset = 0, 10, 20…;
+                                                    ep = <id> also gives that one episode (cur), wherever it is in the list;
+                                                    fresh=1 asks the publisher again, at most once in two minutes
+
+   Ten at a time (Ramsey, Dec 23 2026, evening): "Limit the playlist/podcast videos/files to the most recent 10… have a next button to
+   dynamically pull the next 10, and then the next 10. The reason is there are some podcasts/playlists with hundreds or over 1000
+   episodes… allow the user to check the sort order like YouTube allows." The server reads the whole list once (a podcast's feed up to
+   3,000 episodes; a playlist's first fifteen from YouTube's public feed, or up to 1,000 with YOUTUBE_API_KEY), keeps it three hours,
+   and hands the app ten at a time in the order asked for. Popular needs view counts: YouTube's public feed carries them for its
+   fifteen; with the key they are asked for once, when Popular is first chosen; a podcast's feed has none, so Popular is not offered.
      POST /api/lectures/thumbs  { urls: [...] }     a picture's address for each reel: { thumbs: { url: address | "" } }
 
    Opening an address a member typed goes through the same guarded opener as the Companion's reading (lectures/index.js:
@@ -71,19 +81,35 @@ export function parseYtAtom(xml) {
   xml = String(xml || ""); const head = xml.split(/<entry\b/i)[0], eps = [];
   for (const e of xml.split(/<entry\b/i).slice(1)) {
     const vid = tag(e, "yt:videoId").trim(); if (!VID.test(vid)) continue;
-    eps.push({ id: vid, vid, title: str(tag(e, "title"), 200) || "A video", at: when(tag(e, "published")), secs: 0 });
+    const views = +attr(e, "media:statistics", "views") || 0;
+    eps.push({ id: vid, vid, title: str(tag(e, "title"), 200) || "A video", at: when(tag(e, "published")), secs: 0, ...(views > 0 ? { views } : {}) });
   }
   return { title: str(tag(head, "title"), 200), by: str(tag(head, "name"), 80), img: "", pv: eps[0] ? eps[0].vid : "", eps };
 }
+/* ten at a time, in the order asked for. "" is the order its creator gives it (a playlist's own order; a podcast's feed as published). */
+export const PAGE = 10, RSS_CAP = 3000, YT_CAP = 1000;
+const ORDERS = { new: (a, b) => (b.at || 0) - (a.at || 0), old: (a, b) => (a.at || 9e15) - (b.at || 9e15), pop: (a, b) => (b.views || 0) - (a.views || 0) };
+export function pageOf(d, order, offset, ep, canAskViews) {
+  const all = Array.isArray(d.eps) ? d.eps : [], hasViews = all.some(e => e.views > 0), orders = ["", ...(all.some(e => e.at) ? ["new", "old"] : []), ...(hasViews || canAskViews ? ["pop"] : [])];
+  if (!orders.includes(order) || (order === "pop" && !hasViews)) order = "";
+  const list = order ? all.map((e, i) => [e, i]).sort((a, b) => ORDERS[order](a[0], b[0]) || a[1] - b[1]).map(x => x[0]) : all; /* equal ones keep the creator's order */
+  const last = Math.max(0, (Math.ceil(list.length / PAGE) - 1) * PAGE), off = Math.min(last, Math.max(0, Math.floor((+offset || 0) / PAGE) * PAGE));
+  const newest = all.reduce((m, e) => (e.at && (!m || e.at > m.at) ? e : m), null), cur = ep ? all.find(e => e.id === ep) || null : null;
+  return { title: d.title || "", by: d.by || "", img: d.img || "", pv: d.pv || "", at: d.at || 0, total: all.length, more: !!d.more, from: d.from || "feed", stale: !!d.stale,
+    order, orders, offset: off, size: PAGE, eps: list.slice(off, off + PAGE), newest: newest ? { title: newest.title, at: newest.at } : null, cur };
+}
+/* "PT1H2M3S" → seconds */
+const iso8601 = s => { const m = String(s || "").match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; };
+
 /* a podcast's own feed (RSS): the show, and each episode with the address of its audio */
 export function parseRss(xml) {
   xml = String(xml || ""); if (!/<rss\b|<channel\b/i.test(xml.slice(0, 4000))) return null;
   const head = xml.split(/<item\b/i)[0], eps = [];
-  for (const it of xml.split(/<item\b/i).slice(1, 201)) {
+  for (const it of xml.split(/<item\b/i).slice(1, RSS_CAP + 1)) {
     const e = it.split(/<\/item>/i)[0], audio = https(attr(e, "enclosure", "url")), type = attr(e, "enclosure", "type"), link = https(tag(e, "link").trim());
     if (!audio && !link) continue; if (audio && type && !/^(audio|video)\//i.test(type)) continue;
     const title = str(tag(e, "title"), 200) || "An episode";
-    eps.push({ id: "e" + sha(tag(e, "guid").trim() || audio || link + title).slice(0, 12), title, ...(audio ? { audio } : {}), ...(link ? { link } : {}), at: when(tag(e, "pubDate")), secs: hms(tag(e, "itunes:duration")), ...(https(attr(e, "itunes:image", "href")) ? { img: https(attr(e, "itunes:image", "href")) } : {}) });
+    eps.push({ id: "e" + sha(tag(e, "guid").trim() || audio || link + title).slice(0, 12), title, ...(audio ? { audio } : {}), ...(link ? { link } : {}), at: when(tag(e, "pubDate")), secs: hms(tag(e, "itunes:duration")) });
   }
   const img = https(attr(head, "itunes:image", "href")) || https(tag((head.match(/<image\b[\s\S]*?<\/image>/i) || [""])[0], "url").trim());
   return { title: str(tag(head, "title"), 200), by: str(tag(head, "itunes:author") || tag(head, "managingEditor"), 80), img, pv: "", eps };
@@ -107,6 +133,7 @@ export async function mountFeeds({ app, q, requireUser, env, local, safeGet, web
   const E = { ytFeed: env.YT_FEED_URL || "https://www.youtube.com/feeds/videos.xml", ytApi: env.YT_API_URL || "https://www.googleapis.com/youtube/v3", ytKey: env.YOUTUBE_API_KEY || "", itunes: env.ITUNES_LOOKUP_URL || "https://itunes.apple.com/lookup", tiktok: env.TIKTOK_OEMBED_URL || "https://www.tiktok.com/oembed", spotify: env.SPOTIFY_OEMBED_URL || "https://open.spotify.com/oembed", oembed: env.YT_OEMBED_URL || "https://www.youtube.com/oembed" };
   const get = async key => { try { const { rows } = await q(`SELECT data, fetched_at FROM app_talk_feeds WHERE key = $1`, [key]); return rows[0] ? { data: rows[0].data, at: new Date(rows[0].fetched_at).getTime() } : null; } catch (e) { return null; } };
   const put = async (key, data) => { try { await q(`INSERT INTO app_talk_feeds (key, data, fetched_at) VALUES ($1, $2, now()) ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, fetched_at = now()`, [key, JSON.stringify(data)]); } catch (e) {} };
+  const putSame = async (key, data) => { try { await q(`UPDATE app_talk_feeds SET data = $2 WHERE key = $1`, [key, JSON.stringify(data)]); } catch (e) {} }; /* more was learned about what is kept; when it was read stays */
   const json = async (url, ms) => { const r = await fetch(url, { signal: AbortSignal.timeout(ms || 7000), headers: { accept: "application/json", "user-agent": "Mozilla/5.0 (compatible; EntrustedCompanion/1.0; +https://entrustedliving.org)" } }); if (!r.ok) throw new Error("status " + r.status); return r.json(); };
   const text = async (url, ms) => { const r = await fetch(url, { signal: AbortSignal.timeout(ms || 8000), headers: { "user-agent": "Mozilla/5.0 (compatible; EntrustedCompanion/1.0; +https://entrustedliving.org)" } }); if (!r.ok) throw new Error("status " + r.status); return (await r.text()).slice(0, 3e6); };
   /* a member may send the publisher's way a few dozen new addresses an hour, no more */
@@ -117,12 +144,21 @@ export async function mountFeeds({ app, q, requireUser, env, local, safeGet, web
     /* every video of the playlist, from YouTube's Data API (only when the key is set) */
     const out = []; let page = "", title = "", by = "";
     try { const p = await json(`${E.ytApi}/playlists?part=snippet&id=${encodeURIComponent(id)}&key=${encodeURIComponent(E.ytKey)}`); const s = p.items && p.items[0] && p.items[0].snippet; if (s) { title = str(s.title, 200); by = str(s.channelTitle, 80); } } catch (e) {}
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < YT_CAP / 50; i++) { /* fifty a call: a playlist of a thousand videos is twenty calls, once in three hours for everyone */
       const d = await json(`${E.ytApi}/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=${encodeURIComponent(id)}&key=${encodeURIComponent(E.ytKey)}${page ? "&pageToken=" + encodeURIComponent(page) : ""}`);
       for (const it of d.items || []) { const s = it.snippet || {}, vid = (s.resourceId && s.resourceId.videoId) || (it.contentDetails && it.contentDetails.videoId) || ""; if (!VID.test(vid) || /^(Private|Deleted) video$/.test(s.title || "")) continue; out.push({ id: vid, vid, title: str(s.title, 200) || "A video", at: when((it.contentDetails && it.contentDetails.videoPublishedAt) || s.publishedAt), secs: 0 }); }
       page = d.nextPageToken || ""; if (!page) break;
     }
     return { title, by, img: "", pv: out[0] ? out[0].vid : "", eps: out, more: !!page, from: "api" };
+  }
+  /* view counts and lengths for a playlist read with the key, asked for once, when Popular is first chosen */
+  async function ytStats(key, d) {
+    const eps = d.eps.filter(e => e.vid); let got = 0;
+    for (let i = 0; i < eps.length; i += 50) {
+      const o = await json(`${E.ytApi}/videos?part=statistics,contentDetails&maxResults=50&id=${eps.slice(i, i + 50).map(e => e.vid).join(",")}&key=${encodeURIComponent(E.ytKey)}`), by = new Map((o.items || []).map(it => [it.id, it]));
+      for (const e of eps.slice(i, i + 50)) { const it = by.get(e.vid); if (!it) continue; const v = +(it.statistics && it.statistics.viewCount) || 0, s = iso8601(it.contentDetails && it.contentDetails.duration); if (v > 0) { e.views = v; got++; } if (s > 0) e.secs = s; }
+    }
+    d.stats = true; await putSame(key, d); return got;
   }
   async function fetchFeed(f) {
     if (f.type === "ytpl") {
@@ -131,9 +167,10 @@ export async function mountFeeds({ app, q, requireUser, env, local, safeGet, web
       return { ...d, more: d.eps.length >= 15, from: "feed" }; /* YouTube's feed lists fifteen; a longer playlist still plays whole in its player */
     }
     if (f.type === "rss") {
-      const r = await safeGet(f.url, { local, max: 3 * 1024 * 1024, timeout: 9000 }); if (r.status !== 200) throw new Error("status " + r.status);
+      /* a long-running show's feed can be many megabytes (hundreds of episodes with their notes): read up to 16 MB of it */
+      const r = await safeGet(f.url, { local, max: 16 * 1024 * 1024, timeout: 20000 }); if (r.status !== 200) throw new Error("status " + r.status);
       const d = parseRss(r.body.toString("utf8")); if (!d || (!d.eps.length && !d.title)) throw new Error("not_a_feed");
-      const all = d.eps.length; return { ...d, eps: d.eps.slice(0, 100), more: all > 100 || r.cut, from: "feed" };
+      return { ...d, more: d.eps.length >= RSS_CAP || !!r.cut, from: "feed" };
     }
     throw new Error("no_feed");
   }
@@ -145,12 +182,16 @@ export async function mountFeeds({ app, q, requireUser, env, local, safeGet, web
     try { const d = await fetchFeed(f); await put(key, d); return { ...d, at: Date.now() }; }
     catch (e) { if (had) return { ...had.data, at: had.at, stale: true }; throw e; }
   }
-  const shape = d => ({ title: d.title || "", by: d.by || "", img: d.img || "", pv: d.pv || "", at: d.at || 0, total: d.eps.length, more: !!d.more, from: d.from || "feed", stale: !!d.stale, eps: d.eps });
+  const feedKey = f => (f.type === "ytpl" ? "ytpl:" + f.id : "rss:" + sha(f.url));
 
   app.get("/api/lectures/feed", requireUser, async (req, res) => {
     const f = cleanFeed(req.query.type === "rss" ? { type: "rss", url: local ? String(req.query.u || "") : req.query.u } : { type: String(req.query.type || ""), id: req.query.id }) || (local && req.query.type === "rss" && /^http:\/\/127\.0\.0\.1:\d+\//.test(String(req.query.u || "")) ? { type: "rss", url: String(req.query.u) } : null);
     if (!f || (f.type !== "ytpl" && f.type !== "rss")) return res.status(400).json({ error: "bad_feed" });
-    try { res.json(shape(await getFeed(f, req.query.fresh === "1", req.user.id))); }
+    try {
+      const d = await getFeed(f, req.query.fresh === "1", req.user.id), order = String(req.query.order || ""), askViews = f.type === "ytpl" && d.from === "api" && !!E.ytKey;
+      if (order === "pop" && askViews && !d.stats && !d.eps.some(e => e.views > 0)) { try { await ytStats(feedKey(f), d); } catch (e) {} }
+      res.json(pageOf(d, order, req.query.offset, String(req.query.ep || "").slice(0, 40), askViews && !d.stats));
+    }
     catch (e) { res.status(e.message === "slow_down" ? 429 : 502).json({ error: "feed_unreachable", message: e.message === "slow_down" ? "That is a lot of new addresses in an hour. Try again later." : "Its publisher couldn’t be reached just now." }); }
   });
 
@@ -191,7 +232,7 @@ export async function mountFeeds({ app, q, requireUser, env, local, safeGet, web
         const r = await safeGet(url, { local, max: 700 * 1024, timeout: 8000 });
         if (r.status === 200) {
           const body = r.body.toString("utf8"), rss = /^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<rss\b/i.test(body.slice(0, 2000)) ? parseRss(body) : null;
-          if (rss && rss.eps.some(e => e.audio)) { await put("rss:" + sha(url), { ...rss, eps: rss.eps.slice(0, 100), more: rss.eps.length > 100 || r.cut, from: "feed" }); out = { kind: "rss", title: rss.title, by: rss.by, img: rss.img, pv: "", n: rss.eps.length, feed: local ? { type: "rss", url } : cleanFeed({ type: "rss", url }) }; if (!out.feed) out.kind = "page"; }
+          if (rss && rss.eps.some(e => e.audio)) { if (!r.cut) await put("rss:" + sha(url), { ...rss, more: rss.eps.length >= RSS_CAP, from: "feed" }); out = { kind: "rss", title: rss.title, by: rss.by, img: rss.img, pv: "", n: rss.eps.length, feed: local ? { type: "rss", url } : cleanFeed({ type: "rss", url }) }; if (!out.feed) out.kind = "page"; }
           else if (/html/i.test(String(r.headers["content-type"] || "")) || /^\s*<(!doctype|html)/i.test(body.slice(0, 200))) { const h = htmlText(body); out = { ...out, kind: "page", title: /^(sign in|log in|login|just a moment|access denied|attention required)/i.test(h.title) ? "" : h.title, by: h.site || "", img: ogImage(body) }; }
         }
       }

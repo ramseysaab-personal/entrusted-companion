@@ -208,8 +208,8 @@ async def run(b, name, vp):
     check(name, "G and says the link is ours, not the speaker's", "none of them is said to teach Entrusted Living" in await J(Q("#v-talks"))); await shot("virtue_talks")
     await tap("#v-talks .tmini a.tmt", 1100); check(name, "G one opens from there", await J("location.hash") == "#lecture-" + want[0])
     await go("#book", 900); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+'>'+a.getAttribute('href'))")
-    check(name, "G the Entrusted tabs read Study Guide, Truths, Virtues, Diseases", tabs == ["Study Guide>#book", "Truths>#truths", "Virtues>#virtues", "Diseases>#diseases"], tabs)
-    await go("#truths", 900); t = await J(V); check(name, "G the page itself names the Seven Universal Truths of Entrusted Living", await J("document.querySelector('#truths-name').innerText.trim().toLowerCase()") == "the seven universal truths of entrusted living" and "The Seven Universal Truths of Entrusted Living" in t and "offered to every reader, whatever your faith" in t)
+    check(name, "G the Entrusted tabs read Study Guide, Truths, Virtues, Diseases", tabs == ["Virtues>#virtues", "Diseases>#diseases", "Truths>#truths", "Guide>#book"], tabs)
+    await go("#truths", 900); t = await J(V); check(name, "G the page itself names the Seven Universal Truths of Entrusted Living", await J("document.querySelector('#seg-sub').innerText.trim().toLowerCase()") == "the seven universal truths of entrusted living" and "The Seven Universal Truths of Entrusted Living" in t and "offered to every reader, whatever your faith" in t)
     await wide("Truths"); await shot("truths")
     # ---- H. Dec 23, 11 am: Astra's new rows, the talk's picture and buttons, sharing, days of the book, Folders, coaching, the form
     await go("#lectures", 900); bd = await J("Object.fromEntries(['L129','L138','L143'].map(i=>[i,(document.querySelector('#l-list .tcard[data-lec='+i+'] .tbadge')||{}).innerText]))")

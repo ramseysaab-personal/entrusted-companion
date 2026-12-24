@@ -433,6 +433,14 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 body.pod main#view{padding-bottom:236px}body.kb #pod-bar{display:none}
 @media (min-width:1024px){#pod-bar{left:auto;right:28px;transform:none;bottom:22px;width:420px}body.pod main#view{padding-bottom:150px}}
 .fl-gh{color:var(--ol800)}.fl-e .ib.xs,.fl-m .ib.xs{flex:none}
+/* Dec 23 2026 (evening): one line in capitals under a module's tabs; small rows for Pick up, Suggested now and Recently opened; the pager */
+.segsub{margin:-4px 2px -4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.9px}
+@media (max-width:400px){.segsub{letter-spacing:.5px;font-size:10.5px}}
+.tsm .tth .tbadge{display:none}.tsm .ttile{padding:4px;font-size:10px;gap:2px}.tsm .ttile svg{width:18px;height:18px}.tsm .tdur{bottom:3px;right:3px;font-size:10px;padding:1px 4px}.tsm .ttile.reel .tphone{transform:scale(.7)}
+.tsm .chm{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tsm .cht{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tgo{flex:none;width:30px;height:30px;border-radius:15px;background:var(--ol600);color:var(--onacc);display:inline-flex;align-items:center;justify-content:center}
+#l-suggest .chrow{border-color:var(--box)}#l-suggest .swhy{color:var(--ink)}
+.eppager{display:flex;align-items:center;gap:8px}.eppager .mini[disabled]{opacity:.4}
 /* Dec 23 2026 (5 pm): the order chips stay on one line ("I want the sort to stay on one line"); the word "Order" is gone */
 .tsort{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
 .tsort .chip{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:nowrap;padding-left:6px;padding-right:6px}
@@ -754,7 +762,7 @@ async function searchBook(q, n = 8) {
 
 /* ---------- shell ---------- */
 /* Talks took the place of Virtues on the bar (Ramsey, Dec 22 2026; named Lectures until that afternoon: the route keeps the old word); the virtues and diseases are tabs of the Entrusted module. */
-const TABS = [["Entrusted", "book", "book"], ["Talks", "lectures", "lecture"], ["Chat", "chat", "chat"], ["Prayers", "remember", "bulb"], ["Qur’an", "quran", "quran"]];
+const TABS = [["Entrusted", "virtues", "book"], ["Talks", "lectures", "lecture"], ["Chat", "chat", "chat"], ["Prayers", "remember", "bulb"], ["Qur’an", "quran", "quran"]];
 function tabsHTML(active) {
   return `<a class="side-brand" href="#chat" aria-label="Entrusted Companion"><img src="${LOGO}" alt=""><span>Entrusted</span></a>` + TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
     const onHome = label === "Chat" && route() === "chat"; const cx = label === "Chat" && !onHome && typeof ctxFor === "function" ? ctxFor(route()) : null;
@@ -782,8 +790,9 @@ function render() {
   if (typeof markRow === "function") html = (typeof pinnedTop === "function" && r !== "remember" && !/^community/.test(r) ? pinnedTop(r) : "") + markRow(r) + html;
   if (/^quran(-read|-my)?$/.test(r) && typeof qContinue === "function") html = qContinue() + html;
   if ((r === "book" || r === "truths" || /^listen(-|$)/.test(r)) && typeof bookContinue === "function") html = bookContinue() + html;
-  if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r) && typeof lecContinue === "function") html = lecContinue() + html;
-  html = segTop + html;
+  /* Talks (Dec 23 2026, evening): "Continue Watching will be above it and the pin will be below it and everything else": pick up, Suggested now, pinned, the rest */
+  if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r) && typeof lecContinue === "function") html = lecContinue() + (typeof tfSuggestCard === "function" ? tfSuggestCard(r) : "") + html;
+  html = segTop + (segTop && typeof segSub === "function" ? segSub(r) : "") + html;
   if (typeof carryPaint === "function" && S.med != null && document.getElementById("carry-sheet")) carryPaint();
   if (typeof myReflections === "function") html += myReflections(r);
   if (S.loaded && typeof pageFoot === "function") html += pageFoot(r);
