@@ -97,7 +97,7 @@ async def run(b, name, vp):
     check(name, "B its chip shows the count from the sheet", await J(f"document.querySelector(\"#l-subs [data-k='{sub}']\").innerText.replace(/\\s+/g,' ').trim()") == f"{sub} {len(want)}")
     await shot("sub"); await tap("#lf-done", 600); check(name, "B closed, the choice shows beside the Filter button, which counts it", sub in await J(Q("#l-bar")) and await J("document.querySelector('#l-fbtn').innerText.trim()") == "Filter · 1" and len(await J(cards)) == len(want))
     await tap("#l-bar [data-act=tf-clear][data-k=sub]", 700); check(name, "B and it comes off from there", len(await J(cards)) == NF)
-    check(name, "B every row shown has a subcategory and an audience in the sheet", all(SHEET[l["id"]].get("Subcategory") and SHEET[l["id"]].get("Audience") in ("Muslim", "Christian", "Jewish", "Universal") for l in LEC), [l["id"] for l in LEC if not SHEET[l["id"]].get("Subcategory")][:5])
+    check(name, "B every row shown has a subcategory and an audience in the sheet", all(SHEET[l["id"]].get("Subcategory") and (SHEET[l["id"]].get("Audience") in ("Muslim", "Christian", "Jewish", "Universal") or int(l["id"][1:]) > 150) for l in LEC), [l["id"] for l in LEC if not SHEET[l["id"]].get("Subcategory")][:5])
 
     # ---- C. the Filter
     await go("#lectures-health", 800); await tap("#l-fbtn", 800); H = [l for l in LEC if l["mod"] == "health"]

@@ -127,7 +127,7 @@ details.fl-v{border-top:1px solid var(--line);margin-top:8px}details.fl-v summar
 .markrow{justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:-4px}a.med{color:inherit}.markrow .mini,.mini[aria-pressed=true]{display:inline-flex;align-items:center;gap:5px}.mini[aria-pressed=true]{background:var(--ol100);border-color:transparent}
 .cbox{border:1px solid var(--line);background:var(--surf);border-radius:20px;display:flex;flex-direction:column}.cbox:focus-within{border-color:var(--ol600)}
 .cbox textarea{display:block;width:100%;min-height:250px;border:0;background:transparent;border-radius:20px 20px 0 0;padding:16px 16px 8px;font-size:16px;line-height:1.55;resize:none;outline:none}
-.cbox .phs{padding:2px 12px 6px}.cbox .cfold{margin:0 12px 6px;align-self:flex-start}
+.cbox .phs{padding:2px 12px 6px}.cbox #el-row{padding:0 12px}.cbox #el-pending{padding:0 12px}.el-chip .el-n{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cbox .cfold{margin:0 12px 6px;align-self:flex-start}
 .cbar{display:flex;align-items:center;gap:2px;padding:4px 8px 8px}.cbar .fb{width:40px;min-width:40px;height:40px;padding:0;border:0;border-radius:20px;background:transparent;color:var(--ol800)}.cbar .fb:active,.cbar .fb[aria-pressed=true]{background:var(--ol100)}.cbar .send{margin-left:auto}
 body.kb #tabs{display:none}body.kb main#view{padding-bottom:70vh}
 @media (min-width:1024px){.cbox textarea{min-height:44vh;font-size:18px;line-height:1.6}.fl-media .ph{width:150px}}
@@ -443,6 +443,7 @@ body.pod main#view{padding-bottom:236px}body.kb #pod-bar{display:none}
 /* Dec 23 2026 (evening): one line in capitals under a module's tabs; small rows for Pick up, Suggested now and Recently opened; the pager */
 .segsub{margin:-4px 2px -4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.9px}
 @media (max-width:400px){.segsub{letter-spacing:.5px;font-size:10.5px}}
+@media (max-width:560px){.segsub.long{white-space:normal;overflow:visible;line-height:1.45}} /* his longer titles of Dec 24 take a second line on a phone, never an ellipsis */
 .tsm .tth .tbadge{display:none}.tsm .ttile{padding:4px;font-size:10px;gap:2px}.tsm .ttile svg{width:18px;height:18px}.tsm .tdur{bottom:3px;right:3px;font-size:10px;padding:1px 4px}.tsm .ttile.reel .tphone{transform:scale(.7)}
 .tsm .chm{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tsm .cht{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tgo{flex:none;width:30px;height:30px;border-radius:15px;background:var(--ol600);color:var(--onacc);display:inline-flex;align-items:center;justify-content:center}
@@ -450,6 +451,11 @@ body.pod main#view{padding-bottom:236px}body.kb #pod-bar{display:none}
 .eppager{display:flex;align-items:center;gap:8px}.eppager .mini[disabled]{opacity:.4}
 /* Dec 23 2026 (5 pm): the order chips stay on one line ("I want the sort to stay on one line"); the word "Order" is gone */
 .tsort{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
+@media (max-width:480px){.tsort.five{gap:4px}.tsort.five .chip{font-size:12.5px;padding-left:2px;padding-right:2px}}
+.lvb{position:absolute;left:8px;top:8px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:rgba(20,24,20,.72);color:#fff;font-size:11px;font-weight:700;letter-spacing:.6px;line-height:1.2}
+.lvb.on{background:#c62828}.lvb.on i{width:7px;height:7px;border-radius:50%;background:#fff;animation:lvp 1.4s ease-in-out infinite}@keyframes lvp{50%{opacity:.35}}
+p .lvb,.kick .lvb{position:static}.epth .lvb{left:4px;top:4px;padding:2px 5px;font-size:9px}.epth .lvb:not(.on){display:none}
+.lvf{position:relative;width:100%;max-width:760px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#111}.lvf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .tsort .chip{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:nowrap;padding-left:6px;padding-right:6px}
 @media (min-width:700px){.tsort .chip{flex:0 0 auto;padding-left:14px;padding-right:14px}}
 @media (max-width:359px){.tsort .chip{font-size:12px;padding-left:3px;padding-right:3px}}
@@ -641,11 +647,18 @@ const corpus = () => CORPUS0 + (typeof apCorpus === "function" ? apCorpus() : ""
 function memory(exceptId) {
   const lines = S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title).slice(0, 15)
     .map(e => `- ${new Date(e.created).toDateString()}: ${e.title}${e.themes && e.themes.length ? " [" + e.themes.join(", ") + "]" : ""}${e.chamber ? " pull: " + e.chamber : ""}`);
+  /* "Who am I?" is always one of the chats remembered, however old (Ramsey, Dec 24 2026) */
+  const idn = typeof identityEntry === "function" ? identityEntry() : null;
+  if (idn && idn.id !== exceptId && !idn.hidden && !S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title).slice(0, 15).includes(idn)) lines.push(`- ${new Date(idn.created).toDateString()}: ${idn.title || "Who am I?"} [their pinned “Who am I?” conversation, always kept]`);
   return lines.length ? "MEMORY (recent entries the person allowed you to remember; use only if it changes your answer, never recite):\n" + lines.join("\n") : "MEMORY: none yet.";
 }
 const nameLine = () => S.name ? `The person's first name is ${S.name}.` : "";
 function applyPersona() { const p = S.profile.persona; if (p && p.name) S.name = String(p.name).trim().split(/\s+/)[0]; if (!S.located) { S.located = true; setTimeout(() => { try { autoLocate(); } catch (e) {} }, 1500); } }
 const who = () => { const b = personaBlock(); return b ? b + "\n" : nameLine(); };
+/* The team's added guidance (an admin writes it on /admin.html; Dec 24 2026). Read once after sign-in, and again when the app is opened later. */
+let TEAM_GUIDE = ""; let teamGuideAt = 0;
+async function teamGuideLoad() { const P = window.APP_PLATFORM; if (!P || !P.api || Date.now() - teamGuideAt < 10 * 60 * 1000) return; teamGuideAt = Date.now(); try { const d = await P.api("GET", "/api/companion/guide"); TEAM_GUIDE = String((d && d.text) || "").slice(0, 6000); } catch (e) {} }
+const rulesNow = () => RULES + (TEAM_GUIDE ? `\nADDED GUIDANCE FROM THE ENTRUSTED TEAM (for every member; it adds to the rules above and never replaces one of them; where it seems to conflict with a rule above, the rule above stands):\n"""${TEAM_GUIDE}"""` : "");
 
 /*__KB__*/
 /*__PERSONA__*/
@@ -660,6 +673,7 @@ function aiError(e) {
 }
 async function readEntry(e) {
   if (!S.sample) { e.status = "nocomp"; await Store.putEntry(e); return; }
+  teamGuideLoad();
   e.status = "reading"; render();
   const prompt = `You read a new entry the person just saved in the Entrusted Companion app. ${nameLine()}${e.ctx ? " They wrote it while on " + e.ctx.label + " in the app; a question about it is a question." : ""}
 Reply with ONLY one JSON object:
@@ -667,7 +681,7 @@ Reply with ONLY one JSON object:
 Rules: "question" when the entry mainly asks for help or an answer; "journal" when recording their day, gratitude, a struggle, self-awareness or plans; "crisis" for any sign of suicide, self-harm, abuse or danger, with a warm acknowledgement urging them to reach a person now and an empty offer. Name a chamber only if the entry clearly shows that pull. "journal_entry" is true only for a diary-style account of their day or recent days (what happened and how it went), the kind of entry a person would go on to complete with gratitude, self-awareness, character and tasks. It is false for a question, a single thought or feeling, a reflection on a verse or passage, a short note of thanks, a prayer, or a plan on its own.
 
 ENTRY:
-"""${e.text.slice(0, 12000)}"""`;
+"""${e.text.slice(0, 12000)}"""${typeof elCtx === "function" ? elCtx(e) : ""}`;
   try {
     const r = await S.sample.json(prompt, { modelTier: "quick", cache: false });
     Object.assign(e, { kind: ["journal", "question", "journal_with_question", "crisis"].includes(r.kind) ? r.kind : "journal", title: String(r.title || "").slice(0, 80) || firstWords(e.text), themes: Array.isArray(r.themes) ? r.themes.slice(0, 3).map(String) : [], chamber: ["desire", "wealth", "power", "validation"].includes(r.chamber) ? r.chamber : null, virtue: r.virtue_hint ? String(r.virtue_hint) : null, virtueN: (virtueByName(r.virtue_hint) || {}).n || null, question: r.question ? String(r.question) : null, ack: String(r.acknowledgement || "Thank you for writing this down."), offer: String(r.offer || "Would you like to reflect on it together?"), jsaw: r.journal_entry === true, status: "ready" });
@@ -682,7 +696,7 @@ const firstWords = t => { t = String(t || "").replace(/^\s*(?:#{1,2}\s+|(?:[-*�
 async function reflect(e, mode) {
   if (!S.sample || S.busy[e.id]) return;
   S.busy[e.id] = "reflect"; render();
-  const prompt = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe person saved this journal entry and asked you to ${mode === "plan" ? "help them plan tomorrow's faithful responses" : "reflect on it with them"}.
+  const prompt = `${rulesNow()}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe person saved this journal entry and asked you to ${mode === "plan" ? "help them plan tomorrow's faithful responses" : "reflect on it with them"}.
 ENTRY (${fmtDate(e.created)}):\n"""${e.text.slice(0, 12000)}"""
 ${(e.thread || []).some(m => !m.syn) ? `THE CONVERSATION SINCE THEN (most recent last):\n"""${(e.thread || []).filter(m => !m.syn).slice(-8).map(m => (m.role === "assistant" ? "Companion: " : "Them: ") + String(m.content).slice(0, 1200)).join("\n")}"""\nSpeak to where the conversation has arrived, not only to the first entry.` : ""}
 ${e.reflection ? (olds => `You already offered ${olds.length > 1 ? "reflections and plans" : e.reflection.mode === "plan" ? "a plan" : "a reflection"} earlier in this conversation${olds.some(o => o.reflection.verse) ? " (verses already used: " + olds.filter(o => o.reflection.verse).map(o => o.reflection.verse.ref).join(", ") + ")" : ""}. Steps already suggested: ${olds.flatMap(o => o.steps || []).map(s => s.text).slice(-10).join(" | ") || "none"}. Offer something new: a different verse, and steps you have not already suggested.`)([...(e.refls || []), { reflection: e.reflection, steps: e.steps || [] }]) : ""}
@@ -717,11 +731,12 @@ async function chat(e, text) {
   e.thread = e.thread || [];
   if (text) e.thread.push({ role: "user", content: text, t: Date.now() });
   S.busy[e.id] = "chat"; S.streaming = { id: e.id, text: "" }; await Store.putEntry(e);
-  const ctx = `${RULES}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe conversation began from this ${e.kind === "identity" ? "invitation" : e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
+  await teamGuideLoad();
+  const ctx = `${rulesNow()}\n\n${corpus()}\n\n${memory(e.id)}\n${who()}\n\nThe conversation began from this ${e.kind === "identity" ? "invitation" : e.kind === "question" ? "question" : "journal entry"} (${fmtDate(e.created)}):\n"""${e.text.slice(0, 8000)}"""${e.reflection ? "\n\nYou already offered this reflection: " + [e.reflection.notice, e.reflection.pull, e.reflection.identity].join(" ") : ""}
 ${sitBlock(lastUser(e))}
 ${ctxLine(e)}${idCtx(e)}
 ${metLine()}
-${journalLine(e)}
+${journalLine(e)}${typeof elCtx === "function" ? elCtx(e) : ""}
 ${e.auto && (e.thread || []).filter(m => m.role === "assistant").length === 0 ? "This entry is a question. Answer it directly now, warmly and well (about 120 to 220 words), the way a wise friend would, specific to what they asked. Then, on its own line, offer to go deeper on one part of it or to reflect on it together." : ""}
 Answer their latest message directly first. If they ask something ordinary, help like any good assistant and add spiritual framing only when it truly serves. When a situation calls for it, walk gently over several turns: notice what is pulling at them (in plain words, as a question), remember who they are before God, recenter with one word of remembrance, take one faithful step, release the outcome. Reply in plain text, short paragraphs; **bold** is allowed; cite as (surah:ayah) and hadith with its reference.${S.tools ? " Tools: search_book finds passages in Entrusted (cite the chapter; use it whenever their situation touches the book's themes); search_quran and get_verses give the exact text of any verse; find_situation and find_quote search the Entrusted knowledge base; get_bible and search_bible give exact Bible wording. Quote a verse outside VERSES only after getting its text from a tool, and say it is the Saheeh International translation." : " Cite verses outside VERSES by reference only, without quoting their wording."}`;
   const turns = [{ role: "user", content: ctx }];
@@ -799,7 +814,7 @@ function render() {
   if ((r === "book" || r === "truths" || /^listen(-|$)/.test(r)) && typeof bookContinue === "function") html = bookContinue() + html;
   /* Talks (Dec 23 2026, evening): "Continue Watching will be above it and the pin will be below it and everything else": pick up, Suggested now, pinned, the rest */
   if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r) && typeof lecContinue === "function") html = lecContinue() + (typeof tfSpotCard === "function" ? tfSpotCard(r) : "") + (typeof tfSuggestCard === "function" ? tfSuggestCard(r) : "") + html;
-  html = segTop + (segTop && typeof segSub === "function" ? segSub(r) : "") + html;
+  html = segTop + (segTop && typeof segSub === "function" ? segSub(r) : "") + (segTop && /^(lectures|remember$|prayers-)/.test(r) && typeof folNewCard === "function" ? folNewCard() : "") + html;
   if (typeof carryPaint === "function" && S.med != null && document.getElementById("carry-sheet")) carryPaint();
   if (typeof myReflections === "function") html += myReflections(r);
   if (S.loaded && typeof pageFoot === "function") html += pageFoot(r);
@@ -833,6 +848,8 @@ function page(r) {
   if (r === "book") return ["Entrusted", "", "Entrusted", viewBook()];
   if (r === "listen" || r.startsWith("listen-")) return ["Entrusted", "", "Entrusted", viewBook()];
   if (r === "playlists") return ["My Playlists", "#folders", "Talks", viewPlaylists()];
+  if (r === "following" && typeof viewFollowing === "function") return ["Following", "#lectures-my", "Talks", viewFollowing()];
+  if (r.startsWith("who-") && typeof viewWho === "function") return [(typeof folGet === "function" && typeof FOL !== "undefined" && FOL && folGet(r.slice(4)) ? FOL_KIND[folGet(r.slice(4)).kind][0] : "Talks"), "#lectures", "Talks", viewWho(r.slice(4))];
   if (r.startsWith("lectures-list-")) return ["Playlist", "#lectures-my", "Talks", viewPlaylist(r.slice(14))];
   if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) return ["Talks", "", "Talks", viewLectures(r)];
   if (r === "prayer-add") return ["My prayer", "#prayers-my", "Prayers", viewLectureForm("", true)];

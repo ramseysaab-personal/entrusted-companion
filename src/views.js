@@ -63,9 +63,9 @@ ${S.draftKind === "give" ? `<p class="muted small">Change the question in any wa
 ${S.draftKind === "tasks" ? `<p class="muted small">One task on each line. Under a task you can write more about it. If you also write about your day, your Companion starts a journal entry with these tasks already in it.</p>` : ""}
 <div class="cbox">
   <textarea id="w-text" placeholder="${S.draftKind === "tasks" ? "1. Your first task" : "Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion."}">${esc(S.draft)}</textarea>
-  ${photoPending()}
+  ${photoPending()}${typeof linkPending === "function" ? linkPending() : ""}
   ${S.draftFolder && fGet(S.draftFolder) ? `<span class="chip out cfold">${svg("folder", 13)} ${esc(fGet(S.draftFolder).name)}<button type="button" data-act="f-draft-clear" aria-label="Don’t file this entry" style="border:0;background:none;color:inherit;padding:0 0 0 2px;display:inline-flex">${svg("x", 13, 2.2)}</button></span>` : ""}
-  <div class="cbar" role="toolbar" aria-label="Add to your entry">${photoAddButton()}<button type="button" class="fb" data-act="f-file" data-draft="1" aria-label="File this entry in a folder" title="File in a folder" aria-pressed="${S.draftFolder && fGet(S.draftFolder) ? "true" : "false"}">${svg("folder", 21)}</button>${fmtButtons("w-text")}
+  <div class="cbar" role="toolbar" aria-label="Add to your entry">${photoAddButton()}${typeof linkAddButton === "function" ? linkAddButton() : ""}<button type="button" class="fb" data-act="f-file" data-draft="1" aria-label="File this entry in a folder" title="File in a folder" aria-pressed="${S.draftFolder && fGet(S.draftFolder) ? "true" : "false"}">${svg("folder", 21)}</button>${fmtButtons("w-text")}
     ${S.dict ? `<button type="button" class="fb" id="mic" data-act="mic" aria-label="${S.listening ? "Stop dictation" : "Dictate"}" aria-pressed="${S.listening ? "true" : "false"}" style="margin-left:auto">${svg(S.listening ? "stop" : "mic", 21)}</button>` : ""}
     <button class="send" data-act="save" aria-label="Send"${S.dict ? ' style="margin-left:4px"' : ""}>${svg("send", 20, 2)}</button></div>
 </div>
@@ -73,7 +73,7 @@ ${S.draftKind === "tasks" ? `<p class="muted small">One task on each line. Under
 <div${S.draftKind === "tasks" || S.draftKind === "local" || S.draftKind === "give" ? " hidden" : ""}><p class="kick" style="color:var(--muted);margin-bottom:8px">Need a starting point?</p>
 ${S.wctx && S.wctx.prompts ? `<div class="chips" style="margin-bottom:8px">${S.wctx.prompts.map(p => `<button class="chip gold" data-act="wctx-prompt" data-p="${esc(p)}">${esc(p.replace(/[:\s]+$/, ""))}</button>`).join("")}</div>` : ""}
 <div class="chips">${starterChips(false)}</div></div>
-<p class="note" style="text-align:left;display:flex;align-items:center;gap:6px">${svg("lock", 14)} Private to you</p>`;
+<p class="note" style="text-align:left;display:flex;align-items:center;gap:6px">${svg("lock", 14)} ${window.APP_PLATFORM ? `<span id="w-priv">Not shown to other members. During this early test the Entrusted team can view it. <a class="vref" href="#terms" style="white-space:normal">Who can see what</a></span>` : "Private to you"}</p>`; /* Dec 24 2026: the line under the box now says what the welcome and the Profile already say (the live app only) */
 }
 
 function viewEntry(e) {
@@ -117,7 +117,7 @@ function viewEntry(e) {
   ${typeof entryMedia === "function" ? entryMedia(e) : ""}
   ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   ${entryBody(e)}
-  ${photoStrip(e)}
+  ${photoStrip(e)}${typeof elStrip === "function" ? elStrip(e) : ""}
   ${(e.themes || []).length ? `<div class="chips">${e.themes.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
   ${entryTools(e)}
 </article>`}
@@ -255,7 +255,7 @@ function viewVirtues() {
     <span class="btn" style="margin-top:6px">${last ? "Return to this virtue" : "Open the first virtue"}</span></a>
     ${after ? `<a class="vref" href="#virtue-${after.n}" style="align-self:center;margin-top:6px;white-space:normal;text-align:center">Next · Virtue ${after.n} · ${esc(after.en)}</a>` : ""}</section>
   ${typeof soundCard === "function" ? soundCard("virtues") : ""}
-  ${fams.map((f, fi) => `<section class="card"><p class="kick">Family ${fi + 1}</p><h2 style="margin:2px 0 6px">${esc(f)}</h2>
+  ${fams.map((f, fi) => `<section class="card"><p class="kick">Collection ${fi + 1}</p><h2 style="margin:2px 0 6px">${esc(f)}</h2>
     ${VIRT.filter(v => v.fam === f).map(v => `<a class="day${seen[v.n] ? " seen" : ""}" href="#virtue-${v.n}" style="border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px">
       <span class="n">${seen[v.n] ? svg("check", 16, 2.4) : v.n}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(v.en)}</span><span class="muted small">${esc(v.ar)}</span></span>${svg("chev", 18)}</a>`).join("")}</section>`).join("")}
   <p class="note">Hadith and Nahj al-Balāgha numbers in this database are still being checked against their editions.</p>`;
@@ -357,8 +357,13 @@ function viewProfile() {
   ${typeof remindCard === "function" ? remindCard() : ""}
   ${inviteCard()}
   ${aboutAppCard()}
+  <section class="card fcol" id="ci-card" style="gap:8px"><h2>Instructions for your Companion</h2>
+  <p class="muted" style="margin:0">In your own words, how should your Companion speak with you and relate to you? It reads this before every reply, with your faith, your “Who am I?” and your Entrusted purpose.</p>
+  <textarea id="ci-text" class="fi" rows="5" maxlength="1500" placeholder="For example: Call me by my first name. Keep it short and practical. Be direct with me when I am avoiding something. Give me one verse, not five. Answer in English with the Arabic for prayers." aria-label="Your instructions for the Companion" style="min-height:120px;resize:vertical">${esc(persona().instr || "")}</textarea>
+  <p class="muted small" style="margin:0">It shapes tone and emphasis. It does not change the Companion’s sources or its care for your safety.</p>
+  <button class="btn sec" data-act="ci-save">Save my instructions</button></section>
   <section class="card"><h2>What the Companion remembers</h2>
-  <p class="muted" style="margin:6px 0 4px">Before it answers, your Companion sees the titles and themes of your 15 most recent entries. Forget any of them here; the entry itself stays in your journal.</p>
+  <p class="muted" style="margin:6px 0 4px">Before it answers, your Companion sees the titles and themes of your 15 most recent entries, and always your “Who am I?” conversation. Forget any of them here; the entry itself stays in your journal.</p>
   ${rem.length ? rem.slice(0, 30).map(e => `<div class="int"><span class="sp" style="${e.hidden ? "opacity:.5;text-decoration:line-through" : ""}">${esc(e.title)}${e.chamber ? ` <span class="muted small">· ${esc(e.chamber)}</span>` : ""}</span><button class="mini" data-act="${e.hidden ? "remember" : "forget"}" data-id="${e.id}">${e.hidden ? "Remember" : "Forget"}</button></div>`).join("") : `<p class="muted">Nothing yet.</p>`}</section>
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Your data</h2>
   ${S.downloads ? `<button class="btn sec" data-act="export">Export my journal (JSON)</button>` : ""}
@@ -410,9 +415,10 @@ document.addEventListener("click", async ev => {
       if (S.listening && S.dict) { try { await S.dict.stop(); } catch (x) {} }
       const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [], ...(S.wctx.go ? { go: S.wctx.go } : {}), ...(typeof mediaKeep === "function" && mediaKeep() ? { media: mediaKeep() } : {}) } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : {}) };
       if (PHOTO.pending.length) { S.draft = text; const ps = await photoSave(en.id); if (ps.length) en.photos = ps; }
+      if (typeof elTake === "function") { const ls = elTake(text); if (ls.length) en.links = ls; } /* links from the link button, or written in the entry */
       if (S.draftFolder && fGet(S.draftFolder)) { en.folder = S.draftFolder; en.filedAt = Date.now(); } S.draftFolder = "";
       S.wctx = null; S.draftKind = "";
-      S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (S.sample) readEntry(en);
+      S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (en.links && typeof elLook === "function") elLook(en.id); if (S.sample) readEntry(en);
       } catch (err) { toast("Couldn’t save. Please try again."); }
       finally { S.saving = false; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = false; b.removeAttribute("aria-busy"); }); }
       break;

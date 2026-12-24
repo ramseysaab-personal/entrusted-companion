@@ -87,6 +87,12 @@ function pinSmall(m) {
 /* + Add a prayer, the search box, the category chips */
 var prAddLink = () => `<div class="row" id="pr-addrow" style="justify-content:flex-end;margin:-4px 0"><a class="ladd" id="pr-add" href="#prayer-add" data-act="lec-addhere" data-mod="">${svg("plus", 14, 2.2)} Add a prayer</a></div>`;
 var prBox = (ph) => `<form class="lsearch" id="pr-search" role="search"><input id="pr-q" class="search" type="search" placeholder="${ph}" value="${esc(PR.q || "")}" autocomplete="off" enterkeyhint="search" aria-label="Search the prayers"><button class="btn" type="submit" style="flex:none;width:auto;padding:0 18px">${svg("search", 16)} Search</button></form>`;
+/* pictures or a plain list, as in Talks (Ramsey, Dec 24 2026: "toggle back and forth between thumbnail view and list view"): profile.pview */
+var prView = () => (S.profile && S.profile.pview) || "";
+function prViewBar() {
+  const v = prView(), on = ` style="color:var(--ol800);background:var(--ol100)"`;
+  return `<div class="row" id="pr-bar" style="justify-content:flex-end;margin:-4px 0"><span class="row" role="group" aria-label="How the prayers are shown" style="gap:4px;flex:none"><button class="ib sm" data-act="pr-view" data-k="" aria-pressed="${v !== "list"}" aria-label="Show pictures"${v !== "list" ? on : ""}>${svg("grid", 18)}</button><button class="ib sm" data-act="pr-view" data-k="list" aria-pressed="${v === "list"}" aria-label="Show a plain list"${v === "list" ? on : ""}>${svg("rows", 18)}</button></span></div>`;
+}
 function prChips(items, cats) {
   const auds = [...new Set(items.map(i => i.aud))].filter(a => a && a !== "all");
   return `${cats.length > 1 ? `<div class="chips" id="pr-cats" role="group" aria-label="Kinds of prayer"><button class="chip${!PR.cat ? " gold" : ""}" data-act="pr-cat" data-k="" aria-pressed="${!PR.cat}">All</button>${cats.filter(c => items.some(i => i.cat === c)).map(c => `<button class="chip${PR.cat === c ? " gold" : ""}" data-act="pr-cat" data-k="${c}" aria-pressed="${PR.cat === c}">${esc(prCatName(c))}</button>`).join("")}</div>` : ""}
@@ -94,10 +100,11 @@ function prChips(items, cats) {
 }
 var prNarrow = items => items.filter(i => (!PR.cat || i.cat === PR.cat) && (!PR.aud || i.aud === PR.aud || i.aud === "all"));
 /* what the team put front and center on a tab (an admin's Spotlight, or the sheet's): small rows, above Suggested now */
-function prSpotCard(rows, id) { return rows.length ? `<section class="card fcol" id="${id || "pr-spot"}" style="gap:8px"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("spark", 13)} Spotlight</p>${rows.join("")}</section>` : ""; }
+function prSpotCard(rows, id, label) { return rows.length ? `<section class="card fcol" id="${id || "pr-spot"}" style="gap:8px"><p class="kick" style="display:flex;align-items:center;gap:6px">${label ? `<span class="lvb on"><i></i>LIVE</span> ${esc(label)}` : svg("spark", 13) + " Spotlight"}</p>${rows.join("")}</section>` : ""; }
 function tfSpotCard(r) {
   const m = LEC_MODS.find(x => x[2] === r); if (!m || typeof LEC === "undefined" || !LEC) return ""; const hid = lecHid();
-  return prSpotCard(lecAll().filter(l => l.mod === m[0] && l.spot && !l.off && !hid[l.id] && (!l.mine || l.ask === "approved")).slice(0, 3).map(l => lecSmallRow(l, { lines: [[l.by.join(", "), lecLong(l) || tfTypeName(l)[0]].filter(Boolean).join(" · "), l.when || l.sum || l.why || ""] })), "l-spot");
+  const live = typeof liveSpotRows === "function" ? liveSpotRows(m[0]) : []; /* a stream that is on now, for the member's own mosque or for everyone, comes first by itself */
+  return prSpotCard(live, "l-live", "Live now") + prSpotCard(lecAll().filter(l => l.mod === m[0] && l.spot && !l.off && !hid[l.id] && (!l.mine || l.ask === "approved")).slice(0, 3).map(l => lecSmallRow(l, { lines: [[l.by.join(", "), lecLong(l) || tfTypeName(l)[0]].filter(Boolean).join(" · "), l.when || l.sum || l.why || ""] })), "l-spot");
 }
 function prResults(q) {
   const hits = prFind(prayItems().filter(it => (!it.off || prIsAdmin()) && (!it.l || it.pub || it.mine)), q);
@@ -112,7 +119,7 @@ function viewPrayers(r) {
   if (med && PR.cat && PR.cat !== "guided") PR.cat = ""; if (!med && PR.cat === "guided") PR.cat = "";
   const cards = prNarrow(all.filter(i => !i.list)), words = !med && (!PR.cat || PR.cat === "dhikr") && (!PR.aud || PR.aud === "muslim");
   const spot = prSpotCard(all.filter(i => i.spot && !i.off).slice(0, 3).map(it => prSmallRow(it)));
-  const grid = (items, id) => `<div class="tgrid" id="${id}">${items.map(prCard).join("")}</div>`;
+  const plain = prView() === "list", grid = (items, id) => (plain ? `<div class="fcol" id="${id}" data-view="list" style="gap:8px">${items.map(it => prSmallRow(it)).join("")}</div>` : `<div class="tgrid" id="${id}">${items.map(prCard).join("")}</div>`);
   const head = med ? "" : `${prayerCard()}\n  ${typeof tasbihCard === "function" ? tasbihCard() : ""}`;
   const listen = med || (PR.cat === "dhikr" && !cards.length) ? "" : hidable("duas", "Prayers, Surahs and Passages to listen to", cards.length ? `<p class="muted small" style="margin:4px 0 12px">Each one says what it’s for, so you can pick the one that fits your day. Open one to listen, read along, save it or pin it to the top.</p>${grid(cards, "pr-list")}` : `<p class="muted small" style="margin-top:6px">Nothing of that kind is listed here yet.</p>`, "duas-list");
   const list = typeof carryList === "function" ? carryList() : [];
@@ -127,7 +134,7 @@ function viewPrayers(r) {
   ${typeof pinnedTop === "function" ? pinnedTop("remember") : ""}
   ${prAddLink()}
   ${prBox(med ? "A meditation by name or by need" : "A surah, a duʿāʾ, a dhikr, or a need")}
-  ${PR.q ? prResults(PR.q) : `${prChips(all.filter(i => !i.list || !med), cats)}
+  ${PR.q ? prResults(PR.q) : `${prViewBar()}${prChips(all.filter(i => !i.list || !med), cats)}
   ${listen}${carry}${guided}`}
   ${med ? "" : learnSection()}
   <p class="note">These support your daily prayers. They never replace them.</p>`;
@@ -141,6 +148,7 @@ function viewMyPrayers() {
   const chats = typeof fSorted === "function" ? fSorted("prayer", fEntries("prayer")).filter(e => !ws.length || has((e.title || "") + " " + (e.text || "") + " " + ((e.ctx && e.ctx.label) || ""))) : [];
   const none = `<p class="muted small" style="margin-top:8px">Nothing here matches “${esc(q)}”.</p>`, total = marks.length + mine.length + chats.length;
   return `${PR_SEG("prayers-my")}
+  ${typeof admReviewCard === "function" ? admReviewCard(true) : ""}
   ${prAddLink()}
   ${prBox("Search my prayers")}
   ${q ? `<p class="muted small" id="pr-myfound">${total ? total + (total === 1 ? " match" : " matches") : "Nothing"} for “${esc(q)}” in what you saved, added and wrote.</p>` : ""}
@@ -162,7 +170,7 @@ function viewMyPrayers() {
 function admBar(id, scope, x) {
   if (!prIsAdmin() || !id) return "";
   const off = !!(x && x.off), spot = !!(x && x.spot), b = (act, lab, extra) => `<button class="mini" data-act="${act}" data-id="${esc(id)}" data-scope="${scope}"${extra || ""}>${lab}</button>`;
-  return `<div class="admbar" data-adm="${esc(id)}" role="group" aria-label="Admin"><span class="admtag">${off ? "Hidden from members" : "Admin"}</span>${b("adm-move", svg("up", 14, 2.2) + " Up", ' data-d="-1" aria-label="Move up"')}${b("adm-move", svg("down", 14, 2.2) + " Down", ' data-d="1" aria-label="Move down"')}${b("adm-hide", off ? "Show" : "Hide", ` aria-pressed="${off}"`)}${b("adm-spot", (spot ? svg("check", 13, 2.4) + " " : "") + "Spotlight", ` aria-pressed="${spot}"`)}</div>`;
+  return `<div class="admbar" data-adm="${esc(id)}" role="group" aria-label="Admin"><span class="admtag">${off ? "Hidden from members" : "Admin"}</span>${b("adm-move", svg("up", 14, 2.2) + " Up", ' data-d="-1" aria-label="Move up"')}${b("adm-move", svg("down", 14, 2.2) + " Down", ' data-d="1" aria-label="Move down"')}${b("adm-hide", off ? "Show" : "Hide", ` aria-pressed="${off}"`)}${b("adm-spot", (spot ? svg("check", 13, 2.4) + " " : "") + "Spotlight", ` aria-pressed="${spot}"`)}${typeof admExtra === "function" ? admExtra(id, x) : ""}</div>`;
 }
 async function admSave(id, change) {
   const P = window.APP_PLATFORM, cur = { ...(prMeta(id) || {}) }; for (const k of Object.keys(change)) { if (change[k]) cur[k] = change[k]; else delete cur[k]; }
@@ -178,7 +186,8 @@ document.addEventListener("submit", ev => {
 document.addEventListener("input", ev => { const t = ev.target; if (t && t.id === "pr-q" && t.value === "" && PR.q) { PR.q = ""; render(); const el = $("#pr-q"); if (el) el.focus(); } });
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
-  if (a === "pr-cat") { PR.cat = b.dataset.k || ""; render(); }
+  if (a === "pr-view") { await Store.putProfile({ pview: b.dataset.k || "" }); render(); }
+  else if (a === "pr-cat") { PR.cat = b.dataset.k || ""; render(); }
   else if (a === "pr-aud") { PR.aud = b.dataset.k || ""; render(); }
   else if (a === "pr-clear") { PR.q = ""; render(); }
   else if (a === "adm-hide" || a === "adm-spot") {

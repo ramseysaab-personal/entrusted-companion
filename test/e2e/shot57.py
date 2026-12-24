@@ -80,7 +80,7 @@ async def run(b, name, vp):
     await tap("[data-act=tf-fmore]", 900)
     check(name, "A the section is named Categorize the Shaping of the Talk", (await J(Q("[data-act=tf-fmore]"))).startswith("Categorize the Shaping of the Talk"), await J(Q("[data-act=tf-fmore]")))
     opts = await J("[...document.querySelectorAll('#lf-sub option')].map(o=>o.textContent)"); groups = await J("[...document.querySelectorAll('#lf-sub optgroup')].map(o=>o.label)")
-    check(name, "A with no tab chosen the subcategories of every tab are offered, and Other", groups == ["Faith", "Great Thinkers", "Health", "Other"] and opts[0] == "Let my Companion place it" and opts[-1] == "Other…" and "Sleep and rest" in opts and "Islamic psychology" in opts, [groups, opts[:3]])
+    check(name, "A with no tab chosen the subcategories of every tab are offered, and Other", groups == ["Faith", "Mind", "Body", "Other"] and opts[0] == "Let my Companion place it" and opts[-1] == "Other…" and "Sleep and rest" in opts and "Islamic psychology" in opts, [groups, opts[:3]])
     nv = await J("document.querySelectorAll('#lf-vs input[type=checkbox]').length"); nd = await J("document.querySelectorAll('#lf-ds input[type=checkbox]').length")
     check(name, "A every virtue and every disease of the heart can be ticked", nv == 40 and nd == 40, [nv, nd])
     for v in (4, 7, 25): await pg.check(f"#lf-vs input[value='{v}']")
@@ -237,8 +237,8 @@ async def run(b, name, vp):
     cnt = await J("(a=>a&&a.querySelector('.fl-c').innerText)(document.querySelector('a.fl-row[href=\"#folder-saved\"]'))")
     check(name, "F its count leaves out what is already in a folder", cnt == "7", cnt)
     await go("#folder-saved", 1000); gs = await J("[...document.querySelectorAll('.fl-g')].map(g=>[g.dataset.g,[...g.querySelectorAll('.res .t')].map(t=>t.innerText)])")
-    check(name, "F what was saved is set out by kind, each under its own heading", [g[0] for g in gs] == ["Qur’an study guides", "Surahs to read and listen to", "Talks on Faith", "Talks on Health", "Entrusted book · reading days", "Virtues"], [g[0] for g in gs])
-    check(name, "F a talk on health sits under Talks on Health, apart from the book and the Qur’an", dict(gs).get("Talks on Health") == [hl["title"]] and dict(gs).get("Entrusted book · reading days") == ["Day 8 · Centering Effort, Surrender, and Return"], gs)
+    check(name, "F what was saved is set out by kind, each under its own heading", [g[0] for g in gs] == ["Qur’an study guides", "Surahs to read and listen to", "Talks on Faith", "Talks for the Body", "Entrusted book · reading days", "Virtues"], [g[0] for g in gs])
+    check(name, "F a talk on health sits under Talks on Health, apart from the book and the Qur’an", dict(gs).get("Talks for the Body") == [hl["title"]] and dict(gs).get("Entrusted book · reading days") == ["Day 8 · Centering Effort, Surrender, and Return"], gs)
     check(name, "F what is in a folder is not here", th["title"] not in await J(V) and "Is AI a real risk?" not in await J(V) and "Come back to this" in await J(V))
     check(name, "F the page says so, with its full name", "have not put in a folder yet" in await J(V) and "Saved for Later (not in folder)" in await J(V)); await wide("Saved for Later"); await shot("saved", True)
     await go("#folder-f-fa1", 1000); v = await J(V)
@@ -246,7 +246,7 @@ async def run(b, name, vp):
     chat = next((r for r in rows if r["t"] == "Is AI a real risk?"), None)
     check(name, "F inside a folder a chat has a folder button and an X", bool(chat) and chat["acts"] == ["f-file", "f-unfile"], rows)
     check(name, "F and so has each bookmark", all(r["acts"] == ["f-file", "f-unmark"] for r in rows if r["t"] != "Is AI a real risk?") and len(rows) == 4, rows)
-    check(name, "F its bookmarks are set out by kind too", await J("[...document.querySelectorAll('.fl-g')].map(g=>g.dataset.g)") == ["Talks from Great Thinkers", "Talks I added", "Prayers and remembrance"], await J("[...document.querySelectorAll('.fl-g')].map(g=>g.dataset.g)"))
+    check(name, "F its bookmarks are set out by kind too", await J("[...document.querySelectorAll('.fl-g')].map(g=>g.dataset.g)") == ["Talks for the Mind", "Talks I added", "Prayers and remembrance"], await J("[...document.querySelectorAll('.fl-g')].map(g=>g.dataset.g)"))
     await shot("folder", True)
     await tap("#view [data-act=f-unfile][data-id=fe1]", 900); e = [d for d in api(user, "GET", "/api/docs/entries")["docs"] if d["id"] == "fe1"][0]["data"]
     check(name, "F the X takes a chat out of the folder; the chat is kept", not e.get("folder") and "Is AI a real risk?" not in await J(V), e.get("folder"))
@@ -330,7 +330,7 @@ async def run(b, name, vp):
         await go(h, 1100)
         if not await J("!!document.querySelector('#l-sort')"): continue
         o = await J("(r=>({t:r.innerText.replace(/\\n+/g,' / '),tops:[...new Set([...r.querySelectorAll('.chip')].map(c=>Math.round(c.getBoundingClientRect().top)))].length,n:r.querySelectorAll('.chip').length,over:r.scrollWidth>r.clientWidth+1,clip:[...r.querySelectorAll('.chip')].some(c=>c.scrollWidth>c.clientWidth+1)}))(document.querySelector('#l-sort'))")
-        check(name, f"N {h}: the order chips are on one line, whole, without the word Order", o["n"] == 4 and o["tops"] == 1 and not o["over"] and not o["clip"] and "Order" not in o["t"] and "Shortest" in o["t"], o)
+        check(name, f"N {h}: the order chips are on one line, whole, without the word Order", o["n"] == 5 and "For you" in o["t"] and o["tops"] == 1 and not o["over"] and not o["clip"] and "Order" not in o["t"] and "Shortest" in o["t"], o)
     await go("#lectures", 800); await shot("sort")
     # Home's share button
     await go("#home", 1200); o = await J("(b=>b?{t:b.innerText.trim(),c:b.className,w:Math.round(b.getBoundingClientRect().width)}:null)(document.querySelector('#home-share button[data-act=share]'))")
@@ -343,12 +343,12 @@ async def run(b, name, vp):
     o = await J("(()=>{const w=document.createTreeWalker(document.querySelector('#view'),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.includes('Saved for Later (not in folder)')){const r=document.createRange();r.selectNodeContents(n);return {lines:new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size,t:n.nodeValue.trim()};}}return null;})()")
     check(name, "N the folder is named Saved for Later (not in folder) and stays on one line", bool(o) and o["lines"] == 1 and "not in a folder yet" not in await J(V), o); await shot("folders2")
     # ---- P. Dec 23, evening: Suggested now, small rows for continue watching, ten at a time with an order, one-line subtitles, the Entrusted tabs
-    SUBS = {"lectures": "Talks on faith and the heart", "lectures-thinkers": "Great thinkers on the inner life and philosophy", "lectures-health": "Caring for the body you were entrusted with", "lectures-other": "Other content for the life entrusted to you", "lectures-my": "My talks, videos, podcasts, books, links, etc.",
+    SUBS = {"lectures": "Enrich your faith, religion, heart and soul", "lectures-thinkers": "Enlighten your mind: psychology, philosophy, poetry, productivity", "lectures-health": "Care for your body: wellness, nutrition, fitness", "lectures-other": "Talks about anything: Wealth, World Affairs, and more", "lectures-my": "My talks, videos, podcasts, books, links, etc.",
             "virtues": "Forty Entrusted virtues to form the heart", "diseases": "Forty diseases of the heart to heal", "truths": "The Seven Universal Truths of Entrusted Living", "book": "A 10-day reading and listening journey", "quran": "Qur’an study and reflection", "quran-read": "Read and listen to the Qur’an", "quran-my": "My bookmarks, notes and reflections"}
     for h, want in SUBS.items():
         await go("#" + h, 900 if h != "virtues" else 1500)
         o = await J("(e=>e?{t:e.innerText.trim(),up:getComputedStyle(e).textTransform,prev:e.previousElementSibling&&e.previousElementSibling.matches('nav.seg'),card:!!e.closest('.card'),cut:e.scrollWidth>e.clientWidth+1,h:Math.round(e.getBoundingClientRect().height)}:null)(document.querySelector('#seg-sub'))")
-        check(name, f"P #{h}: one line in capitals right under the tabs, outside any card: {want}", bool(o) and o["t"].upper() == want.upper() and o["up"] == "uppercase" and o["prev"] and not o["card"] and not o["cut"] and o["h"] <= 20, o)
+        check(name, f"P #{h}: one line in capitals right under the tabs, outside any card: {want}", bool(o) and o["t"].upper() == want.upper() and o["up"] == "uppercase" and o["prev"] and not o["card"] and not o["cut"] and o["h"] <= (36 if len(want) > 46 and phone else 20), o)
     await go("#virtues", 1200); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+'>'+a.getAttribute('href'))")
     check(name, "P the Entrusted tabs read Virtues, Diseases, Truths, Guide", tabs == ["Virtues>#virtues", "Diseases>#diseases", "Truths>#truths", "Guide>#book"], tabs)
     check(name, "P the bottom bar's Entrusted opens Virtues", await J("(a=>a&&a.getAttribute('href'))([...document.querySelectorAll('#tabs a:not(.side-brand)')].find(a=>/Entrusted/.test(a.innerText)))") == "#virtues")

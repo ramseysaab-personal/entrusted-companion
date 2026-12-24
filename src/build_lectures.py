@@ -32,12 +32,18 @@ VN = {int(r[0]) for r in T["Virtues"][1:] if r and r[0].strip().isdigit()}
 DN = {r[1] for r in T["The Forty Diseases"][1:] if len(r) > 1 and re.match(r"D\d\d$", r[1])}
 clean = lambda s: re.sub(r"[ \t]+", " ", str(s or "")).strip()
 semi = lambda s: [clean(x) for x in str(s or "").split(";") if x.strip()]
-MOD = {"Faith": "faith", "Great Thinkers": "thinkers", "Health": "health", "Other": "other"}
+MOD = {"Faith": "faith", "Great Thinkers": "thinkers", "Mind": "thinkers", "Health": "health", "Body": "health", "Other": "other"}   # Dec 24 2026: the tabs read Mind and Body; the sheet may say either
 KIND = {"YouTube video": "yt", "Website": "site", "Web article": "article", "E-book": "ebook", "PDF document": "pdf",
         # kinds the feed can name and filter by, for rows added later (Ramsey, Dec 23 2026: "a reel, a podcast, a document")
-        "YouTube playlist": "feed", "Podcast show": "feed", "Social video": "reel", "Social post": "post", "YouTube Short": "yt", "Podcast": "podcast", "Podcast episode": "podcast", "Reel": "reel", "Short video": "reel", "Document": "doc"}
+        "YouTube playlist": "feed", "Podcast show": "feed", "Social video": "reel", "Social post": "post", "YouTube Short": "yt", "Podcast": "podcast", "Podcast episode": "podcast", "Reel": "reel", "Short video": "reel", "Document": "doc",
+        "Literary text": "article"}   # Astra, Dec 24 2026: a poem or a letter on its publisher's page; it opens there, like any article
 # who a talk is first for (Dec 23 2026: "filtered out by religion… universal be the general"). Never Sunni or Shia: the lists name no tradition.
 AUD = {"muslim": "muslim", "christian": "christian", "jewish": "jewish", "universal": "all", "general": "all", "": "all"}
+def aud_of(v):
+    """Who a talk is first for. The first 150 rows say Muslim, Christian, Jewish or Universal; Astra's rows of Dec 24 2026 describe
+    the readers instead ("Universal; adults and older teens", "Adults; facilitated discussion"): those are for everyone unless a faith is named first."""
+    v = clean(v).lower(); head = v.split(";")[0].strip()
+    return AUD[head] if head in AUD else next((AUD[k] for k in ("muslim", "christian", "jewish") if head.startswith(k)), "all")
 BANNED = re.compile(re.search(r'BANNED = re\.compile\(r"(.+)"\)', open(os.path.join(HERE, "build_kb.py"), encoding="utf-8").read()).group(1))
 num = lambda s: int(float(s)) if re.match(r"^\d+(\.\d+)?$", str(s or "").strip()) else 0
 web = lambda u: u if re.match(r"^https://[^\s\"<>]+$", u) else ""
@@ -99,7 +105,7 @@ for i, r in enumerate(rs):
     if kind == "yt":
         hms = [int(float(x)) for x in r["Exact duration (hh:mm:ss)"].split(":")] if r["Exact duration (hh:mm:ss)"].strip() else [0, 0, 0]
         secs = num(r["Duration seconds"]) or hms[0] * 3600 + hms[1] * 60 + hms[2]   # 0 when the sheet has not measured it yet
-    x = {"id": L, "n": len(out) + 1, "kind": kind, "title": title, "by": semi(r["Author / speaker / creator"]), "mod": MOD[r["Module"]], "cat": clean(r["Category"]), "sub": clean(r.get("Subcategory", "")) or clean(r["Category"]), "aud": AUD[clean(r.get("Audience", "")).lower()], "short": r["Resource type"] == "YouTube Short" or native == "YouTube Short", "plat": plat, "native": native, "ed": ed, "day": int(day.group(1)) if day else None, "format": clean(r["Format"]),
+    x = {"id": L, "n": len(out) + 1, "kind": kind, "title": title, "by": semi(r["Author / speaker / creator"]), "mod": MOD[r["Module"]], "cat": clean(r["Category"]), "sub": clean(r.get("Subcategory", "")) or clean(r["Category"]), "aud": aud_of(r.get("Audience", "")), "short": r["Resource type"] == "YouTube Short" or native == "YouTube Short", "plat": plat, "native": native, "ed": ed, "day": int(day.group(1)) if day else None, "format": clean(r["Format"]),
          "tags": [t for t in semi(r["Topic tags"]) if t != native and t != r["Resource type"]], "when": clean(r["When to choose"]), "sum": clean(r["Resource summary"]), "link": clean(r["Entrusted Living connection"]),
          "virtues": vs, "diseases": ds, "chambers": ch, "quran": refs, "practice": clean(r["Reflection / practice"]), "r5": semi(r["5Rs tags"]),
          "vid": vid if kind == "yt" else "", "t": t, "secs": secs, "views": num(r["YouTube views"]),
@@ -108,6 +114,7 @@ for i, r in enumerate(rs):
     if kind != "yt":
         if feed: x["feed"] = feed
         f = web(clean(r["File URL"])); x.update({"url": url, "file": f if f != url else "", "fmt": clean(r["File format"]), "pages": num(r["Page count"]), "mins": num(r["Estimated reading minutes"]), "use": clean(r["Embedding / use status"])})
+    if clean(r.get("Follow notification policy", "")).lower() == "off": x["nf"] = 0   # never announced to followers (Follow schema, Dec 24 2026)
     out.append(x)
 vids = [x["vid"] for x in out if x["vid"]]
 assert len({x["id"] for x in out}) == len(out) and len(set(vids)) == len(vids)
@@ -170,6 +177,37 @@ if PE and PE[0]:
         if yes(r.get("Spotlight")): e["spot"] = True
         prayers.append(e)
     assert len({e["id"] for e in prayers}) == len(prayers), "two rows of Prayer Entries share an Entry ID"
+# ---- live streams: the sheet's tab "Live Streams" (Dec 24 2026). Each active row is a talk with a schedule (its "live"), listed in its tab.
+# A YouTube video plays inside the app; a channel's live address with its channel ID plays whatever that channel is streaming; anything else opens on its site.
+live = []
+DOW = {"sunday": 0, "monday": 1, "tuesday": 2, "wednesday": 3, "thursday": 4, "friday": 5, "saturday": 6}
+def hhmm(v):
+    if hasattr(v, "hour"): return f"{v.hour:02d}:{v.minute:02d}"
+    s = clean(v)
+    if re.fullmatch(r"0?\.\d+", s): t = round(float(s) * 1440); return f"{t // 60:02d}:{t % 60:02d}"
+    m = re.match(r"(\d{1,2}):(\d{2})(?::\d{2})?\s*(am|pm)?$", s, re.I)
+    if not m: return ""
+    h = int(m.group(1)) % 12 + (12 if (m.group(3) or "").lower() == "pm" else 0) if m.group(3) else int(m.group(1))
+    return f"{h:02d}:{m.group(2)}" if h < 24 else ""
+LS = T.get("Live Streams") or [[]]; _lh = [clean(x) for x in LS[0]]
+for r in [{_lh[i]: (row[i] if i < len(row) else "") for i in range(len(_lh)) if _lh[i]} for row in LS[1:] if row and clean(row[0])]:
+    sid = clean(r.get("Stream ID", ""))
+    if not re.match(r"LS\d{3}$", sid) or not yes(r.get("Active")): continue
+    url = web(clean(r.get("Link", ""))); title = clean(r.get("Title", "")); mod = MOD.get(clean(r.get("Category tab", "")) or "Faith"); st = hhmm(r.get("Start time", "")); tz = clean(r.get("Time zone", "")) or "America/Detroit"
+    weekly = not clean(r.get("Schedule", "")).lower().startswith("one"); dow = DOW.get(clean(r.get("Day of week", "")).lower()); date = clean(r.get("Date (one-time)", ""))[:10]
+    if not (url and title and mod and st and (dow is not None if weekly else re.fullmatch(r"\d{4}-\d{2}-\d{2}", date))): print(f"  left out: {sid} (a live stream needs a link, a title, a tab, a start time, and a day or a date)"); continue
+    yv = re.search(r"(?:youtu\.be/|[?&]v=|/live/|/embed/)([A-Za-z0-9_-]{11})(?:[?&#/]|$)", url); ch = re.search(r"youtube\.com/channel/(UC[A-Za-z0-9_-]{22})", url)
+    try: mins = max(10, min(600, int(float(clean(r.get("Duration (minutes)", "")) or 60))))
+    except ValueError: mins = 60
+    h, m = int(st[:2]), st[3:]; clock = f"{h % 12 or 12}:{m} {'AM' if h < 12 else 'PM'}"; city = tz.split("/")[-1].replace("_", " ")
+    when = (f"Live every {clean(r.get('Day of week'))} at {clock}" if weekly else f"Live on {date} at {clock}") + f" ({city} time)"
+    lv = {"sched": "weekly" if weekly else "once", "dow": dow if weekly else None, "date": "" if weekly else date, "start": st, "mins": mins, "tz": tz, "ch": ch.group(1) if ch and not yv else "", "center": clean(r.get("Mosque or center ID", "")), "cname": clean(r.get("Mosque or center name", ""))}
+    live.append({"id": sid, "n": 9000 + len(live), "kind": "yt" if yv else "site", "title": title, "by": semi(r.get("Speaker or host", "")), "mod": mod, "cat": "Live", "sub": "Live streams", "aud": aud_of(r.get("Audience", "")),
+                 "short": False, "plat": "YouTube" if (yv or ch) else "Web", "native": "Live stream", "ed": False, "day": None, "format": "Live stream", "tags": ["live"], "when": when, "sum": clean(r.get("Notes", "")), "link": "",
+                 "virtues": [], "diseases": [], "chambers": [], "quran": [], "practice": "", "r5": [], "vid": yv.group(1) if yv else "", "t": 0, "secs": 0, "views": 0, "pub": lv["cname"], "src": "", "url": "" if yv else url, "fmt": "",
+                 "lang": "", "note": "", "basis": "", "review": "", "checked": "", "nf": 0, "live": lv, "cr": [c for c in semi(r.get("Creator IDs", "")) if re.match(r"C\d{3}$", c)]})
+out += live
+if live: print(f"{len(live)} live streams")
 data = {"about": "From the master sheet's tab 'Lectures to Learn', word for word (src/build_lectures.py).", "checked": max((x["checked"] for x in out), default=""), "list": out, "suggest": suggest, "prayers": prayers}
 P = os.path.join(ROOT, "public/data/lectures.json")
 json.dump(data, open(P, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

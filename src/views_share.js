@@ -25,7 +25,7 @@ function shareFor(r) {
     return { title: `${d.en} · ${d.ar}`, text: `${d.en} (${d.ar}): ${clip(d.care.meaning, 220)}\n\nA lesson from the Forty Diseases of the Heart: a mirror for my own choices, not a verdict on anyone. From the Entrusted Companion App.`, url: shareLink(r), label: `Lesson: ${d.en}` };
   }
   if (r === "sound-heart") return { title: "The Sound Heart · Qalb salīm", text: "The Sound Heart: forty virtues to form the heart, forty diseases of the heart to heal, one heart being formed before God (Qur’an 26:88–89).\n\nFrom the Entrusted Companion App.", url: shareLink(r), label: "The Sound Heart" };
-  if (r === "diseases") return { title: "The Forty Diseases of the Heart", text: "The Forty Diseases of the Heart: forty lessons in five families, each the mirror of a family of virtues. An honest look at what draws me away from God, and a way to return.\n\nFrom the Entrusted Companion App.", url: shareLink(r), label: "The Forty Diseases of the Heart" };
+  if (r === "diseases") return { title: "The Forty Diseases of the Heart", text: "The Forty Diseases of the Heart: forty lessons in five collections, each the mirror of a collection of virtues. An honest look at what draws me away from God, and a way to return.\n\nFrom the Entrusted Companion App.", url: shareLink(r), label: "The Forty Diseases of the Heart" };
   if (r.startsWith("truth-")) {
     const n = +r.slice(6), t = TRUTHS.find(x => +x.number === n); if (!t) return null;
     return { title: `Truth ${n}: ${t.title}`, text: `${t.title}. ${t.subtitle}\n\nTruth ${n} of the Seven Truths of Entrusted Living, from the Entrusted Companion App.`, url: shareLink(r), label: `Truth ${n}: ${t.title}` };

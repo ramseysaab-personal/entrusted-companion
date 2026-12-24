@@ -76,7 +76,7 @@ http.createServer((req, res) => {
     if (req.method === "GET" && req.url.startsWith("/oembed")) { const v = (decodeURIComponent(req.url).match(/v=([A-Za-z0-9_-]{11})/) || [])[1]; if (!v || v === "notfound000") { res.statusCode = 404; return res.end("{}"); } return res.end(JSON.stringify({ title: "The stand-in’s title for " + v, author_name: "Stand-in Channel" })); }
     if (req.url === "/_ai") return res.end(JSON.stringify(asked));
     if (req.url === "/_rooms") return res.end(JSON.stringify(rooms)); /* the max_tokens of each question, in order */
-    if (req.method === "POST" && req.url === "/v1/messages") { let j = {}; try { j = JSON.parse(b); } catch (e) {} const last = j.messages && j.messages[j.messages.length - 1], q = typeof (last && last.content) === "string" ? last.content : JSON.stringify(last && last.content); asked.push(q.slice(0, 40000));
+    if (req.method === "POST" && req.url === "/v1/messages") { let j = {}; try { j = JSON.parse(b); } catch (e) {} const last = j.messages && j.messages[j.messages.length - 1], q = typeof (last && last.content) === "string" ? last.content : JSON.stringify(last && last.content); asked.push(q.length > 80000 ? q.slice(0, 40000) + " … " + q.slice(-40000) : q); /* the beginning and the end: what is said about the person comes late in a long prompt */
       const doc = (q.match(/THE OPENING OF THE DOCUMENT:\n"""\n([\s\S]*?)\n"""/) || [])[1];
       const text = doc !== undefined
         ? JSON.stringify({ sum: "It covers: " + doc.replace(/\s+/g, " ").slice(0, 70), link: "It could help a person care for what was entrusted to them.", virtues: [4, 23], diseases: ["D01"], chambers: ["CH1"], quran: ["13:28"], practice: "Take one short walk and give thanks.", mod: "health" })

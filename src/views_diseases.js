@@ -187,7 +187,6 @@ function viewDiseases() {
   if (!DIS) { disLoad(); return `${VIRT_SEG("diseases")}<p class="muted dots">Opening the Forty Diseases of the Heart</p>`; }
   const seen = dSeen(), dl = S.profile.dlast, last = dl && disById(dl.id), cur = last || DIS.list[0], after = last ? DIS.list.find(d => d.no === last.no + 1) : null;
   return `${VIRT_SEG("diseases")}
-  <p class="muted">${esc(DIS.sub)}. Forty lessons in five families, each the mirror of a family of virtues. Every lesson names the virtues that heal it, a way to bring it into prayer, and one faithful response at a time. Open any of them when a moment calls for it: a mirror, not a verdict.</p>
   <section class="card fcol" id="d-recent" style="gap:6px">
     <a href="#disease-${cur.id}" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit">
     <p class="kick">${last ? "Your most recent lesson" : "Begin here"} · ${cur.no} of 40</p>
@@ -195,12 +194,12 @@ function viewDiseases() {
     <p class="serif" style="font-size:19px;line-height:1.3;color:var(--ink)">${esc(cur.care.meaning)}</p>
     <span class="btn" style="margin-top:6px">${last ? "Return to this lesson" : "Open the first lesson"}</span></a>
     ${after ? `<a class="vref" href="#disease-${after.id}" style="align-self:center;margin-top:6px;white-space:normal;text-align:center">Next · ${after.no} · ${esc(after.en)}</a>` : ""}</section>
-  <section class="card fcol" id="d-before" style="gap:10px"><p class="kick">Before the forty</p>
-    <div class="reading fcol" style="gap:10px">${DIS.before.map(p => `<p>${rich(p)}</p>`).join("")}</div>
+  <section class="card fcol" id="d-before" style="gap:10px">
+    <details class="dmore" id="d-understand"><summary>Understanding the Forty Diseases of the Heart ${svg("chev", 14)}</summary><div class="reading fcol" style="gap:10px;margin-top:8px"><p>${esc(DIS.sub)}. Forty lessons in five collections, each the mirror of a collection of virtues. Every lesson names the virtues that heal it, a way to bring it into prayer, and one faithful response at a time. Open any of them when a moment calls for it: a mirror, not a verdict.</p>${DIS.before.map(p => `<p>${rich(p)}</p>`).join("")}</div></details>
     <details class="dmore" id="d-heals"><summary>How the heart heals ${svg("chev", 14)}</summary><div class="reading fcol" style="gap:10px;margin-top:8px">${DIS.heals.map(p => `<p>${rich(p)}</p>`).join("")}</div></details>
     <details class="dmore" id="d-how"><summary>How to read a lesson ${svg("chev", 14)}</summary><div class="reading fcol" style="gap:8px;margin-top:8px">${DIS.how.map(p => `<p>${rich(p)}</p>`).join("")}</div></details></section>
   ${soundCard("diseases")}
-  ${DIS.families.map(f => `<section class="card dfam" id="d-fam-${f.n}"><p class="kick">Family ${f.n} · mirrors ${esc(f.mirror)}</p><h2 style="margin:2px 0 4px">${esc(f.name)}</h2>
+  ${DIS.families.map(f => `<section class="card dfam" id="d-fam-${f.n}"><p class="kick">Collection ${f.n} · mirrors ${esc(f.mirror)}</p><h2 style="margin:2px 0 4px">${esc(f.name)}</h2>
     <p class="muted" style="margin-bottom:8px">${f.intro.map(rich).join(" ")}</p>
     ${f.ids.map(disById).map(d => `<a class="day${seen[d.id] ? " seen" : ""}" href="#disease-${d.id}" style="border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px">
       <span class="n">${seen[d.id] ? svg("check", 16, 2.4) : d.no}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(d.en)}</span><span class="muted small">${esc(d.ar)}</span></span>${svg("chev", 18)}</a>`).join("")}</section>`).join("")}

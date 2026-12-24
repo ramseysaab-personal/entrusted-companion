@@ -135,7 +135,7 @@ function fRow(e, key, manual, i, n) {
    the saved for later lists by type. So Talks on Health, and the book, Qur'an study guide are all separated") */
 function fMarkType(m) {
   const r = String(m.r || "");
-  if (m.kind === "lectures") { const l = typeof lecById === "function" ? lecById(r.replace(/^lecture-/, "")) : null; if (!l) return [20, "Talks"]; if (l.mine) return [25, "Talks I added"]; const i = LEC_MODS.findIndex(x => x[0] === l.mod); return [20 + Math.max(0, i), ["Talks on Faith", "Talks from Great Thinkers", "Talks on Health", "Other talks"][Math.max(0, i)]]; }
+  if (m.kind === "lectures") { const l = typeof lecById === "function" ? lecById(r.replace(/^lecture-/, "")) : null; if (!l) return [20, "Talks"]; if (l.mine) return [25, "Talks I added"]; const i = LEC_MODS.findIndex(x => x[0] === l.mod); return [20 + Math.max(0, i), ["Talks on Faith", "Talks for the Mind", "Talks for the Body", "Other talks"][Math.max(0, i)]]; }
   if (/^study-/.test(r)) return [10, "Qur’an study guides"];
   if (/^surah-/.test(r)) return [11, "Surahs to read and listen to"];
   if (m.kind === "quran") return [12, "Qur’an"];

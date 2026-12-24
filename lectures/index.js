@@ -241,6 +241,7 @@ export async function mountLectures({ app, admin, q, requireUser, env, ai, devAu
       const now = typeof isAdmin === "function" && isAdmin(req.user), st = now ? "approved" : "pending";
       await q(`INSERT INTO app_lectures (id, user_id, data, mod, status, decided_at) VALUES ($1, $2, $3, $4, $5, CASE WHEN $5 = 'approved' THEN now() ELSE NULL END)
                ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, mod = EXCLUDED.mod, status = EXCLUDED.status, decided_at = EXCLUDED.decided_at`, [L.id, req.user.id, JSON.stringify(L), L.mod, st]);
+      if (st === "approved" && app.locals.followPublish) await app.locals.followPublish({ id: L.id, data: L }); /* tells those who follow someone credited on it, once */
       res.json({ ok: true, status: st });
     } catch (e) { next(e); }
   });
@@ -340,6 +341,7 @@ export async function mountLectures({ app, admin, q, requireUser, env, ai, devAu
       if (MODS.has(b.mod)) { mod = b.mod; data = { ...data, mod }; }
       if (["approved", "declined", "pending"].includes(b.status)) status = b.status;
       await q(`UPDATE app_lectures SET data = $2, mod = $3, status = $4, decided_at = CASE WHEN $4 = 'pending' THEN NULL ELSE now() END WHERE id = $1`, [String(req.params.id), JSON.stringify(data), mod, status]);
+      if (status === "approved" && rows[0].status !== "approved" && app.locals.followPublish) await app.locals.followPublish({ id: String(req.params.id), data });
       res.json({ ok: true, status, mod });
     } catch (e) { next(e); }
   });

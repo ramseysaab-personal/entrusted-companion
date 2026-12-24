@@ -27,7 +27,7 @@ function trkRoute(r) {
   if (r === "truths") return ["truth", "truths", "Seven Truths (the list)"];
   if (r === "truths-listen") return ["truth", "truths-listen", "Seven Truths and Declaration (the recording’s page)"];
   if ((m = r.match(/^lecture-(.+)$/)) && !/^(add|edit-)/.test(m[1])) { const l = typeof lecById === "function" ? lecById(m[1]) : null; return ["screen", "lecture:" + m[1], "Talk · " + (l ? l.title : m[1])]; }
-  if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) return ["screen", r, { lectures: "Talks · Faith (the list)", "lectures-thinkers": "Talks · Great Thinkers (the list)", "lectures-health": "Talks · Health (the list)", "lectures-other": "Talks · Other (the list)", "lectures-my": "My Talks" }[r]];
+  if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) return ["screen", r, { lectures: "Talks · Faith (the list)", "lectures-thinkers": "Talks · Mind (the list)", "lectures-health": "Talks · Body (the list)", "lectures-other": "Talks · Other (the list)", "lectures-my": "My Talks" }[r]];
   if ((m = r.match(/^pl-(s[\d-]+)$/))) { const it = typeof listenItem === "function" ? listenItem(m[1]) : null; return ["prayer", r, "A surah to return to · " + (it ? it.short : m[1])]; }
   if (r === "pl-closing") return ["prayer", "pl-closing", "Entrusted Closing Prayer (its page)"];
   if (r === "reminders") return ["screen", "reminders", "Reminders"];

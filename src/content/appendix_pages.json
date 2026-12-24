@@ -525,13 +525,13 @@
    "title": "The Forty Diseases of the Heart",
    "pic": "The Forty Diseases of the Heart",
    "go": "diseases",
-   "sum": "Forty harmful patterns in five families, each family the mirror of a family of virtues. A mirror, not a verdict.",
+   "sum": "Forty harmful patterns in five collections, each collection the mirror of a collection of virtues. A mirror, not a verdict.",
    "body": [
     {
      "img": "forty-diseases.webp",
      "iw": 1500,
      "ih": 1942,
-     "alt": "The Forty Diseases of the Heart on one page, in five families. The names are written out below, and each opens its lesson."
+     "alt": "The Forty Diseases of the Heart on one page, in five collections. The names are written out below, and each opens its lesson."
     },
     {
      "p": "I gathered these forty patterns as companions to the forty virtues in [Chapter 12](ch:12). The five families help me reflect on where my heart needs care; they are my arrangement, not a canonical list. The numbers organize the page and do not pair each disease with the same-numbered virtue. One virtue may answer several harmful patterns, and one pattern may call for several virtues."
@@ -545,7 +545,7 @@
      "p": "*A mirror, not a verdict. Every disease names a virtue waiting to grow.*"
     },
     {
-     "h": "Family One · mirrors God as the Foundation"
+     "h": "Collection One · mirrors God as the Foundation"
     },
     {
      "p": "**Forgetting the Foundation** · *The center forgotten, doubted, or distrusted*"
@@ -587,7 +587,7 @@
      ]
     },
     {
-     "h": "Family Two · mirrors Clear Sight and True Speech"
+     "h": "Collection Two · mirrors Clear Sight and True Speech"
     },
     {
      "p": "**Clouded Sight and False Speech** · *Seeing falsely, and speaking it*"
@@ -633,7 +633,7 @@
      ]
     },
     {
-     "h": "Family Three · mirrors Carrying the Trust"
+     "h": "Collection Three · mirrors Carrying the Trust"
     },
     {
      "p": "**Neglecting the Trust** · *The trust dropped, or claimed as mine*"
@@ -683,7 +683,7 @@
      ]
     },
     {
-     "h": "Family Four · mirrors Love Made Visible"
+     "h": "Collection Four · mirrors Love Made Visible"
     },
     {
      "p": "**Love Withheld** · *The heart closed to others*"
@@ -713,7 +713,7 @@
      ]
     },
     {
-     "h": "Family Five · mirrors Purification, Repair, and Freedom"
+     "h": "Collection Five · mirrors Purification, Repair, and Freedom"
     },
     {
      "p": "**Buried, Broken, and Bound** · *What is buried, left broken, or enslaving*"
@@ -982,7 +982,7 @@
    "title": "The Forty Entrusted Virtues",
    "pic": "The Forty Entrusted Virtues",
    "go": "virtues",
-   "sum": "Forty qualities in five families, on one page. Belief becoming character; character becoming worship.",
+   "sum": "Forty qualities in five collections, on one page. Belief becoming character; character becoming worship.",
    "body": [
     {
      "p": "I gathered forty qualities from my reading of the Qur’an and grouped them into five families: the Entrusted Virtues. This is my selection, not an official or exhaustive list of Islamic virtues. Together, they help me understand the heart I am forming before God. Patience is how it meets pressure; gratitude, how it receives; mercy, how it treats another person. Each response helps shape the same heart."
@@ -991,7 +991,7 @@
      "img": "forty-virtues.webp",
      "iw": 1500,
      "ih": 1941,
-     "alt": "The Forty Entrusted Virtues on one page, in five families. The names are written out below, and each opens its lesson."
+     "alt": "The Forty Entrusted Virtues on one page, in five collections. The names are written out below, and each opens its lesson."
     }
    ],
    "words": [
@@ -999,7 +999,7 @@
      "p": "*Belief becoming character. Character becoming worship.*"
     },
     {
-     "h": "Family One"
+     "h": "Collection One"
     },
     {
      "p": "**God as the Foundation** · *Orientation before character*"
@@ -1041,7 +1041,7 @@
      ]
     },
     {
-     "h": "Family Two"
+     "h": "Collection Two"
     },
     {
      "p": "**Clear Sight and True Speech** · *How I take in reality, and give it back*"
@@ -1087,7 +1087,7 @@
      ]
     },
     {
-     "h": "Family Three"
+     "h": "Collection Three"
     },
     {
      "p": "**Carrying the Trust** · *The character of a faithful agent*"
@@ -1137,7 +1137,7 @@
      ]
     },
     {
-     "h": "Family Four"
+     "h": "Collection Four"
     },
     {
      "p": "**Love Made Visible** · *What alignment looks like when it reaches people*"
@@ -1167,7 +1167,7 @@
      ]
     },
     {
-     "h": "Family Five"
+     "h": "Collection Five"
     },
     {
      "p": "**Purification, Repair, and Freedom** · *Cleansing, release, and the way back*"

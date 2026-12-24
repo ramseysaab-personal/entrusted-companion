@@ -10,6 +10,7 @@ import crypto from "node:crypto";
 import { mountTafsir } from "./tafsir/server.js";
 import { mountReminders } from "./reminders/index.js";
 import { mountLectures } from "./lectures/index.js";
+import { mountFollows } from "./follows/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -558,6 +559,21 @@ app.post("/api/book-list", requireUser, async (req, res, next) => {
 /* ---------------- admin ---------------- */
 const admin = express.Router();
 admin.use(requireUser, requireAdmin);
+/* --- small settings the admins keep (Dec 24 2026). The first is the team's added guidance for the Companion: Ramsey asked to "edit some
+   instructions in the admin capabilities about how we shape the responses… by default". The Companion's own rules are in the app's code
+   (RULES in src/template.html; a copy is public/data/companion_rules.txt); this text is added after them for every member, and the
+   app says so to the model: it adds to the rules and never replaces one. A signed-in member's app reads it; nobody else can. */
+await q(`CREATE TABLE IF NOT EXISTS app_settings (key text PRIMARY KEY, value text NOT NULL DEFAULT '', updated_by text, updated_at timestamptz NOT NULL DEFAULT now())`);
+const setting = async key => { const { rows } = await q(`SELECT value, updated_at FROM app_settings WHERE key = $1`, [key]); return rows[0] || { value: "", updated_at: null }; };
+app.get("/api/companion/guide", requireUser, async (req, res, next) => { try { const s = await setting("companion_guide"); res.json({ text: s.value || "" }); } catch (e) { next(e); } });
+admin.get("/companion/guide", async (req, res, next) => { try { const s = await setting("companion_guide"); res.json({ text: s.value || "", updated_at: s.updated_at }); } catch (e) { next(e); } });
+admin.post("/companion/guide", async (req, res, next) => {
+  try {
+    const text = String((req.body && req.body.text) || "").replace(/\r/g, "").trim().slice(0, 6000);
+    await q(`INSERT INTO app_settings (key, value, updated_by, updated_at) VALUES ('companion_guide', $1, $2, now()) ON CONFLICT (key) DO UPDATE SET value = $1, updated_by = $2, updated_at = now()`, [text, req.user.id]);
+    res.json({ ok: true, text });
+  } catch (e) { next(e); }
+});
 admin.get("/book-list", async (req, res, next) => {
   try { const { rows } = await q(`SELECT b.user_id, COALESCE(NULLIF(u.email, ''), b.email) AS email, COALESCE(NULLIF(u.name, ''), b.name) AS name, b.created_at FROM app_book_list b LEFT JOIN app_users u ON u.id = b.user_id ORDER BY b.created_at DESC LIMIT 5000`); res.json({ list: rows }); } catch (e) { next(e); }
 });
@@ -1420,6 +1436,7 @@ try { await mountReminders(app, { q, requireUser, env, origin: publicOrigin }); 
 /* ---------------- Lectures a member asked to share (lectures/) ----------------
    A member's own lecture stays on their profile. A copy comes to the server only when they ask to share it, and nobody
    else sees it until an admin approves it in /admin.html. See lectures/index.js. */
+try { await mountFollows({ app, admin, q, requireUser }); } catch (e) { console.error("Follows did not start:", e.message); }
 try { await mountLectures({ app, admin, q, requireUser, env, isAdmin, devAuth: DEV_AUTH, ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, limit: DAILY_AI_LIMIT, count: countUsage } }); } catch (e) { console.error("Lectures did not start:", e.message); }
 
 app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (/\.html$|platform\.js$|sw\.js$|version\.json$|manifest\.webmanifest$/.test(p)) res.set("Cache-Control", "no-cache"); } }));

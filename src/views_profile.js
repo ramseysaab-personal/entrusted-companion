@@ -31,6 +31,7 @@ function secFaith() {
   return `<div role="radiogroup" aria-label="Your faith" style="display:flex;flex-direction:column;gap:8px">${FAITHS.map(([k, l]) => optBtn("pd-faith", k, l, p.faith === k)).join("")}</div>
   ${f && f[2].length ? `<p class="fl">Which tradition?</p><div class="chips" role="radiogroup">${f[2].map(([k, l]) => tglChip("pd-branch", k, l, p.branch === k)).join("")}</div>` : ""}
   ${p.faith === "muslim" ? `<p class="fl">For questions about prayer and practice, which school do you follow?</p><div class="chips" role="radiogroup">${SCHOOLS.filter(([k]) => p.branch === "shia" ? /^jafari|unsure/.test(k) : p.branch === "sunni" ? !/^jafari/.test(k) : true).map(([k, l]) => tglChip("pd-school", k, l, p.school === k)).join("")}</div>` : ""}
+  ${!$("#onb") && f && (f[2].length || p.faith === "muslim") ? `<p class="fl">Answers on practice, rulings and teaching</p><div class="chips" role="radiogroup" id="pd-own">${tglChip("pd-own", "", "Show the main traditions", !p.own)}${tglChip("pd-own", "1", "My tradition only", !!p.own)}</div><p class="muted small" style="margin-top:4px">${p.own ? "Your Companion answers by your own tradition" + (p.faith === "muslim" ? " and school" : "") + " alone, and sets out another only when you ask." : "Where traditions differ, your Companion may set out the main positions, each with its source."}</p>` : ""}
   ${p.faith === "other" ? `<label class="fl" for="pd-faithother">Which faith?</label><input id="pd-faithother" class="fi" data-pd="faithOther" value="${esc(p.faithOther || "")}">` : ""}`;
 }
 function secPrefs() {
@@ -267,6 +268,8 @@ document.addEventListener("click", async ev => {
     case "pd-faith": { const changed = S.pd.faith !== v; S.pd.faith = v; if (changed) { S.pd.branch = ""; Object.assign(S.pd, faithDefaults(v)); } re(); break; }
     case "pd-branch": S.pd.branch = v; if (S.pd.school && (v === "shia") !== /^jafari/.test(S.pd.school) && S.pd.school !== "unsure") S.pd.school = ""; re(); break;
     case "pd-school": S.pd.school = v; re(); break;
+    case "pd-own": S.pd.own = !!v; re(); break;
+    case "ci-save": { const t = String(($("#ci-text") || {}).value || "").replace(/\r/g, "").trim().slice(0, 1500); await Store.putProfile({ persona: { ...persona(), instr: t, v: 1 } }); applyPersona(); toast(t ? "Saved. Your Companion will follow this from your next message." : "Cleared."); render(); break; }
     case "pd-lead": S.pd.lead = v; re(); break;
     case "pd-inc": { const inc = { ...(S.pd.include || {}) }; if (v === "wisdom" && inc.wisdom == null) inc.wisdom = !!(inc.psych || inc.thinkers || inc.quotes); inc[v] = !inc[v]; S.pd.include = inc; re(); break; }
     case "pd-length": S.pd.length = v; re(); break;

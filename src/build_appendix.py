@@ -161,15 +161,15 @@ page(id="performance", sec="visuals", frm=A, title="Performance Living Compared 
 # so each name opens its lesson by the lesson's place in the reading order, which the picture and the app share.
 DIS = json.load(open(HERE + "/../public/data/diseases.json", encoding="utf-8"))
 DID = {d["no"]: d["id"] for d in DIS["list"]}
-PIC_D = [("Family One · mirrors God as the Foundation", "Forgetting the Foundation", "The center forgotten, doubted, or distrusted",
+PIC_D = [("Collection One · mirrors God as the Foundation", "Forgetting the Foundation", "The center forgotten, doubted, or distrusted",
           ["Heedlessness|Ghaflah", "The Divided Heart|Maraḍ al-Qalb", "Fear of Poverty|Khawf al-Faqr", "Ingratitude|Kufrān al-Niʿmah", "Relying on Other than God|Al-Khawf wa-l-Rajāʾ min Ghayr Allāh", "Displeasure with God’s Decree|Al-Sukhṭ bi-l-Qaḍāʾ", "Despair of God’s Mercy|Qunūṭ", "Self-Delusion|Ghurūr"]),
-         ("Family Two · mirrors Clear Sight and True Speech", "Clouded Sight and False Speech", "Seeing falsely, and speaking it",
+         ("Collection Two · mirrors Clear Sight and True Speech", "Clouded Sight and False Speech", "Seeing falsely, and speaking it",
           ["Self-Satisfaction|Al-Riḍā ʿan al-Nafs", "Wantonness and Excess|Baṭar · Isrāf", "Dwelling on the Forbidden|Al-Khawḍ fīmā lā Yaʿnī", "Fraud and Deception|Ghishsh", "Iniquity and Injustice|Baghy · Ẓulm", "Showing Off|Riyāʾ", "Seeking Reputation|Sumʿah", "Suspicion|Sūʾ al-Ẓann", "Two Faces|Nifāq"]),
-         ("Family Three · mirrors Carrying the Trust", "Neglecting the Trust", "The trust dropped, or claimed as mine",
+         ("Collection Three · mirrors Carrying the Trust", "Neglecting the Trust", "The trust dropped, or claimed as mine",
           ["Following Whim|Ittibāʿ al-Hawā", "Betrayal of a Trust|Khiyānah", "Arrogance and Boasting|Kibr · Fakhr", "Vanity|ʿUjb", "False Hope|Ṭūl al-Amal", "Dread of Blame|Karāhat al-Dhamm", "Timidity That Silences Truth|Al-Ḥayāʾ al-Madhmūm", "Racism and Tribal Pride|ʿAṣabiyyah", "Laziness|Kasal", "Haste|ʿAjalah"]),
-         ("Family Four · mirrors Love Made Visible", "Love Withheld", "The heart closed to others",
+         ("Collection Four · mirrors Love Made Visible", "Love Withheld", "The heart closed to others",
           ["Miserliness|Bukhl", "Hatred|Bughḍ", "Hardness of Heart|Qaswat al-Qalb", "Envy|Ḥasad", "Mockery|Sukhriyyah"]),
-         ("Family Five · mirrors Purification, Repair, and Freedom", "Buried, Broken, and Bound", "What is buried, left broken, or enslaving",
+         ("Collection Five · mirrors Purification, Repair, and Freedom", "Buried, Broken, and Bound", "What is buried, left broken, or enslaving",
           ["Love of the World|Ḥubb al-Dunyā", "Shamelessness|Qillat al-Ḥayāʾ", "Covetousness|Ṭamaʿ", "Anger|Ghaḍab", "Running from Death|Karāhat al-Mawt", "Rancor and Grudges|Ḥiqd", "Backbiting and Talebearing|Ghībah · Namīmah", "Enslaving Appetites|Shahwat al-Baṭn wa-l-Farj"])]
 dw = [{"p": "*A mirror, not a verdict. Every disease names a virtue waiting to grow.*"}]; k = 0
 for kick, name, tag, items in PIC_D:
@@ -179,8 +179,8 @@ for kick, name, tag, items in PIC_D:
     dw.append({"pairs": prs})
 assert k == 40 and [len(x[3]) for x in PIC_D] == [len(f["ids"]) for f in DIS["families"]] and [x[1] for x in PIC_D] == [f["name"] for f in DIS["families"]]
 page(id="forty-diseases", sec="visuals", frm=A, title="The Forty Diseases of the Heart", pic="The Forty Diseases of the Heart", go="diseases",
-     sum="Forty harmful patterns in five families, each family the mirror of a family of virtues. A mirror, not a verdict.",
-     body=[IMG("forty-diseases", 1500, 1942, "The Forty Diseases of the Heart on one page, in five families. The names are written out below, and each opens its lesson.")] + paras(fd + 1, wp), words=dw)
+     sum="Forty harmful patterns in five collections, each collection the mirror of a collection of virtues. A mirror, not a verdict.",
+     body=[IMG("forty-diseases", 1500, 1942, "The Forty Diseases of the Heart on one page, in five collections. The names are written out below, and each opens its lesson.")] + paras(fd + 1, wp), words=dw)
 
 pd = paras(wp + 1, pl); assert "table" in pd[0] and len(pd[0]["table"]["rows"]) == 5 and "p" in pd[1], pd
 page(id="pull-disease", sec="visuals", frm=A, title="When a Pull Becomes a Disease", pic="", go="diseases",
@@ -219,12 +219,12 @@ TAG_V = {"God as the Foundation": "Orientation before character", "Clear Sight a
          "Love Made Visible": "What alignment looks like when it reaches people", "Purification, Repair, and Freedom": "Cleansing, release, and the way back"}
 vw = [{"p": "*Belief becoming character. Character becoming worship.*"}]
 for i, fam in enumerate(dict.fromkeys(l["family"] for l in LS)):
-    vw += [{"h": "Family " + ["One", "Two", "Three", "Four", "Five"][i]}, {"p": f"**{fam}** · *{TAG_V[fam]}*"},
+    vw += [{"h": "Collection " + ["One", "Two", "Three", "Four", "Five"][i]}, {"p": f"**{fam}** · *{TAG_V[fam]}*"},
            {"pairs": [[f"[{l['n']} · {l['en']}](go:virtue-{l['n']})", l["ar"]] for l in LS if l["family"] == fam]}]
 c12 = sent("I gathered forty qualities from my reading of the Qur’an")
 page(id="forty-virtues", sec="visuals", frm="Chapter 12 · The Test Forms Character", ch=12, title="The Forty Entrusted Virtues", pic="The Forty Entrusted Virtues", go="virtues",
-     sum="Forty qualities in five families, on one page. Belief becoming character; character becoming worship.",
-     body=c12 + [IMG("forty-virtues", 1500, 1941, "The Forty Entrusted Virtues on one page, in five families. The names are written out below, and each opens its lesson.")],
+     sum="Forty qualities in five collections, on one page. Belief becoming character; character becoming worship.",
+     body=c12 + [IMG("forty-virtues", 1500, 1941, "The Forty Entrusted Virtues on one page, in five collections. The names are written out below, and each opens its lesson.")],
      words=vw)
 
 page(id="pattern", sec="visuals", frm="Chapter 24 · The Heart Needs Alignment", ch=24, title="The Pattern Beneath My Performance", pic="The Pattern Beneath My Performance",
