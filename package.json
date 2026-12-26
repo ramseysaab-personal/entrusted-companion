@@ -15,7 +15,8 @@
     "test:reminders": "node --test test/reminders/core.test.mjs",
     "test:talks": "node --test test/talks/read.test.mjs test/talks/feeds.test.mjs",
     "test:follows": "node --test test/follows/core.test.mjs",
-    "test:community": "node --test test/community/core.test.mjs"
+    "test:community": "node --test test/community/core.test.mjs",
+    "test:engage": "node --test test/engage/core.test.mjs"
   },
   "dependencies": {
     "@clerk/express": "^2.1.105",

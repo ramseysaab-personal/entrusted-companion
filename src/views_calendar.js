@@ -111,7 +111,7 @@ function viewOccasion(id) {
   const rules = e.rules.map(r => CAL.rule[r]).filter(r => r && ruleShown(r, mine)), prs = typeof prayItems === "function" ? e.pray.map(k => prayItems().find(y => y.key === k)).filter(p => p && !p.off && (p.acc !== "explicit_only" || srcAdmin()) && prListed(p, mine)) : [];
   const talks = typeof lecById === "function" && typeof LEC !== "undefined" && LEC ? [...new Set(e.talks.concat(e.more))].map(lecById).filter(l => l && !l.off && srcShown(l, mine)) : [];
   const vs = e.v.map(n => VIRT.find(v => v.n === n)).filter(Boolean), ds = typeof disById === "function" && typeof DIS !== "undefined" && DIS ? e.d.map(disById).filter(Boolean) : [];
-  const evs = typeof evForOcc === "function" ? evForOcc(id) : "", part = (h, t, idn) => (t ? `<section class="card fcol" id="${idn}"><p class="kick">${h}</p>${String(t).split(/\n+/).map(p => `<p>${esc(p)}</p>`).join("")}</section>` : "");
+  const evs = (typeof evForOcc === "function" ? evForOcc(id) : "") + (typeof svcOccBlock === "function" ? svcOccBlock(id) : ""), part = (h, t, idn) => (t ? `<section class="card fcol" id="${idn}"><p class="kick">${h}</p>${String(t).split(/\n+/).map(p => `<p>${esc(p)}</p>`).join("")}</section>` : "");
   const spot = typeof EVS !== "undefined" && EVS.spot === id;
   return `<div class="studyp fcol" style="gap:14px"><article class="card fcol" id="occ-head" style="gap:8px"><p class="kick">${esc([OCC_TYPE[e.type] || "", OCC_TR[e.tr] || ""].filter(Boolean).join(" · "))}</p><h2 style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(e.t)}</h2>
     <p class="muted">${esc(e.hij)}</p>
@@ -133,13 +133,13 @@ function viewOccasion(id) {
   ${vs.length || ds.length ? `<section class="card fcol" id="occ-vd"><p class="kick">Virtues it brings to mind</p><div class="chips">${vs.map(v => `<a class="chip" href="#virtue-${v.n}">${esc(v.en)}</a>`).join("")}${ds.map(d => `<a class="chip out" href="#disease-${d.id}">${esc(d.en)}</a>`).join("")}</div></section>` : ""}
   ${typeof hadBlock === "function" ? hadBlock("event", id, "Hadith on this occasion, in Sunni and Shia sources") : ""}
   ${e.rel.length ? `<section class="card fcol" id="occ-rel" style="gap:8px"><p class="kick">Related occasions</p>${e.rel.map(occGet).filter(o => o && occShown(o, mine)).slice(0, 6).map(o => occRow(o)).join("")}</section>` : ""}
-  ${e.src.length ? `<section class="card fcol" id="occ-src" style="gap:4px"><p class="kick">Where this comes from</p>${e.src.map((u, i) => `<a class="vref small" href="${esc(u)}" target="_blank" rel="noopener">${i === 0 ? "The basis for the date or the text: " : ""}${esc(occHost(u))}${occSrcTag(u) ? " · " + occSrcTag(u) : ""} ↗</a>`).join("")}</section>` : ""}
+  ${e.src.length ? `<section class="card fcol" id="occ-src" style="gap:4px"><p class="kick">Where this comes from</p>${e.src.map((u, i) => `<a class="vref wrapok small" href="${esc(u)}" target="_blank" rel="noopener">${i === 0 ? "The basis for the date or the text: " : ""}${esc(occHost(u))}${occSrcTag(u) ? " · " + occSrcTag(u) : ""} ↗</a>`).join("")}</section>` : ""}
   <p class="note" style="text-align:left">Compiled for the Entrusted team and still being reviewed. History, a narrated practice, a jurist’s guidance and a local custom are different things, and each is named as what it is.</p></div>`;
 }
 /* an occasion's people page, and the reverse: the occasions a person, a prayer or a talk belongs to */
 function occForFigure(id) { if (!CAL) { calLoad(); return ""; } const es = CAL.events.filter(e => e.figs.includes(id) && occShown(e, { fig: id })); return es.length ? `<section class="card fcol" id="fig-occ" style="gap:8px"><p class="kick">Occasions · ${es.length}</p>${es.slice(0, 8).map(e => occRow(e)).join("")}</section>` : ""; }
 document.addEventListener("click", async ev => {
-  const b = ev.target.closest && ev.target.closest("[data-act^='occ-'],[data-act^='cal-']"); if (!b) return; const a = b.dataset.act;
+  const b = ev.target.closest && ev.target.closest("[data-act^='occ-'],[data-act^='cal-']"); if (!b) return; const a = b.dataset.act; if (a === "occ-addev") return; /* the link to the event form: views_events.js notes the occasion, and the link must still open */
   if (a === "cal-auth-open") { OCC.authOpen = 1; setTimeout(() => { const el = document.getElementById("cal-authcard"); if (el) el.scrollIntoView({ block: "center" }); }, 400); return; }
   ev.preventDefault();
   if (a === "cal-auth") { await Store.putProfile({ calauth: b.dataset.k === "IMAM_DET" ? "IMAM_DET" : "" }); toast("Dates now follow " + ((CAL.auth[calAuth()] || {}).short || "") + "."); }

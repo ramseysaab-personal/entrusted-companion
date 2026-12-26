@@ -44,7 +44,7 @@ async def run(b, name, vp):
     async def go(h, w=1300): await P[0].evaluate(f"location.hash='{h}'"); await P[0].wait_for_timeout(w)
     async def tap(sel, w=900): await P[0].click(sel); await P[0].wait_for_timeout(w)
     async def shot(n): await P[0].screenshot(path=f"shots/x_{n}_{name}.png")
-    async def wide(where): check(name, f"no sideways scroll on {where}", not await J("document.documentElement.scrollWidth>innerWidth+1"))
+    async def wide(where): check(name, f"no sideways scroll on {where}", not await J("document.documentElement.scrollWidth>innerWidth+1"), await J("[...document.querySelectorAll('#view *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,5).map(e=>e.tagName+'#'+e.id+'.'+e.className+' '+Math.round(e.getBoundingClientRect().right)+' '+(e.innerText||'').slice(0,40))"))
     n = [0]
     async def reload(h): n[0] += 1; await P[0].goto(B + f"/?r62={n[0]}#{h}"); await P[0].wait_for_timeout(4500)
     Q = lambda s: f"(e=>e?e.innerText.replace(/\\n+/g,' / '):'')(document.querySelector('{s}'))"
@@ -52,7 +52,7 @@ async def run(b, name, vp):
 
     # ---- A. four tabs
     await reload("community"); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+(a.getAttribute('aria-current')?'*':''))")
-    check(name, "A Community has four tabs: Mosque, Events, Charity, My Events", tabs == ["Mosque*", "Events", "Charity", "My Events"], tabs)
+    check(name, "A Community has four tabs: Centers (Mosque until Dec 26), Events, Charity, My Events", tabs == ["Centers*", "Events", "Charity", "My Events"], tabs)
     o = await J("[!!document.querySelector('#center'), !!document.querySelector('#give'), !!document.querySelector('#news'), " + Q("#find .kick") + "]")
     check(name, "A the Mosque tab keeps the primary mosque card, the news and the search for other places; Charity has its own tab", o[:3] == [True, False, True] and "other mosques and programming in the community" in o[3].lower(), o)
     check(name, "A a member who is not its admin sees no admin tools, and reads that no groups are listed yet", not await J("!!document.querySelector('#cx-admin')") and "No groups are listed" in await J(Q("#cx-groups")))
@@ -71,7 +71,7 @@ async def run(b, name, vp):
 
     # ---- C. the center's admin edits the page inside the app
     await ctx.close(); ctx, pg = await page_for(cadm); pg.on("pageerror", lambda e: errs.append(str(e)[:300])); P[0] = pg
-    await reload("community"); check(name, "C the center's admin sees Edit the page, Add a group and Add an event, with no special sign-in", [x.strip() for x in await J("[...document.querySelectorAll('#cx-admin a')].map(a=>a.innerText)")] == ["Edit the page", "Add a group", "Add an event", "Followers and numbers"] and C1["id"] in await J(Q("#cx-admin")))
+    await reload("community"); check(name, "C the center's admin sees Edit the page, Add a group and Add an event, with no special sign-in", [x.strip() for x in await J("[...document.querySelectorAll('#cx-admin a')].map(a=>a.innerText)")] == ["Edit the page", "Add a group", "Add an event", "Followers and numbers", "Refresh events from our page", "Questions"] and C1["id"] in await J(Q("#cx-admin")))
     await tap("#cx-admin [data-act=cx-edit]", 1500); check(name, "C Edit the page opens the form", await J("location.hash") == "#center-edit" and await J("!!document.querySelector('#cx-form')"))
     await pg.fill("#cxf-live", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"); await pg.fill("#cxf-so-youtube", "youtube.com/@ourmosque"); await pg.fill("#cxf-so-instagram", "https://instagram.com/ourmosque"); await pg.fill("#cxf-so-whatsapp", "https://chat.whatsapp.com/abc123"); await pg.fill("#cxf-so-x", "javascript:alert(1)")
     await pg.fill("#cxf-im-title", "Welcome to our community"); await pg.fill("#cxf-im-body", "First paragraph of the welcome.\n\nSecond paragraph with our plans.\n\nA third paragraph that is too many."); await pg.fill("#cxf-im-by", "The board"); await pg.fill("#cxf-im-link", "ourmosque.org/news")

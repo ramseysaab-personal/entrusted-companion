@@ -94,7 +94,7 @@ function getOnce(href, { local, max, timeout }) {
     rq.on("timeout", () => rq.destroy(new Error("timeout"))); rq.on("error", no); rq.end();
   });
 }
-async function safeGet(href, opts) {
+export async function safeGet(href, opts) {
   let url = href;
   for (let i = 0; i < 5; i++) {
     const r = await getOnce(url, opts);
@@ -263,6 +263,7 @@ export async function mountLectures({ app, admin, q, requireUser, env, ai, devAu
       await q(`INSERT INTO app_lectures (id, user_id, data, mod, status, decided_at) VALUES ($1, $2, $3, $4, $5, CASE WHEN $5 = 'approved' THEN now() ELSE NULL END)
                ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, mod = EXCLUDED.mod, status = EXCLUDED.status, decided_at = EXCLUDED.decided_at`, [L.id, req.user.id, JSON.stringify(L), L.mod, st]);
       if (st === "approved" && app.locals.followPublish) await app.locals.followPublish({ id: L.id, data: L }); /* tells those who follow someone credited on it, once */
+      if (st === "pending" && !had.rows.length && app.locals.notifyAdmins) await app.locals.notifyAdmins({ type: "review", title: L.mod === "prayer" ? "A prayer waits for review" : "A talk waits for review", body: String(L.title || "").slice(0, 120), link: L.mod === "prayer" ? "#prayers-my" : "#lectures-my" });
       res.json({ ok: true, status: st });
     } catch (e) { next(e); }
   });
@@ -369,6 +370,9 @@ export async function mountLectures({ app, admin, q, requireUser, env, ai, devAu
       if (["approved", "declined", "pending"].includes(b.status)) status = b.status;
       await q(`UPDATE app_lectures SET data = $2, mod = $3, status = $4, decided_at = CASE WHEN $4 = 'pending' THEN NULL ELSE now() END WHERE id = $1`, [String(req.params.id), JSON.stringify(data), mod, status]);
       if (status === "approved" && rows[0].status !== "approved" && app.locals.followPublish) await app.locals.followPublish({ id: String(req.params.id), data });
+      /* the member who asked is told the decision, inside the app (Dec 26 2026) */
+      if (status !== rows[0].status && status !== "pending" && app.locals.notify) { const own = (await q(`SELECT user_id FROM app_lectures WHERE id = $1`, [String(req.params.id)])).rows[0];
+        if (own) await app.locals.notify([own.user_id], { type: "review", title: status === "approved" ? `“${String(data.title || "Your talk").slice(0, 100)}” is published for everyone` : `“${String(data.title || "Your talk").slice(0, 100)}” was not published`, body: status === "approved" ? "" : "It is kept for you.", link: "#lecture-" + String(req.params.id) }); }
       res.json({ ok: true, status, mod });
     } catch (e) { next(e); }
   });

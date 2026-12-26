@@ -62,20 +62,20 @@ async def run(b, name, vp):
     # ---- 2 to 5. Community: the name, the Donate button, the question written from the profile ----
     mosque = {"name": "Muslim Community of Western Suburbs", "address": "40440 Palmer Rd, Canton, MI", "website": "https://mcws.org/", "donate": "https://mcws.org/donate", "id": "", "at": 1}
     await seed({**base, "center": mosque}, "community")
-    t = await J(Q("#center")); check(name, "4 the section is My primary mosque or religious center", t.upper().startswith("MY PRIMARY MOSQUE OR RELIGIOUS CENTER"), t[:80])
+    t = await J(Q("#center")); check(name, "4 the section is My primary center (mosque or religious center until Dec 26)", t.upper().startswith("MY PRIMARY CENTER"), t[:80])
     chip = await J("(a=>a?[a.innerText.trim(),a.href,!!a.querySelector('svg')]:null)([...document.querySelectorAll('#center .chips a')].find(a=>/Donate/.test(a.innerText)))")
     check(name, "2 the chip on the mosque says Donate, with a heart, and opens its donation page", chip == ["Donate", "https://mcws.org/donate", True], str(chip))
     await go("#charity", 1500)   # Dec 25: giving is Community's third tab
     g = await J("(a=>a?[a.innerText.trim(),a.href,a.target,getComputedStyle(a).backgroundColor]:null)(document.querySelector('#give-mine'))"); plain = await J("(()=>{const x=document.createElement('button');x.className='btn';document.body.append(x);const c=getComputedStyle(x).backgroundColor;x.remove();return c})()")
-    check(name, "2 Give to charity: a green Donate button that names the mosque", bool(g) and g[0] == "Donate to Muslim Community of Western Suburbs" and g[1] == "https://mcws.org/donate" and g[2] == "_blank" and g[3] == plain, str(g))
-    t = await J(Q("#give")); check(name, "2 and says plainly where it leads", "Donate to your mosque" in t and "own donation page (mcws.org) in a new tab" in t, t[:400]); await shot("give", sel="#give")
+    check(name, "2 Give to your centers: a green Donate button on the center's own row (Dec 26)", bool(g) and g[0] == "Donate" and "Muslim Community of Western Suburbs" in await J(Q("#give-centers .give-row")) and g[1] == "https://mcws.org/donate" and g[2] == "_blank" and g[3] == plain, str(g))
+    t = await J(Q("#give-centers")); check(name, "2 and says plainly where it leads", "opens that center’s own donation page in a new tab" in t and "directly to them" in t, t[:400]); await shot("give", sel="#give-centers")
     await go("#community", 1500); await pg.click("[data-act=comm-find]"); await pg.wait_for_timeout(1200); q = await J("document.querySelector('#w-text').value")
-    check(name, "5 the question names the primary mosque and starts there", q.startswith("My primary mosque is Muslim Community of Western Suburbs (40440 Palmer Rd, Canton, MI). Find events and activities there, and at other mosques and Islamic centers near Canton Township, Michigan") and "Start with Muslim Community of Western Suburbs" in q and "Friday prayer times" in q, q); await shot("ask_events")
+    check(name, "5 the question names the primary mosque and starts there", q.startswith("My primary center is Muslim Community of Western Suburbs (40440 Palmer Rd, Canton, MI). Find events and activities there, and at other religious and community centers near Canton Township, Michigan") and "Start with Muslim Community of Western Suburbs" in q and "Friday prayer times" in q, q); await shot("ask_events")
     await go("#charity", 1500); await pg.click("[data-act=comm-give]"); await pg.wait_for_timeout(1200); q = await J("document.querySelector('#w-text').value")
-    check(name, "5 the giving question names it too", "Start with my own mosque, Muslim Community of Western Suburbs, and the mosques and Islamic centers near me" in q, q)
+    check(name, "5 the giving question names it too", "Start with my own center, Muslim Community of Western Suburbs, and the religious and community centers near me" in q, q)
     await seed(base, "community"); await go("#community"); await pg.click("[data-act=comm-find]"); await pg.wait_for_timeout(1200); q = await J("document.querySelector('#w-text').value")
     check(name, "5 with no mosque chosen the question is the plain one", q.startswith("Find events and activities in my community near Canton Township, Michigan"), q[:120])
-    await go("#profile"); t = await J(V); check(name, "4 the Profile card uses the same name", "MY PRIMARY MOSQUE OR RELIGIOUS CENTER" in t.upper() and "Choose your primary mosque or religious center" in t, t[:300])
+    await go("#profile"); t = await J(V); check(name, "4 the Profile card uses the same name", "MY PRIMARY CENTER" in t.upper() and "Choose your primary center" in t, t[:300])
 
     # ---- 3. the welcome: after the location, the primary mosque or religious center ----
     new = f"new{name}52@example.com"; api(new, "PUT", "/api/docs/profile/me", {"data": {"ack": {"v": 1}, "qfHide": True, "loc": LOC}})
@@ -90,7 +90,7 @@ async def run(b, name, vp):
     t = await p2.evaluate(O); check(name, "3 step four is the location, and it now continues", "Where are you?" in t and "Canton Township" in t and await p2.evaluate("document.querySelector('#onb .row [data-act=w-next]').innerText.trim()") == "Continue", t[:200])
     check(name, "3 five dots, the fourth lit", await p2.evaluate("[document.querySelectorAll('#onb .dotsrow span').length,[...document.querySelectorAll('#onb .dotsrow span')].findIndex(s=>s.classList.contains('on'))]") == [5, 3])
     await p2.click("#onb .row [data-act=w-next]"); await p2.wait_for_timeout(2500); t = await p2.evaluate(O)
-    check(name, "3 step five asks for the primary mosque or religious center", "Your primary mosque or religious center" in t and "Near Canton Township" in t and "Finish and choose later" in t, t[:300])
+    check(name, "3 step five asks for the primary mosque or religious center", "Your primary center" in t and "Near Canton Township" in t and "Finish and choose later" in t, t[:300])
     rows = await p2.evaluate("[...document.querySelectorAll('#onb [data-act=comm-kpick]')].map(b=>b.innerText.replace(/\\n+/g,' | '))"); check(name, "3 the places nearest the location are listed, as in Community", 1 <= len(rows) <= 5 and all("Canton" in r or " mi" in r for r in rows), str(rows)[:300])
     await p2.fill("#onb #comm-q", "Dearborn"); await p2.wait_for_timeout(700); n = await p2.evaluate("document.querySelectorAll('#onb #comm-res [data-act=comm-kpick]').length"); check(name, "3 its search answers inside the welcome", n >= 3, str(n))
     await p2.screenshot(path=f"shots/u_welcome_center_{name}.png")

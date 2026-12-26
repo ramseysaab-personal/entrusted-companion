@@ -8,7 +8,7 @@
      any member's own event                            its owner; private until they ask and an Entrusted admin publishes it
      an event made by a center's admin for that center, or by an Entrusted admin   published at once
    Text is kept short and plain: no HTML is ever stored as markup, links must be http(s). */
-export const CATS = ["Brothers", "Sisters", "Family Fun", "Fundraiser", "Community Service", "Islamic Occasion", "Weekly Program", "Youth", "Classes", "Other"];
+export const CATS = ["Lecture", "Classes", "Weekly Program", "Community Service", "Islamic Occasion", "Family Fun", "Youth", "Brothers", "Sisters", "Fundraiser", "Other"]; /* Dec 26 2026: Lecture added, and the kinds of event lead ("lecture, class, weekly program… community service and volunteerism") */
 export const AGES = ["Kids 4-11", "Teens 12-18", "Young Adult 18-30", "Adults 18+", "Senior 60+"];
 export const GENDERS = ["M", "F", "Both"];
 export const AUDS = ["All", "Muslim", "Shia", "Sunni", "All Welcome", "Youth", "Women", "Men", "Families"];
@@ -24,7 +24,10 @@ export function cleanPage(b) {
   b = b || {}; const so = {}; for (const k of SOCIALS) { const u = url((b.socials || {})[k]); if (u) so[k] = u; }
   const msg = m => { m = m || {}; const o = { title: line(m.title, 120), body: paras(m.body, 2, 900), link: url(m.link), label: line(m.label, 40), img: img(m.img), by: line(m.by, 80) }; return o.title || o.body || o.link ? o : null; };
   /* Dec 25 2026 (late): what a center says of itself: its tradition (never guessed for it), its logo, who leads it */
-  return { live: url(b.live), socials: so, imam: msg(b.imam), msg: msg(b.msg), tradition: TRADS.includes(b.tradition) ? b.tradition : "", logo: img(b.logo), leader: line(b.leader, 80) };
+  /* Dec 26 2026: the other names it is found by ("the Medina activity center is also called the Mac"), its own events page (read only when
+     an admin presses Refresh), and where to volunteer */
+  const aliases = (Array.isArray(b.aliases) ? b.aliases : String(b.aliases || "").split(/[;,\n]/)).map(x => line(x, 60)).filter((x, i, a) => x && a.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i).slice(0, 12);
+  return { live: url(b.live), socials: so, imam: msg(b.imam), msg: msg(b.msg), tradition: TRADS.includes(b.tradition) ? b.tradition : "", logo: img(b.logo), leader: line(b.leader, 80), aliases, evurl: url(b.evurl), vol: url(b.vol) };
 }
 export const TRADS = ["sunni", "shia", "other"];
 /* Following a center (Dec 25 2026, late). A member may follow many; one may be their primary. What the center's admins may see of a follower

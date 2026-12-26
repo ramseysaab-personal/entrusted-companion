@@ -12,6 +12,8 @@ import { mountReminders } from "./reminders/index.js";
 import { mountLectures } from "./lectures/index.js";
 import { mountFollows } from "./follows/index.js";
 import { mountCommunity } from "./community/index.js";
+import { mountEngage } from "./engage/index.js";
+import { safeGet as pageGet, htmlText as pageText } from "./lectures/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -462,6 +464,7 @@ app.post("/api/feedback", requireUser, async (req, res, next) => {
     await q(`INSERT INTO app_feedback (user_id, entry_id, msg_t, rating, category, note, excerpt, question) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
       [req.user.id, clip(b.entryId, 100), Number.isFinite(+b.t) ? +b.t : null, b.rating === "up" ? "up" : b.rating === "hide" ? "hide" : "down", clip(b.category, 80), clip(b.note, 4000), clip(b.excerpt, 4000), clip(b.question, 2000)]);
     res.json({ ok: true });
+    if (b.rating !== "hide" && app.locals.notifyAdmins) app.locals.notifyAdmins({ type: "app", title: "A member left feedback", body: b.rating === "up" ? "Marked helpful, with a note." : "Open the admin page to read it.", link: "/admin.html" }); /* inside the app, for the Entrusted admins (Dec 26 2026) */
     if (b.rating !== "hide") notifyFeedback(req, b); /* not awaited: a slow mail service must never hold up the person. A reason for hiding a section or removing a lecture (rating "hide") is read in the admin console; it sends no email. */
   } catch (e) { next(e); }
 });
@@ -1470,6 +1473,7 @@ try { await mountReminders(app, { q, requireUser, env, origin: publicOrigin }); 
    else sees it until an admin approves it in /admin.html. See lectures/index.js. */
 try { await mountFollows({ app, admin, q, requireUser }); } catch (e) { console.error("Follows did not start:", e.message); }
 try { await mountCommunity({ app, admin, q, requireUser, isAdmin, centerKey }); } catch (e) { console.error("Community did not start:", e.message); }
+try { await mountEngage({ app, admin, q, requireUser, isAdmin, centerKey, adminEmails: ADMIN_EMAILS, safeGet: pageGet, htmlText: pageText, local: !!DEV_AUTH && env.TALKS_FETCH_LOCAL === "1", ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, count: countUsage } }); } catch (e) { console.error("Engage did not start:", e.message); }
 try { await mountLectures({ app, admin, q, requireUser, env, isAdmin, devAuth: DEV_AUTH, ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, limit: DAILY_AI_LIMIT, count: countUsage } }); } catch (e) { console.error("Lectures did not start:", e.message); }
 
 app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (/\.html$|platform\.js$|sw\.js$|version\.json$|manifest\.webmanifest$/.test(p)) res.set("Cache-Control", "no-cache"); } }));

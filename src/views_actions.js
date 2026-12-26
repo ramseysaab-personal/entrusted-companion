@@ -40,7 +40,7 @@ function msgBar(e, m) {
   const b = (act, icon, label, extra = "") => `<button class="ib xs" data-act="${act}" data-id="${e.id}" data-t="${m.t}" aria-label="${label}" title="${label}"${extra}>${svg(icon, 15)}</button>`;
   return `<div class="mbar">${b("m-copy", "copy", "Copy the question and this reply")}${S.tts ? b("m-read", S.speakT === m.t ? "stop" : "vol", S.speakT === m.t ? "Stop reading" : "Read aloud") : ""}
     ${b("m-up", "tup", "This was helpful", m.fb === "up" ? ' aria-pressed="true" style="color:var(--ol800);background:var(--ol100)"' : "")}${b("m-down", "tdown", "Report a problem or give feedback", m.fb === "down" ? ' aria-pressed="true" style="color:var(--gold);background:var(--ol100)"' : "")}
-    ${b("c-share", "share", "Share this conversation")}${b("f-file", "folder", e.folder && fGet(e.folder) ? "In the folder " + esc(fGet(e.folder).name) + ". Move it" : "Add to a folder", e.folder && fGet(e.folder) ? ' style="color:var(--ol800)"' : "")}${b("c-more", "dots", "More")}</div>`;
+    ${b("c-share", "share", "Share this conversation")}${b("f-file", "folder", e.folder && fGet(e.folder) ? "In the folder " + esc(fGet(e.folder).name) + ". Move it" : "Add to a folder", e.folder && fGet(e.folder) ? ' style="color:var(--ol800)"' : "")}${b("c-more", "dots", "More")}${typeof askChatBtn === "function" ? askChatBtn(e, m) : ""}</div>`;
 }
 
 /* Sheets */

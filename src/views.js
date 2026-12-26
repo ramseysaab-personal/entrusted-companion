@@ -4,7 +4,7 @@
    open the box with the same question the Community page writes. */
 const STARTERS = [["Ask the Qur’an", "What does the Qur’an say about "], ["Ask the book Entrusted", "What does Entrusted say about "], ["Define a term", "What does the book mean by "], ["Ask anything", ""]];
 function starterChips(home) {
-  return `${home ? `<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button><button class="chip gold" data-act="tasks-new">${svg("check", 13, 2.2)} Add new task or to do</button>` : ""}<button class="chip" data-act="f-step" data-k="gratitude">Gratitude reflection</button><button class="chip" data-act="f-step" data-k="aware">Self-awareness</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="${home ? "start" : "insert"}" data-p="${esc(p)}">${esc(l)}</button>`).join("")}<button class="chip" data-act="comm-find">Community events</button><button class="chip" data-act="comm-give">Ways to give</button>`;
+  return `${home ? `<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button><button class="chip gold" data-act="tasks-new">${svg("check", 13, 2.2)} Add new task or to do</button>` : ""}<button class="chip" data-act="f-step" data-k="gratitude">Gratitude reflection</button><button class="chip" data-act="f-step" data-k="aware">Self-awareness</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="${home ? "start" : "insert"}" data-p="${esc(p)}">${esc(l)}</button>`).join("")}<button class="chip" data-act="comm-find">Community events</button><button class="chip" data-act="comm-give">Ways to give</button><button class="chip" data-act="comm-serve">Ways to serve</button>`;
 }
 const KIND = { journal: "Journal", question: "Asked", journal_with_question: "Journal", crisis: "Care", identity: "Who am I?" };
 /* Home greets with peace at every hour (Ramsey, Dec 19 2026), in place of Good morning / afternoon / evening. */
@@ -351,6 +351,7 @@ function viewProfile() {
   const rem = S.entries.filter(e => e.title);
   return `${typeof profSeg === "function" ? profSeg("profile") : ""}<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
+  ${typeof mePicCard === "function" ? mePicCard() : ""}${typeof prIsAdmin === "function" && prIsAdmin() && typeof brandWaiting === "function" ? `<section class="soft fcol" id="adm-tools" style="gap:8px"><p class="kick" style="color:var(--ol800)">Entrusted team</p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#brand-review">${svg("image", 13)} Pictures and profile requests${brandWaiting().length ? " · " + brandWaiting().length : ""}</a><a class="mini" href="/admin.html" target="_blank" rel="noopener">The admin page</a></div></section>` : ""}
   ${profileCards("about")}
   ${whoCard()}
   ${profileCards("purpose")}
@@ -380,6 +381,8 @@ function wire(r) {
   if (typeof wireEvents === "function") wireEvents(r);
   if (typeof wirePractices === "function") wirePractices(r);
   if (typeof wireCfollow === "function") wireCfollow(r);
+  if (typeof wireBrand === "function") wireBrand(r);
+  if (typeof wireNotify === "function") wireNotify(r);
   if (typeof lastNote === "function") lastNote(r);
   if (typeof wireCommunity === "function") { if (/^community(-|$)/.test(r)) wireCommunity(); else commLoad(); }
   if (typeof wireCenters === "function") wireCenters(r);
@@ -410,6 +413,7 @@ document.addEventListener("click", async ev => {
       if (S.draftKind === "tasks") { await saveTasks(text); break; }
       if (S.draftKind === "local") { await saveLocal(text); break; }
       if (S.draftKind === "give") { await saveGive(text); break; }
+      if (S.draftKind === "serve" && typeof saveServe === "function") { await saveServe(text); break; }
       if (PHOTO.busy) { toast("One moment. Your pictures are still being prepared."); return; }
       if (S.saving) return; /* a second tap while the first save is still on its way */
       const same = S.entries.find(x => x.text === text && Date.now() - x.created < 10 * 60 * 1000);

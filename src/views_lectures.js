@@ -129,7 +129,8 @@ function lecSorted(ls) {
   if (m === "pop") return ls.slice().sort((a, b) => ((op[b.id] || 0) - (op[a.id] || 0)) || ((b.views || 0) - (a.views || 0)));
   if (m === "short") return ls.slice().sort((a, b) => (a.secs || (a.mins || 0) * 60 || 9e9) - (b.secs || (b.mins || 0) * 60 || 9e9));
   /* As listed: what an admin put first (a number on the admin page, smallest first), then the sheet's order */
-  return ls.some(l => l.ord) ? ls.slice().sort((a, b) => ((a.ord || 9e9) - (b.ord || 9e9))) : ls;
+  /* Dec 26 2026 ("What does spotlight do? It should move it to the top"): a spotlighted talk also leads the list as listed */
+  return ls.some(l => l.ord || l.spot) ? ls.slice().sort((a, b) => ((a.spot ? 0 : 1) - (b.spot ? 0 : 1)) || ((a.ord || 9e9) - (b.ord || 9e9))) : ls;
 }
 /* every word typed must be found (accents and case aside), in the title, the speaker, the topics, the summary or a linked virtue */
 var lecWords = q => fold(q).split(/\s+/).filter(Boolean);

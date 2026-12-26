@@ -151,7 +151,7 @@ async def run(b, name, vp):
     ca, pa = await page_for(admin); aerr = []; pa.on("pageerror", lambda e: aerr.append(str(e)[:300])); await reload("lectures", pa)
     LIST = "[...document.querySelectorAll('#l-list article')].map(a=>a.dataset.lec)"
     bar = await pa.evaluate("(b=>b?[...b.querySelectorAll('.mini')].map(x=>x.innerText.trim()):null)(document.querySelector('#l-list article .admbar'))")
-    check(name, "F an admin sees Up, Down, Hide and Spotlight on every talk's card", bar == ["Up", "Down", "Hide", "Spotlight"] and await pa.evaluate("document.querySelectorAll('#l-list .admbar').length===document.querySelectorAll('#l-list article').length"), bar)
+    check(name, "F an admin sees Top, Up, Down, Bottom, Hide and Spotlight on every talk's card (Top and Bottom since Dec 26)", bar == ["Top", "Up", "Down", "Bottom", "Hide", "Spotlight"] and await pa.evaluate("document.querySelectorAll('#l-list .admbar').length===document.querySelectorAll('#l-list article').length"), bar)
     l0 = await pa.evaluate(LIST); a0, a1, a2 = l0[0], l0[1], l0[2]
     await pa.click(f"#l-list article[data-lec={a0}] [data-act=adm-move][data-d='1']"); await pa.wait_for_timeout(1500); l1 = await pa.evaluate(LIST)
     check(name, "F Down moves a talk one place, and the whole tab's order is kept", l1[:3] == [a1, a0, a2] and l1[3:] == l0[3:] and sql(f"SELECT (data->>'ord')::int FROM app_talk_meta WHERE id = '{a1}'") == "10" and sql(f"SELECT (data->>'ord')::int FROM app_talk_meta WHERE id = '{a0}'") == "20", [l0[:3], l1[:3]])
@@ -166,11 +166,11 @@ async def run(b, name, vp):
     await shot("adminbar", False, pa)
     await reload("lectures"); lm = await J(LIST); k = await J(KIDS)
     sp = await J("(e=>e?{k:e.querySelector('.kick').innerText.trim(),ids:[...e.querySelectorAll('.chrow')].map(a=>a.dataset.lec)}:null)(document.querySelector('#l-spot'))")
-    check(name, "F a member sees the new order, not the hidden talk, and the spotlight at the top of the tab above Suggested now", lm[:2] == [a1, a0] and a2 not in lm and bool(sp) and sp["k"].upper() == "SPOTLIGHT" and sp["ids"] == [a0] and ("l-suggest" not in k or k.index("l-spot") < k.index("l-suggest")) and not await J("!!document.querySelector('.admbar')"), [lm[:3], sp, k[:6]])
+    check(name, "F a member sees the new order with the spotlight first (Dec 26), not the hidden talk, and the spotlight card above Suggested now", lm[:2] == [a0, a1] and a2 not in lm and bool(sp) and sp["k"].upper() == "SPOTLIGHT" and sp["ids"] == [a0] and ("l-suggest" not in k or k.index("l-spot") < k.index("l-suggest")) and not await J("!!document.querySelector('.admbar')"), [lm[:3], sp, k[:6]])
     await shot("spotlight")
     check(name, "F a hidden talk still opens for whoever has its link, and nothing was deleted", api(user, "GET", "/api/lectures/public")["meta"].get(a2, {}).get("hide") is True and BYID.get(a2) is not None)
     await pa.click(f"#l-list article[data-lec={a2}] [data-act=adm-hide]"); await pa.wait_for_timeout(1300); await reload("lectures")
-    check(name, "F Show brings it back for members, in its place", (await J(LIST))[:3] == [a1, a2, a0], (await J(LIST))[:3])
+    check(name, "F Show brings it back for members, in its place after the spotlight", (await J(LIST))[:3] == [a0, a1, a2], (await J(LIST))[:3])
     r = api(user, "POST", "/api/admin/talks/order", {"ids": [a0]}, raw=True); r2 = api(user, "POST", f"/api/admin/talks/meta/{a0}", {"hide": True}, raw=True)
     check(name, "F a member cannot change the order or hide a talk: the server refuses", r.get("_status") == 403 and r2.get("_status") == 403, [r, r2])
     # prayers
@@ -181,7 +181,7 @@ async def run(b, name, vp):
     await pa.click("#pr-list article[data-pr='pl-s18'] [data-act=adm-hide]"); await pa.wait_for_timeout(1200); await pa.click("#pr-list article[data-pr='pl-D008'] [data-act=adm-spot]"); await pa.wait_for_timeout(1200)
     await reload("remember"); pm = await J(CARDS); k = await J(KIDS)
     sp = await J("(e=>e?[...e.querySelectorAll('.chrow')].map(a=>a.dataset.pr):null)(document.querySelector('#pr-spot'))")
-    check(name, "F a member sees the prayers in the new order, without the hidden one, and the spotlight above Suggested now", pm[:2] == ["pl-opening", "pl-D002"] and "pl-s18" not in pm and len(pm) == len(WANT) - 1 and sp == ["pl-D008"] and k.index("pr-spot") < k.index("pr-addrow"), [pm[:3], sp, k[:8]])
+    check(name, "F a member sees the prayers in the new order, without the hidden one, and the spotlight above Suggested now", pm[:3] == ["pl-D008", "pl-opening", "pl-D002"] and "pl-s18" not in pm and len(pm) == len(WANT) - 1 and sp == ["pl-D008"] and k.index("pr-spot") < k.index("pr-addrow"), [pm[:3], sp, k[:8]])
     await shot("prspot")
     await pa.evaluate("location.hash='#remember'"); await pa.wait_for_timeout(1200)
     check(name, "F a member's published prayer has the bar too", await pa.evaluate("!!document.querySelector('#pr-glist article[data-pr=\"lecture-" + str(pid) + "\"] .admbar')"))

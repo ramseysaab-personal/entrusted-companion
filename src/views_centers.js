@@ -16,7 +16,7 @@ var cRe = () => { if (cOn() || /^center-/.test(route())) render(); };
 var cWho = () => { const p = persona(); return { loc: cLoc(), faith: (FAITHS.find(f => f[0] === p.faith) || [])[1] || "", branch: p.branch && p.branch !== p.faith ? p.branch : "" }; };
 function placeChips(c) {
   const tel = String(c.phone || "").replace(/[^\d+]/g, "");
-  return `<a class="chip" href="${esc(cMapLink([c.name, c.address].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">${svg("pin", 13)} Directions</a>${c.website ? `<a class="chip" href="${esc(c.website)}" target="_blank" rel="noopener">Website</a>` : ""}${typeof socChips === "function" ? socChips(c) : ""}${tel ? `<a class="chip" href="tel:${esc(tel)}">Call</a>` : ""}${c.email ? `<a class="chip" href="mailto:${esc(c.email)}">Email</a>` : ""}${c.events ? `<a class="chip" href="${esc(c.events)}" target="_blank" rel="noopener">Events calendar</a>` : ""}${c.donate ? `<a class="chip gold" href="${esc(c.donate)}" target="_blank" rel="noopener" aria-label="Donate: opens the donation page in a new tab">${svg("heart", 13)} Donate</a>` : ""}`;
+  return `<a class="chip" href="${esc(cMapLink([c.name, c.address].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">${svg("pin", 13)} Directions</a>${c.website ? `<a class="chip" href="${esc(c.website)}" target="_blank" rel="noopener">Website</a>` : ""}${typeof socChips === "function" ? socChips(c) : ""}${tel ? `<a class="chip" href="tel:${esc(tel)}">Call</a>` : ""}${c.email ? `<a class="chip" href="mailto:${esc(c.email)}">Email</a>` : ""}${c.events ? `<a class="chip" href="${esc(c.events)}" target="_blank" rel="noopener">Events calendar</a>` : ""}${typeof volChip === "function" ? volChip(c) : ""}${c.donate ? `<a class="chip gold" href="${esc(c.donate)}" target="_blank" rel="noopener" aria-label="Donate: opens the donation page in a new tab">${svg("heart", 13)} Donate</a>` : ""}`;
 }
 
 /* ---------- what was found about a place ---------- */
@@ -67,7 +67,7 @@ function viewCenter(id) {
   const c = centerById(id); if (!c) return `<p class="empty">This place isn’t in the directory anymore.</p><a class="btn sec" href="#search">Back to Search</a>`;
   const pl = centerPlace(c), mine = cIsMine(pl), far = cFar(c), w = cWord();
   const meta = typeof cMeta === "function" ? cMeta(pl) : {};
-  return `<section class="card fcol" id="c-head" style="gap:12px"><div class="row" style="gap:12px;align-items:center">${typeof cLogo === "function" ? cLogo(pl) : ""}<div class="sp" style="min-width:0"><p class="kick">${esc([c.kind || "Religious center", meta.tr ? CF_TR[meta.tr] : "", far].filter(Boolean).join(" · "))}</p>
+  return `<section class="card fcol" id="c-head" style="gap:12px">${pl.id && typeof brandBanner === "function" ? brandBanner("c:" + pl.id) : ""}<div class="row" style="gap:12px;align-items:center">${typeof cLogo === "function" ? cLogo(pl) : ""}<div class="sp" style="min-width:0"><p class="kick">${esc([c.kind || "Religious center", meta.tr ? CF_TR[meta.tr] : "", far].filter(Boolean).join(" · "))}</p>
       <h2 class="serif" style="font-size:26px;line-height:1.2;font-weight:500;color:var(--ink);margin-top:4px">${esc(c.name)}</h2>
       ${c.alt ? `<p class="muted small" style="margin-top:2px">Also listed as ${esc(c.alt)}</p>` : ""}<p class="muted small" style="margin-top:2px">${esc([pl.address, c.cc && c.cc !== "US" ? c.cc : ""].filter(Boolean).join(", "))}</p>${meta.leader ? `<p class="muted small" id="c-leader" style="margin-top:2px">${esc(meta.leader)}</p>` : ""}</div></div>
     <div class="chips">${placeChips(pl)}</div>
@@ -76,7 +76,7 @@ function viewCenter(id) {
     ${centerInfoBox(mine ? { ...pl, info: S.profile.center.info } : pl, mine)}
     <button class="btn" data-act="center-ask" data-id="${esc(c.id)}">${svg("chat", 16)} Ask a question about it</button>
     ${mine ? `<p class="soft small" style="display:flex;align-items:center;gap:8px">${svg("check", 16, 2.2)} This is your primary ${esc(w)}. It is at the top of <a class="vref" href="#community">Community</a>.</p>` : `<button class="btn sec" data-act="center-mine" data-id="${esc(c.id)}">${svg("people", 16)} Make this my primary ${esc(w)}</button>`}
-    <p class="muted small">From the Entrusted directory of mosques, Islamic centers and schools. If something here is wrong, tell us with the feedback button on any page.</p></section>${typeof cxBody === "function" ? cxBody(pl, mine) : ""}`;
+    <p class="muted small">From the Entrusted directory of religious, community and charity centers. If something here is wrong, tell us with the feedback button on any page.</p></section>${typeof cxBody === "function" ? cxBody(pl, mine) : ""}`;
 }
 function wireCenters(r) {
   if (r.startsWith("center-")) { if (!CENTERS) loadCenters(); else { const c = centerById(r.slice(7)); if (c) cInfoGet(centerPlace(c), { mine: cIsMine(centerPlace(c)) }); } }
@@ -158,7 +158,7 @@ document.addEventListener("click", async ev => {
   else if (a === "center-mine") {
     const c = centerById(b.dataset.id); if (!c) return; const pl = centerPlace(c), had = CINFO[cKey(pl)] && CINFO[cKey(pl)].info;
     await Store.putProfile({ center: { ...centerFrom(pl), ...(had ? { info: { at: had.at, text: had.text || "", place: { friday: (had.place || {}).friday, hours: (had.place || {}).hours, programs: (had.place || {}).programs || [] }, sources: had.sources || [] } } : {}) } });
-    toast(`${c.name} is now your ${cWord()}. It is at the top of Community.`); cInfoLookup(S.profile.center, { primary: true }); render();
+    toast(`${c.name} is now your primary ${cWord()}. It is at the top of Community.`); cInfoLookup(S.profile.center, { primary: true }); render();
   }
   else if (a === "center-ask") {
     const c = centerById(b.dataset.id); if (!c) return; const pl = centerPlace(c);

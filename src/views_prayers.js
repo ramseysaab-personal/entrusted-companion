@@ -52,7 +52,8 @@ function prayItems() {
     const src = it.l || s; it.tr = src.tr || ""; it.figs = src.figs || []; it.acc = src.acc || ""; it.cnote = src.cnote || ""; it.alias = src.alias || [];
     if (it.tr || it.alias.length) it.text += " " + [typeof srcLabel === "function" ? srcLabel(it.tr) : "", it.alias.join(" ")].join(" ");
   });
-  return out.some(x => x.ord) ? out.slice().sort((a, b) => ((a.ord || 9e9) - (b.ord || 9e9)) || a.n - b.n) : out;
+  /* Dec 26 2026 ("What does spotlight do? It should move it to the top"): a spotlighted entry also leads its list */
+  return out.some(x => x.ord || x.spot) ? out.slice().sort((a, b) => ((a.spot ? 0 : 1) - (b.spot ? 0 : 1)) || ((a.ord || 9e9) - (b.ord || 9e9)) || a.n - b.n) : out;
 }
 /* what a member sees on a tab: nothing hidden (an admin sees those too, marked), and of a member's own prayers only the published ones */
 var prListed = (it, f) => !!it.l || typeof srcShown !== "function" || srcShown(it, f);
@@ -188,7 +189,7 @@ function viewMyPrayers() {
 function admBar(id, scope, x) {
   if (!prIsAdmin() || !id) return "";
   const off = !!(x && x.off), spot = !!(x && x.spot), b = (act, lab, extra) => `<button class="mini" data-act="${act}" data-id="${esc(id)}" data-scope="${scope}"${extra || ""}>${lab}</button>`;
-  return `<div class="admbar" data-adm="${esc(id)}" role="group" aria-label="Admin"><span class="admtag">${off ? "Hidden from members" : "Admin"}</span>${b("adm-move", svg("up", 14, 2.2) + " Up", ' data-d="-1" aria-label="Move up"')}${b("adm-move", svg("down", 14, 2.2) + " Down", ' data-d="1" aria-label="Move down"')}${b("adm-hide", off ? "Show" : "Hide", ` aria-pressed="${off}"`)}${b("adm-spot", (spot ? svg("check", 13, 2.4) + " " : "") + "Spotlight", ` aria-pressed="${spot}"`)}${typeof admExtra === "function" ? admExtra(id, x) : ""}</div>`;
+  return `<div class="admbar" data-adm="${esc(id)}" role="group" aria-label="Admin"><span class="admtag">${off ? "Hidden from members" : "Admin"}</span>${b("adm-move", "Top", ' data-d="-999" aria-label="Move to the top of its tab"')}${b("adm-move", svg("up", 14, 2.2) + " Up", ' data-d="-1" aria-label="Move up"')}${b("adm-move", svg("down", 14, 2.2) + " Down", ' data-d="1" aria-label="Move down"')}${b("adm-move", "Bottom", ' data-d="999" aria-label="Move to the bottom of its tab"')}${b("adm-hide", off ? "Show" : "Hide", ` aria-pressed="${off}"`)}${b("adm-spot", (spot ? svg("check", 13, 2.4) + " " : "") + "Spotlight", ` aria-pressed="${spot}"`)}${typeof admExtra === "function" ? admExtra(id, x) : ""}</div>`;
 }
 async function admSave(id, change) {
   const P = window.APP_PLATFORM, cur = { ...(prMeta(id) || {}) }; for (const k of Object.keys(change)) { if (change[k]) cur[k] = change[k]; else delete cur[k]; }
@@ -216,12 +217,12 @@ document.addEventListener("click", async ev => {
   } else if (a === "adm-move") {
     ev.preventDefault(); const id = b.dataset.id, scope = b.dataset.scope, d = +b.dataset.d, card = b.closest("article"), box = card && card.parentElement; if (!box) return;
     const idOf = el => (scope === "talk" ? el.dataset.lec : (el.querySelector(".admbar") || {}).dataset && el.querySelector(".admbar").dataset.adm) || "";
-    const seen = [...box.children].filter(el => el.matches("article")).map(idOf).filter(Boolean), at = seen.indexOf(id), other = seen[at + d]; if (at < 0 || !other) { toast(d < 0 ? "It is already first here." : "It is already last here."); return; }
+    const seen = [...box.children].filter(el => el.matches("article")).map(idOf).filter(Boolean), at = seen.indexOf(id), far = Math.abs(d) > 1 /* Top or Bottom (Dec 26 2026): to the first or last place of the whole tab, not only of what is in view */, other = far ? id : seen[at + d]; if (at < 0 || !other) { toast(d < 0 ? "It is already first here." : "It is already last here."); return; }
     /* the whole tab in its order as listed, with this one put before (or after) the neighbour in view */
     let full;
     if (scope === "talk") { const l = lecById(id); if (!l) return; const prev = S.profile.lsort; if (prev) { toast("Choose As listed first: that is the order this changes."); return; } full = lecSorted(lecAll().filter(x => x.mod === l.mod && (!x.mine || x.ask === "approved"))).map(x => x.id); }
     else { const it = prayItems().find(y => (y.mid || y.key) === id); if (!it) return; full = prayItems().filter(y => y.tab === it.tab && (!y.l || y.pub)).map(y => y.mid || y.key); }
-    full = full.filter(x => x !== id); const j = full.indexOf(other); if (j < 0) return; full.splice(d < 0 ? j : j + 1, 0, id);
+    full = full.filter(x => x !== id); if (far) { if (d < 0) full.unshift(id); else full.push(id); } else { const j = full.indexOf(other); if (j < 0) return; full.splice(d < 0 ? j : j + 1, 0, id); }
     b.disabled = true;
     try { await window.APP_PLATFORM.api("POST", "/api/admin/talks/order", { ids: full }); LECS.meta = { ...(LECS.meta || {}) }; full.forEach((x, i) => { LECS.meta[x] = { ...(LECS.meta[x] || {}), ord: (i + 1) * 10 }; }); if (typeof tfReset === "function") tfReset(); }
     catch (e) { toast("That didn’t go through. Are you still signed in as an admin?"); }

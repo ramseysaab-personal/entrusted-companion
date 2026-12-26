@@ -58,8 +58,8 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   }));
   /* what the centers say of themselves, for the finder: tradition, logo, who leads it. Only centers that stated one of them. */
   app.get("/api/community/meta", requireUser, wrap(async (req, res) => {
-    const { rows } = await q(`SELECT center_key, data->>'tradition' AS tr, data->>'logo' AS logo, data->>'leader' AS leader FROM app_center_pages WHERE coalesce(data->>'tradition', '') <> '' OR coalesce(data->>'logo', '') <> '' OR coalesce(data->>'leader', '') <> '' LIMIT 5000`);
-    const out = {}; for (const r of rows) out[r.center_key] = { ...(r.tr ? { tr: r.tr } : {}), ...(r.logo ? { logo: r.logo } : {}), ...(r.leader ? { leader: r.leader } : {}) };
+    const { rows } = await q(`SELECT center_key, data->>'tradition' AS tr, data->>'logo' AS logo, data->>'leader' AS leader, data->'aliases' AS aliases FROM app_center_pages WHERE coalesce(data->>'tradition', '') <> '' OR coalesce(data->>'logo', '') <> '' OR coalesce(data->>'leader', '') <> '' OR jsonb_array_length(coalesce(data->'aliases', '[]'::jsonb)) > 0 LIMIT 5000`);
+    const out = {}; for (const r of rows) out[r.center_key] = { ...(r.tr ? { tr: r.tr } : {}), ...(r.logo ? { logo: r.logo } : {}), ...(r.leader ? { leader: r.leader } : {}), ...(Array.isArray(r.aliases) && r.aliases.length ? { aka: r.aliases } : {}) };
     res.json({ centers: out });
   }));
   /* ---- following centers. The member's whole list is sent each time (their profile holds it); rows not in it are removed. ---- */
@@ -175,6 +175,7 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
       prev = { id: "e" + crypto.randomBytes(7).toString("hex") };
       await q(`INSERT INTO app_events (id, owner_id, center_key, group_id, data, starts_at, state) VALUES ($1, $2, $3, $4, $5, $6, $7)`, [prev.id, u.id, key, gid, JSON.stringify(data), at, state]);
     }
+    if (state === "asked" && app.locals.notifyAdmins) await app.locals.notifyAdmins({ type: "review", title: "An event waits for review", body: line(data.name, 120), link: "#event-" + prev.id });
     res.json({ id: prev.id, state });
   };
   app.post("/api/community/events", requireUser, wrap((req, res) => saveEvent(req, res, null)));
@@ -211,11 +212,14 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
     const n = (await q(`SELECT count(*)::int AS n FROM app_practices WHERE owner_id = $1`, [u.id])).rows[0].n; if (n >= 100 && !u.admin) return res.status(400).json({ error: "full", message: "You’ve reached the limit for published practices." });
     const state = u.admin ? "published" : "asked";
     await q(`INSERT INTO app_practices (id, owner_id, local_id, data, state) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (owner_id, local_id) DO UPDATE SET data = $4, state = CASE WHEN app_practices.state = 'published' THEN 'published' ELSE $5 END, updated_at = now()`, ["mp" + crypto.randomBytes(6).toString("hex"), u.id, lid, JSON.stringify(data), state]);
+    if (state === "asked" && app.locals.notifyAdmins) await app.locals.notifyAdmins({ type: "review", title: "A practice waits for review", body: line(data.name, 120), link: "/admin.html" });
     res.json({ state: (await q(`SELECT state FROM app_practices WHERE owner_id = $1 AND local_id = $2`, [u.id, lid])).rows[0].state });
   }));
   admin.get("/practices", wrap(async (req, res) => { const { rows } = await q(`SELECT p.id, p.state, p.hidden, p.data, p.created_at, u.email FROM app_practices p JOIN app_users u ON u.id = p.owner_id ORDER BY (p.state = 'asked') DESC, p.created_at DESC LIMIT 500`); res.json({ practices: rows.map(r => ({ id: r.id, state: r.state, hidden: r.hidden, by: r.email, created_at: r.created_at, ...r.data })) }); }));
   admin.post("/practices/:id", wrap(async (req, res) => { const b = req.body || {}, r = (await q(`SELECT * FROM app_practices WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
-    const state = ["published", "declined", "asked"].includes(b.state) ? b.state : r.state; await q(`UPDATE app_practices SET state = $2, hidden = $3, updated_at = now() WHERE id = $1`, [r.id, state, b.hidden == null ? r.hidden : !!b.hidden]); res.json({ ok: true, state }); }));
+    const state = ["published", "declined", "asked"].includes(b.state) ? b.state : r.state; await q(`UPDATE app_practices SET state = $2, hidden = $3, updated_at = now() WHERE id = $1`, [r.id, state, b.hidden == null ? r.hidden : !!b.hidden]);
+    if (state !== r.state && state !== "asked" && app.locals.notify) await app.locals.notify([r.owner_id], { type: "review", title: state === "published" ? `Your practice “${line(r.data.name, 100)}” is published` : `Your practice “${line(r.data.name, 100)}” was not published`, body: state === "published" ? "" : "It stays yours.", link: "#practices" });
+    res.json({ ok: true, state }); }));
 
   /* ---- the Entrusted admin: who admins which center, events waiting, categories, the occasion in the spotlight ---- */
   admin.get("/community", wrap(async (req, res) => {
@@ -236,7 +240,9 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   admin.post("/community/events/:id", wrap(async (req, res) => {
     const b = req.body || {}, r = (await q(`SELECT * FROM app_events WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
     const state = ["published", "declined", "private", "asked"].includes(b.state) ? b.state : r.state;
-    await q(`UPDATE app_events SET state = $2, hidden = $3, spot = $4, updated_at = now() WHERE id = $1`, [r.id, state, b.hidden == null ? r.hidden : !!b.hidden, b.spot == null ? r.spot : !!b.spot]); res.json({ ok: true, state });
+    await q(`UPDATE app_events SET state = $2, hidden = $3, spot = $4, updated_at = now() WHERE id = $1`, [r.id, state, b.hidden == null ? r.hidden : !!b.hidden, b.spot == null ? r.spot : !!b.spot]);
+    if (state !== r.state && (state === "published" || state === "declined") && app.locals.notify) await app.locals.notify([r.owner_id], { type: "review", title: state === "published" ? `“${line(r.data.name, 100)}” is published for everyone` : `“${line(r.data.name, 100)}” was not published`, body: state === "published" ? "" : "It is kept in My Events.", link: "#event-" + r.id });
+    res.json({ ok: true, state });
   }));
   admin.post("/community/cats", wrap(async (req, res) => { const a = (Array.isArray((req.body || {}).cats) ? req.body.cats : []).map(x => line(x, 40)).filter((x, i, l) => x && l.indexOf(x) === i).slice(0, 30); await set("event_cats", a.length ? JSON.stringify(a) : "", req.user.id); res.json({ ok: true, cats: a.length ? a : CATS }); }));
   admin.post("/community/occ-spot", wrap(async (req, res) => { const id = /^EV\d{4}$/.test((req.body || {}).id || "") ? req.body.id : ""; await set("occ_spot", id, req.user.id); res.json({ ok: true, occ_spot: id }); }));

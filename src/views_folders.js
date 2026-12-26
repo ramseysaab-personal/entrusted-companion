@@ -23,6 +23,8 @@ var FSTD = {
   giving: { sec: 1, dom: 1, name: "My Giving and Charity", icon: "heart" },
   playlists: { sec: 1, name: "My Playlists", icon: "ul", href: "playlists" }, /* opens the playlists page (Dec 23 2026) */
   practices: { sec: 1, name: "My Intended Practices", icon: "leaf", href: "prayers-my" }, /* opens My Prayers, which holds them (Dec 25 2026) */
+  fcenters: { sec: 1, name: "My Followed Religious and Community Centers", icon: "people", href: "centers-mine" }, /* Dec 26 2026: the finder, on the centers I follow */
+  fwho: { sec: 1, name: "My Followed Speakers, Channels, Publishers", icon: "mic", href: "following" },
   streaks: { sec: 1, name: "My Streaks and Prayer Beads", icon: "days", href: "streaks" }, /* opens the streaks page, not a folder */
   pins: { sec: 1, name: "My Pins", icon: "tack" },
   quran: { sec: 2, dom: 1, name: "Qur’an", icon: "quran", href: "quran-my" }, /* opens the My Qur’an tab of the Qur’an module, which holds all of it (Ramsey, Dec 21 2026) */
@@ -43,7 +45,7 @@ var fMarksAll = () => S.profile.marks || [];
 /* which standard folder a chat belongs to, from the page it was written on */
 function fDomain(e) {
   if (e.mode === "local") return "community";
-  if (e.mode === "give") return "giving";
+  if (e.mode === "give" || e.mode === "serve") return "giving";
   const k = e.ctx && e.ctx.kind;
   if (k === "center") return "community";
   if (/^(verse|surah|study|quran)$/.test(k)) return "quran";
@@ -85,7 +87,7 @@ function fCount(key) {
   if (key === "intent") { const n = S.intentions.filter(i => i.status === "open").length; return n ? n + " open" : ""; }
   if (key === "media") return fPhotos().length;
   if (key === "playlists") return ((S.profile && S.profile.lists) || []).length || "";
-  if (key === "streaks") return ""; /* its name, "My Streaks and Prayer Beads", needs the whole line on a phone */
+  if (key === "streaks" || key === "fcenters" || key === "fwho") return ""; /* its name, "My Streaks and Prayer Beads", needs the whole line on a phone */
   return fEntries(key).length + fMarks(key).length + (typeof vIn === "function" ? vIn(key).length : 0);
 }
 var fSortMode = key => (S.profile.csort || {})[key] === "manual" ? "manual" : "date";

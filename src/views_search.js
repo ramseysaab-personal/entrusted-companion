@@ -148,7 +148,7 @@ var centerRes = c => `<a class="res" href="#center-${esc(c.id)}"><span class="k"
 function centersStart() {
   if (!CENTERS) { loadCenters(); return `<p class="muted dots">Opening the directory</p>`; }
   const near = centersNear(8), l = S.profile.loc;
-  return `<p class="muted">Search ${CENTERS.length.toLocaleString()} mosques, Islamic centers and schools by name or city. Open one to see its programs and events, ask a question about it, call, give, or make it your own.</p>
+  return `<p class="muted">Search ${CENTERS.length.toLocaleString()} religious, community and charity centers by name or city. Open one to see its programs and events, ask a question about it, call, give, or make it your own.</p>
     ${near.length ? `<section><h2 class="kick" style="color:var(--muted)">Near ${esc((l && l.name) || "you")} · ${near.length}</h2>${near.map(centerRes).join("")}</section>` : `<p class="muted small"><a class="vref" href="#place">Add your location</a> to see the ones near you.</p>`}`;
 }
 function searchAsk(q, strong) {

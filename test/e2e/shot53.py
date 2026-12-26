@@ -120,7 +120,7 @@ async def run(b, name, vp):
 
     # 12 the Profile's order, 11 reminders
     kicks = await J("[...document.querySelectorAll('#view > .card .kick, #view > section .kick, #view > a .kick')].map(k=>k.innerText.trim().toUpperCase())")
-    want = ["ABOUT YOU", "WHO AM I?", "YOUR ENTRUSTED IDENTITY AND PURPOSE", "LOCATION AND PRAYER", "MY PRIMARY MOSQUE OR RELIGIOUS CENTER", "QURAN.COM"]
+    want = ["ABOUT YOU", "WHO AM I?", "YOUR ENTRUSTED IDENTITY AND PURPOSE", "LOCATION AND PRAYER", "MY PRIMARY CENTER", "QURAN.COM"]
     tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+'>'+a.getAttribute('href'))")
     pos = [kicks.index(k) if k in kicks else -1 for k in want]; check(name, "12 About you, then Who am I, then the Entrusted identity, then the rest; Reminders is the Profile's fourth tab (Dec 25)", all(p >= 0 for p in pos) and pos == sorted(pos) and "REMINDERS" not in kicks and tabs == ["Profile>#profile", "Streaks>#streaks", "Coach>#coach", "Reminders>#reminders"], f"{kicks} {tabs}")
     check(name, "11 Reminders are off until the member turns them on", "remind" not in prof(), str(prof().get("remind"))); await shot("profile", full=True)
