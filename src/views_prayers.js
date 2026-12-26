@@ -17,8 +17,9 @@
    Muslim; the sheet's tab "Prayer Entries" (LEC.prayers, built by src/build_lectures.py) and the admins' changes (LECS.meta, by key)
    can give an entry another category, audience, place in the order, hide it or spotlight it. Hidden is never deleted.
    The remembrance words stay a list: each opens its counter, which is a tool, not a recording. */
-var PR = { q: "", cat: "", aud: "" };
-var PR_TABS = [["remember", "Prayers"], ["prayers-med", "Meditations"], ["prayers-my", "My Prayers"]];
+var PR = { q: "", cat: "", aud: "", src: "", srcSet: 0, center: 0 };
+/* Dec 25 2026: "The Meditations tab is going to move into the Prayers module, just above the How to Pray subsection"; the middle tab is Practices (views_practices.js) */
+var PR_TABS = [["remember", "Prayers"], ["practices", "Practices"], ["prayers-my", "My Prayers"]];
 var PR_SEG = cur => seg(PR_TABS, cur);
 var prCatName = k => (PRAY_CATS.find(c => c[0] === k) || ["", ""])[1];
 var prAudName = k => (PRAY_AUDS.find(a => a[0] === k) || ["", ""])[1];
@@ -34,23 +35,28 @@ function prayItems() {
   }
   if (typeof carryList === "function") for (const w of carryList()) out.push({ key: "word-" + w.k, word: w.k, title: w.title || w.en, line: w.when || w.use || "", sub: w.tr, cat: "dhikr", aud: "muslim", yt: "", tab: "remember", list: true,
     text: [w.title, w.en, w.tr, w.ar, w.when, w.use, w.ref].join(" ") });
-  if (typeof GUIDED !== "undefined") for (const g of GUIDED) out.push({ key: "pg-" + g.id, href: "#pg-" + g.id, title: g.name, line: g.when || "", cat: "guided", aud: "muslim", yt: g.yt || "", time: g.time || "", by: "Sheikh Javad", tab: "prayers-med",
+  if (typeof GUIDED !== "undefined") for (const g of GUIDED) out.push({ key: "pg-" + g.id, href: "#pg-" + g.id, title: g.name, line: g.when || "", cat: "guided", aud: "muslim", yt: g.yt || "", time: g.time || "", by: "Sheikh Javad", tab: "remember",
     text: [g.name, g.when, g.about, g.video].join(" ") });
   if (typeof lecAll === "function" && typeof LEC !== "undefined" && LEC) { const hid = lecHid();
     for (const l of lecAll()) if (lecIsPrayer(l) && !hid[l.id]) out.push({ key: "lecture-" + l.id, mid: l.id, href: "#lecture-" + l.id, title: l.title, line: l.why || (l.read && l.read.sum) || "", cat: l.pcat || "dua", aud: l.aud || "all", l, mine: !!l.mine,
-      pub: !l.mine || l.ask === "approved", by: l.by.join(", "), tab: (l.pcat || "dua") === "guided" ? "prayers-med" : "remember", text: lecText(l) }); }
+      pub: !l.mine || l.ask === "approved", by: l.by.join(", "), tab: "remember", text: lecText(l) }); }
   /* the sheet's own word on an entry, then the admins' */
   const sheet = {}; for (const p of ((typeof LEC !== "undefined" && LEC && LEC.prayers) || [])) sheet[p.id] = p;
   out.forEach((it, i) => {
     const s = sheet[it.key] || {}, m = prMeta(it.mid || it.key) || {};
     it.n = i; it.cat = (PRAY_CATS.some(c => c[0] === m.cat) && m.cat) || (PRAY_CATS.some(c => c[0] === s.cat) && s.cat) || it.cat; it.aud = (PRAY_AUDS.some(a => a[0] === m.aud) && m.aud) || (PRAY_AUDS.some(a => a[0] === s.aud) && s.aud) || it.aud;
-    it.ord = +m.ord || +s.ord || 0; it.off = m.hide != null ? !!m.hide : !!s.hide; it.spot = m.spot != null ? !!m.spot : !!s.spot;
-    if (!it.l) it.tab = it.cat === "guided" ? "prayers-med" : "remember";
+    it.ord = +m.ord || (it.key === "pl-closing" ? 9e8 : +s.ord) || 0; /* the Entrusted Closing Prayer closes the list, whatever is added after it in the sheet, unless an admin moves it */ it.off = m.hide != null ? !!m.hide : !!s.hide; it.spot = m.spot != null ? !!m.spot : !!s.spot;
+    it.tab = "remember";
+    /* Dec 25: where its sources come from, who it is about, and how it may be offered (the sheet's Content Filters; views_sources.js) */
+    it.centers = (it.l ? it.l.centers : s.centers) || [];
+    const src = it.l || s; it.tr = src.tr || ""; it.figs = src.figs || []; it.acc = src.acc || ""; it.cnote = src.cnote || ""; it.alias = src.alias || [];
+    if (it.tr || it.alias.length) it.text += " " + [typeof srcLabel === "function" ? srcLabel(it.tr) : "", it.alias.join(" ")].join(" ");
   });
   return out.some(x => x.ord) ? out.slice().sort((a, b) => ((a.ord || 9e9) - (b.ord || 9e9)) || a.n - b.n) : out;
 }
 /* what a member sees on a tab: nothing hidden (an admin sees those too, marked), and of a member's own prayers only the published ones */
-var prShown = tab => prayItems().filter(it => it.tab === tab && (!it.off || prIsAdmin()) && (!it.l || it.pub));
+var prListed = (it, f) => !!it.l || typeof srcShown !== "function" || srcShown(it, f);
+var prShown = tab => prayItems().filter(it => it.tab === tab && (!it.off || prIsAdmin()) && (!it.l || it.pub) && prListed(it, { src: PR.src }));
 var prWords = q => fold(String(q || "")).split(/\s+/).filter(w => w.length > 1);
 function prFind(items, q) { const ws = prWords(q); return ws.length ? items.filter(it => { const h = fold(it.text || ""); return ws.every(w => h.includes(w)); }) : items; }
 
@@ -61,7 +67,7 @@ function prThumb(it) {
   return `<span class="ttile">${svg(ic, 26, 1.6)}<span>${esc(prCatName(it.cat))}</span></span>${it.yt ? `<img class="tthi" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/${esc(it.yt)}/hqdefault.jpg">` : ""}${it.time ? `<span class="tdur">${esc(it.time)}</span>` : ""}`;
 }
 var prGo = it => (it.word ? `href="#remember" data-act="med-open" data-k="${esc(it.word)}"` : `href="${esc(it.href)}"`);
-var prMetaLine = it => [prCatName(it.cat), it.by || "", it.aud && it.aud !== "muslim" && it.aud !== "all" ? "For " + prAudName(it.aud) + " readers first" : ""].filter(Boolean).join(" · ");
+var prMetaLine = it => [prCatName(it.cat), typeof srcTag === "function" ? srcTag(it) : "", it.by || "", it.aud && it.aud !== "muslim" && it.aud !== "all" ? "For " + prAudName(it.aud) + " readers first" : ""].filter(Boolean).join(" · ");
 function prCard(it) {
   const r = it.key, can = !it.word, mk = can ? fMarksAll().find(x => x.r === r) : null;
   return `<article class="tcard prc${it.off ? " admoff" : ""}" data-pr="${esc(it.key)}" data-cat="${it.cat}" data-aud="${it.aud}">
@@ -74,7 +80,7 @@ function prCard(it) {
 /* the same entry as one small row with its picture: pinned, spotlight, search results, My Prayers */
 function prSmallRow(it, o) {
   o = o || {}; if (it.l) return lecSmallRow(it.l, { lines: [[prCatName(it.cat), it.by].filter(Boolean).join(" · "), it.line].concat(o.lines || []) });
-  return `<a class="chrow eprow tsm" ${prGo(it)} data-pr="${esc(it.key)}" aria-label="Open ${esc(it.title)}" style="text-decoration:none"><span class="tth epth">${prThumb(it)}</span><span class="sp" style="min-width:0"><span class="cht">${esc(it.title)}</span><span class="chm">${esc([prCatName(it.cat), it.by || it.sub || ""].filter(Boolean).join(" · "))}</span>${it.line ? `<span class="chm">${esc(it.line)}</span>` : ""}</span></a>`;
+  return `<a class="chrow eprow tsm" ${prGo(it)} data-pr="${esc(it.key)}" aria-label="Open ${esc(it.title)}" style="text-decoration:none"><span class="tth epth">${prThumb(it)}</span><span class="sp" style="min-width:0"><span class="cht">${esc(it.title)}</span><span class="chm">${esc([prCatName(it.cat), typeof srcTag === "function" ? srcTag(it) : "", it.by || it.sub || ""].filter(Boolean).join(" · "))}</span>${it.line ? `<span class="chm">${esc(it.line)}</span>` : ""}</span></a>`;
 }
 /* a pinned bookmark as a small row with its picture ("I love how you did the thumbnails, use that same view for the pinned talks and prayers") */
 function pinSmall(m) {
@@ -98,7 +104,15 @@ function prChips(items, cats) {
   return `${cats.length > 1 ? `<div class="chips" id="pr-cats" role="group" aria-label="Kinds of prayer"><button class="chip${!PR.cat ? " gold" : ""}" data-act="pr-cat" data-k="" aria-pressed="${!PR.cat}">All</button>${cats.filter(c => items.some(i => i.cat === c)).map(c => `<button class="chip${PR.cat === c ? " gold" : ""}" data-act="pr-cat" data-k="${c}" aria-pressed="${PR.cat === c}">${esc(prCatName(c))}</button>`).join("")}</div>` : ""}
   ${auds.length > 1 ? `<div class="chips" id="pr-auds" role="group" aria-label="Who it is first for"><button class="chip${!PR.aud ? " gold" : ""}" data-act="pr-aud" data-k="" aria-pressed="${!PR.aud}">Everyone’s</button>${auds.map(a => `<button class="chip${PR.aud === a ? " gold" : ""}" data-act="pr-aud" data-k="${a}" aria-pressed="${PR.aud === a}">${esc(prAudName(a))}</button>`).join("")}</div>` : ""}`;
 }
-var prNarrow = items => items.filter(i => (!PR.cat || i.cat === PR.cat) && (!PR.aud || i.aud === PR.aud || i.aud === "all"));
+var prNarrow = items => items.filter(i => (!PR.cat || i.cat === PR.cat) && (!PR.aud || i.aud === PR.aud || i.aud === "all") && (!PR.src || (typeof srcGroup === "function" && srcGroup(i.tr) === PR.src)) && (!PR.center || prFromCenter(i)));
+var prFromCenter = i => { const c = typeof myCenter === "function" ? myCenter() : null; return !!c && ((i.centers || []).some(id => cxIds(c).includes(id)) || (!!i.l && lecFromCenter(i.l, c))); };
+/* Dec 25: "Add a subcategory filter on the prayers module to make sure the audience know it's not just a supplication, it's Shia." */
+function prSrcChips(items) {
+  if (typeof srcGroup !== "function") return ""; const n = { sunni: 0, shia: 0, shared: 0 }; for (const i of items) { const g = srcGroup(i.tr); if (g) n[g]++; }
+  if (!n.sunni && !n.shia) return ""; if (PR.src && !n[PR.src]) PR.src = "";
+  const c = typeof myCenter === "function" ? myCenter() : null;
+  return `${c ? `<div class="chips" id="pr-center" role="group" aria-label="From my ${esc(cWord())}"><button class="chip${PR.center ? " gold" : " out"}" data-act="pr-center" aria-pressed="${!!PR.center}">${svg("people", 13)} From ${esc(c.name)}</button></div>` : ""}<div class="chips" id="pr-src" role="group" aria-label="Where a prayer’s sources come from">${SRC_CHIPS.filter(([k]) => !k || n[k]).map(([k, lab]) => `<button class="chip${(PR.src || "") === k ? " gold" : ""}" data-act="src-pray" data-k="${k}" aria-pressed="${(PR.src || "") === k}">${k ? lab : "Any source"}</button>`).join("")}</div>`;
+}
 /* what the team put front and center on a tab (an admin's Spotlight, or the sheet's): small rows, above Suggested now */
 function prSpotCard(rows, id, label) { return rows.length ? `<section class="card fcol" id="${id || "pr-spot"}" style="gap:8px"><p class="kick" style="display:flex;align-items:center;gap:6px">${label ? `<span class="lvb on"><i></i>LIVE</span> ${esc(label)}` : svg("spark", 13) + " Spotlight"}</p>${rows.join("")}</section>` : ""; }
 function tfSpotCard(r) {
@@ -107,7 +121,7 @@ function tfSpotCard(r) {
   return prSpotCard(live, "l-live", "Live now") + prSpotCard(lecAll().filter(l => l.mod === m[0] && l.spot && !l.off && !hid[l.id] && (!l.mine || l.ask === "approved")).slice(0, 3).map(l => lecSmallRow(l, { lines: [[l.by.join(", "), lecLong(l) || tfTypeName(l)[0]].filter(Boolean).join(" · "), l.when || l.sum || l.why || ""] })), "l-spot");
 }
 function prResults(q) {
-  const hits = prFind(prayItems().filter(it => (!it.off || prIsAdmin()) && (!it.l || it.pub || it.mine)), q);
+  const hits = prFind(prayItems().filter(it => (!it.off || prIsAdmin()) && (!it.l || it.pub || it.mine) && prListed(it, { src: PR.src, ask: typeof srcAsked === "function" && srcAsked(it, q) })), q);
   return `<section class="card fcol" id="pr-found" style="gap:8px"><p class="kick">${hits.length ? hits.length + (hits.length === 1 ? " prayer" : " prayers") : "Nothing"} for “${esc(q)}”</p>${hits.length ? hits.slice(0, 40).map(it => prSmallRow(it)).join("") : `<p class="muted small">Try the name of a surah or a supplication, a word of remembrance, or what you are facing: fear, gratitude, forgiveness, sleep.</p>`}<button class="mini" data-act="pr-clear" style="align-self:flex-start">Clear the search</button></section>`;
 }
 
@@ -115,28 +129,29 @@ function viewPrayers(r) {
   if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad(); /* prayers members added, the sheet's word on each entry, the admins' changes */
   if (typeof lecPubLoad === "function") lecPubLoad();
   if (r === "prayers-my") return viewMyPrayers();
-  const med = r === "prayers-med", all = prShown(r), cats = med ? ["guided"] : ["surah", "dua", "dhikr"];
-  if (med && PR.cat && PR.cat !== "guided") PR.cat = ""; if (!med && PR.cat === "guided") PR.cat = "";
-  const cards = prNarrow(all.filter(i => !i.list)), words = !med && (!PR.cat || PR.cat === "dhikr") && (!PR.aud || PR.aud === "muslim");
+  if (!PR.srcSet && S.profile) { PR.src = S.profile.prsrc || ""; PR.srcSet = 1; }
+  if (typeof navBegin === "function") navBegin("prayers"); setTimeout(() => { if (typeof navEnd === "function") navEnd(); }, 0); /* the order shown is kept for the arrows on a prayer's page */
+  r = "remember"; const med = false, all = prShown(r), cats = ["surah", "dua", "dhikr", "guided"];
+  const sit = prNarrow(all.filter(i => !i.list && i.cat === "guided")), cards = prNarrow(all.filter(i => !i.list && i.cat !== "guided")), words = !med && (!PR.cat || PR.cat === "dhikr") && (!PR.aud || PR.aud === "muslim");
   const spot = prSpotCard(all.filter(i => i.spot && !i.off).slice(0, 3).map(it => prSmallRow(it)));
-  const plain = prView() === "list", grid = (items, id) => (plain ? `<div class="fcol" id="${id}" data-view="list" style="gap:8px">${items.map(it => prSmallRow(it)).join("")}</div>` : `<div class="tgrid" id="${id}">${items.map(prCard).join("")}</div>`);
+  const plain = prView() === "list", grid = (items, id) => (typeof navAdd === "function" ? navAdd(items.filter(it => !it.word && it.href).map(it => it.href.slice(1))) : "") + (plain ? `<div class="fcol" id="${id}" data-view="list" style="gap:8px">${items.map(it => prSmallRow(it)).join("")}</div>` : `<div class="tgrid" id="${id}">${items.map(prCard).join("")}</div>`);
   const head = med ? "" : `${prayerCard()}\n  ${typeof tasbihCard === "function" ? tasbihCard() : ""}`;
-  const listen = med || (PR.cat === "dhikr" && !cards.length) ? "" : hidable("duas", "Prayers, Surahs and Passages to listen to", cards.length ? `<p class="muted small" style="margin:4px 0 12px">Each one says what it’s for, so you can pick the one that fits your day. Open one to listen, read along, save it or pin it to the top.</p>${grid(cards, "pr-list")}` : `<p class="muted small" style="margin-top:6px">Nothing of that kind is listed here yet.</p>`, "duas-list");
+  const listen = ((PR.cat === "dhikr" || PR.cat === "guided") && !cards.length) ? "" : hidable("duas", "Prayers, Surahs and Passages to listen to", cards.length ? `<p class="muted small" style="margin:4px 0 12px">Each one says what it’s for, so you can pick the one that fits your day. Open one to listen, read along, save it or pin it to the top.</p>${grid(cards, "pr-list")}` : `<p class="muted small" style="margin-top:6px">Nothing of that kind is listed here yet.</p>`, "duas-list");
   const list = typeof carryList === "function" ? carryList() : [];
   const carry = words ? hidable("carry", "Remembrance with a prayer bead counter", `<p class="muted small" style="margin:4px 0 6px">Tasbīḥ and short words to carry through your day. Open one to hear how it is said, and count as you say it. Each tap is one prayer bead.</p>
   <a class="med" href="#tasbih" id="carry-tasbih" style="text-decoration:none"><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">Tasbīḥ of Fāṭimah · <span class="serif" style="font-weight:500">33 · 33 · 34</span></span><span class="muted small">Subḥān Allāh, al-ḥamdu lillāh and Allāhu akbar: one hundred prayer beads, after prayer or any time.</span></span>${svg("chev", 18)}</a>
   ${list.map(carryRow).join("")}`, "carry-list") : "";
-  const guided = med ? hidable("guided", "Guided Remembrance and Meditations", `<p class="muted small" style="margin:4px 0 12px">Remembrance comes first. These guided sittings help you give God your presence and attention. Choose the one that fits where you are.</p>${cards.length ? grid(cards, "pr-list") : `<p class="muted small">Nothing is listed here yet.</p>`}`, "guided-list") : "";
+  const guided = sit.length || !PR.cat || PR.cat === "guided" ? hidable("guided", "Guided Remembrance and Meditations", `<p class="muted small" style="margin:4px 0 12px">Remembrance comes first. These guided sittings help you give God your presence and attention. Choose the one that fits where you are.</p>${sit.length ? grid(sit, "pr-glist") : `<p class="muted small">Nothing is listed here yet.</p>`}`, "guided-list") : "";
   return `${PR_SEG(r)}
   ${head}
   ${spot}
   ${med ? "" : sugPrayerCard()}
   ${typeof pinnedTop === "function" ? pinnedTop("remember") : ""}
   ${prAddLink()}
-  ${prBox(med ? "A meditation by name or by need" : "A surah, a duʿāʾ, a dhikr, or a need")}
-  ${PR.q ? prResults(PR.q) : `${prViewBar()}${plain && prIsAdmin() ? `<p class="muted small" id="pr-admnote">Admin: switch to pictures to move, hide or spotlight a prayer.</p>` : ""}${prChips(all.filter(i => !i.list || !med), cats)}
+  ${prBox("A surah, a duʿāʾ, a dhikr, a meditation, or a need")}
+  ${PR.q ? prResults(PR.q) : `${prViewBar()}${plain && prIsAdmin() ? `<p class="muted small" id="pr-admnote">Admin: switch to pictures to move, hide or spotlight a prayer.</p>` : ""}${prChips(all.filter(i => !i.list || !med), cats)}${prSrcChips(prayItems().filter(it => it.tab === r && !it.off && !it.word && (!it.l || it.pub) && it.acc !== "explicit_only"))}
   ${listen}${carry}${guided}`}
-  ${med ? "" : learnSection()}
+  ${learnSection()}
   <p class="note">These support your daily prayers. They never replace them.</p>`;
 }
 
@@ -148,7 +163,8 @@ function viewMyPrayers() {
   const chats = typeof fSorted === "function" ? fSorted("prayer", fEntries("prayer")).filter(e => !ws.length || has((e.title || "") + " " + (e.text || "") + " " + ((e.ctx && e.ctx.label) || ""))) : [];
   const none = `<p class="muted small" style="margin-top:8px">Nothing here matches “${esc(q)}”.</p>`, total = marks.length + mine.length + chats.length;
   return `${PR_SEG("prayers-my")}
-  ${typeof admReviewCard === "function" ? admReviewCard(true) : ""}
+  ${typeof admReviewCard === "function" ? admReviewCard(true) : ""}${typeof prxReviewCard === "function" ? prxReviewCard() : ""}
+  ${typeof prxMyCard === "function" && !q ? prxMyCard() : ""}
   ${prAddLink()}
   ${prBox("Search my prayers")}
   ${q ? `<p class="muted small" id="pr-myfound">${total ? total + (total === 1 ? " match" : " matches") : "Nothing"} for “${esc(q)}” in what you saved, added and wrote.</p>` : ""}

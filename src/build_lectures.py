@@ -37,6 +37,7 @@ KIND = {"YouTube video": "yt", "Website": "site", "Web article": "article", "E-b
         # kinds the feed can name and filter by, for rows added later (Ramsey, Dec 23 2026: "a reel, a podcast, a document")
         "YouTube playlist": "feed", "Podcast show": "feed", "Social video": "reel", "Social post": "post", "YouTube Short": "yt", "Podcast": "podcast", "Podcast episode": "podcast", "Reel": "reel", "Short video": "reel", "Document": "doc",
         "App": "site", "Mobile app": "site", "Web app": "site",   # Ramsey, Dec 24 2026, 4 pm: "app links are also a file type… the Lose It app… a prayer app": it opens on its own page or store; the feed names it App
+        "Book": "ebook",   # Astra, Dec 25 2026: a book on its publisher's page
         "Literary text": "article"}   # Astra, Dec 24 2026: a poem or a letter on its publisher's page; it opens there, like any article
 # who a talk is first for (Dec 23 2026: "filtered out by religion… universal be the general"). Never Sunni or Shia: the lists name no tradition.
 AUD = {"muslim": "muslim", "christian": "christian", "jewish": "jewish", "universal": "all", "general": "all", "": "all"}
@@ -60,6 +61,30 @@ def feed_of(u):
     m = re.match(r"^https://open\.spotify\.com/(?:intl-[a-z]{2}/)?(show|episode|playlist)/([A-Za-z0-9]{10,40})(?:[/?]|$)", u)
     if m: return {"type": "spotify", "id": m.group(2), "what": m.group(1)}
     return {"type": "rss", "url": u} if re.search(r"(\.xml|\.rss|/feed/?|/rss/?)(\?|$)", u) else None
+# ---- Content Filters (Astra's release EL-2026.12.25, read Dec 25 2026): one row per talk and per prayer, joined by its content key
+# ("talk:L195", "prayer:pl-D009"). It carries where the item's sources come from ("Source tradition": shia, sunni, shared_quran,
+# muslim_shared, editorial, general, other_tradition, unclassified; shown to members as Shia Sources and Sunni Sources), the people it is
+# about (Figure IDs, from the tab Faith Figures), its topics, and how it may be offered ("Access mode": standard; opt_in, shown only to a
+# member who chose to see such topics; explicit_only, never listed or suggested, opened only when a member asks for it by name, with its notice).
+CF = T.get("Content Filters") or [[]]
+FILT = {}
+if CF and CF[0]:
+    _h = [clean(x) for x in CF[0]]
+    for _r in CF[1:]:
+        _d = dict(zip(_h, _r + [""] * (len(_h) - len(_r)))); _k = clean(_d.get("Content key"))
+        if not _k or clean(_d.get("Review state")).lower() != "approved": continue
+        _tr = clean(_d.get("Source tradition")).lower(); _acc = clean(_d.get("Access mode")).lower() or "standard"
+        assert _tr in ("shia", "sunni", "shared_quran", "muslim_shared", "editorial", "general", "other_tradition", "unclassified") and _acc in ("standard", "opt_in", "explicit_only"), (_k, _tr, _acc)
+        FILT[_k] = {"tr": _tr, "figs": semi(_d.get("Figure IDs")), "topics": semi(_d.get("Topic tags")), "acc": _acc, "cnote": clean(_d.get("Content note")), "alias": [clean(a) for a in str(_d.get("Search aliases") or "").split(",") if a.strip()], "group": clean(_d.get("Study group"))}
+def filt_into(x, key):
+    f = FILT.get(key)
+    if not f: return
+    x["tr"] = f["tr"]
+    if f["figs"]: x["figs"] = f["figs"]
+    if f["topics"]: x["topics"] = f["topics"]
+    if f["acc"] != "standard": x["acc"] = f["acc"]
+    if f["cnote"]: x["cnote"] = f["cnote"]
+    if f["alias"]: x["alias"] = f["alias"]
 h, *rs = T["Lectures to Learn"]
 out, skipped = [], []
 for i, r in enumerate(rs):
@@ -72,14 +97,19 @@ for i, r in enumerate(rs):
         # a row the sheet has not tested yet (both cells blank, Open method "YouTube player") is shown: YouTube's own
         # player says so and links out if it cannot play here. A row the sheet marks as not playable is left out.
         emb = r["YouTube embed allowed"].strip().lower(); st = r["YouTube playback status"].strip().upper(); fresh = not emb and not st and clean(r.get("Open method", "")) == "YouTube player"
+        # Dec 25 2026 (Astra's release): "A source link can be available while a player is untested". A row marked Untested is shown in
+        # YouTube's own player, which says so and links out when a video cannot play inside another page; its page also links to YouTube.
+        untested = st == "UNTESTED" and emb != "false"; fresh = fresh or untested
         if not why and emb != "true" and not fresh: why = "YouTube does not let it play inside another page"
         if not why and st != "OK" and not fresh: why = "playback status: " + r["YouTube playback status"]
     elif not url: why = "no https address"
     feed = feed_of(url) if kind == "feed" else None
     if kind == "feed" and not why:
         cids = semi(r.get("Creator IDs", ""))
-        if not feed: why = "its address is not a playlist, a show's page or a feed"
-        elif not cids or not set(cids) <= AUTO: why = "auto feed not allowed for its creator (Influencer Review: " + (", ".join(c for c in cids if c not in AUTO) or "no Creator ID") + ")"
+        if not feed or not cids or not set(cids) <= AUTO:
+            # its creator's feed may not refresh by itself for everyone: the playlist or the show is listed as a link that opens at its
+            # source (Astra, Dec 25 2026: "Open playlists, books, articles, series and commentaries at the source"), never read as a feed
+            kind = "site"; feed = None
     if not why and clean(r["Listing scope"]) != "Shared catalog": why = "listing scope: " + r["Listing scope"]
     # Astra's schema of Dec 23: a row whose Publication gate says Hold is not shown until its source has been verified
     if not why and clean(r.get("Publication gate", "")).lower().startswith("hold"): why = "publication gate: " + clean(r["Publication gate"])
@@ -113,6 +143,12 @@ for i, r in enumerate(rs):
          "pub": clean(r["Publisher / source"]), "src": clean(r["Primary source URL"]), "lang": clean(r["Language"]),
          "note": clean(r["Use and interpretation notes"]), "basis": clean(r["Mapping basis"]), "review": clean(r["App review status"]), "checked": clean(r["Checked on"])}
     if r["Resource type"] in ("App", "Mobile app", "Web app"): x["app"] = 1
+    if kind == "yt" and st == "UNTESTED": x["untested"] = 1
+    if clean(r.get("Alignment assessment", "")).lower().startswith(("context required", "potential fit")): x["care"] = 1   # Dec 25: every row is Approved now; the sheet's own flag that a row needs its context keeps "A note before you begin" on it
+    if kind == "site" and r["Resource type"] in ("YouTube playlist", "Podcast show"): x["series"] = "Playlist" if "playlist" in r["Resource type"] else "Podcast"
+    filt_into(x, clean(r.get("Follow content key", "")) or "talk:" + L)
+    cen = [c for c in semi(r.get("Mosque or center ID", "")) if re.match(r"^EL-[A-Z]{2}-[0-9a-f]+$", c)]   # Dec 25: the religious center a talk comes from (the directory's ID), for "From my mosque"
+    if cen: x["centers"] = cen
     if kind != "yt":
         if feed: x["feed"] = feed
         f = web(clean(r["File URL"])); x.update({"url": url, "file": f if f != url else "", "fmt": clean(r["File format"]), "pages": num(r["Page count"]), "mins": num(r["Estimated reading minutes"]), "use": clean(r["Embedding / use status"])})
@@ -163,6 +199,15 @@ PE = T.get("Prayer Entries") or [[]]
 PCAT = lambda v: next((k for k, rx in (("guided", r"guided|meditat"), ("dhikr", r"dhikr|remembr|zikr"), ("surah", r"surah|qur"), ("dua", r"du.?a|supplic")) if re.search(rx, v, re.I)), "")
 PAUD = lambda v: next((k for k, rx in (("muslim", r"muslim"), ("christian", r"christ"), ("jewish", r"jew"), ("all", r"every|all|universal")) if re.search(rx, v, re.I)), "")
 yes = lambda v: str(v or "").strip().lower() in ("yes", "true", "1", "y")
+# Prayer Media (Astra): the recordings matched to a prayer entry. Used when its mapping is "Catalog matched" or "Matched to app" and its review is Approved.
+PM = T.get("Prayer Media") or [[]]; PMED = {}
+if PM and PM[0]:
+    _h = [clean(x) for x in PM[0]]
+    for _r in PM[1:]:
+        _d = dict(zip(_h, [clean(c) for c in _r] + [""] * (len(_h) - len(_r))))
+        if _d.get("Mapping status") not in ("Catalog matched", "Matched to app") or _d.get("Media review status") != "Approved": continue
+        _yt = _d.get("Platform post ID", "") if _d.get("Platform") == "YouTube" and re.match(r"^[A-Za-z0-9_-]{11}$", _d.get("Platform post ID", "")) else ""
+        if _yt or web(_d.get("Resource URL", "")): PMED.setdefault(_d.get("Prayer Entry ID", ""), []).append({"id": _d.get("Media ID"), "yt": _yt, "t": num(_d.get("Start seconds")), "url": web(_d.get("Resource URL", "")), "label": _d.get("Recording / segment label", "")})
 prayers = []
 if PE and PE[0]:
     H = [clean(h) for h in PE[0]]
@@ -177,6 +222,11 @@ if PE and PE[0]:
         if o: e["ord"] = o
         if r.get("Show", "") and not yes(r["Show"]): e["hide"] = True
         if yes(r.get("Spotlight")): e["spot"] = True
+        if r.get("Notes"): e["note"] = r["Notes"]
+        if PMED.get(pid): e["media"] = PMED[pid]
+        filt_into(e, r.get("Follow entry key") or "prayer:" + pid)
+        cen = [c for c in semi(r.get("Mosque or center ID", "")) if re.match(r"^EL-[A-Z]{2}-[0-9a-f]+$", c)]
+        if cen: e["centers"] = cen
         prayers.append(e)
     assert len({e["id"] for e in prayers}) == len(prayers), "two rows of Prayer Entries share an Entry ID"
 # ---- live streams: the sheet's tab "Live Streams" (Dec 24 2026). Each active row is a talk with a schedule (its "live"), listed in its tab.

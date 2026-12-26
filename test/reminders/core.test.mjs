@@ -84,3 +84,12 @@ test("a notification never shows the wording of a task", () => {
   assert.equal(pushFor(story, { away: 4 }).body, "It has been 4 days since you were last here. There is no arrival, only return.");
   assert.equal(awayLine(1), ""); assert.equal(daysAway({ at: at("2026-12-18T12:00:00Z").getTime() }, at("2026-12-21T13:00:00Z")), 3);
 });
+
+test("Dec 25: the summary carries intended practices, the member's events, occasions and what is new from those they follow", () => {
+  const story = { at: 1, name: "Ramsey", items: [{ k: "practices", t: "Practices you intend today", lines: ["The five daily prayers", "Work out"], go: "prayers-my" }, { k: "myevents", t: "Your events", lines: ["Family Night · Mon, Dec 28"], go: "events-my" }, { k: "occasions", t: "Islamic occasions", lines: ["Mabʿath · tomorrow · 27 Rajab 1448"], go: "occasions" }, { k: "follow", t: "New from those you follow", lines: ["A new talk"], go: "following" }, { k: "nonsense", t: "x", lines: ["y"] }] };
+  const c = cleanStory(story); assert.deepEqual(c.items.map(i => i.k), ["practices", "myevents", "occasions", "follow"]);
+  const full = emailFor(story, { detail: true, origin: "https://app.example" }), bare = emailFor(story, { detail: false, origin: "https://app.example" });
+  assert.match(full.text, /Work out/); assert.match(full.text, /Family Night/); assert.match(full.text, /Mabʿath/);
+  assert.doesNotMatch(bare.text, /Work out/); assert.match(bare.text, /2 waiting for you in the app/); /* a member's own practice can be private: with the wording off it is only counted */
+  const p = pushFor(story, {}); assert.match(p.body, /2 practices you intend/); assert.match(p.body, /1 event coming up/); assert.doesNotMatch(p.body, /Work out|Family Night/); /* a notification names counts, never the wording */
+});

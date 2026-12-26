@@ -65,7 +65,7 @@ export async function mountReminders(app, { q, requireUser, env, origin }) {
   async function tick(now = new Date()) {
     if (busy) return { skipped: true }; busy = true; const done = { daily: 0, prayers: 0 };
     try {
-      const { rows } = await q(`SELECT d.user_id, d.data->'remind' AS remind, d.data->'loc' AS loc, d.data->'prayer' AS prayer, d.data->'persona' AS persona, u.email, u.name, r.story, r.daily_sent, r.prayer_sent
+      const { rows } = await q(`SELECT d.user_id, d.data->'remind' AS remind, d.data->'loc' AS loc, d.data->'prayer' AS prayer, d.data->'persona' AS persona, d.data->>'clock' AS clock, u.email, u.name, r.story, r.daily_sent, r.prayer_sent
         FROM app_docs d JOIN app_users u ON u.id = d.user_id LEFT JOIN app_remind r ON r.user_id = d.user_id
         WHERE d.coll = 'profile' AND d.id = 'me' AND ((d.data->'remind'->'daily'->>'on') = 'true' OR (d.data->'remind'->'prayers'->>'on') = 'true')`);
       for (const row of rows) {
@@ -84,7 +84,7 @@ export async function mountReminders(app, { q, requireUser, env, origin }) {
             if (due.length) {
               await q(`INSERT INTO app_remind (user_id, prayer_sent) VALUES ($1, $2::jsonb) ON CONFLICT (user_id) DO UPDATE SET prayer_sent = $2::jsonb, updated_at = now()`, [row.user_id, JSON.stringify({ [T.ymd]: [...sent, ...due] })]);
               const times = prayerTimes(A, row.loc, row.prayer, row.persona, T.ymd), place = [row.loc.name, row.loc.admin1].filter(Boolean).join(", ");
-              for (const k of due) if (await sendPush(row.user_id, prayerPush(k, times[k], T.tz, place))) done.prayers++;
+              for (const k of due) if (await sendPush(row.user_id, prayerPush(k, times[k], T.tz, place, row.clock))) done.prayers++;
             }
           }
         } catch (e) { console.error("reminders: one member's reminders failed:", e.message); }

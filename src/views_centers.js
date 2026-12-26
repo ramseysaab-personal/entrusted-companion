@@ -70,10 +70,11 @@ function viewCenter(id) {
       <h2 class="serif" style="font-size:26px;line-height:1.2;font-weight:500;color:var(--ink);margin-top:4px">${esc(c.name)}</h2>
       ${c.alt ? `<p class="muted small" style="margin-top:2px">Also listed as ${esc(c.alt)}</p>` : ""}<p class="muted small" style="margin-top:2px">${esc([pl.address, c.cc && c.cc !== "US" ? c.cc : ""].filter(Boolean).join(", "))}</p></div>
     <div class="chips">${placeChips(pl)}</div>
+    ${typeof cxTop === "function" ? cxTop(pl) : ""}
     ${centerInfoBox(mine ? { ...pl, info: S.profile.center.info } : pl, mine)}
     <button class="btn" data-act="center-ask" data-id="${esc(c.id)}">${svg("chat", 16)} Ask a question about it</button>
     ${mine ? `<p class="soft small" style="display:flex;align-items:center;gap:8px">${svg("check", 16, 2.2)} This is your primary ${esc(w)}. It is at the top of <a class="vref" href="#community">Community</a>.</p>` : `<button class="btn sec" data-act="center-mine" data-id="${esc(c.id)}">${svg("people", 16)} Make this my primary ${esc(w)}</button>`}
-    <p class="muted small">From the Entrusted directory of mosques, Islamic centers and schools. If something here is wrong, tell us with the feedback button on any page.</p></section>`;
+    <p class="muted small">From the Entrusted directory of mosques, Islamic centers and schools. If something here is wrong, tell us with the feedback button on any page.</p></section>${typeof cxBody === "function" ? cxBody(pl, mine) : ""}`;
 }
 function wireCenters(r) {
   if (r.startsWith("center-")) { if (!CENTERS) loadCenters(); else { const c = centerById(r.slice(7)); if (c) cInfoGet(centerPlace(c), { mine: cIsMine(centerPlace(c)) }); } }

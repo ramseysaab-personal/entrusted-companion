@@ -57,8 +57,10 @@ function folRow(t) { const n = folTalks(t.id).length, on = folOf(t.id);
 /* on a talk's page: who is in it, each a way to their page */
 function folTalkCredits(l) {
   if (!FOL) { folLoad(); return ""; } const cs = folCredits(l).filter(c => folGet(c[0]));
-  if (cs.length) return `<div class="fcol" id="l-credits" style="gap:6px"><span class="fl">In this talk</span><div class="chips">${cs.map(c => folChip(c[0], c[1] === "Source channel" ? "channel" : c[1].toLowerCase())).join("")}</div></div>`;
-  const pr = l.mine ? folPropose(l) : []; return pr.length ? `<div class="fcol" id="l-credits" style="gap:6px"><span class="fl">${l.mod === "prayer" && pr.some(t => t.pray) ? "It seems to be recited by" : "It seems to be from"}</span><div class="chips">${pr.map(t => folChip(t.id)).join("")}</div><span class="muted small">Matched by the name on the link. Nobody has checked it.</span></div>` : "";
+  /* each name with its own Follow button, the way a video's page has Subscribe (Dec 25 2026: "I love the subscribe button when listening to a talk on a source") */
+  const row = (id, role) => { const t = folGet(id), on = folOf(id); return `<div class="row lfol" style="align-items:center;gap:10px"><a class="chip" href="#who-${esc(id)}" data-who="${esc(id)}" style="min-width:0">${svg(folIcon(t.kind), 13)} <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.kind === "channel" ? String(t.name).split(" — ")[0] : t.name)}</span>${role ? ` <span class="muted" style="font-weight:400">${esc(role)}</span>` : ""}</a><span class="sp"></span><button class="mini lfolb${on ? "" : " go"}" data-act="fol-quick" data-id="${esc(id)}" aria-pressed="${!!on}" aria-label="${on ? "Following " + esc(t.name) + ". Open their page" : "Follow " + esc(t.name)}">${on ? svg("check", 14, 2.4) + " Following" : svg("plus", 14, 2.2) + " Follow"}</button></div>`; };
+  if (cs.length) return `<div class="fcol" id="l-credits" style="gap:6px"><span class="fl">In this talk</span>${cs.map(c => row(c[0], c[1] === "Source channel" ? "channel" : c[1].toLowerCase())).join("")}</div>`;
+  const pr = l.mine ? folPropose(l) : []; return pr.length ? `<div class="fcol" id="l-credits" style="gap:6px"><span class="fl">${l.mod === "prayer" && pr.some(t => t.pray) ? "It seems to be recited by" : "It seems to be from"}</span>${pr.map(t => row(t.id)).join("")}<span class="muted small">Matched by the name on the link. Nobody has checked it.</span></div>` : "";
 }
 /* in the Talks filter: a speaker, an organization or a channel with something in this tab */
 function folFilterSelect(ls, f) {
@@ -184,6 +186,7 @@ document.addEventListener("click", async ev => {
   if (a === "fol-toggle") { if (folOf(id)) { FOLS.open = FOLS.open === id ? "" : id; render(); return; } b.disabled = true; await folSet(id, { on: true }); toast("Following. You will be told here when something new of theirs is added."); render(); }
   else if (a === "fol-scope") { await folSet(id, { on: true, scope: b.dataset.v }); render(); }
   else if (a === "fol-deliv") { await folSet(id, { on: true, delivery: b.dataset.v }); render(); }
+  else if (a === "fol-quick") { if (folOf(id)) { location.hash = "#who-" + id; return; } b.disabled = true; await folSet(id, { on: true }); toast("Following. New talks from them will show under New in Entrusted."); render(); }
   else if (a === "fol-find") { if (typeof S !== "undefined") { S.sf = "people"; } }
   else if (a === "fol-stop") { await folSet(id, { on: false }); toast("Stopped following."); render(); }
   else if (a === "adm-credit") { const pk = ADMR.pick[id] || (ADMR.pick[id] = {}); pk[b.dataset.t] = !pk[b.dataset.t]; render(); }

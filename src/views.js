@@ -202,6 +202,7 @@ function viewDay(d) {
     <div class="chips"><a class="chip" href="#truths-listen">${svg("play", 13)} The Seven Truths and Declaration</a><a class="chip" href="#pl-closing">${svg("play", 13)} The Closing Prayer</a><a class="chip" href="#truths">${svg("scroll", 13)} Sign the Declaration</a></div></section>` : ""}
   ${typeof dayHeart === "function" ? dayHeart(d) : ""}
   ${typeof tfDayTalks === "function" ? tfDayTalks(d.day) : ""}
+  ${typeof hadBlock === "function" ? hadBlock("chapter", Object.values(CHAP).filter(c => c.day === d.day).map(c => c.n), "Hadith in this day’s chapters, in Sunni and Shia sources") : ""}
   ${typeof dayRefs === "function" ? dayRefs(d.day) : ""}
   ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}</div></div>`;
 }
@@ -293,6 +294,7 @@ function viewVirtue(v) {
   ${typeof virtueConnect === "function" ? virtueConnect(v) : ""}
   ${typeof virtueDiseases === "function" ? virtueDiseases(v) : ""}
   ${typeof tfVirtueTalks === "function" ? tfVirtueTalks(v.n) : ""}
+  ${typeof hadBlock === "function" ? hadBlock("virtue", v.n) : ""}
   ${typeof virtueRefs === "function" ? virtueRefs(v) : ""}
   ${virtueExtras(v)}
   ${(() => { const cs = (v.watch || []).map(w => ({ ...CHAP[w.n], sec: w.sec, q: w.q })).filter(c => c.n && ytLink(c.day, c.start)); return cs.length ? `<article class="card" style="display:flex;flex-direction:column;gap:4px"><p class="kick">Watch for it in the book</p>
@@ -347,16 +349,13 @@ function snip(t, ql) { const s = String(t); const i = s.toLowerCase().indexOf(ql
 
 function viewProfile() {
   const rem = S.entries.filter(e => e.title);
-  return `<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
+  return `${typeof profSeg === "function" ? profSeg("profile") : ""}<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
-  ${typeof profileDays === "function" ? profileDays() : ""}
   ${profileCards("about")}
+  ${typeof profileDays === "function" ? profileDays() : ""}
   ${whoCard()}
   ${profileCards("purpose")}
   ${profileCards("rest")}
-  ${typeof remindCard === "function" ? remindCard() : ""}
-  ${inviteCard()}
-  ${aboutAppCard()}
   <section class="card fcol" id="ci-card" style="gap:8px"><h2>Instructions for your Companion</h2>
   <p class="muted" style="margin:0">In your own words, how should your Companion speak with you and relate to you? It reads this before every reply, with your faith, your “Who am I?” and your Entrusted purpose.</p>
   <textarea id="ci-text" class="fi" rows="5" maxlength="1500" placeholder="For example: Call me by my first name. Keep it short and practical. Be direct with me when I am avoiding something. Give me one verse, not five. Answer in English with the Arabic for prayers." aria-label="Your instructions for the Companion" style="min-height:120px;resize:vertical">${esc(persona().instr || "")}</textarea>
@@ -365,6 +364,9 @@ function viewProfile() {
   <section class="card"><h2>What the Companion remembers</h2>
   <p class="muted" style="margin:6px 0 4px">Before it answers, your Companion sees the titles and themes of your 15 most recent entries, and always your “Who am I?” conversation. Forget any of them here; the entry itself stays in your journal.</p>
   ${rem.length ? rem.slice(0, 30).map(e => `<div class="int"><span class="sp" style="${e.hidden ? "opacity:.5;text-decoration:line-through" : ""}">${esc(e.title)}${e.chamber ? ` <span class="muted small">· ${esc(e.chamber)}</span>` : ""}</span><button class="mini" data-act="${e.hidden ? "remember" : "forget"}" data-id="${e.id}">${e.hidden ? "Remember" : "Forget"}</button></div>`).join("") : `<p class="muted">Nothing yet.</p>`}</section>
+  ${inviteCard()}
+  ${aboutAppCard()}
+  ${typeof clockCard === "function" ? clockCard() : ""}
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Your data</h2>
   ${S.downloads ? `<button class="btn sec" data-act="export">Export my journal (JSON)</button>` : ""}
   ${window.APP_PLATFORM ? `<div style="display:flex;flex-direction:column;gap:8px">${(window.APP_PLATFORM.me() || {}).email ? `<p class="muted small">Signed in as ${esc(window.APP_PLATFORM.me().email)}</p>` : ""}<button class="btn sec" data-act="account">Manage account</button>${(window.APP_PLATFORM.me() || {}).isAdmin ? `<a class="btn sec" href="/admin">Admin console</a>` : ""}<button class="btn sec" data-act="signout">Sign out</button></div>` : ""}
@@ -377,6 +379,8 @@ function viewProfile() {
 function wire(r) {
   wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r); if (typeof wireDiseases === "function") wireDiseases(r);
   if (typeof wireLectures === "function") wireLectures(r);
+  if (typeof wireEvents === "function") wireEvents(r);
+  if (typeof wirePractices === "function") wirePractices(r);
   if (typeof lastNote === "function") lastNote(r);
   if (typeof wireCommunity === "function") { if (/^community(-|$)/.test(r)) wireCommunity(); else commLoad(); }
   if (typeof wireCenters === "function") wireCenters(r);
@@ -386,6 +390,7 @@ function wire(r) {
   const w = $("#w-text"); if (w) { w.addEventListener("input", () => { S.draft = w.value; }); if (r === "write" && !w.value) w.focus(); }
   const rt = $("#r-text"); if (rt) { rt.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); $("[data-act=send]") && $("[data-act=send]").click(); } }); rt.addEventListener("input", () => { rt.style.height = "auto"; rt.style.height = Math.min(rt.scrollHeight, 140) + "px"; }); }
   const sq = $("#s-q"); if (sq) { sq.addEventListener("input", () => { S.q = sq.value; }); if (!S.sq && !S.q) sq.focus(); }
+  if (/^study-\d+$/.test(r)) { const n = +r.slice(6), sp = S.profile.splace; if (n >= 1 && n <= 114 && (!sp || +sp.n !== n || Date.now() - sp.at > 60e3)) Store.saveProfile({ splace: { n, at: Date.now() } }); }
   if (r.startsWith("virtue-") && VIRT.length) { const n = r.slice(7); const vs = vseenNow();
     /* the virtue opened last heads the Virtues page (profile.vlast), kept quietly so the page is not drawn twice */
     const vl = S.profile.vlast; if (VIRT.some(v => String(v.n) === n) && (!vl || String(vl.n) !== n || Date.now() - vl.at > 60e3)) Store.saveProfile({ vlast: { n: +n, at: Date.now() } });

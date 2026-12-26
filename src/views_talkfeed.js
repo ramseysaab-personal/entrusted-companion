@@ -40,6 +40,7 @@ function tfCatalog() { if (!LEC) return []; if (TF.cat && TF.catOf === LEC) retu
 function tfType(l) {
   const u = String(l.url || "").toLowerCase(), h = l.url ? lecHost(l.url) : "";
   if (l.kind === "feed" && l.feed) return l.feed.type === "ytpl" || l.feed.what === "playlist" ? "playlist" : "podcast";
+  if (l.series) return l.series === "Podcast" ? "podcast" : "playlist"; /* Dec 25: a series the sheet lists as one link (its creator is not cleared for a feed): it opens on its own site */
   if (!l.vid && l.url && (l.app || tfIsApp(l.url))) return "app";   /* an app's store page, a link its member marked as an app, or the sheet's Resource type "App" */
   if (l.vid) return l.short ? "short" : /podcast/i.test(l.format || "") ? "podcast" : "video";
   if (l.kind === "image" || l.kind === "file") return l.kind === "file" && l.file && /pdf/i.test(l.file.kind || "") ? "pdf" : l.kind;
@@ -66,10 +67,10 @@ function tfAudNote(base, forMe, tab) {
 
 /* ---------- the choices for one tab: a subcategory, a kind, a virtue, a disease ---------- */
 /* a tab opens on the member's own default (profile.lfil, kept with "Keep as my default"), then follows what they choose */
-var tfF = tab => TF.f[tab] || (TF.f[tab] = { sub: "", kind: "", virtue: 0, disease: "", who: "", ...(((S.profile && S.profile.lfil) || {})[tab] || {}) });
+var tfF = tab => TF.f[tab] || (TF.f[tab] = { sub: "", kind: "", virtue: 0, disease: "", who: "", src: "", fig: "", center: 0, ...(((S.profile && S.profile.lfil) || {})[tab] || {}) });
 function tfApply(ls, tab) {
   const f = tfF(tab);
-  return ls.filter(l => (!f.sub || (l.sub || l.cat) === f.sub) && (!f.kind || tfType(l) === f.kind) && (!f.virtue || l.virtues.includes(f.virtue)) && (!f.disease || l.diseases.includes(f.disease)) && (!f.who || (typeof folHas === "function" && folHas(l, f.who))));
+  return ls.filter(l => (!f.sub || (l.sub || l.cat) === f.sub) && (!f.kind || tfType(l) === f.kind) && (!f.virtue || l.virtues.includes(f.virtue)) && (!f.disease || l.diseases.includes(f.disease)) && (!f.who || (typeof folHas === "function" && folHas(l, f.who))) && (typeof srcPass !== "function" || srcPass(l, f)) && (!f.center || (typeof lecFromCenter === "function" && lecFromCenter(l, myCenter()))));
 }
 var tfView = () => (S.profile && S.profile.lview) || "";
 var tfCount = (ls, key) => { const m = new Map(); for (const l of ls) for (const k of [].concat(key(l))) if (k) m.set(k, (m.get(k) || 0) + 1); return m; };
@@ -79,13 +80,13 @@ var tfCount = (ls, key) => { const m = new Map(); for (const l of ls) for (const
 /* the Filter button and the pictures-or-list switch; the choices open under them */
 function tfBar(ls, tab) {
   const f = tfF(tab), open = !!TF.open[tab], view = tfView(), set = (S.profile && S.profile.laud) || "", a = tfAud();
-  const n = (f.sub ? 1 : 0) + (f.kind ? 1 : 0) + (f.virtue ? 1 : 0) + (f.disease ? 1 : 0) + (f.who ? 1 : 0) + (set && set !== "any" ? 1 : 0);
-  const subs = tfCount(ls, l => l.sub || l.cat), kept = ((S.profile && S.profile.lfil) || {})[tab], same = kept && JSON.stringify({ sub: kept.sub || "", kind: kept.kind || "", virtue: kept.virtue || 0, disease: kept.disease || "" }) === JSON.stringify({ sub: f.sub, kind: f.kind, virtue: f.virtue, disease: f.disease });
+  const n = (f.sub ? 1 : 0) + (f.kind ? 1 : 0) + (f.virtue ? 1 : 0) + (f.disease ? 1 : 0) + (f.who ? 1 : 0) + (f.src ? 1 : 0) + (f.fig ? 1 : 0) + (f.center ? 1 : 0) + (set && set !== "any" ? 1 : 0);
+  const subs = tfCount(ls, l => l.sub || l.cat), kept = ((S.profile && S.profile.lfil) || {})[tab], same = kept && JSON.stringify({ sub: kept.sub || "", kind: kept.kind || "", virtue: kept.virtue || 0, disease: kept.disease || "", src: kept.src || "" }) === JSON.stringify({ sub: f.sub, kind: f.kind, virtue: f.virtue, disease: f.disease, src: f.src || "" });
   const kinds = tfCount(ls, tfType), vs = tfCount(ls, l => l.virtues), ds = tfCount(ls, l => l.diseases);
   if (open && ds.size && typeof DIS !== "undefined" && !DIS && typeof disLoad === "function") disLoad().then(() => { if (/^lectures/.test(route())) render(); });
   const dName = id => { const d = typeof disById === "function" && typeof DIS !== "undefined" && DIS ? disById(id) : null; return d ? d.en : id; };
   const vName = k => (VIRT.find(v => v.n === k) || {}).en || "Virtue " + k;
-  const chosen = [f.sub ? [f.sub, "sub"] : null, f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null].filter(Boolean);
+  const chosen = [f.sub ? [f.sub, "sub"] : null, f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null, f.src ? [(SRC_CHIPS.find(x => x[0] === f.src) || ["", f.src])[1], "src"] : null, f.fig && typeof figGet === "function" && figGet(f.fig) ? ["About " + figGet(f.fig).name, "fig"] : null, f.center && typeof myCenter === "function" && myCenter() ? ["From " + myCenter().name, "center"] : null].filter(Boolean);
   return `<div class="row" id="l-bar" style="align-items:center;gap:8px"><button class="chip${n ? " gold" : ""}" id="l-fbtn" data-act="tf-open" aria-expanded="${open}" aria-controls="l-filter">${svg("filter", 14, 2)} Filter${n ? " · " + n : ""}</button>
     <span class="sp" style="display:flex;gap:6px;flex-wrap:wrap;min-width:0">${chosen.map(([lab, k]) => `<button class="chip out" data-act="tf-clear" data-k="${k}" aria-label="Remove the filter ${esc(lab)}">${esc(lab)} ${svg("x", 12, 2.2)}</button>`).join("")}</span>
     <span class="row" role="group" aria-label="How the talks are shown" style="gap:4px;flex:none"><button class="ib sm" data-act="tf-view" data-k="" aria-pressed="${view !== "list"}" aria-label="Show pictures"${view !== "list" ? ` style="color:var(--ol800);background:var(--ol100)"` : ""}>${svg("grid", 18)}</button><button class="ib sm" data-act="tf-view" data-k="list" aria-pressed="${view === "list"}" aria-label="Show a plain list"${view === "list" ? ` style="color:var(--ol800);background:var(--ol100)"` : ""}>${svg("rows", 18)}</button></span></div>
@@ -93,6 +94,8 @@ function tfBar(ls, tab) {
     ${subs.size > 1 ? `<div class="fcol" style="gap:6px"><span class="fl">Subcategory</span><div class="chips" id="l-subs" role="group" aria-label="Subcategories"><button class="chip${f.sub ? "" : " gold"}" data-act="tf-sub" data-k="" aria-pressed="${!f.sub}">All</button>${[...subs].map(([k, c]) => `<button class="chip${f.sub === k ? " gold" : ""}" data-act="tf-sub" data-k="${esc(k)}" aria-pressed="${f.sub === k}">${esc(k)} <span class="muted" style="font-weight:400">${c}</span></button>`).join("")}</div></div>` : ""}
     ${kinds.size > 1 ? `<div class="fcol" style="gap:6px"><span class="fl">Kind</span><div class="chips" id="lf-kinds"><button class="chip${f.kind ? "" : " gold"}" data-act="tf-kind" data-k="">Any</button>${[...kinds].map(([k, c]) => `<button class="chip${f.kind === k ? " gold" : ""}" data-act="tf-kind" data-k="${k}" aria-pressed="${f.kind === k}">${svg((TF_TYPES[k] || TF_TYPES.link)[1], 13)} ${(TF_TYPES[k] || [k])[0]} <span class="muted" style="font-weight:400">${c}</span></button>`).join("")}</div></div>` : ""}
     <div class="fcol" style="gap:6px"><span class="fl">For</span><div class="chips" id="lf-aud">${TF_AUD.map(([k, lab]) => `<button class="chip${a === k ? " gold" : ""}" data-act="tf-aud" data-k="${k}" aria-pressed="${a === k}">${lab}</button>`).join("")}</div><span class="muted small">Everything is shown unless you choose. A faith shows its own talks and the universal ones.</span></div>
+    ${typeof myCenter === "function" && myCenter() ? `<div class="fcol" style="gap:6px" id="lf-center"><span class="fl">From my ${esc(cWord())}</span><div class="chips"><button class="chip${f.center ? "" : " gold"}" data-act="tf-center" data-v="0" aria-pressed="${!f.center}">Anywhere</button><button class="chip${f.center ? " gold" : ""}" data-act="tf-center" data-v="1" aria-pressed="${!!f.center}">${esc(myCenter().name)}</button></div></div>` : ""}
+    ${typeof srcFilterBlock === "function" ? srcFilterBlock(ls, f) : ""}
     ${typeof folFilterSelect === "function" ? folFilterSelect(ls, f) : ""}
     ${vs.size ? `<div class="fcol" style="gap:6px"><label class="fl" for="lf-virtue">A virtue it forms</label><select id="lf-virtue" class="fi" data-tf="virtue"><option value="">Any virtue</option>${[...vs].sort((x, y) => x[0] - y[0]).map(([k, c]) => `<option value="${k}"${f.virtue === k ? " selected" : ""}>${esc(vName(k))} (${c})</option>`).join("")}</select></div>` : ""}
     ${ds.size ? `<div class="fcol" style="gap:6px"><label class="fl" for="lf-disease">A disease of the heart it speaks to</label><select id="lf-disease" class="fi" data-tf="disease"><option value="">Any</option>${[...ds].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([k, c]) => `<option value="${k}"${f.disease === k ? " selected" : ""}>${esc(dName(k))} (${c})</option>`).join("")}</select><span class="muted small">A link for study. A talk does not diagnose anyone, and neither does this app.</span></div>` : ""}
@@ -125,7 +128,7 @@ function tfThumbsLoad() {
 }
 function tfCard(l) {
   const r = "lecture-" + l.id, mk = fMarksAll().find(x => x.r === r), pls = tfInLists(l.id).length, line = l.when || l.sum || l.why || "";
-  const meta = [l.by.join(", "), lecFmt(l), (l.sub || l.cat) !== lecMod(l.mod)[1] ? l.sub || l.cat : ""].filter(Boolean).join(" · ");
+  const meta = [l.by.join(", "), lecFmt(l), (l.sub || l.cat) !== lecMod(l.mod)[1] ? l.sub || l.cat : "", typeof srcTag === "function" ? srcTag(l) : ""].filter(Boolean).join(" · ");
   return `<article class="tcard${l.off ? " admoff" : ""}" data-lec="${esc(l.id)}" data-op="${(LECS.opened || {})[l.id] || 0}" data-type="${tfType(l)}" data-sub="${esc(l.sub || l.cat || "")}">
     <a class="tth" href="#${r}" aria-label="Open ${esc(l.title)}">${tfThumb(l)}</a>
     <div class="fcol" style="gap:0"><a class="ttitle" href="#${r}">${esc(l.title)}</a>
@@ -241,7 +244,7 @@ function tfFormKeep() { const g = id => { const el = $("#" + id); return el ? el
 /* Dec 23 2026, 2 pm: "Categorize the Shaping of the Talk": a subcategory (or Other, in the member's own words), and as many virtues
    and diseases of the heart as fit ("allow the user to select multiple"). */
 function tfFormMore(f, x) {
-  const cat = tfCatalog().filter(l => !l.off), dis = typeof DIS !== "undefined" && DIS ? DIS.list : [];
+  const cat = tfCatalog().filter(l => !l.off && (typeof srcShown !== "function" || srcShown(l))), dis = typeof DIS !== "undefined" && DIS ? DIS.list : [];
   const subsOf = m => [...new Set(cat.filter(l => l.mod === m).map(l => l.sub || l.cat))], known = new Set(LEC_MODS.flatMap(m => subsOf(m[0])));
   if (f.sub && f.sub !== "__other" && !known.has(f.sub)) { f.subOther = f.sub; f.sub = "__other"; } /* their own words from before */
   if (f.more && !dis.length && typeof disLoad === "function") disLoad().then(() => { if (/^lecture-(add|edit-)/.test(route())) { tfFormKeep(); render(); } });
@@ -314,7 +317,7 @@ var tfViews = n => (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$
 var tfWhen = t => (t ? new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "");
 var tfAgo = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 2 ? "just now" : m < 60 ? m + " minutes ago" : m < 120 ? "an hour ago" : m < 1440 ? Math.round(m / 60) + " hours ago" : "on " + tfWhen(t); };
 /* the day and the time a feed was last read from its publisher */
-var tfStamp = t => { if (!t) return ""; const d = new Date(t), same = d.toDateString() === new Date().toDateString(); return (same ? "today" : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })) + " at " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); };
+var tfStamp = t => { if (!t) return ""; const d = new Date(t), same = d.toDateString() === new Date().toDateString(); return (same ? "today" : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })) + " at " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clk() }); };
 /* the player, in the talk's top card */
 function tfFeedBox(l) {
   const f = l.feed, key = lecKey(l), track = "lecture:" + l.id, st = tfFeedGet(l) || {}, d = st.d, on = VID.key === key, live = !!(window.APP_PLATFORM && APP_PLATFORM.api), name = lecKind(l)[0].toLowerCase();
@@ -407,7 +410,7 @@ document.addEventListener("click", async ev => {
   if (a === "tf-play") { TF.pl = b.dataset.pl || ""; return; } /* the link itself opens the talk */
   ev.preventDefault();
   if (a === "tf-sub") { f.sub = b.dataset.k || ""; render(); }
-  else if (a === "tf-keep") { await Store.putProfile({ lfil: { ...(S.profile.lfil || {}), [tab]: { sub: f.sub, kind: f.kind, virtue: f.virtue, disease: f.disease } } }); toast("Kept. This tab will open this way for you."); }
+  else if (a === "tf-keep") { await Store.putProfile({ lfil: { ...(S.profile.lfil || {}), [tab]: { sub: f.sub, kind: f.kind, virtue: f.virtue, disease: f.disease, src: f.src || "" } } }); toast("Kept. This tab will open this way for you."); }
   else if (a === "tf-unkeep") { const m = { ...(S.profile.lfil || {}) }; delete m[tab]; await Store.putProfile({ lfil: m }); toast("Forgotten. This tab opens on everything."); }
   else if (a === "tf-mark") { /* Save on a card: bookmark it, then offer the folders, as Save does everywhere else. A second tap takes the bookmark off. */
     const r = b.dataset.r, ms = fMarksAll(); if (ms.some(x => x.r === r)) { await Store.putProfile({ marks: ms.filter(x => x.r !== r) }); toast("Bookmark removed."); return; }
@@ -432,7 +435,8 @@ document.addEventListener("click", async ev => {
   else if (a === "tf-podx") podClose();
   else if (a === "tf-kind") { f.kind = b.dataset.k || ""; render(); }
   else if (a === "tf-open") { TF.open[tab] = !TF.open[tab]; render(); }
-  else if (a === "tf-clear") { const k = b.dataset.k; if (k === "all") { TF.f[tab] = { sub: "", kind: "", virtue: 0, disease: "" }; if (S.profile.laud) { await Store.putProfile({ laud: "" }); return; } } else if (k === "virtue") f.virtue = 0; else f[k] = ""; render(); }
+  else if (a === "tf-center") { f.center = +b.dataset.v ? 1 : 0; render(); }
+  else if (a === "tf-clear") { const k = b.dataset.k; if (k === "all") { TF.f[tab] = { sub: "", kind: "", virtue: 0, disease: "", who: "", src: "", fig: "", center: 0 }; if (S.profile.laud) { await Store.putProfile({ laud: "" }); return; } } else if (k === "virtue") f.virtue = 0; else if (k === "center") f.center = 0; else f[k] = ""; render(); }
   else if (a === "tf-aud") await Store.putProfile({ laud: b.dataset.k || "" });
   else if (a === "tf-view") await Store.putProfile({ lview: b.dataset.k || "" });
   else if (a === "tf-save") tfSaveSheet(b.dataset.id);

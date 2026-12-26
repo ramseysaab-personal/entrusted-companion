@@ -10,7 +10,7 @@ import asyncio, json, os, re, sys, time, urllib.request, urllib.error, urllib.pa
 from playwright.async_api import async_playwright
 B = "http://127.0.0.1:8791"; M = "http://127.0.0.1:8794"; OK = []; BAD = []
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LEC = json.load(open(ROOT + "/public/data/lectures.json", encoding="utf-8"))["list"]; BYID = {l["id"]: l for l in LEC}
+LEC = json.load(open(ROOT + "/public/data/lectures.json", encoding="utf-8"))["list"]; BYID = {l["id"]: l for l in LEC}; LEC = [l for l in LEC if not l.get("acc")]   # Dec 25: only the talks every member is shown (one that calls for a choice or is found by name only is covered by shot61.py)
 DAYS = json.load(open(ROOT + "/src/content/reading_days.json", encoding="utf-8"))["days"]
 def api(user, method, path, body=None, raw=False):
     r = urllib.request.Request(B + path, method=method, data=json.dumps(body).encode() if body is not None else None, headers={"x-dev-user": user, "content-type": "application/json"})
@@ -56,6 +56,10 @@ async def run(b, name, vp):
     T = "(s=>s?s.innerText.replace(/\\n+/g,' / '):'')"; V = T + "(document.querySelector('#view'))"; Q = lambda sel: T + f"(document.querySelector('{sel}'))"
     KIDS = "[...document.querySelectorAll('#view > *')].map(e=>e.id||e.tagName)"
     CARDS = "[...document.querySelectorAll('#pr-list article')].map(a=>a.dataset.pr)"
+    GCARDS = "[...document.querySelectorAll('#pr-glist article')].map(a=>a.dataset.pr)"   # Dec 25: the guided sittings, inside the Prayers tab
+    # Dec 25: what a member is listed without asking (the sheet's access mode "standard"), in the sheet's order, the Closing Prayer last
+    STD = [p for p in PRAY if p["id"].startswith("pl-") and p.get("acc", "standard") == "standard"]
+    WANT = [p["id"] for p in sorted(STD, key=lambda p: 9e8 if p["id"] == "pl-closing" else p.get("ord", 9e9))]
     await reload("virtues")
 
     # ---- A. the lines under the Entrusted subtitles
@@ -67,28 +71,28 @@ async def run(b, name, vp):
 
     # ---- B. the three Prayers tabs
     await go("#remember", 1800); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+'>'+a.getAttribute('href'))"); k = await J(KIDS)
-    check(name, "B Prayers has three tabs, first on the page, above the prayer times", tabs == ["Prayers>#remember", "Meditations>#prayers-med", "My Prayers>#prayers-my"] and k[:2] == ["NAV", "seg-sub"] and "PRAYER TIMES" in (await J(V)).upper().split("REMEMBRANCE WITH A PRAYER BEAD COUNTER")[0], [tabs, k[:6]])
-    order = [x for x in k if x in ("tasbih-card", "pr-addrow", "pr-search", "pr-cats", "duas-list", "carry-list", "learn")]
-    check(name, "B the Prayers tab: the counter card, + Add a prayer above the search box, the kinds, what to listen to, the counter words, and how to pray last", order == ["tasbih-card", "pr-addrow", "pr-search", "pr-cats", "duas-list", "carry-list", "learn"] and not await J("!!document.querySelector('#guided-list')"), order)
+    check(name, "B Prayers has three tabs, first on the page, above the prayer times", tabs == ["Prayers>#remember", "Practices>#practices", "My Prayers>#prayers-my"] and k[:2] == ["NAV", "seg-sub"] and "PRAYER TIMES" in (await J(V)).upper().split("REMEMBRANCE WITH A PRAYER BEAD COUNTER")[0], [tabs, k[:6]])
+    order = [x for x in k if x in ("tasbih-card", "pr-addrow", "pr-search", "pr-cats", "duas-list", "carry-list", "guided-list", "learn")]
+    check(name, "B the Prayers tab: the counter card, + Add a prayer above the search box, the kinds, what to listen to, the counter words, the guided sittings (Dec 25), and how to pray last", order == ["tasbih-card", "pr-addrow", "pr-search", "pr-cats", "duas-list", "carry-list", "guided-list", "learn"], order)
     check(name, "B its one line names the tab", (await J(Q("#seg-sub"))).upper() == "PRAYERS, SURAHS AND REMEMBRANCE TO RETURN TO")
-    cards = await J(CARDS); want = [p["id"] for p in sorted([p for p in PRAY if p["id"].startswith("pl-")], key=lambda p: p.get("ord", 9e9))]
-    check(name, "B every prayer, surah and passage is a card, in the sheet's order", cards == want and len(cards) == 18, [cards, want])
+    cards = await J(CARDS); want = WANT
+    check(name, "B every prayer, surah and passage listed without asking is a card, in the sheet's order, the Closing Prayer last", cards == want and len(cards) >= 18, [cards, want])
     o = await J("(a=>({img:!!a.querySelector('.tth img'),w:Math.round(a.querySelector('.tth').getBoundingClientRect().width),t:a.querySelector('.ttitle').innerText.trim(),m:a.querySelector('.tmeta').innerText.trim(),s:(a.querySelector('.tsum')||{}).innerText||'',acts:[...a.querySelectorAll('.tact .mini')].map(x=>x.innerText.trim()),adm:!!a.querySelector('.admbar')}))(document.querySelector('#pr-list article'))")
     check(name, "B a card is set out as a talk's is: its picture, its name, its kind with its Arabic name, what it is for, Save, Pin and Share", o["img"] and o["w"] > 200 and o["t"].startswith("Āyat al-Kursī") and o["m"] == "Surah in Qur’an · آية الكرسي" and len(o["s"]) > 20 and o["acts"] == ["Save", "Pin", "Share"] and not o["adm"], o)
     await shot("prayers", True); await wide("Prayers")
-    await go("#prayers-med", 1100); cards = await J(CARDS); k = await J(KIDS)
-    check(name, "B Meditations holds the six guided sittings as cards, with their lengths, and no prayer times", cards == ["pg-GM1", "pg-GM2", "pg-GM3", "pg-GM4", "pg-GM5", "pg-GM6"] and "guided-list" in k and "tasbih-card" not in k and "learn" not in k and await J("document.querySelector('#pr-list .tdur').innerText.trim()") == "8:25" and (await J(Q("#seg-sub"))).upper() == "GUIDED REMEMBRANCE AND MEDITATIONS", [cards, k])
-    await shot("meditations"); await tap("#pr-list article .ttitle", 1200); check(name, "B a meditation's card opens its page, and Back returns to Prayers", await J("location.hash") == "#pg-GM1")
+    await go("#prayers-med", 1100); cards = await J(GCARDS); k = await J(KIDS)
+    check(name, "B the six guided sittings are cards with their lengths, now inside the Prayers tab just above how to pray (the old address still opens it)", cards == ["pg-GM1", "pg-GM2", "pg-GM3", "pg-GM4", "pg-GM5", "pg-GM6"] and "guided-list" in k and "tasbih-card" in k and k.index("guided-list") < k.index("learn") and await J("document.querySelector('#pr-glist .tdur').innerText.trim()") == "8:25", [cards, k])
+    await shot("meditations"); await tap("#pr-glist article .ttitle", 1200); check(name, "B a meditation's card opens its page, and Back returns to Prayers", await J("location.hash") == "#pg-GM1")
     await go("#prayers-my", 1000); k = await J(KIDS)
-    check(name, "B My Prayers is set out as My Talks is: saved, added, written", [x for x in k if x.startswith("myp-")] == ["myp-saved", "myp-mine", "myp-chats"] and "pr-addrow" in k and "pr-search" in k and (await J(Q("#seg-sub"))).upper() == "MY PRAYERS, BOOKMARKS AND REFLECTIONS", k)
+    check(name, "B My Prayers is set out as My Talks is: my intended practices (Dec 25), saved, added, written", [x for x in k if x.startswith("myp-")] == ["myp-practices", "myp-saved", "myp-mine", "myp-chats"] and "pr-addrow" in k and "pr-search" in k and (await J(Q("#seg-sub"))).upper() == "MY PRAYERS, BOOKMARKS AND REFLECTIONS", k)
 
     # ---- C. kinds and search
     await go("#remember", 1200); chips = await J("[...document.querySelectorAll('#pr-cats .chip')].map(c=>c.innerText.trim())")
-    check(name, "C the kinds: All, Surah in Qur’an, Supplication, Remembrance (no chips for who it is for while every entry is Muslim)", chips == ["All", "Surah in Qur’an", "Supplication · Duʿāʾ", "Remembrance · Dhikr"] and not await J("!!document.querySelector('#pr-auds')"), chips)
+    check(name, "C the kinds: All, Surah in Qur’an, Supplication, Remembrance, and Guided Meditation now the sittings are in this tab (no chips for who it is for while every entry is Muslim)", chips == ["All", "Surah in Qur’an", "Supplication · Duʿāʾ", "Remembrance · Dhikr", "Guided Meditation"] and not await J("!!document.querySelector('#pr-auds')"), chips)
     await tap("#pr-cats [data-k=surah]", 700); cats = await J("[...new Set([...document.querySelectorAll('#pr-list article')].map(a=>a.dataset.cat))]")
-    check(name, "C Surah in Qur’an shows only those, and puts the counter words away", cats == ["surah"] and len(await J(CARDS)) == 13 and not await J("!!document.querySelector('#carry-list')"), [cats, len(await J(CARDS))])
+    check(name, "C Surah in Qur’an shows only those, and puts the counter words away", cats == ["surah"] and len(await J(CARDS)) == len([p for p in STD if p["cat"] == "surah"]) and not await J("!!document.querySelector('#carry-list')"), [cats, len(await J(CARDS))])
     await tap("#pr-cats [data-k=dhikr]", 700); cards = await J(CARDS)
-    check(name, "C Remembrance shows the morning and evening adhkār and the words with the counter", cards == ["pl-D001", "pl-D004"] and await J("!!document.querySelector('#carry-list')"), cards)
+    check(name, "C Remembrance shows the morning and evening adhkār and the words with the counter", cards == [i for i in WANT if next(p for p in STD if p["id"] == i)["cat"] == "dhikr"] and await J("!!document.querySelector('#carry-list')"), cards)
     await tap("#pr-cats [data-k='']", 600)
     await pg.fill("#pr-q", "kumayl"); await pg.wait_for_timeout(400); check(name, "C the search waits for Search or Enter", not await J("!!document.querySelector('#pr-found')"))
     await pg.press("#pr-q", "Enter"); await pg.wait_for_timeout(800); r = await J("[...document.querySelectorAll('#pr-found .chrow')].map(a=>a.dataset.pr)")
@@ -100,7 +104,7 @@ async def run(b, name, vp):
     check(name, "C a word of remembrance is found too, and opens its counter", any(x.startswith("word-astaghfirullah") for x in r), r)
     await tap("#pr-found .chrow[data-pr^='word-astaghfirullah']", 900); check(name, "C (its counter opened)", await J("!!document.querySelector('.sheet, #medsheet, [role=dialog]')")); await pg.keyboard.press("Escape"); await J("document.querySelectorAll('.sheet').forEach(x=>x.remove())")
     await pg.fill("#pr-q", "zzzqqq"); await pg.press("#pr-q", "Enter"); await pg.wait_for_timeout(600); check(name, "C nothing found says so and offers what to try", "NOTHING FOR" in (await J(Q("#pr-found"))).upper() and "Try the name of a surah" in await J(Q("#pr-found")))
-    await tap("[data-act=pr-clear]", 600); check(name, "C Clear brings the list back", len(await J(CARDS)) == 18)
+    await tap("[data-act=pr-clear]", 600); check(name, "C Clear brings the list back", len(await J(CARDS)) == len(WANT))
     # Prayers in Search
     await go("#search", 1000); fl = await J("[...document.querySelectorAll('[data-act=s-filter]')].map(b=>b.innerText.trim())")
     await pg.fill("#s-q", "kursi"); await pg.press("#s-q", "Enter"); await pg.wait_for_timeout(2500); r = await J("[...document.querySelectorAll('#s-prayers .chrow')].map(a=>a.dataset.pr)")
@@ -120,16 +124,16 @@ async def run(b, name, vp):
     await go("#prayers-my", 1000); t = await J(Q("#myp-mine"))
     check(name, "D My Prayers lists it under Prayers I added, with its kind", "PRAYERS I ADDED · 1" in t.upper() and "Guided Meditation" in t and "Only you can see it" in t and await J("(a=>a&&a.getAttribute('href'))(document.querySelector('#myp-mine .chrow'))") == f"#lecture-{pid}", t)
     await go("#lectures-my", 1100); check(name, "D and My Talks does not", f"lecture-{pid}" not in await J("document.querySelector('#view').innerHTML"))
-    await go("#prayers-med", 1000); check(name, "D it is not on the shared Meditations list: only its owner sees it", f"lecture-{pid}" not in await J(CARDS))
+    await go("#remember", 1000); check(name, "D it is not on the shared list of guided sittings: only its owner sees it", f"lecture-{pid}" not in await J(GCARDS))
     # ask to publish, and the admins' review
     await go(f"#lecture-{pid}", 1000); await tap("#l-ask", 1600)
     check(name, "D Ask to publish it for everyone waits for the Entrusted team", sql(f"SELECT status || '/' || mod FROM app_lectures WHERE id = '{pid}'") == "pending/prayer" and "asked for this to be published" in await J(Q("#l-mine")))
     api(admin, "POST", f"/api/admin/lectures/{pid}", {"status": "approved"})
-    c2, p2 = await page_for(other); await reload("prayers-med", p2); cards2 = await p2.evaluate(CARDS)
-    o = await p2.evaluate("(a=>a?{m:a.querySelector('.tmeta').innerText.trim(),aud:a.dataset.aud,cat:a.dataset.cat,adm:!!a.querySelector('.admbar')}:null)(document.querySelector('#pr-list article[data-pr=\"lecture-" + str(pid) + "\"]'))")
-    check(name, "D once approved, another member finds it under Meditations, with who it is first for and no name", f"lecture-{pid}" in cards2 and bool(o) and o["cat"] == "guided" and o["aud"] == "christian" and "For Christian readers first" in o["m"] and "Ramsey" not in o["m"] and not o["adm"], [cards2, o])
+    c2, p2 = await page_for(other); await reload("remember", p2); cards2 = await p2.evaluate(GCARDS)
+    o = await p2.evaluate("(a=>a?{m:a.querySelector('.tmeta').innerText.trim(),aud:a.dataset.aud,cat:a.dataset.cat,adm:!!a.querySelector('.admbar')}:null)(document.querySelector('#pr-glist article[data-pr=\"lecture-" + str(pid) + "\"]'))")
+    check(name, "D once approved, another member finds it among the guided sittings, with who it is first for and no name", f"lecture-{pid}" in cards2 and bool(o) and o["cat"] == "guided" and o["aud"] == "christian" and "For Christian readers first" in o["m"] and "Ramsey" not in o["m"] and not o["adm"], [cards2, o])
     auds = await p2.evaluate("[...document.querySelectorAll('#pr-auds .chip')].map(c=>c.innerText.trim())")
-    await p2.click("#pr-auds [data-k=christian]"); await p2.wait_for_timeout(700); only = await p2.evaluate(CARDS)
+    await p2.click("#pr-auds [data-k=christian]"); await p2.wait_for_timeout(700); only = await p2.evaluate(CARDS) + await p2.evaluate(GCARDS)
     check(name, "D with two audiences present, a member can choose whose to see", auds == ["Everyone’s", "Muslim", "Christian"] and only == [f"lecture-{pid}"], [auds, only])
     await p2.click("#pr-auds [data-k='']"); await p2.wait_for_timeout(600)
 
@@ -171,18 +175,18 @@ async def run(b, name, vp):
     check(name, "F a member cannot change the order or hide a talk: the server refuses", r.get("_status") == 403 and r2.get("_status") == 403, [r, r2])
     # prayers
     await pa.evaluate("location.hash='#remember'"); await pa.wait_for_timeout(1500); p0 = await pa.evaluate(CARDS)
-    check(name, "F the same bar is on every prayer's card for an admin", await pa.evaluate("document.querySelectorAll('#pr-list .admbar').length") == len(p0) == 18)
+    check(name, "F the same bar is on every prayer's card for an admin", await pa.evaluate("document.querySelectorAll('#pr-list .admbar').length") == len(p0) >= len(WANT))
     await pa.click("#pr-list article[data-pr='pl-opening'] [data-act=adm-move][data-d='-1']"); await pa.wait_for_timeout(1500); p1 = await pa.evaluate(CARDS)
     check(name, "F Up moves a prayer", p1[:3] == ["pl-opening", "pl-D002", "pl-rahman"], p1[:3])
     await pa.click("#pr-list article[data-pr='pl-s18'] [data-act=adm-hide]"); await pa.wait_for_timeout(1200); await pa.click("#pr-list article[data-pr='pl-D008'] [data-act=adm-spot]"); await pa.wait_for_timeout(1200)
     await reload("remember"); pm = await J(CARDS); k = await J(KIDS)
     sp = await J("(e=>e?[...e.querySelectorAll('.chrow')].map(a=>a.dataset.pr):null)(document.querySelector('#pr-spot'))")
-    check(name, "F a member sees the prayers in the new order, without the hidden one, and the spotlight above Suggested now", pm[:2] == ["pl-opening", "pl-D002"] and "pl-s18" not in pm and len(pm) == 17 and sp == ["pl-D008"] and k.index("pr-spot") < k.index("pr-addrow"), [pm[:3], sp, k[:8]])
+    check(name, "F a member sees the prayers in the new order, without the hidden one, and the spotlight above Suggested now", pm[:2] == ["pl-opening", "pl-D002"] and "pl-s18" not in pm and len(pm) == len(WANT) - 1 and sp == ["pl-D008"] and k.index("pr-spot") < k.index("pr-addrow"), [pm[:3], sp, k[:8]])
     await shot("prspot")
-    await pa.evaluate("location.hash='#prayers-med'"); await pa.wait_for_timeout(1200)
-    check(name, "F a member's published prayer has the bar too", await pa.evaluate("!!document.querySelector('#pr-list article[data-pr=\"lecture-" + str(pid) + "\"] .admbar')"))
-    await pa.click(f"#pr-list article[data-pr='lecture-{pid}'] [data-act=adm-hide]"); await pa.wait_for_timeout(1200); await p2.evaluate("location.hash='#remember'"); await reload("prayers-med", p2)
-    check(name, "F and hiding it takes it off other members' lists while its record stays", f"lecture-{pid}" not in await p2.evaluate(CARDS) and sql(f"SELECT status FROM app_lectures WHERE id = '{pid}'") == "approved")
+    await pa.evaluate("location.hash='#remember'"); await pa.wait_for_timeout(1200)
+    check(name, "F a member's published prayer has the bar too", await pa.evaluate("!!document.querySelector('#pr-glist article[data-pr=\"lecture-" + str(pid) + "\"] .admbar')"))
+    await pa.click(f"#pr-glist article[data-pr='lecture-{pid}'] [data-act=adm-hide]"); await pa.wait_for_timeout(1200); await p2.evaluate("location.hash='#prayers-my'"); await reload("remember", p2)
+    check(name, "F and hiding it takes it off other members' lists while its record stays", f"lecture-{pid}" not in await p2.evaluate(GCARDS) and sql(f"SELECT status FROM app_lectures WHERE id = '{pid}'") == "approved")
 
     # ---- G. an admin's own talk is published at once
     await pa.evaluate("location.hash='#lecture-add'"); await pa.wait_for_timeout(900); await pa.fill("#lf-url", PLURL); await pa.click("#lf-mods [data-k=health]"); await pa.wait_for_timeout(300); await pa.click("#lec-form button[type=submit]"); await pa.wait_for_timeout(6500)

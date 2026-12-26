@@ -103,7 +103,7 @@ function nextPrayer(loc) {
   if (n) return { ...n, day: d0 };
   const d1 = prayerDay(loc, 1); return { ...d1.times[0], day: d1, tomorrow: true };
 }
-const ptime = (loc, d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZone: placeTZ(loc) });
+const ptime = (loc, d) => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clk(), timeZone: placeTZ(loc) });
 const untilText = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? `in ${m} min` : `in ${Math.floor(m / 60)} hr ${m % 60 ? (m % 60) + " min" : ""}`.trim(); };
 function qibla(loc) {
   const A = window.adhan; const deg = A ? A.Qibla(new A.Coordinates(loc.lat, loc.lng)) : 0;

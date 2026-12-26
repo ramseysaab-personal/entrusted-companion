@@ -32,7 +32,7 @@ function bookContinue() {
   /* the chapter they were in; when the day was only opened, the first chapter of that day */
   const first = (d.segments || []).map(s => String(s.title).replace(/\\/g, "")).find(t => /^Chapter \d+/.test(t)) || "";
   const sg = p.t > 0 ? bkSeg(d, p.t) : first ? { title: first } : null, ch = sg && (sg.title.match(/^Chapter \d+/) || [])[0];
-  const dt = new Date(p.at), when = dt.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + (p.rough ? "" : " at " + dt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
+  const dt = new Date(p.at), when = dt.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + (p.rough ? "" : " at " + dt.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clk() }));
   const label = `Continue Day ${d.day}${ch ? " · " + ch : ""}${p.t > 0 ? " · " + bkClock(p.t) : ""}`;
   const line = p.t > 0 && sg ? `${sg.title}, at ${bkClock(p.t)} in the recording.` : `Day ${d.day}: ${d.title}.${sg ? " " + sg.title + "." : ""}`;
   return `<section class="card fcol" id="b-continue" style="gap:10px"><p class="kick">Pick up where you left off</p>

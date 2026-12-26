@@ -1,0 +1,182 @@
+/* Community on the server (Dec 25 2026): a religious center's own page, its admins, its groups and clubs, the events database, RSVPs.
+   Rules are in ./core.js. Tables:
+     app_center_admins   which member may edit which center (assigned by an Entrusted admin; one member may have many centers)
+     app_center_pages    what a center's admins wrote for it: live stream, social links, the message from the Imam or the board, a message with a link
+     app_groups          a center's groups and clubs
+     app_events          events: a center's, a group's, or a member's own (private → asked → published; an admin can hide or spotlight)
+     app_event_rsvp      Going, Maybe or Not going, one row per member and event. Only its owner sees it; organizers see counts, never names.
+     app_pub_images      pictures of things meant to be seen by others (an event's flyer, a group's picture). Not a journal picture: those stay
+                         in app_photos, private to their owner. The form says so before a picture is chosen.
+   A center is known by the same key the master list of places uses (centerKey in server.js). */
+import crypto from "node:crypto";
+import { CATS, cleanPage, cleanGroup, cleanEvent, eventProblem, instant, canCenter, canEvent, nextState, seen, line, cleanPractice } from "./core.js";
+
+export async function mountCommunity({ app, admin, q, requireUser, isAdmin, centerKey }) {
+  await q(`CREATE TABLE IF NOT EXISTS app_center_admins (center_key text NOT NULL, center_name text NOT NULL DEFAULT '', user_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, added_by text, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (center_key, user_id))`);
+  await q(`CREATE TABLE IF NOT EXISTS app_center_pages (center_key text PRIMARY KEY, center_name text NOT NULL DEFAULT '', data jsonb NOT NULL DEFAULT '{}'::jsonb, updated_by text, updated_at timestamptz NOT NULL DEFAULT now())`);
+  await q(`CREATE TABLE IF NOT EXISTS app_groups (id text PRIMARY KEY, center_key text NOT NULL, center_name text NOT NULL DEFAULT '', data jsonb NOT NULL DEFAULT '{}'::jsonb, created_by text, hidden boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`);
+  await q(`CREATE INDEX IF NOT EXISTS app_groups_center ON app_groups (center_key)`);
+  await q(`CREATE TABLE IF NOT EXISTS app_events (id text PRIMARY KEY, owner_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, center_key text NOT NULL DEFAULT '', group_id text NOT NULL DEFAULT '', data jsonb NOT NULL DEFAULT '{}'::jsonb,
+    starts_at timestamptz, state text NOT NULL DEFAULT 'private', hidden boolean NOT NULL DEFAULT false, spot boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`);
+  await q(`CREATE INDEX IF NOT EXISTS app_events_start ON app_events (starts_at)`);
+  await q(`CREATE TABLE IF NOT EXISTS app_event_rsvp (event_id text NOT NULL REFERENCES app_events(id) ON DELETE CASCADE, user_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, status text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (event_id, user_id))`);
+  await q(`CREATE TABLE IF NOT EXISTS app_pub_images (id text PRIMARY KEY, owner_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, bytes bytea NOT NULL, size integer NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now())`);
+
+  const who = req => ({ id: req.user.id, admin: isAdmin(req.user) });
+  const mineOf = async id => (await q(`SELECT center_key, center_name FROM app_center_admins WHERE user_id = $1 ORDER BY center_name`, [id])).rows;
+  const keyOf = b => (b && /^(kb|h):[\w:.-]{1,80}$/.test(String(b.key || "")) ? String(b.key) : b && (b.id || b.name) ? centerKey(b.id, b.name, b.address) : "");
+  const set = async (key, value, by) => q(`INSERT INTO app_settings (key, value, updated_by, updated_at) VALUES ($1, $2, $3, now()) ON CONFLICT (key) DO UPDATE SET value = $2, updated_by = $3, updated_at = now()`, [key, value, by]);
+  const get = async key => ((await q(`SELECT value FROM app_settings WHERE key = $1`, [key])).rows[0] || {}).value || "";
+  const cats = async () => { try { const a = JSON.parse(await get("event_cats") || "[]"); return Array.isArray(a) && a.length ? a.map(x => line(x, 40)).filter(Boolean).slice(0, 30) : CATS; } catch (e) { return CATS; } };
+  const wrap = fn => async (req, res, next) => { try { await fn(req, res); } catch (e) { next(e); } };
+  const groupOut = r => ({ id: r.id, center_key: r.center_key, center_name: r.center_name, hidden: r.hidden, ...r.data });
+  const evOut = (r, u, keys, c) => { const can = canEvent(r, u, keys); return { id: r.id, mine: r.owner_id === u.id, can, state: r.state, hidden: r.hidden, spot: r.spot, center_key: r.center_key, group_id: r.group_id, at: r.starts_at, my: r.my || "", ...(can ? { going: c ? c.going : 0, maybe: c ? c.maybe : 0 } : {}), ...r.data }; };
+
+  /* ---- who I am to the centers ---- */
+  app.get("/api/community/mine", requireUser, wrap(async (req, res) => {
+    const u = who(req), rows = await mineOf(u.id), key = keyOf(req.query);
+    res.json({ key, isAdmin: u.admin, admin_of: rows.map(r => ({ key: r.center_key, name: r.center_name })), can: canCenter(u, key, rows.map(r => r.center_key)) });
+  }));
+  /* ---- a center's page ---- */
+  app.get("/api/community/page", requireUser, wrap(async (req, res) => {
+    const u = who(req), key = keyOf(req.query); if (!key) return res.status(400).json({ error: "no_center" });
+    const keys = (await mineOf(u.id)).map(r => r.center_key), can = canCenter(u, key, keys);
+    const page = (await q(`SELECT data, updated_at FROM app_center_pages WHERE center_key = $1`, [key])).rows[0] || null;
+    const groups = (await q(`SELECT * FROM app_groups WHERE center_key = $1 AND ($2 OR NOT hidden) ORDER BY data->>'name'`, [key, can])).rows.map(groupOut);
+    res.json({ key, can, page: page ? page.data : null, updated_at: page ? page.updated_at : null, groups });
+  }));
+  app.put("/api/community/page", requireUser, wrap(async (req, res) => {
+    const u = who(req), b = req.body || {}, key = keyOf(b); if (!key) return res.status(400).json({ error: "no_center" });
+    if (!canCenter(u, key, (await mineOf(u.id)).map(r => r.center_key))) return res.status(403).json({ error: "not_yours", message: "Only this center’s admins can change its page." });
+    const data = cleanPage(b.page);
+    await q(`INSERT INTO app_center_pages (center_key, center_name, data, updated_by, updated_at) VALUES ($1, $2, $3, $4, now()) ON CONFLICT (center_key) DO UPDATE SET center_name = CASE WHEN $2 <> '' THEN $2 ELSE app_center_pages.center_name END, data = $3, updated_by = $4, updated_at = now()`, [key, line(b.name, 140), JSON.stringify(data), u.id]);
+    res.json({ ok: true, page: data });
+  }));
+  /* ---- groups and clubs ---- */
+  app.get("/api/community/groups/:id", requireUser, wrap(async (req, res) => {
+    const u = who(req), r = (await q(`SELECT * FROM app_groups WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
+    const can = canCenter(u, r.center_key, (await mineOf(u.id)).map(x => x.center_key)); if (r.hidden && !can) return res.status(404).json({ error: "gone" });
+    res.json({ group: groupOut(r), can });
+  }));
+  app.post("/api/community/groups", requireUser, wrap(async (req, res) => {
+    const u = who(req), b = req.body || {}, key = keyOf(b.center || b); if (!key) return res.status(400).json({ error: "no_center" });
+    if (!canCenter(u, key, (await mineOf(u.id)).map(r => r.center_key))) return res.status(403).json({ error: "not_yours", message: "Only this center’s admins can add a group." });
+    const data = cleanGroup(b.data); if (!data.name) return res.status(400).json({ error: "no_name", message: "Give the group a name." });
+    const n = (await q(`SELECT count(*)::int AS n FROM app_groups WHERE center_key = $1`, [key])).rows[0].n; if (n >= 80) return res.status(400).json({ error: "full", message: "This center has reached the limit for groups." });
+    const id = "g" + crypto.randomBytes(6).toString("hex");
+    await q(`INSERT INTO app_groups (id, center_key, center_name, data, created_by) VALUES ($1, $2, $3, $4, $5)`, [id, key, line((b.center || b).name, 140), JSON.stringify(data), u.id]);
+    res.json({ id });
+  }));
+  app.put("/api/community/groups/:id", requireUser, wrap(async (req, res) => {
+    const u = who(req), r = (await q(`SELECT * FROM app_groups WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
+    if (!canCenter(u, r.center_key, (await mineOf(u.id)).map(x => x.center_key))) return res.status(403).json({ error: "not_yours" });
+    const b = req.body || {}, data = b.data ? cleanGroup(b.data) : r.data; if (!data.name) return res.status(400).json({ error: "no_name", message: "Give the group a name." });
+    await q(`UPDATE app_groups SET data = $2, hidden = $3, updated_at = now() WHERE id = $1`, [r.id, JSON.stringify(data), b.hidden == null ? r.hidden : !!b.hidden]);
+    res.json({ ok: true });
+  }));
+  app.delete("/api/community/groups/:id", requireUser, wrap(async (req, res) => {
+    const u = who(req), r = (await q(`SELECT * FROM app_groups WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.json({ ok: true });
+    if (!canCenter(u, r.center_key, (await mineOf(u.id)).map(x => x.center_key))) return res.status(403).json({ error: "not_yours" });
+    await q(`DELETE FROM app_groups WHERE id = $1`, [r.id]); await q(`UPDATE app_events SET group_id = '' WHERE group_id = $1`, [r.id]); res.json({ ok: true });
+  }));
+  /* ---- pictures meant to be seen by others ---- */
+  const jpeg = b => b && b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  app.post("/api/community/image", requireUser, wrap(async (req, res) => {
+    const b = req.body || {}; if (typeof b.data !== "string") return res.status(400).json({ error: "bad_image" });
+    const bytes = Buffer.from(b.data, "base64"); if (!jpeg(bytes)) return res.status(400).json({ error: "not_jpeg", message: "That picture couldn’t be read." });
+    if (bytes.length > 700000) return res.status(413).json({ error: "too_big", message: "That picture is too large." });
+    const n = (await q(`SELECT count(*)::int AS n FROM app_pub_images WHERE owner_id = $1`, [req.user.id])).rows[0].n; if (n >= 300) return res.status(400).json({ error: "full", message: "You’ve reached the limit for pictures." });
+    const id = crypto.randomUUID(); await q(`INSERT INTO app_pub_images (id, owner_id, bytes, size) VALUES ($1, $2, $3, $4)`, [id, req.user.id, bytes, bytes.length]); res.json({ id });
+  }));
+  app.get("/api/community/image/:id", requireUser, wrap(async (req, res) => {
+    const r = (await q(`SELECT bytes FROM app_pub_images WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).end();
+    res.set({ "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=86400" }).send(r.bytes);
+  }));
+  /* ---- events ---- */
+  app.get("/api/community/events", requireUser, wrap(async (req, res) => {
+    const u = who(req), keys = (await mineOf(u.id)).map(r => r.center_key);
+    const { rows } = await q(`SELECT e.*, r.status AS my FROM app_events e LEFT JOIN app_event_rsvp r ON r.event_id = e.id AND r.user_id = $1
+      WHERE (e.starts_at IS NULL OR e.starts_at > now() - interval '400 days') ORDER BY e.starts_at NULLS LAST LIMIT 2000`, [u.id]);
+    const shown = rows.filter(r => seen(r, u, keys)), mineIds = shown.filter(r => canEvent(r, u, keys)).map(r => r.id), counts = {};
+    if (mineIds.length) for (const c of (await q(`SELECT event_id, count(*) FILTER (WHERE status = 'going')::int AS going, count(*) FILTER (WHERE status = 'maybe')::int AS maybe FROM app_event_rsvp WHERE event_id = ANY($1) GROUP BY event_id`, [mineIds])).rows) counts[c.event_id] = c;
+    res.json({ events: shown.map(r => evOut(r, u, keys, counts[r.id])), cats: await cats(), occ_spot: await get("occ_spot"), admin_of: keys, isAdmin: u.admin });
+  }));
+  const saveEvent = async (req, res, prev) => {
+    const u = who(req), b = req.body || {}, keys = (await mineOf(u.id)).map(r => r.center_key);
+    if (prev && !canEvent(prev, u, keys)) return res.status(403).json({ error: "not_yours", message: "Only its creator or an admin can change this event." });
+    const data = b.data ? cleanEvent(b.data, await cats()) : prev.data, prob = eventProblem(data); if (prob) return res.status(400).json({ error: "incomplete", message: prob });
+    let key = prev ? prev.center_key : "", gid = prev ? prev.group_id : "";
+    if (b.center !== undefined) key = b.center ? keyOf(b.center) : "";
+    if (b.group_id !== undefined) { gid = ""; if (b.group_id) { const g = (await q(`SELECT id, center_key, center_name, data FROM app_groups WHERE id = $1`, [String(b.group_id)])).rows[0]; if (g) { gid = g.id; key = g.center_key; data.group_name = g.data.name || ""; if (!data.center_name) data.center_name = g.center_name; } } }
+    if (!gid) data.group_name = "";
+    /* a member may say an event is at a center; only that center's admins (or an Entrusted admin) make it the center's own, published at once */
+    const state = nextState(prev ? prev.state : "", { user: u, mine: keys, center_key: key, ask: b.ask });
+    const at = instant(data.start, data.tz);
+    if (prev) await q(`UPDATE app_events SET center_key = $2, group_id = $3, data = $4, starts_at = $5, state = $6, updated_at = now() WHERE id = $1`, [prev.id, key, gid, JSON.stringify(data), at, state]);
+    else {
+      const n = (await q(`SELECT count(*)::int AS n FROM app_events WHERE owner_id = $1`, [u.id])).rows[0].n; if (n >= 500 && !u.admin) return res.status(400).json({ error: "full", message: "You’ve reached the limit for events." });
+      prev = { id: "e" + crypto.randomBytes(7).toString("hex") };
+      await q(`INSERT INTO app_events (id, owner_id, center_key, group_id, data, starts_at, state) VALUES ($1, $2, $3, $4, $5, $6, $7)`, [prev.id, u.id, key, gid, JSON.stringify(data), at, state]);
+    }
+    res.json({ id: prev.id, state });
+  };
+  app.post("/api/community/events", requireUser, wrap((req, res) => saveEvent(req, res, null)));
+  app.put("/api/community/events/:id", requireUser, wrap(async (req, res) => { const r = (await q(`SELECT * FROM app_events WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" }); return saveEvent(req, res, r); }));
+  app.delete("/api/community/events/:id", requireUser, wrap(async (req, res) => {
+    const u = who(req), r = (await q(`SELECT * FROM app_events WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.json({ ok: true });
+    if (!canEvent(r, u, (await mineOf(u.id)).map(x => x.center_key))) return res.status(403).json({ error: "not_yours" });
+    await q(`DELETE FROM app_events WHERE id = $1`, [r.id]); res.json({ ok: true });
+  }));
+  app.post("/api/community/events/:id/rsvp", requireUser, wrap(async (req, res) => {
+    const u = who(req), r = (await q(`SELECT * FROM app_events WHERE id = $1`, [req.params.id])).rows[0]; if (!r || !seen(r, u, (await mineOf(u.id)).map(x => x.center_key))) return res.status(404).json({ error: "gone" });
+    const s = String((req.body || {}).status || "");
+    if (!["going", "maybe", "no"].includes(s)) await q(`DELETE FROM app_event_rsvp WHERE event_id = $1 AND user_id = $2`, [r.id, u.id]);
+    else await q(`INSERT INTO app_event_rsvp (event_id, user_id, status) VALUES ($1, $2, $3) ON CONFLICT (event_id, user_id) DO UPDATE SET status = $3, updated_at = now()`, [r.id, u.id, s]);
+    res.json({ ok: true, my: ["going", "maybe", "no"].includes(s) ? s : "" });
+  }));
+
+  /* ---- practices members ask to publish (the Practices tab of Prayers). A member's own practice lives on their profile; a copy comes here
+     only when they ask, and other members receive it only after an Entrusted admin approves it, without the member's name. ---- */
+  await q(`CREATE TABLE IF NOT EXISTS app_practices (id text PRIMARY KEY, owner_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, local_id text NOT NULL, data jsonb NOT NULL DEFAULT '{}'::jsonb, state text NOT NULL DEFAULT 'asked', hidden boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), UNIQUE (owner_id, local_id))`);
+  app.get("/api/practices", requireUser, wrap(async (req, res) => {
+    const u = who(req), { rows } = await q(`SELECT * FROM app_practices WHERE (state = 'published' AND NOT hidden) OR owner_id = $1 OR ($2 AND state = 'asked') ORDER BY created_at LIMIT 1000`, [u.id, u.admin]);
+    const out = r => ({ id: r.id, sid: r.id, mine: r.owner_id === u.id, ...(r.owner_id === u.id ? { lid: r.local_id, state: r.state } : {}), ...r.data });
+    res.json({ practices: rows.filter(r => r.state === "published" && !r.hidden && r.owner_id !== u.id).map(out), mine: rows.filter(r => r.owner_id === u.id).map(out), asked: u.admin ? rows.filter(r => r.state === "asked").map(out) : [], isAdmin: u.admin });
+  }));
+  app.post("/api/practices/ask", requireUser, wrap(async (req, res) => {
+    const u = who(req), b = req.body || {}, lid = String(b.id || "").slice(0, 40); if (!/^p[a-z0-9]{4,20}$/.test(lid)) return res.status(400).json({ error: "bad_id" });
+    if (b.ask === false) { await q(`DELETE FROM app_practices WHERE owner_id = $1 AND local_id = $2`, [u.id, lid]); return res.json({ state: "private" }); }
+    const data = cleanPractice(b.data); if (!data.name) return res.status(400).json({ error: "no_name", message: "Give the practice a name." });
+    const n = (await q(`SELECT count(*)::int AS n FROM app_practices WHERE owner_id = $1`, [u.id])).rows[0].n; if (n >= 100 && !u.admin) return res.status(400).json({ error: "full", message: "You’ve reached the limit for published practices." });
+    const state = u.admin ? "published" : "asked";
+    await q(`INSERT INTO app_practices (id, owner_id, local_id, data, state) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (owner_id, local_id) DO UPDATE SET data = $4, state = CASE WHEN app_practices.state = 'published' THEN 'published' ELSE $5 END, updated_at = now()`, ["mp" + crypto.randomBytes(6).toString("hex"), u.id, lid, JSON.stringify(data), state]);
+    res.json({ state: (await q(`SELECT state FROM app_practices WHERE owner_id = $1 AND local_id = $2`, [u.id, lid])).rows[0].state });
+  }));
+  admin.get("/practices", wrap(async (req, res) => { const { rows } = await q(`SELECT p.id, p.state, p.hidden, p.data, p.created_at, u.email FROM app_practices p JOIN app_users u ON u.id = p.owner_id ORDER BY (p.state = 'asked') DESC, p.created_at DESC LIMIT 500`); res.json({ practices: rows.map(r => ({ id: r.id, state: r.state, hidden: r.hidden, by: r.email, created_at: r.created_at, ...r.data })) }); }));
+  admin.post("/practices/:id", wrap(async (req, res) => { const b = req.body || {}, r = (await q(`SELECT * FROM app_practices WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
+    const state = ["published", "declined", "asked"].includes(b.state) ? b.state : r.state; await q(`UPDATE app_practices SET state = $2, hidden = $3, updated_at = now() WHERE id = $1`, [r.id, state, b.hidden == null ? r.hidden : !!b.hidden]); res.json({ ok: true, state }); }));
+
+  /* ---- the Entrusted admin: who admins which center, events waiting, categories, the occasion in the spotlight ---- */
+  admin.get("/community", wrap(async (req, res) => {
+    const admins = (await q(`SELECT a.center_key, a.center_name, a.user_id, a.created_at, u.email, u.name FROM app_center_admins a JOIN app_users u ON u.id = a.user_id ORDER BY a.center_name, u.email`)).rows;
+    let centers = []; try { centers = (await q(`SELECT key, name, address FROM app_centers ORDER BY tagged DESC, name LIMIT 500`)).rows; } catch (e) {}
+    const events = (await q(`SELECT e.id, e.state, e.hidden, e.spot, e.center_key, e.starts_at, e.data, e.created_at, u.email FROM app_events e JOIN app_users u ON u.id = e.owner_id WHERE e.state <> 'private' ORDER BY (e.state = 'asked') DESC, e.starts_at DESC NULLS LAST LIMIT 500`)).rows;
+    const pages = (await q(`SELECT p.center_key, p.center_name, p.updated_at, u.email FROM app_center_pages p LEFT JOIN app_users u ON u.id = p.updated_by ORDER BY p.updated_at DESC LIMIT 200`)).rows;
+    res.json({ admins, centers, events: events.map(e => ({ id: e.id, state: e.state, hidden: e.hidden, spot: e.spot, center_key: e.center_key, at: e.starts_at, name: e.data.name, center_name: e.data.center_name, place: e.data.place, by: e.email, created_at: e.created_at })), pages, cats: await cats(), default_cats: CATS, occ_spot: await get("occ_spot") });
+  }));
+  admin.post("/community/admins", wrap(async (req, res) => {
+    const b = req.body || {}, key = keyOf(b), email = String(b.email || "").trim().toLowerCase(); if (!key) return res.status(400).json({ error: "no_center", message: "Choose the center." });
+    const usr = (await q(`SELECT id, email FROM app_users WHERE lower(email) = $1`, [email])).rows[0]; if (!usr) return res.status(404).json({ error: "no_user", message: "No member has signed in with that email yet." });
+    let name = line(b.name, 140); if (!name) { try { name = ((await q(`SELECT name FROM app_centers WHERE key = $1`, [key])).rows[0] || {}).name || ""; } catch (e) {} }
+    await q(`INSERT INTO app_center_admins (center_key, center_name, user_id, added_by) VALUES ($1, $2, $3, $4) ON CONFLICT (center_key, user_id) DO UPDATE SET center_name = CASE WHEN $2 <> '' THEN $2 ELSE app_center_admins.center_name END`, [key, name, usr.id, req.user.id]);
+    res.json({ ok: true, key, user_id: usr.id });
+  }));
+  admin.delete("/community/admins", wrap(async (req, res) => { const b = req.body || {}; await q(`DELETE FROM app_center_admins WHERE center_key = $1 AND user_id = $2`, [String(b.key || ""), String(b.user_id || "")]); res.json({ ok: true }); }));
+  admin.post("/community/events/:id", wrap(async (req, res) => {
+    const b = req.body || {}, r = (await q(`SELECT * FROM app_events WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
+    const state = ["published", "declined", "private", "asked"].includes(b.state) ? b.state : r.state;
+    await q(`UPDATE app_events SET state = $2, hidden = $3, spot = $4, updated_at = now() WHERE id = $1`, [r.id, state, b.hidden == null ? r.hidden : !!b.hidden, b.spot == null ? r.spot : !!b.spot]); res.json({ ok: true, state });
+  }));
+  admin.post("/community/cats", wrap(async (req, res) => { const a = (Array.isArray((req.body || {}).cats) ? req.body.cats : []).map(x => line(x, 40)).filter((x, i, l) => x && l.indexOf(x) === i).slice(0, 30); await set("event_cats", a.length ? JSON.stringify(a) : "", req.user.id); res.json({ ok: true, cats: a.length ? a : CATS }); }));
+  admin.post("/community/occ-spot", wrap(async (req, res) => { const id = /^EV\d{4}$/.test((req.body || {}).id || "") ? req.body.id : ""; await set("occ_spot", id, req.user.id); res.json({ ok: true, occ_spot: id }); }));
+}

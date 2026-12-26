@@ -60,9 +60,10 @@ export function prayersDue(times, which, sent, now = new Date(), windowMin = 10)
   if (!times) return [];
   return PRAYER_KEYS.filter(k => (which || {})[k] !== false && !(sent || []).includes(k) && times[k] instanceof Date && !isNaN(times[k]) && now - times[k] >= 0 && now - times[k] < windowMin * 60000);
 }
-export const clock = (d, tz) => new Intl.DateTimeFormat("en-US", { timeZone: tzOK(tz) ? tz : "UTC", hour: "numeric", minute: "2-digit" }).format(d);
-export function prayerPush(k, at, tz, place) {
-  return { title: `${PRAYER_NAMES[k]} · ${clock(at, tz)}`, body: `It is time for ${PRAYER_NAMES[k]}${place ? " in " + clip(place, 60) : ""}.`, tag: "prayer-" + k, url: "/#remember" };
+/* h: the member's clock from their profile ("24" or "12"; anything else is the 12-hour clock this server writes in) */
+export const clock = (d, tz, h) => new Intl.DateTimeFormat("en-US", { timeZone: tzOK(tz) ? tz : "UTC", hour: h === "24" ? "2-digit" : "numeric", minute: "2-digit", ...(h === "24" ? { hourCycle: "h23" } : {}) }).format(d);
+export function prayerPush(k, at, tz, place, h) {
+  return { title: `${PRAYER_NAMES[k]} · ${clock(at, tz, h)}`, body: `It is time for ${PRAYER_NAMES[k]}${place ? " in " + clip(place, 60) : ""}.`, tag: "prayer-" + k, url: "/#remember" };
 }
 
 /* ----- the daily summary -----
@@ -71,10 +72,10 @@ export function prayerPush(k, at, tz, place) {
    k is one of: recs (Entrusted Coaching, named Entrusted recommendations until Dec 22 2026: where the member is, one way to return, a few actions), tasks, intentions,
    virtue, verse, streaks, events, book. Journal text is never part of a story; a task or an
    intention is named by its own line only, and only in the email (never in a notification, which can show on a locked screen). */
-const KINDS = ["recs", "tasks", "intentions", "virtue", "verse", "streaks", "events", "book"];
+const KINDS = ["recs", "tasks", "intentions", "practices", "myevents", "occasions", "follow", "virtue", "verse", "streaks", "events", "book"];
 export function cleanStory(s) {
   if (!s || typeof s !== "object" || !Array.isArray(s.items)) return null;
-  const items = s.items.filter(i => i && KINDS.includes(i.k)).slice(0, 8).map(i => ({ k: i.k, t: clip(i.t, 80), lines: (Array.isArray(i.lines) ? i.lines : []).slice(0, 8).map(l => clip(l, 400)).filter(Boolean),
+  const items = s.items.filter(i => i && KINDS.includes(i.k)).slice(0, 12).map(i => ({ k: i.k, t: clip(i.t, 80), lines: (Array.isArray(i.lines) ? i.lines : []).slice(0, 8).map(l => clip(l, 400)).filter(Boolean),
     more: Math.max(0, Math.min(999, +i.more || 0)), p: Math.max(0, Math.min(8, +i.p || 0)), go: /^[a-z0-9-]{1,40}$/i.test(String(i.go || "")) ? String(i.go) : "" })).filter(i => i.lines.length);
   return { at: +s.at || Date.now(), name: clip(s.name, 60), items };
 }
@@ -87,7 +88,7 @@ export function emailFor(story, o = {}) {
   const st = cleanStory(story) || { items: [], name: o.name || "" }, name = st.name || o.name || "", origin = String(o.origin || "").replace(/\/$/, ""), away = awayLine(o.away || 0);
   const link = go => `${origin}/#${go || "chat"}`, detail = o.detail !== false;
   /* with the wording off: tasks and intentions are only counted, and the recommendations drop their first `p` lines (what was written about) */
-  const items = st.items.map(i => (!detail && (i.k === "tasks" || i.k === "intentions")) ? { ...i, lines: [`${i.lines.length + i.more} waiting for you in the app.`], more: 0 } : !detail && i.k === "recs" && i.p ? { ...i, lines: i.lines.slice(i.p) } : i).filter(i => i.lines.length);
+  const items = st.items.map(i => (!detail && (i.k === "tasks" || i.k === "intentions" || i.k === "practices")) ? { ...i, lines: [`${i.lines.length + i.more} waiting for you in the app.`], more: 0 } : !detail && i.k === "recs" && i.p ? { ...i, lines: i.lines.slice(i.p) } : i).filter(i => i.lines.length);
   const text = [greet(name), away, o.long ? `Your day with Entrusted · ${o.long}` : "", ...items.flatMap(i => ["", i.t.toUpperCase(), ...i.lines.map(l => (i.lines.length > 1 ? "- " : "") + l), i.more ? `…and ${i.more} more.` : "", `Open: ${link(i.go)}`]),
     "", items.length ? "" : `Open the Companion: ${link("chat")}`, "This summary is information, not a verdict. Begin where you are.", "", `You asked for this in Reminders. To change the time or turn it off: ${link("reminders")}`].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n").trim();
   const html = `<div style="font-family:Georgia,'Times New Roman',serif;max-width:560px;margin:0 auto;padding:20px;color:#2f3327;background:#f6f5ee">
@@ -105,7 +106,7 @@ ${i.more ? `<p style="margin:6px 0 0;color:#6b7052;font-size:14px">…and ${i.mo
 /* A notification can show on a locked screen, so it names counts and the virtue, never the wording of a task. */
 export function pushFor(story, o = {}) {
   const st = cleanStory(story) || { items: [], name: o.name || "" }, by = k => st.items.find(i => i.k === k), n = k => { const i = by(k); return i ? i.lines.length + i.more : 0; };
-  const parts = [n("tasks") ? `${n("tasks")} open task${n("tasks") === 1 ? "" : "s"}` : "", n("intentions") ? `${n("intentions")} intention${n("intentions") === 1 ? "" : "s"} for today` : "", by("virtue") ? clip(by("virtue").lines[0], 50) + " to continue" : ""].filter(Boolean);
+  const parts = [n("tasks") ? `${n("tasks")} open task${n("tasks") === 1 ? "" : "s"}` : "", n("intentions") ? `${n("intentions")} intention${n("intentions") === 1 ? "" : "s"} for today` : "", n("practices") ? `${n("practices")} practice${n("practices") === 1 ? "" : "s"} you intend` : "", n("myevents") ? `${n("myevents")} event${n("myevents") === 1 ? "" : "s"} coming up` : "", by("virtue") ? clip(by("virtue").lines[0], 50) + " to continue" : ""].filter(Boolean);
   const away = awayLine(o.away || 0);
   return { title: greet(st.name || o.name || ""), body: clip(away || (parts.length ? parts.join(" · ") + "." : "Your day with Entrusted is ready."), 160), tag: "daily", url: "/#reminders" };
 }

@@ -315,6 +315,10 @@ mark{background:color-mix(in srgb,var(--gold) 25%,transparent);color:inherit;bor
 .vnum{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:28px;padding:0 8px;border-radius:14px;background:var(--ol50);color:var(--ol800);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .vcard{display:flex;flex-direction:column;gap:10px;transition:background .3s}.vcard.now{border-color:var(--ol600);background:color-mix(in srgb,var(--ol50) 60%,var(--surf))}.vcard.hl{box-shadow:0 0 0 3px var(--ol100)}
 .ib.sm{width:36px;height:36px}.chips.vl .chip{font-size:12px}.chip.ctxn{background:#F3EBD8;color:var(--gold)}
+.qsw{position:relative;flex:none}.qsth{width:88px;border-radius:10px}.qsw .n{position:absolute;left:-7px;top:-7px;width:24px;height:24px;font-size:11px;box-shadow:0 0 0 2px var(--surf)}.qsp{position:absolute;right:4px;bottom:4px;width:22px;height:22px;border-radius:50%;background:rgba(18,24,21,.72);color:#fff;display:flex;align-items:center;justify-content:center}
+#st-pic{align-self:center}.studyp article:has(.vidbox) #st-pic,.studyp article:has(.vidbox) .row>[data-act=vid-play]{display:none}.mini.go{background:var(--ol600);color:#fff;border-color:transparent}.mini.lfolb{display:inline-flex;align-items:center;gap:5px;flex:none}
+nav.seg.s4 a{padding-left:4px;padding-right:4px}
+@media (max-width:420px){.qsth{width:76px}.markrow{gap:6px}}
 details.qs{padding:12px 14px}details.qs summary{list-style:none;display:flex;align-items:center;gap:12px;cursor:pointer}details.qs summary::-webkit-details-marker{display:none}
 .qs .n,.sl .n,.pcard .num{flex:none;width:34px;height:34px;border-radius:17px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
 a.sl{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--body)}a.sl:first-child{border-top:0}
@@ -427,6 +431,11 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 .tthi.fit{object-fit:contain!important;background:#121916}
 .lhero.port{aspect-ratio:9/16;max-width:250px;align-self:center}a.lhero{display:block}
 .lplayer.tall{aspect-ratio:auto;height:352px}
+.occd,.evd{width:46px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;background:var(--ol50);border:1px solid var(--line);padding:5px 0;color:var(--ol800);line-height:1.1}.occd b,.evd b{font-size:19px;color:var(--ink)}.occd span,.evd span{font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.evth{position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:var(--ol50);overflow:hidden}.evth .evd{border:0;background:transparent}.evth img.tthi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.evrow{display:flex;flex-direction:column;gap:6px}.evr{display:flex;gap:6px;padding-left:2px}.evhero{border-radius:14px;overflow:hidden;background:var(--ol50)}.evhero img{display:block;width:100%;max-height:340px;object-fit:cover}
+.btn.evb{padding:0 8px;white-space:nowrap;font-size:15px;min-width:0}#cx-admin a.mini,#ev-own a.mini,#grp-head a.mini{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+details.hadbox>summary::-webkit-details-marker{display:none}details.hadbox[open]>summary .chev svg{transform:rotate(90deg)}
 .epth{width:92px;flex:none;border-radius:8px}.eprow{align-items:center;text-align:left}
 #pod-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;width:min(calc(100% - 16px),464px);z-index:7;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:8px 10px;box-shadow:0 6px 24px rgba(20,26,23,.18);display:flex;flex-direction:column;gap:6px}
 #pod-bar audio{width:100%;height:36px;display:block}#pod-t{font-size:13.5px;font-weight:600;color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -561,7 +570,9 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 const tomorrow = () => { const d = new Date(); d.setDate(d.getDate() + 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const fmtDate = ms => new Date(ms).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-const fmtTime = ms => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+/* the member's clock (Dec 25 2026: "Allows a user to change clock from 12 hour to 24 hour"): profile.clock "" follows the device, "12" or "24" */
+var clk = () => { const c = typeof S !== "undefined" && S.profile && S.profile.clock; return c === "24" ? { hourCycle: "h23", hour: "2-digit" } : c === "12" ? { hourCycle: "h12" } : {}; };
+const fmtTime = ms => new Date(ms).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clk() });
 
 /* ---------- storage: private per-person db, else this device ---------- */
 const LS = "entrusted-companion-v1";
@@ -809,7 +820,7 @@ function render() {
   /* A module's tabs sit first, right under the header (Ramsey, Dec 21 2026: "the tabs at the very top under the home icon"),
      above Continue Reading, Pick up where you left off, Pinned and the pin and save row. */
   let segTop = ""; { const m = /^\s*<nav class="seg[^"]*"[\s\S]*?<\/nav>/.exec(html); if (m) { segTop = m[0]; html = html.slice(m[0].length); } }
-  if (typeof markRow === "function") html = (typeof pinnedTop === "function" && r !== "remember" && !/^prayers-/.test(r) && !/^community/.test(r) ? pinnedTop(r) : "") + markRow(r) + html;
+  if (typeof markRow === "function") html = (typeof pinnedTop === "function" && r !== "remember" && !/^prayers-/.test(r) && !/^community/.test(r) ? pinnedTop(r) : "") + (typeof navRow === "function" ? navRow(r) : "") + markRow(r) + html;
   if (/^quran(-read|-my)?$/.test(r) && typeof qContinue === "function") html = qContinue() + html;
   if ((r === "book" || r === "truths" || /^listen(-|$)/.test(r)) && typeof bookContinue === "function") html = bookContinue() + html;
   /* Talks (Dec 23 2026, evening): "Continue Watching will be above it and the pin will be below it and everything else": pick up, Suggested now, pinned, the rest */
@@ -848,20 +859,29 @@ function page(r) {
   if (r === "book") return ["Entrusted", "", "Entrusted", viewBook()];
   if (r === "listen" || r.startsWith("listen-")) return ["Entrusted", "", "Entrusted", viewBook()];
   if (r === "playlists") return ["My Playlists", "#folders", "Talks", viewPlaylists()];
+  if (r === "figures" && typeof viewFigures === "function") return ["Lives of Faith", "#lectures", "Talks", viewFigures()];
+  if (r.startsWith("figure-") && typeof viewFigure === "function") return ["Lives of Faith", "#figures", "Talks", viewFigure(r.slice(7))];
+  if (r === "hadiths" && typeof viewHadiths === "function") return ["Hadith Compared", "#appendix-sources", "", viewHadiths()];
+  if (r.startsWith("hadith-") && typeof viewHadith === "function") return ["Hadith Compared", "#hadiths", "", viewHadith(r.slice(7))];
   if (r === "following" && typeof viewFollowing === "function") return ["Following", "#lectures-my", "Talks", viewFollowing()];
   if (r.startsWith("who-") && typeof viewWho === "function") return [(typeof folGet === "function" && typeof FOL !== "undefined" && FOL && folGet(r.slice(4)) ? FOL_KIND[folGet(r.slice(4)).kind][0] : "Talks"), "#lectures", "Talks", viewWho(r.slice(4))];
   if (r.startsWith("lectures-list-")) return ["Playlist", "#lectures-my", "Talks", viewPlaylist(r.slice(14))];
   if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) return ["Talks", "", "Talks", viewLectures(r)];
   if (r === "prayer-add") return ["My prayer", "#prayers-my", "Prayers", viewLectureForm("", true)];
-  if (r === "prayers-med" || r === "prayers-my") return ["Prayers", "", "Prayers", viewPrayers(r)];
+  if (r === "prayers-med" || r === "prayers-my") return ["Prayers", "", "Prayers", viewPrayers(r)]; /* #prayers-med is the old Meditations tab: it opens Prayers, where the guided sittings now sit above How to pray */
+  if (r === "practices" && typeof viewPractices === "function") return ["Prayers", "", "Prayers", viewPractices()];
+  if (r === "practice-add" && typeof viewPracticeForm === "function") return ["Add a practice", "#practices", "Prayers", viewPracticeForm("")];
+  if (r.startsWith("practice-edit-") && typeof viewPracticeForm === "function") return ["Edit my practice", "#practice-" + r.slice(14), "Prayers", viewPracticeForm(r.slice(14))];
+  if (r.startsWith("practice-") && typeof viewPractice === "function") return ["Practice", "#practices", "Prayers", viewPractice(r.slice(9))];
   if (r === "lecture-add" || r.startsWith("lecture-edit-")) { const mine = r === "lecture-add" ? null : lecMine().find(y => y.id === r.slice(13)), pr = !!(mine && mine.mod === "prayer"); return [pr ? "My prayer" : "My talk", pr ? "#prayers-my" : "#lectures-my", pr ? "Prayers" : "Talks", viewLectureForm(r === "lecture-add" ? "" : r.slice(13))]; }
   if (r.startsWith("lecture-from-")) return ["Shared with you", "#lectures", "Talks", viewLectureShared(r.slice(13))];
-  if (r.startsWith("lecture-")) { const l = lecById(r.slice(8)), pr = lecIsPrayer(l); return [l ? (pr ? "Prayer" : "Talk") : "Talks", "#" + (pr ? (l.mine ? "prayers-my" : l.pcat === "guided" ? "prayers-med" : "remember") : l && l.mine ? "lectures-my" : l ? lecHome(l) : "lectures"), pr ? "Prayers" : "Talks", viewLecture(r.slice(8))]; }
+  if (r.startsWith("lecture-")) { const l = lecById(r.slice(8)), pr = lecIsPrayer(l); return [l ? (pr ? "Prayer" : "Talk") : "Talks", "#" + (pr ? (l.mine ? "prayers-my" : "remember") : l && l.mine ? "lectures-my" : l ? lecHome(l) : "lectures"), pr ? "Prayers" : "Talks", viewLecture(r.slice(8))]; }
   if (r.startsWith("watch-")) { const n = +r.slice(6); return ["Watch and reflect", "#study-" + n, "Qur’an", viewWatch(n)]; }
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
   if (r === "quran-my") return ["The Qur’an", "", "Qur’an", viewMyQuran()];
-  if (r === "streaks") return ["My streaks", "#profile", "", viewStreaks()];
+  if (r === "streaks") return ["Profile", "#chat", "", (typeof profSeg === "function" ? profSeg("streaks") : "") + viewStreaks()];
+  if (r === "coach") return ["Profile", "#chat", "", viewCoach()];
   if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
   if (r.startsWith("surah-")) { const n = +r.slice(6); return [QURAN && sName(n) ? sName(n)[2] : "The Qur’an", "#quran-read", "Qur’an", viewSurah(n)]; }
   if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Journey", "#book", "Entrusted", d ? viewDay(d) : ""]; }
@@ -880,10 +900,21 @@ function page(r) {
   if (r === "learn-words") return ["Words of prayer", "#remember", "Prayers", viewLearnWords()];
   if (r === "truths") return ["Entrusted", "", "Entrusted", viewTruths()];
   if (r === "truths-listen") return ["Seven Truths", "#truths", "Entrusted", viewTruthsListen()];
-  if (r === "reminders") return ["Reminders", "#profile", "", viewReminders()];
+  if (r === "reminders") return ["Profile", "#chat", "", viewReminders()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "folders") return ["Folders", "#chat", "", viewFolders()];
-  if (r === "community" || /^community-(center|news|find|give)$/.test(r)) return ["Community", "#chat", "", viewCommunity()];
+  if (r === "community" || r === "charity" || /^community-(center|news|find|give)$/.test(r)) return ["Community", "#chat", "", viewCommunity()];
+  if (r === "events" && typeof viewEvents === "function") return ["Community", "#chat", "", viewEvents()];
+  if (r === "events-my" && typeof viewMyEvents === "function") return ["Community", "#chat", "", viewMyEvents()];
+  if (r === "event-add" && typeof viewEventForm === "function") return ["Add an event", "#events", "", viewEventForm("")];
+  if (r.startsWith("event-edit-") && typeof viewEventForm === "function") return ["Edit the event", "#event-" + r.slice(11), "", viewEventForm(r.slice(11))];
+  if (r.startsWith("event-") && typeof viewEvent === "function") return ["Event", "#events", "", viewEvent(r.slice(6))];
+  if (r === "occasions" && typeof viewOccasions === "function") return ["Islamic Occasions", "#events", "", viewOccasions()];
+  if (r.startsWith("occasion-") && typeof viewOccasion === "function") return ["Islamic Occasions", "#occasions", "", viewOccasion(r.slice(9))];
+  if (r === "group-add" && typeof viewGroupForm === "function") return ["Add a group", "#community", "", viewGroupForm("")];
+  if (r.startsWith("group-edit-") && typeof viewGroupForm === "function") return ["Edit the group", "#group-" + r.slice(11), "", viewGroupForm(r.slice(11))];
+  if (r.startsWith("group-") && typeof viewGroup === "function") return ["Group", "#community", "", viewGroup(r.slice(6))];
+  if (r === "center-edit" && typeof viewCenterEdit === "function") return ["Edit the page", "#community", "", viewCenterEdit()];
   if (r === "quranid") return ["Quran.com", "#profile", "", viewQuranId()];
   if (r.startsWith("pl-") && typeof viewListenItem === "function") { const x = listenItem(r.slice(3)); return [x ? x.short : "Prayers", "#remember", "Prayers", viewListenItem(r.slice(3))]; }
   if (r.startsWith("pg-") && typeof viewGuided === "function") { const g = GUIDED.find(y => y.id === r.slice(3)); return [g ? "Guided" : "Prayers", "#remember", "Prayers", viewGuided(r.slice(3))]; }

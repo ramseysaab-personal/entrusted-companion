@@ -2,7 +2,7 @@
 /* Links always point at the published app, even from Claude's preview. */
 var APP_URL = window.APP_CONFIG ? location.origin : "https://entrustedliving.replit.app";
 /* Every screen of the book, the virtues, the Qur'an and the prayers can be shared and can take feedback. A person's own screens (journal, folders, profile, search) cannot. */
-var SHAREABLE = /^(book|truths|truths-listen|virtues|diseases|sound-heart|quran|quran-read|remember|glossary|appendix|appendix-(visuals|frameworks|sources))$|^(virtue|truth|study|day|surah)-\d+$|^disease-D\d\d$|^tasbih$|^learn-(J|H|talk|why|niyyah|words)$|^pray-(J|H)$|^p[lg]-[\w-]+$|^ap-[a-z-]+$|^lectures(-thinkers|-health|-other)?$|^lecture-L\d{3}$/;
+var SHAREABLE = /^(book|truths|truths-listen|virtues|diseases|sound-heart|quran|quran-read|remember|glossary|appendix|appendix-(visuals|frameworks|sources))$|^(virtue|truth|study|day|surah)-\d+$|^disease-D\d\d$|^tasbih$|^learn-(J|H|talk|why|niyyah|words)$|^pray-(J|H)$|^p[lg]-[\w-]+$|^ap-[a-z-]+$|^lectures(-thinkers|-health|-other)?$|^lecture-L\d{3}$|^figure-[A-Z]\d+$|^hadith-[\w-]+$|^occasion-EV\d{4}$|^event-e[0-9a-f]+$|^group-g[0-9a-f]+$|^occasions$|^events$|^practices$|^practice-(CAL\d{3}|std-[a-z]+|mp[0-9a-f]+)$/;
 var SHARE_WORD = { book: "Share this journey", truths: "Share the Seven Truths", "truths-listen": "Share this recording", virtues: "Share the virtues", diseases: "Share the diseases of the heart", "sound-heart": "Share the sound heart", disease: "Share this lesson", quran: "Share the Qur’an study guides", "quran-read": "Share the Qur’an", remember: "Share the prayers", tasbih: "Share the Tasbīḥ counter", glossary: "Share the appendix", appendix: "Share the appendix", ap: "Share this page",
   virtue: "Share this virtue", truth: "Share this truth", study: "Share this study", day: "Share this day", surah: "Share this surah", learn: "Share this guide", pray: "Share this guide", pl: "Share this prayer", pg: "Share this sitting", lectures: "Share the talks", "lectures-thinkers": "Share the talks", "lectures-health": "Share the talks", "lectures-other": "Share the talks", lecture: "Share this talk" };
 var shareKey = r => (/^listen(-|$)/.test(r) ? "book" : r === "glossary" || /^appendix(-|$)/.test(r) ? "appendix" : r); /* the Listen page is the book's own page; the Appendix is one page with four parts */
@@ -16,6 +16,18 @@ function shareFor(r) {
     text: typeof appWord === "function" ? appWord("share") : "Entrusted Companion: a God-centered AI life companion.", /* the words are APP_WORDS in views_trust.js, or an admin's own on /admin.html */
     url: shareLink(""), label: "Entrusted Companion",
   };
+  if (r.startsWith("practice-")) { const p = typeof prxGet === "function" ? prxGet(r.slice(9)) : null; if (!p || p.mine) return null;
+    return { title: p.name, text: `${p.name}. ${clip(p.desc || p.what || "", 200)}\n\nA practice to return to God, from Entrusted Companion.`, url: shareLink(r), label: `Practice: ${p.name}` }; }
+  if (r.startsWith("event-")) { const e = typeof evById === "function" ? evById(r.slice(6)) : null; if (!e || e.state !== "published") return null;
+    return { title: e.name, text: `${e.name}\n${evWhen(e, true)}${evPlace(e) ? "\n" + evPlace(e) : ""}\n\nFrom the community’s events in Entrusted Companion.`, url: shareLink(r), label: `Event: ${e.name}` }; }
+  if (r.startsWith("occasion-")) { const o = typeof occGet === "function" ? occGet(r.slice(9)) : null; if (!o) return null; const x = typeof occNext === "function" && calCovered(isoDay()) ? occNext(o.id) : null;
+    return { title: o.t, text: `${o.t}${x ? " · " + occWhen(x) : ""} (${o.hij}). ${clip(o.why || o.what, 200)}\n\nFrom the Islamic occasions in Entrusted Companion.`, url: shareLink(r), label: `Occasion: ${o.t}` }; }
+  if (r.startsWith("group-")) { const g = typeof EVS !== "undefined" && EVS.grp[r.slice(6)] && EVS.grp[r.slice(6)].g; if (!g) return null;
+    return { title: g.name, text: `${g.name} at ${g.center_name || "the center"}${g.when ? " · " + g.when : ""}.\n\nFrom Entrusted Companion.`, url: shareLink(r), label: `Group: ${g.name}` }; }
+  if (r.startsWith("figure-")) { const f = typeof figGet === "function" ? figGet(r.slice(7)) : null; if (!f) return null;
+    return { title: f.name, text: `${f.name}${f.study && f.study.title ? ": " + f.study.title : ""}. A short study of a life of faith, with a question to carry, from Entrusted Companion.`, url: shareLink(r), label: f.name }; }
+  if (r.startsWith("hadith-")) { const h = typeof hadGet === "function" ? hadGet(r.slice(7)) : null; if (!h) return null;
+    return { title: h.t, text: `${h.t}: a report cited from ${h.loc}, set beside a related source from the other tradition. A study aid from Entrusted Companion.`, url: shareLink(r), label: `Hadith compared: ${h.t}` }; }
   if (r.startsWith("virtue-")) {
     const v = VIRT.find(x => x.n === +r.slice(7)); if (!v) return null;
     return { title: `${v.en} · ${v.ar}`, text: `${v.en} (${v.ar}): ${clip(v.def, 220)}\n\nOne of the Forty Entrusted Virtues, from Entrusted Companion.`, url: shareLink(r), label: `Virtue: ${v.en}` };

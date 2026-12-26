@@ -67,7 +67,12 @@ def lesson(r):
     assert [h["n"] for h in heal] and sorted(h["n"] for h in heal) == sorted(nums(r["Primary virtue IDs"])), d
     pr = {}
     for p in paras(r["Healing through prayer"]):
-        k, _, t = p.partition(":"); assert k in ("Remembrance", "Supplication", "In prayer"), (d, p[:40]); pr[k] = t.strip()
+        k, _, t = p.partition(":")
+        if k not in ("Remembrance", "Supplication", "In prayer"):
+            # a paragraph the sheet wrote without its label (D27 since Astra's correction of Dec 25 2026, which describes the supplication
+            # of an unnamed Companion instead of quoting it): it takes the first place still empty, with all its words
+            k = next(x for x in ("Remembrance", "Supplication", "In prayer") if x not in pr); t = p
+        pr[k] = t.strip()
     assert len(pr) == 3, d
     r5 = [l.partition(":") for l in paras(r["Healing through life (the 5Rs)"])]
     assert [k for k, _, _ in r5] == ["Recognize", "Receive", "Respond", "Release", "Return"], d

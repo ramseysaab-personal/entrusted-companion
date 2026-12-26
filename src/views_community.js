@@ -3,7 +3,7 @@
    and giving. Announcements, place search, local search and campaigns all come from this app's server;
    Claude's preview has no server, so those parts say so there. */
 var COMM = { news: null, newsAt: 0, charity: null, res: null, msg: "", busy: "", form: false, info: null };
-var cOn = () => /^community(-|$)/.test(route());
+var cOn = () => /^(community(-|$)|charity$)/.test(route());
 var cFaith = () => persona().faith || "";
 var cWord = () => ({ muslim: "mosque", christian: "church", jewish: "synagogue" })[cFaith()] || "place of worship";
 var cPl = () => ({ muslim: "mosques", christian: "churches", jewish: "synagogues" })[cFaith()] || "places of worship";
@@ -94,6 +94,7 @@ function centerCard() {
     return `<section class="card fcol csec" id="center" style="gap:10px"><div class="row" style="align-items:center;gap:4px"><p class="kick sp">My primary ${esc(cFull())}</p>${markIcons("community-center", " sm")}</div>
       <div><span class="serif" style="display:block;font-size:24px;line-height:1.2;color:var(--ink)">${esc(c.name)}</span>${c.address ? `<span class="muted small" style="display:block;margin-top:2px">${esc(c.address)}</span>` : ""}</div>
       <div class="chips">${placeChips(c)}<button class="chip out" data-act="comm-change">Change</button></div>
+      ${typeof cxTop === "function" ? cxTop(c) : ""}
       ${centerInfoBox(c, true)}</section>`;
   }
   const keep = S.profile.center && COMM.form ? `<button class="mini" data-act="comm-cancel" style="align-self:flex-start">Keep ${esc(S.profile.center.name)}</button>` : "";
@@ -145,7 +146,7 @@ function localPrompt() {
 }
 function findSection() {
   const near = cNear();
-  return `<section class="card fcol csec" id="find" style="gap:10px"><div class="row" style="align-items:center;gap:4px"><p class="kick sp">Find events and activities in your community</p>${markIcons("community-find", " sm")}</div>
+  return `<section class="card fcol csec" id="find" style="gap:10px"><div class="row" style="align-items:center;gap:4px"><p class="kick sp">Find other ${esc(cPl())} and programming in the community</p>${markIcons("community-find", " sm")}</div>
     <p>Faith is lived with people. The Qur’an tells us to hold together and not divide (3:103), to help one another in what is good (5:2), and to come to know one another (49:13). So go. Show up, meet people, and serve beside them. Ask your Companion what is happening near you and where to begin.</p>
     <button class="btn" data-act="comm-find">${svg("search", 16)} Find events and activities in your community</button>
     <p class="muted small">This opens a chat with the question already written. Change anything you like before you send it. ${near ? "" : `<a class="vref" href="#place">Add your location</a> so it can look near you. `}Like any chat, you can keep asking, save it, file it and share it.</p></section>`;
@@ -166,8 +167,12 @@ function charitySection() {
       : `<div class="fcol" style="gap:10px;margin-top:8px">${list.map(x => lgCard(x)).join("")}</div>`}</div>
     <p class="muted small">You give on the organisation’s own page or on LaunchGood. Entrusted never handles your payment.</p></section>`;
 }
+/* Dec 25 2026: four tabs. The Mosque tab is the primary center's own page: the card as it was, then what its admins add (views_events.js),
+   then the news and the search for other places. Charity is its own tab; "#community-give" still opens it. */
 function viewCommunity() {
-  return `${centerCard()}${typeof pinnedTop === "function" ? pinnedTop("community") : ""}${newsSection()}${findSection()}${charitySection()}`;
+  const r = route(), c = S.profile.center, tabs = typeof comSeg === "function" ? comSeg(r === "community-give" ? "charity" : r) : "";
+  if (r === "charity" || r === "community-give") return `${tabs}${charitySection()}`;
+  return `${tabs}${centerCard()}${c && c.name && !COMM.form && typeof cxBody === "function" ? cxBody(c, true) : ""}${typeof pinnedTop === "function" ? pinnedTop("community") : ""}${newsSection()}${findSection()}`;
 }
 
 /* ---------- the local chat: an entry like any other, answered by a web search ---------- */

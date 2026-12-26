@@ -181,8 +181,8 @@ function viewStreaks() {
   ${cards}
   ${beads}
   <section class="card fcol" id="st-visit" style="gap:6px"><h2>Your visits</h2>
-    ${stat("This visit began", v.at ? esc(new Date(v.at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) : "now")}
-    ${stat("Your last visit", v.prev ? esc(new Date(v.prev).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) : "this is your first")}
+    ${stat("This visit began", v.at ? esc(new Date(v.at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", ...clk() })) : "now")}
+    ${stat("Your last visit", v.prev ? esc(new Date(v.prev).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", ...clk() })) : "this is your first")}
     ${v.prev ? stat("Days since then", String(Math.max(0, Math.round((stDate(t) - stDate(stYmd(v.prev))) / 864e5)))) : ""}
     ${stat("Last time you read, studied or wrote", lastAct ? esc(stAgo(lastAct)) : "not yet")}</section>
   <section class="card fcol" id="st-time" style="gap:6px"><h2>Time and engagement</h2>

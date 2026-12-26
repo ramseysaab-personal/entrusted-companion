@@ -23,7 +23,7 @@ var SEG_NOTE = {
   virtues: "Living entrusted to God asks us to shape our character and heart before Him. Forty Entrusted Virtues are meant to be studied, practiced and returned to, again and again.",
   truths: "Seven truths the Qur’an teaches about God, your worth and the life entrusted to you. Everything else in Entrusted Living rests on them: read one a day, and return to them whenever you drift.",
   book: "A ten-day guide through the book Entrusted. Walk through the real-life story of the author’s journey of awakening, to better understand the lessons of life taught in the Qur’an." };
-Object.assign(SEG_SUB, { remember: "Prayers, surahs and remembrance to return to", "prayers-med": "Guided remembrance and meditations", "prayers-my": "My prayers, bookmarks and reflections" });
+Object.assign(SEG_SUB, { remember: "Prayers, surahs and remembrance to return to", "prayers-med": "Prayers, surahs and remembrance to return to", practices: "Practices to return to God through the day", "prayers-my": "My prayers, bookmarks and reflections" });
 var segSub = r => (SEG_SUB[r] ? `<p class="kick segsub${SEG_SUB[r].length > 46 ? " long" : ""}" id="seg-sub">${esc(SEG_SUB[r])}</p>${SEG_NOTE[r] ? `<p class="muted segnote" id="seg-note">${esc(SEG_NOTE[r])}</p>` : ""}` : "");
 var QURAN_SEG = cur => seg([["quran", "Study Guide"], ["quran-read", "Read/Listen"], ["quran-my", "My Qur’an"]], cur);
 var studyBySurah = n => KB && KB.study.find(x => x.surah === n);
@@ -74,7 +74,7 @@ function viewQuranStudy() {
   ${qBox("q-filter", S.qf)}
   ${hits}
   <div class="fcol" style="gap:8px">${list.map(x => `<details class="card qs"${S.qopen === x.surah ? " open" : ""} data-n="${x.surah}">
-    <summary><span class="n">${x.surah}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.name)}</span><span class="muted small">${x.ayahs} āyāt${x.listen && /\d/.test(x.listen) ? " · listen from " + esc(x.listen) : ""}</span></span><span lang="ar" class="arn">${esc(x.ar)}</span></summary>
+    <summary>${x.yt ? `<span class="qsw"><span class="tth qsth"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/${esc(x.yt)}/mqdefault.jpg"><span class="qsp">${svg("play", 14, 2.4)}</span></span><span class="n">${x.surah}</span></span>` : `<span class="n">${x.surah}</span>`}<span class="sp" style="min-width:0"><span style="display:block;font-weight:600;color:var(--ink)">${esc(x.name)}</span><span class="muted small">${x.ayahs} āyāt${x.listen && /\d/.test(x.listen) ? " · listen from " + esc(x.listen) : ""}</span></span><span lang="ar" class="arn">${esc(x.ar)}</span></summary>
     <div class="fcol" style="gap:10px;padding-top:10px"><p>${esc(firstSentences(x.summary, 2))}</p>
       <div class="row"><a class="btn sp" href="#study-${x.surah}">Study this surah</a><a class="btn sec sp" href="#surah-${x.surah}">Read it</a></div></div></details>`).join("") || (hits ? "" : `<p class="empty">No surah matches that.</p>`)}</div>`;
 }
@@ -84,10 +84,10 @@ function viewStudy(n) {
   const vs = (x.virtues && x.virtues.length ? x.virtues : [x.virtue]).map(k => VIRT.find(y => y.n === k)).filter(Boolean);
   const chm = String(x.theme).match(/Ch\.\s*(\d+)/); const ch = chm && CHAP[+chm[1]];
   const arrows = `<div class="row">${n > 1 ? `<a class="btn ghost sp" href="#study-${n - 1}">← ${esc((studyBySurah(n - 1) || {}).name ? studyBySurah(n - 1).name.split(" (")[0] : n - 1)}</a>` : `<span class="sp"></span>`}${n < 114 ? `<a class="btn ghost sp" href="#study-${n + 1}">${esc((studyBySurah(n + 1) || {}).name ? studyBySurah(n + 1).name.split(" (")[0] : n + 1)} →</a>` : `<span class="sp"></span>`}</div>`;
-  return `<div class="studyp fcol" style="gap:14px">${arrows}
+  return `<div class="studyp fcol" style="gap:14px">${typeof navRow === "function" ? "" : arrows}
   <article class="card fcol"><p class="kick">Surah ${x.surah} · ${x.ayahs} āyāt</p>
     <div class="row" style="align-items:baseline"><h2 class="sp" style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(x.name)}</h2><span lang="ar" class="arn" style="font-size:28px">${esc(x.ar)}</span></div>
-    ${VID.key === x.id ? vidPlayer(x.id, x.yt, x.t, "Recitation · " + x.name) : ""}
+    ${VID.key === x.id ? vidPlayer(x.id, x.yt, x.t, "Recitation · " + x.name) : x.yt ? `<button class="tth lhero" id="st-pic" data-act="vid-play" data-key="${esc(x.id)}" data-track="${esc(x.id)}" data-id="${esc(x.yt)}" data-t="${x.t || 0}" data-title="${esc("Recitation · " + x.name)}" aria-label="Listen to ${esc(x.name)}"><span class="ttile">${svg("quran", 26, 1.6)}<span>Recitation</span></span><img class="tthi" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/${esc(x.yt)}/hqdefault.jpg"><span class="lplay">${svg("play", 30, 2)}</span></button>` : ""}
     <div class="row">${vidButton(x.id, x.yt, x.t, "Recitation · " + x.name, "Listen" + (x.listen && /\d/.test(x.listen) ? " from " + esc(x.listen) : ""), { cls: "btn sp", split: 1 })}<a class="btn sec sp" href="#surah-${x.surah}">Read along</a></div>
     ${WATCH_TEST.includes(x.surah) ? `<button class="btn" data-act="w-open" data-n="${x.surah}" style="background:var(--ink)">${svg("chat", 16)} Watch and reflect · new</button>` : ""}</article>
   <section class="card fcol"><p class="kick">Key topics</p><p>${esc(x.summary)}</p></section>
@@ -110,6 +110,7 @@ function viewStudy(n) {
       ${rec ? `<button class="pcard" data-act="rec-open" data-id="${rec.id}" style="border:0;background:none;text-align:left;font:inherit;width:100%;cursor:pointer"><span style="color:var(--ol600)">${svg("beads", 20)}</span><span class="sp"><span class="muted small">Guided remembrance</span><span class="pl">${esc(rec.name)}</span></span>${svg("play", 16)}</button>` : ""}
     </div></section>
   ${typeof studyDiseases === "function" ? studyDiseases(x) : ""}
+  ${typeof hadBlock === "function" ? hadBlock("study", x.id) : ""}
   <section class="card fcol"><h2>Reflect on ${esc(x.name.split(" (")[0])}</h2><p class="muted">Write what this surah stirs in you, or ask your Companion about it.</p>
     <div class="chips">${studyPrompts(x).map(p => `<button class="chip" data-act="ctx-write" data-kind="study" data-n="${x.surah}" data-p="${esc(p)}">${esc(p.replace(/[:…]?\s*$/, "…"))}</button>`).join("")}</div>
     <button class="btn" data-act="ctx-write" data-kind="study" data-n="${x.surah}" data-p="">Write a reflection</button></section>
@@ -289,6 +290,7 @@ function viewListenItem(id) {
   if (it.feat === "closing") return viewClosingPrayer(it);
   if (it.feat === "surah") return viewSurahReturn(it);
   const x = it.x, v = VIRT.find(y => y.n === x.virtue), truth = x.truthId || x.truth;
+  const pe = typeof prayItems === "function" ? prayItems().find(y => y.key === "pl-" + it.id) : null; /* the sheet's word on it: its sources, who it is about, its notice */
   const read = it.feat === "rahman" ? `<div class="row"><a class="btn sec sp" href="#surah-55">Read along</a><a class="btn sec sp" href="#study-55">Study it</a></div>`
     : it.feat === "opening" ? `<p class="kick" style="color:var(--ol800);margin-bottom:-4px">Read along or study each one</p><div class="chips">${OPENING.reads.map(([n, s]) => `<a class="chip" href="#surah-${s}">${esc(n)}</a>`).join("")}<a class="chip" href="#study-1">${svg("quran", 13)} Study al-Fātiḥah</a></div>`
     : x.focus ? `<button class="btn sec" data-act="goverse" data-r="${esc(x.focus)}">Read ${esc(x.focus)}</button>` : "";
@@ -296,14 +298,17 @@ function viewListenItem(id) {
   return `<section class="card fcol" style="gap:12px">
     <div><p class="serif" style="font-size:25px;line-height:1.2;color:var(--ink)">${esc(it.title)}</p>${it.ar ? `<p lang="ar" class="muted" style="font-size:18px;margin-top:2px">${esc(it.ar)}</p>` : ""}</div>
     ${it.why ? `<p style="color:var(--ink)">${esc(it.why)}</p>` : ""}
+    ${pe && typeof srcNotice === "function" ? srcNotice(pe) : ""}
     ${VID.key === it.vk ? vidPlayer(it.vk, x.yt, it.t, x.name) : ""}
     ${vidButton(it.vk, x.yt, it.t, x.name, "Watch and listen", { cls: "btn", split: 1 })}
     ${read}
+    ${x.readUrl ? `<a class="btn sec" id="pl-readurl" href="${esc(x.readUrl)}" target="_blank" rel="noopener">${svg("book", 16)} Read it at ${esc(typeof lecHost === "function" ? lecHost(x.readUrl) : "its source")} ↗</a>` : ""}
     <p>${typeof refLinks === "function" ? refLinks(esc(x.summary || "")) : esc(x.summary || "")}</p>
     ${x.lessons ? `<div class="soft"><p class="kick" style="color:var(--ol800)">For your life</p><p style="margin-top:4px">${esc(x.lessons)}</p></div>` : ""}
     ${x.thinkers ? `<p class="muted small">${esc(x.thinkers)}</p>` : ""}
+    ${x.readUrl ? `<p class="muted small" id="pl-attr">The words of this prayer are read at their source. Entrusted does not reprint them, and a report of a reward for a recitation is the source’s own, not a promise the app makes.</p>` : ""}
     <div class="chips">${v ? `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 13)} ${esc(v.en)}</a>` : ""}${truth ? `<a class="chip" href="#truth-${truth}">${svg("scroll", 13)} Truth ${truth}</a>` : ""}<button class="chip" data-act="writeprompt" data-p="${esc(prompt)}">Reflect on it</button></div>
-  </section>${SURAHS.filter(sr => sr.show === "on" && sr.on.includes(String(it.id))).map(surahNote).join("")}`;
+  </section>${typeof hadBlock === "function" ? hadBlock("prayer", "pl-" + it.id) : ""}${SURAHS.filter(sr => sr.show === "on" && sr.on.includes(String(it.id))).map(surahNote).join("")}`;
 }
 /* the sheet's row, beside an entry that was already in the list */
 function surahNote(sr) {

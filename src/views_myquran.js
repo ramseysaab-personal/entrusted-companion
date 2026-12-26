@@ -40,11 +40,19 @@ function qPlaceOf() {
   if (own && (!q || own.at >= qt)) return { s: own.s, a: own.a, at: own.at, from: "app" };
   return q ? { s: q.s, a: q.a, at: qt, from: "qf" } : null;
 }
+/* the study guide left off at (Dec 25 2026: "allow people to pick up where they left off on the study guide too. Add continue studying
+   along side continue reading"). profile.splace { n, at } is kept when a surah's study opens. */
+function qStudyButton() {
+  const p = S.profile && S.profile.splace, x = p && typeof studyBySurah === "function" ? studyBySurah(+p.n) : null, nm = y => String(y.name).split(" (")[0];
+  const first = !x && typeof studyBySurah === "function" ? studyBySurah(1) : null;
+  return x ? `<a class="btn sec" id="q-study" href="#study-${x.surah}">Continue studying ${esc(nm(x))}</a>` : first ? `<a class="btn sec" id="q-study" href="#study-1">Begin the study guide with ${esc(nm(first))}</a>` : "";
+}
 function qContinue() {
   if (!S.loaded) return "";
   const p = qPlaceOf(), st = typeof stOf === "function" ? stOf("quran") : null;
   return `<section class="card fcol" id="q-continue" style="gap:10px"><p class="kick">Continue Reading</p>
     <button class="btn" data-act="goverse" data-r="${p ? p.s + ":" + p.a : "1:1"}">${p ? `Continue ${esc(vName(p.s))} ${p.s}:${p.a}` : `Begin with ${esc(vName(1))} 1:1`}</button>
+    ${route() === "quran" ? qStudyButton() : ""}
     ${st && st.cur ? `<p class="muted small">${st.cur} day${st.cur === 1 ? "" : "s"} in a row with the Qur’an.</p>` : ""}</section>`;
 }
 /* one row per surah: the verse reached and when, from this app and from Quran.com together */

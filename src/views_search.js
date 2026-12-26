@@ -93,7 +93,7 @@ async function searchLocal(q, extra) {
     res.virtues.sort((a, b) => (!!a.rel - !!b.rel) || b.s - a.s);
   } else if (typeof disLoad === "function") disLoad();
   /* the Talks module: the shared list and the member's own, by title, speaker, topic, summary and linked virtues */
-  if (typeof LEC !== "undefined" && LEC) { const hid = lecHid(); srank(lecAll().filter(l => !hid[l.id] && !l.off), Q, lecText, 12).forEach(x => res.lectures.push({ l: x.it, s: x.s, rel: x.rel })); }
+  if (typeof LEC !== "undefined" && LEC) { const hid = lecHid(); srank((typeof lecEvery === "function" && typeof srcShown === "function" ? lecEvery().filter(l => srcShown(l, { ask: srcAsked(l, q) })) : lecAll()).filter(l => !hid[l.id] && !l.off), Q, lecText, 12).forEach(x => res.lectures.push({ l: x.it, s: x.s, rel: x.rel })); }
   else if (typeof lecLoad === "function") lecLoad();
   /* the glossary: the term itself first, then its definition */
   const fq = fold(q).trim(), wb = new RegExp("(^|[^a-z0-9])" + fq.replace(/[^a-z0-9 ]/g, ""));
@@ -139,10 +139,10 @@ function startSearch(q) {
       S.sq.aiBusy = false; if (mine()) render(); })
     .catch(() => { if (S.sq && S.sq.id === id) { S.sq.aiBusy = false; if (mine()) render(); } });
 }
-var SRCH_F = [["all", "All"], ["quran", "Qur’an"], ["book", "Book"], ["journal", "Journal and chats"], ["virtues", "Virtues and diseases"], ["glossary", "Appendix"], ["centers", "Religious centers"], ["lectures", "Talks"], ["prayers", "Prayers"], ["people", "Speakers and channels"]];
+var SRCH_F = [["all", "All"], ["quran", "Qur’an"], ["book", "Book"], ["journal", "Journal and chats"], ["virtues", "Virtues and diseases"], ["glossary", "Appendix"], ["centers", "Religious centers"], ["lectures", "Talks"], ["prayers", "Prayers"], ["events", "Events and practices"], ["people", "Speakers and channels"]];
 /* Prayers in Search (Dec 23 2026, 9:40 pm: "I want to be able to search for a du'a or surah or dzikr based on the name or the keyword"): the same
    list the Prayers module searches (prayItems, views_prayers.js), by name, by its words, or by what it is for */
-var searchPrayers = q => (typeof prFind === "function" ? prFind(prayItems().filter(it => (!it.off || prIsAdmin()) && (!it.l || it.pub || it.mine)), q) : []);
+var searchPrayers = q => (typeof prFind === "function" ? prFind(prayItems().filter(it => (!it.off || prIsAdmin()) && (!it.l || it.pub || it.mine) && prListed(it, { ask: typeof srcAsked === "function" && srcAsked(it, q) })), q) : []);
 var centerRes = c => `<a class="res" href="#center-${esc(c.id)}"><span class="k">${esc([c.kind || "Religious center", cFar(c)].filter(Boolean).join(" · "))}${S.profile.center && S.profile.center.id === c.id ? " · My " + esc(cWord()) : ""}</span><span class="t">${esc(c.name)}</span><span class="x">${esc([c.street, c.city, c.region, c.cc && c.cc !== "US" ? c.cc : ""].filter(Boolean).join(", "))}</span></a>`;
 /* before anything is typed under "Religious centers": the ones near the place in the profile */
 function centersStart() {
@@ -197,6 +197,8 @@ function viewSearch() {
       + grp("lectures", "Talks", (res.lectures || []).map(x => `<a class="res" href="#lecture-${esc(x.l.id)}"><span class="k">${esc(lecMod(x.l.mod)[1])}${x.l.mine ? " · added by you" : ""} · ${esc([x.l.vid ? "" : lecKind(x.l)[0], x.l.by.join(", "), lecLong(x.l)].filter(Boolean).join(" · "))}${x.rel ? " · related words" : ""}</span><span class="t">${esc(x.l.title)}</span><span class="x">${esc(x.l.when || x.l.sum || x.l.why || "")}</span></a>`), 0, 4)
       + grp("glossary", "Appendix", res.appx.map(x => apRow(x.p, AP_ONE[x.p.sec] + (x.rel ? " · related words" : ""))).concat(res.glossary.map((x, i) => glossItem(x.g, !!x.open && i < 2))), 0, 6)
       + (show("people") && typeof folSearchRows === "function" ? folSearchRows(sq.q, "s-people") : "")
+      + ((show("people") || show("lectures")) && typeof figSearchRows === "function" ? figSearchRows(sq.q, "s-figs") : "")
+      + (show("events") && typeof calSearchRows === "function" ? calSearchRows(sq.q, one) : "")
       + (prs.length && show("prayers") ? `<section id="s-prayers" class="fcol" style="gap:8px"><h2 class="kick" style="color:var(--muted)">Prayers · ${prs.length}</h2>${prs.slice(0, one ? 40 : 4).map(it => prSmallRow(it)).join("")}${!one && prs.length > 4 ? `<button class="chip" style="align-self:flex-start" data-act="s-filter" data-f="prayers">Show all ${Math.min(prs.length, 40)} in Prayers</button>` : ""}</section>` : "")
       + grp("centers", "Religious centers", res.centers.map(centerRes), 0, 4);
     if (f === "centers" && !res.centers.length) out += !CENTERS ? `<p class="muted dots">Opening the directory</p>` : `<p class="muted">No mosque, Islamic center or school in the directory matches “${esc(sq.q)}”. Try its city, or part of its name.</p>`;

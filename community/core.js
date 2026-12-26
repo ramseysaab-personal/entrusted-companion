@@ -1,0 +1,68 @@
+/* Community: the rules, with nothing that touches the database (Dec 25 2026).
+   Ramsey: "make the entries of the institutions more richer and make it easy to assign a user from the mosque or religious center an admin
+   to the content… assign users admin rights Only to their respective centers. One regular user may admin many religious centers… will see
+   edit and add content relate to the mosques from the main app. No special login needed." Events: "Entrusted Admin, mosque admins or
+   members create events and request to publish them publicly the same way they can add Talks and Prayers."
+   Who may do what:
+     a center's page, its groups and its own events   an Entrusted admin, or a member assigned to THAT center (and to no other)
+     any member's own event                            its owner; private until they ask and an Entrusted admin publishes it
+     an event made by a center's admin for that center, or by an Entrusted admin   published at once
+   Text is kept short and plain: no HTML is ever stored as markup, links must be http(s). */
+export const CATS = ["Brothers", "Sisters", "Family Fun", "Fundraiser", "Community Service", "Islamic Occasion", "Weekly Program", "Youth", "Classes", "Other"];
+export const AGES = ["Kids 4-11", "Teens 12-18", "Young Adult 18-30", "Adults 18+", "Senior 60+"];
+export const GENDERS = ["M", "F", "Both"];
+export const AUDS = ["All", "Muslim", "Shia", "Sunni", "All Welcome", "Youth", "Women", "Men", "Families"];
+export const SOCIALS = ["youtube", "instagram", "facebook", "whatsapp", "linkedin", "x", "discord", "tiktok", "telegram", "website"];
+export const tidy = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, n);
+export const line = (v, n) => tidy(v, n).replace(/\s+/g, " ");
+export function url(v) { const s = String(v == null ? "" : v).trim().slice(0, 500); if (!s) return ""; try { const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : "https://" + s); return /^https?:$/.test(u.protocol) && u.hostname.includes(".") ? u.href : ""; } catch (e) { return ""; } }
+/* at most n paragraphs ("2 paragraphs max" for the message from the Imam or the board) */
+export function paras(v, n, max) { return String(v == null ? "" : v).replace(/\r/g, "").split(/\n\s*\n+/).map(p => tidy(p.replace(/\n/g, " "), max)).filter(Boolean).slice(0, n).join("\n\n"); }
+const pick = (v, list) => (Array.isArray(v) ? v : v ? [v] : []).map(x => String(x)).filter((x, i, a) => list.includes(x) && a.indexOf(x) === i);
+const img = v => (/^[a-f0-9-]{36}$/.test(String(v || "")) ? String(v) : "");
+export function cleanPage(b) {
+  b = b || {}; const so = {}; for (const k of SOCIALS) { const u = url((b.socials || {})[k]); if (u) so[k] = u; }
+  const msg = m => { m = m || {}; const o = { title: line(m.title, 120), body: paras(m.body, 2, 900), link: url(m.link), label: line(m.label, 40), img: img(m.img), by: line(m.by, 80) }; return o.title || o.body || o.link ? o : null; };
+  return { live: url(b.live), socials: so, imam: msg(b.imam), msg: msg(b.msg) };
+}
+export function cleanGroup(b) {
+  b = b || {}; const c = b.contact || {};
+  return { name: line(b.name, 100), img: img(b.img), age: pick(b.age, AGES), gender: GENDERS.includes(b.gender) ? b.gender : "Both", topics: line(b.topics, 200), desc: paras(b.desc, 4, 700), when: line(b.when, 160),
+    chat: url(b.chat), web: url(b.web), contact: { name: line(c.name, 80), phone: line(c.phone, 40), email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c.email || "").trim()) ? String(c.email).trim().slice(0, 120) : "" }, place: line(b.place, 200) };
+}
+const LOCAL = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/;
+export function cleanEvent(b, cats) {
+  b = b || {}; const p = b.place || {}, num = v => (Number.isFinite(+v) && v !== "" && v != null ? +v : null);
+  const start = LOCAL.test(b.start || "") ? b.start : "", end = LOCAL.test(b.end || "") && b.end >= start ? b.end : "";
+  let tz = line(b.tz, 60); try { new Intl.DateTimeFormat("en", { timeZone: tz }); } catch (e) { tz = ""; }
+  return { name: line(b.name, 140), img: img(b.img), start, end, tz, virtual: !!b.virtual, url: url(b.url), desc: paras(b.desc, 6, 800), speakers: line(b.speakers, 200),
+    place: { name: line(p.name, 120), addr: line(p.addr, 200), city: line(p.city, 80), region: line(p.region, 60), zip: line(p.zip, 12), lat: num(p.lat), lng: num(p.lng) },
+    cats: pick(b.cats, cats || CATS).slice(0, 4), age: pick(b.age, AGES), aud: pick(b.aud, AUDS).slice(0, 3), cost: line(b.cost, 60), reg: url(b.reg), promo: url(b.promo), occ: /^EV\d{4}$/.test(b.occ || "") ? b.occ : "",
+    center_name: line(b.center_name, 140), group_name: line(b.group_name, 100) };
+}
+export const eventProblem = d => (!d.name ? "Give the event a name." : !d.start ? "Choose the day and time it begins." : "");
+/* an event's wall-clock start in its own time zone, as an instant (for ordering and "upcoming"); no zone → read as UTC */
+export function instant(local, tz) {
+  if (!LOCAL.test(local || "")) return null; const guess = Date.parse(local + ":00Z"); if (!tz) return new Date(guess);
+  try {
+    const parts = t => { const o = {}; for (const p of new Intl.DateTimeFormat("en-CA", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(t))) o[p.type] = p.value; return Date.parse(`${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}:00Z`); };
+    let t = guess; for (let i = 0; i < 3; i++) t += guess - parts(t); return new Date(t);
+  } catch (e) { return new Date(guess); }
+}
+export const canCenter = (user, key, mine) => !!user && (!!user.admin || (!!key && (mine || []).includes(key)));
+export function canEvent(ev, user, mine) { return !!user && !!ev && (!!user.admin || ev.owner_id === user.id || (!!ev.center_key && (mine || []).includes(ev.center_key))); }
+/* what a new or changed event's state becomes */
+export function nextState(prev, { user, mine, center_key, ask }) {
+  const trusted = !!user.admin || (!!center_key && (mine || []).includes(center_key));
+  if (trusted) return ask === false ? "private" : "published";
+  if (prev === "published") return ask === false ? "private" : "published"; /* an approved event stays published when its owner corrects it; the admin can unpublish */
+  return ask ? "asked" : ask === false ? "private" : prev === "asked" ? "asked" : "private";
+}
+export function seen(ev, user, mine) { return !!ev && ((ev.state === "published" && !ev.hidden) || canEvent(ev, user, mine)); }
+
+/* a practice a member asks to publish (Dec 25 2026): the member's own words, kept short; the rhythm is theirs and is not published */
+export const PCATS = ["prayer", "dhikr", "dua", "quran", "fast", "give", "visit", "study", "body", "life", "other"];
+export function cleanPractice(b) {
+  b = b || {}; const q = String(b.q || "").trim();
+  return { name: line(b.name, 120), desc: paras(b.desc, 4, 600), aim: paras(b.aim, 2, 400), cat: PCATS.includes(b.cat) ? b.cat : "other", what: paras(b.what, 3, 500), src: paras(b.src, 2, 500), q: /^\d{1,3}:\d{1,3}([-–]\d{1,3})?(;\s*\d{1,3}:\d{1,3}([-–]\d{1,3})?){0,3}$/.test(q) ? q : "", url: url(b.url), occ: /^EV\d{4}$/.test(b.occ || "") ? b.occ : "" };
+}

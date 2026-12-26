@@ -11,6 +11,7 @@ import { mountTafsir } from "./tafsir/server.js";
 import { mountReminders } from "./reminders/index.js";
 import { mountLectures } from "./lectures/index.js";
 import { mountFollows } from "./follows/index.js";
+import { mountCommunity } from "./community/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -464,6 +465,18 @@ app.post("/api/feedback", requireUser, async (req, res, next) => {
     if (b.rating !== "hide") notifyFeedback(req, b); /* not awaited: a slow mail service must never hold up the person. A reason for hiding a section or removing a lecture (rating "hide") is read in the admin console; it sends no email. */
   } catch (e) { next(e); }
 });
+/* A like or a dislike on any entry (Dec 25 2026: "Let's capture likes of the entries for our future algorithm"). One row per member and entry;
+   the note a member may add still goes to app_feedback. Nothing here is shown to other members: no counts in the app. */
+await q(`CREATE TABLE IF NOT EXISTS app_likes (user_id text NOT NULL, ref text NOT NULL, rating text NOT NULL, label text NOT NULL DEFAULT '', updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (user_id, ref))`);
+app.post("/api/likes", requireUser, async (req, res, next) => {
+  try {
+    const b = req.body || {}, ref = clip(b.ref, 160), r = b.r === "up" || b.r === "down" ? b.r : "";
+    if (!ref) return res.status(400).json({ error: "ref" });
+    if (!r) await q(`DELETE FROM app_likes WHERE user_id = $1 AND ref = $2`, [req.user.id, ref]);
+    else await q(`INSERT INTO app_likes (user_id, ref, rating, label) VALUES ($1, $2, $3, $4) ON CONFLICT (user_id, ref) DO UPDATE SET rating = $3, label = $4, updated_at = now()`, [req.user.id, ref, r, clip(b.label, 300)]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
 /* The public page for a shared conversation. Everything is escaped; nothing from the account is shown but the messages. */
 const escH = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const mdH = t => escH(t).replace(/\[\[[^\]]*\]\]/g, "").split(/\n{2,}/).map(p => "<p>" + p.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*\w])\*(?!\s)([^*\n]+?)\*(?!\w)/g, "$1<i>$2</i>").replace(/\n/g, "<br>") + "</p>").join("");
@@ -614,6 +627,12 @@ admin.get("/activity", async (req, res, next) => {
     const totals = (await q(`SELECT kind, count(DISTINCT user_id)::int AS people, sum(opens)::int AS opens, sum(plays)::int AS plays, sum(seconds)::int AS seconds
       FROM app_activity WHERE day > current_date - $1::int GROUP BY kind`, [days])).rows;
     res.json({ days, rows, totals });
+  } catch (e) { next(e); }
+});
+admin.get("/likes", async (req, res, next) => {
+  try {
+    const { rows } = await q(`SELECT ref, max(label) AS label, count(*) FILTER (WHERE rating = 'up')::int AS up, count(*) FILTER (WHERE rating = 'down')::int AS down, max(updated_at) AS at FROM app_likes GROUP BY ref ORDER BY count(*) DESC, max(updated_at) DESC LIMIT 300`);
+    res.json({ likes: rows });
   } catch (e) { next(e); }
 });
 admin.get("/feedback", async (req, res, next) => {
@@ -1450,6 +1469,7 @@ try { await mountReminders(app, { q, requireUser, env, origin: publicOrigin }); 
    A member's own lecture stays on their profile. A copy comes to the server only when they ask to share it, and nobody
    else sees it until an admin approves it in /admin.html. See lectures/index.js. */
 try { await mountFollows({ app, admin, q, requireUser }); } catch (e) { console.error("Follows did not start:", e.message); }
+try { await mountCommunity({ app, admin, q, requireUser, isAdmin, centerKey }); } catch (e) { console.error("Community did not start:", e.message); }
 try { await mountLectures({ app, admin, q, requireUser, env, isAdmin, devAuth: DEV_AUTH, ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, limit: DAILY_AI_LIMIT, count: countUsage } }); } catch (e) { console.error("Lectures did not start:", e.message); }
 
 app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (/\.html$|platform\.js$|sw\.js$|version\.json$|manifest\.webmanifest$/.test(p)) res.set("Cache-Control", "no-cache"); } }));

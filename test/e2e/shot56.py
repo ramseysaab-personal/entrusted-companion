@@ -10,7 +10,7 @@ import asyncio, json, os, re, sys, urllib.request, urllib.error
 from playwright.async_api import async_playwright
 B = "http://127.0.0.1:8791"; OK = []; BAD = []
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LEC = json.load(open(ROOT + "/public/data/lectures.json", encoding="utf-8"))["list"]; BYID = {l["id"]: l for l in LEC}
+LEC = json.load(open(ROOT + "/public/data/lectures.json", encoding="utf-8"))["list"]; BYID = {l["id"]: l for l in LEC}; LEC = [l for l in LEC if not l.get("acc")]   # Dec 25: only the talks every member is shown (one that calls for a choice or is found by name only is covered by shot61.py)
 DIS = json.load(open(ROOT + "/public/data/diseases.json", encoding="utf-8"))
 TABS = json.load(open(ROOT + "/src/content/kb/knowledge_base_tabs.json", encoding="utf-8"))
 def tab(name): h, *rs = TABS[name]; return [dict(zip(h, r + [""] * (len(h) - len(r)))) for r in rs if any(c.strip() for c in r)]
@@ -73,7 +73,8 @@ async def run(b, name, vp):
     check(name, "A a picture that will not load leaves the drawn tile, not a broken image", await J("(a=>!a.querySelector('img') && a.querySelector('.ttile').innerText.trim()==='Video')(document.querySelector('#l-list .tcard[data-lec=L002]'))"))
     cols = await J("new Set([...document.querySelectorAll('#l-list .tcard')].slice(0,6).map(a=>Math.round(a.getBoundingClientRect().left))).size")
     check(name, "A one picture across on a phone, more than one on a wide screen", cols == 1 if phone else cols >= 2, cols); await wide("the feed"); await shot("feed")
-    t = await J(V); check(name, "A nothing on the feed says lecture, and no tradition is named", not re.search(r"lecture|sunni|shia|shi‘a", t, re.I), re.findall(r".{20}(?:lecture|sunni|shia).{20}", t, re.I)[:2])
+    t = await J(V); lab = await J("[...document.querySelectorAll('#l-list .tmeta')].filter(m=>/Sunni|Shia|Shi‘a/i.test(m.innerText)).length")
+    check(name, "A nothing on the feed says lecture, and the app puts no tradition's label on a card (Dec 25: the sheet's own sentence may say where a talk is from)", not re.search(r"lecture", t, re.I) and lab == 0, [re.findall(r".{20}(?:lecture).{20}", t, re.I)[:2], lab])
     await go("#lectures-other", 900); o = await J("""(a=>({img:!!a.querySelector('img'),tile:a.querySelector('.ttile').innerText.trim(),badge:a.querySelector('.tbadge').innerText.trim(),dur:(a.querySelector('.tdur')||{}).innerText}))(document.querySelector('#l-list .tcard[data-lec=L127]'))""")
     check(name, "A a page has a drawn tile with its site, its kind and its reading time", not o["img"] and o["tile"] == "consumer.ftc.gov" and o["badge"] == "Article" and "min read" in (o["dur"] or ""), o)
     # the plain list is one tap away, and it is remembered
@@ -124,7 +125,7 @@ async def run(b, name, vp):
     # ---- C2. who it is for: nothing is decided from a member's faith; the choice is theirs and is kept
     await go("#lectures", 800); await tap("#l-fbtn", 700); a = await J("[...document.querySelectorAll('#lf-aud [data-act=tf-aud]')].map(b=>b.innerText.trim()+(b.getAttribute('aria-pressed')==='true'?'*':''))")
     check(name, "C2 a Muslim member's lists open on everything, with every faith offered", a == ["Everything*", "Muslim", "Christian", "Jewish", "Universal"] and len(await J(cards)) == NF, a)
-    check(name, "C2 the filter names faiths only, never a tradition within one", not re.search(r"sunni|shia", await J(Q("#l-filter")), re.I))
+    check(name, "C2 who a talk is for names faiths only; where its sources come from is a separate choice (Dec 25)", not re.search(r"sunni|shia", " ".join(a), re.I) and await J("[...document.querySelectorAll('#lf-src [data-act=src-set]')].map(b=>b.dataset.k)") == ["", "sunni", "shia", "shared"])
     await tap("#lf-aud [data-k=all]", 900); uni = [l["id"] for l in LEC if l["mod"] == "faith" and l["aud"] == "all"]
     check(name, "C2 Universal shows only the talks marked for everyone, and says how many more are there", await J(cards) == uni and f"{NF - len(uni)} more are here" in await J(Q("#l-audnote")) and prof().get("laud") == "all", await J(Q("#l-audnote")))
     await tap("#l-audnote [data-act=tf-aud]", 900); check(name, "C2 Show everything brings them all back", len(await J(cards)) == NF and prof().get("laud") == "any")
@@ -184,7 +185,7 @@ async def run(b, name, vp):
     await go("#lecture-L006", 1000); check(name, "E a talk taken off the lists still opens for someone who kept its address", BYID["L006"]["title"] in await J(Q("#l-head")))
     ap = await ctx.new_page(); await ap.add_init_script("try{localStorage.setItem('entrusted-dev-user','admin@example.com')}catch(e){}"); await ap.goto(B + "/admin.html"); await ap.wait_for_timeout(3800); A = lambda js: ap.evaluate(js)
     rows = await A("[...document.querySelectorAll('#tmlist tr[data-tm]')].map(r=>r.dataset.tm)")
-    check(name, "E /admin.html lists every Faith talk, the numbered one first", len(rows) == NF and rows[0] == "L005" and "subcategory, audience, order and book day" in (await A("document.querySelector('#talkmeta .kick').textContent")).lower(), rows[:3])
+    check(name, "E /admin.html lists every Faith talk (the by-choice ones too), the numbered one first", len(rows) == sum(l["mod"] == "faith" for l in BYID.values()) and rows[0] == "L005" and "subcategory, audience, order and book day" in (await A("document.querySelector('#talkmeta .kick').textContent")).lower(), rows[:3])
     r5 = await A("(r=>({sub:r.querySelector('[data-tmf=sub]').value,ph:r.querySelector('[data-tmf=sub]').placeholder,ord:r.querySelector('[data-tmf=ord]').value,aud:r.querySelector('[data-tmf=aud] option').textContent}))(document.querySelector('#tmlist tr[data-tm=L005]'))")
     check(name, "E a row shows the admin's value over the sheet's, and what the sheet says", r5 == {"sub": "Burnout and rest", "ph": BYID["L005"]["sub"], "ord": "1", "aud": "Sheet: Muslim"}, r5)
     await ap.fill("#tmlist tr[data-tm=L008] [data-tmf=ord]", "2"); await ap.dispatch_event("#tmlist tr[data-tm=L008] [data-tmf=ord]", "change"); await ap.wait_for_timeout(900)
@@ -214,14 +215,14 @@ async def run(b, name, vp):
     # ---- H. Dec 23, 11 am: Astra's new rows, the talk's picture and buttons, sharing, days of the book, Folders, coaching, the form
     await go("#lectures", 900); bd = await J("Object.fromEntries(['L129','L138','L143'].map(i=>[i,(document.querySelector('#l-list .tcard[data-lec='+i+'] .tbadge')||{}).innerText]))")
     check(name, "H a reel, a Short and a podcast from the sheet are named as such in the feed", {k: (v or "").strip() for k, v in bd.items()} == {"L129": "Reel", "L138": "Short", "L143": "Podcast"}, bd)
-    check(name, "H the two X posts were released from Hold in the sheet and are shown (Dec 23, 2 pm); a row on Hold would still be left out", "L149" in BYID and "L150" in BYID and SHEET["L149"]["Publication gate"] == "Review required" and "startswith(\"hold\")" in open(ROOT + "/src/build_lectures.py", encoding="utf-8").read())
+    check(name, "H the two X posts were released from Hold in the sheet and are shown (Dec 23, 2 pm); a row on Hold would still be left out", "L149" in BYID and "L150" in BYID and SHEET["L149"]["Publication gate"] in ("Review required", "Approved") and "startswith(\"hold\")" in open(ROOT + "/src/build_lectures.py", encoding="utf-8").read())
     await go("#lecture-L129", 1100); t = await J(V); o = await J("(a=>({href:a.getAttribute('href'),target:a.target,text:a.innerText.trim()}))(document.querySelector('#l-open'))")
     check(name, "H a reel opens on its own site, with its length, and says whose title it carries", o == {"href": BYID["L129"]["url"], "target": "_blank", "text": "Watch on TikTok"} and "46 sec" in t and "The title is the Entrusted team’s" in t and "(editorial title)" not in t, o)
     await go("#lecture-L041", 1200); pic = await J("(b=>b?({src:b.querySelector('img').getAttribute('src'),act:b.dataset.act}):null)(document.querySelector('#l-pic'))")
     check(name, "H a recording's page opens on its picture", pic == {"src": f"https://i.ytimg.com/vi/{BYID['L041']['vid']}/hqdefault.jpg", "act": "vid-play"}, pic)
     await wide("a talk's page"); await go("#lecture-L001", 1000); await wide("a talk whose day has a long name"); await go("#lecture-L041", 1000)
     check(name, "H and names the day of the book it goes with", await J("document.querySelector('#l-day').getAttribute('href')") == f"#day-{BYID['L041']['day']}" and BYID["L041"]["day"] == 1 and "Life Is a Trust" in await J(Q("#l-day")))
-    mr = await J("[...document.querySelectorAll('.markrow button')].map(b=>b.dataset.act)"); check(name, "H the top right has pin, save and share", mr == ["f-pinmark", "f-mark", "share"], mr)
+    mr = await J("[...document.querySelectorAll('.markrow button')].map(b=>b.dataset.act)"); check(name, "H the top right has pin, save and share, then like and dislike", mr == ["f-pinmark", "f-mark", "share", "like", "like"], mr)
     await tap("#l-pic", 900); check(name, "H tapping the picture plays it there", await J("!!document.querySelector('#l-head .lplayer') && (p=>!p||getComputedStyle(p).display==='none')(document.querySelector('#l-pic'))"))
     await go("#lectures", 600); await go("#lecture-L042", 1100); await tap("#l-head .row [data-act=vid-play]", 900); check(name, "H Watch and listen puts the player in the picture's place too", await J("!!document.querySelector('#l-head .lplayer') && (p=>!p||getComputedStyle(p).display==='none')(document.querySelector('#l-pic'))")); await go("#lecture-L041", 1000); await tap("#l-pic", 900)
     await tap("#l-askb", 1200); check(name, "H Ask and reflect starts an entry about this talk, and the talk keeps playing", await J("location.hash") == "#write" and await J("!!document.querySelector('.lplayer')"), await J("location.hash")); await pg.go_back(); await pg.wait_for_timeout(900)

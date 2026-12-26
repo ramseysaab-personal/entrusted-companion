@@ -68,7 +68,7 @@ function ansHTML(body, e, m) {
 /* Profile and home entry points. */
 function whoCard() {
   const e = identityEntry(); const pu = S.profile.purpose;
-  return `<section class="card fcol" style="gap:10px;border-color:var(--box)"><p class="kick">Who am I?</p>
+  return `<section class="card fcol" id="who-card" style="gap:10px;border-color:var(--box)"><p class="kick">Who am I?</p>
     <p class="serif" style="font-size:21px;line-height:1.3;color:var(--ink)">${pu && pu.identity ? esc(pu.identity) : "Find who you are beneath your roles, as God’s entrusted servant."}</p>
     <p class="muted small">${e ? "Your conversation is pinned at the top of your journal. Return to it whenever you forget who you are." : "A guided conversation with your Companion. Talk through who you are before God, beneath your roles and results, and shape your Entrusted identity in your own words."}</p>
     <button class="btn" data-act="who">${svg("chat", 16)} ${e ? "Continue “Who am I?”" : "Begin “Who am I?”"}</button></section>`;

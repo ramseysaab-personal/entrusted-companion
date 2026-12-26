@@ -199,7 +199,7 @@ document.addEventListener("click", async ev => {
 var FB_PAGE_CATS = ["Something is unclear", "A reference or a fact looks wrong", "A typo or the wording", "The audio or the player", "An idea for sharing the book or app", "Something else"];
 function pageFbRow(ref, label) {
   const mine = ((S.profile && S.profile.pageFb) || {})[ref];
-  const btn = (r, ic, t) => `<button class="ib" data-act="pfb-open" data-ref="${esc(ref)}" data-label="${esc(label)}" data-r="${r}" aria-label="${t}" aria-pressed="${mine === r}"${mine === r ? ` style="color:var(--${r === "up" ? "ol800" : "gold"});background:var(--ol100)"` : ""}>${svg(ic, 18)}</button>`;
+  const btn = (r, ic, t) => `<button class="ib" data-act="like" data-ref="${esc(ref)}" data-label="${esc(label)}" data-r="${r}" aria-label="${t}" aria-pressed="${mine === r}"${mine === r ? ` style="color:var(--${r === "up" ? "ol800" : "gold"});background:var(--ol100)"` : ""}>${svg(ic, 18)}</button>`;
   return `<section class="card row" style="align-items:center;gap:10px" aria-label="Feedback"><p class="sp" style="font-size:15px;line-height:1.45"><b style="color:var(--ink)">Was this helpful?</b><span class="muted" style="display:block;font-size:14px">Tell us what helped, what to fix, or an idea for sharing.</span></p>${btn("up", "tup", "This was helpful")}${btn("down", "tdown", "Report a problem or give feedback")}</section>`;
 }
 function openPageFeedback(ref, label, rating) {

@@ -22,6 +22,7 @@ var FSTD = {
   community: { sec: 1, dom: 1, name: "My Community and Events", icon: "people" },
   giving: { sec: 1, dom: 1, name: "My Giving and Charity", icon: "heart" },
   playlists: { sec: 1, name: "My Playlists", icon: "ul", href: "playlists" }, /* opens the playlists page (Dec 23 2026) */
+  practices: { sec: 1, name: "My Intended Practices", icon: "leaf", href: "prayers-my" }, /* opens My Prayers, which holds them (Dec 25 2026) */
   streaks: { sec: 1, name: "My Streaks and Prayer Beads", icon: "days", href: "streaks" }, /* opens the streaks page, not a folder */
   pins: { sec: 1, name: "My Pins", icon: "tack" },
   quran: { sec: 2, dom: 1, name: "Qur’an", icon: "quran", href: "quran-my" }, /* opens the My Qur’an tab of the Qur’an module, which holds all of it (Ramsey, Dec 21 2026) */
@@ -241,10 +242,17 @@ function markFor(r) {
   if ((m = /^truth-(\d+)$/.exec(r))) { const t = TRUTHS.find(x => +x.number === +m[1]); return t && { r, kind: "book", label: `Truth ${t.number} · ${t.title}` }; }
   if ((m = /^(study|surah|watch)-(\d+)$/.exec(r))) { const s = typeof sName === "function" && typeof QURAN !== "undefined" && QURAN ? sName(+m[2]) : null; return { r, kind: "quran", label: `${{ study: "Qur’an study", surah: "Surah", watch: "Watch and reflect" }[m[1]]} · ${s ? s[2] : m[2]}` }; }
   if ((m = /^lecture-(.+)$/.exec(r)) && !/^(add|edit-|from-)/.test(m[1])) { const l = typeof lecById === "function" ? lecById(m[1]) : null; return l && { r, kind: typeof lecIsPrayer === "function" && lecIsPrayer(l) ? "prayer" : "lectures", label: `${l.title}${l.by.length ? " · " + l.by.join(", ") : ""}` }; }
+  if ((m = /^figure-([A-Z]\d+)$/.exec(r))) { const f = typeof figGet === "function" ? figGet(m[1]) : null; return f && { r, kind: "lectures", label: `${f.name} · ${FIG_KIND[f.kind][0]}` }; }
+  if ((m = /^hadith-(.+)$/.exec(r))) { const h = typeof hadGet === "function" ? hadGet(m[1]) : null; return h && { r, kind: "book", label: `Hadith compared · ${h.t}` }; }
+  if ((m = /^practice-(.+)$/.exec(r)) && !/^(add|edit-)/.test(m[1])) { const p = typeof prxGet === "function" ? prxGet(m[1]) : null; return p && { r, kind: "prayer", label: `Practice · ${p.name}` }; }
   if ((m = /^pl-(.+)$/.exec(r))) { const x = typeof listenItem === "function" ? listenItem(m[1]) : null; return x && { r, kind: "prayer", label: x.title }; }
   if ((m = /^pg-(.+)$/.exec(r))) { const g = typeof GUIDED !== "undefined" ? GUIDED.find(y => y.id === m[1]) : null; return g && { r, kind: "prayer", label: "Guided · " + g.name }; }
   if ((m = /^word-([a-z]+)$/.exec(r))) { const w = typeof carryList === "function" ? carryList().find(x => x.k === m[1]) : null; return w && { r, kind: "prayer", label: `${w.tr} · ${w.en}` }; }
   if ((m = /^ap-([a-z-]+)$/.exec(r))) { const p = typeof apGet === "function" ? apGet(m[1]) : null; return p && { r, kind: "book", label: `${AP_ONE[p.sec]} · ${p.title}` }; }
+  if ((m = /^event-(e[0-9a-f]+)$/.exec(r))) { const e = typeof evById === "function" ? evById(m[1]) : null; return e && { r, kind: "community", label: `Event · ${e.name}` }; }
+  if ((m = /^occasion-(EV\d{4})$/.exec(r))) { const o = typeof occGet === "function" ? occGet(m[1]) : null; return o && { r, kind: "community", label: `Occasion · ${o.t}` }; }
+  if ((m = /^group-(g[0-9a-f]+)$/.exec(r))) { const g = typeof EVS !== "undefined" && EVS.grp[m[1]] && EVS.grp[m[1]].g; return g ? { r, kind: "community", label: `Group · ${g.name}` } : null; }
+  if (r === "center-edit") return null;
   if ((m = /^center-(.+)$/.exec(r))) { const c = typeof centerById === "function" ? centerById(m[1]) : null; return c && { r, kind: "community", label: [c.name, [c.city, c.region].filter(Boolean).join(", ")].filter(Boolean).join(" · ") }; }
   if ((m = /^lg-(\d+)$/.exec(r))) { const c = typeof lgFind === "function" ? lgFind(m[1]) : null; return c && { r, kind: "giving", label: c.name, url: c.url, img: c.image || "", org: c.org || "", tagline: c.tagline || "" }; }
   if ((m = /^community-(center|news|find|give)$/.exec(r))) return { r, kind: m[1] === "give" ? "giving" : "community", label: { center: `My ${typeof cWord === "function" ? cWord() : "place of worship"} · programs and events`, news: "News and announcements", find: "Find events and activities in your community", give: "Give to charity" }[m[1]] };
@@ -264,7 +272,7 @@ function markRow(r) { if (!S.loaded || /^community/.test(r)) return ""; const ic
   const sk = typeof shareKey === "function" ? shareKey(r) : r, sh = typeof shareFor === "function" && (SHAREABLE.test(sk) || /^lecture-/.test(r)) && !/^lecture-(add|edit-|from-)/.test(r) && shareFor(sk) ? `<button class="ib sm" data-act="share" data-r="${esc(sk)}" aria-label="Share this">${svg("share", 18)}</button>` : "";
   /* Dec 23 2026, 2 pm: "Keep it everywhere there is pin folder save option… But remove it on the main pages of Entrusted, Talks, Prayers
      and Qur'an": it takes up room there. Those pages keep their share link at the foot. */
-  return ic ? `<div class="row markrow">${ic}${sh}</div>` : ""; }
+  return ic ? `<div class="row markrow">${ic}${sh}${typeof likeIcons === "function" ? likeIcons(r) : ""}</div>` : ""; }
 /* what a person pinned shows first on that part of the app: Prayers, Virtues, the Qur'an page, the book page */
 function pinnedTop(r) {
   if (!S.loaded) return ""; if (/^quran-(read|my)$/.test(r)) r = "quran"; /* the three Qur'an tabs share one head */

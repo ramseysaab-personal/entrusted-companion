@@ -289,6 +289,7 @@ function viewDisease(d) {
   <article class="card reading fcol" id="d-wisdom" style="gap:6px"><p class="kick">Wider wisdom</p>
     <p class="muted small">Scholars, Imam ʿAlī, Christian and Jewish voices and modern research, as witnesses beside the Qur’an.</p>${d.wisdom.map(p => `<p>${rich(p)}</p>`).join("")}</article>
   ${dNotes(d)}
+  ${typeof hadBlock === "function" ? hadBlock("disease", d.id) : ""}
   ${dBook(d)}
   ${dFurther(d)}
   <div class="row">${prev ? `<a class="btn sec" style="flex:1" href="#disease-${prev.id}">${svg("back", 16)} ${esc(prev.en)}</a>` : ""}${next ? `<a class="btn sec" style="flex:1" href="#disease-${next.id}">${esc(next.en)} ${svg("chev", 16)}</a>` : ""}</div>

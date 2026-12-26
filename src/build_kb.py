@@ -151,7 +151,7 @@ for r in rows("Qur’an Study"):
     nm = [x.strip() for x in str(r["Surah or practice"]).split("\n") if x.strip()]
     num = lambda x: int(x) if str(x).strip().isdigit() else None
     item = {"id": sid, "name": nm[0] if nm else "", "ar": nm[1] if len(nm) > 1 else "", "type": clean(r["Type"]), "surah": num(r["Surah # "] if "Surah # " in r else r["Surah #"]), "ayahs": num(r["Ayah count"]),
-        "focus": clean(r["Focus verses"]), "read": clean(r["Read along"]), "summary": clean(r["Key Topics & Summary"]), "lessons": clean(r["Key Lessons & Learnings"]),
+        "focus": clean(r["Focus verses"]), "read": clean(r["Read along"]), "readUrl": clean(r.get("Reading URL") or "") if sid[0] == "D" else "", "summary": clean(r["Key Topics & Summary"]), "lessons": clean(r["Key Lessons & Learnings"]),
         "thinkers": clean(r["Connection to Western Thinkers & Entrusted Living"]), "truth": clean(r["Seven Truths"]), "truthId": int(r["Truth ID"][1:]) if re.match(r"T\d+", r["Truth ID"] or "") else None,
         "virtue": num(r["Virtue #"]), "vname": clean(r["Study virtue"]).replace("\n", " · "), "practice": clean(r["Practice in context"]), "rem": clean(r["Optional remembrance"]),
         "rec": (ids(r["Recording ID"]) or [""])[0], "recName": clean(r.get("Guided remembrance") or r.get("Guided meditation")), "theme": clean(r["Entrusted Living • theme"]), "cites": clean(r["Book citations in this passage"]),

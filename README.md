@@ -110,6 +110,31 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - **Writing to the sheet.** On December 19 the Sheets connector could read the master but refused every change ("Permission denied for document"), and could not open files made with the Drive connector. What worked: build an .xlsx here, upload it with Drive `create_file` (`disableConversionToGoogleType: true`), then in Chrome open the master, File → Import → paste the file's link → **Insert new sheet(s)** (never "Replace spreadsheet"), copy and paste values only where an existing tab changes, delete the helper tabs, and read everything back with the Sheets connector to compare.
 - Check: `test/e2e/shot50.py` (57 checks on the preview: phone, desktop and a reader whose profile includes the Bible).
 
+## December 25: Community in four tabs, Practices, sources, Lives of Faith, hadith side by side, likes
+
+One combined push. The rules are in `CLAUDE.md` ("Hard rules", Dec 25) with Ramsey's words; this is where each piece lives.
+
+**What the sheet now gives the app** (Astra's release EL-2026.12.25.3; `python3 src/build_kbtabs.py <export.xlsx>` first, then the builders in the order `CLAUDE.md` lists):
+
+| File | From | What it holds |
+|---|---|---|
+| `public/data/lectures.json` | Lectures to Learn, Content Filters, Prayer Entries, Prayer Media | each talk's and prayer's source tradition (`tr`), access mode (`acc`: none means standard, `opt_in`, `explicit_only`), figures, topics, aliases, mosque IDs (`centers`) |
+| `public/data/figures.json` | Faith Figures, Figure Studies | 63 people the talks and prayers are about; 36 with a study |
+| `public/data/hadith.json` | Hadith Concordance, Hadith Uses | 279 reports with a related source from the other tradition, and where each is cited |
+| `public/data/calendar.json` | Islamic Calendar, Calendar Months, Calendar Days, Islamic Events, Ramadan Reading | two calendars a member chooses between, 133 occasions with their dates, 115 practice rules |
+
+**Sources** (`src/views_sources.js`). `srcShown(x, f)` is the one rule for whether an entry is listed: a member's own always; a muted figure never; an admin sees all; `explicit_only` only when asked for by name; `opt_in` when the member turned that on, filtered to its source, or asked by name. The Talks Filter, the Prayers chips, Practices and occasions all go through it.
+
+**Community** (`src/views_events.js`, `src/views_calendar.js`, server `community/`). An Entrusted admin assigns center admins on `/admin.html` → "Religious center admins" (find the member by email, find the center by name). That member then sees a "You manage this mosque's page" box on their center in the app, with the ways to edit the page and add a group or an event; nobody else does, and the server checks each change. Events: anyone can add one; it is private until an Entrusted admin approves it on `/admin.html` → "Community events" or in the app under My Events; a center admin's event for their own center is published at once. The event categories are edited on `/admin.html`.
+
+**Practices** (`src/views_practices.js`). The list is the sheet's practice rules, three everyday practices in the code (`PRX_STD`), practices members published, and the member's own. "I intend this" keeps a practice under My Prayers and in Folders; on a day the sheet resolves for it, it appears in the daily summary if the member turned the summary on. A fast is never shown as due.
+
+**Reading a whole talk** (`lectures/index.js`, `ytTranscript`). For a member's YouTube talk the server looks once at YouTube's page for a caption track and gives the model the captions (up to 90,000 characters). If YouTube gives none, or refuses the server, the talk's page says so and takes pasted words. No key is needed. `YT_WATCH_URL` exists for tests only.
+
+**Likes** (`src/views_nav.js`, `app_likes`). Like and dislike on every entry; `/admin.html` lists them. Members never see a count.
+
+**New server tables** (all created on start, nothing to run): `app_likes`, `app_center_admins`, `app_center_pages`, `app_groups`, `app_events`, `app_event_rsvp`, `app_pub_images`, `app_practices`. **No new secrets.**
+
 ## December 24 (4 pm): a God-centered AI life companion; app links; the Qibla Finder; who I follow; Prayers as a list
 
 **The words that introduce the app.** A new member's first screen and the invitation behind "Share Entrusted with someone" now describe the app as Ramsey positions it: a God-centered AI life companion that helps a person organize their life around God, like a righteous friend, rooted in the Qur’an with psychology and the great thinkers beside it. The four pieces of wording are `APP_WORDS` at the top of `src/views_trust.js`: `kicker` (the small line), `title` (the heading), `body` (the paragraph) and `share` (the invitation). An admin can write over any of them without a push on `/admin.html`, in the section "The welcome and the invitation": each box left empty uses the app's wording, which the page shows in grey (the build writes it to `public/data/app_words.json`). They are kept in `app_settings` under `words_kicker`, `words_title`, `words_body` and `words_share`; members read them from `GET /api/app/words` when the welcome or an invite button is drawn. Ramsey's own letter (`LETTER`) is untouched. The home-screen description (`public/manifest.webmanifest`) and the line a shared conversation carries (`server.js`) say the same thing and change only with a push.

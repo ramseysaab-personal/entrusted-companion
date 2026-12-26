@@ -17,6 +17,9 @@ var HIDE_WHY = {
 };
 var phide = () => (S.profile && S.profile.phide) || {};
 function hidable(id, title, body, domId) {
+  /* Dec 25 2026: "Now that you have the filter options I don't think we need the X hide section button in the prayers window". The sections are
+     always shown; one a member had put away comes back. (The sheet that asks why is still used when a talk is removed from a member's lists.) */
+  return `<section class="card" id="${domId}"><div class="row sechead" style="align-items:flex-start;gap:8px"><p class="kick sp">${esc(title)}</p></div>${body}</section>`;
   if (phide()[id]) return `<section class="card row sechid" id="${domId}" data-hidden="1" style="align-items:center;gap:10px"><span class="sp" style="font-weight:600;color:var(--ink)">${esc(title)}</span><button class="mini" data-act="sec-show" data-id="${esc(id)}" aria-label="Show ${esc(title)}">Show</button></section>`;
   return `<section class="card" id="${domId}"><div class="row sechead" style="align-items:flex-start;gap:8px"><p class="kick sp">${esc(title)}</p><button class="ib xs sec-x" data-act="sec-hide" data-id="${esc(id)}" data-title="${esc(title)}" aria-label="Hide ${esc(title)}">${svg("x", 16)}</button></div>${body}</section>`;
 }

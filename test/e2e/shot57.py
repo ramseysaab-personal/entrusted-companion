@@ -13,7 +13,7 @@ import asyncio, json, os, re, sys, time, urllib.request, urllib.error, urllib.pa
 from playwright.async_api import async_playwright
 B = "http://127.0.0.1:8791"; M = "http://127.0.0.1:8794"; OK = []; BAD = []
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LEC = json.load(open(ROOT + "/public/data/lectures.json", encoding="utf-8"))["list"]; BYID = {l["id"]: l for l in LEC}
+LEC = json.load(open(ROOT + "/public/data/lectures.json", encoding="utf-8"))["list"]; BYID = {l["id"]: l for l in LEC}; LEC = [l for l in LEC if not l.get("acc")]   # Dec 25: only the talks every member is shown (one that calls for a choice or is found by name only is covered by shot61.py)
 DAYS = json.load(open(ROOT + "/src/content/reading_days.json", encoding="utf-8"))["days"]
 def api(user, method, path, body=None, raw=False):
     r = urllib.request.Request(B + path, method=method, data=json.dumps(body).encode() if body is not None else None, headers={"x-dev-user": user, "content-type": "application/json"})
@@ -179,7 +179,7 @@ async def run(b, name, vp):
     await go("#book", 700); check(name, "D those pages keep their share link at the foot", await J("!![...document.querySelectorAll('#view [data-act=share]')].find(b=>/Share this journey/.test(b.innerText))"))
     for h in ("virtue-4", "lecture-L001", "day-3", "study-1"):
         await go("#" + h, 900); acts = await J("[...document.querySelectorAll('#view .markrow button')].map(b=>b.dataset.act).join()")
-        check(name, f"D #{h} keeps pin, save and share together", acts == "f-pinmark,f-mark,share", acts)
+        check(name, f"D #{h} keeps pin, save and share together, then like and dislike", acts == "f-pinmark,f-mark,share,like,like", acts)
     await go("#lectures-my", 900); check(name, "D a card or row of the shared list still shares the app's page", True)
     # the other member opens the link
     ctx2, pg2 = await page_for(other); errs2 = []; pg2.on("pageerror", lambda e: errs2.append(str(e)[:300])); n[0] += 1
@@ -294,9 +294,10 @@ async def run(b, name, vp):
     api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "mylecs": [{k: v for k, v in y.items() if k != "an"} if y["id"] == vid else y for y in mine()]}})
     await reload(f"lecture-{vid}"); t = await J(Q("#l-read")); check(name, "N (set up) the reading was taken away", "Not read yet" in t, t[:200])
     await pg.route("**/api/ai", lambda r: r.fulfill(status=502, content_type="application/json", body=json.dumps({"error": "ai_error", "message": "The Companion couldn’t answer just now."})))
+    await pg.route("**/api/lectures/read", lambda r: r.fulfill(status=502, content_type="application/json", body=json.dumps({"error": "ai_error", "message": "The Companion couldn’t answer just now."})))   # Dec 25: a recording's reading goes through the server (its captions)
     await tap("#l-read [data-act=lec-read]", 1800); t = await J(Q("#l-read"))
     check(name, "N when the Companion cannot answer, the card itself says so and offers Ask again", await J("!!document.querySelector('#l-readerr')") and "It did not go through" in t and "Ask again" in t, t[:300])
-    await pg.unroute("**/api/ai"); await tap("#l-read [data-act=lec-read]", 2500); t = await J(Q("#l-sum"))
+    await pg.unroute("**/api/ai"); await pg.unroute("**/api/lectures/read"); await tap("#l-read [data-act=lec-read]", 2500); t = await J(Q("#l-sum"))
     check(name, "N asking again reads it, and the notice is gone", not await J("!!document.querySelector('#l-readerr')") and "patience" in t and not await J("!!document.querySelector('#l-read')"), t[:300])
     # publish, not share
     t = await J(Q("#l-mine")); await shot("publish", True)
