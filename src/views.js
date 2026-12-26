@@ -352,7 +352,6 @@ function viewProfile() {
   return `${typeof profSeg === "function" ? profSeg("profile") : ""}<div class="card"><h2>${esc(S.name || "Your profile")}</h2>
   <p class="muted" style="margin-top:6px">${S.local ? esc(S.localMsg) : window.APP_PLATFORM ? "Your journal is saved to your account. This is an early test version: the Entrusted team can see what is saved here." : "Your journal is saved privately to your account. Nobody else who can open this app can read it, including its owner."}</p></div>
   ${profileCards("about")}
-  ${typeof profileDays === "function" ? profileDays() : ""}
   ${whoCard()}
   ${profileCards("purpose")}
   ${profileCards("rest")}
@@ -364,14 +363,13 @@ function viewProfile() {
   <section class="card"><h2>What the Companion remembers</h2>
   <p class="muted" style="margin:6px 0 4px">Before it answers, your Companion sees the titles and themes of your 15 most recent entries, and always your “Who am I?” conversation. Forget any of them here; the entry itself stays in your journal.</p>
   ${rem.length ? rem.slice(0, 30).map(e => `<div class="int"><span class="sp" style="${e.hidden ? "opacity:.5;text-decoration:line-through" : ""}">${esc(e.title)}${e.chamber ? ` <span class="muted small">· ${esc(e.chamber)}</span>` : ""}</span><button class="mini" data-act="${e.hidden ? "remember" : "forget"}" data-id="${e.id}">${e.hidden ? "Remember" : "Forget"}</button></div>`).join("") : `<p class="muted">Nothing yet.</p>`}</section>
-  ${inviteCard()}
   ${aboutAppCard()}
-  ${typeof clockCard === "function" ? clockCard() : ""}
   <section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Your data</h2>
   ${S.downloads ? `<button class="btn sec" data-act="export">Export my journal (JSON)</button>` : ""}
   ${window.APP_PLATFORM ? `<div style="display:flex;flex-direction:column;gap:8px">${(window.APP_PLATFORM.me() || {}).email ? `<p class="muted small">Signed in as ${esc(window.APP_PLATFORM.me().email)}</p>` : ""}<button class="btn sec" data-act="account">Manage account</button>${(window.APP_PLATFORM.me() || {}).isAdmin ? `<a class="btn sec" href="/admin">Admin console</a>` : ""}<button class="btn sec" data-act="signout">Sign out</button></div>` : ""}
   <button class="btn ghost" data-act="${S.confirmAll ? "delall-confirm" : "delall"}" style="color:var(--gold)">${S.confirmAll ? "Tap again to delete every entry and intention" : "Delete everything"}</button></section>
   <section class="soft"><p class="kick" style="color:var(--ol800)">A Word of Care</p><p style="margin-top:6px">${esc(CARE.text)}</p></section>
+  ${inviteCard()}
   <p class="note">Entrusted Companion is an early test version built on the Qur’an and the book <i>Entrusted</i>. It is for reflection and study, not a scholar, therapist or doctor, and it can make mistakes. <a href="#terms">Terms, privacy and care</a></p>`;
 }
 
@@ -381,6 +379,7 @@ function wire(r) {
   if (typeof wireLectures === "function") wireLectures(r);
   if (typeof wireEvents === "function") wireEvents(r);
   if (typeof wirePractices === "function") wirePractices(r);
+  if (typeof wireCfollow === "function") wireCfollow(r);
   if (typeof lastNote === "function") lastNote(r);
   if (typeof wireCommunity === "function") { if (/^community(-|$)/.test(r)) wireCommunity(); else commLoad(); }
   if (typeof wireCenters === "function") wireCenters(r);

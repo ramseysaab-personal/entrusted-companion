@@ -110,18 +110,20 @@ function fHomeRow(key, name, icon, extra) {
   const c = fCount(key), to = FSTD[key] && FSTD[key].href ? FSTD[key].href : "folder-" + key;
   return `<a class="fl-row" href="#${to}"><span class="fl-ic">${svg(icon, 18)}</span><span class="sp fl-n">${esc(name)}</span>${extra || ""}${c ? `<span class="fl-c">${esc(String(c))}</span>` : ""}${svg("chev", 16)}</a>`;
 }
-function viewFolders() {
+var FOLD_SEG = [["folders", "My Life"], ["folders-marks", "Bookmarks"], ["folders-mine", "My Folders"]];
+function viewFolders(r) {
+  r = r || "folders";
   const std = sec => Object.entries(FSTD).filter(([, f]) => f.sec === sec);
   const mine = fUserSorted(), manual = S.profile.fsort === "manual";
-  return `<p class="muted" style="font-size:15px">Everything you have written, asked, saved and added, in one place. Come back here to find it.</p>
-  <section class="card fls" aria-label="My Life"><p class="kick">My Life</p>${std(1).map(([k, f]) => fHomeRow(k, f.name, f.icon)).join("")}</section>
-  <section class="card fls" aria-label="Listening, reading, reflections, questions and bookmarks"><p class="kick">Listening, Reading, Reflections, Questions and Bookmarks</p>${std(2).map(([k, f]) => fHomeRow(k, f.name, f.icon)).join("")}</section>
-  <section class="card fls" aria-label="My Folders"><div class="row" style="align-items:center"><p class="kick sp">My Folders</p>${mine.length > 1 ? `<button class="mini" data-act="f-fsort" aria-label="Sort my folders">${svg("sort", 14)} ${manual ? "Manual order" : "Last filed"}</button>` : ""}</div>
+  /* Dec 25 2026 (late): "On the folders module, split it into three sub modules. 1. My Life 2. Bookmarks 3. My Folders" */
+  const tab = r === "folders-marks" ? "marks" : r === "folders-mine" ? "mine" : "life";
+  return `${seg(FOLD_SEG, r === "folders-marks" || r === "folders-mine" ? r : "folders", "s3")}<p class="muted" id="fold-lead" style="font-size:15px">${tab === "life" ? "Everything you have written and kept about your own life. Come back here to find it." : tab === "marks" ? "What you listened to, read, reflected on, asked and bookmarked, by where it lives in the app." : "Saved for later, the folders you made, and what you archived."}</p>
+  ${tab === "life" ? `<section class="card fls" aria-label="My Life"><p class="kick">My Life</p>${std(1).map(([k, f]) => fHomeRow(k, f.name, f.icon)).join("")}</section>` : tab === "marks" ? `<section class="card fls" aria-label="Listening, reading, reflections, questions and bookmarks"><p class="kick">Listening, Reading, Reflections, Questions and Bookmarks</p>${std(2).map(([k, f]) => fHomeRow(k, f.name, f.icon)).join("")}</section>` : `<section class="card fls" aria-label="My Folders"><div class="row" style="align-items:center"><p class="kick sp">My Folders</p>${mine.length > 1 ? `<button class="mini" data-act="f-fsort" aria-label="Sort my folders">${svg("sort", 14)} ${manual ? "Manual order" : "Last filed"}</button>` : ""}</div>
     ${fHomeRow("saved", FSTD.saved.name, "bookmark")}
     ${mine.map((f, i) => `<div class="row fl-u">${fHomeRow("f-" + f.id, f.name, "folder", f.pinned ? `<span class="fl-pin" aria-label="Pinned">${svg("tack", 13)}</span>` : "")}${manual ? `<button class="ib xs" data-act="f-fmove" data-f="${f.id}" data-d="-1" aria-label="Move ${esc(f.name)} up"${i === 0 || !!mine[i - 1].pinned !== !!f.pinned ? " disabled" : ""}>${svg("up", 16)}</button><button class="ib xs" data-act="f-fmove" data-f="${f.id}" data-d="1" aria-label="Move ${esc(f.name)} down"${i === mine.length - 1 || !!mine[i + 1].pinned !== !!f.pinned ? " disabled" : ""}>${svg("down", 16)}</button>` : ""}<button class="ib xs" data-act="f-menu" data-f="${f.id}" aria-label="Rename, pin or delete ${esc(f.name)}">${svg("dots", 16)}</button></div>`).join("")}
     <button class="fl-row fl-new" data-act="f-new"><span class="fl-ic">${svg("plus", 18)}</span><span class="sp fl-n">New folder</span></button>
     ${fHomeRow("archived", FSTD.archived.name, "archive")}
-  </section>`;
+  </section>`}`;
 }
 
 /* ---------- inside a folder ---------- */

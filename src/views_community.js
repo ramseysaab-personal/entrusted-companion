@@ -78,13 +78,14 @@ async function commCharity() {
   try { COMM.charity = (await APP_PLATFORM.api("GET", "/api/charity")).campaigns || []; } catch (e) { COMM.charity = []; }
   if (cOn()) render();
 }
-var commUnread = () => { const n = COMM.news && COMM.news[0] && Math.max(...COMM.news.map(x => +new Date(x.at))); return !!n && n > (S.profile.newsSeen || 0); };
-function commDot() { const b = document.querySelector('header.top a[href="#community"]'); if (b) b.classList.toggle("dot", commUnread()); }
+var commUnread = () => newsUnread() || (typeof cfNew === "function" && cfNew().length > 0); /* Dec 25 2026 (late): also when a center I follow has a new event */
+var newsUnread = () => { const n = COMM.news && COMM.news[0] && Math.max(...COMM.news.map(x => +new Date(x.at))); return !!n && n > (S.profile.newsSeen || 0); };
+function commDot() { const b = document.querySelector('header.top a[aria-label="Community"]'); if (b) b.classList.toggle("dot", commUnread()); }
 function wireCommunity() {
   commLoad(); commCharity(); if (cKB() && (!S.profile.center || COMM.form)) loadCenters();
   const mine = S.profile.center; if (mine && mine.name && !COMM.form) cInfoGet(mine, { auto: true, mine: true });
   if (!COMM.opened) { COMM.opened = true; const sec = (route().match(/^community-(\w+)$/) || [])[1]; if (sec) cJump(sec); } /* a section's own address, opened from a link: later moves are handled on hashchange */
-  if (commUnread()) { const n = Math.max(...COMM.news.map(x => +new Date(x.at))); setTimeout(() => { if (cOn()) { S.profile.newsSeen = n; Store.putProfile({ newsSeen: n }).catch(() => {}); commDot(); } }, 2500); }
+  if (newsUnread()) { const n = Math.max(...COMM.news.map(x => +new Date(x.at))); setTimeout(() => { if (cOn()) { S.profile.newsSeen = n; Store.putProfile({ newsSeen: n }).catch(() => {}); commDot(); } }, 2500); }
 }
 
 /* ---------- 2. my primary place of worship (the header of the page) ---------- */
@@ -92,9 +93,10 @@ function centerCard() {
   const c = S.profile.center, w = cWord();
   if (c && c.name && !COMM.form) {
     return `<section class="card fcol csec" id="center" style="gap:10px"><div class="row" style="align-items:center;gap:4px"><p class="kick sp">My primary ${esc(cFull())}</p>${markIcons("community-center", " sm")}</div>
-      <div><span class="serif" style="display:block;font-size:24px;line-height:1.2;color:var(--ink)">${esc(c.name)}</span>${c.address ? `<span class="muted small" style="display:block;margin-top:2px">${esc(c.address)}</span>` : ""}</div>
+      <div class="row" style="gap:12px;align-items:center">${typeof cLogo === "function" ? cLogo(c) : ""}<div class="sp" style="min-width:0"><span class="serif" style="display:block;font-size:24px;line-height:1.2;color:var(--ink)">${esc(c.name)}</span>${c.address ? `<span class="muted small" style="display:block;margin-top:2px">${esc(c.address)}</span>` : ""}</div></div>
       <div class="chips">${placeChips(c)}<button class="chip out" data-act="comm-change">Change</button></div>
       ${typeof cxTop === "function" ? cxTop(c) : ""}
+      ${typeof cfActs === "function" ? cfActs(c, true) + cfPrimAsk(c) : ""}
       ${centerInfoBox(c, true)}</section>`;
   }
   const keep = S.profile.center && COMM.form ? `<button class="mini" data-act="comm-cancel" style="align-self:flex-start">Keep ${esc(S.profile.center.name)}</button>` : "";
@@ -172,7 +174,8 @@ function charitySection() {
 function viewCommunity() {
   const r = route(), c = S.profile.center, tabs = typeof comSeg === "function" ? comSeg(r === "community-give" ? "charity" : r) : "";
   if (r === "charity" || r === "community-give") return `${tabs}${charitySection()}`;
-  return `${tabs}${centerCard()}${c && c.name && !COMM.form && typeof cxBody === "function" ? cxBody(c, true) : ""}${typeof pinnedTop === "function" ? pinnedTop("community") : ""}${newsSection()}${findSection()}`;
+  /* Dec 25 2026 (late): "Add a find other religious center box at the very top… before you present the primary mosque"; "Move news and announcements… to the bottom"; a share of the mosque's page at the bottom too. */
+  return `${tabs}${typeof cfindBox === "function" ? cfindBox() : ""}${centerCard()}${c && c.name && !COMM.form && typeof cxBody === "function" ? cxBody(c, true) : ""}${typeof pinnedTop === "function" ? pinnedTop("community") : ""}${findSection()}${newsSection()}${c && c.id && !COMM.form ? `<div class="row" id="comm-share">${shareButton("center-" + c.id, "Share this " + cWord() + "’s page")}</div>` : ""}`;
 }
 
 /* ---------- the local chat: an entry like any other, answered by a web search ---------- */

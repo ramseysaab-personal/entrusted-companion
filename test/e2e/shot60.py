@@ -133,7 +133,7 @@ async def run(b, name, vp):
     await reload("profile"); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+'|'+a.getAttribute('href')+'|'+(a.getAttribute('aria-current')||''))")
     check(name, "F Profile has four tabs: Profile, Streaks, Coach, Reminders", tabs == ["Profile|#profile|page", "Streaks|#streaks|", "Coach|#coach|", "Reminders|#reminders|"], tabs); await shot("profile"); await wide("Profile")
     order = await J("['.pcard','#home-days,#prof-days,[id*=days]','#who-card','#ci-card','#clock-card'].map(s=>{const e=document.querySelector('#view '+s.split(',').join(',#view '));return e?Math.round(e.getBoundingClientRect().top+scrollY):-1})")
-    check(name, "F the order: About you, streaks, Who am I, then instructions, and the clock near the end", order[0] > 0 and order[0] < order[1] < order[2] < order[3] < order[4], order)
+    check(name, "F the order: About you, Who am I, the clock (under Location since Dec 25 late), then instructions; no streaks card on the Profile", order[0] > 0 and order[1] == -1 and order[0] < order[2] < order[4] < order[3], order)
     check(name, "F no Reminders card on the Profile tab any more (it is a tab)", not await J("!!document.querySelector('#remind-card')"))
     await J("document.querySelector('#clock-card').scrollIntoView({block:'center'})"); await tap("#clock-card [data-act=clock-set][data-v='24']", 1200)
     check(name, "F the clock choice is kept", prof().get("clock") == "24" and await J("document.querySelector('#clock-card [data-v=\"24\"]').getAttribute('aria-checked')") == "true"); await shot("clock")

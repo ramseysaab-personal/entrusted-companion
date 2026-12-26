@@ -21,7 +21,7 @@ async def run(b, name, vp):
     await go("#charity", 1500); check(name, "Dec 25: giving has its own tab", "Find charities and causes to give to" in await J(T + "(document.querySelector('#view'))"))
     await pg.click("#give [data-act=comm-give]"); await pg.wait_for_timeout(700); await pg.click("[data-act=save]"); await pg.wait_for_timeout(1500)
     check(name, "the giving chat says so too, and keeps the question", "works in the published app" in await J(T + "(document.querySelector('#view'))"))
-    await go("#folders"); t = await J(T + "(document.querySelector('#view'))"); check(name, "folders", all(x in t for x in ["My Intentions", "My Media and Images", "My Pins", "My Community and Events", "My Giving and Charity", "Talks, Podcasts, Links, Other Content"]) and "Today’s Intentions" not in t, t[:300]); await wide("Folders")
+    await go("#folders"); t = await J(T + "(document.querySelector('#view'))"); await go("#folders-marks"); t += await J(T + "(document.querySelector('#view'))"); check(name, "folders (My Life and Bookmarks are tabs since Dec 25 late)", all(x in t for x in ["My Intentions", "My Media and Images", "My Pins", "My Community and Events", "My Giving and Charity", "Talks, Podcasts, Links, Other Content"]) and "Today’s Intentions" not in t, t[:300]); await wide("Folders")
     await go("#folder-giving"); check(name, "the giving chat is filed under My Giving and Charity", "Ways to give near Canton" in await J(T + "(document.querySelector('#view'))"))
     await go("#search"); await pg.click("[data-act=s-filter][data-f=centers]"); await pg.wait_for_timeout(1500); await pg.fill("#s-q", "dearborn"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(1500)
     n = await J("document.querySelectorAll('#view a.res[href^=\"#center-\"]').length"); check(name, "centers found in Search", n > 3, str(n)); await pg.click("#view a.res[href^='#center-']"); await pg.wait_for_timeout(1200)
@@ -34,7 +34,7 @@ async def run(b, name, vp):
     await go("#surah-1", 2000); await pg.click("#v-1-5 [data-act=qplay]"); await pg.wait_for_timeout(2500); await go("#quran-my", 1500); t = await J(T + "(document.querySelector('#view'))")
     check(name, "the verse heard is kept and shows in Continue and Recently read", "Continue Al-Fatihah 1:5" in t and "Al-Fatihah 1:5" in await J(T + "(document.querySelector('#myq-recent'))"), t[:300]); await wide("My Qur'an")
     await go("#streaks", 1500); t = await J(T + "(document.querySelector('#view'))"); check(name, "the streaks page opens without a server", "How to read this" in t and "Time totals show in the published app" in t and "Streaks and prayer bead counts are information, not a verdict on your performance" in t, t[:200]); await wide("the streaks page")
-    await go("#profile", 1200); check(name, "Profile has the streaks summary", await J("!!document.querySelector('#my-streaks .st3')"))
+    await go("#streaks", 1200); check(name, "the Streaks tab has the six tiles (the Profile no longer does, Dec 25 late)", await J("!!document.querySelector('#view .st3')"))
     c = await J("window.__ec.corpus()"); check(name, "the Companion is told the pages and what the pictures say", "APPENDIX PAGES THE APP CAN OPEN" in c and "ledger | Visual | What Is Mine to Carry" in c and "Almost everything that has ever cost me sleep" in c and "[[page:id]]" not in c[:0])
     # Dec 19 (third session): the Salam greeting, Tasbih practice, pick up where you left off, the book list, a pinned verse
     await go("#chat", 900); t = await J(T + "(document.querySelector('#view .convmain')||document.querySelector('#view'))"); check(name, "Home says Salam", "Salam, " in t[:40] and "Good " not in t[:40], t[:60])
@@ -47,7 +47,7 @@ async def run(b, name, vp):
     await pg.click("[data-act=bk-ask]"); await pg.wait_for_timeout(900); check(name, "raising a hand says it works in the live app, and saves nothing", "works in the live app" in await J("document.body.innerText") and "Raise my hand" in await J(T + "(document.querySelector('#book-ask'))"))
     await go("#virtue-9", 1200); await go("#virtues", 900); check(name, "the most recent virtue", "YOUR MOST RECENT VIRTUE · VIRTUE 9 OF 40" in (await J(T + "(document.querySelector('#v-recent'))")).upper())
     await go("#surah-93", 2500); await pg.click("#v-93-5 [data-act=v-pin]"); await pg.wait_for_timeout(1000); await go("#quran-read", 1200); check(name, "a pinned verse heads the Qur'an pages", "93:5" in await J(T + "(document.querySelector('#pinned-top'))"))
-    await go("#profile", 1200); check(name, "the taps were counted as prayer beads", await J("document.querySelector('#bd-now b').innerText") == "33" and await J("document.querySelectorAll('#my-streaks .st3 > *').length") == 6, (await J("document.querySelector('#my-streaks').innerText"))[:200]); await pg.screenshot(path=f"shots/pv_profile_beads_{name}.png")
+    await go("#streaks", 1200); check(name, "the taps were counted as prayer beads", await J("document.querySelector('#bd-now b').innerText") == "33" and await J("document.querySelectorAll('#view .st3 > *').length") == 6, (await J("document.querySelector('#view .st3').innerText"))[:200]); await pg.screenshot(path=f"shots/pv_profile_beads_{name}.png")
     await go("#folders", 900); check(name, "My Streaks is in Folders", await J("!!document.querySelector('section[aria-label=\"My Life\"] a[href=\"#streaks\"]')"))
     await go("#study-2", 1200); check(name, "no In a real moment in a study guide", "real moment" not in (await J(T + "(document.querySelector('#view'))")).lower())
     # Dec 21: Diseases of the Heart, the Sound Heart and the two tafsir links need no server
@@ -70,7 +70,7 @@ async def run(b, name, vp):
     await go("#reminders", 2500); t = await J(V); check(name, "Dec 21 evening: Reminders explains itself in the preview", "Send me a daily summary" in t and await J("!document.querySelector('#rm-test')") and await J("!!document.querySelector('#rm-also')"))
     await pg.click("[data-act=rm-daily]"); await pg.wait_for_timeout(1000); check(name, "Dec 21 evening: and says email and notifications need the published app", "Email works in the published app, not in this preview." in await J(V) and "Notifications work in the published app, not in this preview." in await J(V)); await pg.click("[data-act=rm-daily]"); await pg.wait_for_timeout(600)
     await go("#surah-2", 3500); L = await J("[...document.querySelectorAll('#v-2-128 a.tfl')].map(a=>a.href)"); check(name, "Dec 21: two tafsir links on a verse, no Scholar Review", L == ["https://quran.com/2/128/tafsirs/en-tafisr-ibn-kathir", "https://almizan.org/chapter-2-al-baqarah/verses-125-129"] and "Scholar Review" not in await J(V), str(L))
-    await go("#folders", 1200); t = await J(V); check(name, "Dec 21: Folders has the new group name and the Diseases folder", "LISTENING, READING, REFLECTIONS, QUESTIONS AND BOOKMARKS" in t.upper() and "Diseases of the Heart" in t)
+    await go("#folders-marks", 1200); t = await J(V); check(name, "Dec 21: Folders has the new group name and the Diseases folder", "LISTENING, READING, REFLECTIONS, QUESTIONS AND BOOKMARKS" in t.upper() and "Diseases of the Heart" in t)
     await go("#ap-forty-diseases", 2000); check(name, "Dec 21: the one-page picture loads beside the page", await J("(i=>!!i&&i.complete&&i.naturalWidth===1500)(document.querySelector('.apfig img'))") and await J("document.querySelectorAll('.apwords a[href^=\"#disease-D\"]').length") == 40)
     await go("#tasbih", 2000); await J("Object.keys(localStorage).filter(k=>k.startsWith('entrusted-tasbih')).forEach(k=>localStorage.removeItem(k))"); await pg.reload(); await pg.wait_for_timeout(3500); await go("#tasbih", 1500)
     for i in range(100): await pg.click("#tz-card .counter"); await pg.wait_for_timeout(15)
@@ -133,7 +133,7 @@ async def run(b, name, vp):
         if await J("!!document.querySelector('#view .markrow')"): check(name, f"Dec 23 pm: no icon row at the top of #{h}", False); break
     else: check(name, "Dec 23 pm: the four main pages have no icon row at the top", True)
     await go("#virtue-4", 1200); check(name, "Dec 23 pm: a virtue keeps pin, save and share together", (await J("[...document.querySelectorAll('#view .markrow button')].map(b=>b.dataset.act).join()")).startswith("f-pinmark,f-mark,share,like"))
-    await go("#folders", 1000); check(name, "Dec 23 pm: Saved for Later says it holds what is not in a folder yet", "Saved for Later (not in folder)" in await J(V))
+    await go("#folders-mine", 1000); check(name, "Dec 23 pm: Saved for Later says it holds what is not in a folder yet", "Saved for Later (not in folder)" in await J(V))
     await go("#lecture-L149", 1500); t = await J(T + "(document.querySelector('#l-head'))"); check(name, "Dec 23 pm: a post on X opens on X", "Read on X" in t and "candidate" not in t, t[:200])
     await go("#lectures-thinkers", 1500); ig = next(l for l in LEC if l["kind"] == "reel" and l["mod"] == "thinkers"); check(name, "Dec 23 pm: a reel is drawn as an upright frame with its platform's name", await J(f"(a=>!!a && !!a.querySelector('.ttile.reel .tphone') && a.querySelector('.ttile').innerText.trim()==='{ig['plat']}')(document.querySelector('#l-list .tcard[data-lec={ig['id']}]'))"))
     # ---- Dec 23, evening, in the preview: the one-line subtitles, the Entrusted tabs, Suggested now, the small rows
@@ -176,6 +176,22 @@ async def run(b, name, vp):
     o = await p2.evaluate("['#w0-kick','#w0-title','#w0-body'].map(s=>(document.querySelector('#onb '+s)||{innerText:''}).innerText.trim())")
     check(name, "Dec 24 4pm: the welcome's words", o[0].upper() == "A GOD-CENTERED AI LIFE COMPANION" and o[1] == "Organize your life around God." and "Like a righteous friend" in o[2], o); await p2.screenshot(path=f"shots/p_welcome_{name}.png")
     check(name, "Dec 24 4pm: no page errors there", not e2, str(e2)); await c2.close()
+    # ---- Dec 25 (late), in the preview: the finder, following, the QR code, Folders in three tabs, the Profile's order
+    await go("#community", 1800); k = await J("['#cfind','#center','#news'].map(q=>{const e=document.querySelector(q);return e?Math.round(e.getBoundingClientRect().top+scrollY):-1})")
+    check(name, "Dec 25 late: the find box leads the Mosque tab and the news closes it", k[0] >= 0 and k[0] < k[1] < k[2], k)
+    await pg.fill("#cfind-q", "48187"); await pg.click("[data-act=cfind-go]"); await pg.wait_for_timeout(3500)
+    o = await J("[location.hash, (e=>e?e.innerText.trim().toUpperCase():'')(document.querySelector('#cs-res .kick')), document.querySelectorAll('#cs-list [data-cid]').length, (e=>e?e.innerText:'')(document.querySelector('#cs-list [data-cid]'))]")
+    check(name, "Dec 25 late: a zip code lists the nearest centers without a server", o[0] == "#centers" and o[1].startswith("CLOSEST TO 48187") and o[2] == 20 and "Canton" in o[3], o); await wide("centers"); await pg.screenshot(path=f"shots/p_centers_{name}.png")
+    await pg.click("[data-act=cs-tr][data-v=shia]"); await pg.wait_for_timeout(700); check(name, "Dec 25 late: no tradition is on record until someone states it, and the page says so", await J("document.querySelectorAll('#cs-list [data-cid]').length") == 0 and "have a tradition on record" in await J(T + "(document.querySelector('#cs-trnote'))"))
+    await pg.click("[data-act=cs-clear]"); await pg.wait_for_timeout(500); await pg.fill("#cs-q", "48187"); await pg.click("[data-act=cs-go]"); await pg.wait_for_timeout(900); await pg.click("#cs-list [data-cid]:nth-child(3)"); await pg.wait_for_timeout(1800)
+    check(name, "Dec 25 late: a center's page has Follow, Share this page and QR code", await J("[...document.querySelectorAll('#c-acts button')].map(b=>b.innerText.trim())") in (["Follow", "Share this page", "QR code"], ["Primary · settings", "Share this page", "QR code"]))
+    await pg.click("#c-qr"); await pg.wait_for_timeout(1800); check(name, "Dec 25 late: the QR code is drawn in the preview too", await J("!!document.querySelector('#cf-qrimg svg path')") and "#center-EL-" in await J("document.querySelector('#cf-qrlink').innerText")); await J("(d=>d&&d.remove())(document.querySelector('#cf-qrsheet'))")
+    if await J("document.querySelector('#cf-btn').innerText.trim()") == "Follow":
+        await pg.click("#cf-btn"); await pg.wait_for_timeout(700); await pg.click("#cf-save"); await pg.wait_for_timeout(900); check(name, "Dec 25 late: following works without a server", await J("document.querySelector('#cf-btn').innerText.trim()") == "Following")
+    await go("#folders", 1200); o = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim())"); check(name, "Dec 25 late: Folders has three tabs", o == ["My Life", "Bookmarks", "My Folders"], o); await pg.screenshot(path=f"shots/p_folders3_{name}.png")
+    await go("#profile", 1500); k = await J("[...document.querySelectorAll('#view h2, #view .kick')].map(e=>e.innerText.trim().toUpperCase())"); check(name, "Dec 25 late: the Profile: no streaks card, the clock under the location, Share Entrusted last", "MY STREAKS AND PRAYER BEADS" not in k and k.index("CLOCK") == k.index("LOCATION AND PRAYER") + 1 and k[-1] == "SHARE ENTRUSTED", k)
+    for h in ("streaks", "coach", "reminders"):
+        await go("#" + h, 1500); check(name, f"Dec 25 late: #{h} ends with feedback and a share button", "Was this helpful?" in await J(V) and await J("!!document.querySelector('#view [data-act=share]')"))
     check(name, "no page errors", not errs, str(errs)); await ctx.close()
 async def main():
     os.makedirs("shots", exist_ok=True)

@@ -79,7 +79,7 @@ function viewWho(id) {
   const near = t.kind === "channel" ? (t.who || []).map(c => folChip(c)).filter(Boolean) : FOL.chan.filter(c => c.follow !== false && (c.who || []).includes(t.id)).map(c => folChip(c.id));
   const sc = on ? on.scope || "both" : "both", dl = on ? on.delivery || "inapp" : "inapp";
   return `<article class="card fcol" id="who-head" style="gap:10px"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg(folIcon(t.kind), 14)} ${k[0]}${t.kind === "channel" && t.plat ? " · " + esc(t.plat) : ""}${t.pray ? " · Reciter" : ""}</p>
-    <h2 style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(t.name)}</h2>
+    <h2 style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(t.name)}</h2>${typeof folAdminCount === "function" ? folAdminCount(t.id) : ""}
     ${t.role ? `<p>${esc(t.role)}</p>` : ""}${t.topics ? `<p class="muted small">${esc(t.topics)}</p>` : ""}
     <button class="btn${on ? " sec" : ""}" id="who-follow" data-act="fol-toggle" data-id="${esc(t.id)}" aria-pressed="${!!on}">${on ? svg("check", 16, 2.4) + " Following" : svg("plus", 16, 2.2) + " Follow"}</button>
     ${on ? `<div class="fcol" id="who-set" style="gap:8px"><div class="fcol" style="gap:6px"><span class="fl">Tell me about their</span><div class="chips" role="radiogroup">${[["both", "Talks and prayers"], ["talks", "Talks"], ["prayers", "Prayers"]].map(([v, lab]) => `<button class="chip${sc === v ? " gold" : ""}" data-act="fol-scope" data-id="${esc(t.id)}" data-v="${v}" aria-pressed="${sc === v}">${lab}</button>`).join("")}</div></div>

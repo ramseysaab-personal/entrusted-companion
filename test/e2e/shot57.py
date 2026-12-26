@@ -232,7 +232,7 @@ async def run(b, name, vp):
     await pg.goto("about:blank"); await pg.wait_for_timeout(400); api(user, "PUT", "/api/docs/profile/me", {"data": pr})
     api(user, "PUT", "/api/docs/entries/fe1", {"data": {"id": "fe1", "created": now - 5000, "text": "Is AI a real risk? Everybody has been talking about it.", "title": "Is AI a real risk?", "kind": "ask", "status": "ready", "ack": "ok", "folder": "fa1", "filedAt": now, "saved": True, "thread": []}})
     api(user, "PUT", "/api/docs/entries/fe2", {"data": {"id": "fe2", "created": now - 9000, "text": "A thought to come back to.", "title": "Come back to this", "kind": "journal", "status": "ready", "ack": "ok", "saved": True, "thread": []}})
-    await reload("folders")
+    await reload("folders-mine")
     check(name, "F the folder is named Saved for Later (not in folder)", "Saved for Later (not in folder)" in await J(T + "(document.querySelector('section[aria-label=\\\"My Folders\\\"]'))"))
     cnt = await J("(a=>a&&a.querySelector('.fl-c').innerText)(document.querySelector('a.fl-row[href=\"#folder-saved\"]'))")
     check(name, "F its count leaves out what is already in a folder", cnt == "7", cnt)
@@ -340,7 +340,7 @@ async def run(b, name, vp):
     await pg.evaluate("document.querySelector('#home-share button').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(300); await shot("homeshare")
     await tap("#home-share button", 800); check(name, "N and it opens the share sheet", await J("!!document.querySelector('#share-sheet')")); await J("(x=>x&&x.remove())(document.querySelector('#share-sheet'))")
     # the folder's shorter name
-    await go("#folders", 1100)
+    await go("#folders-mine", 1100)
     o = await J("(()=>{const w=document.createTreeWalker(document.querySelector('#view'),NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.nodeValue.includes('Saved for Later (not in folder)')){const r=document.createRange();r.selectNodeContents(n);return {lines:new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size,t:n.nodeValue.trim()};}}return null;})()")
     check(name, "N the folder is named Saved for Later (not in folder) and stays on one line", bool(o) and o["lines"] == 1 and "not in a folder yet" not in await J(V), o); await shot("folders2")
     # ---- P. Dec 23, evening: Suggested now, small rows for continue watching, ten at a time with an order, one-line subtitles, the Entrusted tabs

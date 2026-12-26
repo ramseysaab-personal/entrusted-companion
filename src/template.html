@@ -308,6 +308,10 @@ mark{background:color-mix(in srgb,var(--gold) 25%,transparent);color:inherit;bor
 .fcol{display:flex;flex-direction:column;gap:10px}
 .seg{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--ol50);border:1px solid var(--line)}
 .seg a{flex:1;text-align:center;padding:10px 8px;border-radius:12px;text-decoration:none;font-weight:600;font-size:14px;color:var(--muted)}
+.clogo{flex:none;width:56px;height:56px;border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line,#DDE2CF);display:block}.clogo.in{width:100%;height:100%;border:0;border-radius:0}.clogo .tthi{width:100%;height:100%;object-fit:contain;display:block}
+.chip.soc{display:inline-flex;align-items:center;gap:5px}
+.tth.epth.cth{width:52px;min-width:52px;height:52px;aspect-ratio:auto;border-radius:12px}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sbox{background:var(--ol50);border-radius:14px;padding:12px 8px;text-align:center}
 .seg a[aria-current]{background:var(--surf);color:var(--ol800);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .arn{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;color:var(--ink);font-size:22px;line-height:1.4}
 .arv{font-family:"Amiri Quran","Amiri","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif;font-size:28px;line-height:2.1;color:var(--ink);text-align:right;direction:rtl}
@@ -806,7 +810,7 @@ function topHTML(title, back) {
   const prev = trail[trail.length - 1]; if (prev && prev !== route()) back = "#" + prev; /* go back to where you came from */
   const left = back ? `<a class="ib back" href="${back}" aria-label="Back">${svg("back", 22)}</a>` : `<img src="${LOGO}" alt="Entrusted">`;
   const on = re => (re.test(route()) ? ' aria-current="page"' : "");
-  return `${left}<h1${String(title).length > 9 ? ' class="long"' : ""}>${esc(title)}</h1><a class="ib fill" href="#chat" aria-label="Home">${svg("home", 25)}</a><a class="ib" href="#folders" aria-label="Folders"${on(/^folders?(-|$)/)}>${svg("folder")}</a><a class="ib${typeof commUnread === "function" && commUnread() ? " dot" : ""}" href="#community" aria-label="Community"${on(/^(community(-\w+)?|lg-.+)$/)}>${svg("people", 23)}</a><a class="ib" href="#search" aria-label="Search"${on(/^(search|appendix(-\w+)?|glossary|ap-.+|center-.+)$/)}>${svg("search")}</a><a class="ib av" href="#profile" aria-label="Profile">${esc(initials)}</a>`;
+  return `${left}<h1${String(title).length > 9 ? ' class="long"' : ""}>${esc(title)}</h1><a class="ib fill" href="#chat" aria-label="Home">${svg("home", 25)}</a><a class="ib" href="#folders" aria-label="Folders"${on(/^folders?(-|$)/)}>${svg("folder")}</a><a class="ib${typeof commUnread === "function" && commUnread() ? " dot" : ""}" href="#community" aria-label="Community"${on(/^(community(-\w+)?|lg-.+|charity|events(-my)?|event-.+|occasions|occasion-.+|group-.+|centers|center-.+)$/)}>${svg("people", 23)}</a><a class="ib" href="#search" aria-label="Search"${on(/^(search|appendix(-\w+)?|glossary|ap-.+)$/)}>${svg("search")}</a><a class="ib av" href="#profile" aria-label="Profile">${esc(initials)}</a>`;
 }
 function route() { const h = (location.hash || "#chat").slice(1).replace(/~x[\d:.a-z]*$/, ""); return h || "chat"; } /* a "~x3:159.analysis" tail named the Scholar Review panel (removed Dec 21 2026); old links still open their page */
 let lastRoute = "";
@@ -902,7 +906,7 @@ function page(r) {
   if (r === "truths-listen") return ["Seven Truths", "#truths", "Entrusted", viewTruthsListen()];
   if (r === "reminders") return ["Profile", "#chat", "", viewReminders()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
-  if (r === "folders") return ["Folders", "#chat", "", viewFolders()];
+  if (r === "folders" || r === "folders-marks" || r === "folders-mine") return ["Folders", "#chat", "", viewFolders(r)];
   if (r === "community" || r === "charity" || /^community-(center|news|find|give)$/.test(r)) return ["Community", "#chat", "", viewCommunity()];
   if (r === "events" && typeof viewEvents === "function") return ["Community", "#chat", "", viewEvents()];
   if (r === "events-my" && typeof viewMyEvents === "function") return ["Community", "#chat", "", viewMyEvents()];
@@ -915,6 +919,8 @@ function page(r) {
   if (r.startsWith("group-edit-") && typeof viewGroupForm === "function") return ["Edit the group", "#group-" + r.slice(11), "", viewGroupForm(r.slice(11))];
   if (r.startsWith("group-") && typeof viewGroup === "function") return ["Group", "#community", "", viewGroup(r.slice(6))];
   if (r === "center-edit" && typeof viewCenterEdit === "function") return ["Edit the page", "#community", "", viewCenterEdit()];
+  if (r === "center-admin" && typeof viewCenterAdmin === "function") return ["Followers and numbers", "#community", "", viewCenterAdmin()];
+  if (r === "centers" && typeof viewCenters === "function") return ["Community", "#community", "", viewCenters()];
   if (r === "quranid") return ["Quran.com", "#profile", "", viewQuranId()];
   if (r.startsWith("pl-") && typeof viewListenItem === "function") { const x = listenItem(r.slice(3)); return [x ? x.short : "Prayers", "#remember", "Prayers", viewListenItem(r.slice(3))]; }
   if (r.startsWith("pg-") && typeof viewGuided === "function") { const g = GUIDED.find(y => y.id === r.slice(3)); return [g ? "Guided" : "Prayers", "#remember", "Prayers", viewGuided(r.slice(3))]; }
@@ -923,7 +929,7 @@ function page(r) {
   if (r.startsWith("folder-")) return [fName(r.slice(7)), "#folders", "", viewFolder(r.slice(7))];
   if (r === "glossary" || r === "appendix" || r.startsWith("appendix-")) return ["Appendix", "#search", "", viewAppendix(r === "glossary" ? "glossary" : r.slice(9))];
   if (r.startsWith("ap-")) { const p = apGet(r.slice(3)); return [p ? AP_ONE[p.sec] : "Appendix", "#appendix" + (p ? "-" + p.sec : ""), "", viewApPage(r.slice(3))]; }
-  if (r.startsWith("center-")) return ["Religious center", "#search", "", viewCenter(r.slice(7))];
+  if (r.startsWith("center-")) return ["Religious center", "#centers", "", viewCenter(r.slice(7))];
   if (r.startsWith("lg-")) return ["Giving", "#community", "", viewCampaign(r.slice(3))];
   if (r === "profile") return ["Profile", "#chat", "", viewProfile()];
   if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Entrusted", viewTruth(+r.slice(6))];

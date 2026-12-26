@@ -66,6 +66,7 @@ function profileCards(part) {
   const rest = `<a class="card pcard" href="#place"><span class="sp"><span class="kick">Location and prayer</span>
     <span class="pl">${loc && loc.lat != null ? esc(placeName(loc) || "Your current location") : "Add your location"}</span>
     <span class="muted small">${n ? `Next: ${esc(n.label)} ${esc(ptime(loc, n.at))}` : "For prayer times, the Qibla, and your local time of day"}</span></span>${svg("chev", 18)}</a>
+  ${typeof clockCard === "function" ? clockCard() : "" /* Dec 25 2026 (late): "Move the clock setting just under the location setting" */}
   <a class="card pcard" href="#community"><span class="sp"><span class="kick">My primary ${typeof cFull === "function" ? esc(cFull()) : "religious center"}</span>
     <span class="pl">${S.profile.center && S.profile.center.name ? esc(S.profile.center.name) : "Choose your primary " + (typeof cFull === "function" ? esc(cFull()) : "religious center")}</span>
     <span class="muted small">${S.profile.center && S.profile.center.address ? esc(S.profile.center.address) : "Its directions, programs and events, in Community"}</span></span>${svg("chev", 18)}</a>

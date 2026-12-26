@@ -16,7 +16,7 @@ var cRe = () => { if (cOn() || /^center-/.test(route())) render(); };
 var cWho = () => { const p = persona(); return { loc: cLoc(), faith: (FAITHS.find(f => f[0] === p.faith) || [])[1] || "", branch: p.branch && p.branch !== p.faith ? p.branch : "" }; };
 function placeChips(c) {
   const tel = String(c.phone || "").replace(/[^\d+]/g, "");
-  return `<a class="chip" href="${esc(cMapLink([c.name, c.address].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">${svg("pin", 13)} Directions</a>${c.website ? `<a class="chip" href="${esc(c.website)}" target="_blank" rel="noopener">Website</a>` : ""}${tel ? `<a class="chip" href="tel:${esc(tel)}">Call</a>` : ""}${c.email ? `<a class="chip" href="mailto:${esc(c.email)}">Email</a>` : ""}${c.events ? `<a class="chip" href="${esc(c.events)}" target="_blank" rel="noopener">Events calendar</a>` : ""}${c.donate ? `<a class="chip gold" href="${esc(c.donate)}" target="_blank" rel="noopener" aria-label="Donate: opens the donation page in a new tab">${svg("heart", 13)} Donate</a>` : ""}`;
+  return `<a class="chip" href="${esc(cMapLink([c.name, c.address].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">${svg("pin", 13)} Directions</a>${c.website ? `<a class="chip" href="${esc(c.website)}" target="_blank" rel="noopener">Website</a>` : ""}${typeof socChips === "function" ? socChips(c) : ""}${tel ? `<a class="chip" href="tel:${esc(tel)}">Call</a>` : ""}${c.email ? `<a class="chip" href="mailto:${esc(c.email)}">Email</a>` : ""}${c.events ? `<a class="chip" href="${esc(c.events)}" target="_blank" rel="noopener">Events calendar</a>` : ""}${c.donate ? `<a class="chip gold" href="${esc(c.donate)}" target="_blank" rel="noopener" aria-label="Donate: opens the donation page in a new tab">${svg("heart", 13)} Donate</a>` : ""}`;
 }
 
 /* ---------- what was found about a place ---------- */
@@ -66,11 +66,13 @@ function viewCenter(id) {
   if (!CENTERS) return `<p class="muted dots">Opening the directory</p>`;
   const c = centerById(id); if (!c) return `<p class="empty">This place isn’t in the directory anymore.</p><a class="btn sec" href="#search">Back to Search</a>`;
   const pl = centerPlace(c), mine = cIsMine(pl), far = cFar(c), w = cWord();
-  return `<section class="card fcol" style="gap:12px"><div><p class="kick">${esc([c.kind || "Religious center", far].filter(Boolean).join(" · "))}</p>
+  const meta = typeof cMeta === "function" ? cMeta(pl) : {};
+  return `<section class="card fcol" id="c-head" style="gap:12px"><div class="row" style="gap:12px;align-items:center">${typeof cLogo === "function" ? cLogo(pl) : ""}<div class="sp" style="min-width:0"><p class="kick">${esc([c.kind || "Religious center", meta.tr ? CF_TR[meta.tr] : "", far].filter(Boolean).join(" · "))}</p>
       <h2 class="serif" style="font-size:26px;line-height:1.2;font-weight:500;color:var(--ink);margin-top:4px">${esc(c.name)}</h2>
-      ${c.alt ? `<p class="muted small" style="margin-top:2px">Also listed as ${esc(c.alt)}</p>` : ""}<p class="muted small" style="margin-top:2px">${esc([pl.address, c.cc && c.cc !== "US" ? c.cc : ""].filter(Boolean).join(", "))}</p></div>
+      ${c.alt ? `<p class="muted small" style="margin-top:2px">Also listed as ${esc(c.alt)}</p>` : ""}<p class="muted small" style="margin-top:2px">${esc([pl.address, c.cc && c.cc !== "US" ? c.cc : ""].filter(Boolean).join(", "))}</p>${meta.leader ? `<p class="muted small" id="c-leader" style="margin-top:2px">${esc(meta.leader)}</p>` : ""}</div></div>
     <div class="chips">${placeChips(pl)}</div>
     ${typeof cxTop === "function" ? cxTop(pl) : ""}
+    ${typeof cfActs === "function" ? cfActs(pl, mine) + cfTradBar(pl) : ""}
     ${centerInfoBox(mine ? { ...pl, info: S.profile.center.info } : pl, mine)}
     <button class="btn" data-act="center-ask" data-id="${esc(c.id)}">${svg("chat", 16)} Ask a question about it</button>
     ${mine ? `<p class="soft small" style="display:flex;align-items:center;gap:8px">${svg("check", 16, 2.2)} This is your primary ${esc(w)}. It is at the top of <a class="vref" href="#community">Community</a>.</p>` : `<button class="btn sec" data-act="center-mine" data-id="${esc(c.id)}">${svg("people", 16)} Make this my primary ${esc(w)}</button>`}

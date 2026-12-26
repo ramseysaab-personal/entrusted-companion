@@ -23,8 +23,24 @@ const img = v => (/^[a-f0-9-]{36}$/.test(String(v || "")) ? String(v) : "");
 export function cleanPage(b) {
   b = b || {}; const so = {}; for (const k of SOCIALS) { const u = url((b.socials || {})[k]); if (u) so[k] = u; }
   const msg = m => { m = m || {}; const o = { title: line(m.title, 120), body: paras(m.body, 2, 900), link: url(m.link), label: line(m.label, 40), img: img(m.img), by: line(m.by, 80) }; return o.title || o.body || o.link ? o : null; };
-  return { live: url(b.live), socials: so, imam: msg(b.imam), msg: msg(b.msg) };
+  /* Dec 25 2026 (late): what a center says of itself: its tradition (never guessed for it), its logo, who leads it */
+  return { live: url(b.live), socials: so, imam: msg(b.imam), msg: msg(b.msg), tradition: TRADS.includes(b.tradition) ? b.tradition : "", logo: img(b.logo), leader: line(b.leader, 80) };
 }
+export const TRADS = ["sunni", "shia", "other"];
+/* Following a center (Dec 25 2026, late). A member may follow many; one may be their primary. What the center's admins may see of a follower
+   is the follower's choice: `named` (their name in the list) and `email_ok` (their address in the export). Counts include everyone. */
+export function cleanFollows(list) {
+  const out = [], seenK = new Set();
+  for (const f of Array.isArray(list) ? list.slice(0, 200) : []) {
+    const c = (f && f.center) || {}, id = /^[\w.:-]{1,60}$/.test(String(c.id || "")) ? String(c.id) : ""; if (!id || seenK.has(id)) continue; seenK.add(id);
+    out.push({ id, name: line(c.name, 140), address: line(c.address, 200), primary: !!f.primary, notify: f.notify !== false && f.notify !== 0, email_ok: !!f.email_ok, named: !!f.named });
+  }
+  let p = false; for (const f of out) { if (f.primary && p) f.primary = false; if (f.primary) p = true; } /* one primary at most */
+  return out;
+}
+/* what a center's admins are shown of one follower */
+export function followerOut(r) { return { name: r.named ? (line(r.name, 80) || "A member") : "", primary: !!r.is_primary, since: r.created_at, email_ok: !!r.email_ok && !!r.named }; }
+export function csvCell(v) { const s = String(v == null ? "" : v).replace(/\r?\n/g, " "); const t = /^[=+\-@\t]/.test(s) ? "'" + s : s; /* a cell that begins like a formula is made plain text for the spreadsheet that opens it */ return /[",]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
 export function cleanGroup(b) {
   b = b || {}; const c = b.contact || {};
   return { name: line(b.name, 100), img: img(b.img), age: pick(b.age, AGES), gender: GENDERS.includes(b.gender) ? b.gender : "Both", topics: line(b.topics, 200), desc: paras(b.desc, 4, 700), when: line(b.when, 160),

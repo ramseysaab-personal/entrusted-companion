@@ -123,7 +123,7 @@ async def run(b, name, vp):
     await pg.go_back(); await pg.wait_for_timeout(1200); check(name, "7 Back returns to the page the reference was on", await J("location.hash") == "#truth-1")
 
     # ---- 9. Folders ----
-    await go("#folders", 1500); t = await J(V)
+    await go("#folders-marks", 1500); t = await J(V)   # Dec 25 (late): the Bookmarks tab of Folders
     check(name, "9 the group is Listening, Reading, Reflections, Questions and Bookmarks (Listening was added on Dec 22)", "LISTENING, READING, REFLECTIONS, QUESTIONS AND BOOKMARKS" in t.upper())
     names = await J("[...document.querySelectorAll('section[aria-label^=Listening] .fl-n')].map(x=>x.innerText.trim())"); check(name, "9 Diseases of the Heart is a standard folder, right under Virtues", names[:5] == ["Qur’an", "Talks, Podcasts, Links, Other Content", "Entrusted Book", "Virtues", "Diseases of the Heart"], str(names))
     href = await J("[...document.querySelectorAll('section[aria-label^=Listening] a.fl-row')].map(a=>a.getAttribute('href'))"); check(name, "9 the Qur'an folder opens My Qur'an", href[0] == "#quran-my" and href[4] == "#folder-diseases", str(href)); await shot("folders", full=True)

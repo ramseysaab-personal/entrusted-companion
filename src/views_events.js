@@ -13,7 +13,7 @@ var EV_AGES = ["Kids 4-11", "Teens 12-18", "Young Adult 18-30", "Adults 18+", "S
 var EV_SOCIAL = [["youtube", "YouTube"], ["instagram", "Instagram"], ["facebook", "Facebook"], ["whatsapp", "WhatsApp"], ["linkedin", "LinkedIn"], ["x", "X"], ["discord", "Discord"], ["tiktok", "TikTok"], ["telegram", "Telegram"], ["website", "Website"]];
 var comCur = r => (/^community(-|$)/.test(r) ? "community" : r);
 var comSeg = r => seg([["community", ({ muslim: "Mosque", christian: "Church", jewish: "Synagogue" })[cFaith()] || "My center"], ["events", "Events"], ["charity", "Charity"], ["events-my", "My Events"]], comCur(r), "s4");
-var evOn = () => /^(community|events|charity|event-|occasion|group-|center-)/.test(route());
+var evOn = () => /^(community|events|charity|event-|occasion|group-|center-|centers$)/.test(route());
 var cxParams = c => "id=" + encodeURIComponent(c.id || "") + "&name=" + encodeURIComponent(c.name || "") + "&address=" + encodeURIComponent(c.address || "");
 var cxRef = c => ({ id: c.id || "", name: c.name || "", address: c.address || "" });
 async function evLoad(force) {
@@ -25,7 +25,7 @@ async function evLoad(force) {
 async function cxLoad(c, force) {
   const P = window.APP_PLATFORM, k = cKey(c); if (!c || !c.name) return; if (!P || !P.api) { CXS[k] = CXS[k] || { key: "", can: false, page: null, groups: [], at: 1 }; return; }
   const st = CXS[k]; if (st && (st.busy || (!force && Date.now() - st.at < 60000))) return; CXS[k] = { ...(st || { key: "", can: false, page: null, groups: [] }), busy: 1 };
-  try { const j = await P.api("GET", "/api/community/page?" + cxParams(c)); CXS[k] = { key: j.key, can: !!j.can, page: j.page || null, groups: j.groups || [], at: Date.now() }; } catch (e) { CXS[k] = { ...(st || { key: "", can: false, page: null, groups: [] }), at: Date.now() }; }
+  try { const j = await P.api("GET", "/api/community/page?" + cxParams(c)); CXS[k] = { key: j.key, can: !!j.can, page: j.page || null, groups: j.groups || [], followers: j.followers, primary: j.primary, at: Date.now() }; } catch (e) { CXS[k] = { ...(st || { key: "", can: false, page: null, groups: [] }), at: Date.now() }; }
   if (evOn()) render();
 }
 var cxOf = c => (c && c.name && CXS[cKey(c)]) || null;
@@ -71,7 +71,7 @@ var evView = () => (S.profile && S.profile.evview === "grid" ? "grid" : "list");
 function evListHtml(list, id, o) { return list.length ? (evView() === "grid" && !(o && o.rows) ? `<div class="tgrid" id="${id}" data-view="grid">${list.map(evCard).join("")}</div>` : `<div class="fcol" id="${id}" data-view="list" style="gap:8px">${list.map(e => evRow(e, o)).join("")}</div>`) : ""; }
 /* ---------- the filter ---------- */
 function evApply(list) { const f = EVS.f, h = fold(EVS.q || "").trim(), city = fold(f.city || "").trim();
-  return list.filter(e => (!f.kind || (f.kind === "virtual") === !!e.virtual) && (!f.host || (f.host === "mine") === evMineHost(e)) && (!f.aud || (e.aud || []).includes(f.aud)) && (!f.cat || (e.cats || []).includes(f.cat))
+  return list.filter(e => (!f.kind || (f.kind === "virtual") === !!e.virtual) && (!f.host || (f.host === "follow" ? (typeof cfKeys === "function" && cfKeys().has(e.center_key)) : (f.host === "mine") === evMineHost(e))) && (!f.aud || (e.aud || []).includes(f.aud)) && (!f.cat || (e.cats || []).includes(f.cat))
     && (!f.dist || e.virtual || (m => (m != null ? m <= 30 : false))(evMiles(e))) && (!city || fold([e.place && e.place.city, e.place && e.place.zip, e.place && e.place.region].join(" ")).includes(city))
     && (!h || fold([e.name, e.desc, e.speakers, e.center_name, e.group_name, (e.cats || []).join(" "), e.place && e.place.name, e.place && e.place.city].join(" ")).includes(h))); }
 function evFilterBar(all) {
@@ -81,7 +81,7 @@ function evFilterBar(all) {
     <span class="row" role="group" aria-label="How the events are shown" style="gap:4px;flex:none"><button class="ib sm" data-act="ev-view" data-v="grid" aria-pressed="${evView() === "grid"}" aria-label="Show pictures"${evView() === "grid" ? on : ""}>${svg("grid", 18)}</button><button class="ib sm" data-act="ev-view" data-v="list" aria-pressed="${evView() === "list"}" aria-label="Show a list"${evView() === "list" ? on : ""}>${svg("rows", 18)}</button></span></div>
   ${EVS.open ? `<section class="card tfp fcol" id="ev-filter" style="gap:12px" aria-label="Filter the events">
     ${grp("Kind", "kind", [["", "Any"], ["person", "In person"], ["virtual", "Virtual"]])}
-    ${grp("Hosted by", "host", [["", "Anyone"], ["mine", myCenter() ? "My " + cWord() : "My " + cWord() + " (choose one first)"], ["other", "Others"]])}
+    ${grp("Hosted by", "host", [["", "Anyone"], ["mine", myCenter() ? "My " + cWord() : "My " + cWord() + " (choose one first)"], ["follow", "Centers I follow"], ["other", "Others"]])}
     ${auds.length ? grp("Audience", "aud", [["", "Any"]].concat(auds.map(a => [a, a]))) : ""}
     ${grp("Distance", "dist", [["", "Any"], ["30", "Within 30 miles"]])}
     <div class="fcol" style="gap:6px"><label class="fl" for="ev-city">City or ZIP</label><input id="ev-city" class="fi" value="${esc(f.city || "")}" placeholder="Dearborn, or 48126" autocomplete="off"></div>
@@ -95,7 +95,7 @@ function viewEvents() {
   if (!EVS.list) { evLoad(); } const P = window.APP_PLATFORM, all = (EVS.list || []).filter(e => e.state === "published" && !e.hidden || e.can), up = all.filter(evUpcoming).sort((a, b) => +new Date(a.at) - +new Date(b.at)), past = all.filter(e => !evUpcoming(e)).sort((a, b) => +new Date(b.at) - +new Date(a.at));
   const rec = up.filter(e => e.spot || evMineHost(e)).sort((a, b) => (!!b.spot - !!a.spot) || +new Date(a.at) - +new Date(b.at)).slice(0, 3), seenIds = ((S.profile && S.profile.evseen) || []), last = seenIds.map(x => evById(x.id)).find(Boolean);
   const shown = evApply(EVS.past ? past : up);
-  return `${comSeg("events")}
+  return `${comSeg("events")}${typeof cfNewCard === "function" ? cfNewCard() : ""}
   ${rec.length ? `<section class="card fcol" id="ev-rec" style="gap:8px"><p class="kick">Recommended events</p><p class="muted small" style="margin:-2px 0 2px">${myCenter() ? "Coming up at " + esc(myCenter().name) + ", and what the Entrusted team put forward." : "What the Entrusted team put forward."}</p>${rec.map(e => evRow(e)).join("")}</section>` : ""}
   ${last ? `<section class="card fcol" id="ev-last" style="gap:8px"><p class="kick">Last viewed event</p>${evRow(last, { plain: 1 })}</section>` : ""}
   ${typeof occSummary === "function" ? occSummary() : ""}
@@ -127,7 +127,7 @@ function viewMyEvents() {
 function evRsvpBar(e) { const b = (s, l) => `<button class="btn ${e.my === s ? "" : "sec"} sp evb" data-act="ev-rsvp" data-id="${esc(e.id)}" data-s="${s}" aria-pressed="${e.my === s}">${e.my === s ? "✓ " : ""}${l}</button>`;
   return `<div class="fcol" id="ev-rsvp" style="gap:8px"><p class="kick" style="color:var(--ol800)">Will you go?</p><div class="row" style="gap:8px">${b("going", "Going")}${b("maybe", "Maybe")}${b("no", "Not going")}</div>
     <div class="row" style="gap:8px"><button class="btn sec sp evb" data-act="ev-cal" data-id="${esc(e.id)}">${svg("days", 16)} Add to calendar</button><button class="btn sec sp evb" data-act="share" data-r="event-${esc(e.id)}">${svg("share", 16)} Share</button></div>
-    <p class="muted small" style="margin:0">Your answer is yours. The host sees how many are coming, never who.</p></div>`; }
+    <p class="muted small" id="ev-rsvp-note" style="margin:0">Going or Maybe tells the hosts you are coming: they see your name, so they can plan for you. Other members do not.</p></div>`; }
 function viewEvent(id) {
   if (!EVS.list) { evLoad(); return `<p class="muted dots">Opening</p>`; } const e = evById(id); if (!e) return `<p class="empty">This event isn’t here. It may have been removed, or it is not published.</p><a class="btn sec" href="#events">All events</a>`;
   if (typeof CAL !== "undefined" && !CAL && e.occ) calLoad();
@@ -150,7 +150,7 @@ function viewEvent(id) {
 function evCalSheet(e, welcome) {
   const ics = "data:text/calendar;charset=utf-8," + encodeURIComponent(evIcs(e));
   sheet("ev-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">${welcome ? "You’re going. See you there." : "Add it to your calendar"}</h2>${closeX("ev-sheet")}</div>
-    <p class="muted" style="margin:0">${esc(e.name)} · ${esc(evWhen(e))}</p>${welcome ? `<p style="margin:0">Would you like it on your calendar?</p>` : ""}
+    <p class="muted" style="margin:0">${esc(e.name)} · ${esc(evWhen(e))}</p>${welcome ? `<p style="margin:0">Would you like it on your calendar?</p><p class="muted small" id="ev-named" style="margin:0">The hosts see your name among those coming. Tap Going again on the event to take it back.</p>` : ""}
     <a class="btn" id="ev-gcal" href="${esc(evGcal(e))}" target="_blank" rel="noopener">${svg("days", 16)} Google Calendar</a>
     <a class="btn sec" id="ev-ics" href="${ics}" download="${esc(e.name.replace(/[^\w ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40) || "event")}.ics">${svg("days", 16)} iPhone or another calendar</a>
     <button class="btn sec" data-act="share" data-r="event-${esc(e.id)}">${svg("share", 16)} Share it with someone</button>
@@ -215,9 +215,8 @@ async function evFormSave() {
 var ytId = u => { const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(String(u || "")); return m ? m[1] : ""; };
 function cxTop(c) {
   const x = cxOf(c); if (!x) { cxLoad(c); return ""; } const p = x.page || {}, so = p.socials || {}, id = ytId(p.live), key = "cx:" + cKey(c);
-  if (!p.live && !Object.keys(so).length) return "";
-  return `<div class="fcol" id="cx-top" style="gap:8px">${p.live ? (id && typeof vidButton === "function" ? (VID.key === key ? vidPlayer(key, id, 0, c.name + " · live stream") : vidButton(key, id, 0, c.name + " · live stream", "Watch the live stream", { cls: "btn sec" })) : `<a class="btn sec" id="cx-live" href="${esc(p.live)}" target="_blank" rel="noopener">${svg("tv", 16)} Watch the live stream at ${esc(cHost(p.live))} ↗</a>`) : ""}
-    ${Object.keys(so).length ? `<div class="chips" id="cx-social" aria-label="Social media">${EV_SOCIAL.filter(([k]) => so[k]).map(([k, l]) => `<a class="chip" href="${esc(so[k])}" target="_blank" rel="noopener" data-k="${k}">${esc(l)}</a>`).join("")}</div>` : ""}</div>`;
+  if (!p.live) return ""; /* Dec 25 2026 (late): the social links sit beside Website now (socChips in views_cfollow.js) */
+  return `<div class="fcol" id="cx-top" style="gap:8px">${p.live ? (id && typeof vidButton === "function" ? (VID.key === key ? vidPlayer(key, id, 0, c.name + " · live stream") : vidButton(key, id, 0, c.name + " · live stream", "Watch the live stream", { cls: "btn sec" })) : `<a class="btn sec" id="cx-live" href="${esc(p.live)}" target="_blank" rel="noopener">${svg("tv", 16)} Watch the live stream at ${esc(cHost(p.live))} ↗</a>`) : ""}</div>`;
 }
 function cxMsg(m, idn, kick) { if (!m) return ""; return `<section class="card fcol" id="${idn}" style="gap:8px"><p class="kick">${kick}</p>${m.img ? `<div class="evhero">${pubImg(m.img, m.title)}</div>` : ""}${m.title ? `<p style="color:var(--ink);font-weight:600;font-size:19px">${esc(m.title)}</p>` : ""}${String(m.body || "").split(/\n\n+/).filter(Boolean).map(t => `<p>${esc(t)}</p>`).join("")}${m.by ? `<p class="muted small">${esc(m.by)}</p>` : ""}${m.link ? `<a class="btn sec" href="${esc(m.link)}" target="_blank" rel="noopener">${esc(m.label || "Open " + cHost(m.link))} ↗</a>` : ""}</section>`; }
 function grpRow(g) { return `<a class="chrow eprow tsm" href="#group-${esc(g.id)}" data-grp="${esc(g.id)}" style="text-decoration:none"><span class="tth epth">${g.img ? pubImg(g.img, "", "tthi") : `<span class="ttile">${svg("people", 22, 1.6)}</span>`}</span><span class="sp" style="min-width:0"><span class="cht">${esc(g.name)}${g.hidden ? " · hidden" : ""}</span><span class="chm">${esc([(g.age || []).join(", "), EV_GENDER[g.gender] !== "Everyone" ? EV_GENDER[g.gender] : ""].filter(Boolean).join(" · ") || "Everyone")}</span><span class="chm">${esc(g.when || g.topics || "")}</span></span>${svg("chev", 18)}</a>`; }
@@ -239,7 +238,7 @@ function cxRelated(c) {
 }
 function cxBody(c, mine) {
   const x = cxOf(c); if (!x) { cxLoad(c); return ""; } if (!EVS.list) evLoad(); const p = x.page || {};
-  return `${x.can ? `<section class="soft fcol" id="cx-admin" style="gap:8px"><p class="kick" style="color:var(--ol800)">You manage this ${esc(cWord())}’s page</p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#center-edit" data-act="cx-edit">${svg("edit", 13)} Edit the page</a><a class="mini" href="#group-add" data-act="cx-addgrp">${svg("plus", 13, 2.2)} Add a group</a><a class="mini" href="#event-add" data-act="cx-addev">${svg("plus", 13, 2.2)} Add an event</a></div>${c.id ? `<p class="muted small" style="margin:0">Center ID for the knowledge base: <b>${esc(c.id)}</b></p>` : ""}</section>` : ""}
+  return `${x.can ? `<section class="soft fcol" id="cx-admin" style="gap:8px"><p class="kick" style="color:var(--ol800)">You manage this ${esc(cWord())}’s page</p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#center-edit" data-act="cx-edit">${svg("edit", 13)} Edit the page</a><a class="mini" href="#group-add" data-act="cx-addgrp">${svg("plus", 13, 2.2)} Add a group</a><a class="mini" href="#event-add" data-act="cx-addev">${svg("plus", 13, 2.2)} Add an event</a><a class="mini" href="#center-admin" id="cx-stats" data-act="cx-stats">${svg("pulse", 13)} Followers and numbers</a></div>${typeof cfAdminLine === "function" ? cfAdminLine(c, x) : ""}${c.id ? `<p class="muted small" style="margin:0">Center ID for the knowledge base: <b>${esc(c.id)}</b></p>` : ""}</section>` : ""}
   ${cxMsg(p.imam, "cx-imam", "Message from the Imam or the board")}
   <section class="card fcol csec" id="cx-groups" style="gap:8px"><div class="row" style="align-items:center"><p class="kick sp">Groups and clubs</p>${x.can ? `<a class="ladd" href="#group-add" data-act="cx-addgrp">${svg("plus", 16, 2.2)} Add a group</a>` : ""}</div>${x.groups.length ? x.groups.map(grpRow).join("") : `<p class="muted small">${window.APP_PLATFORM ? "No groups are listed for " + esc(c.name) + " yet." + (x.can ? "" : " Its admins can add them here.") : "Groups are kept in the published app, not in this preview."}</p>`}</section>
   ${cxMsg(p.msg, "cx-msg", "Message from the " + cWord())}
@@ -252,7 +251,10 @@ function viewCenterEdit() {
   if (!EVS.cform || EVS.cform.k !== cKey(c)) EVS.cform = { k: cKey(c), p: JSON.parse(JSON.stringify({ live: "", socials: {}, imam: {}, msg: {}, ...(x.page || {}) })) }; const p = EVS.cform.p; p.imam = p.imam || {}; p.msg = p.msg || {}; p.socials = p.socials || {};
   const inp = (idn, lab, val, ph) => `<div class="fcol" style="gap:4px"><label class="fl" for="${idn}">${lab}</label><input id="${idn}" class="fi" value="${esc(val || "")}" placeholder="${esc(ph || "")}" autocomplete="off"></div>`;
   return `<form class="fcol" id="cx-form" style="gap:14px" onsubmit="return false"><section class="card fcol" style="gap:12px"><p class="kick">The page of ${esc(c.name)}</p><p class="muted small" style="margin:0">What you write here is shown to every member who opens this ${esc(cWord())}.</p>
-    ${inp("cxf-live", "Live stream (a YouTube or Facebook link)", p.live, "https://youtube.com/@yourmosque/live")}</section>
+    ${inp("cxf-live", "Live stream (a YouTube or Facebook link)", p.live, "https://youtube.com/@yourmosque/live")}
+    <div class="fcol" style="gap:4px"><label class="fl" for="cxf-trad">Tradition (members can filter the directory by it; leave it unstated if you prefer)</label><select id="cxf-trad" class="fi">${[["", "Not stated"], ["sunni", "Sunni"], ["shia", "Shia"], ["other", "Other"]].map(([k, l]) => `<option value="${k}"${(p.tradition || "") === k ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+    ${inp("cxf-leader", "Imam or leader (a name members can search by)", p.leader, "Imam’s name")}
+    <div class="fcol" style="gap:6px"><span class="fl">Logo</span><div class="row" style="align-items:center;gap:10px">${p.logo ? `<span class="clogo">${pubImg(p.logo, "", "tthi")}</span><button type="button" class="mini" data-act="cxf-logo-x">Remove</button>` : ""}<button type="button" class="mini" data-act="cxf-logo">${svg("image", 14)} ${p.logo ? "Choose another logo" : "Add the logo"}</button><input type="file" id="cxf-logofile" accept="image/*" hidden></div></div></section>
   <section class="card fcol" style="gap:10px"><p class="kick">Social media and links</p>${EV_SOCIAL.map(([k, l]) => inp("cxf-so-" + k, l, p.socials[k], k === "whatsapp" ? "A WhatsApp channel or group link" : "https://")).join("")}</section>
   <section class="card fcol" style="gap:10px"><p class="kick">Message from the Imam or the board</p><p class="muted small" style="margin:0">A welcome, news, plans, help needed. Two paragraphs at most. Leave it empty and nothing is shown.</p>
     ${inp("cxf-im-title", "Heading", p.imam.title, "Welcome")}<div class="fcol" style="gap:4px"><label class="fl" for="cxf-im-body">Message</label><textarea id="cxf-im-body" class="fi" rows="5">${esc(p.imam.body || "")}</textarea></div>${inp("cxf-im-by", "From", p.imam.by, "Imam’s name, or the board")}${inp("cxf-im-link", "A link (optional)", p.imam.link, "https://")}
@@ -260,7 +262,7 @@ function viewCenterEdit() {
   <section class="card fcol" style="gap:10px"><p class="kick">Message from the ${esc(cWord())}, with a link</p>${inp("cxf-ms-title", "Heading", p.msg.title, "Ramadan schedule")}<div class="fcol" style="gap:4px"><label class="fl" for="cxf-ms-body">Message</label><textarea id="cxf-ms-body" class="fi" rows="3">${esc(p.msg.body || "")}</textarea></div>${inp("cxf-ms-link", "The link", p.msg.link, "https://")}${inp("cxf-ms-label", "What the button says", p.msg.label, "See the schedule")}</section>
   <section class="card fcol" style="gap:10px">${EVS.msg ? `<p class="small" role="alert" style="color:#8a2b1f;margin:0">${esc(EVS.msg)}</p>` : ""}<div class="row" style="gap:8px"><a class="btn sec sp" href="#community" data-act="cx-back">Cancel</a><button class="btn sp" type="button" data-act="cxf-save">Save the page</button></div></section></form>`;
 }
-function cxFormRead() { const F = EVS.cform; if (!F || !$("#cx-form")) return; const p = F.p, v = idn => (document.getElementById(idn) || {}).value || ""; p.live = v("cxf-live"); for (const [k] of EV_SOCIAL) p.socials[k] = v("cxf-so-" + k);
+function cxFormRead() { const F = EVS.cform; if (!F || !$("#cx-form")) return; const p = F.p, v = idn => (document.getElementById(idn) || {}).value || ""; p.live = v("cxf-live"); p.tradition = v("cxf-trad"); p.leader = v("cxf-leader"); for (const [k] of EV_SOCIAL) p.socials[k] = v("cxf-so-" + k);
   p.imam = { ...p.imam, title: v("cxf-im-title"), body: v("cxf-im-body"), by: v("cxf-im-by"), link: v("cxf-im-link") }; p.msg = { ...p.msg, title: v("cxf-ms-title"), body: v("cxf-ms-body"), link: v("cxf-ms-link"), label: v("cxf-ms-label") }; }
 var cxBackHash = c => (c && c.id && !cIsMine(c) ? "#center-" + c.id : "#community");
 /* ---------- a group or club ---------- */
@@ -304,7 +306,7 @@ function evForOcc(id) { const up = (EVS.list || []).filter(e => e.occ === id && 
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='ev-'],[data-act^='evf-'],[data-act^='cx-'],[data-act^='cxf-'],[data-act^='gf-'],[data-act^='grp-'],[data-act=occ-addev]"); if (!b) return; const a = b.dataset.act, P = window.APP_PLATFORM;
   /* links that carry something to the form they open */
-  if (a === "cx-addev" || a === "cx-edit" || a === "cx-addgrp") { const c = EVS.pageC || myCenter(); EVS.editC = c; EVS.cform = null; EVS.gform = null; EVS.form = null; EVS.msg = ""; if (a === "cx-addev") EVS.from = { center: c }; return; }
+  if (a === "cx-addev" || a === "cx-edit" || a === "cx-addgrp" || a === "cx-stats") { const c = EVS.pageC || myCenter(); EVS.editC = c; EVS.cform = null; EVS.gform = null; EVS.form = null; EVS.msg = ""; if (a === "cx-addev") EVS.from = { center: c }; return; }
   if (a === "grp-addev") { const st = EVS.grp[b.dataset.id]; EVS.form = null; EVS.msg = ""; EVS.from = { group_id: b.dataset.id, center: st && st.g ? { name: st.g.center_name, id: /^kb:/.test(st.g.center_key) ? st.g.center_key.slice(3) : "" } : null }; if (EVS.from.center && !EVS.from.center.id) EVS.from.center = null; return; }
   if (a === "occ-addev") { EVS.form = null; EVS.msg = ""; EVS.from = { occ: b.dataset.id }; return; }
   if (a === "cx-back") { ev.preventDefault(); location.hash = cxBackHash(EVS.editC || myCenter()); return; }
@@ -317,7 +319,7 @@ document.addEventListener("click", async ev => {
   else if (a === "cx-past") { EVS.cxPast = +b.dataset.v ? 1 : 0; render(); }
   else if (a === "cx-cat") { EVS.cxCat = EVS.cxCat === b.dataset.k ? "" : b.dataset.k; render(); }
   else if (a === "ev-rsvp") { const e = evById(b.dataset.id); if (!e || !P) return; const s = e.my === b.dataset.s ? "" : b.dataset.s, was = e.my; e.my = s; render();
-    try { await P.api("POST", "/api/community/events/" + encodeURIComponent(e.id) + "/rsvp", { status: s }); if (s === "going") evCalSheet(e, true); else toast(s === "maybe" ? "Kept in My Events as a maybe." : s === "no" ? "Noted." : "Cleared."); } catch (er) { e.my = was; toast("That couldn’t be saved."); render(); } }
+    try { await P.api("POST", "/api/community/events/" + encodeURIComponent(e.id) + "/rsvp", { status: s, named: true }); if (s === "going") evCalSheet(e, true); else toast(s === "maybe" ? "Kept in My Events as a maybe." : s === "no" ? "Noted." : "Cleared."); } catch (er) { e.my = was; toast("That couldn’t be saved."); render(); } }
   else if (a === "ev-cal") { const e = evById(b.dataset.id); if (e) evCalSheet(e, false); }
   else if (a === "ev-ask") { const e = evById(b.dataset.id); if (!e || !P) return; try { const j = await P.api("PUT", "/api/community/events/" + encodeURIComponent(e.id), { ask: !!+b.dataset.v }); toast(j.state === "asked" ? "Asked to publish. The Entrusted team will review it." : j.state === "published" ? "Published for everyone." : "The request was taken back."); await evLoad(true); } catch (er) { toast((er && er.message) || "That couldn’t be saved."); } }
   else if (a === "ev-del") { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to remove it"; return; } try { await P.api("DELETE", "/api/community/events/" + encodeURIComponent(b.dataset.id)); toast("Removed."); await evLoad(true); location.hash = "#events-my"; } catch (er) { toast("That couldn’t be removed."); } }
@@ -327,9 +329,11 @@ document.addEventListener("click", async ev => {
   else if (a === "evf-img" || a === "cxf-img" || a === "gf-img") { const f = document.getElementById(a === "evf-img" ? "evf-file" : a === "cxf-img" ? "cxf-file" : "gf-file"); if (f) f.click(); }
   else if (a === "evf-img-x") { evFormRead(); EVS.form.data.img = ""; render(); }
   else if (a === "cxf-img-x") { cxFormRead(); EVS.cform.p.imam.img = ""; render(); }
+  else if (a === "cxf-logo") { const f = document.getElementById("cxf-logofile"); if (f) f.click(); }
+  else if (a === "cxf-logo-x") { cxFormRead(); EVS.cform.p.logo = ""; render(); }
   else if (a === "gf-img-x") { grpFormRead(); EVS.gform.d.img = ""; render(); }
   else if (a === "evf-save") evFormSave();
-  else if (a === "cxf-save") { cxFormRead(); const c = EVS.editC || myCenter(); EVS.msg = ""; try { await P.api("PUT", "/api/community/page", { ...cxRef(c), page: EVS.cform.p }); EVS.cform = null; await cxLoad(c, true); toast("The page is saved."); location.hash = cxBackHash(c); } catch (er) { EVS.msg = (er && er.message) || "It couldn’t be saved."; render(); } }
+  else if (a === "cxf-save") { cxFormRead(); const c = EVS.editC || myCenter(); EVS.msg = ""; try { await P.api("PUT", "/api/community/page", { ...cxRef(c), page: EVS.cform.p }); EVS.cform = null; await cxLoad(c, true); if (typeof cfMetaLoad === "function") cfMetaLoad(true); toast("The page is saved."); location.hash = cxBackHash(c); } catch (er) { EVS.msg = (er && er.message) || "It couldn’t be saved."; render(); } }
   else if (a === "gf-age") { grpFormRead(); const d = EVS.gform.d, v = b.dataset.k; d.age = (d.age || []).includes(v) ? d.age.filter(x => x !== v) : (d.age || []).concat([v]); render(); }
   else if (a === "gf-gender") { grpFormRead(); EVS.gform.d.gender = b.dataset.k; render(); }
   else if (a === "gf-save") { grpFormRead(); const F = EVS.gform; EVS.msg = ""; if (!F.d.name.trim()) { EVS.msg = "Give the group a name."; render(); return; }
@@ -339,6 +343,7 @@ document.addEventListener("click", async ev => {
 document.addEventListener("change", async ev => { const t = ev.target; if (!t) return;
   if (t.id === "ev-city") { EVS.f.city = t.value.trim(); render(); }
   else if (t.id === "evf-mine") { evFormRead(); render(); }
+  else if (t.id === "cxf-logofile") { const file = t.files && t.files[0]; if (!file) return; cxFormRead(); try { EVS.cform.p.logo = await pubUpload(file); } catch (e) { toast((e && e.message) || "That picture couldn’t be added."); } render(); }
   else if (t.id === "evf-file" || t.id === "cxf-file" || t.id === "gf-file") { const file = t.files && t.files[0]; if (!file) return; if (t.id === "evf-file") evFormRead(); else if (t.id === "cxf-file") cxFormRead(); else grpFormRead();
     try { const id = await pubUpload(file); if (t.id === "evf-file") EVS.form.data.img = id; else if (t.id === "cxf-file") EVS.cform.p.imam.img = id; else EVS.gform.d.img = id; } catch (e) { toast((e && e.message) || "That picture couldn’t be added."); } render(); } });
 document.addEventListener("submit", ev => { const f = ev.target; if (!f || f.id !== "ev-search") return; ev.preventDefault(); EVS.q = ($("#ev-q").value || "").trim(); render(); });
@@ -359,4 +364,4 @@ ctxFor = function (r) {
   if (/^occasion-EV\d{4}$/.test(r) && typeof CAL !== "undefined" && CAL) { const o = occGet(r.slice(9)); if (o) return { kind: "occasion", label: `Occasion · ${o.t}`, text: [o.hij, clip(o.what, 300), clip(o.why, 300)].filter(Boolean).join(" "), prompts: [o.ref ? o.ref + " " : `What ${o.t} asks of me: `, `A question about ${o.t}: `] }; }
   return _ctxFor1(r);
 };
-document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-act=pr-center]"); if (!b) return; ev.preventDefault(); PR.center = PR.center ? 0 : 1; render(); });
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-act=pr-center]"); if (!b) return; ev.preventDefault(); const v = +b.dataset.v === 2 ? 2 : 1; PR.center = PR.center === v ? 0 : v; render(); });

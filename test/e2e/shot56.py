@@ -235,7 +235,8 @@ async def run(b, name, vp):
     await go("#day-1", 1500); want = [l["id"] for l in LEC if l["day"] == 1]; got = await J("[...document.querySelectorAll('#day-talks .tmini')].map(d=>d.dataset.lec)")
     check(name, "H a day of the book lists the talks the sheet's Book day column sets beside it", got == want and "L041" in want and "L005" in want, got); await shot("day_talks")
     check(name, "H every Book day in the sheet is a day of the book", all(re.match(r"^(Day (\d|10))?$", r.get("Book day", "")) for r in SHEET.values()))
-    await go("#folders", 1000); names = await J("[...document.querySelectorAll('#view .fls')].map(s=>[...s.querySelectorAll('.t, .fn, a')].map(a=>a.innerText.split('\\n')[0].trim()).filter(Boolean))"); flat = " | ".join(x for g in names for x in g)
+    NM = "[...document.querySelectorAll('#view .fls')].map(s=>[...s.querySelectorAll('.t, .fn, a')].map(a=>a.innerText.split('\\n')[0].trim()).filter(Boolean))"
+    await go("#folders-marks", 1000); names = await J(NM); await go("#folders", 1000); names = await J(NM) + names; flat = " | ".join(x for g in names for x in g)   # Dec 25 (late): two tabs of Folders
     check(name, "H Folders has My Playlists in My Life, before the streaks and My Pins", "My Giving and Charity" in flat and flat.index("My Giving and Charity") < flat.index("My Playlists") < flat.index("My Streaks and Prayer Beads") < flat.index("My Pins"), flat[:400])
     check(name, "H and the talks folder reads Talks, Podcasts, Links, Other Content", "Talks, Podcasts, Links, Other Content" in flat and "Talks, Lectures, Podcasts" not in flat)
     await tap("#view a[href='#playlists']", 900); check(name, "H My Playlists opens a page of its own", await J("location.hash") == "#playlists" and await J("document.querySelector('#top h1').innerText.trim()") == "My Playlists")

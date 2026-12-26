@@ -110,6 +110,17 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - **Writing to the sheet.** On December 19 the Sheets connector could read the master but refused every change ("Permission denied for document"), and could not open files made with the Drive connector. What worked: build an .xlsx here, upload it with Drive `create_file` (`disableConversionToGoogleType: true`), then in Chrome open the master, File → Import → paste the file's link → **Insert new sheet(s)** (never "Replace spreadsheet"), copy and paste values only where an existing tab changes, delete the helper tabs, and read everything back with the Sheets connector to compare.
 - Check: `test/e2e/shot50.py` (57 checks on the preview: phone, desktop and a reader whose profile includes the Bible).
 
+## December 25 (late): find and follow religious centers, a center's page by link and QR code, a center's numbers
+
+The rules are in `CLAUDE.md` ("Hard rules", Dec 25 late). Where each piece lives:
+
+- **The finder** (`src/views_cfollow.js`, `viewCenters`, `#centers`). The box at the top of the Mosque tab opens it. A keyword is matched against a center's name, other listed names, city, region and leader; a US zip code is looked up in `public/data/zips.txt` and the nearest centers are listed; another country's postal code uses the centers that carry it. Sunni and Shia filter on what is on record.
+- **What is on record about a center** comes from the master sheet's tab **Religious Centers** (`python3 src/build_center_profiles.py` → `public/data/center_profiles.json`) and, laid over it, from the center's own page (`app_center_pages`: `tradition`, `logo`, `leader`, `socials`, `live`). `GET /api/community/meta` gives the finder what centers stated in the app.
+- **Following** (`profile.cfollow`, `profile.cprim`; server `app_center_follows`, `PUT /api/community/follows` with the member's whole list). The follow sheet holds three switches: new events, show my name to its admins, let it email me.
+- **A center's page** (`#center-<id>`) is shareable and has a QR code (`cfQr`; `public/vendor/qrcode.js`, MIT). The QR code holds the app's own address for that page.
+- **A center's numbers** (`#center-admin`, `GET /api/community/stats`, `GET /api/community/stats/export`): followers, primary, who asked to hear of events, page visits (`app_center_visits`), each event's views (`app_event_views`) and who is coming, and the email list as a CSV. Only that center's admins and the Entrusted admins can open them.
+- **Social icons**: plain icons of the app's own. To use a company's official logo, put its SVG at `public/social/whatsapp.svg` (or `facebook`, `instagram`, `youtube`, `x`, `tiktok`, `telegram`, `linkedin`, `discord`) and run `python3 src/build.py`.
+
 ## December 25: Community in four tabs, Practices, sources, Lives of Faith, hadith side by side, likes
 
 One combined push. The rules are in `CLAUDE.md` ("Hard rules", Dec 25) with Ramsey's words; this is where each piece lives.

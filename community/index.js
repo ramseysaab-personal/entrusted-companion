@@ -4,12 +4,13 @@
      app_center_pages    what a center's admins wrote for it: live stream, social links, the message from the Imam or the board, a message with a link
      app_groups          a center's groups and clubs
      app_events          events: a center's, a group's, or a member's own (private → asked → published; an admin can hide or spotlight)
-     app_event_rsvp      Going, Maybe or Not going, one row per member and event. Only its owner sees it; organizers see counts, never names.
+     app_event_rsvp      Going, Maybe or Not going, one row per member and event. Organizers see counts; a center's admins also see the names of
+                         those who answered after Dec 25 2026 (late), when the page began to say so (`named`).
      app_pub_images      pictures of things meant to be seen by others (an event's flyer, a group's picture). Not a journal picture: those stay
                          in app_photos, private to their owner. The form says so before a picture is chosen.
    A center is known by the same key the master list of places uses (centerKey in server.js). */
 import crypto from "node:crypto";
-import { CATS, cleanPage, cleanGroup, cleanEvent, eventProblem, instant, canCenter, canEvent, nextState, seen, line, cleanPractice } from "./core.js";
+import { CATS, cleanPage, cleanGroup, cleanEvent, eventProblem, instant, canCenter, canEvent, nextState, seen, line, cleanPractice, cleanFollows, followerOut, csvCell } from "./core.js";
 
 export async function mountCommunity({ app, admin, q, requireUser, isAdmin, centerKey }) {
   await q(`CREATE TABLE IF NOT EXISTS app_center_admins (center_key text NOT NULL, center_name text NOT NULL DEFAULT '', user_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, added_by text, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (center_key, user_id))`);
@@ -22,6 +23,14 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   await q(`CREATE TABLE IF NOT EXISTS app_event_rsvp (event_id text NOT NULL REFERENCES app_events(id) ON DELETE CASCADE, user_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, status text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (event_id, user_id))`);
   await q(`CREATE TABLE IF NOT EXISTS app_pub_images (id text PRIMARY KEY, owner_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, bytes bytea NOT NULL, size integer NOT NULL DEFAULT 0, created_at timestamptz NOT NULL DEFAULT now())`);
 
+  /* Dec 25 2026 (late): who follows which center, how often a center's page and an event are opened */
+  await q(`CREATE TABLE IF NOT EXISTS app_center_follows (user_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, center_key text NOT NULL, center_name text NOT NULL DEFAULT '', is_primary boolean NOT NULL DEFAULT false, notify boolean NOT NULL DEFAULT true, email_ok boolean NOT NULL DEFAULT false, named boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (user_id, center_key))`);
+  await q(`CREATE INDEX IF NOT EXISTS app_center_follows_c ON app_center_follows (center_key)`);
+  await q(`CREATE TABLE IF NOT EXISTS app_center_visits (center_key text NOT NULL, user_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, day date NOT NULL DEFAULT current_date, n integer NOT NULL DEFAULT 1, PRIMARY KEY (center_key, user_id, day))`);
+  await q(`CREATE TABLE IF NOT EXISTS app_event_views (event_id text NOT NULL REFERENCES app_events(id) ON DELETE CASCADE, user_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, day date NOT NULL DEFAULT current_date, n integer NOT NULL DEFAULT 1, PRIMARY KEY (event_id, user_id, day))`);
+
+  /* an answer given before Dec 25 2026 (late) was promised "the host sees how many are coming, never who": only answers given since carry a name */
+  await q(`ALTER TABLE app_event_rsvp ADD COLUMN IF NOT EXISTS named boolean NOT NULL DEFAULT false`);
   const who = req => ({ id: req.user.id, admin: isAdmin(req.user) });
   const mineOf = async id => (await q(`SELECT center_key, center_name FROM app_center_admins WHERE user_id = $1 ORDER BY center_name`, [id])).rows;
   const keyOf = b => (b && /^(kb|h):[\w:.-]{1,80}$/.test(String(b.key || "")) ? String(b.key) : b && (b.id || b.name) ? centerKey(b.id, b.name, b.address) : "");
@@ -30,7 +39,7 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   const cats = async () => { try { const a = JSON.parse(await get("event_cats") || "[]"); return Array.isArray(a) && a.length ? a.map(x => line(x, 40)).filter(Boolean).slice(0, 30) : CATS; } catch (e) { return CATS; } };
   const wrap = fn => async (req, res, next) => { try { await fn(req, res); } catch (e) { next(e); } };
   const groupOut = r => ({ id: r.id, center_key: r.center_key, center_name: r.center_name, hidden: r.hidden, ...r.data });
-  const evOut = (r, u, keys, c) => { const can = canEvent(r, u, keys); return { id: r.id, mine: r.owner_id === u.id, can, state: r.state, hidden: r.hidden, spot: r.spot, center_key: r.center_key, group_id: r.group_id, at: r.starts_at, my: r.my || "", ...(can ? { going: c ? c.going : 0, maybe: c ? c.maybe : 0 } : {}), ...r.data }; };
+  const evOut = (r, u, keys, c) => { const can = canEvent(r, u, keys); return { id: r.id, mine: r.owner_id === u.id, can, state: r.state, hidden: r.hidden, spot: r.spot, center_key: r.center_key, group_id: r.group_id, at: r.starts_at, my: r.my || "", made: r.created_at, ...(can ? { going: c ? c.going : 0, maybe: c ? c.maybe : 0 } : {}), ...r.data }; };
 
   /* ---- who I am to the centers ---- */
   app.get("/api/community/mine", requireUser, wrap(async (req, res) => {
@@ -43,7 +52,55 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
     const keys = (await mineOf(u.id)).map(r => r.center_key), can = canCenter(u, key, keys);
     const page = (await q(`SELECT data, updated_at FROM app_center_pages WHERE center_key = $1`, [key])).rows[0] || null;
     const groups = (await q(`SELECT * FROM app_groups WHERE center_key = $1 AND ($2 OR NOT hidden) ORDER BY data->>'name'`, [key, can])).rows.map(groupOut);
-    res.json({ key, can, page: page ? page.data : null, updated_at: page ? page.updated_at : null, groups });
+    /* how many follow it: for its own admins only (a member is never shown a count) */
+    const fol = can ? (await q(`SELECT count(*)::int AS n, count(*) FILTER (WHERE is_primary)::int AS p FROM app_center_follows WHERE center_key = $1`, [key])).rows[0] : null;
+    res.json({ key, can, page: page ? page.data : null, updated_at: page ? page.updated_at : null, groups, ...(fol ? { followers: fol.n, primary: fol.p } : {}) });
+  }));
+  /* what the centers say of themselves, for the finder: tradition, logo, who leads it. Only centers that stated one of them. */
+  app.get("/api/community/meta", requireUser, wrap(async (req, res) => {
+    const { rows } = await q(`SELECT center_key, data->>'tradition' AS tr, data->>'logo' AS logo, data->>'leader' AS leader FROM app_center_pages WHERE coalesce(data->>'tradition', '') <> '' OR coalesce(data->>'logo', '') <> '' OR coalesce(data->>'leader', '') <> '' LIMIT 5000`);
+    const out = {}; for (const r of rows) out[r.center_key] = { ...(r.tr ? { tr: r.tr } : {}), ...(r.logo ? { logo: r.logo } : {}), ...(r.leader ? { leader: r.leader } : {}) };
+    res.json({ centers: out });
+  }));
+  /* ---- following centers. The member's whole list is sent each time (their profile holds it); rows not in it are removed. ---- */
+  app.put("/api/community/follows", requireUser, wrap(async (req, res) => {
+    const u = who(req), list = cleanFollows((req.body || {}).list), keys = [];
+    for (const f of list) { const key = centerKey(f.id, f.name, f.address); keys.push(key);
+      await q(`INSERT INTO app_center_follows (user_id, center_key, center_name, is_primary, notify, email_ok, named) VALUES ($1, $2, $3, $4, $5, $6, $7)
+        ON CONFLICT (user_id, center_key) DO UPDATE SET center_name = $3, is_primary = $4, notify = $5, email_ok = $6, named = $7, updated_at = now()`, [u.id, key, f.name, f.primary, f.notify, f.email_ok, f.named]); }
+    await q(`DELETE FROM app_center_follows WHERE user_id = $1 AND NOT (center_key = ANY($2))`, [u.id, keys]);
+    res.json({ ok: true, n: keys.length });
+  }));
+  app.post("/api/community/visit", requireUser, wrap(async (req, res) => {
+    const key = keyOf((req.body || {}).center || {}); if (!key) return res.json({ ok: false });
+    await q(`INSERT INTO app_center_visits (center_key, user_id) VALUES ($1, $2) ON CONFLICT (center_key, user_id, day) DO UPDATE SET n = app_center_visits.n + 1`, [key, req.user.id]); res.json({ ok: true });
+  }));
+  /* ---- a center's own numbers, for its admins (and the Entrusted admins): followers, visits, events ---- */
+  const centerStats = async key => {
+    const fol = (await q(`SELECT f.is_primary, f.named, f.email_ok, f.notify, f.created_at, u.name, u.email FROM app_center_follows f JOIN app_users u ON u.id = f.user_id WHERE f.center_key = $1 ORDER BY f.is_primary DESC, f.created_at DESC`, [key])).rows;
+    const vis = (await q(`SELECT coalesce(sum(n), 0)::int AS total, coalesce(sum(n) FILTER (WHERE day > current_date - 30), 0)::int AS d30, count(DISTINCT user_id)::int AS members, count(DISTINCT user_id) FILTER (WHERE day > current_date - 30)::int AS members30 FROM app_center_visits WHERE center_key = $1`, [key])).rows[0];
+    const evs = (await q(`SELECT e.id, e.data->>'name' AS name, e.starts_at, e.state, e.hidden,
+        (SELECT coalesce(sum(n), 0)::int FROM app_event_views v WHERE v.event_id = e.id) AS views, (SELECT count(DISTINCT user_id)::int FROM app_event_views v WHERE v.event_id = e.id) AS viewers
+      FROM app_events e WHERE e.center_key = $1 AND e.state <> 'private' ORDER BY e.starts_at DESC NULLS LAST LIMIT 200`, [key])).rows;
+    const rs = evs.length ? (await q(`SELECT r.event_id, r.status, r.named, u.name FROM app_event_rsvp r JOIN app_users u ON u.id = r.user_id WHERE r.event_id = ANY($1) ORDER BY r.updated_at`, [evs.map(e => e.id)])).rows : [];
+    return { fol, vis, evs, rs };
+  };
+  app.get("/api/community/stats", requireUser, wrap(async (req, res) => {
+    const u = who(req), key = keyOf(req.query); if (!key) return res.status(400).json({ error: "no_center" });
+    if (!canCenter(u, key, (await mineOf(u.id)).map(r => r.center_key))) return res.status(403).json({ error: "not_yours", message: "Only this center’s admins can see its numbers." });
+    const s = await centerStats(key), named = s.fol.filter(f => f.named);
+    res.json({ key, followers: s.fol.length, primary: s.fol.filter(f => f.is_primary).length, notify: s.fol.filter(f => f.notify).length, emails: s.fol.filter(f => f.email_ok && f.named && f.email).length,
+      list: named.map(followerOut), unnamed: s.fol.length - named.length, visits: s.vis,
+      events: s.evs.map(e => { const mine = s.rs.filter(r => r.event_id === e.id), names = st => mine.filter(r => r.status === st).map(r => (r.named ? line(r.name, 80) || "A member" : "A member (answered before names were shown)"));
+        return { id: e.id, name: e.name, at: e.starts_at, state: e.state, hidden: e.hidden, views: e.views, viewers: e.viewers, going: names("going"), maybe: names("maybe"), no: mine.filter(r => r.status === "no").length }; }) });
+  }));
+  /* the followers who agreed to be emailed by this center, as a file its admins can open in a spreadsheet */
+  app.get("/api/community/stats/export", requireUser, wrap(async (req, res) => {
+    const u = who(req), key = keyOf(req.query); if (!key) return res.status(400).json({ error: "no_center" });
+    if (!canCenter(u, key, (await mineOf(u.id)).map(r => r.center_key))) return res.status(403).json({ error: "not_yours" });
+    const s = await centerStats(key), rows = s.fol.filter(f => f.email_ok && f.named && f.email);
+    const csv = ["Name,Email,Primary,Following since"].concat(rows.map(f => [f.name || "", f.email, f.is_primary ? "Yes" : "", new Date(f.created_at).toISOString().slice(0, 10)].map(csvCell).join(","))).join("\r\n") + "\r\n";
+    res.json({ csv, n: rows.length });
   }));
   app.put("/api/community/page", requireUser, wrap(async (req, res) => {
     const u = who(req), b = req.body || {}, key = keyOf(b); if (!key) return res.status(400).json({ error: "no_center" });
@@ -131,8 +188,12 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
     const u = who(req), r = (await q(`SELECT * FROM app_events WHERE id = $1`, [req.params.id])).rows[0]; if (!r || !seen(r, u, (await mineOf(u.id)).map(x => x.center_key))) return res.status(404).json({ error: "gone" });
     const s = String((req.body || {}).status || "");
     if (!["going", "maybe", "no"].includes(s)) await q(`DELETE FROM app_event_rsvp WHERE event_id = $1 AND user_id = $2`, [r.id, u.id]);
-    else await q(`INSERT INTO app_event_rsvp (event_id, user_id, status) VALUES ($1, $2, $3) ON CONFLICT (event_id, user_id) DO UPDATE SET status = $3, updated_at = now()`, [r.id, u.id, s]);
+    else await q(`INSERT INTO app_event_rsvp (event_id, user_id, status, named) VALUES ($1, $2, $3, $4) ON CONFLICT (event_id, user_id) DO UPDATE SET status = $3, named = $4, updated_at = now()`, [r.id, u.id, s, (req.body || {}).named === true]);
     res.json({ ok: true, my: ["going", "maybe", "no"].includes(s) ? s : "" });
+  }));
+  app.post("/api/community/events/:id/view", requireUser, wrap(async (req, res) => {
+    const u = who(req), r = (await q(`SELECT * FROM app_events WHERE id = $1`, [req.params.id])).rows[0]; if (!r || !seen(r, u, (await mineOf(u.id)).map(x => x.center_key))) return res.json({ ok: false });
+    await q(`INSERT INTO app_event_views (event_id, user_id) VALUES ($1, $2) ON CONFLICT (event_id, user_id, day) DO UPDATE SET n = app_event_views.n + 1`, [r.id, u.id]); res.json({ ok: true });
   }));
 
   /* ---- practices members ask to publish (the Practices tab of Prayers). A member's own practice lives on their profile; a copy comes here

@@ -14,3 +14,24 @@ test("a member's event is private until asked and approved; a center's admin and
   assert.equal(nextState("", { user: { id: "a", admin: true }, mine: [], center_key: "", ask: true }), "published"); assert.equal(nextState("published", { user: m, mine: [], center_key: "", ask: undefined }), "published");
 });
 test("who sees an event", () => { assert.equal(seen({ state: "published", hidden: false, owner_id: "o" }, { id: "u" }, []), true); assert.equal(seen({ state: "published", hidden: true, owner_id: "o" }, { id: "u" }, []), false); assert.equal(seen({ state: "asked", owner_id: "o" }, { id: "u" }, []), false); assert.equal(seen({ state: "private", owner_id: "o" }, { id: "o" }, []), true); assert.equal(seen({ state: "asked", owner_id: "o", center_key: "kb:1" }, { id: "u" }, ["kb:1"]), true); });
+
+/* ---- Dec 25 2026 (late): following centers, what their admins may see, the email list ---- */
+import { cleanFollows, followerOut, csvCell, TRADS } from "../../community/core.js";
+test("a center's page keeps a tradition only when it is one of the three, and never invents one", () => {
+  assert.equal(cleanPage({ tradition: "shia" }).tradition, "shia"); assert.equal(cleanPage({ tradition: "Shia" }).tradition, ""); assert.equal(cleanPage({ tradition: "wahhabi" }).tradition, ""); assert.equal(cleanPage({}).tradition, "");
+  assert.deepEqual(TRADS, ["sunni", "shia", "other"]); assert.equal(cleanPage({ leader: "  Imam  A  " }).leader, "Imam A"); assert.equal(cleanPage({ logo: "not-an-id" }).logo, "");
+});
+test("a member's follows: one row per center, one primary at most, name and email off unless given", () => {
+  const l = cleanFollows([{ center: { id: "EL-US-1", name: "One" }, primary: true }, { center: { id: "EL-US-1", name: "Again" } }, { center: { id: "EL-US-2", name: "Two" }, primary: true, named: 1, email_ok: 1, notify: false }, { center: { name: "No id" } }, { center: { id: "bad id!" } }]);
+  assert.equal(l.length, 2); assert.deepEqual(l.map(f => f.primary), [true, false]);
+  assert.deepEqual([l[0].named, l[0].email_ok, l[0].notify], [false, false, true]); assert.deepEqual([l[1].named, l[1].email_ok, l[1].notify], [true, true, false]);
+  assert.equal(cleanFollows(null).length, 0); assert.equal(cleanFollows(Array.from({ length: 300 }, (_, i) => ({ center: { id: "EL-" + i } }))).length, 200);
+});
+test("what a center's admins see of a follower is the follower's choice", () => {
+  assert.deepEqual(followerOut({ named: false, name: "Sam", is_primary: true, email_ok: true, created_at: "x" }), { name: "", primary: true, since: "x", email_ok: false });
+  assert.deepEqual(followerOut({ named: true, name: "Sam", is_primary: false, email_ok: true, created_at: "x" }), { name: "Sam", primary: false, since: "x", email_ok: true });
+  assert.equal(followerOut({ named: true, name: "", created_at: "x" }).name, "A member");
+});
+test("a cell in the email list cannot run as a formula or break the row", () => {
+  assert.equal(csvCell("Sam"), "Sam"); assert.equal(csvCell('Sam, "the" one'), '"Sam, ""the"" one"'); assert.equal(csvCell("=HYPERLINK(1)"), "'=HYPERLINK(1)"); assert.equal(csvCell("+1,2"), '"\'+1,2"'); assert.equal(csvCell("a\nb"), "a b"); assert.equal(csvCell(null), "");
+});
