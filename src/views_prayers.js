@@ -105,15 +105,14 @@ function prChips(items, cats) {
   return `${cats.length > 1 ? `<div class="chips" id="pr-cats" role="group" aria-label="Kinds of prayer"><button class="chip${!PR.cat ? " gold" : ""}" data-act="pr-cat" data-k="" aria-pressed="${!PR.cat}">All</button>${cats.filter(c => items.some(i => i.cat === c)).map(c => `<button class="chip${PR.cat === c ? " gold" : ""}" data-act="pr-cat" data-k="${c}" aria-pressed="${PR.cat === c}">${esc(prCatName(c))}</button>`).join("")}</div>` : ""}
   ${auds.length > 1 ? `<div class="chips" id="pr-auds" role="group" aria-label="Who it is first for"><button class="chip${!PR.aud ? " gold" : ""}" data-act="pr-aud" data-k="" aria-pressed="${!PR.aud}">Everyone’s</button>${auds.map(a => `<button class="chip${PR.aud === a ? " gold" : ""}" data-act="pr-aud" data-k="${a}" aria-pressed="${PR.aud === a}">${esc(prAudName(a))}</button>`).join("")}</div>` : ""}`;
 }
-var prNarrow = items => items.filter(i => (!PR.cat || i.cat === PR.cat) && (!PR.aud || i.aud === PR.aud || i.aud === "all") && (!PR.src || (typeof srcGroup === "function" && srcGroup(i.tr) === PR.src)) && (!PR.center || (PR.center === 2 ? (typeof cfFromFollowed === "function" && (cfFromFollowed(i) || (!!i.l && cfFromFollowed(i.l)))) : prFromCenter(i))));
+var prNarrow = items => items.filter(i => (!PR.cat || i.cat === PR.cat) && (!PR.aud || i.aud === PR.aud || i.aud === "all") && (!PR.src || typeof srcKeep !== "function" || srcKeep(i.tr, PR.src)) && (!PR.center || (PR.center === 2 ? (typeof dvFollowed === "function" && (dvFollowed(i) || (!!i.l && dvFollowed(i.l)))) : prFromCenter(i))));
 var prFromCenter = i => { const c = typeof myCenter === "function" ? myCenter() : null; return !!c && ((i.centers || []).some(id => cxIds(c).includes(id)) || (!!i.l && lecFromCenter(i.l, c))); };
 /* Dec 25: "Add a subcategory filter on the prayers module to make sure the audience know it's not just a supplication, it's Shia." */
+/* Dec 26 2026 (evening): "remove the shared option like we just did for the talks. Any Source. If they choose sunni (it also includes the
+   shared)… From My Center (Islamic Institute in Example attached), All I Follow (Includes Centers, Speakers, Publishers Channels I follow)". */
 function prSrcChips(items) {
-  if (typeof srcGroup !== "function") return ""; const n = { sunni: 0, shia: 0, shared: 0 }; for (const i of items) { const g = srcGroup(i.tr); if (g) n[g]++; }
-  if (!n.sunni && !n.shia) return ""; if (PR.src && !n[PR.src]) PR.src = "";
-  const c = typeof myCenter === "function" ? myCenter() : null;
-  const fol = typeof cfAny === "function" && cfAny();
-  return `${c || fol ? `<div class="chips" id="pr-center" role="group" aria-label="From a ${esc(cWord())}">${c ? `<button class="chip${PR.center === 1 ? " gold" : " out"}" data-act="pr-center" data-v="1" aria-pressed="${PR.center === 1}">${svg("people", 13)} From ${esc(c.name)}</button>` : ""}${fol ? `<button class="chip${PR.center === 2 ? " gold" : " out"}" data-act="pr-center" data-v="2" aria-pressed="${PR.center === 2}">${svg("people", 13)} Centers I follow</button>` : ""}</div>` : ""}<div class="chips" id="pr-src" role="group" aria-label="Where a prayer’s sources come from">${SRC_CHIPS.filter(([k]) => !k || n[k]).map(([k, lab]) => `<button class="chip${(PR.src || "") === k ? " gold" : ""}" data-act="src-pray" data-k="${k}" aria-pressed="${(PR.src || "") === k}">${k ? lab : "Any source"}</button>`).join("")}</div>`;
+  if (typeof srcGroup !== "function") return ""; const c = typeof myCenter === "function" ? myCenter() : null, fol = (typeof dvAny === "function" && dvAny()) || PR.center === 2;
+  return `<div class="chips" id="pr-src" role="group" aria-label="Where a prayer’s sources come from">${SRC_CHIPS.map(([k, lab]) => `<button class="chip${(PR.src || "") === k ? " gold" : ""}" data-act="src-pray" data-k="${k}" aria-pressed="${(PR.src || "") === k}">${k ? lab : "Any source"}</button>`).join("")}</div>${c || fol ? `<div class="chips" id="pr-center" role="group" aria-label="From those I follow">${c ? `<button class="chip${PR.center === 1 ? " gold" : " out"}" data-act="pr-center" data-v="1" aria-pressed="${PR.center === 1}">${svg("people", 13)} From ${esc(c.name)}</button>` : ""}${fol ? `<button class="chip${PR.center === 2 ? " gold" : " out"}" data-act="pr-center" data-v="2" aria-pressed="${PR.center === 2}">${svg("heart", 13)} All I follow</button>` : ""}</div>` : ""}`;
 }
 /* what the team put front and center on a tab (an admin's Spotlight, or the sheet's): small rows, above Suggested now */
 function prSpotCard(rows, id, label) { return rows.length ? `<section class="card fcol" id="${id || "pr-spot"}" style="gap:8px"><p class="kick" style="display:flex;align-items:center;gap:6px">${label ? `<span class="lvb on"><i></i>LIVE</span> ${esc(label)}` : svg("spark", 13) + " Spotlight"}</p>${rows.join("")}</section>` : ""; }
@@ -131,10 +130,9 @@ function viewPrayers(r) {
   if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad(); /* prayers members added, the sheet's word on each entry, the admins' changes */
   if (typeof lecPubLoad === "function") lecPubLoad();
   if (r === "prayers-my") return viewMyPrayers();
-  if (!PR.srcSet && S.profile) { PR.src = S.profile.prsrc || ""; PR.srcSet = 1; }
   if (typeof navBegin === "function") navBegin("prayers"); setTimeout(() => { if (typeof navEnd === "function") navEnd(); }, 0); /* the order shown is kept for the arrows on a prayer's page */
   r = "remember"; const med = false, all = prShown(r), cats = ["surah", "dua", "dhikr", "guided"];
-  const sit = prNarrow(all.filter(i => !i.list && i.cat === "guided")), cards = prNarrow(all.filter(i => !i.list && i.cat !== "guided")), words = !med && (!PR.cat || PR.cat === "dhikr") && (!PR.aud || PR.aud === "muslim");
+  const sit = prNarrow(all.filter(i => !i.list && i.cat === "guided")), cards = prNarrow(all.filter(i => !i.list && i.cat !== "guided")), words = !med && (!PR.cat || PR.cat === "dhikr") && (!PR.aud || PR.aud === "muslim") && !PR.center; /* the words to count are the app's own, from no center or speaker */
   const spot = prSpotCard(all.filter(i => i.spot && !i.off).slice(0, 3).map(it => prSmallRow(it)));
   const plain = prView() === "list", grid = (items, id) => (typeof navAdd === "function" ? navAdd(items.filter(it => !it.word && it.href).map(it => it.href.slice(1))) : "") + (plain ? `<div class="fcol" id="${id}" data-view="list" style="gap:8px">${items.map(it => prSmallRow(it)).join("")}</div>` : `<div class="tgrid" id="${id}">${items.map(prCard).join("")}</div>`);
   const head = med ? "" : `${prayerCard()}\n  ${typeof tasbihCard === "function" ? tasbihCard() : ""}`;
@@ -152,7 +150,7 @@ function viewPrayers(r) {
   ${prAddLink()}
   ${prBox("A surah, a duʿāʾ, a dhikr, a meditation, or a need")}
   ${PR.q ? prResults(PR.q) : `${prViewBar()}${plain && prIsAdmin() ? `<p class="muted small" id="pr-admnote">Admin: switch to pictures to move, hide or spotlight a prayer.</p>` : ""}${prChips(all.filter(i => !i.list || !med), cats)}${prSrcChips(prayItems().filter(it => it.tab === r && !it.off && !it.word && (!it.l || it.pub) && it.acc !== "explicit_only"))}
-  ${listen}${carry}${guided}`}
+  ${PR.center === 2 && !cards.length && !sit.length && typeof dvEmpty === "function" ? dvEmpty("prayers", "pr-center", ` data-v="2"`) : `${listen}${carry}${guided}`}`}
   ${learnSection()}
   <p class="note">These support your daily prayers. They never replace them.</p>`;
 }

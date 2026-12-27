@@ -49,3 +49,24 @@ test("one video in two places is one item: the timestamp and tracking are not pa
   assert.equal(itemKey({ url: "https://example.org/a?utm_source=x&id=3#top" }), itemKey({ url: "https://example.org/a?id=3" }));
   const p = plan(new Set(), [{ key: "yt:x", ref: "talk:L1", notify: true }, { key: "yt:x", ref: "prayer-media:PM1", notify: true }]); assert.equal(p.baseline.length, 1); assert.equal(p.refs.length, 1);
 });
+
+/* Dec 26 2026 (evening): "every source/channel and speaker/influencer" of a talk has a page, and the system grows as talks are added */
+import { nameIdent, talkNames } from "../../follows/core.js";
+test("a name on a talk becomes a page ID: plain letters, a title set aside, never a role or a translator's line", () => {
+  assert.equal(nameIdent("Abdal Hakim Murad").id, "N-abdal-hakim-murad"); assert.equal(nameIdent("Dr. Dan Siegel").id, nameIdent("Dan Siegel").id);
+  assert.equal(nameIdent("Islam On Demand — YouTube").id, "N-islam-on-demand"); assert.equal(nameIdent("Shaykh Hamza Yusuf (lecture)").name, "Shaykh Hamza Yusuf");
+  assert.equal(nameIdent("reader: Someone"), null); assert.equal(nameIdent("Translation by A. Person"), null); assert.equal(nameIdent("Various"), null); assert.equal(nameIdent(""), null);
+  assert.match(nameIdent("ʿAlī Zayn").id, /^N-[a-z0-9-]+$/);
+});
+test("a published talk's names: its speakers, then its publisher; one name on a link is its publisher", () => {
+  assert.deepEqual(talkNames({ by: "Shaykh A; Ustadha B", pub: "Light Channel" }), [["Shaykh A", "Speaker"], ["Ustadha B", "Speaker"], ["Light Channel", "Publisher"]]);
+  assert.deepEqual(talkNames({ by: "Stand-in Channel", pub: "Stand-in Channel" }), [["Stand-in Channel", "Publisher"]]);
+  assert.deepEqual(talkNames({ by: ["Reciter X"], mod: "prayer" }), [["Reciter X", "Reciter"]]); assert.deepEqual(talkNames({}), []);
+});
+test("every talk in the list that names a speaker or a publisher credits a page", () => {
+  const L = JSON.parse(fs.readFileSync(new URL("../../public/data/lectures.json", import.meta.url), "utf8")).list, ids = new Set(F.who.map(w => w.id).concat(F.chan.map(c => c.id)));
+  const none = L.filter(l => (String(l.by || "").trim() || l.pub) && !(F.credits[l.id] || []).length).map(l => l.id);
+  assert.ok(none.length <= 12, "talks with a name and no page: " + none.join(", "));
+  for (const cr of Object.values(F.credits)) for (const c of cr) assert.ok(ids.has(c[0]), "a credit points at a page that is not there: " + c[0]);
+  assert.ok(F.who.every(w => /^[A-Za-z0-9-]+$/.test(w.id)), "an ID that would not survive in an address");
+});

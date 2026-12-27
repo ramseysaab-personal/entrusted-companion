@@ -124,7 +124,8 @@ async def run(b, name, vp):
     o = await J("[...document.querySelectorAll('#s-people [data-who]')].map(a=>a.dataset.who+'|'+a.querySelector('.chm').innerText)"); check(name, "C Search: Yaqeen is found as an organization and as a channel, two things", any(x.startswith("C001|Organization") for x in o) and any(x.startswith("SC001|Channel") for x in o), o)
     await go("#who-C002", 1800); want = [k for k, cs in FOL["credits"].items() if any(c[0] == "C002" for c in cs)]
     o = await J("[document.querySelector('#who-head h2').innerText, document.querySelector('#who-head .kick').innerText.trim().toUpperCase(), document.querySelectorAll('#who-talks [data-lec]').length, document.querySelector('#who-follow').innerText.trim()]")
-    check(name, "C a person's page: the name, the kind, what of theirs is in Entrusted, Follow", o == ["Omar Suleiman", "PERSON", len(want), "Follow"], o)
+    listed = [k for k in want if any(l["id"] == k and l.get("acc", "standard") in ("", "standard") for l in LEC)]   # since Dec 26 every talk that names him credits him; the ones listed by choice are not on the page until the member chooses
+    check(name, "C a person's page: the name, the kind, what of theirs is in Entrusted, Follow", o == ["Omar Suleiman", "PERSON", min(60, len(listed)), "Follow"], [o, len(listed)])
     check(name, "C it says what following is and is not", "does not subscribe you on YouTube" in await J(Q("#who-head")) and "not an endorsement" in await J(Q("#who-head")))
     await tap("#who-follow", 1500); f = api(user, "GET", "/api/follows"); check(name, "C Follow is kept on the server, for talks and prayers, told in the app", [(x["id"], x["state"], x["scope"], x["delivery"]) for x in f["follows"]] == [("C002", "active", "both", "inapp")] and await J("document.querySelector('#who-follow').innerText.trim()") == "Following", f["follows"]); await shot("who"); await wide("a person's page")
     check(name, "C following brings nothing from before it", f["news"] == [] and f["unread"] == 0, f["news"])
@@ -132,9 +133,10 @@ async def run(b, name, vp):
     await go("#who-SC001", 1500); t = await J(V); check(name, "C a channel's page says Channel, and that not everyone named is in every upload", "CHANNEL" in t.upper() and "Not everyone named is in every upload" in t, t[:200])
     await go("#who-C035", 1500); t = await J(Q("#who-talks")); check(name, "C someone with nothing verified here yet has a truthful empty page, and can still be followed", "is in Entrusted yet" in t and await J("!!document.querySelector('#who-follow')"), t)
     await go("#lecture-L010", 1800); o = await J("[...document.querySelectorAll('#l-credits [data-who]')].map(a=>a.dataset.who)"); check(name, "C a talk names everyone credited on it, each a way to their page", o == ["C002", "C001"], o)
-    await go("#lectures", 1500); await tap("#l-fbtn", 800); await pg.select_option("#lf-who", "C002"); await pg.wait_for_timeout(900); await tap("#lf-done", 900)
-    ids = await J("[...document.querySelectorAll('#l-list [data-lec]')].map(a=>a.dataset.lec)"); faith = [l["id"] for l in LEC if l["mod"] == "faith" and l["id"] in want]
-    check(name, "C the Filter can show one speaker's talks only", sorted(set(ids)) == sorted(faith) and len(faith) > 3, [len(set(ids)), len(faith)]); await tap("#l-bar [data-act=tf-clear][data-k=who]", 800)
+    # since the evening of Dec 26 the Filter has no list of people: one speaker's talks are on that speaker's page, and "those I follow" is a Publisher choice
+    await go("#lectures", 1500); await tap("#l-fbtn", 800); check(name, "C the Filter has no list of people; a speaker's talks are on their page", not await J("!!document.querySelector('#lf-who')"))
+    await tap("#lf-pub [data-k=fol]", 900); await tap("#lf-done", 900); ids = await J("[...document.querySelectorAll('#l-list [data-lec]')].map(a=>a.dataset.lec)"); faith = [l["id"] for l in LEC if l["mod"] == "faith" and l["id"] in listed]
+    check(name, "C the Filter's “I follow” shows the talks of the speaker followed above", sorted(set(ids)) == sorted(faith) and len(faith) > 3, [len(set(ids)), len(faith)]); await tap("#l-bar [data-act=tf-clear][data-k=pub]", 800)
     # the notice: a member's talk, credited by an admin and approved, reaches those who follow, once, with every reason
     for t_ in ("C002", "C001"): api(other, "POST", "/api/follows", {"id": t_})
     api(admin, "POST", "/api/follows", {"id": "C002", "delivery": "off"})
@@ -214,7 +216,7 @@ async def run(b, name, vp):
         {"id": "uE59p", "at": 1, "ask": "", "title": "Surah Yusuf for the test", "url": "https://www.youtube.com/watch?v=AbCdEfGhIjK", "vid": "AbCdEfGhIjK", "by": "Omar Hisham Al Arabi", "mod": "prayer", "modSet": True, "pcat": "surah", "aud": "muslim", "why": ""},
         {"id": "uE59a", "at": 2, "ask": "", "title": "Lose It!", "url": "https://apps.apple.com/us/app/lose-it-calorie-counter/id297368629", "mod": "health", "modSet": True, "why": ""}]}})
     await reload("lecture-uE59p"); await pg.wait_for_timeout(800); o = await J("[(document.querySelector('#l-credits')||{innerText:''}).innerText.replace(/\\n+/g,' '), [...document.querySelectorAll('#l-credits [data-who]')].map(a=>a.dataset.who)]")
-    check(name, "E a prayer added from a reciter's channel is recognized: It seems to be recited by, with the way to follow them, and says nobody has checked it", "It seems to be recited by" in o[0] and ("C035" in o[1] or "SC002" in o[1]) and "Nobody has checked it" in o[0], o)
+    check(name, "E a prayer added from a reciter's channel is recognized: It seems to be recited by, with the way to follow them, and says it was matched by the name on the link", "It seems to be recited by" in o[0] and ("C035" in o[1] or "SC002" in o[1]) and "Matched by the name on the link" in o[0], o)
     await go("#lectures-my", 1500); o = await J("(a=>a?a.innerText.replace(/\\n+/g,' / '):'')(document.querySelector('#myl-mine a[href=\"#lecture-uE59a\"]'))"); check(name, "E an app's store link is a talk of the kind App", bool(re.search(r"\bApp\b", o, re.I)), o)
     await go("#lecture-add", 1200); check(name, "E the form has a tick for an app that is not on a store", await J("!!document.querySelector('#lf-app') && !document.querySelector('#lf-app').checked"))
     await pg.fill("#lf-url", QF); await pg.check("#lf-app"); await pg.fill("#lf-title", "Qibla Finder"); await tap("#lec-form button[type=submit]", 6000)

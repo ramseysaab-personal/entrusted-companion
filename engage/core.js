@@ -20,11 +20,12 @@ const img = v => (/^[a-f0-9-]{36}$/.test(String(v || "")) ? String(v) : "");
 const hex = v => (/^#[0-9a-f]{6}$/i.test(String(v || "").trim()) ? String(v).trim().toUpperCase() : "");
 
 /* a profile's key: "c:<directory id>" for a center, "w:<follow id>" for a person, an organization or a channel */
-export const profKey = v => (/^(c:[\w.:-]{1,60}|w:[A-Za-z0-9_-]{1,40})$/.test(String(v || "")) ? String(v) : "");
+export const profKey = v => (/^(c:[\w.:-]{1,60}|w:[A-Za-z0-9_-]{1,80})$/.test(String(v || "")) ? String(v) : "");
 export const isCenterKey = k => /^c:/.test(String(k || ""));
 
 /* What a manager may set on a profile, laid over what was there. An Entrusted admin may also approve the knowledge base's suggested
    picture (kbLogo, kbBanner) and lock the profile; a manager's change never touches those three. */
+export const SOCIAL = ["whatsapp", "facebook", "instagram", "youtube", "x", "tiktok", "telegram", "linkedin"];
 export function cleanBrand(b, prev, who) {
   b = b || {}; prev = prev || {}; const admin = !!(who && who.admin), out = {};
   const keep = (k, v) => { if (v !== "" && v !== false && v != null) out[k] = v; };
@@ -33,6 +34,10 @@ export function cleanBrand(b, prev, who) {
   keep("c1", has("c1") ? hex(b.c1) : hex(prev.c1)); keep("c2", has("c2") ? hex(b.c2) : hex(prev.c2));
   keep("noLogo", has("noLogo") ? !!b.noLogo : !!prev.noLogo); keep("noBanner", has("noBanner") ? !!b.noBanner : !!prev.noBanner);
   keep("vol", has("vol") ? url(b.vol) : url(prev.vol)); keep("volLabel", has("volLabel") ? line(b.volLabel, 40) : line(prev.volLabel, 40));
+  /* what a person, an organization or a channel says of itself once someone manages its page (Dec 26 2026): a few lines about it, its
+     own site, its social links. A center's are on its own page (Edit the page). */
+  keep("about", has("about") ? paras(b.about, 4, 600) : paras(prev.about, 4, 600)); keep("site", has("site") ? url(b.site) : url(prev.site));
+  const so = {}, src = has("so") ? b.so || {} : prev.so || {}; for (const k of SOCIAL) { const v = url(src[k]); if (v) so[k] = v; } if (Object.keys(so).length) out.so = so;
   for (const k of ["kbLogo", "kbBanner", "lock", "kbSeen"]) keep(k, admin && has(k) ? !!b[k] : !!prev[k]); /* kbSeen: an admin looked at the suggested pictures and decided, either way */
   if (out.logo) delete out.noLogo; if (out.banner) delete out.noBanner; /* a new picture ends an earlier "show none" */
   return out;
@@ -59,15 +64,40 @@ export function cleanNotice(n) { n = n || {}; const link = String(n.link || "");
    that is not a real local date and time is dropped, and nothing in it is ever followed as an instruction. */
 const LOCAL = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/;
 const realLocal = s => { if (!LOCAL.test(s || "")) return false; const d = new Date(s + ":00Z"); return !isNaN(d) && d.toISOString().slice(0, 16) === s; };
+const yearBefore = d => { const t = new Date(d + "T00:00:00Z"); return isNaN(t) ? "0000-00-00" : new Date(+t - 366 * 864e5).toISOString().slice(0, 10); };
+/* what a page says in a form made for machines (schema.org Event in a JSON-LD block): name, dates, place, address. Text for the reader
+   to weigh beside the page's words, never trusted over them and never instructions. */
+export function pageEventData(html) {
+  const out = [], walk = o => { if (!o || typeof o !== "object") return; if (Array.isArray(o)) return o.forEach(walk); const t = [].concat(o["@type"] || []).join(" ");
+    if (/Event/.test(t) && o.name) out.push({ name: line(o.name, 140), start: line(o.startDate, 40), end: line(o.endDate, 40), place: line(o.location && (o.location.name || (o.location.address && o.location.address.streetAddress)), 120), url: line(o.url, 300) });
+    for (const k of ["@graph", "itemListElement", "item", "subEvent", "event", "events"]) if (o[k]) walk(o[k]); };
+  for (const m of String(html || "").matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) { try { walk(JSON.parse(m[1])); } catch (e) {} if (out.length >= 40) break; }
+  return out.slice(0, 40);
+}
+/* the events' own pages linked from a listing: same site, one step under the listing's address ("/events/sound-heart" under "/events") */
+export function pageEventLinks(html, base, max = 6) {
+  let b; try { b = new URL(base); } catch (e) { return []; } const root = b.pathname.replace(/\/+$/, ""), out = [];
+  for (const m of String(html || "").matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"']+)["']/gi)) { let u; try { u = new URL(m[1].replace(/&amp;/g, "&"), b); u.hash = ""; } catch (e) { continue; }
+    if (u.host !== b.host || !/^https?:$/.test(u.protocol)) continue; const p = u.pathname.replace(/\/+$/, "");
+    if (!root || !p.startsWith(root + "/") || p.slice(root.length + 1).includes("/") || /\.(png|jpe?g|gif|webp|pdf|ics|css|js)$/i.test(p)) continue;
+    u.hash = ""; const s = u.toString(); if (!out.includes(s)) out.push(s); if (out.length >= max) break; }
+  return out;
+}
 export function scanEvents(raw, { today, cats } = {}) {
   let list = raw; if (typeof raw === "string") { const m = raw.match(/\[[\s\S]*\]|\{[\s\S]*\}/); try { list = JSON.parse(m ? m[0] : raw); } catch (e) { list = []; } }
   if (list && !Array.isArray(list)) list = Array.isArray(list.events) ? list.events : [];
   const out = [], seen = new Set(), from = today || new Date().toISOString().slice(0, 10);
   for (const e of (list || []).slice(0, 60)) {
-    if (!e || typeof e !== "object") continue; const name = line(e.name || e.title, 140), start = String(e.start || "").slice(0, 16), end = String(e.end || "").slice(0, 16);
-    if (!name || !realLocal(start) || start.slice(0, 10) < from) continue; /* no name, no real day and time, or already past */
+    if (!e || typeof e !== "object") continue; const name = line(e.name || e.title, 140), end = String(e.end || "").slice(0, 16); let start = String(e.start || "").trim().slice(0, 16), notime = e.notime === true;
+    /* Dec 26 2026 (mcws.org/events came back empty): a page that gives a day and no time is still an event, kept as "time not listed";
+       and a class or a series the page still lists after its first day is kept as ongoing, when the reader says the page lists it so.
+       Never: a day the page did not give, or an event that is simply over. */
+    if (/^\d{4}-\d\d-\d\d$/.test(start)) { start += "T00:00"; notime = true; }
+    if (!name || !realLocal(start)) continue;
+    const past = start.slice(0, 10) < from, ongoing = e.ongoing === true && (past || from === "0000-00-00");
+    if (past && !(ongoing && start.slice(0, 10) >= yearBefore(from))) continue; /* already over, or begun too long ago to trust */
     const k = name.toLowerCase() + "|" + start; if (seen.has(k)) continue; seen.add(k);
-    out.push({ name, start, end: realLocal(end) && end >= start ? end : "", room: line(e.room, 80), place: line(e.place, 120), speakers: line(e.speakers, 200), desc: paras(e.desc, 3, 500), url: url(e.url),
+    out.push({ name, start, end: !notime && realLocal(end) && end >= start ? end : "", notime, ongoing, sched: line(e.sched || e.schedule, 80), room: line(e.room, 80), place: line(e.place, 120), speakers: line(e.speakers, 200), desc: paras(e.desc, 3, 500), url: url(e.url),
       virtual: e.virtual === true, cats: (Array.isArray(e.cats) ? e.cats : []).map(String).filter((c, i, a) => (cats || []).includes(c) && a.indexOf(c) === i).slice(0, 2) });
     if (out.length >= 40) break;
   }
@@ -81,7 +111,7 @@ const where = d => norm([(d.place && d.place.name) || "", d.room || ""].join(" "
 export function scanDiff(found, existing) {
   const mine = (existing || []).filter(e => e && e.data && e.data.src), used = new Set(), add = [], change = []; let same = 0;
   const byName = n => mine.filter(e => norm(e.data.name) === n && !used.has(e.id));
-  const fields = (f, d) => { const out = []; if (f.start !== d.start) out.push("start"); if ((f.end || "") !== (d.end || "") && f.end) out.push("end"); if (norm(f.speakers) !== norm(d.speakers) && f.speakers) out.push("speakers");
+  const fields = (f, d) => { const out = []; if (f.start !== d.start || !!f.notime !== !!d.notime) out.push("start"); if ((f.end || "") !== (d.end || "") && f.end) out.push("end"); if (norm(f.speakers) !== norm(d.speakers) && f.speakers) out.push("speakers");
     const was = where(d), room = norm(f.room), place = norm(f.place); /* the saved place can read "Center · Hall B": a room is the same when the place already names it */
     if ((room && norm(d.room) !== room && !(" " + was + " ").includes(" " + room + " ")) || (place && !was.includes(place))) out.push("place"); return out; };
   const pageCount = {}; for (const f of found) pageCount[norm(f.name)] = (pageCount[norm(f.name)] || 0) + 1;

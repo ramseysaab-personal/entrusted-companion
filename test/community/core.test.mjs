@@ -16,6 +16,7 @@ test("a member's event is private until asked and approved; a center's admin and
 test("who sees an event", () => { assert.equal(seen({ state: "published", hidden: false, owner_id: "o" }, { id: "u" }, []), true); assert.equal(seen({ state: "published", hidden: true, owner_id: "o" }, { id: "u" }, []), false); assert.equal(seen({ state: "asked", owner_id: "o" }, { id: "u" }, []), false); assert.equal(seen({ state: "private", owner_id: "o" }, { id: "o" }, []), true); assert.equal(seen({ state: "asked", owner_id: "o", center_key: "kb:1" }, { id: "u" }, ["kb:1"]), true); });
 
 /* ---- Dec 25 2026 (late): following centers, what their admins may see, the email list ---- */
+import { cleanPractice } from "../../community/core.js";
 import { cleanFollows, followerOut, csvCell, TRADS } from "../../community/core.js";
 test("a center's page keeps a tradition only when it is one of the three, and never invents one", () => {
   assert.equal(cleanPage({ tradition: "shia" }).tradition, "shia"); assert.equal(cleanPage({ tradition: "Shia" }).tradition, ""); assert.equal(cleanPage({ tradition: "wahhabi" }).tradition, ""); assert.equal(cleanPage({}).tradition, "");
@@ -34,4 +35,9 @@ test("what a center's admins see of a follower is the follower's choice", () => 
 });
 test("a cell in the email list cannot run as a formula or break the row", () => {
   assert.equal(csvCell("Sam"), "Sam"); assert.equal(csvCell('Sam, "the" one'), '"Sam, ""the"" one"'); assert.equal(csvCell("=HYPERLINK(1)"), "'=HYPERLINK(1)"); assert.equal(csvCell("+1,2"), '"\'+1,2"'); assert.equal(csvCell("a\nb"), "a b"); assert.equal(csvCell(null), "");
+});
+
+test("a practice keeps the center a member ties it to, and nothing that is not a center's ID", () => {
+  const p = cleanPractice({ name: "Saturday pantry shift", centers: ["EL-US-6038de187c8", "bad id!", 7], cname: "MCWS" });
+  assert.deepEqual(p.centers, ["EL-US-6038de187c8"]); assert.equal(p.cname, "MCWS"); assert.equal(cleanPractice({ name: "x" }).centers, undefined);
 });

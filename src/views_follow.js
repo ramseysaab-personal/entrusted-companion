@@ -18,12 +18,24 @@ function folLoad() {
 function folMineLoad(force) {
   const P = window.APP_PLATFORM; if (!P || !P.api) return Promise.resolve(); if (!force && Date.now() - FOLS.at < 60e3) return Promise.resolve(); FOLS.at = Date.now();
   return P.api("GET", "/api/follows").then(d => { if (!d) return; const was = JSON.stringify([FOLS.mine, FOLS.unread, FOLS.credits]); FOLS.mine = d.follows || []; FOLS.news = d.news || []; FOLS.unread = d.unread || 0; FOLS.credits = d.credits || {};
+    /* names that came with members' published talks: each has a page from then on */
+    if (JSON.stringify(d.names || []) !== JSON.stringify(FOLS.names || [])) { FOLS.names = d.names || []; if (FOL) FOL._all = null; }
     if (was !== JSON.stringify([FOLS.mine, FOLS.unread, FOLS.credits]) && /^(who-|following$|lectures|lecture-|remember$|prayers-)/.test(route())) render(); }).catch(() => {});
 }
 /* case, accents, punctuation and the Arabic letter variants set aside, for matching only (the same as follows/core.js) */
 var folNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, "").toLowerCase().replace(/[ʿʾ’'`´]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ـ/g, "").replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
 var FOL_KIND = { person: ["Person", "mic"], org: ["Organization", "people"], channel: ["Channel", "tv"] };
-function folAll() { if (!FOL) return []; return (FOL._all = FOL._all || FOL.who.filter(w => w.follow !== false).map(w => ({ ...w, kind: w.type === "org" ? "org" : "person" })).concat(FOL.chan.filter(c => c.follow !== false).map(c => ({ ...c, kind: "channel", aliases: [] })))); }
+function folAll() { if (!FOL) return []; const have = new Set(FOL.who.map(w => w.id));
+  return (FOL._all = FOL._all || FOL.who.concat((FOLS.names || []).filter(g => !have.has(g.id)).map(g => ({ ...g, aliases: [], listed: 1 }))).filter(w => w.follow !== false).map(w => ({ ...w, kind: w.type === "org" ? "org" : "person" })).concat(FOL.chan.filter(c => c.follow !== false).map(c => ({ ...c, kind: "channel", aliases: [] })))); }
+/* a name in a talk's byline, as a way to that person's or publisher's page (Dec 26 2026: "the publisher… and speaker… isn't clickable.
+   Both should be clickable"). The page is the one credited on this talk whose name stands in the text; with none, the text is plain. */
+var FOL_TITLE = /^((dr|sh|shaykh|sheikh|shaikh|ustadh|ustadha|mufti|prof|professor|imam|sayyid|sayed|mawlana|maulana|allamah|mr|mrs|ms)\.?\s+)+/;
+function folLinked(l, text) {
+  if (!FOL || !text) return esc(text || ""); const k = " " + folNorm(text) + " ";
+  const hit = folCredits(l).map(c => folGet(c[0])).filter(Boolean).find(t => [t.name, String(t.name).split(" — ")[0]].concat(t.aliases || []).some(n => { const x = folNorm(n).replace(FOL_TITLE, ""); return x.length > 1 && k.includes(" " + x + " "); }));
+  return hit ? `<a class="byl" href="#who-${esc(hit.id)}" data-who="${esc(hit.id)}">${esc(text)}</a>` : esc(text);
+}
+function folByline(l, extra) { if (!FOL) folLoad(); return [(l.by || []).map(b => folLinked(l, b)).join(", "), extra ? esc(extra) : "", l.pub && !(l.by || []).includes(l.pub) ? folLinked(l, l.pub) : ""].filter(Boolean).join(" · "); }
 var folGet = id => folAll().find(t => t.id === String(id)) || null;
 var folIcon = k => (typeof IC !== "undefined" && IC[FOL_KIND[k][1]] ? FOL_KIND[k][1] : "heart");
 /* every word typed must be found in one of its names: the name shown, the older label, an alias, a handle. Never a fuzzy guess, never two people merged. */
@@ -56,11 +68,12 @@ function folRow(t) { const n = folTalks(t.id).length, on = folOf(t.id);
   return `<a class="chrow" href="#who-${esc(t.id)}" data-who="${esc(t.id)}" style="text-decoration:none"><span class="ldi" style="flex:none">${svg(folIcon(t.kind), 20)}</span><span class="sp" style="min-width:0"><span class="cht">${esc(t.name)}</span><span class="chm">${FOL_KIND[t.kind][0]}${t.pray ? " · Reciter" : ""}${t.kind === "channel" && t.plat ? " · " + esc(t.plat) : ""} · ${n ? n + (n === 1 ? " talk" : " talks") + " in Entrusted" : "nothing in Entrusted yet"}${on ? " · Following" : ""}</span></span>${svg("chev", 18)}</a>`; }
 /* on a talk's page: who is in it, each a way to their page */
 function folTalkCredits(l) {
-  if (!FOL) { folLoad(); return ""; } const cs = folCredits(l).filter(c => folGet(c[0]));
+  if (!FOL) { folLoad(); return ""; } if (window.APP_PLATFORM && APP_PLATFORM.api) folMineLoad(); /* a talk opened by its own link: the names members' talks brought, and who I follow */
+  const cs = folCredits(l).filter(c => folGet(c[0]));
   /* each name with its own Follow button, the way a video's page has Subscribe (Dec 25 2026: "I love the subscribe button when listening to a talk on a source") */
   const row = (id, role) => { const t = folGet(id), on = folOf(id); return `<div class="row lfol" style="align-items:center;gap:10px"><a class="chip" href="#who-${esc(id)}" data-who="${esc(id)}" style="min-width:0">${svg(folIcon(t.kind), 13)} <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.kind === "channel" ? String(t.name).split(" — ")[0] : t.name)}</span>${role ? ` <span class="muted" style="font-weight:400">${esc(role)}</span>` : ""}</a><span class="sp"></span><button class="mini lfolb${on ? "" : " go"}" data-act="fol-quick" data-id="${esc(id)}" aria-pressed="${!!on}" aria-label="${on ? "Following " + esc(t.name) + ". Open their page" : "Follow " + esc(t.name)}">${on ? svg("check", 14, 2.4) + " Following" : svg("plus", 14, 2.2) + " Follow"}</button></div>`; };
   if (cs.length) return `<div class="fcol" id="l-credits" style="gap:6px"><span class="fl">In this talk</span>${cs.map(c => row(c[0], c[1] === "Source channel" ? "channel" : c[1].toLowerCase())).join("")}</div>`;
-  const pr = l.mine ? folPropose(l) : []; return pr.length ? `<div class="fcol" id="l-credits" style="gap:6px"><span class="fl">${l.mod === "prayer" && pr.some(t => t.pray) ? "It seems to be recited by" : "It seems to be from"}</span>${pr.map(t => row(t.id)).join("")}<span class="muted small">Matched by the name on the link. Nobody has checked it.</span></div>` : "";
+  const pr = l.mine ? folPropose(l) : []; return pr.length ? `<div class="fcol" id="l-credits" style="gap:6px"><span class="fl">${l.mod === "prayer" && pr.some(t => t.pray) ? "It seems to be recited by" : "It seems to be from"}</span>${pr.map(t => row(t.id)).join("")}<span class="muted small">Matched by the name on the link.</span></div>` : "";
 }
 /* in the Talks filter: a speaker, an organization or a channel with something in this tab */
 function folFilterSelect(ls, f) {
@@ -80,15 +93,15 @@ function viewWho(id) {
   const sc = on ? on.scope || "both" : "both", dl = on ? on.delivery || "inapp" : "inapp";
   return `<article class="card fcol" id="who-head" style="gap:10px">${typeof brandHead === "function" ? brandHead("w:" + t.id, t.name, t.kind === "person") : ""}<p class="kick" style="display:flex;align-items:center;gap:6px">${svg(folIcon(t.kind), 14)} ${k[0]}${t.kind === "channel" && t.plat ? " · " + esc(t.plat) : ""}${t.pray ? " · Reciter" : ""}</p>
     <h2 style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(t.name)}</h2>${typeof folAdminCount === "function" ? folAdminCount(t.id) : ""}
-    ${t.role ? `<p>${esc(t.role)}</p>` : ""}${t.topics ? `<p class="muted small">${esc(t.topics)}</p>` : ""}
+    ${typeof brandAbout === "function" && (brandOf("w:" + t.id).s || {}).about ? "" : t.role ? `<p>${esc(t.role)}</p>` : ""}${t.topics ? `<p class="muted small">${esc(t.topics)}</p>` : ""}${typeof brandAbout === "function" ? brandAbout("w:" + t.id) : ""}
     <button class="btn${on ? " sec" : ""}" id="who-follow" data-act="fol-toggle" data-id="${esc(t.id)}" aria-pressed="${!!on}">${on ? svg("check", 16, 2.4) + " Following" : svg("plus", 16, 2.2) + " Follow"}</button>${typeof brandTools === "function" ? brandTools("w:" + t.id, t.name) : ""}
     ${on ? `<div class="fcol" id="who-set" style="gap:8px"><div class="fcol" style="gap:6px"><span class="fl">Tell me about their</span><div class="chips" role="radiogroup">${[["both", "Talks and prayers"], ["talks", "Talks"], ["prayers", "Prayers"]].map(([v, lab]) => `<button class="chip${sc === v ? " gold" : ""}" data-act="fol-scope" data-id="${esc(t.id)}" data-v="${v}" aria-pressed="${sc === v}">${lab}</button>`).join("")}</div></div>
       <div class="fcol" style="gap:6px"><span class="fl">New in Entrusted</span><div class="chips" role="radiogroup">${[["inapp", "Tell me in the app"], ["off", "Don’t tell me"]].map(([v, lab]) => `<button class="chip${dl === v ? " gold" : ""}" data-act="fol-deliv" data-id="${esc(t.id)}" data-v="${v}" aria-pressed="${dl === v}">${lab}</button>`).join("")}</div></div>
       <button class="mini" data-act="fol-stop" data-id="${esc(t.id)}" style="align-self:flex-start">Stop following</button></div>` : ""}
     <p class="note" style="text-align:left">Following is a preference inside Entrusted: you can filter by ${t.kind === "channel" ? "this channel" : "them"}, and you are told here when something new of theirs is added to Entrusted. It does not subscribe you on YouTube or tell them anything, and it is not an endorsement of everything ${t.kind === "person" ? "they teach" : "it publishes"}.</p>
     ${links.length ? `<div class="row" style="flex-wrap:wrap">${links.map(([u, lab]) => `<a class="btn sec sp" href="${esc(u)}" target="_blank" rel="noopener" style="min-width:150px">${svg("link", 16)} ${esc(lab)}</a>`).join("")}</div>` : ""}</article>
-  <section class="card fcol" id="who-talks" style="gap:8px"><p class="kick">In Entrusted · ${talks.length}</p>${talks.length ? talks.slice(0, 60).map(l => lecSmallRow(l, { lines: [[(l.by || []).join(", "), typeof lecLong === "function" ? lecLong(l) : ""].filter(Boolean).join(" · "), l.when || l.sum || ""] })).join("") : `<p class="muted">Nothing of ${t.kind === "person" ? "theirs" : "this " + k[0].toLowerCase() + "’s"} is in Entrusted yet${t.kind === "channel" ? ", or nothing has been confirmed as coming from this channel" : ""}. You can still follow: you will be told when something is added.</p>`}
-    ${t.kind === "channel" ? `<p class="muted small">Only talks confirmed as published on this channel are listed.</p>` : ""}</section>
+  <section class="card fcol" id="who-talks" style="gap:8px"><p class="kick">In Entrusted · ${talks.length}</p>${talks.length ? talks.slice(0, 60).map(l => lecSmallRow(l, { lines: [[(l.by || []).join(", "), typeof lecLong === "function" ? lecLong(l) : ""].filter(Boolean).join(" · "), l.when || l.sum || ""] })).join("") : `<p class="muted">Nothing of ${t.kind === "person" ? "theirs" : "this " + k[0].toLowerCase() + "’s"} is in Entrusted yet. You can still follow: you will be told when something is added.</p>`}
+</section>
   ${near.length ? `<section class="card fcol" style="gap:8px"><p class="kick">${t.kind === "channel" ? "Connected with this channel" : "Their channels"}</p><div class="chips">${near.join("")}</div>${t.kind === "channel" ? `<p class="muted small">Not everyone named is in every upload.</p>` : ""}</section>` : ""}`;
 }
 /* ---- what I follow, and what is new from them ---- */

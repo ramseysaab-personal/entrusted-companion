@@ -57,7 +57,9 @@ var tfTypeName = l => TF_TYPES[tfType(l)] || TF_TYPES.link;
 /* ---------- who the lists are for ---------- */
 /* Ramsey, Dec 23 2026 (11 am): "Don't put any logic based on your religion now… that will be manual for now." The lists show
    everything until the member chooses otherwise in the Filter; the choice is kept on their profile. */
-function tfAud() { return (S.profile && S.profile.laud) || "any"; }
+/* (Dec 26 2026, evening) the audience left the Filter with the other advanced choices ("This filter is too advanced as the default option");
+   who a talk is first for is still found through the search box. */
+function tfAud() { return "any"; }
 var tfAudOk = (l, a) => a === "any" || (a === "all" ? (l.aud || "all") === "all" : !l.aud || l.aud === "all" || l.aud === a);
 function tfAudFilter(ls) { const a = tfAud(); return a === "any" ? ls : ls.filter(l => tfAudOk(l, a)); }
 function tfAudNote(base, forMe, tab) {
@@ -67,11 +69,19 @@ function tfAudNote(base, forMe, tab) {
 
 /* ---------- the choices for one tab: a subcategory, a kind, a virtue, a disease ---------- */
 /* a tab opens on the member's own default (profile.lfil, kept with "Keep as my default"), then follows what they choose */
-var tfF = tab => TF.f[tab] || (TF.f[tab] = { sub: "", kind: "", virtue: 0, disease: "", who: "", src: "", fig: "", center: 0, ...(((S.profile && S.profile.lfil) || {})[tab] || {}) });
+/* Dec 26 2026 (evening), Ramsey: "Only keep the following options in the filter for Talks (remove the rest of the filters but allow it to
+   stay in keyword search box)… Kind; Publisher: Only Speakers, Channels, Centers I follow, Any Channel, My Added Talks; Sources: All
+   Sources, Sunni (includes shared), Shia (includes shared); A virtue it forms; A disease of the heart it speaks to."
+   A tab opens on the member's default view (profile.dview: the source, and whether only those they follow). who, fig and center are
+   still set from a person's, a figure's and a center's own page ("their talks"), and show as a chip that one tap removes. */
+var tfF0 = () => ({ sub: "", kind: "", virtue: 0, disease: "", who: "", src: "", fig: "", center: 0, pub: "" });
+var tfF = tab => TF.f[tab] || (TF.f[tab] = { ...tfF0(), src: typeof dvSrc === "function" ? dvSrc() : "", pub: typeof dvOnly === "function" && dvOnly() ? "fol" : "" });
 function tfApply(ls, tab) {
   const f = tfF(tab);
-  return ls.filter(l => (!f.sub || (l.sub || l.cat) === f.sub) && (!f.kind || tfType(l) === f.kind) && (!f.virtue || l.virtues.includes(f.virtue)) && (!f.disease || l.diseases.includes(f.disease)) && (!f.who || (typeof folHas === "function" && folHas(l, f.who))) && (typeof srcPass !== "function" || srcPass(l, f)) && (!f.center || (f.center === 2 ? (typeof cfFromFollowed === "function" && cfFromFollowed(l)) : (typeof lecFromCenter === "function" && lecFromCenter(l, myCenter())))));
+  return ls.filter(l => (!f.kind || tfType(l) === f.kind) && (!f.virtue || l.virtues.includes(f.virtue)) && (!f.disease || l.diseases.includes(f.disease)) && (!f.who || (typeof folHas === "function" && folHas(l, f.who))) && (typeof srcPass !== "function" || srcPass(l, f)) && (!f.center || (f.center === 2 ? (typeof cfFromFollowed === "function" && cfFromFollowed(l)) : (typeof lecFromCenter === "function" && lecFromCenter(l, myCenter()))))
+    && (!f.pub || (f.pub === "mine" ? !!l.mine : typeof dvFollowed === "function" && dvFollowed(l))));
 }
+var TF_PUB = [["", "Any channel"], ["fol", "Speakers, channels and centers I follow"], ["mine", "My added talks"]];
 var tfView = () => (S.profile && S.profile.lview) || "";
 var tfCount = (ls, key) => { const m = new Map(); for (const l of ls) for (const k of [].concat(key(l))) if (k) m.set(k, (m.get(k) || 0) + 1); return m; };
 
@@ -79,28 +89,25 @@ var tfCount = (ls, key) => { const m = new Map(); for (const l of ls) for (const
    categories don't scroll… add those inside the filter option. It's confusing at the top.") */
 /* the Filter button and the pictures-or-list switch; the choices open under them */
 function tfBar(ls, tab) {
-  const f = tfF(tab), open = !!TF.open[tab], view = tfView(), set = (S.profile && S.profile.laud) || "", a = tfAud();
-  const n = (f.sub ? 1 : 0) + (f.kind ? 1 : 0) + (f.virtue ? 1 : 0) + (f.disease ? 1 : 0) + (f.who ? 1 : 0) + (f.src ? 1 : 0) + (f.fig ? 1 : 0) + (f.center ? 1 : 0) + (set && set !== "any" ? 1 : 0);
-  const subs = tfCount(ls, l => l.sub || l.cat), kept = ((S.profile && S.profile.lfil) || {})[tab], same = kept && JSON.stringify({ sub: kept.sub || "", kind: kept.kind || "", virtue: kept.virtue || 0, disease: kept.disease || "", src: kept.src || "" }) === JSON.stringify({ sub: f.sub, kind: f.kind, virtue: f.virtue, disease: f.disease, src: f.src || "" });
+  const f = tfF(tab), open = !!TF.open[tab], view = tfView();
+  const n = (f.kind ? 1 : 0) + (f.virtue ? 1 : 0) + (f.disease ? 1 : 0) + (f.who ? 1 : 0) + (f.src ? 1 : 0) + (f.fig ? 1 : 0) + (f.center ? 1 : 0) + (f.pub ? 1 : 0);
   const kinds = tfCount(ls, tfType), vs = tfCount(ls, l => l.virtues), ds = tfCount(ls, l => l.diseases);
   if (open && ds.size && typeof DIS !== "undefined" && !DIS && typeof disLoad === "function") disLoad().then(() => { if (/^lectures/.test(route())) render(); });
   const dName = id => { const d = typeof disById === "function" && typeof DIS !== "undefined" && DIS ? disById(id) : null; return d ? d.en : id; };
   const vName = k => (VIRT.find(v => v.n === k) || {}).en || "Virtue " + k;
-  const chosen = [f.sub ? [f.sub, "sub"] : null, f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null, f.src ? [(SRC_CHIPS.find(x => x[0] === f.src) || ["", f.src])[1], "src"] : null, f.fig && typeof figGet === "function" && figGet(f.fig) ? ["About " + figGet(f.fig).name, "fig"] : null, f.center === 2 ? ["Centers I follow", "center"] : f.center && typeof myCenter === "function" && myCenter() ? ["From " + myCenter().name, "center"] : null].filter(Boolean);
+  const chosen = [f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.pub ? [f.pub === "mine" ? "My added talks" : "Those I follow", "pub"] : null, f.src ? [f.src === "sunni" ? "Sunni" : "Shia", "src"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null, f.fig && typeof figGet === "function" && figGet(f.fig) ? ["About " + figGet(f.fig).name, "fig"] : null, f.center === 2 ? ["Centers I follow", "center"] : f.center && typeof myCenter === "function" && myCenter() ? ["From " + myCenter().name, "center"] : null].filter(Boolean);
+  const shown = tfApply(ls, tab).length;
   return `<div class="row" id="l-bar" style="align-items:center;gap:8px"><button class="chip${n ? " gold" : ""}" id="l-fbtn" data-act="tf-open" aria-expanded="${open}" aria-controls="l-filter">${svg("filter", 14, 2)} Filter${n ? " · " + n : ""}</button>
     <span class="sp" style="display:flex;gap:6px;flex-wrap:wrap;min-width:0">${chosen.map(([lab, k]) => `<button class="chip out" data-act="tf-clear" data-k="${k}" aria-label="Remove the filter ${esc(lab)}">${esc(lab)} ${svg("x", 12, 2.2)}</button>`).join("")}</span>
     <span class="row" role="group" aria-label="How the talks are shown" style="gap:4px;flex:none"><button class="ib sm" data-act="tf-view" data-k="" aria-pressed="${view !== "list"}" aria-label="Show pictures"${view !== "list" ? ` style="color:var(--ol800);background:var(--ol100)"` : ""}>${svg("grid", 18)}</button><button class="ib sm" data-act="tf-view" data-k="list" aria-pressed="${view === "list"}" aria-label="Show a plain list"${view === "list" ? ` style="color:var(--ol800);background:var(--ol100)"` : ""}>${svg("rows", 18)}</button></span></div>
   ${open ? `<section class="card tfp" id="l-filter" aria-label="Filter the talks">
-    ${subs.size > 1 ? `<div class="fcol" style="gap:6px"><span class="fl">Subcategory</span><div class="chips" id="l-subs" role="group" aria-label="Subcategories"><button class="chip${f.sub ? "" : " gold"}" data-act="tf-sub" data-k="" aria-pressed="${!f.sub}">All</button>${[...subs].map(([k, c]) => `<button class="chip${f.sub === k ? " gold" : ""}" data-act="tf-sub" data-k="${esc(k)}" aria-pressed="${f.sub === k}">${esc(k)} <span class="muted" style="font-weight:400">${c}</span></button>`).join("")}</div></div>` : ""}
-    ${kinds.size > 1 ? `<div class="fcol" style="gap:6px"><span class="fl">Kind</span><div class="chips" id="lf-kinds"><button class="chip${f.kind ? "" : " gold"}" data-act="tf-kind" data-k="">Any</button>${[...kinds].map(([k, c]) => `<button class="chip${f.kind === k ? " gold" : ""}" data-act="tf-kind" data-k="${k}" aria-pressed="${f.kind === k}">${svg((TF_TYPES[k] || TF_TYPES.link)[1], 13)} ${(TF_TYPES[k] || [k])[0]} <span class="muted" style="font-weight:400">${c}</span></button>`).join("")}</div></div>` : ""}
-    <div class="fcol" style="gap:6px"><span class="fl">For</span><div class="chips" id="lf-aud">${TF_AUD.map(([k, lab]) => `<button class="chip${a === k ? " gold" : ""}" data-act="tf-aud" data-k="${k}" aria-pressed="${a === k}">${lab}</button>`).join("")}</div><span class="muted small">Everything is shown unless you choose. A faith shows its own talks and the universal ones.</span></div>
-    ${typeof myCenter === "function" && (myCenter() || (typeof cfAny === "function" && cfAny())) ? `<div class="fcol" style="gap:6px" id="lf-center"><span class="fl">From a ${esc(cWord())}</span><div class="chips"><button class="chip${f.center ? "" : " gold"}" data-act="tf-center" data-v="0" aria-pressed="${!f.center}">Anywhere</button>${myCenter() ? `<button class="chip${f.center === 1 ? " gold" : ""}" data-act="tf-center" data-v="1" aria-pressed="${f.center === 1}">${esc(myCenter().name)}</button>` : ""}${typeof cfAny === "function" && cfAny() ? `<button class="chip${f.center === 2 ? " gold" : ""}" data-act="tf-center" data-v="2" aria-pressed="${f.center === 2}">Centers I follow</button>` : ""}</div></div>` : ""}
+    ${kinds.size > 1 || f.kind ? `<div class="fcol" style="gap:6px"><span class="fl">Kind</span><div class="chips" id="lf-kinds"><button class="chip${f.kind ? "" : " gold"}" data-act="tf-kind" data-k="">Any</button>${[...kinds].map(([k, c]) => `<button class="chip${f.kind === k ? " gold" : ""}" data-act="tf-kind" data-k="${k}" aria-pressed="${f.kind === k}">${svg((TF_TYPES[k] || TF_TYPES.link)[1], 13)} ${(TF_TYPES[k] || [k])[0]} <span class="muted" style="font-weight:400">${c}</span></button>`).join("")}</div></div>` : ""}
+    <div class="fcol" style="gap:6px"><span class="fl">Publisher</span><div class="chips" id="lf-pub">${TF_PUB.map(([k, lab]) => `<button class="chip${(f.pub || "") === k ? " gold" : ""}" data-act="tf-pub" data-k="${k}" aria-pressed="${(f.pub || "") === k}">${lab}</button>`).join("")}</div></div>
     ${typeof srcFilterBlock === "function" ? srcFilterBlock(ls, f) : ""}
-    ${typeof folFilterSelect === "function" ? folFilterSelect(ls, f) : ""}
     ${vs.size ? `<div class="fcol" style="gap:6px"><label class="fl" for="lf-virtue">A virtue it forms</label><select id="lf-virtue" class="fi" data-tf="virtue"><option value="">Any virtue</option>${[...vs].sort((x, y) => x[0] - y[0]).map(([k, c]) => `<option value="${k}"${f.virtue === k ? " selected" : ""}>${esc(vName(k))} (${c})</option>`).join("")}</select></div>` : ""}
     ${ds.size ? `<div class="fcol" style="gap:6px"><label class="fl" for="lf-disease">A disease of the heart it speaks to</label><select id="lf-disease" class="fi" data-tf="disease"><option value="">Any</option>${[...ds].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([k, c]) => `<option value="${k}"${f.disease === k ? " selected" : ""}>${esc(dName(k))} (${c})</option>`).join("")}</select><span class="muted small">A link for study. A talk does not diagnose anyone, and neither does this app.</span></div>` : ""}
-    <div class="row" id="lf-keep" style="align-items:center;gap:8px;flex-wrap:wrap"><button class="mini" data-act="tf-keep"${same || (!kept && !n) ? " disabled" : ""}>${same ? "This is your default" : "Keep as my default"}</button>${kept ? `<button class="mini" data-act="tf-unkeep">Forget my default</button>` : ""}<span class="muted small sp">Your default is how this tab opens for you.</span></div>
-    <div class="row"><button class="btn sec sp" data-act="tf-clear" data-k="all">Clear</button><button class="btn sp" data-act="tf-open" id="lf-done">Show ${tfApply(ls, tab).length} ${tfApply(ls, tab).length === 1 ? "talk" : "talks"}</button></div></section>` : ""}`;
+    <p class="muted small" id="lf-more" style="margin:0">A subject, a speaker, a prophet, a center or who a talk is for: type it in the search box above. How this list opens is your default view, on your <a class="vref" href="#profile">Profile</a>.</p>
+    <div class="row"><button class="btn sec sp" data-act="tf-clear" data-k="all">Clear</button><button class="btn sp" data-act="tf-open" id="lf-done">Show ${shown} ${shown === 1 ? "talk" : "talks"}</button></div></section>` : ""}`;
 }
 
 /* ---------- one talk as a card ---------- */
@@ -240,7 +247,7 @@ function tfForVirtue(n) {
   const fresh = ts.filter(l => !pos[l.id]), pool = fresh.length ? fresh : ts, d = new Date(); return pool[(d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % pool.length];
 }
 /* ---------- the Add a talk form: the member's own choices, and the offer to share ---------- */
-function tfFormKeep() { const g = id => { const el = $("#" + id); return el ? el.value : null; }, f = LECS.form; if (!f) return; const t = g("lf-title"), u = g("lf-url"), w = g("lf-why"), o = g("lf-subother"); if (t != null) f.title = t; if (u != null) f.url = u; if (w != null) f.why = w; if (o != null) f.subOther = o; const ap = $("#lf-app"); if (ap) f.app = ap.checked; }
+function tfFormKeep() { const g = id => { const el = $("#" + id); return el ? el.value : null; }, f = LECS.form; if (!f) return; const t = g("lf-title"), u = g("lf-url"), w = g("lf-why"), o = g("lf-subother"); if (t != null) f.title = t; if (u != null) f.url = u; if (w != null) f.why = w; if (o != null) f.subOther = o; const ap = $("#lf-app"); if (ap) f.app = ap.checked; const by = g("lf-by"), pb = g("lf-pub"); if (by != null) f.by = by; if (pb != null) f.pub = pb; }
 /* Dec 23 2026, 2 pm: "Categorize the Shaping of the Talk": a subcategory (or Other, in the member's own words), and as many virtues
    and diseases of the heart as fit ("allow the user to select multiple"). */
 function tfFormMore(f, x) {
@@ -252,6 +259,9 @@ function tfFormMore(f, x) {
   const canShare = !(f.file || f.keep), asked = x && (x.ask === "pending" || x.ask === "approved");
   return `<div class="fcol" id="lf-more" style="gap:10px"><button type="button" class="mini" data-act="tf-fmore" aria-expanded="${!!f.more}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px">${svg(f.more ? "up" : "down", 14)} Categorize the Shaping of the Talk <span class="fopt">optional</span></button>
     ${f.more ? `<div class="soft fcol" id="lf-moreb" style="gap:10px"><p class="muted small">Your Companion relates it for you after it is added. What you choose here stays, and its reading is added beside it.</p>
+      <label class="fl" for="lf-by">Who is speaking <span class="fopt">optional</span></label><input id="lf-by" class="fi" maxlength="80" value="${esc(f.by || "")}" placeholder="The speaker, teacher or reciter" autocomplete="off">
+      <label class="fl" for="lf-pub">Channel or publisher <span class="fopt">optional</span></label><input id="lf-pub" class="fi" maxlength="80" value="${esc(f.pub || "")}" placeholder="Left empty, the name on the link is used" autocomplete="off">
+      <p class="muted small" style="margin:-4px 0 0">Once the ${f.pray ? "prayer" : "talk"} is published for everyone, each gets a page of its own that others can follow.</p>
       <label class="fl" for="lf-sub">Subcategory</label><select id="lf-sub" class="fi" data-tf="fsub"><option value="">Let my Companion place it</option>${(f.mod ? [lecMod(f.mod)] : LEC_MODS).map(m => { const o = subsOf(m[0]).map(k => `<option value="${esc(k)}" data-mod="${m[0]}"${f.sub === k ? " selected" : ""}>${esc(k)}</option>`).join(""); return f.mod ? o : `<optgroup label="${esc(m[1])}">${o}</optgroup>`; }).join("")}<option value="__other"${f.sub === "__other" ? " selected" : ""}>Other…</option></select>
       ${f.sub === "__other" ? `<label class="fl" for="lf-subother">Describe it in a few words</label><input id="lf-subother" class="fi" maxlength="60" value="${esc(f.subOther || "")}" placeholder="For example: Marriage, Grief, Parenting" autocomplete="off">` : ""}
       ${box("fvs", "lf-vs", "Virtues it forms", VIRT.map(v => [v.n, v.en]), f.vs || [])}
@@ -409,9 +419,7 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='tf-']"); if (!b) return; const a = b.dataset.act, tab = lecRoute(route()), f = tfF(tab);
   if (a === "tf-play") { TF.pl = b.dataset.pl || ""; return; } /* the link itself opens the talk */
   ev.preventDefault();
-  if (a === "tf-sub") { f.sub = b.dataset.k || ""; render(); }
-  else if (a === "tf-keep") { await Store.putProfile({ lfil: { ...(S.profile.lfil || {}), [tab]: { sub: f.sub, kind: f.kind, virtue: f.virtue, disease: f.disease, src: f.src || "" } } }); toast("Kept. This tab will open this way for you."); }
-  else if (a === "tf-unkeep") { const m = { ...(S.profile.lfil || {}) }; delete m[tab]; await Store.putProfile({ lfil: m }); toast("Forgotten. This tab opens on everything."); }
+  if (a === "tf-pub") { f.pub = b.dataset.k || ""; render(); }
   else if (a === "tf-mark") { /* Save on a card: bookmark it, then offer the folders, as Save does everywhere else. A second tap takes the bookmark off. */
     const r = b.dataset.r, ms = fMarksAll(); if (ms.some(x => x.r === r)) { await Store.putProfile({ marks: ms.filter(x => x.r !== r) }); toast("Bookmark removed."); return; }
     const mk = markFor(r); if (!mk) return; await Store.putProfile({ marks: ms.concat([{ ...mk, at: Date.now(), folder: null }]).slice(-500) }); toast("Saved for later. Choose a folder, or find it in My Talks."); if (typeof openFile === "function") openFile({ mark: r });
@@ -436,8 +444,7 @@ document.addEventListener("click", async ev => {
   else if (a === "tf-kind") { f.kind = b.dataset.k || ""; render(); }
   else if (a === "tf-open") { TF.open[tab] = !TF.open[tab]; render(); }
   else if (a === "tf-center") { f.center = +b.dataset.v === 2 ? 2 : +b.dataset.v ? 1 : 0; render(); }
-  else if (a === "tf-clear") { const k = b.dataset.k; if (k === "all") { TF.f[tab] = { sub: "", kind: "", virtue: 0, disease: "", who: "", src: "", fig: "", center: 0 }; if (S.profile.laud) { await Store.putProfile({ laud: "" }); return; } } else if (k === "virtue") f.virtue = 0; else if (k === "center") f.center = 0; else f[k] = ""; render(); }
-  else if (a === "tf-aud") await Store.putProfile({ laud: b.dataset.k || "" });
+  else if (a === "tf-clear") { const k = b.dataset.k; if (k === "all") { TF.f[tab] = tfF0(); } else if (k === "virtue") f.virtue = 0; else if (k === "center") f.center = 0; else f[k] = ""; render(); }
   else if (a === "tf-view") await Store.putProfile({ lview: b.dataset.k || "" });
   else if (a === "tf-save") tfSaveSheet(b.dataset.id);
   else if (a === "tf-toggle") {

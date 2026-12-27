@@ -68,10 +68,10 @@ function calToday() {
 /* the summary on the Events tab: today, what is under way, the next five */
 function occSummary() {
   if (!CAL) { calLoad(); return `<section class="card" id="occ-sum"><p class="muted dots">Opening the calendar</p></section>`; }
-  const today = isoDay(), all = occList({ src: "" }), dated = all.filter(o => o.x && !occRecurs(o.e)), now = dated.filter(o => o.x[2] <= today && o.x[2] !== o.x[3]), next = dated.filter(o => o.x[2] >= today || o.x[2] === o.x[3]).filter(o => !now.includes(o)).slice(0, 5);
+  const today = isoDay(), all = occList({}), dated = all.filter(o => o.x && !occRecurs(o.e)), now = dated.filter(o => o.x[2] <= today && o.x[2] !== o.x[3]), next = dated.filter(o => o.x[2] >= today || o.x[2] === o.x[3]).filter(o => !now.includes(o)).slice(0, 5);
   const spot = EVS && EVS.spot ? occGet(EVS.spot) : null;
   return `<section class="card fcol" id="occ-sum" style="gap:10px"><p class="kick">Islamic occasions and historical dates</p>${calToday()}
-    ${spot && occShown(spot, { src: "" }) ? `<div id="occ-spot"><p class="kick" style="color:var(--gold)">In the spotlight</p>${occRow(spot)}</div>` : ""}
+    ${spot && occShown(spot, {}) ? `<div id="occ-spot"><p class="kick" style="color:var(--gold)">In the spotlight</p>${occRow(spot)}</div>` : ""}
     ${now.length ? `<div id="occ-now" class="fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">Under way</p>${now.slice(0, 3).map(o => occRow(o.e, o.x)).join("")}</div>` : ""}
     ${next.length ? `<div id="occ-next" class="fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">The next ${next.length}</p>${next.map(o => occRow(o.e, o.x)).join("")}</div>` : ""}
     <a class="btn sec" id="occ-all" href="#occasions">See all ${all.length} occasions</a>${calAuthLine()}</section>`;
@@ -79,11 +79,11 @@ function occSummary() {
 function viewOccasions() {
   if (!CAL) { calLoad(); return `<p class="muted dots">Opening the calendar</p>`; }
   const h = fold(OCC.q || "").trim(), f = { src: OCC.tr }, all = occList(f), types = [...new Set(CAL.events.map(e => e.type))];
-  const hits = all.filter(o => (!OCC.tr || srcGroup(o.e.tr) === OCC.tr) && (!OCC.type || o.e.type === OCC.type) && (!h || fold([o.e.t, o.e.hij, o.e.what, o.e.topics.join(" "), (o.e.figs || []).map(id => (typeof figGet === "function" && figGet(id) || {}).name || "").join(" ")].join(" ")).includes(h)));
+  const hits = all.filter(o => (!OCC.tr || typeof srcKeep !== "function" || srcKeep(o.e.tr, OCC.tr)) && (!OCC.type || o.e.type === OCC.type) && (!h || fold([o.e.t, o.e.hij, o.e.what, o.e.topics.join(" "), (o.e.figs || []).map(id => (typeof figGet === "function" && figGet(id) || {}).name || "").join(" ")].join(" ")).includes(h)));
   const hid = srcAdmin() ? 0 : CAL.events.filter(e => e.acc === "opt_in" && !occShown(e, f) && !(figMuted().length && e.figs.some(id => figMuted().includes(id)))).length;
   return `<section class="card fcol" style="gap:8px"><p class="kick">Islamic occasions and historical dates</p><p class="muted">The Hijri year’s seasons, nights, births, passings and turning points: what happened, why it matters, and how people keep it. Listed by their next date.</p>${calToday()}
     <form class="lsearch" id="occ-search" role="search"><input id="occ-q" class="search" type="search" placeholder="A name, a month, a person" value="${esc(OCC.q)}" autocomplete="off" enterkeyhint="search" aria-label="Find an occasion"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>
-    <div class="chips" id="occ-tr" role="group" aria-label="Tradition">${[["", "All"], ["shared", "Shared"], ["sunni", "Sunni Sources"], ["shia", "Shia Sources"]].map(([k, l]) => `<button class="chip${OCC.tr === k ? " gold" : ""}" data-act="occ-tr" data-k="${k}" aria-pressed="${OCC.tr === k}">${l}</button>`).join("")}</div>
+    <div class="chips" id="occ-tr" role="group" aria-label="Tradition">${[["", "All sources"], ["sunni", "Sunni"], ["shia", "Shia"]].map(([k, l]) => `<button class="chip${OCC.tr === k ? " gold" : ""}" data-act="occ-tr" data-k="${k}" aria-pressed="${OCC.tr === k}">${l}</button>`).join("")}</div>
     <label class="fl" for="occ-type" style="margin-top:2px">Kind</label><select id="occ-type" class="fi"><option value="">Every kind</option>${types.map(t => `<option value="${t}"${OCC.type === t ? " selected" : ""}>${esc(OCC_TYPE[t] || t)}</option>`).join("")}</select></section>
   <section class="card fcol" id="occ-list" style="gap:8px"><p class="kick">${hits.length} ${hits.length === 1 ? "occasion" : "occasions"}</p>${hits.slice(0, OCC.n).map(o => occRow(o.e, o.x)).join("") || `<p class="muted small">Nothing matches that.</p>`}
     ${hits.length > OCC.n ? `<button class="btn sec" data-act="occ-more">Show 20 more</button>` : ""}

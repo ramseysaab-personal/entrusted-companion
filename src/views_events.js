@@ -40,9 +40,15 @@ async function pubUpload(file) { const P = window.APP_PLATFORM; if (!P || !P.api
 /* ---------- when ---------- */
 var evLocal = s => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null; };
 var evTime = d => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...(typeof clk === "function" ? clk() : {}) });
+/* Dec 26 2026: an event read from a center's page can have a day and no time ("time not listed"), and a class or a series can have
+   begun already and still be running ("Began Sep 30 · Wednesdays at 7 PM"): it stays among the upcoming events for up to ten months,
+   or until its admins take it off. */
 function evWhen(e, long) { const a = evLocal(e.start), b = evLocal(e.end); if (!a) return ""; const same = b && a.toDateString() === b.toDateString();
-  return a.toLocaleDateString(undefined, long ? { weekday: "long", month: "long", day: "numeric", year: "numeric" } : { weekday: "short", month: "short", day: "numeric" }) + " · " + evTime(a) + (b ? " – " + (same ? "" : b.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " ") + evTime(b) : ""); }
-var evEnd = e => { const t = e.at ? +new Date(e.at) : 0, a = evLocal(e.start), b = evLocal(e.end); return t + (a && b ? b - a : 3 * 3600e3); };
+  const day = a.toLocaleDateString(undefined, long ? { weekday: "long", month: "long", day: "numeric", year: "numeric" } : { weekday: "short", month: "short", day: "numeric" });
+  if (e.ongoing) return "Began " + day + " · " + (e.sched || (e.notime ? "ongoing" : evTime(a) + " · ongoing"));
+  if (e.notime) return day + " · time not listed" + (e.sched ? " · " + e.sched : "");
+  return day + " · " + evTime(a) + (b ? " – " + (same ? "" : b.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " ") + evTime(b) : ""); }
+var evEnd = e => { const t = e.at ? +new Date(e.at) : 0, a = evLocal(e.start), b = evLocal(e.end); return t + (e.ongoing ? 300 * 864e5 : e.notime ? 24 * 3600e3 : a && b ? b - a : 3 * 3600e3); };
 var evUpcoming = e => evEnd(e) >= Date.now();
 var evPlace = e => (e.virtual ? "Online" : [e.place && e.place.name, e.place && e.place.city].filter(Boolean).join(", ") || e.center_name || "");
 var evMiles = e => { const h = cHere(), p = e.place || {}; return h && p.lat != null && p.lng != null ? cKm(h, p) / 1.609 : null; };
@@ -95,7 +101,7 @@ function evFilterBar(all) {
 /* ---------- the Events tab ---------- */
 function evAddLink() { return `<a class="ladd" id="ev-add" href="#event-add">${svg("plus", 16, 2.2)} Add your event</a>`; }
 function viewEvents() {
-  if (!EVS.list) { evLoad(); } const P = window.APP_PLATFORM, all = (EVS.list || []).filter(e => e.state === "published" && !e.hidden || e.can), up = all.filter(evUpcoming).sort((a, b) => +new Date(a.at) - +new Date(b.at)), past = all.filter(e => !evUpcoming(e)).sort((a, b) => +new Date(b.at) - +new Date(a.at));
+  if (!EVS.list) { evLoad(); } const P = window.APP_PLATFORM, all = (EVS.list || []).filter(e => (e.state === "published" && !e.hidden || e.can) && (e.can || typeof dvEventKeep !== "function" || dvEventKeep(e))), up = all.filter(evUpcoming).sort((a, b) => +new Date(a.at) - +new Date(b.at)), past = all.filter(e => !evUpcoming(e)).sort((a, b) => +new Date(b.at) - +new Date(a.at));
   const rec = up.filter(e => e.spot || evMineHost(e)).sort((a, b) => (!!b.spot - !!a.spot) || +new Date(a.at) - +new Date(b.at)).slice(0, 3), seenIds = ((S.profile && S.profile.evseen) || []), last = seenIds.map(x => evById(x.id)).find(Boolean);
   const shown = evApply(EVS.past ? past : up);
   return `${comSeg("events")}${typeof cfNewCard === "function" ? cfNewCard() : ""}
@@ -106,7 +112,7 @@ function viewEvents() {
     <form class="lsearch" id="ev-search" role="search"><input id="ev-q" class="search" type="search" placeholder="A name, a place, a speaker" value="${esc(EVS.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search events"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>
     ${evFilterBar(EVS.past ? past : up)}
     <div class="chips" id="ev-when"><button class="chip${EVS.past ? "" : " gold"}" data-act="ev-past" data-v="0" aria-pressed="${!EVS.past}">Upcoming · ${up.length}</button><button class="chip${EVS.past ? " gold" : ""}" data-act="ev-past" data-v="1" aria-pressed="${!!EVS.past}">Past · ${past.length}</button></div>
-    ${!P ? `<p class="muted small" id="ev-none">Events are kept in the published app, not in this preview.</p>` : !EVS.list ? `<p class="muted dots">Opening</p>` : evListHtml(shown, "ev-list") || `<p class="muted small" id="ev-none">${(EVS.past ? past : up).length ? "Nothing matches that." : EVS.past ? "No past events yet." : "No events have been added yet. Yours can be the first."}</p>`}
+    ${!P ? `<p class="muted small" id="ev-none">Events are kept in the published app, not in this preview.</p>` : !EVS.list ? `<p class="muted dots">Opening</p>` : evListHtml(shown, "ev-list") || (EVS.f.host === "follow" && !EVS.q && typeof dvEmpty === "function" ? dvEmpty("events", "ev-f", ` data-key="host" data-k=""`) : "") || `<p class="muted small" id="ev-none">${(EVS.past ? past : up).length ? "Nothing matches that." : EVS.past ? "No past events yet." : "No events have been added yet. Yours can be the first."}</p>`}
     <p class="muted small">Events are added by mosques, centers and members. An event a member adds is reviewed by the Entrusted team before everyone sees it. Check with the host before you go.</p></section>`;
 }
 /* ---------- My Events ---------- */
@@ -173,7 +179,7 @@ function viewEventForm(id) {
   const trusted = EVS.isAdmin || (F.host === "mine" && canMine) || (F.host === "from" && F.center && (cxOf(F.center) || {}).can) || (F.host === "keep" && evById(id) && evById(id).can && !evById(id).mine);
   const multi = (key, opts) => `<div class="chips" data-multi="${key}">${opts.map(o => `<button type="button" class="chip${(d[key] || []).includes(o) ? " gold" : ""}" data-act="evf-tog" data-key="${key}" data-k="${esc(o)}" aria-pressed="${(d[key] || []).includes(o)}">${esc(o)}</button>`).join("")}</div>`;
   const groups = [...(x ? x.groups : []), ...(F.center && cxOf(F.center) ? cxOf(F.center).groups : [])].filter((g, i, a) => a.findIndex(y => y.id === g.id) === i);
-  const occs = typeof occList === "function" && CAL ? occList({ src: "" }).filter(o => o.x || o.e.id === d.occ).slice(0, 60) : [];
+  const occs = typeof occList === "function" && CAL ? occList({}).filter(o => o.x || o.e.id === d.occ).slice(0, 60) : [];
   const inp = (idn, lab, val, ph, type) => `<div class="fcol" style="gap:4px"><label class="fl" for="${idn}">${lab}</label><input id="${idn}" class="fi" type="${type || "text"}" value="${esc(val || "")}" placeholder="${esc(ph || "")}" autocomplete="off"></div>`;
   return `<form class="fcol" id="ev-form" style="gap:14px" onsubmit="return false"><section class="card fcol" style="gap:12px"><p class="kick">${id ? "Change this event" : "Add your event"}</p>
     ${inp("evf-name", "Name", d.name, "Family night, a class, a fundraiser")}
@@ -237,11 +243,12 @@ var lecFromCenter = (l, c) => !!c && ((l.centers || []).some(id => cxIds(c).incl
 function cxRelated(c) {
   if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") { lecLoad(); return ""; }
   const talks = lecAll().filter(l => !l.off && !l.mine && lecFromCenter(l, c)), prs = typeof prayItems === "function" ? prayItems().filter(p => !p.off && ((p.centers || []).some(id => cxIds(c).includes(id)) || (p.l && lecFromCenter(p.l, c)))) : [], ts = talks.filter(l => !(typeof lecIsPrayer === "function" && lecIsPrayer(l)));
-  return `<section class="card fcol csec" id="cx-related" style="gap:8px"><p class="kick">Talks and prayers from ${esc(c.name)}</p>${ts.length || prs.length ? `${ts.slice(0, 6).map(l => lecSmallRow(l)).join("")}${prs.slice(0, 4).map(p => prSmallRow(p)).join("")}${ts.length ? `<a class="vref small" href="#lectures" data-act="cx-talks" style="align-self:flex-start">See its talks in Talks</a>` : ""}` : `<p class="muted small">Nothing in Talks or Prayers is tied to it yet. When a talk, a live stream or a prayer comes from this ${esc(cWord())}, it is listed here, and you can filter Talks and Prayers to it.</p>`}</section>`;
+  return `<section class="card fcol csec" id="cx-related" style="gap:8px"><p class="kick">Talks and prayers from ${esc(c.name)}</p>${ts.length || prs.length ? `${ts.slice(0, 6).map(l => lecSmallRow(l)).join("")}${prs.slice(0, 4).map(p => prSmallRow(p)).join("")}${ts.length ? `<a class="vref small" href="#lectures" data-act="cx-talks" style="align-self:flex-start">See its talks in Talks</a>` : ""}` : `<p class="muted small">Nothing in Talks or Prayers is tied to it yet. When a talk, a live stream or a prayer comes from this ${esc(cWord())}, it is listed here, and you can filter Talks and Prayers to it.</p>`}
+    ${c.id ? `<div class="row" id="cx-addtalk" style="gap:8px;flex-wrap:wrap"><button class="mini" data-act="cx-addtalk" data-id="${esc(c.id)}" data-name="${esc(c.name)}">${svg("plus", 13, 2.2)} Add a talk</button><button class="mini" data-act="cx-addtalk" data-pray="1" data-id="${esc(c.id)}" data-name="${esc(c.name)}">${svg("plus", 13, 2.2)} Add a prayer</button></div>` : ""}</section>`;
 }
 function cxBody(c, mine) {
   const x = cxOf(c); if (!x) { cxLoad(c); return ""; } if (!EVS.list) evLoad(); const p = x.page || {};
-  return `${x.can ? `<section class="soft fcol" id="cx-admin" style="gap:8px"><p class="kick" style="color:var(--ol800)">You manage this ${esc(cWord())}’s page</p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#center-edit" data-act="cx-edit">${svg("edit", 13)} Edit the page</a><a class="mini" href="#group-add" data-act="cx-addgrp">${svg("plus", 13, 2.2)} Add a group</a><a class="mini" href="#event-add" data-act="cx-addev">${svg("plus", 13, 2.2)} Add an event</a><a class="mini" href="#center-admin" id="cx-stats" data-act="cx-stats">${svg("pulse", 13)} Followers and numbers</a><a class="mini" href="#events-refresh" id="cx-refresh" data-act="cx-refresh">${svg("refresh", 13)} Refresh events from our page</a>${c.id ? `<a class="mini" href="#messages" id="cx-msgs" data-act="cx-msgs" data-key="c:${esc(c.id)}">${svg("chat", 13)} Questions</a>` : ""}</div>${typeof cfAdminLine === "function" ? cfAdminLine(c, x) : ""}${c.id ? `<p class="muted small" style="margin:0">Center ID for the knowledge base: <b>${esc(c.id)}</b></p>` : ""}</section>` : ""}
+  return `${x.can ? `<section class="soft fcol" id="cx-admin" style="gap:8px"><p class="kick" style="color:var(--ol800)">You manage this ${esc(cWord())}’s page</p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#center-edit" data-act="cx-edit">${svg("edit", 13)} Edit the page</a><a class="mini" href="#group-add" data-act="cx-addgrp">${svg("plus", 13, 2.2)} Add a group</a><a class="mini" href="#event-add" data-act="cx-addev">${svg("plus", 13, 2.2)} Add an event</a><a class="mini" href="#center-admin" id="cx-stats" data-act="cx-stats">${svg("pulse", 13)} Followers and numbers</a><a class="mini" href="#events-refresh" id="cx-refresh" data-act="cx-refresh">${svg("refresh", 13)} Refresh events from our page</a>${c.id ? `<a class="mini" href="#messages" id="cx-msgs" data-act="cx-msgs" data-key="c:${esc(c.id)}">${svg("chat", 13)} Questions</a>` : ""}</div>${typeof cfAdminLine === "function" ? cfAdminLine(c, x) : ""}${c.id ? `<p class="muted small" style="margin:0">Center ID: <b>${esc(c.id)}</b></p>` : ""}</section>` : ""}
   ${cxMsg(p.imam, "cx-imam", "Message from the Imam or the board")}
   <section class="card fcol csec" id="cx-groups" style="gap:8px"><div class="row" style="align-items:center"><p class="kick sp">Groups and clubs</p>${x.can ? `<a class="ladd" href="#group-add" data-act="cx-addgrp">${svg("plus", 16, 2.2)} Add a group</a>` : ""}</div>${x.groups.length ? x.groups.map(grpRow).join("") : `<p class="muted small">${window.APP_PLATFORM ? "No groups are listed for " + esc(c.name) + " yet." + (x.can ? "" : " Its admins can add them here.") : "Groups are kept in the published app, not in this preview."}</p>`}</section>
   ${cxMsg(p.msg, "cx-msg", "Message from the " + cWord())}
@@ -317,6 +324,8 @@ document.addEventListener("click", async ev => {
   if (a === "grp-addev") { const st = EVS.grp[b.dataset.id]; EVS.form = null; EVS.msg = ""; EVS.from = { group_id: b.dataset.id, center: st && st.g ? { name: st.g.center_name, id: /^kb:/.test(st.g.center_key) ? st.g.center_key.slice(3) : "" } : null }; if (EVS.from.center && !EVS.from.center.id) EVS.from.center = null; return; }
   if (a === "occ-addev") { EVS.form = null; EVS.msg = ""; EVS.from = { occ: b.dataset.id }; return; }
   if (a === "cx-back") { ev.preventDefault(); location.hash = cxBackHash(EVS.editC || myCenter()); return; }
+  /* Add a talk (or a prayer) from a center's page: the form opens with "It comes from <this center>" already ticked */
+  if (a === "cx-addtalk") { if (typeof LECS !== "undefined") { LECS.form = null; LECS.pre = { url: "", center: { id: b.dataset.id, name: b.dataset.name || "" } }; } location.hash = b.dataset.pray ? "#prayer-add" : "#lecture-add"; return; }
   if (a === "cx-talks") { if (typeof tfF === "function") { const f = tfF("faith"); f.center = 1; } return; }
   ev.preventDefault();
   if (a === "ev-fopen") { EVS.open = EVS.open ? 0 : 1; render(); }

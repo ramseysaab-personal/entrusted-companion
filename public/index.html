@@ -62,7 +62,7 @@ header.top .ib.av.pic{padding:0;overflow:hidden}header.top .ib.av.pic img{width:
 .bban + .bhead .blogo{margin-top:-30px;box-shadow:0 0 0 3px var(--surf);position:relative}
 .baccent{height:4px;border-radius:2px;margin:0}
 .svc{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere}.svc .cand{flex:none}.svc h3{margin:0;font-size:16px;color:var(--ink)}.svc .small{margin:0}
-.msg{max-width:86%;padding:9px 12px;border-radius:14px;background:var(--ol50);align-self:flex-start;white-space:pre-wrap}.msg.me{align-self:flex-end;background:var(--ol600);color:var(--onacc);padding:9px 12px;border-radius:14px}.msg.me .who{color:var(--onacc);opacity:.82}.vref.wrapok{white-space:normal;text-align:left;overflow-wrap:anywhere}a.mini{display:inline-flex;align-items:center;gap:5px;text-decoration:none}.msg .who{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.msg{max-width:86%;padding:9px 12px;border-radius:14px;background:var(--ol50);align-self:flex-start;white-space:pre-wrap}.msg.me{align-self:flex-end;background:var(--ol600);color:var(--onacc);padding:9px 12px;border-radius:14px}.msg.me .who{color:var(--onacc);opacity:.82}.vref.wrapok{white-space:normal;text-align:left;overflow-wrap:anywhere}a.byl{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}a.byl:hover{color:var(--ol800)}a.mini{display:inline-flex;align-items:center;gap:5px;text-decoration:none}.msg .who{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
 header.top h1{margin:0;font-size:23px;font-weight:600;color:var(--ink);letter-spacing:-.3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:42px;height:42px;border-radius:21px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surf);color:var(--ink);text-decoration:none;flex:none}
 .ib.fill{background:var(--ol600);color:var(--onacc);border-color:transparent}
@@ -440,7 +440,7 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 #l-bar .chip{display:inline-flex;align-items:center;gap:5px;flex:none}#l-bar .sp .chip{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
 @media (min-width:700px){.tgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px 16px}}
-.tcard{display:flex;flex-direction:column;gap:9px;min-width:0}
+.tcard,.tser{display:flex;flex-direction:column;gap:9px;min-width:0}
 .tth{position:relative;display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,var(--ol100),var(--ol50));border:1px solid var(--line);color:var(--ol800);text-decoration:none}
 .tth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ttile{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 12px 26px;text-align:center;font-size:13px;font-weight:600;overflow:hidden}.ttile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -465,6 +465,7 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 .tfchkb{max-height:204px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:2px 12px;background:var(--surf);-webkit-overflow-scrolling:touch}
 .tfchkb label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;color:var(--body);cursor:pointer;border-top:1px solid var(--line)}.tfchkb label:first-child{border-top:0}
 .tfchkb input{width:18px;height:18px;flex:none;accent-color:var(--ol600)}
+.ttile.series{background:linear-gradient(150deg,var(--ol800),#22352b);color:#fff}.ttile.series svg{opacity:.92}
 .ttile.reel{background:linear-gradient(160deg,#2a3b32,#121916);color:#fff;gap:5px;padding-bottom:22px}.tphone{height:56%;aspect-ratio:9/16;border:2px solid rgba(255,255,255,.82);border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;overflow:visible!important}
 .tmini .ttile.reel{padding-bottom:6px}.tmini .ttile.reel>span:last-child{display:none}.tmini .tphone{height:74%;border-width:1.5px;border-radius:6px}.tmini .tphone svg{width:12px;height:12px}
 .tthi.fit{object-fit:contain!important;background:#121916}
@@ -549,7 +550,7 @@ details.qs.lec summary .n{color:var(--ol800)}details.qs.lec[open] summary .n{bac
 
 </script>
 
-<script>window.BUILD_ID="5be449a9da5b";</script>
+<script>window.BUILD_ID="9f67011d01ba";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=58d24a812d"></script>
 <script>
@@ -1145,6 +1146,9 @@ function fitTitle() {
   while (h.scrollWidth > h.clientWidth + 1 && f > 11) { f -= 1; h.style.fontSize = f + "px"; }
 }
 window.addEventListener("resize", () => { try { fitTitle(); } catch (e) {} });
+/* the title's own font arrives after the first draw and is wider than the stand-in: fit again when it does ("Lives of Fai…", Dec 26 2026) */
+try { if (document.fonts) { document.fonts.ready.then(() => fitTitle()).catch(() => {}); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => { try { fitTitle(); } catch (e) {} }); } } catch (e) {}
+window.addEventListener("load", () => { try { fitTitle(); } catch (e) {} });
 function topHTML(title, back) {
   const initials = (S.name || "Me").slice(0, 2);
   const prev = trail[trail.length - 1]; if (prev && prev !== route()) back = "#" + prev; /* go back to where you came from */
@@ -1160,7 +1164,7 @@ let lastRoute = "";
 function render() {
   const r = route(); const view = $("#view");
   let title, back, tab, html;
-  try { [title, back, tab, html] = page(r); }
+  try { if (typeof dvSync === "function") dvSync(); [title, back, tab, html] = page(r); }
   catch (err) { console.error(err); [title, back, tab, html] = ["Companion", "#chat", "", `<div class="card fcol"><p>This screen couldn’t open.</p><p class="muted small">${esc(String(err && err.message || err))}</p><a class="btn" href="#chat">Go to your journal</a></div>`]; }
   $("#top").innerHTML = topHTML(title, back); fitTitle(); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;
@@ -1649,6 +1653,7 @@ function viewProfile() {
   ${whoCard()}
   ${profileCards("purpose")}
   ${profileCards("rest")}
+  ${typeof dvCard === "function" ? dvCard() : ""}
   <section class="card fcol" id="ci-card" style="gap:8px"><h2>Instructions for your Companion</h2>
   <p class="muted" style="margin:0">In your own words, how should your Companion speak with you and relate to you? It reads this before every reply, with your faith, your “Who am I?” and your Entrusted purpose.</p>
   <textarea id="ci-text" class="fi" rows="5" maxlength="1500" placeholder="For example: Call me by my first name. Keep it short and practical. Be direct with me when I am avoiding something. Give me one verse, not five. Answer in English with the Arabic for prayers." aria-label="Your instructions for the Companion" style="min-height:120px;resize:vertical">${esc(persona().instr || "")}</textarea>
@@ -1975,7 +1980,9 @@ async function ppDraft() {
 }
 
 /* ---------- Welcome (first sign-in, and once for existing members) ---------- */
-const WSTEPS = 6; /* the letter, then five steps: name, what brings you, faith, location, primary mosque or religious center */
+/* the letter, then seven steps: name, what brings you, faith, location, the default view, the primary center and others to follow,
+   speakers and channels to follow. (Dec 26 2026, evening: the last three; the center was the fifth and last step before.) */
+const WSTEPS = 8;
 function welcomeNeeded() { const p = persona(); return !(p.done || p.skipped); }
 function onboard() {
   if (!welcomeNeeded() || $("#onb")) return;
@@ -1984,7 +1991,7 @@ function onboard() {
 }
 function renderWelcome() {
   const d = $("#onb"); if (!d) return; const st = S.ws || 0; const p = S.pd;
-  const dots = st ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 1}">${[1, 2, 3, 4, 5].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
+  const dots = st ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 1}">${[1, 2, 3, 4, 5, 6, 7].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
   const nav = (next = "Continue", skip) => `<div class="row" style="margin-top:4px">${st ? `<button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button>` : ""}<button class="btn sp" data-act="w-next">${next}</button></div>${skip ? `<button class="btn ghost" data-act="w-next">${skip}</button>` : ""}`;
   let h = "";
   if (st === 0) h = welcomeLetter();
@@ -1993,14 +2000,21 @@ function renderWelcome() {
   if (st === 3) h = `${dots}<h2 class="serif wt">Where are you in your faith?</h2><p class="muted">Entrusted is rooted in the Qur’an and written for everyone who seeks God. Your answer helps your Companion speak your language. Everyone is welcome here.</p>${secFaith()}${nav()}`;
   if (st === 4) h = `${dots}<h2 class="serif wt">Where are you?</h2><p class="muted">Your location sets prayer times and the Qibla direction, and lets your Companion know your time of day.</p>${secPlace()}
     <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-next">${S.profile.loc ? "Continue" : "Continue without location"}</button></div>`;
-  /* Step 5 (Ramsey, Dec 21 2026): right after the location, the same chooser as the top of Community. The places
-     nearest the location just given are listed first; anything can be searched for; it can be left for later. */
-  if (st === 5) { const c = S.profile.center, full = typeof cFull === "function" ? cFull() : "religious center";
+  /* Step 5 (Ramsey, Dec 26 2026): how the lists open: the sources, and everyone or only those I follow. It is asked, never assumed
+     from the faith step before it. */
+  if (st === 5) h = `${dots}<h2 class="serif wt">What you see first</h2>${typeof dvWelcome === "function" ? dvWelcome() : ""}${nav()}`;
+  /* Step 6 (Ramsey, Dec 21 2026; the fifth until Dec 26): the same chooser as the top of Community. The places nearest the location
+     just given are listed first; anything can be searched for; it can be left for later. Once chosen, others near to follow. */
+  if (st === 6) { const c = S.profile.center, full = typeof cFull === "function" ? cFull() : "religious center";
     h = `${dots}<h2 class="serif wt">Your primary ${esc(full)}</h2><p class="muted">Choose the ${esc(full)} you belong to, or want to belong to. It sits at the top of Community with its directions, programs and events, and your Companion starts there when you ask what is happening near you.</p>
-    <div class="fcol" id="w-center" style="gap:10px">${c && c.name ? `<div class="soft row"><span style="color:var(--ol600)">${svg("people", 20)}</span><span class="sp"><b style="color:var(--ink)">${esc(c.name)}</b>${c.address ? `<br><span class="muted small">${esc(c.address)}</span>` : ""}</span><button class="mini" data-act="w-center-clear">Change</button></div>` : (typeof centerChooser === "function" ? centerChooser() : "")}</div>
-    <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-done">${c && c.name ? "Finish" : "Finish and choose later"}</button></div>`; }
+    <div class="fcol" id="w-center" style="gap:10px">${c && c.name ? `<div class="soft row"><span style="color:var(--ol600)">${svg("people", 20)}</span><span class="sp"><b style="color:var(--ink)">${esc(c.name)}</b>${c.address ? `<br><span class="muted small">${esc(c.address)}</span>` : ""}</span><button class="mini" data-act="w-center-clear">Change</button></div>${typeof dvCenterPicks === "function" ? dvCenterPicks() : ""}` : (typeof centerChooser === "function" ? centerChooser() : "")}</div>
+    <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-next">${c && c.name ? "Continue" : "Continue and choose later"}</button></div>`; }
+  /* Step 7: speakers and channels to follow */
+  if (st === 7) h = `${dots}<h2 class="serif wt">Speakers and channels to follow</h2><p class="muted">Follow the teachers and channels you already listen to. Their talks come first for you, and you are told here when something new of theirs is added. You can skip this and follow anyone later from a talk.</p>${typeof dvPeople === "function" ? dvPeople() : ""}
+    <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-done">Finish</button></div>`;
   d.classList.toggle("s0", !st); d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Welcome to Entrusted Companion">${h}</div>`;
-  const box = d.firstElementChild; box.scrollTop = 0;
+  const box = d.firstElementChild; box.scrollTop = S.wsAt === st ? S.wsTop || 0 : 0; S.wsAt = st; /* a tap inside a step (Follow, a chip) keeps the place */
+  box.addEventListener("scroll", () => { S.wsTop = box.scrollTop; }, { passive: true });
 }
 
 /* ---------- saving ---------- */
@@ -6677,7 +6691,7 @@ function viewTasbih() {
   tzLoad(); const L = carryList(), more = L.filter(x => !tzIn(x.k)), ord = tzOrder();
   const P = typeof defPath === "function" ? defPath() : "H";
   return `${tzCard()}
-  <section class="card fcol" id="tz-more" style="gap:8px"><p class="kick">More words to count</p>
+  <section class="card fcol" id="tz-more" style="gap:8px"><p class="kick">Counting words of remembrance</p>
     <p class="muted small">Tap one and the counter above counts it, in rounds of thirty-three. Tap its Arabic to hear how it is said.</p>
     <div class="fcol" style="gap:0">${more.map(tzRow).join("")}</div></section>
   <section class="card fcol" id="tz-story" style="gap:10px"><p class="kick">The story, from the book <i>Entrusted</i></p>
@@ -7733,7 +7747,7 @@ function lecShape(x, own) {
   return { id: String(x.id), mine: !!own, member: !own, kind, feed, pv: /^[A-Za-z0-9_-]{11}$/.test(String(x.pv || "")) ? String(x.pv) : "", img: /^https:\/\//.test(String(x.img || "")) ? String(x.img) : "", fn: +x.fn || 0, fmore: !!x.fmore, tauto: !!x.tauto, app: !!x.app, centers: Array.isArray(x.centers) ? x.centers.filter(c => typeof c === "string" && c.length < 140).slice(0, 3) : [],
     title: String(x.title || "A talk"), by: x.by ? [String(x.by)] : [], mod: own && !x.mod ? "" : lecMod(x.mod)[0], cat: own ? "Added by you" : "Added by a member", sub: x.sub ? String(x.sub) : own ? "" : "Added by a member", aud: PRAY_AUDS.some(a => a[0] === x.aud) ? x.aud : "all", pcat: PRAY_CATS.some(c => c[0] === x.pcat) ? x.pcat : "", format: "", tags: [],
     when: "", sum: String(an.sum || ""), link: String(an.link || ""), virtues: [...new Set([...(x.vsel || []), ...(an.virtues || [])].map(Number))].filter(n => VIRT.some(v => v.n === n)), diseases: [...new Set([...(x.dsel || []), ...(an.diseases || [])].map(String))], vsel: x.vsel || [], dsel: x.dsel || [], chambers: an.chambers || [], quran: an.quran || [], practice: String(an.practice || ""), r5: [],
-    vid, t: +x.t || 0, secs: 0, views: 0, url, file: f, fmt: f ? String(f.kind || "").toUpperCase() : "", pages: 0, mins: 0, pub: x.by ? String(x.by) : "", src: "", note: "", basis: lecBasis(x, x.an), read: !!x.an, readHow: (an.src && an.src.how) || "name", why: String(x.why || ""), ask: x.ask || "", at: +x.at || 0, n: 0 };
+    vid, t: +x.t || 0, secs: 0, views: 0, url, file: f, fmt: f ? String(f.kind || "").toUpperCase() : "", pages: 0, mins: 0, pub: x.pub ? String(x.pub) : x.by ? String(x.by) : "", src: "", note: "", basis: lecBasis(x, x.an), read: !!x.an, readHow: (an.src && an.src.how) || "name", why: String(x.why || ""), ask: x.ask || "", at: +x.at || 0, n: 0 };
 }
 /* every talk there is (lecEvery), and the ones that may be listed for this member (lecAll): an entry marked explicit_only, one on a topic
    that calls for a choice the member has not made, and one about a person they left out are not listed, suggested or searched (views_sources.js).
@@ -7750,7 +7764,7 @@ var lecDur = s => { s = Math.round((+s || 0) / 60); return !s ? "" : s < 60 ? s 
 var lecLong = l => (l.feed ? (l.fn ? l.fn + (l.fmore ? "+" : "") + (l.feed.type === "ytpl" ? (l.fn === 1 && !l.fmore ? " video" : " videos") : l.fn === 1 && !l.fmore ? " episode" : " episodes") : "") : l.vid ? (l.secs ? lecDur(l.secs) : "") : l.kind === "reel" && l.secs ? (l.secs < 90 ? Math.round(l.secs) + " sec" : lecDur(l.secs)) : l.mins ? l.mins + " min read" : l.pages ? l.pages + (l.pages === 1 ? " page" : " pages") : l.file && l.file.size ? lecSize(l.file.size) : "");
 var lecKey = l => "L:" + l.id;
 var lecHome = l => lecMod(l && l.mod)[2];
-var lecText = l => [l.title, l.by.join(" "), l.cat, l.sub || "", l.format, lecKind(l)[0], l.tags.join(" "), l.when, l.sum, l.link, l.practice, l.pub, l.why || "", l.file ? l.file.name || "" : "", l.url ? lecHost(l.url) : "", l.virtues.map(n => (VIRT.find(v => v.n === n) || {}).en || "").join(" "), l.diseases.map(d => (typeof disById === "function" && disById(d) || {}).en || "").join(" "), l.quran.join(" "), (l.alias || []).join(" "), typeof srcLabel === "function" ? srcLabel(l.tr) : "", typeof figGet === "function" && FIG ? (l.figs || []).map(id => (figGet(id) || {}).name || "").join(" ") : ""].join(" ");
+var lecText = l => [l.title, l.by.join(" "), l.cat, l.sub || "", { muslim: "Muslim", christian: "Christian", jewish: "Jewish", all: "Universal everyone" }[l.aud || "all"] || "", l.cname || "", l.format, lecKind(l)[0], l.tags.join(" "), l.when, l.sum, l.link, l.practice, l.pub, l.why || "", l.file ? l.file.name || "" : "", l.url ? lecHost(l.url) : "", l.virtues.map(n => (VIRT.find(v => v.n === n) || {}).en || "").join(" "), l.diseases.map(d => (typeof disById === "function" && disById(d) || {}).en || "").join(" "), l.quran.join(" "), (l.alias || []).join(" "), typeof srcLabel === "function" ? srcLabel(l.tr) : "", typeof figGet === "function" && FIG ? (l.figs || []).map(id => (figGet(id) || {}).name || "").join(" ") : ""].join(" ");
 /* Popular: the talks most members have opened here first (the server's count, in the live app), then YouTube's own view count
    from the sheet, then the sheet's order. A page or a file has no view count, so it rises only as members open it. */
 function lecSorted(ls) {
@@ -7812,7 +7826,7 @@ function lecRow(l) {
 function viewLectures(r) {
   const tab = lecRoute(r); if (!LEC) { lecLoad(); return `${LEC_SEG(r)}<p class="muted dots">Opening the talks</p>`; }
   if (tab === "my") return viewMyLectures();
-  const hid = lecHid(), all = (typeof srcList === "function" ? srcList(tab, LECS.q) : lecAll()).filter(l => !hid[l.id] && (!l.off || (typeof prIsAdmin === "function" && prIsAdmin())) && (!l.mine || l.ask === "approved")), base = all.filter(l => l.mod === tab), q = LECS.q; /* a member's own talk is in My Talks; it joins the shared lists once an admin has made it public */
+  const hid = lecHid(), all = (typeof srcList === "function" ? srcList(tab, LECS.q) : lecAll()).filter(l => !hid[l.id] && (!l.off || (typeof prIsAdmin === "function" && prIsAdmin())) && (!l.mine || l.ask === "approved" || tfF(tab).pub === "mine")), base = all.filter(l => l.mod === tab), q = LECS.q; /* a member's own talk is in My Talks; it joins the shared lists once an admin has made it public */
   const forMe = tfAudFilter(base), narrowed = tfApply(forMe, tab), found = lecSorted(lecFind(narrowed, q)), mode = (S.profile && S.profile.lsort) || "", grid = tfView() !== "list";
   const others = q ? LEC_MODS.filter(m => m[0] !== tab).map(m => [m, lecFind(tfAudFilter(all.filter(l => l.mod === m[0])), q).length]).filter(x => x[1]) : [];
   const cut = found.length < base.length;
@@ -7824,7 +7838,7 @@ function viewLectures(r) {
   ${mode === "rec" && typeof tfRecNote === "function" ? tfRecNote() : ""}${q && typeof folSearchRows === "function" ? folSearchRows(q) : ""}
   ${q ? `<p class="muted small" id="l-found">${found.length} of ${base.length} match “${esc(q)}”.${others.length ? " Also: " + others.map(([m, n]) => `<a class="vref" href="#${m[2]}">${n} in ${m[1]}</a>`).join(" · ") : ""}</p>` : cut ? `<p class="muted small" id="l-found">Showing ${found.length} of ${base.length}.</p>` : ""}
   ${tfAudNote(base, forMe, tab)}${typeof srcHiddenNote === "function" && !q ? srcHiddenNote(tab) : ""}
-  ${typeof navSet === "function" ? navSet("talks", found.map(x => "lecture-" + x.id)) : ""}<div class="${grid ? "tgrid" : "fcol"}" id="l-list" data-view="${grid ? "grid" : "list"}"${grid ? "" : ` style="gap:8px"`}>${found.map(grid ? tfCard : lecRow).join("") || `<p class="empty">${q ? "No talk here matches that." + (others.length ? "" : " Try a virtue, a feeling, or a speaker’s name.") : cut ? "Nothing here matches those choices." : "Nothing here yet."}</p>`}</div>
+  ${typeof navSet === "function" ? navSet("talks", found.map(x => "lecture-" + x.id)) : ""}<div class="${grid ? "tgrid" : "fcol"}" id="l-list" data-view="${grid ? "grid" : "list"}"${grid ? "" : ` style="gap:8px"`}>${(tab === "faith" && typeof figSeries === "function" ? figSeries(q, tfF(tab), grid) : "") + found.map(grid ? tfCard : lecRow).join("") || (!q && tfF(tab).pub === "fol" && typeof dvEmpty === "function" ? dvEmpty("talks", "tf-clear", ` data-k="pub"`) : "") || `<p class="empty">${q ? "No talk here matches that." + (others.length ? "" : " Try a virtue, a feeling, or a speaker’s name.") : cut ? "Nothing here matches those choices." : "Nothing here yet."}</p>`}</div>
   <p class="note" style="text-align:left">These recordings, pages and books belong to their speakers, authors and publishers. Recordings play from YouTube, and their pictures come from YouTube too; pages and files open on their publishers’ sites. They were chosen from their publishers’ descriptions; not every one has been heard or read in full by the Entrusted team yet. The links to verses, virtues and diseases of the heart are ours, by theme: no speaker or author here is said to teach Entrusted Living.${tab === "health" ? " Nothing here is medical advice." : ""} ${grid ? "Open a talk to take it off your lists." : "Swipe a talk left, or tap “Not for me”, to take it off your lists."}</p>`;
 }
 
@@ -7912,7 +7926,7 @@ function viewLecture(id) {
   return `<div class="studyp fcol" style="gap:14px">${pl ? `<p class="muted small" id="l-pl" style="margin-bottom:-6px">${svg("ul", 13)} Playlist · <a class="vref" href="#lectures-list-${esc(pl.id)}">${esc(pl.name)}</a> · ${i + 1} of ${list.length}</p>` : ""}
   <article class="card fcol" id="l-head"><p class="kick">${esc([l.mod ? lecMod(l.mod)[1] : "", (l.sub || l.cat) === lecMod(l.mod)[1] ? "" : l.sub || l.cat, lecFmt(l)].filter(Boolean).join(" · "))}</p>
     <h2 style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(l.title)}</h2>
-    <p class="muted">${esc([l.by.join(", "), lecLong(l), l.pub && !l.by.includes(l.pub) ? l.pub : ""].filter(Boolean).join(" · "))}</p>
+    <p class="muted" id="l-by">${typeof folByline === "function" ? folByline(l, lecLong(l)) : esc([l.by.join(", "), lecLong(l), l.pub && !l.by.includes(l.pub) ? l.pub : ""].filter(Boolean).join(" · "))}</p>
     ${l.vid ? `${VID.key === key ? vidPlayer(key, l.vid, from || l.t, l.title, false, track) : `<button class="tth lhero" id="l-pic" data-act="vid-play" data-key="${esc(key)}" data-track="${esc(track)}" data-id="${esc(l.vid)}" data-t="${from || l.t || 0}" data-title="${esc(l.title)}" aria-label="Play ${esc(l.title)}">${tfThumb(l)}<span class="lplay">${svg("play", 30, 2)}</span></button>`}
     <div class="row">${vidButton(key, l.vid, from || l.t, l.title, from ? "Continue from " + mmss(from) : "Watch and listen", { cls: "btn sp", split: 1, track })}${from && VID.key !== key ? `<button class="btn sec sp" data-act="vid-play" data-key="${esc(key)}" data-track="${esc(track)}" data-id="${esc(l.vid)}" data-t="${l.t || 0}" data-title="${esc(l.title)}">From the start</button>` : ""}</div>
     <p class="muted small">${VID.key === key ? "Tap Chat below to write or ask as you listen. The talk keeps playing." : "Once it is playing, tap Chat to write what you hear or ask a question. The talk keeps playing."}</p>` : l.feed && typeof tfFeedBox === "function" ? tfFeedBox(l) : lecDoc(l)}
@@ -7946,13 +7960,16 @@ function viewLecture(id) {
     <div class="chips">${lecCtx(l).prompts.map(q => `<button class="chip" data-act="writeprompt" data-p="${esc(q)}">${esc(q.replace(/[:…]?\s*$/, "…"))}</button>`).join("")}</div>
     <button class="btn" data-act="writeprompt" data-p="">${svg("chat", 16)} Write a reflection</button></section>
   <details class="card dmore" id="l-about"><summary><span class="kick">About this listing</span> ${svg("chev", 14)}</summary><div class="fcol" style="gap:8px;margin-top:10px">
-    ${l.pub ? `<p class="small"><b style="color:var(--ink)">${l.vid ? "Published by" : "From"}</b> ${esc(l.pub)}${l.lang ? " · " + esc(l.lang) : ""}</p>` : ""}
-    <p class="small">${esc(l.basis)}</p>${l.note ? `<p class="small">${esc(l.note)}</p>` : ""}${l.use ? `<p class="muted small">${esc(l.use)}</p>` : ""}${l.review ? `<p class="muted small">${esc(l.review)}${l.checked ? " · checked " + esc(l.checked) : ""}.</p>` : ""}
+    ${l.pub ? `<p class="small"><b style="color:var(--ink)">${l.vid ? "Published by" : "From"}</b> ${typeof folLinked === "function" ? folLinked(l, l.pub) : esc(l.pub)}${l.lang ? " · " + esc(l.lang) : ""}</p>` : ""}
+    ${l.mine || l.member ? (l.basis ? `<p class="small" id="l-basis">${esc(l.basis)}</p>` : "") /* a member's talk: what the Companion's reading rested on, always said */ : `<p class="small" id="l-basis">The verses, virtues and diseases linked on this page are the Entrusted team’s study links. They are not the speaker’s words, and the speaker is not said to teach Entrusted Living.</p>`}${l.note ? `<p class="small">${esc(l.note)}</p>` : ""}
     <div class="chips">${l.src && l.src !== l.url ? `<a class="chip out" href="${esc(l.src)}" target="_blank" rel="noopener">${svg("link", 13)} The publisher’s page</a>` : ""}${l.vid ? `<a class="chip out" href="${esc(ytUrl(l.vid, l.t))}" target="_blank" rel="noopener" data-act="vid-out" data-key="${esc(track)}" data-title="${esc(l.title)}">${svg("tv", 13)} Open on YouTube</a>` : l.url ? `<a class="chip out" href="${esc(l.url)}" target="_blank" rel="noopener" data-act="lec-out" data-id="${esc(l.id)}">${svg("link", 13)} ${esc(lecHost(l.url))}</a>` : ""}</div>
     ${l.mine ? "" : hid[l.id] ? `<button class="btn sec" data-act="lec-unhide" data-id="${esc(l.id)}">Show it on my lists again</button>` : `<button class="btn sec" data-act="lec-remove" data-id="${esc(l.id)}">Take it off my lists</button>`}</div></details>
   ${typeof navRow === "function" ? navRow("lecture-" + l.id).replace('id="pnav"', 'id="pnav-foot"') : arrows}</div>`;
 }
 
+/* the center a talk on the form comes from: the one whose page the member came from (Add a talk on a center's page), the one already
+   saved on the talk, or their own primary center */
+function lecFormCenter(f) { if (f && f.cfrom && f.cfrom.id) return f.cfrom; const m = typeof myCenter === "function" ? myCenter() : null; return m ? { id: m.id || cKey(m), name: m.name } : null; }
 /* ---------- adding your own, and editing it ---------- */
 function lecParse(url) {
   const u = String(url || "").trim(); let m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
@@ -7983,9 +8000,9 @@ function viewLectureForm(id, asPrayer) {
   const x = id ? lecMine().find(y => y.id === id) : null; if (id && !x) return `<p class="empty">This talk isn’t here anymore.</p><a class="btn sec" href="#lectures-my">Back to My Talks</a>`;
   const pray = !!asPrayer || !!(x && x.mod === "prayer");
   /* nothing is chosen for the member: no tab, no name, no reason. A name the app gave (tauto) is not put in the box, so it can still be replaced by the talk's own title. */
-  const f = LECS.form && LECS.form.id === (id || "") ? LECS.form : (LECS.form = { id: id || "", title: x && !x.tauto ? x.title : "", url: x && !x.file ? x.url || "" : "", why: x ? x.why || "" : "", mod: x && x.mod ? lecMod(x.mod)[0] : "", modSet: !!(x && x.modSet), file: null, keep: x && x.file ? x.file : null, app: !!(x && x.app), mosq: !!(x && (x.centers || []).length), sub: x ? x.sub || "" : "", subOther: "", vs: x ? (x.vsel || []).slice() : [], ds: x ? (x.dsel || []).slice() : [], share: false, more: !!(x && (x.sub || (x.vsel || []).length || (x.dsel || []).length)), pray, pcat: x ? x.pcat || "" : "", aud: x ? x.aud || "" : "" });
+  const f = LECS.form && LECS.form.id === (id || "") ? LECS.form : (LECS.form = { id: id || "", title: x && !x.tauto ? x.title : "", url: x && !x.file ? x.url || "" : "", why: x ? x.why || "" : "", mod: x && x.mod ? lecMod(x.mod)[0] : "", modSet: !!(x && x.modSet), file: null, keep: x && x.file ? x.file : null, app: !!(x && x.app), by: x ? x.by || "" : "", pub: x ? x.pub || "" : "", mosq: !!(x && (x.centers || []).length), cfrom: x && (x.centers || []).length ? { id: x.centers[0], name: x.cname || "" } : null, sub: x ? x.sub || "" : "", subOther: "", vs: x ? (x.vsel || []).slice() : [], ds: x ? (x.dsel || []).slice() : [], share: false, more: !!(x && (x.sub || (x.vsel || []).length || (x.dsel || []).length)), pray, pcat: x ? x.pcat || "" : "", aud: x ? x.aud || "" : "" });
   f.pray = pray;
-  if (!id && LECS.pre) { f.url = LECS.pre.url || ""; LECS.pre = null; } /* a link carried over from an entry (views_entrylinks.js) */
+  if (!id && LECS.pre) { f.url = LECS.pre.url || ""; if (LECS.pre.center && LECS.pre.center.id) { f.cfrom = LECS.pre.center; f.mosq = true; } LECS.pre = null; } /* a link carried over from an entry (views_entrylinks.js) */
   const live = !!(window.APP_PLATFORM && APP_PLATFORM.api), has = f.file || f.keep, opt = `<span class="fopt">optional</span>`;
   return `<form class="card fcol" id="lec-form" style="gap:10px"><p class="kick">${pray ? (x ? "Edit your prayer" : "Add a prayer") : x ? "Edit your talk" : "Add a talk"}</p>
     <p style="font-size:15px">${pray ? "A recitation, a supplication, words of remembrance or a guided meditation you return to. " : ""}Paste a link or add a file: that is all it takes. A YouTube video or playlist, a podcast, a reel from Instagram, TikTok or Facebook, a post on X or LinkedIn, a Substack or blog article, a Google Doc, a PDF, or a file of your own.</p>
@@ -7993,7 +8010,7 @@ function viewLectureForm(id, asPrayer) {
     ${has ? `<span class="fl">Your file</span><div class="ldoc" id="lf-chosen"><span class="ldi">${svg(f.file && f.file.image || (f.keep && f.keep.kind === "image") ? "image" : "file", 22)}</span><span class="sp" style="min-width:0"><span class="ldt">${esc((f.file || f.keep).name || "File")}</span><span class="muted small">${esc(lecSize((f.file || f.keep).size))}${f.file ? "" : " · saved"}</span></span><button type="button" class="ib xs" data-act="lf-drop" aria-label="Remove this file and use a link instead">${svg("x", 16)}</button></div>`
       : `<label class="fl" for="lf-url">Its link <span class="fopt need">the one thing needed, or a file</span></label><input id="lf-url" class="fi" inputmode="url" maxlength="600" value="${esc(f.url)}" placeholder="Paste any link: a video, a playlist, a podcast, a reel, an article, a doc, an app" autocomplete="off">
         <label class="small" id="lf-appl" style="display:flex;align-items:center;gap:8px;color:var(--muted)"><input type="checkbox" id="lf-app"${f.app ? " checked" : ""}> This link is an app or a tool (a store page is recognized by itself)</label>
-        ${typeof myCenter === "function" && myCenter() ? `<label class="small" id="lf-mosql" style="display:flex;align-items:center;gap:8px;color:var(--muted)"><input type="checkbox" id="lf-mosq"${f.mosq ? " checked" : ""}> It comes from my ${esc(cWord())}: ${esc(myCenter().name)}</label>` : ""}
+        ${lecFormCenter(f) ? `<label class="small" id="lf-mosql" style="display:flex;align-items:center;gap:8px;color:var(--muted)"><input type="checkbox" id="lf-mosq"${f.mosq ? " checked" : ""}> ${f.cfrom ? "It comes from " : "It comes from my " + esc(cWord()) + ": "}${esc(lecFormCenter(f).name || "this " + cWord())}</label>` : ""}
     <div class="row" id="lf-or" style="gap:10px;flex-wrap:wrap"><span class="muted small">or</span><button type="button" class="mini" data-act="lf-pick" style="display:inline-flex;align-items:center;gap:6px"${live ? "" : " disabled"}>${svg("up", 14, 2.2)} Upload a file or a picture</button><input type="file" id="lf-file" accept="image/*,application/pdf,.pdf,.docx,.epub,.txt,.md,text/plain" hidden>${live ? `<span class="muted small">A PDF, a picture, a Word document or a text file, up to 8 MB.</span>` : `<span class="muted small">Files can be added in the live app, where you are signed in. A link works here.</span>`}</div>`}
     <label class="fl" for="lf-title">Its name ${opt}</label><input id="lf-title" class="fi" maxlength="140" value="${esc(f.title)}" placeholder="${x && x.tauto ? esc("Named for you: " + x.title) : "Leave it empty and it is named from the link or the file"}" autocomplete="off">
     <label class="fl" for="lf-why">Why you are adding it ${opt}</label><textarea id="lf-why" class="fi" rows="3" maxlength="1200" placeholder="What it gave you, or what you hope to learn from it">${esc(f.why)}</textarea>
@@ -8064,7 +8081,8 @@ async function lecLook(id) {
     const d = x.vid ? await P.api("GET", "/api/lectures/meta?v=" + encodeURIComponent(x.vid)) : await P.api("GET", "/api/lectures/look?u=" + encodeURIComponent(x.url)); if (!d) return;
     const now = lecMine().find(y => y.id === id); if (!now) return; const p = {}, title = String(d.title || "").replace(/\s+/g, " ").trim().slice(0, 140), by = String(d.author || d.by || "").slice(0, 80);
     if (x.vid && d.title) p.yt = String(d.title).slice(0, 160);
-    if (!now.by && by) p.by = by;
+    /* the name on the link is its channel or its site: the publisher. It also stands as "by" until the member names who is speaking. */
+    if (by) { if (!now.pub) p.pub = by; if (!now.by) p.by = by; }
     if (now.tauto && title) { p.title = title; p.tauto = false; }
     if (!x.vid) { if (d.feed && d.feed.type && JSON.stringify(d.feed) !== JSON.stringify(now.feed || null)) { p.feed = d.feed; p.kind = "feed"; } if (d.pv) p.pv = String(d.pv); else if (d.img) p.img = String(d.img).slice(0, 600); if (d.n) { p.fn = +d.n || 0; p.fmore = !!d.more; } }
     if (Object.keys(p).length) { await Store.saveProfile({ mylecs: lecMine().map(y => y.id === id ? { ...y, ...p } : y) }); if (/^(lecture-|lectures)/.test(route())) render(); }
@@ -8096,7 +8114,7 @@ function viewLectureShared(code) {
 }
 async function lecSubmit(x) {
   const P = window.APP_PLATFORM; if (!P || !P.api || x.file) throw new Error("no server");
-  return P.api("POST", "/api/lectures/ask", { lecture: { id: x.id, title: x.title, url: x.url, vid: x.vid || "", t: x.t || 0, why: x.why || "", by: x.by || "", mod: lecMod(x.mod)[0], ...(x.mod === "prayer" ? { pcat: x.pcat || "dua", aud: x.aud || "all" } : {}), an: x.an || null, ...(x.feed ? { feed: x.feed } : {}), ...(x.pv ? { pv: x.pv } : {}), ...(x.img ? { img: x.img } : {}) } });
+  return P.api("POST", "/api/lectures/ask", { lecture: { id: x.id, title: x.title, url: x.url, vid: x.vid || "", t: x.t || 0, why: x.why || "", by: x.by || "", pub: x.pub || "", mod: lecMod(x.mod)[0], ...(x.mod === "prayer" ? { pcat: x.pcat || "dua", aud: x.aud || "all" } : {}), an: x.an || null, ...(x.feed ? { feed: x.feed } : {}), ...(x.pv ? { pv: x.pv } : {}), ...(x.img ? { img: x.img } : {}) } });
 }
 /* a member's own file: fetched for its owner only, and handed to the page as a private address */
 async function lecFileUrl(id) {
@@ -8130,7 +8148,7 @@ document.addEventListener("submit", async ev => {
   if (part && !part.vid && ml.some(y => !y.vid && !y.file && y.url === part.url && y.id !== id)) return say("You have already added this link.");
   const so = $("#lf-subother"), sub = fm.sub === "__other" ? String((so && so.value) || fm.subOther || "").replace(/\s+/g, " ").trim().slice(0, 60) : String(fm.sub || "").slice(0, 60);
   const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
-  const rec = { ...(old || { id: "u" + uid(), at: Date.now(), ask: "" }), why: why.slice(0, 1200), ...(fm.pray ? { mod: "prayer", modSet: true, pcat: fm.pcat || "dua", aud: fm.aud || "all" } : { mod: fm.mod ? lecMod(fm.mod)[0] : "", modSet: !!fm.modSet && !!fm.mod }), sub, vsel: (fm.vs || []).slice(0, 12), dsel: (fm.ds || []).slice(0, 12), app: ($("#lf-app") ? $("#lf-app").checked : !!fm.app) ? 1 : 0, centers: ($("#lf-mosq") ? $("#lf-mosq").checked : !!fm.mosq) && typeof myCenter === "function" && myCenter() ? [myCenter().id || cKey(myCenter())] : [] };
+  const rec = { ...(old || { id: "u" + uid(), at: Date.now(), ask: "" }), why: why.slice(0, 1200), ...(fm.pray ? { mod: "prayer", modSet: true, pcat: fm.pcat || "dua", aud: fm.aud || "all" } : { mod: fm.mod ? lecMod(fm.mod)[0] : "", modSet: !!fm.modSet && !!fm.mod }), sub, by: String(fm.by || "").replace(/\s+/g, " ").trim().slice(0, 80), pub: String(fm.pub || "").replace(/\s+/g, " ").trim().slice(0, 80), vsel: (fm.vs || []).slice(0, 12), dsel: (fm.ds || []).slice(0, 12), app: ($("#lf-app") ? $("#lf-app").checked : !!fm.app) ? 1 : 0, centers: ($("#lf-mosq") ? $("#lf-mosq").checked : !!fm.mosq) && lecFormCenter(fm) ? [lecFormCenter(fm).id] : [], cname: ($("#lf-mosq") ? $("#lf-mosq").checked : !!fm.mosq) && lecFormCenter(fm) ? lecFormCenter(fm).name || "" : "" };
   let changed = !old || (!!title && old.title !== title) || (old.why || "") !== why, moved = false; /* moved: it is now another link or file */
   if (fm.file) {
     /* the file goes to the server first; a talk is never saved pointing at a file that did not arrive */
@@ -8299,7 +8317,9 @@ var tfTypeName = l => TF_TYPES[tfType(l)] || TF_TYPES.link;
 /* ---------- who the lists are for ---------- */
 /* Ramsey, Dec 23 2026 (11 am): "Don't put any logic based on your religion now… that will be manual for now." The lists show
    everything until the member chooses otherwise in the Filter; the choice is kept on their profile. */
-function tfAud() { return (S.profile && S.profile.laud) || "any"; }
+/* (Dec 26 2026, evening) the audience left the Filter with the other advanced choices ("This filter is too advanced as the default option");
+   who a talk is first for is still found through the search box. */
+function tfAud() { return "any"; }
 var tfAudOk = (l, a) => a === "any" || (a === "all" ? (l.aud || "all") === "all" : !l.aud || l.aud === "all" || l.aud === a);
 function tfAudFilter(ls) { const a = tfAud(); return a === "any" ? ls : ls.filter(l => tfAudOk(l, a)); }
 function tfAudNote(base, forMe, tab) {
@@ -8309,11 +8329,19 @@ function tfAudNote(base, forMe, tab) {
 
 /* ---------- the choices for one tab: a subcategory, a kind, a virtue, a disease ---------- */
 /* a tab opens on the member's own default (profile.lfil, kept with "Keep as my default"), then follows what they choose */
-var tfF = tab => TF.f[tab] || (TF.f[tab] = { sub: "", kind: "", virtue: 0, disease: "", who: "", src: "", fig: "", center: 0, ...(((S.profile && S.profile.lfil) || {})[tab] || {}) });
+/* Dec 26 2026 (evening), Ramsey: "Only keep the following options in the filter for Talks (remove the rest of the filters but allow it to
+   stay in keyword search box)… Kind; Publisher: Only Speakers, Channels, Centers I follow, Any Channel, My Added Talks; Sources: All
+   Sources, Sunni (includes shared), Shia (includes shared); A virtue it forms; A disease of the heart it speaks to."
+   A tab opens on the member's default view (profile.dview: the source, and whether only those they follow). who, fig and center are
+   still set from a person's, a figure's and a center's own page ("their talks"), and show as a chip that one tap removes. */
+var tfF0 = () => ({ sub: "", kind: "", virtue: 0, disease: "", who: "", src: "", fig: "", center: 0, pub: "" });
+var tfF = tab => TF.f[tab] || (TF.f[tab] = { ...tfF0(), src: typeof dvSrc === "function" ? dvSrc() : "", pub: typeof dvOnly === "function" && dvOnly() ? "fol" : "" });
 function tfApply(ls, tab) {
   const f = tfF(tab);
-  return ls.filter(l => (!f.sub || (l.sub || l.cat) === f.sub) && (!f.kind || tfType(l) === f.kind) && (!f.virtue || l.virtues.includes(f.virtue)) && (!f.disease || l.diseases.includes(f.disease)) && (!f.who || (typeof folHas === "function" && folHas(l, f.who))) && (typeof srcPass !== "function" || srcPass(l, f)) && (!f.center || (f.center === 2 ? (typeof cfFromFollowed === "function" && cfFromFollowed(l)) : (typeof lecFromCenter === "function" && lecFromCenter(l, myCenter())))));
+  return ls.filter(l => (!f.kind || tfType(l) === f.kind) && (!f.virtue || l.virtues.includes(f.virtue)) && (!f.disease || l.diseases.includes(f.disease)) && (!f.who || (typeof folHas === "function" && folHas(l, f.who))) && (typeof srcPass !== "function" || srcPass(l, f)) && (!f.center || (f.center === 2 ? (typeof cfFromFollowed === "function" && cfFromFollowed(l)) : (typeof lecFromCenter === "function" && lecFromCenter(l, myCenter()))))
+    && (!f.pub || (f.pub === "mine" ? !!l.mine : typeof dvFollowed === "function" && dvFollowed(l))));
 }
+var TF_PUB = [["", "Any channel"], ["fol", "Speakers, channels and centers I follow"], ["mine", "My added talks"]];
 var tfView = () => (S.profile && S.profile.lview) || "";
 var tfCount = (ls, key) => { const m = new Map(); for (const l of ls) for (const k of [].concat(key(l))) if (k) m.set(k, (m.get(k) || 0) + 1); return m; };
 
@@ -8321,28 +8349,25 @@ var tfCount = (ls, key) => { const m = new Map(); for (const l of ls) for (const
    categories don't scroll… add those inside the filter option. It's confusing at the top.") */
 /* the Filter button and the pictures-or-list switch; the choices open under them */
 function tfBar(ls, tab) {
-  const f = tfF(tab), open = !!TF.open[tab], view = tfView(), set = (S.profile && S.profile.laud) || "", a = tfAud();
-  const n = (f.sub ? 1 : 0) + (f.kind ? 1 : 0) + (f.virtue ? 1 : 0) + (f.disease ? 1 : 0) + (f.who ? 1 : 0) + (f.src ? 1 : 0) + (f.fig ? 1 : 0) + (f.center ? 1 : 0) + (set && set !== "any" ? 1 : 0);
-  const subs = tfCount(ls, l => l.sub || l.cat), kept = ((S.profile && S.profile.lfil) || {})[tab], same = kept && JSON.stringify({ sub: kept.sub || "", kind: kept.kind || "", virtue: kept.virtue || 0, disease: kept.disease || "", src: kept.src || "" }) === JSON.stringify({ sub: f.sub, kind: f.kind, virtue: f.virtue, disease: f.disease, src: f.src || "" });
+  const f = tfF(tab), open = !!TF.open[tab], view = tfView();
+  const n = (f.kind ? 1 : 0) + (f.virtue ? 1 : 0) + (f.disease ? 1 : 0) + (f.who ? 1 : 0) + (f.src ? 1 : 0) + (f.fig ? 1 : 0) + (f.center ? 1 : 0) + (f.pub ? 1 : 0);
   const kinds = tfCount(ls, tfType), vs = tfCount(ls, l => l.virtues), ds = tfCount(ls, l => l.diseases);
   if (open && ds.size && typeof DIS !== "undefined" && !DIS && typeof disLoad === "function") disLoad().then(() => { if (/^lectures/.test(route())) render(); });
   const dName = id => { const d = typeof disById === "function" && typeof DIS !== "undefined" && DIS ? disById(id) : null; return d ? d.en : id; };
   const vName = k => (VIRT.find(v => v.n === k) || {}).en || "Virtue " + k;
-  const chosen = [f.sub ? [f.sub, "sub"] : null, f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null, f.src ? [(SRC_CHIPS.find(x => x[0] === f.src) || ["", f.src])[1], "src"] : null, f.fig && typeof figGet === "function" && figGet(f.fig) ? ["About " + figGet(f.fig).name, "fig"] : null, f.center === 2 ? ["Centers I follow", "center"] : f.center && typeof myCenter === "function" && myCenter() ? ["From " + myCenter().name, "center"] : null].filter(Boolean);
+  const chosen = [f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.pub ? [f.pub === "mine" ? "My added talks" : "Those I follow", "pub"] : null, f.src ? [f.src === "sunni" ? "Sunni" : "Shia", "src"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null, f.fig && typeof figGet === "function" && figGet(f.fig) ? ["About " + figGet(f.fig).name, "fig"] : null, f.center === 2 ? ["Centers I follow", "center"] : f.center && typeof myCenter === "function" && myCenter() ? ["From " + myCenter().name, "center"] : null].filter(Boolean);
+  const shown = tfApply(ls, tab).length;
   return `<div class="row" id="l-bar" style="align-items:center;gap:8px"><button class="chip${n ? " gold" : ""}" id="l-fbtn" data-act="tf-open" aria-expanded="${open}" aria-controls="l-filter">${svg("filter", 14, 2)} Filter${n ? " · " + n : ""}</button>
     <span class="sp" style="display:flex;gap:6px;flex-wrap:wrap;min-width:0">${chosen.map(([lab, k]) => `<button class="chip out" data-act="tf-clear" data-k="${k}" aria-label="Remove the filter ${esc(lab)}">${esc(lab)} ${svg("x", 12, 2.2)}</button>`).join("")}</span>
     <span class="row" role="group" aria-label="How the talks are shown" style="gap:4px;flex:none"><button class="ib sm" data-act="tf-view" data-k="" aria-pressed="${view !== "list"}" aria-label="Show pictures"${view !== "list" ? ` style="color:var(--ol800);background:var(--ol100)"` : ""}>${svg("grid", 18)}</button><button class="ib sm" data-act="tf-view" data-k="list" aria-pressed="${view === "list"}" aria-label="Show a plain list"${view === "list" ? ` style="color:var(--ol800);background:var(--ol100)"` : ""}>${svg("rows", 18)}</button></span></div>
   ${open ? `<section class="card tfp" id="l-filter" aria-label="Filter the talks">
-    ${subs.size > 1 ? `<div class="fcol" style="gap:6px"><span class="fl">Subcategory</span><div class="chips" id="l-subs" role="group" aria-label="Subcategories"><button class="chip${f.sub ? "" : " gold"}" data-act="tf-sub" data-k="" aria-pressed="${!f.sub}">All</button>${[...subs].map(([k, c]) => `<button class="chip${f.sub === k ? " gold" : ""}" data-act="tf-sub" data-k="${esc(k)}" aria-pressed="${f.sub === k}">${esc(k)} <span class="muted" style="font-weight:400">${c}</span></button>`).join("")}</div></div>` : ""}
-    ${kinds.size > 1 ? `<div class="fcol" style="gap:6px"><span class="fl">Kind</span><div class="chips" id="lf-kinds"><button class="chip${f.kind ? "" : " gold"}" data-act="tf-kind" data-k="">Any</button>${[...kinds].map(([k, c]) => `<button class="chip${f.kind === k ? " gold" : ""}" data-act="tf-kind" data-k="${k}" aria-pressed="${f.kind === k}">${svg((TF_TYPES[k] || TF_TYPES.link)[1], 13)} ${(TF_TYPES[k] || [k])[0]} <span class="muted" style="font-weight:400">${c}</span></button>`).join("")}</div></div>` : ""}
-    <div class="fcol" style="gap:6px"><span class="fl">For</span><div class="chips" id="lf-aud">${TF_AUD.map(([k, lab]) => `<button class="chip${a === k ? " gold" : ""}" data-act="tf-aud" data-k="${k}" aria-pressed="${a === k}">${lab}</button>`).join("")}</div><span class="muted small">Everything is shown unless you choose. A faith shows its own talks and the universal ones.</span></div>
-    ${typeof myCenter === "function" && (myCenter() || (typeof cfAny === "function" && cfAny())) ? `<div class="fcol" style="gap:6px" id="lf-center"><span class="fl">From a ${esc(cWord())}</span><div class="chips"><button class="chip${f.center ? "" : " gold"}" data-act="tf-center" data-v="0" aria-pressed="${!f.center}">Anywhere</button>${myCenter() ? `<button class="chip${f.center === 1 ? " gold" : ""}" data-act="tf-center" data-v="1" aria-pressed="${f.center === 1}">${esc(myCenter().name)}</button>` : ""}${typeof cfAny === "function" && cfAny() ? `<button class="chip${f.center === 2 ? " gold" : ""}" data-act="tf-center" data-v="2" aria-pressed="${f.center === 2}">Centers I follow</button>` : ""}</div></div>` : ""}
+    ${kinds.size > 1 || f.kind ? `<div class="fcol" style="gap:6px"><span class="fl">Kind</span><div class="chips" id="lf-kinds"><button class="chip${f.kind ? "" : " gold"}" data-act="tf-kind" data-k="">Any</button>${[...kinds].map(([k, c]) => `<button class="chip${f.kind === k ? " gold" : ""}" data-act="tf-kind" data-k="${k}" aria-pressed="${f.kind === k}">${svg((TF_TYPES[k] || TF_TYPES.link)[1], 13)} ${(TF_TYPES[k] || [k])[0]} <span class="muted" style="font-weight:400">${c}</span></button>`).join("")}</div></div>` : ""}
+    <div class="fcol" style="gap:6px"><span class="fl">Publisher</span><div class="chips" id="lf-pub">${TF_PUB.map(([k, lab]) => `<button class="chip${(f.pub || "") === k ? " gold" : ""}" data-act="tf-pub" data-k="${k}" aria-pressed="${(f.pub || "") === k}">${lab}</button>`).join("")}</div></div>
     ${typeof srcFilterBlock === "function" ? srcFilterBlock(ls, f) : ""}
-    ${typeof folFilterSelect === "function" ? folFilterSelect(ls, f) : ""}
     ${vs.size ? `<div class="fcol" style="gap:6px"><label class="fl" for="lf-virtue">A virtue it forms</label><select id="lf-virtue" class="fi" data-tf="virtue"><option value="">Any virtue</option>${[...vs].sort((x, y) => x[0] - y[0]).map(([k, c]) => `<option value="${k}"${f.virtue === k ? " selected" : ""}>${esc(vName(k))} (${c})</option>`).join("")}</select></div>` : ""}
     ${ds.size ? `<div class="fcol" style="gap:6px"><label class="fl" for="lf-disease">A disease of the heart it speaks to</label><select id="lf-disease" class="fi" data-tf="disease"><option value="">Any</option>${[...ds].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([k, c]) => `<option value="${k}"${f.disease === k ? " selected" : ""}>${esc(dName(k))} (${c})</option>`).join("")}</select><span class="muted small">A link for study. A talk does not diagnose anyone, and neither does this app.</span></div>` : ""}
-    <div class="row" id="lf-keep" style="align-items:center;gap:8px;flex-wrap:wrap"><button class="mini" data-act="tf-keep"${same || (!kept && !n) ? " disabled" : ""}>${same ? "This is your default" : "Keep as my default"}</button>${kept ? `<button class="mini" data-act="tf-unkeep">Forget my default</button>` : ""}<span class="muted small sp">Your default is how this tab opens for you.</span></div>
-    <div class="row"><button class="btn sec sp" data-act="tf-clear" data-k="all">Clear</button><button class="btn sp" data-act="tf-open" id="lf-done">Show ${tfApply(ls, tab).length} ${tfApply(ls, tab).length === 1 ? "talk" : "talks"}</button></div></section>` : ""}`;
+    <p class="muted small" id="lf-more" style="margin:0">A subject, a speaker, a prophet, a center or who a talk is for: type it in the search box above. How this list opens is your default view, on your <a class="vref" href="#profile">Profile</a>.</p>
+    <div class="row"><button class="btn sec sp" data-act="tf-clear" data-k="all">Clear</button><button class="btn sp" data-act="tf-open" id="lf-done">Show ${shown} ${shown === 1 ? "talk" : "talks"}</button></div></section>` : ""}`;
 }
 
 /* ---------- one talk as a card ---------- */
@@ -8482,7 +8507,7 @@ function tfForVirtue(n) {
   const fresh = ts.filter(l => !pos[l.id]), pool = fresh.length ? fresh : ts, d = new Date(); return pool[(d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate()) % pool.length];
 }
 /* ---------- the Add a talk form: the member's own choices, and the offer to share ---------- */
-function tfFormKeep() { const g = id => { const el = $("#" + id); return el ? el.value : null; }, f = LECS.form; if (!f) return; const t = g("lf-title"), u = g("lf-url"), w = g("lf-why"), o = g("lf-subother"); if (t != null) f.title = t; if (u != null) f.url = u; if (w != null) f.why = w; if (o != null) f.subOther = o; const ap = $("#lf-app"); if (ap) f.app = ap.checked; }
+function tfFormKeep() { const g = id => { const el = $("#" + id); return el ? el.value : null; }, f = LECS.form; if (!f) return; const t = g("lf-title"), u = g("lf-url"), w = g("lf-why"), o = g("lf-subother"); if (t != null) f.title = t; if (u != null) f.url = u; if (w != null) f.why = w; if (o != null) f.subOther = o; const ap = $("#lf-app"); if (ap) f.app = ap.checked; const by = g("lf-by"), pb = g("lf-pub"); if (by != null) f.by = by; if (pb != null) f.pub = pb; }
 /* Dec 23 2026, 2 pm: "Categorize the Shaping of the Talk": a subcategory (or Other, in the member's own words), and as many virtues
    and diseases of the heart as fit ("allow the user to select multiple"). */
 function tfFormMore(f, x) {
@@ -8494,6 +8519,9 @@ function tfFormMore(f, x) {
   const canShare = !(f.file || f.keep), asked = x && (x.ask === "pending" || x.ask === "approved");
   return `<div class="fcol" id="lf-more" style="gap:10px"><button type="button" class="mini" data-act="tf-fmore" aria-expanded="${!!f.more}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:6px">${svg(f.more ? "up" : "down", 14)} Categorize the Shaping of the Talk <span class="fopt">optional</span></button>
     ${f.more ? `<div class="soft fcol" id="lf-moreb" style="gap:10px"><p class="muted small">Your Companion relates it for you after it is added. What you choose here stays, and its reading is added beside it.</p>
+      <label class="fl" for="lf-by">Who is speaking <span class="fopt">optional</span></label><input id="lf-by" class="fi" maxlength="80" value="${esc(f.by || "")}" placeholder="The speaker, teacher or reciter" autocomplete="off">
+      <label class="fl" for="lf-pub">Channel or publisher <span class="fopt">optional</span></label><input id="lf-pub" class="fi" maxlength="80" value="${esc(f.pub || "")}" placeholder="Left empty, the name on the link is used" autocomplete="off">
+      <p class="muted small" style="margin:-4px 0 0">Once the ${f.pray ? "prayer" : "talk"} is published for everyone, each gets a page of its own that others can follow.</p>
       <label class="fl" for="lf-sub">Subcategory</label><select id="lf-sub" class="fi" data-tf="fsub"><option value="">Let my Companion place it</option>${(f.mod ? [lecMod(f.mod)] : LEC_MODS).map(m => { const o = subsOf(m[0]).map(k => `<option value="${esc(k)}" data-mod="${m[0]}"${f.sub === k ? " selected" : ""}>${esc(k)}</option>`).join(""); return f.mod ? o : `<optgroup label="${esc(m[1])}">${o}</optgroup>`; }).join("")}<option value="__other"${f.sub === "__other" ? " selected" : ""}>Other…</option></select>
       ${f.sub === "__other" ? `<label class="fl" for="lf-subother">Describe it in a few words</label><input id="lf-subother" class="fi" maxlength="60" value="${esc(f.subOther || "")}" placeholder="For example: Marriage, Grief, Parenting" autocomplete="off">` : ""}
       ${box("fvs", "lf-vs", "Virtues it forms", VIRT.map(v => [v.n, v.en]), f.vs || [])}
@@ -8651,9 +8679,7 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='tf-']"); if (!b) return; const a = b.dataset.act, tab = lecRoute(route()), f = tfF(tab);
   if (a === "tf-play") { TF.pl = b.dataset.pl || ""; return; } /* the link itself opens the talk */
   ev.preventDefault();
-  if (a === "tf-sub") { f.sub = b.dataset.k || ""; render(); }
-  else if (a === "tf-keep") { await Store.putProfile({ lfil: { ...(S.profile.lfil || {}), [tab]: { sub: f.sub, kind: f.kind, virtue: f.virtue, disease: f.disease, src: f.src || "" } } }); toast("Kept. This tab will open this way for you."); }
-  else if (a === "tf-unkeep") { const m = { ...(S.profile.lfil || {}) }; delete m[tab]; await Store.putProfile({ lfil: m }); toast("Forgotten. This tab opens on everything."); }
+  if (a === "tf-pub") { f.pub = b.dataset.k || ""; render(); }
   else if (a === "tf-mark") { /* Save on a card: bookmark it, then offer the folders, as Save does everywhere else. A second tap takes the bookmark off. */
     const r = b.dataset.r, ms = fMarksAll(); if (ms.some(x => x.r === r)) { await Store.putProfile({ marks: ms.filter(x => x.r !== r) }); toast("Bookmark removed."); return; }
     const mk = markFor(r); if (!mk) return; await Store.putProfile({ marks: ms.concat([{ ...mk, at: Date.now(), folder: null }]).slice(-500) }); toast("Saved for later. Choose a folder, or find it in My Talks."); if (typeof openFile === "function") openFile({ mark: r });
@@ -8678,8 +8704,7 @@ document.addEventListener("click", async ev => {
   else if (a === "tf-kind") { f.kind = b.dataset.k || ""; render(); }
   else if (a === "tf-open") { TF.open[tab] = !TF.open[tab]; render(); }
   else if (a === "tf-center") { f.center = +b.dataset.v === 2 ? 2 : +b.dataset.v ? 1 : 0; render(); }
-  else if (a === "tf-clear") { const k = b.dataset.k; if (k === "all") { TF.f[tab] = { sub: "", kind: "", virtue: 0, disease: "", who: "", src: "", fig: "", center: 0 }; if (S.profile.laud) { await Store.putProfile({ laud: "" }); return; } } else if (k === "virtue") f.virtue = 0; else if (k === "center") f.center = 0; else f[k] = ""; render(); }
-  else if (a === "tf-aud") await Store.putProfile({ laud: b.dataset.k || "" });
+  else if (a === "tf-clear") { const k = b.dataset.k; if (k === "all") { TF.f[tab] = tfF0(); } else if (k === "virtue") f.virtue = 0; else if (k === "center") f.center = 0; else f[k] = ""; render(); }
   else if (a === "tf-view") await Store.putProfile({ lview: b.dataset.k || "" });
   else if (a === "tf-save") tfSaveSheet(b.dataset.id);
   else if (a === "tf-toggle") {
@@ -8805,15 +8830,14 @@ function prChips(items, cats) {
   return `${cats.length > 1 ? `<div class="chips" id="pr-cats" role="group" aria-label="Kinds of prayer"><button class="chip${!PR.cat ? " gold" : ""}" data-act="pr-cat" data-k="" aria-pressed="${!PR.cat}">All</button>${cats.filter(c => items.some(i => i.cat === c)).map(c => `<button class="chip${PR.cat === c ? " gold" : ""}" data-act="pr-cat" data-k="${c}" aria-pressed="${PR.cat === c}">${esc(prCatName(c))}</button>`).join("")}</div>` : ""}
   ${auds.length > 1 ? `<div class="chips" id="pr-auds" role="group" aria-label="Who it is first for"><button class="chip${!PR.aud ? " gold" : ""}" data-act="pr-aud" data-k="" aria-pressed="${!PR.aud}">Everyone’s</button>${auds.map(a => `<button class="chip${PR.aud === a ? " gold" : ""}" data-act="pr-aud" data-k="${a}" aria-pressed="${PR.aud === a}">${esc(prAudName(a))}</button>`).join("")}</div>` : ""}`;
 }
-var prNarrow = items => items.filter(i => (!PR.cat || i.cat === PR.cat) && (!PR.aud || i.aud === PR.aud || i.aud === "all") && (!PR.src || (typeof srcGroup === "function" && srcGroup(i.tr) === PR.src)) && (!PR.center || (PR.center === 2 ? (typeof cfFromFollowed === "function" && (cfFromFollowed(i) || (!!i.l && cfFromFollowed(i.l)))) : prFromCenter(i))));
+var prNarrow = items => items.filter(i => (!PR.cat || i.cat === PR.cat) && (!PR.aud || i.aud === PR.aud || i.aud === "all") && (!PR.src || typeof srcKeep !== "function" || srcKeep(i.tr, PR.src)) && (!PR.center || (PR.center === 2 ? (typeof dvFollowed === "function" && (dvFollowed(i) || (!!i.l && dvFollowed(i.l)))) : prFromCenter(i))));
 var prFromCenter = i => { const c = typeof myCenter === "function" ? myCenter() : null; return !!c && ((i.centers || []).some(id => cxIds(c).includes(id)) || (!!i.l && lecFromCenter(i.l, c))); };
 /* Dec 25: "Add a subcategory filter on the prayers module to make sure the audience know it's not just a supplication, it's Shia." */
+/* Dec 26 2026 (evening): "remove the shared option like we just did for the talks. Any Source. If they choose sunni (it also includes the
+   shared)… From My Center (Islamic Institute in Example attached), All I Follow (Includes Centers, Speakers, Publishers Channels I follow)". */
 function prSrcChips(items) {
-  if (typeof srcGroup !== "function") return ""; const n = { sunni: 0, shia: 0, shared: 0 }; for (const i of items) { const g = srcGroup(i.tr); if (g) n[g]++; }
-  if (!n.sunni && !n.shia) return ""; if (PR.src && !n[PR.src]) PR.src = "";
-  const c = typeof myCenter === "function" ? myCenter() : null;
-  const fol = typeof cfAny === "function" && cfAny();
-  return `${c || fol ? `<div class="chips" id="pr-center" role="group" aria-label="From a ${esc(cWord())}">${c ? `<button class="chip${PR.center === 1 ? " gold" : " out"}" data-act="pr-center" data-v="1" aria-pressed="${PR.center === 1}">${svg("people", 13)} From ${esc(c.name)}</button>` : ""}${fol ? `<button class="chip${PR.center === 2 ? " gold" : " out"}" data-act="pr-center" data-v="2" aria-pressed="${PR.center === 2}">${svg("people", 13)} Centers I follow</button>` : ""}</div>` : ""}<div class="chips" id="pr-src" role="group" aria-label="Where a prayer’s sources come from">${SRC_CHIPS.filter(([k]) => !k || n[k]).map(([k, lab]) => `<button class="chip${(PR.src || "") === k ? " gold" : ""}" data-act="src-pray" data-k="${k}" aria-pressed="${(PR.src || "") === k}">${k ? lab : "Any source"}</button>`).join("")}</div>`;
+  if (typeof srcGroup !== "function") return ""; const c = typeof myCenter === "function" ? myCenter() : null, fol = (typeof dvAny === "function" && dvAny()) || PR.center === 2;
+  return `<div class="chips" id="pr-src" role="group" aria-label="Where a prayer’s sources come from">${SRC_CHIPS.map(([k, lab]) => `<button class="chip${(PR.src || "") === k ? " gold" : ""}" data-act="src-pray" data-k="${k}" aria-pressed="${(PR.src || "") === k}">${k ? lab : "Any source"}</button>`).join("")}</div>${c || fol ? `<div class="chips" id="pr-center" role="group" aria-label="From those I follow">${c ? `<button class="chip${PR.center === 1 ? " gold" : " out"}" data-act="pr-center" data-v="1" aria-pressed="${PR.center === 1}">${svg("people", 13)} From ${esc(c.name)}</button>` : ""}${fol ? `<button class="chip${PR.center === 2 ? " gold" : " out"}" data-act="pr-center" data-v="2" aria-pressed="${PR.center === 2}">${svg("heart", 13)} All I follow</button>` : ""}</div>` : ""}`;
 }
 /* what the team put front and center on a tab (an admin's Spotlight, or the sheet's): small rows, above Suggested now */
 function prSpotCard(rows, id, label) { return rows.length ? `<section class="card fcol" id="${id || "pr-spot"}" style="gap:8px"><p class="kick" style="display:flex;align-items:center;gap:6px">${label ? `<span class="lvb on"><i></i>LIVE</span> ${esc(label)}` : svg("spark", 13) + " Spotlight"}</p>${rows.join("")}</section>` : ""; }
@@ -8831,10 +8855,9 @@ function viewPrayers(r) {
   if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad(); /* prayers members added, the sheet's word on each entry, the admins' changes */
   if (typeof lecPubLoad === "function") lecPubLoad();
   if (r === "prayers-my") return viewMyPrayers();
-  if (!PR.srcSet && S.profile) { PR.src = S.profile.prsrc || ""; PR.srcSet = 1; }
   if (typeof navBegin === "function") navBegin("prayers"); setTimeout(() => { if (typeof navEnd === "function") navEnd(); }, 0); /* the order shown is kept for the arrows on a prayer's page */
   r = "remember"; const med = false, all = prShown(r), cats = ["surah", "dua", "dhikr", "guided"];
-  const sit = prNarrow(all.filter(i => !i.list && i.cat === "guided")), cards = prNarrow(all.filter(i => !i.list && i.cat !== "guided")), words = !med && (!PR.cat || PR.cat === "dhikr") && (!PR.aud || PR.aud === "muslim");
+  const sit = prNarrow(all.filter(i => !i.list && i.cat === "guided")), cards = prNarrow(all.filter(i => !i.list && i.cat !== "guided")), words = !med && (!PR.cat || PR.cat === "dhikr") && (!PR.aud || PR.aud === "muslim") && !PR.center; /* the words to count are the app's own, from no center or speaker */
   const spot = prSpotCard(all.filter(i => i.spot && !i.off).slice(0, 3).map(it => prSmallRow(it)));
   const plain = prView() === "list", grid = (items, id) => (typeof navAdd === "function" ? navAdd(items.filter(it => !it.word && it.href).map(it => it.href.slice(1))) : "") + (plain ? `<div class="fcol" id="${id}" data-view="list" style="gap:8px">${items.map(it => prSmallRow(it)).join("")}</div>` : `<div class="tgrid" id="${id}">${items.map(prCard).join("")}</div>`);
   const head = med ? "" : `${prayerCard()}\n  ${typeof tasbihCard === "function" ? tasbihCard() : ""}`;
@@ -8852,7 +8875,7 @@ function viewPrayers(r) {
   ${prAddLink()}
   ${prBox("A surah, a duʿāʾ, a dhikr, a meditation, or a need")}
   ${PR.q ? prResults(PR.q) : `${prViewBar()}${plain && prIsAdmin() ? `<p class="muted small" id="pr-admnote">Admin: switch to pictures to move, hide or spotlight a prayer.</p>` : ""}${prChips(all.filter(i => !i.list || !med), cats)}${prSrcChips(prayItems().filter(it => it.tab === r && !it.off && !it.word && (!it.l || it.pub) && it.acc !== "explicit_only"))}
-  ${listen}${carry}${guided}`}
+  ${PR.center === 2 && !cards.length && !sit.length && typeof dvEmpty === "function" ? dvEmpty("prayers", "pr-center", ` data-v="2"`) : `${listen}${carry}${guided}`}`}
   ${learnSection()}
   <p class="note">These support your daily prayers. They never replace them.</p>`;
 }
@@ -9041,12 +9064,24 @@ function folLoad() {
 function folMineLoad(force) {
   const P = window.APP_PLATFORM; if (!P || !P.api) return Promise.resolve(); if (!force && Date.now() - FOLS.at < 60e3) return Promise.resolve(); FOLS.at = Date.now();
   return P.api("GET", "/api/follows").then(d => { if (!d) return; const was = JSON.stringify([FOLS.mine, FOLS.unread, FOLS.credits]); FOLS.mine = d.follows || []; FOLS.news = d.news || []; FOLS.unread = d.unread || 0; FOLS.credits = d.credits || {};
+    /* names that came with members' published talks: each has a page from then on */
+    if (JSON.stringify(d.names || []) !== JSON.stringify(FOLS.names || [])) { FOLS.names = d.names || []; if (FOL) FOL._all = null; }
     if (was !== JSON.stringify([FOLS.mine, FOLS.unread, FOLS.credits]) && /^(who-|following$|lectures|lecture-|remember$|prayers-)/.test(route())) render(); }).catch(() => {});
 }
 /* case, accents, punctuation and the Arabic letter variants set aside, for matching only (the same as follows/core.js) */
 var folNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, "").toLowerCase().replace(/[ʿʾ’'`´]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ـ/g, "").replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
 var FOL_KIND = { person: ["Person", "mic"], org: ["Organization", "people"], channel: ["Channel", "tv"] };
-function folAll() { if (!FOL) return []; return (FOL._all = FOL._all || FOL.who.filter(w => w.follow !== false).map(w => ({ ...w, kind: w.type === "org" ? "org" : "person" })).concat(FOL.chan.filter(c => c.follow !== false).map(c => ({ ...c, kind: "channel", aliases: [] })))); }
+function folAll() { if (!FOL) return []; const have = new Set(FOL.who.map(w => w.id));
+  return (FOL._all = FOL._all || FOL.who.concat((FOLS.names || []).filter(g => !have.has(g.id)).map(g => ({ ...g, aliases: [], listed: 1 }))).filter(w => w.follow !== false).map(w => ({ ...w, kind: w.type === "org" ? "org" : "person" })).concat(FOL.chan.filter(c => c.follow !== false).map(c => ({ ...c, kind: "channel", aliases: [] })))); }
+/* a name in a talk's byline, as a way to that person's or publisher's page (Dec 26 2026: "the publisher… and speaker… isn't clickable.
+   Both should be clickable"). The page is the one credited on this talk whose name stands in the text; with none, the text is plain. */
+var FOL_TITLE = /^((dr|sh|shaykh|sheikh|shaikh|ustadh|ustadha|mufti|prof|professor|imam|sayyid|sayed|mawlana|maulana|allamah|mr|mrs|ms)\.?\s+)+/;
+function folLinked(l, text) {
+  if (!FOL || !text) return esc(text || ""); const k = " " + folNorm(text) + " ";
+  const hit = folCredits(l).map(c => folGet(c[0])).filter(Boolean).find(t => [t.name, String(t.name).split(" — ")[0]].concat(t.aliases || []).some(n => { const x = folNorm(n).replace(FOL_TITLE, ""); return x.length > 1 && k.includes(" " + x + " "); }));
+  return hit ? `<a class="byl" href="#who-${esc(hit.id)}" data-who="${esc(hit.id)}">${esc(text)}</a>` : esc(text);
+}
+function folByline(l, extra) { if (!FOL) folLoad(); return [(l.by || []).map(b => folLinked(l, b)).join(", "), extra ? esc(extra) : "", l.pub && !(l.by || []).includes(l.pub) ? folLinked(l, l.pub) : ""].filter(Boolean).join(" · "); }
 var folGet = id => folAll().find(t => t.id === String(id)) || null;
 var folIcon = k => (typeof IC !== "undefined" && IC[FOL_KIND[k][1]] ? FOL_KIND[k][1] : "heart");
 /* every word typed must be found in one of its names: the name shown, the older label, an alias, a handle. Never a fuzzy guess, never two people merged. */
@@ -9079,11 +9114,12 @@ function folRow(t) { const n = folTalks(t.id).length, on = folOf(t.id);
   return `<a class="chrow" href="#who-${esc(t.id)}" data-who="${esc(t.id)}" style="text-decoration:none"><span class="ldi" style="flex:none">${svg(folIcon(t.kind), 20)}</span><span class="sp" style="min-width:0"><span class="cht">${esc(t.name)}</span><span class="chm">${FOL_KIND[t.kind][0]}${t.pray ? " · Reciter" : ""}${t.kind === "channel" && t.plat ? " · " + esc(t.plat) : ""} · ${n ? n + (n === 1 ? " talk" : " talks") + " in Entrusted" : "nothing in Entrusted yet"}${on ? " · Following" : ""}</span></span>${svg("chev", 18)}</a>`; }
 /* on a talk's page: who is in it, each a way to their page */
 function folTalkCredits(l) {
-  if (!FOL) { folLoad(); return ""; } const cs = folCredits(l).filter(c => folGet(c[0]));
+  if (!FOL) { folLoad(); return ""; } if (window.APP_PLATFORM && APP_PLATFORM.api) folMineLoad(); /* a talk opened by its own link: the names members' talks brought, and who I follow */
+  const cs = folCredits(l).filter(c => folGet(c[0]));
   /* each name with its own Follow button, the way a video's page has Subscribe (Dec 25 2026: "I love the subscribe button when listening to a talk on a source") */
   const row = (id, role) => { const t = folGet(id), on = folOf(id); return `<div class="row lfol" style="align-items:center;gap:10px"><a class="chip" href="#who-${esc(id)}" data-who="${esc(id)}" style="min-width:0">${svg(folIcon(t.kind), 13)} <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.kind === "channel" ? String(t.name).split(" — ")[0] : t.name)}</span>${role ? ` <span class="muted" style="font-weight:400">${esc(role)}</span>` : ""}</a><span class="sp"></span><button class="mini lfolb${on ? "" : " go"}" data-act="fol-quick" data-id="${esc(id)}" aria-pressed="${!!on}" aria-label="${on ? "Following " + esc(t.name) + ". Open their page" : "Follow " + esc(t.name)}">${on ? svg("check", 14, 2.4) + " Following" : svg("plus", 14, 2.2) + " Follow"}</button></div>`; };
   if (cs.length) return `<div class="fcol" id="l-credits" style="gap:6px"><span class="fl">In this talk</span>${cs.map(c => row(c[0], c[1] === "Source channel" ? "channel" : c[1].toLowerCase())).join("")}</div>`;
-  const pr = l.mine ? folPropose(l) : []; return pr.length ? `<div class="fcol" id="l-credits" style="gap:6px"><span class="fl">${l.mod === "prayer" && pr.some(t => t.pray) ? "It seems to be recited by" : "It seems to be from"}</span>${pr.map(t => row(t.id)).join("")}<span class="muted small">Matched by the name on the link. Nobody has checked it.</span></div>` : "";
+  const pr = l.mine ? folPropose(l) : []; return pr.length ? `<div class="fcol" id="l-credits" style="gap:6px"><span class="fl">${l.mod === "prayer" && pr.some(t => t.pray) ? "It seems to be recited by" : "It seems to be from"}</span>${pr.map(t => row(t.id)).join("")}<span class="muted small">Matched by the name on the link.</span></div>` : "";
 }
 /* in the Talks filter: a speaker, an organization or a channel with something in this tab */
 function folFilterSelect(ls, f) {
@@ -9103,15 +9139,15 @@ function viewWho(id) {
   const sc = on ? on.scope || "both" : "both", dl = on ? on.delivery || "inapp" : "inapp";
   return `<article class="card fcol" id="who-head" style="gap:10px">${typeof brandHead === "function" ? brandHead("w:" + t.id, t.name, t.kind === "person") : ""}<p class="kick" style="display:flex;align-items:center;gap:6px">${svg(folIcon(t.kind), 14)} ${k[0]}${t.kind === "channel" && t.plat ? " · " + esc(t.plat) : ""}${t.pray ? " · Reciter" : ""}</p>
     <h2 style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(t.name)}</h2>${typeof folAdminCount === "function" ? folAdminCount(t.id) : ""}
-    ${t.role ? `<p>${esc(t.role)}</p>` : ""}${t.topics ? `<p class="muted small">${esc(t.topics)}</p>` : ""}
+    ${typeof brandAbout === "function" && (brandOf("w:" + t.id).s || {}).about ? "" : t.role ? `<p>${esc(t.role)}</p>` : ""}${t.topics ? `<p class="muted small">${esc(t.topics)}</p>` : ""}${typeof brandAbout === "function" ? brandAbout("w:" + t.id) : ""}
     <button class="btn${on ? " sec" : ""}" id="who-follow" data-act="fol-toggle" data-id="${esc(t.id)}" aria-pressed="${!!on}">${on ? svg("check", 16, 2.4) + " Following" : svg("plus", 16, 2.2) + " Follow"}</button>${typeof brandTools === "function" ? brandTools("w:" + t.id, t.name) : ""}
     ${on ? `<div class="fcol" id="who-set" style="gap:8px"><div class="fcol" style="gap:6px"><span class="fl">Tell me about their</span><div class="chips" role="radiogroup">${[["both", "Talks and prayers"], ["talks", "Talks"], ["prayers", "Prayers"]].map(([v, lab]) => `<button class="chip${sc === v ? " gold" : ""}" data-act="fol-scope" data-id="${esc(t.id)}" data-v="${v}" aria-pressed="${sc === v}">${lab}</button>`).join("")}</div></div>
       <div class="fcol" style="gap:6px"><span class="fl">New in Entrusted</span><div class="chips" role="radiogroup">${[["inapp", "Tell me in the app"], ["off", "Don’t tell me"]].map(([v, lab]) => `<button class="chip${dl === v ? " gold" : ""}" data-act="fol-deliv" data-id="${esc(t.id)}" data-v="${v}" aria-pressed="${dl === v}">${lab}</button>`).join("")}</div></div>
       <button class="mini" data-act="fol-stop" data-id="${esc(t.id)}" style="align-self:flex-start">Stop following</button></div>` : ""}
     <p class="note" style="text-align:left">Following is a preference inside Entrusted: you can filter by ${t.kind === "channel" ? "this channel" : "them"}, and you are told here when something new of theirs is added to Entrusted. It does not subscribe you on YouTube or tell them anything, and it is not an endorsement of everything ${t.kind === "person" ? "they teach" : "it publishes"}.</p>
     ${links.length ? `<div class="row" style="flex-wrap:wrap">${links.map(([u, lab]) => `<a class="btn sec sp" href="${esc(u)}" target="_blank" rel="noopener" style="min-width:150px">${svg("link", 16)} ${esc(lab)}</a>`).join("")}</div>` : ""}</article>
-  <section class="card fcol" id="who-talks" style="gap:8px"><p class="kick">In Entrusted · ${talks.length}</p>${talks.length ? talks.slice(0, 60).map(l => lecSmallRow(l, { lines: [[(l.by || []).join(", "), typeof lecLong === "function" ? lecLong(l) : ""].filter(Boolean).join(" · "), l.when || l.sum || ""] })).join("") : `<p class="muted">Nothing of ${t.kind === "person" ? "theirs" : "this " + k[0].toLowerCase() + "’s"} is in Entrusted yet${t.kind === "channel" ? ", or nothing has been confirmed as coming from this channel" : ""}. You can still follow: you will be told when something is added.</p>`}
-    ${t.kind === "channel" ? `<p class="muted small">Only talks confirmed as published on this channel are listed.</p>` : ""}</section>
+  <section class="card fcol" id="who-talks" style="gap:8px"><p class="kick">In Entrusted · ${talks.length}</p>${talks.length ? talks.slice(0, 60).map(l => lecSmallRow(l, { lines: [[(l.by || []).join(", "), typeof lecLong === "function" ? lecLong(l) : ""].filter(Boolean).join(" · "), l.when || l.sum || ""] })).join("") : `<p class="muted">Nothing of ${t.kind === "person" ? "theirs" : "this " + k[0].toLowerCase() + "’s"} is in Entrusted yet. You can still follow: you will be told when something is added.</p>`}
+</section>
   ${near.length ? `<section class="card fcol" style="gap:8px"><p class="kick">${t.kind === "channel" ? "Connected with this channel" : "Their channels"}</p><div class="chips">${near.join("")}</div>${t.kind === "channel" ? `<p class="muted small">Not everyone named is in every upload.</p>` : ""}</section>` : ""}`;
 }
 /* ---- what I follow, and what is new from them ---- */
@@ -9322,7 +9358,9 @@ function viewCoach() {
 var SRC_NAME = { sunni: "Sunni Sources", shia: "Shia Sources", shared_quran: "Shared · the Qur’an", muslim_shared: "Shared among Muslims", editorial: "", general: "", other_tradition: "Another tradition", unclassified: "" };
 var srcLabel = tr => SRC_NAME[tr] || "";
 var srcGroup = tr => (tr === "sunni" || tr === "shia" ? tr : tr === "shared_quran" || tr === "muslim_shared" ? "shared" : "");
-var SRC_CHIPS = [["", "Any"], ["sunni", "Sunni Sources"], ["shia", "Shia Sources"], ["shared", "Shared"]];
+/* Dec 26 2026 (evening): "remove the shared option… If they choose sunni (it also includes the shared). If they choose Shia (it also
+   includes the shared)." A source choice leaves out the other school's entries (srcKeep, views_dview.js); there is no Shared chip. */
+var SRC_CHIPS = [["", "All sources"], ["sunni", "Sunni"], ["shia", "Shia"]];
 var srcSens = () => !!(S.profile && S.profile.sens);
 var figMuted = () => (S.profile && S.profile.fmute) || [];
 var srcAdmin = () => typeof prIsAdmin === "function" && prIsAdmin();
@@ -9330,16 +9368,20 @@ var srcAdmin = () => typeof prIsAdmin === "function" && prIsAdmin();
 function srcShown(x, f) {
   if (!x) return false; if (x.mine || x.member) return true;
   const mu = figMuted(); if (mu.length && (x.figs || []).some(id => mu.includes(id))) return false;
+  /* the member's source choice: this list's own (f.src; "" is all sources), else their default view. An entry asked for by name is
+     still found. It holds for an admin too: it is their own reading choice. */
+  const s = f && typeof f.src === "string" ? f.src : typeof dvSrc === "function" ? dvSrc() : "";
+  if (s && !(f && f.ask) && typeof srcKeep === "function" && !srcKeep(x.tr, s)) return false;
   if (srcAdmin()) return true;
   if (x.acc === "explicit_only") return !!(f && f.ask);
-  if (x.acc === "opt_in") return srcSens() || !!(f && ((f.src && f.src === srcGroup(x.tr)) || (f.fig && (x.figs || []).includes(f.fig)) || f.ask));
+  if (x.acc === "opt_in") return srcSens() || !!((s && s === srcGroup(x.tr)) || (f && ((f.fig && (x.figs || []).includes(f.fig)) || f.ask)));
   return true;
 }
 /* the words on a card: where its sources come from; and, for an admin only, how it is offered (an admin sees every entry, a member does not) */
 /* Talks: the feed's cards still name no tradition (Ramsey, Dec 22: "No bias… on the front screens"); the Filter and a talk's own page do.
    Prayers: each row says it ("make sure the audience know it's not just a supplication, it's Shia"). */
 var srcTag = x => [(x.tr === "sunni" || x.tr === "shia") && !/^L\d+$|^u/.test(String(x.id || "")) ? srcLabel(x.tr) : "", srcAdmin() && x.acc === "explicit_only" ? "Admin view: found by name only" : srcAdmin() && x.acc === "opt_in" ? "Admin view: listed by choice" : ""].filter(Boolean).join(" · ");
-var srcPass = (x, f) => (!f.src || srcGroup(x.tr) === f.src) && (!f.fig || (x.figs || []).includes(f.fig));
+var srcPass = (x, f) => (typeof srcKeep !== "function" || srcKeep(x.tr, f.src || "")) && (!f.fig || (x.figs || []).includes(f.fig));
 /* asked for by name: the query holds the entry's title or one of its other names (four letters or more) */
 function srcAsked(x, q) { const h = fold(q || "").trim(); if (h.length < 4) return false; return [x.title || x.t || ""].concat(x.alias || []).some(n => { const k = fold(n).trim(); return k.length >= 4 && (h.includes(k) || (k.includes(h) && h.length >= 6)); }); }
 /* the notice an entry carries, and its source, on its own page */
@@ -9350,15 +9392,7 @@ function srcNotice(x) {
 /* ---- Talks: the list a tab shows, the Filter's extra choices, the line about what is not listed ---- */
 function srcList(tab, q) { const f = typeof tfF === "function" && tab ? tfF(tab) : {}; return lecEvery().filter(l => srcShown(l, q && srcAsked(l, q) ? { ...f, ask: 1 } : f)); }
 function srcFilterBlock(ls, f) {
-  /* each count is what choosing that source would list: with it chosen, its by-choice talks are listed too */
-  const tab = lecRoute(route()), hid = lecHid(), n = { sunni: 0, shia: 0, shared: 0 };
-  for (const l of lecEvery()) { const g = srcGroup(l.tr); if (g && l.mod === tab && !l.off && !hid[l.id] && (!l.mine || l.ask === "approved") && srcShown(l, { src: g })) n[g]++; }
-  const figs = new Map(); for (const l of ls) for (const id of l.figs || []) figs.set(id, (figs.get(id) || 0) + 1);
-  if (figs.size && !FIG) figLoad();
-  const opts = FIG ? [...figs].map(([id, c]) => [figGet(id), c]).filter(x => x[0]).sort((a, b) => FIG_ORDER.indexOf(a[0].kind) - FIG_ORDER.indexOf(b[0].kind) || (a[0].order || 99) - (b[0].order || 99) || a[0].name.localeCompare(b[0].name)) : [];
-  return `${n.sunni + n.shia + n.shared ? `<div class="fcol" style="gap:6px"><span class="fl">Sources</span><div class="chips" id="lf-src">${SRC_CHIPS.filter(([k]) => !k || n[k]).map(([k, lab]) => `<button class="chip${(f.src || "") === k ? " gold" : ""}" data-act="src-set" data-k="${k}" aria-pressed="${(f.src || "") === k}">${lab}${k ? ` <span class="muted" style="font-weight:400">${n[k]}</span>` : ""}</button>`).join("")}</div><span class="muted small">Where a talk’s sources come from. Many talks are general and carry no such mark.</span></div>` : ""}
-    ${opts.length ? `<div class="fcol" style="gap:6px"><label class="fl" for="lf-fig">About a prophet, an Imam or a companion</label><select id="lf-fig" class="fi"><option value="">Anyone</option>${opts.map(([t, c]) => `<option value="${esc(t.id)}"${f.fig === t.id ? " selected" : ""}>${esc(t.name)} · ${FIG_KIND[t.kind][0]} (${c})</option>`).join("")}</select><a class="vref small" href="#figures" style="align-self:flex-start">Browse all of them</a></div>` : ""}
-    <label class="row" id="lf-sens" style="align-items:flex-start;gap:10px"><input type="checkbox" data-act="src-sens"${srcSens() ? " checked" : ""} style="margin-top:4px"><span class="sp"><span style="color:var(--ink);font-weight:500">Include topics that call for my choice</span><span class="muted small" style="display:block">Karbala and mourning, succession after the Prophet, disputed history and the like. Off: they are listed only when you filter to their source or to a person.</span></span></label>`;
+  return `<div class="fcol" style="gap:6px"><span class="fl">Sources</span><div class="chips" id="lf-src">${[["", "All sources"], ["sunni", "Sunni (includes shared)"], ["shia", "Shia (includes shared)"]].map(([k, lab]) => `<button class="chip${(f.src || "") === k ? " gold" : ""}" data-act="src-set" data-k="${k}" aria-pressed="${(f.src || "") === k}">${lab}</button>`).join("")}</div><span class="muted small">Sunni leaves out talks from Shia sources, and Shia leaves out talks from Sunni sources. A talk with no such mark stays.</span></div>`;
 }
 function srcHiddenNote(tab) {
   if (srcAdmin()) return ""; const f = tfF(tab), hid = lecHid(), mu = figMuted();
@@ -9367,10 +9401,12 @@ function srcHiddenNote(tab) {
 }
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='src-'],[data-act^='fig-']"); if (!b) return; const a = b.dataset.act;
+  if (a === "fig-series") { FIGS.kind = b.dataset.k || ""; FIGS.q = ""; return; } /* the link itself opens the page */
+  if (a === "fig-talks") return; /* a link to Talks, set up by its own listener below; stopping it here left "See all in Talks" doing nothing */
   if (a === "src-sens") { if (b.tagName !== "INPUT") ev.preventDefault(); await Store.putProfile({ sens: srcSens() ? 0 : 1 }); render(); return; }
   ev.preventDefault();
   if (a === "src-set") { const tab = lecRoute(route()), f = tfF(tab); f.src = b.dataset.k || ""; render(); }
-  else if (a === "src-pray") { PR.src = b.dataset.k || ""; PR.srcSet = 1; await Store.putProfile({ prsrc: PR.src }); render(); } /* kept, so a member who reads from one school's sources finds Prayers that way next time */
+  else if (a === "src-pray") { PR.src = b.dataset.k || ""; PR.srcSet = 1; render(); } /* for this visit; how Prayers opens is the member's default view (Profile) */
   else if (a === "fig-mute") { const id = b.dataset.id, mu = figMuted(); await Store.putProfile({ fmute: mu.includes(id) ? mu.filter(x => x !== id) : mu.concat([id]).slice(-80) }); toast(mu.includes(id) ? "Shown again." : "Left out of your lists, search and suggestions."); render(); }
   else if (a === "fig-more") { FIGS.more = FIGS.more === b.dataset.id ? "" : b.dataset.id; render(); }
   else if (a === "fig-kind") { FIGS.kind = b.dataset.k || ""; render(); }
@@ -9392,13 +9428,32 @@ var figTalks = id => (typeof lecEvery === "function" && typeof LEC !== "undefine
 var figPrayers = id => (typeof prayItems === "function" ? prayItems().filter(it => (it.figs || []).includes(id) && !it.off && !it.word && (it.acc !== "explicit_only" || srcAdmin())) : []);
 function figRow(f) { const n = figTalks(f.id).length, mu = figMuted().includes(f.id); return `<a class="chrow" href="#figure-${esc(f.id)}" data-fig="${esc(f.id)}" style="text-decoration:none">${svg("people", 20)}<span class="sp" style="min-width:0"><span class="cht">${esc(f.name)}${f.ar ? ` <span lang="ar" class="muted" style="font-weight:400">${esc(f.ar)}</span>` : ""}</span><span class="chm">${esc(f.roles.join(" · ") || FIG_KIND[f.kind][0])}${n ? " · " + n + (n === 1 ? " talk" : " talks") : ""}${mu ? " · left out of your lists" : ""}</span></span>${svg("chev", 18)}</a>`; }
 function figSearchRows(q, id) { if (!FIG) figLoad(); const hits = figFind(q); return hits.length ? `<section class="card fcol" id="${id || "s-figs"}" style="gap:8px"><p class="kick">Prophets, Imams and companions · ${hits.length}</p><p class="muted small" style="margin:-2px 0 2px">People the talks and prayers are about. They are subjects to study, not speakers to follow.</p>${hits.slice(0, 8).map(figRow).join("")}</section>` : ""; }
+/* Dec 26 2026 (evening), Ramsey: "I love the prophets page you created. I want this to be presented as a talk. So let's have links inside
+   the talks section with lesson pages like this. Make a thumbnail for it, just like the other entries. It obviously needs to allow for
+   subpages like you have here." Lives of Faith is one entry in Talks → Faith: a card with a drawn picture, first in the list, that opens
+   the page of groups, whose rows open each life's own page. It is a <div class="tser">, not an <article class="tcard">, so the talks' own
+   count, order and arrows stay as they were. One card for all the groups keeps the front of Talks from leading with either school. Under a member's source
+   choice one group is not put forward on the page (the Twelve Imams under Sunni only, the Companions under Shia only): it stays one tap
+   away under its own chip, and a single life is still found by name. */
+var figKindAside = k => { const s = typeof dvSrc === "function" ? dvSrc() : ""; return (k === "imam" && s === "sunni") || (k === "companion" && s === "shia"); };
+function figSeries(q, f, grid) {
+  if (!FIG) { figLoad(); return ""; } if (f && (f.kind || f.pub || f.virtue || f.disease || f.who || f.fig || f.center)) return ""; /* a filter asks for talks of one sort */
+  const mu = figMuted(), ks = FIG_ORDER.filter(k => !figKindAside(k) && FIG.figs.some(x => x.kind === k && !mu.includes(x.id))); if (!ks.length) return "";
+  const h = typeof lecWords === "function" ? lecWords(q) : [], names = { prophet: "the prophets", household: "the Prophet’s household", imam: "the Imams", companion: "the companions" };
+  const about = ks.map(k => names[k]).join(", ").replace(/, ([^,]*)$/, " and $1"), n = FIG.figs.filter(x => ks.includes(x.kind) && !mu.includes(x.id)).length;
+  if (h.length) { const hay = fold("lives of faith lesson series " + about + " " + ks.map(k => FIG_KIND[k][1]).join(" ")); if (!h.every(w => hay.includes(w))) return ""; }
+  const tile = `<span class="ttile series">${svg("people", 26, 1.6)}<span>Lives of Faith</span></span><span class="tbadge">${svg("book", 11, 2.2)} Lesson series</span><span class="tdur">${n} lives</span>`, go = `href="#figures" data-act="fig-series" data-k=""`;
+  return grid ? `<div class="tser" id="l-series" data-series="figures"><a class="tth" ${go} aria-label="Open Lives of Faith">${tile}</a><div class="fcol" style="gap:0"><a class="ttitle" ${go}>Lives of Faith</a><p class="tmeta">Lesson series · ${n} lives</p><p class="tsum">${esc(about.charAt(0).toUpperCase() + about.slice(1))}: a short study of each life, a question to carry, and what there is to hear and read.</p></div></div>`
+    : `<div class="tmini" id="l-series" data-series="figures" style="border-top:0"><a class="tth" ${go} aria-label="Open Lives of Faith">${tile}</a><a class="sp tmt" ${go} style="min-width:0;display:block;text-decoration:none"><span class="ttitle" style="font-size:15px">Lives of Faith</span><span class="tmeta" style="display:block">Lesson series · ${n} lives · ${esc(about)}</span></a></div>`;
+}
 function viewFigures() {
   if (!FIG) { figLoad(); return `<p class="muted dots">Opening</p>`; } if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad();
-  const hits = FIGS.q ? figFind(FIGS.q) : null, kinds = FIG_ORDER.filter(k => FIG.figs.some(f => f.kind === k));
+  const hits = FIGS.q ? figFind(FIGS.q) : null, kinds = FIG_ORDER.filter(k => FIG.figs.some(f => f.kind === k)), aside = kinds.filter(k => !FIGS.kind && figKindAside(k));
   return `<section class="card fcol" style="gap:8px"><p class="kick">Prophets, Imams and companions</p><p class="muted">The people the talks, prayers and occasions are about. Open one to read a short study, a question to carry, and what there is to hear and read. They are subjects to learn from; following is for today’s speakers and channels.</p>
     <form class="lsearch" id="fig-search" role="search"><input id="fig-q" class="search" type="search" placeholder="A name: Musa, Husayn, Umar, Fatimah" value="${esc(FIGS.q)}" autocomplete="off" enterkeyhint="search" aria-label="Find a person by name"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>
     <div class="chips" id="fig-kinds"><button class="chip${FIGS.kind ? "" : " gold"}" data-act="fig-kind" data-k="">All</button>${kinds.map(k => `<button class="chip${FIGS.kind === k ? " gold" : ""}" data-act="fig-kind" data-k="${k}">${FIG_KIND[k][1]}</button>`).join("")}</div></section>
-  ${hits ? `<section class="card fcol" id="fig-hits" style="gap:8px"><p class="kick">${hits.length} for “${esc(FIGS.q)}”</p>${hits.map(figRow).join("") || `<p class="muted small">No one by that name here.</p>`}</section>` : kinds.filter(k => !FIGS.kind || FIGS.kind === k).map(k => `<section class="card fcol" id="fig-${k}" style="gap:8px"><p class="kick">${FIG_KIND[k][1]}</p>${FIG.figs.filter(f => f.kind === k).sort((a, b) => (a.order || 99) - (b.order || 99)).map(figRow).join("")}</section>`).join("")}
+  ${hits ? `<section class="card fcol" id="fig-hits" style="gap:8px"><p class="kick">${hits.length} for “${esc(FIGS.q)}”</p>${hits.map(figRow).join("") || `<p class="muted small">No one by that name here.</p>`}</section>` : kinds.filter(k => (!FIGS.kind && !aside.includes(k)) || FIGS.kind === k).map(k => `<section class="card fcol" id="fig-${k}" style="gap:8px"><p class="kick">${FIG_KIND[k][1]}</p>${FIG.figs.filter(f => f.kind === k).sort((a, b) => (a.order || 99) - (b.order || 99)).map(figRow).join("")}</section>`).join("")}
+  ${!hits && aside.length ? `<p class="muted small" id="fig-aside">${aside.map(k => FIG_KIND[k][1]).join(" and ")}: listed under ${aside.length === 1 ? "its" : "their"} own chip above, as your default view asks.</p>` : ""}
   <p class="note" style="text-align:left">Each study was drafted for the Entrusted team and is being reviewed. A verse beside a later person is a lens for reflection; it is not said to name them.</p>`;
 }
 function viewFigure(id) {
@@ -9470,7 +9525,7 @@ function viewHadiths() {
   <p class="note" style="text-align:left">A study aid from the Entrusted team’s research, still being reviewed by scholars. A shared theme does not mean two reports share a chain or a grade.</p>`;
 }
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-act=had-o],[data-act=had-more],[data-act=fig-talks]"); if (!b) return;
-  if (b.dataset.act === "fig-talks") { if (typeof tfF === "function") { const f = tfF("faith"); f.fig = b.dataset.id; f.src = ""; f.sub = ""; } return; }
+  if (b.dataset.act === "fig-talks") { if (typeof tfF === "function") { const f = tfF("faith"); f.fig = b.dataset.id; f.src = typeof dvSrc === "function" ? dvSrc() : ""; f.pub = ""; } return; }
   ev.preventDefault(); if (b.dataset.act === "had-o") { HADS.o = b.dataset.k || ""; HADS.n = 20; } else HADS.n = (HADS.n || 20) + 20; render(); });
 
 /* the Chat button and the comment icon on a person's page and on a compared report */
@@ -9551,10 +9606,10 @@ function calToday() {
 /* the summary on the Events tab: today, what is under way, the next five */
 function occSummary() {
   if (!CAL) { calLoad(); return `<section class="card" id="occ-sum"><p class="muted dots">Opening the calendar</p></section>`; }
-  const today = isoDay(), all = occList({ src: "" }), dated = all.filter(o => o.x && !occRecurs(o.e)), now = dated.filter(o => o.x[2] <= today && o.x[2] !== o.x[3]), next = dated.filter(o => o.x[2] >= today || o.x[2] === o.x[3]).filter(o => !now.includes(o)).slice(0, 5);
+  const today = isoDay(), all = occList({}), dated = all.filter(o => o.x && !occRecurs(o.e)), now = dated.filter(o => o.x[2] <= today && o.x[2] !== o.x[3]), next = dated.filter(o => o.x[2] >= today || o.x[2] === o.x[3]).filter(o => !now.includes(o)).slice(0, 5);
   const spot = EVS && EVS.spot ? occGet(EVS.spot) : null;
   return `<section class="card fcol" id="occ-sum" style="gap:10px"><p class="kick">Islamic occasions and historical dates</p>${calToday()}
-    ${spot && occShown(spot, { src: "" }) ? `<div id="occ-spot"><p class="kick" style="color:var(--gold)">In the spotlight</p>${occRow(spot)}</div>` : ""}
+    ${spot && occShown(spot, {}) ? `<div id="occ-spot"><p class="kick" style="color:var(--gold)">In the spotlight</p>${occRow(spot)}</div>` : ""}
     ${now.length ? `<div id="occ-now" class="fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">Under way</p>${now.slice(0, 3).map(o => occRow(o.e, o.x)).join("")}</div>` : ""}
     ${next.length ? `<div id="occ-next" class="fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">The next ${next.length}</p>${next.map(o => occRow(o.e, o.x)).join("")}</div>` : ""}
     <a class="btn sec" id="occ-all" href="#occasions">See all ${all.length} occasions</a>${calAuthLine()}</section>`;
@@ -9562,11 +9617,11 @@ function occSummary() {
 function viewOccasions() {
   if (!CAL) { calLoad(); return `<p class="muted dots">Opening the calendar</p>`; }
   const h = fold(OCC.q || "").trim(), f = { src: OCC.tr }, all = occList(f), types = [...new Set(CAL.events.map(e => e.type))];
-  const hits = all.filter(o => (!OCC.tr || srcGroup(o.e.tr) === OCC.tr) && (!OCC.type || o.e.type === OCC.type) && (!h || fold([o.e.t, o.e.hij, o.e.what, o.e.topics.join(" "), (o.e.figs || []).map(id => (typeof figGet === "function" && figGet(id) || {}).name || "").join(" ")].join(" ")).includes(h)));
+  const hits = all.filter(o => (!OCC.tr || typeof srcKeep !== "function" || srcKeep(o.e.tr, OCC.tr)) && (!OCC.type || o.e.type === OCC.type) && (!h || fold([o.e.t, o.e.hij, o.e.what, o.e.topics.join(" "), (o.e.figs || []).map(id => (typeof figGet === "function" && figGet(id) || {}).name || "").join(" ")].join(" ")).includes(h)));
   const hid = srcAdmin() ? 0 : CAL.events.filter(e => e.acc === "opt_in" && !occShown(e, f) && !(figMuted().length && e.figs.some(id => figMuted().includes(id)))).length;
   return `<section class="card fcol" style="gap:8px"><p class="kick">Islamic occasions and historical dates</p><p class="muted">The Hijri year’s seasons, nights, births, passings and turning points: what happened, why it matters, and how people keep it. Listed by their next date.</p>${calToday()}
     <form class="lsearch" id="occ-search" role="search"><input id="occ-q" class="search" type="search" placeholder="A name, a month, a person" value="${esc(OCC.q)}" autocomplete="off" enterkeyhint="search" aria-label="Find an occasion"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>
-    <div class="chips" id="occ-tr" role="group" aria-label="Tradition">${[["", "All"], ["shared", "Shared"], ["sunni", "Sunni Sources"], ["shia", "Shia Sources"]].map(([k, l]) => `<button class="chip${OCC.tr === k ? " gold" : ""}" data-act="occ-tr" data-k="${k}" aria-pressed="${OCC.tr === k}">${l}</button>`).join("")}</div>
+    <div class="chips" id="occ-tr" role="group" aria-label="Tradition">${[["", "All sources"], ["sunni", "Sunni"], ["shia", "Shia"]].map(([k, l]) => `<button class="chip${OCC.tr === k ? " gold" : ""}" data-act="occ-tr" data-k="${k}" aria-pressed="${OCC.tr === k}">${l}</button>`).join("")}</div>
     <label class="fl" for="occ-type" style="margin-top:2px">Kind</label><select id="occ-type" class="fi"><option value="">Every kind</option>${types.map(t => `<option value="${t}"${OCC.type === t ? " selected" : ""}>${esc(OCC_TYPE[t] || t)}</option>`).join("")}</select></section>
   <section class="card fcol" id="occ-list" style="gap:8px"><p class="kick">${hits.length} ${hits.length === 1 ? "occasion" : "occasions"}</p>${hits.slice(0, OCC.n).map(o => occRow(o.e, o.x)).join("") || `<p class="muted small">Nothing matches that.</p>`}
     ${hits.length > OCC.n ? `<button class="btn sec" data-act="occ-more">Show 20 more</button>` : ""}
@@ -9675,9 +9730,15 @@ async function pubUpload(file) { const P = window.APP_PLATFORM; if (!P || !P.api
 /* ---------- when ---------- */
 var evLocal = s => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null; };
 var evTime = d => d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...(typeof clk === "function" ? clk() : {}) });
+/* Dec 26 2026: an event read from a center's page can have a day and no time ("time not listed"), and a class or a series can have
+   begun already and still be running ("Began Sep 30 · Wednesdays at 7 PM"): it stays among the upcoming events for up to ten months,
+   or until its admins take it off. */
 function evWhen(e, long) { const a = evLocal(e.start), b = evLocal(e.end); if (!a) return ""; const same = b && a.toDateString() === b.toDateString();
-  return a.toLocaleDateString(undefined, long ? { weekday: "long", month: "long", day: "numeric", year: "numeric" } : { weekday: "short", month: "short", day: "numeric" }) + " · " + evTime(a) + (b ? " – " + (same ? "" : b.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " ") + evTime(b) : ""); }
-var evEnd = e => { const t = e.at ? +new Date(e.at) : 0, a = evLocal(e.start), b = evLocal(e.end); return t + (a && b ? b - a : 3 * 3600e3); };
+  const day = a.toLocaleDateString(undefined, long ? { weekday: "long", month: "long", day: "numeric", year: "numeric" } : { weekday: "short", month: "short", day: "numeric" });
+  if (e.ongoing) return "Began " + day + " · " + (e.sched || (e.notime ? "ongoing" : evTime(a) + " · ongoing"));
+  if (e.notime) return day + " · time not listed" + (e.sched ? " · " + e.sched : "");
+  return day + " · " + evTime(a) + (b ? " – " + (same ? "" : b.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " ") + evTime(b) : ""); }
+var evEnd = e => { const t = e.at ? +new Date(e.at) : 0, a = evLocal(e.start), b = evLocal(e.end); return t + (e.ongoing ? 300 * 864e5 : e.notime ? 24 * 3600e3 : a && b ? b - a : 3 * 3600e3); };
 var evUpcoming = e => evEnd(e) >= Date.now();
 var evPlace = e => (e.virtual ? "Online" : [e.place && e.place.name, e.place && e.place.city].filter(Boolean).join(", ") || e.center_name || "");
 var evMiles = e => { const h = cHere(), p = e.place || {}; return h && p.lat != null && p.lng != null ? cKm(h, p) / 1.609 : null; };
@@ -9730,7 +9791,7 @@ function evFilterBar(all) {
 /* ---------- the Events tab ---------- */
 function evAddLink() { return `<a class="ladd" id="ev-add" href="#event-add">${svg("plus", 16, 2.2)} Add your event</a>`; }
 function viewEvents() {
-  if (!EVS.list) { evLoad(); } const P = window.APP_PLATFORM, all = (EVS.list || []).filter(e => e.state === "published" && !e.hidden || e.can), up = all.filter(evUpcoming).sort((a, b) => +new Date(a.at) - +new Date(b.at)), past = all.filter(e => !evUpcoming(e)).sort((a, b) => +new Date(b.at) - +new Date(a.at));
+  if (!EVS.list) { evLoad(); } const P = window.APP_PLATFORM, all = (EVS.list || []).filter(e => (e.state === "published" && !e.hidden || e.can) && (e.can || typeof dvEventKeep !== "function" || dvEventKeep(e))), up = all.filter(evUpcoming).sort((a, b) => +new Date(a.at) - +new Date(b.at)), past = all.filter(e => !evUpcoming(e)).sort((a, b) => +new Date(b.at) - +new Date(a.at));
   const rec = up.filter(e => e.spot || evMineHost(e)).sort((a, b) => (!!b.spot - !!a.spot) || +new Date(a.at) - +new Date(b.at)).slice(0, 3), seenIds = ((S.profile && S.profile.evseen) || []), last = seenIds.map(x => evById(x.id)).find(Boolean);
   const shown = evApply(EVS.past ? past : up);
   return `${comSeg("events")}${typeof cfNewCard === "function" ? cfNewCard() : ""}
@@ -9741,7 +9802,7 @@ function viewEvents() {
     <form class="lsearch" id="ev-search" role="search"><input id="ev-q" class="search" type="search" placeholder="A name, a place, a speaker" value="${esc(EVS.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search events"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>
     ${evFilterBar(EVS.past ? past : up)}
     <div class="chips" id="ev-when"><button class="chip${EVS.past ? "" : " gold"}" data-act="ev-past" data-v="0" aria-pressed="${!EVS.past}">Upcoming · ${up.length}</button><button class="chip${EVS.past ? " gold" : ""}" data-act="ev-past" data-v="1" aria-pressed="${!!EVS.past}">Past · ${past.length}</button></div>
-    ${!P ? `<p class="muted small" id="ev-none">Events are kept in the published app, not in this preview.</p>` : !EVS.list ? `<p class="muted dots">Opening</p>` : evListHtml(shown, "ev-list") || `<p class="muted small" id="ev-none">${(EVS.past ? past : up).length ? "Nothing matches that." : EVS.past ? "No past events yet." : "No events have been added yet. Yours can be the first."}</p>`}
+    ${!P ? `<p class="muted small" id="ev-none">Events are kept in the published app, not in this preview.</p>` : !EVS.list ? `<p class="muted dots">Opening</p>` : evListHtml(shown, "ev-list") || (EVS.f.host === "follow" && !EVS.q && typeof dvEmpty === "function" ? dvEmpty("events", "ev-f", ` data-key="host" data-k=""`) : "") || `<p class="muted small" id="ev-none">${(EVS.past ? past : up).length ? "Nothing matches that." : EVS.past ? "No past events yet." : "No events have been added yet. Yours can be the first."}</p>`}
     <p class="muted small">Events are added by mosques, centers and members. An event a member adds is reviewed by the Entrusted team before everyone sees it. Check with the host before you go.</p></section>`;
 }
 /* ---------- My Events ---------- */
@@ -9808,7 +9869,7 @@ function viewEventForm(id) {
   const trusted = EVS.isAdmin || (F.host === "mine" && canMine) || (F.host === "from" && F.center && (cxOf(F.center) || {}).can) || (F.host === "keep" && evById(id) && evById(id).can && !evById(id).mine);
   const multi = (key, opts) => `<div class="chips" data-multi="${key}">${opts.map(o => `<button type="button" class="chip${(d[key] || []).includes(o) ? " gold" : ""}" data-act="evf-tog" data-key="${key}" data-k="${esc(o)}" aria-pressed="${(d[key] || []).includes(o)}">${esc(o)}</button>`).join("")}</div>`;
   const groups = [...(x ? x.groups : []), ...(F.center && cxOf(F.center) ? cxOf(F.center).groups : [])].filter((g, i, a) => a.findIndex(y => y.id === g.id) === i);
-  const occs = typeof occList === "function" && CAL ? occList({ src: "" }).filter(o => o.x || o.e.id === d.occ).slice(0, 60) : [];
+  const occs = typeof occList === "function" && CAL ? occList({}).filter(o => o.x || o.e.id === d.occ).slice(0, 60) : [];
   const inp = (idn, lab, val, ph, type) => `<div class="fcol" style="gap:4px"><label class="fl" for="${idn}">${lab}</label><input id="${idn}" class="fi" type="${type || "text"}" value="${esc(val || "")}" placeholder="${esc(ph || "")}" autocomplete="off"></div>`;
   return `<form class="fcol" id="ev-form" style="gap:14px" onsubmit="return false"><section class="card fcol" style="gap:12px"><p class="kick">${id ? "Change this event" : "Add your event"}</p>
     ${inp("evf-name", "Name", d.name, "Family night, a class, a fundraiser")}
@@ -9872,11 +9933,12 @@ var lecFromCenter = (l, c) => !!c && ((l.centers || []).some(id => cxIds(c).incl
 function cxRelated(c) {
   if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") { lecLoad(); return ""; }
   const talks = lecAll().filter(l => !l.off && !l.mine && lecFromCenter(l, c)), prs = typeof prayItems === "function" ? prayItems().filter(p => !p.off && ((p.centers || []).some(id => cxIds(c).includes(id)) || (p.l && lecFromCenter(p.l, c)))) : [], ts = talks.filter(l => !(typeof lecIsPrayer === "function" && lecIsPrayer(l)));
-  return `<section class="card fcol csec" id="cx-related" style="gap:8px"><p class="kick">Talks and prayers from ${esc(c.name)}</p>${ts.length || prs.length ? `${ts.slice(0, 6).map(l => lecSmallRow(l)).join("")}${prs.slice(0, 4).map(p => prSmallRow(p)).join("")}${ts.length ? `<a class="vref small" href="#lectures" data-act="cx-talks" style="align-self:flex-start">See its talks in Talks</a>` : ""}` : `<p class="muted small">Nothing in Talks or Prayers is tied to it yet. When a talk, a live stream or a prayer comes from this ${esc(cWord())}, it is listed here, and you can filter Talks and Prayers to it.</p>`}</section>`;
+  return `<section class="card fcol csec" id="cx-related" style="gap:8px"><p class="kick">Talks and prayers from ${esc(c.name)}</p>${ts.length || prs.length ? `${ts.slice(0, 6).map(l => lecSmallRow(l)).join("")}${prs.slice(0, 4).map(p => prSmallRow(p)).join("")}${ts.length ? `<a class="vref small" href="#lectures" data-act="cx-talks" style="align-self:flex-start">See its talks in Talks</a>` : ""}` : `<p class="muted small">Nothing in Talks or Prayers is tied to it yet. When a talk, a live stream or a prayer comes from this ${esc(cWord())}, it is listed here, and you can filter Talks and Prayers to it.</p>`}
+    ${c.id ? `<div class="row" id="cx-addtalk" style="gap:8px;flex-wrap:wrap"><button class="mini" data-act="cx-addtalk" data-id="${esc(c.id)}" data-name="${esc(c.name)}">${svg("plus", 13, 2.2)} Add a talk</button><button class="mini" data-act="cx-addtalk" data-pray="1" data-id="${esc(c.id)}" data-name="${esc(c.name)}">${svg("plus", 13, 2.2)} Add a prayer</button></div>` : ""}</section>`;
 }
 function cxBody(c, mine) {
   const x = cxOf(c); if (!x) { cxLoad(c); return ""; } if (!EVS.list) evLoad(); const p = x.page || {};
-  return `${x.can ? `<section class="soft fcol" id="cx-admin" style="gap:8px"><p class="kick" style="color:var(--ol800)">You manage this ${esc(cWord())}’s page</p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#center-edit" data-act="cx-edit">${svg("edit", 13)} Edit the page</a><a class="mini" href="#group-add" data-act="cx-addgrp">${svg("plus", 13, 2.2)} Add a group</a><a class="mini" href="#event-add" data-act="cx-addev">${svg("plus", 13, 2.2)} Add an event</a><a class="mini" href="#center-admin" id="cx-stats" data-act="cx-stats">${svg("pulse", 13)} Followers and numbers</a><a class="mini" href="#events-refresh" id="cx-refresh" data-act="cx-refresh">${svg("refresh", 13)} Refresh events from our page</a>${c.id ? `<a class="mini" href="#messages" id="cx-msgs" data-act="cx-msgs" data-key="c:${esc(c.id)}">${svg("chat", 13)} Questions</a>` : ""}</div>${typeof cfAdminLine === "function" ? cfAdminLine(c, x) : ""}${c.id ? `<p class="muted small" style="margin:0">Center ID for the knowledge base: <b>${esc(c.id)}</b></p>` : ""}</section>` : ""}
+  return `${x.can ? `<section class="soft fcol" id="cx-admin" style="gap:8px"><p class="kick" style="color:var(--ol800)">You manage this ${esc(cWord())}’s page</p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#center-edit" data-act="cx-edit">${svg("edit", 13)} Edit the page</a><a class="mini" href="#group-add" data-act="cx-addgrp">${svg("plus", 13, 2.2)} Add a group</a><a class="mini" href="#event-add" data-act="cx-addev">${svg("plus", 13, 2.2)} Add an event</a><a class="mini" href="#center-admin" id="cx-stats" data-act="cx-stats">${svg("pulse", 13)} Followers and numbers</a><a class="mini" href="#events-refresh" id="cx-refresh" data-act="cx-refresh">${svg("refresh", 13)} Refresh events from our page</a>${c.id ? `<a class="mini" href="#messages" id="cx-msgs" data-act="cx-msgs" data-key="c:${esc(c.id)}">${svg("chat", 13)} Questions</a>` : ""}</div>${typeof cfAdminLine === "function" ? cfAdminLine(c, x) : ""}${c.id ? `<p class="muted small" style="margin:0">Center ID: <b>${esc(c.id)}</b></p>` : ""}</section>` : ""}
   ${cxMsg(p.imam, "cx-imam", "Message from the Imam or the board")}
   <section class="card fcol csec" id="cx-groups" style="gap:8px"><div class="row" style="align-items:center"><p class="kick sp">Groups and clubs</p>${x.can ? `<a class="ladd" href="#group-add" data-act="cx-addgrp">${svg("plus", 16, 2.2)} Add a group</a>` : ""}</div>${x.groups.length ? x.groups.map(grpRow).join("") : `<p class="muted small">${window.APP_PLATFORM ? "No groups are listed for " + esc(c.name) + " yet." + (x.can ? "" : " Its admins can add them here.") : "Groups are kept in the published app, not in this preview."}</p>`}</section>
   ${cxMsg(p.msg, "cx-msg", "Message from the " + cWord())}
@@ -9952,6 +10014,8 @@ document.addEventListener("click", async ev => {
   if (a === "grp-addev") { const st = EVS.grp[b.dataset.id]; EVS.form = null; EVS.msg = ""; EVS.from = { group_id: b.dataset.id, center: st && st.g ? { name: st.g.center_name, id: /^kb:/.test(st.g.center_key) ? st.g.center_key.slice(3) : "" } : null }; if (EVS.from.center && !EVS.from.center.id) EVS.from.center = null; return; }
   if (a === "occ-addev") { EVS.form = null; EVS.msg = ""; EVS.from = { occ: b.dataset.id }; return; }
   if (a === "cx-back") { ev.preventDefault(); location.hash = cxBackHash(EVS.editC || myCenter()); return; }
+  /* Add a talk (or a prayer) from a center's page: the form opens with "It comes from <this center>" already ticked */
+  if (a === "cx-addtalk") { if (typeof LECS !== "undefined") { LECS.form = null; LECS.pre = { url: "", center: { id: b.dataset.id, name: b.dataset.name || "" } }; } location.hash = b.dataset.pray ? "#prayer-add" : "#lecture-add"; return; }
   if (a === "cx-talks") { if (typeof tfF === "function") { const f = tfF("faith"); f.center = 1; } return; }
   ev.preventDefault();
   if (a === "ev-fopen") { EVS.open = EVS.open ? 0 : 1; render(); }
@@ -10022,7 +10086,17 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
    - whether and when to fast is never decided or prompted by the app: a fasting practice is never listed as due and never reminded;
    - a reminder is only ever the member's own choice (Intend, with the daily summary on), and a rule the sheet marks "never" is not reminded;
    - the app promises no reward. What a source reports about a practice is read at that source. */
-var PRX = { q: "", cat: "", src: "", sort: "", open: 0, n: 20, form: null, pub: null, busy: 0, at: 0, msg: "" };
+var PRX = { q: "", cat: "", src: "", from: 0, sort: "", open: 0, n: 20, form: null, pub: null, busy: 0, at: 0, msg: "" };
+/* from a center: a practice a member ties to their center when they write it ("I do this with my center"); kept on the practice when published */
+var prxFromMine = p => { const c = typeof myCenter === "function" ? myCenter() : null; return !!c && ((p.mine && !!p.center) || (typeof cxIds === "function" && (p.centers || []).some(id => cxIds(c).includes(id)))); };
+var prxFromFollowed = p => prxFromMine(p) || (typeof cfFromFollowed === "function" && cfFromFollowed(p));
+/* Dec 26 2026 (evening): "In the practices module in the top, highlight an Islamic occasion coming up… a good link to show learning there." */
+function prxOccCard() {
+  if (!CAL || typeof occList !== "function" || !calCovered(isoDay())) return ""; const today = isoDay(), all = occList({}).filter(o => o.x && !occRecurs(o.e) && o.x[3] >= today);
+  const up = all.find(o => o.x[2] >= today), now = all.find(o => o.x[2] < today), nx = up || now; if (!nx) return ""; /* what comes next leads; a season already under way is named under it */
+  const n = CAL.rules.filter(r => nx.e.rules.includes(r.id) && prxShown(prxFromRule(r), { src: PRX.src })).length;
+  return `<section class="card fcol" id="prx-occ-next" style="gap:8px"><p class="kick">${up ? (up.x[2] === today ? "An Islamic occasion today" : "The next Islamic occasion") : "An Islamic occasion now"}</p>${occRow(nx.e, nx.x)}${up && now ? `<p class="kick" style="margin-top:4px">Now</p>${occRow(now.e, now.x)}` : ""}<p class="muted small" style="margin:0">${n ? `${n} ${n === 1 ? "practice is" : "practices are"} tied to ${up && now ? "the next one" : "it"}. ` : ""}Open an occasion to learn what it marks and how people keep it. <a class="vref" href="#occasions">All occasions</a></p></section>`;
+}
 var PRX_CATS = [["prayer", "Prayer"], ["dhikr", "Remembrance"], ["dua", "Supplication"], ["quran", "Qur’an"], ["fast", "Fasting"], ["give", "Charity and service"], ["visit", "Visitation"], ["study", "Study and reflection"], ["body", "Health and body"], ["life", "Work, family and daily life"], ["other", "Other"]];
 var prxCat = k => (PRX_CATS.find(c => c[0] === k) || ["", "Practice"])[1];
 var HIJ_M = ["", "Muharram", "Safar", "Rabiʿ al-Awwal", "Rabiʿ al-Thani", "Jumada al-Ula", "Jumada al-Akhirah", "Rajab", "Shaʿban", "Ramadan", "Shawwal", "Dhu al-Qaʿdah", "Dhu al-Hijjah"], ISO_D = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -10061,20 +10135,22 @@ function prxRow(p) { const on = prxIntended(p.id), nx = p.rule ? prxNextText(p) 
     <span class="chm" style="white-space:normal">${esc([prxCat(p.cat), typeof srcTag === "function" ? srcTag({ tr: p.tr, acc: p.acc }) : "", p.mine ? "Mine" : p.pubd ? "From a member" : ""].filter(Boolean).join(" · "))}</span><span class="chm" style="white-space:normal">${esc([nx ? "Next: " + nx : p.when || prxFreqText(p.freq), on ? "✓ I intend this" : ""].filter(Boolean).join(" · "))}</span></span>${svg("chev", 18)}</a>`; }
 function viewPractices() {
   if (!CAL) calLoad(); if (!PRX.pub) prxLoad(); const h = fold(PRX.q || "").trim(), f = { src: PRX.src, ask: 0 };
-  const all = prxAll().filter(p => prxShown(p, h && typeof srcAsked === "function" && srcAsked({ title: p.name, alias: [] }, PRX.q) ? { ...f, ask: 1 } : f)), cats = PRX_CATS.filter(c => all.some(p => p.cat === c[0]));
-  let hits = all.filter(p => (!PRX.cat || p.cat === PRX.cat) && (!PRX.src || srcGroup(p.tr) === PRX.src) && (!h || fold([p.name, p.desc, p.aim, p.what, p.src, prxCat(p.cat)].join(" ")).includes(h)));
+  const all = prxAll().filter(p => prxShown(p, h && typeof srcAsked === "function" && srcAsked({ title: p.name, alias: [] }, PRX.q) ? { ...f, ask: 1 } : f)), cats = PRX_CATS, myC = typeof myCenter === "function" ? myCenter() : null, fol = (typeof dvAny === "function" && dvAny()) || PRX.from === 2; /* every category shows, with or without entries */
+  let hits = all.filter(p => (!PRX.cat || p.cat === PRX.cat) && (!PRX.src || typeof srcKeep !== "function" || srcKeep(p.tr, PRX.src)) && (!PRX.from || (PRX.from === 2 ? prxFromFollowed(p) : prxFromMine(p))) && (!h || fold([p.name, p.desc, p.aim, p.what, p.src, prxCat(p.cat)].join(" ")).includes(h)));
   if (PRX.sort === "next") hits = hits.map(p => ({ p, x: p.rule ? prxNext(p) : null })).sort((a, b) => (a.x ? a.x.day : a.p.rule ? "9" : "0") < (b.x ? b.x.day : b.p.rule ? "9" : "0") ? -1 : 1).map(o => o.p);
   const mineI = all.filter(p => prxIntended(p.id)), hid = srcAdmin() || !CAL ? 0 : CAL.rules.filter(r => r.vis === "opt_in" && !prxShown(prxFromRule(r), f)).length;
   return `${PR_SEG("practices")}
+  ${prxOccCard()}
   ${mineI.length ? `<section class="card fcol" id="prx-mine" style="gap:8px"><p class="kick">My intended practices · ${mineI.length}</p>${mineI.slice(0, 5).map(prxRow).join("")}${mineI.length > 5 ? `<a class="vref small" href="#prayers-my">See all ${mineI.length} in My Prayers</a>` : ""}</section>` : ""}
   <div class="row" id="prx-addrow" style="justify-content:flex-end;margin:-4px 0"><a class="ladd" id="prx-add" href="#practice-add">${svg("plus", 14, 2.2)} Add a practice</a></div>
   <form class="lsearch" id="prx-search" role="search"><input id="prx-q" class="search" type="search" placeholder="A practice or a need" value="${esc(PRX.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search the practices"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>
   <div class="chips" id="prx-cats" role="group" aria-label="Kinds of practice"><button class="chip${PRX.cat ? "" : " gold"}" data-act="prx-cat" data-k="" aria-pressed="${!PRX.cat}">All</button>${cats.map(c => `<button class="chip${PRX.cat === c[0] ? " gold" : ""}" data-act="prx-cat" data-k="${c[0]}" aria-pressed="${PRX.cat === c[0]}">${c[1]}</button>`).join("")}</div>
   <div class="chips" id="prx-src" role="group" aria-label="Where a practice’s sources come from">${SRC_CHIPS.map(([k, lab]) => `<button class="chip${(PRX.src || "") === k ? " gold" : ""}" data-act="prx-src" data-k="${k}" aria-pressed="${(PRX.src || "") === k}">${k ? lab : "Any source"}</button>`).join("")}</div>
+  ${myC || fol ? `<div class="chips" id="prx-from" role="group" aria-label="From those I follow">${myC ? `<button class="chip${PRX.from === 1 ? " gold" : " out"}" data-act="prx-from" data-v="1" aria-pressed="${PRX.from === 1}">${svg("people", 13)} From ${esc(myC.name)}</button>` : ""}${fol ? `<button class="chip${PRX.from === 2 ? " gold" : " out"}" data-act="prx-from" data-v="2" aria-pressed="${PRX.from === 2}">${svg("heart", 13)} All I follow</button>` : ""}</div>` : ""}
   <div class="chips tsort" id="prx-sort" role="group" aria-label="Order"><button class="chip${PRX.sort ? "" : " gold"}" data-act="prx-sort" data-k="" aria-pressed="${!PRX.sort}">As listed</button><button class="chip${PRX.sort === "next" ? " gold" : ""}" data-act="prx-sort" data-k="next" aria-pressed="${PRX.sort === "next"}">By the coming occasion</button></div>
   <section class="card fcol" id="prx-list" style="gap:8px"><p class="kick">${hits.length} ${hits.length === 1 ? "practice" : "practices"}</p>
     <p class="muted small" style="margin:-2px 0 2px">Ways people return to God, each with where it comes from. Open one to read about it; tap “I intend this” and it is kept with your prayers. Nothing here is an obligation the app sets, and it promises no reward.</p>
-    ${hits.slice(0, PRX.n).map(prxRow).join("") || `<p class="muted small">Nothing matches that.</p>`}${hits.length > PRX.n ? `<button class="btn sec" data-act="prx-more">Show 20 more</button>` : ""}
+    ${hits.slice(0, PRX.n).map(prxRow).join("") || (PRX.from === 2 && !h && typeof dvEmpty === "function" ? dvEmpty("practices", "prx-from", ` data-v="2"`) : PRX.from ? `<p class="muted small">No practice has been added from there yet. A center’s members add one with “Add a practice” and “I do this with my center”.</p>` : `<p class="muted small">${PRX.cat && !h ? "Nothing of that kind is listed yet. Add your own with “Add a practice”." : "Nothing matches that."}</p>`)}${hits.length > PRX.n ? `<button class="btn sec" data-act="prx-more">Show 20 more</button>` : ""}
     ${hid ? `<p class="muted small" id="prx-sens">${hid} more ${hid === 1 ? "is" : "are"} on topics that call for your choice. <button class="vref" data-act="src-sens" style="font:inherit">Show them</button></p>` : ""}</section>
   ${typeof calAuthLine === "function" && CAL ? calAuthLine() : ""}`;
 }
@@ -10110,7 +10186,7 @@ function viewPracticeForm(id) {
   const old = id ? prxMine().find(p => p.id === id) : null; if (id && !old) return `<p class="empty">This practice isn’t here.</p>`; if (!CAL) calLoad();
   if (!PRX.form || (PRX.form.id || "") !== (id || "")) PRX.form = old ? JSON.parse(JSON.stringify({ ...old, freq: old.freq || { k: "none" } })) : { id: "", name: "", desc: "", aim: "", cat: "", what: "", freq: { k: "daily", days: [], n: 3, time: "" }, src: "", q: "", url: "", occ: "", center: false };
   const F = PRX.form, f = F.freq, inp = (idn, lab, val, ph) => `<div class="fcol" style="gap:4px"><label class="fl" for="${idn}">${lab}</label><input id="${idn}" class="fi" value="${esc(val || "")}" placeholder="${esc(ph || "")}" autocomplete="off"></div>`, ta = (idn, lab, val, ph) => `<div class="fcol" style="gap:4px"><label class="fl" for="${idn}">${lab}</label><textarea id="${idn}" class="fi" rows="3" placeholder="${esc(ph || "")}">${esc(val || "")}</textarea></div>`;
-  const occs = typeof occList === "function" && CAL ? occList({ src: "" }).filter(o => o.x || o.e.id === F.occ).slice(0, 60) : [];
+  const occs = typeof occList === "function" && CAL ? occList({}).filter(o => o.x || o.e.id === F.occ).slice(0, 60) : [];
   return `<form class="fcol" id="prx-form" style="gap:14px" onsubmit="return false"><section class="card fcol" style="gap:12px"><p class="kick">${id ? "Change my practice" : "Add a practice"}</p><p class="muted small" style="margin:0">Anything you want to do for God: a prayer, a habit, time with family, exercise, honest work. Only the name is needed.</p>
     ${inp("pf-name", "Name", F.name, "Walk after Fajr · Call my mother on Fridays · Work out three days a week")}
     <div class="fcol" style="gap:6px"><span class="fl">Category</span><div class="chips">${PRX_CATS.map(c => `<button type="button" class="chip${F.cat === c[0] ? " gold" : ""}" data-act="pf-cat" data-k="${c[0]}" aria-pressed="${F.cat === c[0]}">${c[1]}</button>`).join("")}</div></div>
@@ -10132,12 +10208,12 @@ function prxMyCard() { const it = prxIntent(), list = prxAll().filter(p => it[p.
   return `<section class="card fcol" id="myp-practices" style="gap:8px"><div class="row" style="align-items:center"><p class="kick sp">My intended practices${list.length ? " · " + list.length : ""}</p><a class="ladd" href="#practice-add">${svg("plus", 14, 2.2)} Add a practice</a></div>${list.length ? list.map(prxRow).join("") : `<p class="muted small">A practice you intend is kept here. <a class="vref" href="#practices">Look through the practices</a>, or add one of your own: a prayer, a habit, anything done for God.</p>`}</section>`; }
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='prx-'],[data-act^='pf-']"); if (!b) return; ev.preventDefault(); const a = b.dataset.act, P = window.APP_PLATFORM;
-  if (a === "prx-cat") { PRX.cat = b.dataset.k || ""; PRX.n = 20; render(); } else if (a === "prx-src") { PRX.src = b.dataset.k || ""; PRX.n = 20; render(); } else if (a === "prx-sort") { PRX.sort = b.dataset.k || ""; render(); } else if (a === "prx-more") { PRX.n += 20; render(); }
+  if (a === "prx-cat") { PRX.cat = b.dataset.k || ""; PRX.n = 20; render(); } else if (a === "prx-src") { PRX.src = b.dataset.k || ""; PRX.n = 20; render(); } else if (a === "prx-from") { const v = +b.dataset.v === 2 ? 2 : 1; PRX.from = PRX.from === v ? 0 : v; PRX.n = 20; render(); } else if (a === "prx-sort") { PRX.sort = b.dataset.k || ""; render(); } else if (a === "prx-more") { PRX.n += 20; render(); }
   else if (a === "prx-intend") { const it = { ...prxIntent() }, id = b.dataset.id; if (it[id]) delete it[id]; else it[id] = { at: Date.now() }; await Store.putProfile({ pintent: it }); toast(it[id] ? "Kept with your prayers, under My intended practices." : "Let go. You can take it up again any time."); if (typeof RMD !== "undefined") RMD.builtAt = 0; if (typeof rmLeave === "function") rmLeave(true); }
   else if (a === "pf-cat") { prxFormRead(); PRX.form.cat = PRX.form.cat === b.dataset.k ? "" : b.dataset.k; render(); } else if (a === "pf-freq") { prxFormRead(); PRX.form.freq.k = b.dataset.k; render(); }
   else if (a === "pf-day") { prxFormRead(); const d = +b.dataset.k, f = PRX.form.freq; f.days = (f.days || []).includes(d) ? f.days.filter(x => x !== d) : (f.days || []).concat([d]).sort(); render(); }
   else if (a === "pf-save") { prxFormRead(); const F = PRX.form; PRX.msg = ""; if (!String(F.name || "").trim()) { PRX.msg = "Give the practice a name."; render(); return; }
-    const list = ((S.profile && S.profile.practices) || []).slice(), id = F.id || "p" + Math.random().toString(36).slice(2, 10), rec = { id, name: F.name.trim().slice(0, 120), desc: String(F.desc || "").slice(0, 1200), aim: String(F.aim || "").slice(0, 600), cat: F.cat || "other", what: String(F.what || "").slice(0, 800), freq: { k: F.freq.k, days: F.freq.days || [], n: +F.freq.n || 3 }, src: String(F.src || "").slice(0, 600), q: /^\d{1,3}:\d{1,3}/.test(String(F.q || "").trim()) ? String(F.q).trim().slice(0, 40) : "", url: /^https?:\/\//.test(String(F.url || "").trim()) ? String(F.url).trim().slice(0, 400) : "", occ: F.occ || "", center: !!F.center, at: F.at || Date.now(), ask: F.ask || "" };
+    const list = ((S.profile && S.profile.practices) || []).slice(), id = F.id || "p" + Math.random().toString(36).slice(2, 10), rec = { id, name: F.name.trim().slice(0, 120), desc: String(F.desc || "").slice(0, 1200), aim: String(F.aim || "").slice(0, 600), cat: F.cat || "other", what: String(F.what || "").slice(0, 800), freq: { k: F.freq.k, days: F.freq.days || [], n: +F.freq.n || 3 }, src: String(F.src || "").slice(0, 600), q: /^\d{1,3}:\d{1,3}/.test(String(F.q || "").trim()) ? String(F.q).trim().slice(0, 40) : "", url: /^https?:\/\//.test(String(F.url || "").trim()) ? String(F.url).trim().slice(0, 400) : "", occ: F.occ || "", center: !!F.center, ...(F.center && typeof myCenter === "function" && myCenter() && myCenter().id ? { centers: [myCenter().id], cname: myCenter().name } : {}), at: F.at || Date.now(), ask: F.ask || "" };
     const i = list.findIndex(p => p.id === id); if (i >= 0) list[i] = rec; else list.unshift(rec); const it = { ...prxIntent() }; if (!F.id) it[id] = { at: Date.now() };
     await Store.putProfile({ practices: list.slice(0, 200), pintent: it }); PRX.form = null; toast(F.id ? "Saved." : "Saved, and kept under My intended practices."); if (typeof rmLeave === "function") rmLeave(true); location.hash = "#practice-" + id; }
   else if (a === "prx-del") { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to remove it"; return; } const id = b.dataset.id, it = { ...prxIntent() }; delete it[id]; const old = prxMine().find(p => p.id === id);
@@ -10158,9 +10234,9 @@ ctxFor = function (r) { if (/^practice-/.test(r) && !/^practice-(add|edit-)/.tes
 function calSearchRows(q, one) {
   const h = fold(q || "").trim(); if (h.length < 2) return ""; if (!CAL) calLoad(); if (typeof EVS !== "undefined" && !EVS.list) evLoad(); if (!PRX.pub) prxLoad();
   const n = one ? 30 : 4, has = t => fold(t || "").includes(h), ask = (t, al) => typeof srcAsked === "function" && srcAsked({ title: t, alias: al || [] }, q);
-  const occ = CAL ? CAL.events.filter(e => has([e.t, e.hij, (e.alias || []).join(" ")].join(" ")) && occShown(e, { src: "", ask: ask(e.t, e.alias) ? 1 : 0 })) : [];
+  const occ = CAL ? CAL.events.filter(e => has([e.t, e.hij, (e.alias || []).join(" ")].join(" ")) && occShown(e, { ask: ask(e.t, e.alias) ? 1 : 0 })) : [];
   const evs = (typeof EVS !== "undefined" && EVS.list ? EVS.list : []).filter(e => evUpcoming(e) && has([e.name, e.speakers, e.center_name, e.group_name, (e.cats || []).join(" "), e.place && e.place.name, e.place && e.place.city].join(" ")));
-  const prx = (CAL || PRX.pub ? prxAll() : []).filter(p => has([p.name, prxCat(p.cat)].join(" ")) && prxShown(p, { src: "", ask: ask(p.name) ? 1 : 0 }));
+  const prx = (CAL || PRX.pub ? prxAll() : []).filter(p => has([p.name, prxCat(p.cat)].join(" ")) && prxShown(p, { ask: ask(p.name) ? 1 : 0 }));
   const sec = (id, title, rows, more) => rows.length ? `<section id="${id}" class="fcol" style="gap:8px"><h2 class="kick" style="color:var(--muted)">${title} · ${rows.length}</h2>${rows.slice(0, n).join("")}${!one && rows.length > n ? `<button class="chip" style="align-self:flex-start" data-act="s-filter" data-f="events">Show all ${rows.length}</button>` : ""}</section>` : "";
   return sec("s-events", "Events", evs.map(e => evRow(e)), "#events") + sec("s-occ", "Islamic occasions", occ.map(e => occRow(e)), "#occasions") + sec("s-prx", "Practices", prx.map(prxRow), "#practices");
 }
@@ -10237,13 +10313,15 @@ function cfSync() {
 }
 function cfButton(c, mine) {
   if (!c || !c.id) return ""; const f = cfGet(c.id);
-  if (mine) return `<button class="mini" id="cf-btn" data-act="cf-open" data-id="${esc(c.id)}" data-prim="1">${svg("check", 13, 2.2)} Primary · settings</button>`;
-  return `<button class="btn${f ? " sec" : ""}" id="cf-btn" data-act="cf-open" data-id="${esc(c.id)}" aria-pressed="${!!f}">${f ? svg("check", 16, 2.2) + " Following" : svg("plus", 16, 2.2) + " Follow"}</button>`;
+  /* Dec 26 2026: "There should be a button that I can follow the center. Primary setting to 'Follow settings'." A primary center is
+     followed by being the primary; its button and a followed center's open the same sheet. */
+  if (mine) return `<button class="btn sec" id="cf-btn" data-act="cf-open" data-id="${esc(c.id)}" data-prim="1" aria-pressed="true">${svg("check", 16, 2.2)} Following · Follow settings</button>`;
+  return `<button class="btn${f ? " sec" : ""}" id="cf-btn" data-act="cf-open" data-id="${esc(c.id)}" aria-pressed="${!!f}">${f ? svg("check", 16, 2.2) + " Following · Follow settings" : svg("plus", 16, 2.2) + " Follow this center"}</button>`;
 }
 function cfSheet(c, prim) {
   const f = prim ? cfPrim() : cfGet(c.id), on = !!f || prim; CF.sheet = CF.sheet && CF.sheet.id === c.id && !!CF.sheet.prim === !!prim ? CF.sheet : { id: c.id, prim: !!prim, c, notify: f ? !!f.notify : true, named: f ? !!f.named : true, email: f ? !!f.email : false };
   const s = CF.sheet, row = (k, label, sub) => `<button class="swrow" role="switch" aria-checked="${!!s[k]}" data-act="cf-sw" data-k="${k}"><span class="sp"><span style="display:block;color:var(--ink);font-weight:500">${label}</span><span class="muted small">${sub}</span></span><span class="sw" aria-hidden="true"><i></i></span></button>`;
-  sheet("cf-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">${prim ? "Your primary " + esc(cWord()) : on ? "Following" : "Follow"} ${prim ? "" : esc(c.name)}</h2>${closeX("cf-sheet")}</div>
+  sheet("cf-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">${prim ? "Follow settings · your primary " + esc(cWord()) : on ? "Follow settings ·" : "Follow"} ${prim ? "" : esc(c.name)}</h2>${closeX("cf-sheet")}</div>
     ${prim ? `<p class="muted" style="margin:0">${esc(c.name)}</p>` : ""}
     ${row("notify", "Tell me about its new events and activities", "In the app, and in your daily summary if you turned that on.")}
     ${row("named", "Let its admins see my name", "They always see how many members follow. Your name is in their list only while this is on.")}
@@ -10257,7 +10335,7 @@ function cfPrimAsk(c) { return c && c.id && !(S.profile && S.profile.cprim) ? `<
 function cfActs(c, mine) {
   if (!c || !c.id) return ""; const r = "center-" + c.id;
   const small = `<button class="mini" id="c-share" data-act="share" data-r="${esc(r)}">${svg("share", 13)} Share this page</button><button class="mini" id="c-qr" data-act="cf-qr" data-id="${esc(c.id)}">${svg("grid", 13)} QR code</button>`;
-  return mine ? `<div class="row" id="c-acts" style="gap:8px;flex-wrap:wrap">${cfButton(c, true)}${small}</div>` : `<div class="fcol" id="c-acts" style="gap:8px">${cfButton(c, false)}<div class="row" style="gap:8px;flex-wrap:wrap">${small}</div></div>`;
+  return `<div class="fcol" id="c-acts" style="gap:8px">${cfButton(c, mine)}<div class="row" style="gap:8px;flex-wrap:wrap">${small}</div></div>`;
 }
 /* for a center's own admins: how many follow it (never shown to members) */
 function cfAdminLine(c, x) { return x && x.followers != null ? `<p class="small" id="cx-fcount" style="margin:0;color:var(--ink)"><b>${x.followers}</b> ${x.followers === 1 ? "follower" : "followers"} · <b>${x.primary || 0}</b> chose it as their primary. <span class="muted">Only this page’s admins see these numbers.</span></p>` : ""; }
@@ -10309,7 +10387,8 @@ var cfMi = () => { const l = (S.profile && S.profile.loc) || {}; return /^(US|GB
 var cfDist = km => { const mi = cfMi(), v = mi ? km / 1.609 : km; return (v < 10 ? v.toFixed(1) : Math.round(v)) + (mi ? " mi" : " km"); };
 function cfResults() {
   if (!CENTERS) return { wait: 1 }; cfAnnotate();
-  const q = CF.q.trim(), tr = CF.tr, pass = c => (!tr || c.tr === tr) && cfKindOk(c), here = cHere(); let list = [], head = "", from = null;
+  /* with no chip chosen, the member's default view leaves out centers on record as the other school; ones with nothing on record stay */
+  const q = CF.q.trim(), tr = CF.tr, dvk = c => CF.all || typeof dvCenterKeep !== "function" || dvCenterKeep(c), pass = c => (tr ? c.tr === tr : dvk(c)) && cfKindOk(c), here = cHere(); let list = [], head = "", from = null;
   if (CF.mine) { const ids = new Set(cfIds()); list = CENTERS.filter(c => ids.has(c.id) && pass(c)).map(c => ({ c })); head = "Centers you follow"; }
   else if (q) {
     const p = cfPostal(q); if (p && p.wait) return { wait: 1 };
@@ -10334,6 +10413,7 @@ function viewCenters() {
     <form class="qsearch" id="cs-form" onsubmit="return false"><input id="cs-q" class="search" type="search" placeholder="Name, leader, city or zip code" aria-label="Find by name, leader, city or zip code" value="${esc(CF.q)}" autocomplete="off" enterkeyhint="search"><button class="btn" type="button" data-act="cs-go">Search</button></form>
     <div class="chips" id="cs-tr" role="group" aria-label="Tradition">${[["", "All"], ["sunni", "Sunni"], ["shia", "Shia"]].map(([k, l]) => `<button class="chip${CF.tr === k ? " gold" : " out"}" data-act="cs-tr" data-v="${k}" aria-pressed="${CF.tr === k}">${l}</button>`).join("")}${cfAny() ? `<button class="chip${CF.mine ? " gold" : " out"}" data-act="cs-mine" aria-pressed="${!!CF.mine}">Centers I follow</button>` : ""}${CF.q || CF.tr || CF.mine || CF.kind ? `<button class="chip out" data-act="cs-clear">Clear</button>` : ""}</div>
     <div class="chips" id="cs-kind" role="group" aria-label="Kind of center">${CF_KINDS.map(([k, l]) => `<button class="chip${(CF.kind || "") === k ? " gold" : " out"}" data-act="cs-kind" data-v="${k}" aria-pressed="${(CF.kind || "") === k}">${l}</button>`).join("")}</div>
+    ${!CF.tr && typeof dvSrc === "function" && dvSrc() ? `<p class="muted small" id="cs-dv" style="margin:0">${CF.all ? "Showing every center." : `Centers on record as ${dvSrc() === "sunni" ? "Shia" : "Sunni"} are left out, as your default view asks.`} <button class="vref" data-act="cs-all" style="font:inherit">${CF.all ? "Follow my default view" : "Show every center"}</button></p>` : ""}
     ${CF.tr && !r.wait ? `<p class="muted small" id="cs-trnote" style="margin:0">${r.stated} of ${CENTERS.length.toLocaleString()} centers have a tradition on record so far. A center is listed as Sunni or Shia only when it, or the Entrusted team, has said so; the rest are under All.</p>` : ""}</section>`;
   if (r.wait) return `${tabs}${box}<p class="muted dots">Opening the directory</p>`;
   const list = r.list || [], shown = list.slice(0, CF.n);
@@ -10423,6 +10503,7 @@ document.addEventListener("click", async ev => {
   else if (a === "cs-go") { const i = $("#cs-q"); CF.q = i ? i.value : ""; CF.n = 20; CF.mine = 0; render(); }
   else if (a === "cs-tr") { const i = $("#cs-q"); if (i) CF.q = i.value; CF.tr = b.dataset.v || ""; CF.n = 20; render(); }
   else if (a === "cs-mine") { CF.mine = CF.mine ? 0 : 1; CF.n = 20; render(); }
+  else if (a === "cs-all") { CF.all = CF.all ? 0 : 1; CF.n = 20; render(); }
   else if (a === "cs-clear") { CF.q = ""; CF.tr = ""; CF.mine = 0; CF.kind = ""; CF.n = 20; render(); }
   else if (a === "cs-kind") { const i = $("#cs-q"); if (i) CF.q = i.value; CF.kind = b.dataset.v || ""; CF.n = 20; render(); }
   else if (a === "cs-more") { CF.n += 20; render(); }
@@ -10492,38 +10573,57 @@ var brandManages = key => (typeof prIsAdmin === "function" && prIsAdmin()) || BR
 /* suggested pictures no Entrusted admin has looked at yet */
 function brandWaiting() { if (!BR.kb || !BR.srv) { brandLoad(); return []; } const out = []; for (const [grp, pre] of [["who", "w:"], ["centers", "c:"]]) for (const id of Object.keys(BR.kb[grp] || {})) { const e = BR.kb[grp][id], s = BR.srv[pre + id] || {}; if ((e.logo || e.banner) && !s.kbSeen && !s.kbLogo && !s.kbBanner) out.push({ key: pre + id, e }); } return out; }
 function brandName(key) { const id = key.slice(2); if (/^c:/.test(key)) { const c = typeof centerById === "function" ? centerById(id) : null; return c ? c.name : id; } const t = typeof folGet === "function" && FOL ? folGet(id) : null; return t ? t.name : id; }
+/* what a person, an organization or a channel says of itself, written by whoever manages the page: a few lines, its own site, its links */
+function brandAbout(key) {
+  const s = brandOf(key).s || {}, so = s.so || {}, chips = (s.site ? `<a class="chip" href="${esc(s.site)}" target="_blank" rel="noopener">${svg("link", 13)} Website</a>` : "") + (typeof SOC !== "undefined" ? SOC.filter(([k]) => so[k]).map(([k, l, ic]) => `<a class="chip soc" href="${esc(so[k])}" target="_blank" rel="noopener" data-k="${k}" aria-label="${esc(l)}: opens in a new tab">${typeof socIcon === "function" ? socIcon(k, ic) : ""} ${esc(l)}</a>`).join("") : "");
+  return `${s.about ? `<div class="fcol" id="who-about" style="gap:8px">${String(s.about).split(/\n{2,}/).map(p => `<p>${esc(p)}</p>`).join("")}</div>` : ""}${chips ? `<div class="chips" id="who-links">${chips}</div>` : ""}`;
+}
+/* a member asks to manage a page: a center's, a person's, an organization's or a channel's (Dec 26 2026: "make it easy for whoever finds
+   their own content to say, 'This is me. I am the admin'… Make it easy for somebody to organically take ownership"). The Entrusted
+   admins decide; several members can manage one page. */
+function brandClaimRow(key, label, isC) {
+  const P = window.APP_PLATFORM; if (!P || !P.api || brandManages(key)) return ""; const cl = BR.claims.find(c => c.key === key && c.state === "asked");
+  return cl ? `<p class="soft small" id="brand-claimed" style="margin:0">You asked to manage this page. The Entrusted team will confirm it with you, and you are told here when they decide.</p>`
+    : `<div class="soft fcol" id="brand-own" style="gap:8px"><p class="small" style="margin:0;color:var(--ink)"><b>${isC ? "Are you part of this center?" : "Is this you, or do you speak for them?"}</b> ${isC ? "Its team can manage this page: its details and links, events, groups, pictures, and the questions members send." : "You can manage this page: what it says, its links, picture and banner, and the questions members send."}</p>
+      <button class="btn sec" id="brand-claim" data-act="brand-claim" data-key="${esc(key)}" data-label="${esc(label)}">${svg("check", 16)} ${isC ? "Ask to manage this page" : "This is me · Ask to manage this page"}</button></div>`;
+}
 /* under a person's, an organization's or a channel's Follow button */
 function brandTools(key, label) {
   const b = brandOf(key), P = window.APP_PLATFORM, man = brandManages(key), cl = BR.claims.find(c => c.key === key && (c.state === "asked" || c.state === "approved")), n = BR.counts[key];
   return `${b.vol ? `<a class="btn sec" id="who-vol" href="${esc(b.vol)}" target="_blank" rel="noopener">${svg("heart", 16)} ${esc(b.volLabel || "Get involved")}</a>` : ""}${askBtn(key, label, { kind: "who", id: key.slice(2), title: label })}
     ${man ? `<div class="soft fcol" id="brand-tools" style="gap:8px"><p class="kick" style="color:var(--ol800)">You manage this profile</p>${n != null ? `<p class="small" id="brand-fcount" style="margin:0;color:var(--ink)"><b>${n}</b> ${n === 1 ? "member follows" : "members follow"} this profile. Only its managers see this.</p>` : ""}
-      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="mini" data-act="brand-edit" data-key="${esc(key)}" data-label="${esc(label)}">${svg("image", 13)} Picture, banner and colors</button><a class="mini" href="#messages" data-act="ask-list" data-key="${esc(key)}">${svg("chat", 13)} Questions</a></div></div>`
-      : P && P.api ? (cl ? `<p class="muted small" id="brand-claimed" style="margin:0">You asked to manage this profile. The Entrusted team will confirm it with you.</p>` : `<button class="vref wrapok small" id="brand-claim" data-act="brand-claim" data-key="${esc(key)}" data-label="${esc(label)}" style="background:none;border:0;padding:0;text-align:left;cursor:pointer">Is this you, or your organization? Claim this profile</button>`) : ""}`;
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="mini" id="brand-editbtn" data-act="brand-edit" data-key="${esc(key)}" data-label="${esc(label)}">${svg("edit", 13)} Edit this page</button><a class="mini" href="#messages" data-act="ask-list" data-key="${esc(key)}">${svg("chat", 13)} Questions</a></div></div>`
+      : brandClaimRow(key, label, false)}`;
 }
 function brandSheet() {
   const s = BR.sheet; if (!s) return; const d = s.d, isC = /^c:/.test(s.key), b = brandOf(s.key), adm = typeof prIsAdmin === "function" && prIsAdmin(), kb = b.kb || {};
   const pic = (k, lab, hint) => `<div class="fcol" style="gap:6px"><span class="fl">${lab}</span><div class="row" style="align-items:center;gap:10px;flex-wrap:wrap">${d[k] ? `<span class="${k === "banner" ? "tth epth" : "clogo"}">${pubImg(d[k], "", "tthi")}</span>` : ""}<button type="button" class="mini" data-act="brand-pick" data-k="${k}">${svg("image", 14)} ${d[k] ? "Choose another" : "Upload"}</button>${d[k] ? `<button type="button" class="mini" data-act="brand-clear" data-k="${k}">Remove</button>` : ""}
       <button type="button" class="chip${d[k === "logo" ? "noLogo" : "noBanner"] ? " gold" : " out"}" data-act="brand-none" data-k="${k}" aria-pressed="${!!d[k === "logo" ? "noLogo" : "noBanner"]}">Show none</button></div><span class="muted small">${hint}</span></div>`;
   sheet("brand-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">${esc(s.label)}</h2>${closeX("brand-sheet")}</div>
-    <p class="muted small" style="margin:0">What you add here is public: every member who opens this profile sees it. Use pictures you have the right to use.</p>
+    <p class="muted small" style="margin:0">What you add here is public: every member who opens this page sees it. Use words and pictures you have the right to use.</p>
     ${isC ? `<p class="small" style="margin:0">A center’s logo is added on <b>Edit the page</b>. Here are its banner and colors.</p>` : pic("logo", "Portrait or logo", "A square picture works best.")}
     ${pic("banner", "Banner", "A wide picture, about three times as wide as it is tall. Text inside a banner can be cut off on a phone.")}
     <div class="fcol" style="gap:6px"><span class="fl">Two colors of your own (a thin line under the banner)</span><div class="row" style="gap:10px;align-items:center"><input type="color" id="brand-c1" value="${esc(d.c1 || "#5E6B3B")}" aria-label="First color"><input type="color" id="brand-c2" value="${esc(d.c2 || d.c1 || "#5E6B3B")}" aria-label="Second color"><button type="button" class="chip${d.c1 ? " out" : " gold"}" data-act="brand-nocolor" aria-pressed="${!d.c1}">No colors</button></div></div>
-    ${isC ? "" : `<div class="fcol" style="gap:4px"><label class="fl" for="brand-vol">Where to volunteer or get involved (optional)</label><input id="brand-vol" class="fi" value="${esc(d.vol || "")}" placeholder="https://" autocomplete="off"></div>`}
-    ${adm && (kb.logo || kb.banner) ? `<div class="soft fcol" id="brand-kb" style="gap:8px"><p class="kick" style="color:var(--ol800)">Suggested by the knowledge base</p><p class="muted small" style="margin:0">Found on their own site${kb.src ? ` (<a class="vref wrapok" href="${esc(kb.src)}" target="_blank" rel="noopener">${esc(cHost(kb.src))}</a>)` : ""}. Members see a suggestion only after you approve it here.${kb.note ? " " + esc(kb.note) : ""}</p>
+    ${isC ? "" : `<div class="fcol" style="gap:4px"><label class="fl" for="brand-about">About (a few lines, in your own words)</label><textarea id="brand-about" class="fi" rows="4" maxlength="2400" placeholder="Who you are and what you teach or publish">${esc(d.about || "")}</textarea></div>
+    <div class="fcol" style="gap:4px"><label class="fl" for="brand-site">Website</label><input id="brand-site" class="fi" value="${esc(d.site || "")}" placeholder="https://" autocomplete="off"></div>
+    <details class="dmore" id="brand-so"${Object.keys(d.so || {}).length ? " open" : ""}><summary><span class="fl">Social links</span> ${svg("chev", 14)}</summary><div class="fcol" style="gap:6px;margin-top:8px">${(typeof SOC !== "undefined" ? SOC.filter(([k]) => k !== "discord") : []).map(([k, l]) => `<input class="fi" data-so="${k}" value="${esc((d.so || {})[k] || "")}" placeholder="${esc(l)} link" aria-label="${esc(l)} link" autocomplete="off">`).join("")}</div></details>
+    <div class="fcol" style="gap:4px"><label class="fl" for="brand-vol">Where to volunteer or get involved (optional)</label><input id="brand-vol" class="fi" value="${esc(d.vol || "")}" placeholder="https://" autocomplete="off"></div>`}
+    ${adm && (kb.logo || kb.banner) ? `<div class="soft fcol" id="brand-kb" style="gap:8px"><p class="kick" style="color:var(--ol800)">A suggested picture</p><p class="muted small" style="margin:0">Found on their own site${kb.src ? ` (<a class="vref wrapok" href="${esc(kb.src)}" target="_blank" rel="noopener">${esc(cHost(kb.src))}</a>)` : ""}. Members see a suggestion only after you approve it here.${kb.note ? " " + esc(kb.note) : ""}</p>
       ${kb.logo ? `<label class="row" style="gap:10px;align-items:center"><input type="checkbox" id="brand-kblogo"${d.kbLogo ? " checked" : ""}><span class="cand clogo"><img class="tthi bimg" src="${esc(kb.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-ext="1"></span><span class="sp small">Use this ${isC ? "logo" : "portrait or logo"}</span></label>` : ""}
       ${kb.banner ? `<label class="row" style="gap:10px;align-items:center"><input type="checkbox" id="brand-kbbanner"${d.kbBanner ? " checked" : ""}><span class="cand tth epth"><img class="tthi bimg" src="${esc(kb.banner)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-ext="1"></span><span class="sp small">Use this banner</span></label>` : ""}
       <label class="row" style="gap:10px;align-items:center"><input type="checkbox" id="brand-lock"${d.lock ? " checked" : ""}><span class="sp small">Lock this profile’s pictures (only the Entrusted team can change them)</span></label></div>` : ""}
     ${s.msg ? `<p class="small" role="alert" style="color:#8a2b1f;margin:0">${esc(s.msg)}</p>` : ""}
     <button class="btn" id="brand-save" data-act="brand-save">Save</button><input type="file" id="brand-file" accept="image/*" hidden>`);
 }
-function brandSheetRead() { const s = BR.sheet; if (!s || !$("#brand-sheet")) return; const v = id => document.getElementById(id), d = s.d; if (d.c1 !== "" && v("brand-c1")) { d.c1 = v("brand-c1").value; d.c2 = v("brand-c2").value; } if (v("brand-vol")) d.vol = v("brand-vol").value.trim();
+function brandSheetRead() { const s = BR.sheet; if (!s || !$("#brand-sheet")) return; const v = id => document.getElementById(id), d = s.d; if (d.c1 !== "" && v("brand-c1")) { d.c1 = v("brand-c1").value; d.c2 = v("brand-c2").value; } if (v("brand-vol")) d.vol = v("brand-vol").value.trim(); if (v("brand-about")) d.about = v("brand-about").value; if (v("brand-site")) d.site = v("brand-site").value.trim();
+  if (document.querySelector("#brand-sheet [data-so]")) { d.so = {}; document.querySelectorAll("#brand-sheet [data-so]").forEach(i => { if (i.value.trim()) d.so[i.dataset.so] = i.value.trim(); }); }
   if (v("brand-kblogo")) d.kbLogo = v("brand-kblogo").checked; if (v("brand-kbbanner")) d.kbBanner = v("brand-kbbanner").checked; if (v("brand-lock")) d.lock = v("brand-lock").checked; }
 function claimSheet(key, label) {
-  sheet("claim-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">Claim ${esc(label)}</h2>${closeX("claim-sheet")}</div>
-    <p style="margin:0">If this profile is you, or an organization or channel you speak for, you can manage it here: its picture and banner, and the questions members send it.</p>
-    <p class="muted small" style="margin:0">The Entrusted team confirms each request with the person or organization before approving it. Following a profile, or typing an address here, never grants it. What you write is read by the Entrusted team only.</p>
-    <div class="fcol" style="gap:4px"><label class="fl" for="claim-role">Your role with them</label><input id="claim-role" class="fi" placeholder="I am the speaker · Communications director" autocomplete="off"></div>
+  const isC = /^c:/.test(key);
+  sheet("claim-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">Manage ${esc(label)}</h2>${closeX("claim-sheet")}</div>
+    <p style="margin:0">${isC ? "If you serve at this center, you can manage its page here: its details and links, events, groups, pictures, and the questions members send. Others from the center can ask too; a page can have several managers." : "If this page is you, or an organization or channel you speak for, you can manage it here: what it says, its links, picture and banner, and the questions members send. A page can have several managers."}</p>
+    <p class="muted small" style="margin:0">The Entrusted team confirms each request with the ${isC ? "center" : "person or organization"} before approving it. Following a page, or typing an address here, never grants it. What you write is read by the Entrusted team only.</p>
+    <div class="fcol" style="gap:4px"><label class="fl" for="claim-role">Your role ${isC ? "there" : "with them"}</label><input id="claim-role" class="fi" placeholder="${isC ? "Board member · Imam · Office manager · Volunteer" : "I am the speaker · Communications director"}" autocomplete="off"></div>
     <div class="fcol" style="gap:4px"><label class="fl" for="claim-note">How can we confirm it is you?</label><textarea id="claim-note" class="fi" rows="3" placeholder="An official address or page we can write to"></textarea></div>
     <p class="small" id="claim-msg" role="alert" style="color:#8a2b1f;margin:0" hidden></p>
     <button class="btn" data-act="claim-send" data-key="${esc(key)}" data-label="${esc(label)}">Send the request</button>`);
@@ -10538,7 +10638,7 @@ function viewBrandReview() {
     ${!BR.adm || BR.adm.claims == null ? `<p class="muted dots">Opening</p>` : cl.length ? cl.slice(0, 60).map(c => `<article class="svc" data-claim="${esc(c.id)}"><h3>${esc(c.label || c.key)}</h3><p class="small">${esc(c.name || "A member")} · ${esc(c.email || "no address")} · ${esc(c.role)}</p><p class="small muted">${esc(c.note)}</p>
       <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="chip${c.state === "approved" ? " gold" : " out"}">${esc(({ asked: "Waiting", approved: "Approved", refused: "Not approved", revoked: "Withdrawn" })[c.state] || c.state)}</span>${c.state === "asked" ? `<button class="mini" data-act="claim-set" data-id="${esc(c.id)}" data-v="approved">Approve</button><button class="mini" data-act="claim-set" data-id="${esc(c.id)}" data-v="refused">Not approved</button>` : c.state === "approved" ? `<button class="mini" data-act="claim-set" data-id="${esc(c.id)}" data-v="revoked">Withdraw</button>` : ""}<a class="mini" href="#${/^c:/.test(c.key) ? "center-" : "who-"}${esc(c.key.slice(2))}">Open the profile</a></div></article>`).join("") : `<p class="muted small">Nobody has asked yet.</p>`}</section>
   <section class="card fcol" id="br-art" style="gap:10px"><div class="row" style="align-items:center"><p class="kick sp">Suggested pictures · ${w.length}</p>${w.length ? `<button class="mini" id="br-all" data-act="brand-okall">${svg("check", 13)} Approve all ${w.length}</button>` : ""}</div>
-    <p class="muted small" style="margin:0">Found on each profile’s own site by Astra. The sheet marks them for review: “Opened alone does not grant publication rights.” A picture shows to members only after you approve it; it is loaded from their site, never copied. A manager’s own upload always comes first.</p>
+    <p class="muted small" style="margin:0">Found on each profile’s own site. Finding a picture does not give the right to publish it, so each one waits for you: it shows to members only after you approve it, and it is loaded from their site, never copied. A manager’s own upload always comes first.</p>
     ${w.length ? w.slice(0, 80).map(x => `<article class="svc" data-brand="${esc(x.key)}"><div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">${th(x.e.logo, "clogo")}${th(x.e.banner, "tth epth")}<div class="sp" style="min-width:0"><h3>${esc(brandName(x.key))}</h3><p class="small muted">${esc(/^c:/.test(x.key) ? "Center" : "Speaker, organization or channel")}${x.e.src ? ` · <a class="vref wrapok" href="${esc(x.e.src)}" target="_blank" rel="noopener" style="white-space:normal;overflow-wrap:anywhere">${esc(cHost(x.e.src))}</a>` : ""}</p></div></div>
       ${x.e.note ? `<p class="small">${esc(x.e.note)}</p>` : ""}<div class="row" style="gap:8px;flex-wrap:wrap">${x.e.logo && x.e.banner ? `<button class="mini" data-act="brand-ok" data-key="${esc(x.key)}" data-v="both">Use both</button>` : ""}${x.e.logo ? `<button class="mini" data-act="brand-ok" data-key="${esc(x.key)}" data-v="logo">Use the ${x.e.banner ? "logo" : "picture"}</button>` : ""}${x.e.banner ? `<button class="mini" data-act="brand-ok" data-key="${esc(x.key)}" data-v="banner">Use the banner</button>` : ""}<button class="mini" data-act="brand-ok" data-key="${esc(x.key)}" data-v="none">Not these</button></div></article>`).join("") : `<p class="muted small" id="br-none">Nothing waits. Approved pictures can be changed on each profile.</p>`}</section>`;
 }
@@ -10576,7 +10676,7 @@ function viewServe() {
 function brandCenterExtra(c, x, mine) {
   if (!SV.d) svcLoad(); const ways = c.id ? svcList().filter(s => s.cid === c.id) : [], vol = volChip(c), key = c.id ? "c:" + c.id : "";
   return `${ways.length || vol ? `<section class="card fcol csec" id="cx-serve" style="gap:10px"><div class="row" style="align-items:center"><p class="kick sp">Volunteer and serve${ways.length ? " · " + ways.length : ""}</p>${vol}</div>${ways.length ? ways.slice(0, 6).map(svcCard).join("") : `<p class="muted small">Its own page says how to get involved.</p>`}</section>` : ""}
-    ${key ? askBlock(key, c.name, { kind: "center", id: c.id, title: c.name }) : ""}`;
+    ${key ? askBlock(key, c.name, { kind: "center", id: c.id, title: c.name }) : ""}${key ? brandClaimRow(key, c.name, true).replace('class="soft fcol" id="brand-own"', 'class="card fcol csec" id="brand-own"') : ""}`;
 }
 /* on an Islamic occasion's page: the sheet's invitations to serve for it (the occasion's own page is already behind its gates) */
 function svcOccBlock(evId) {
@@ -10606,7 +10706,7 @@ async function serveChat(e, text) {
     const named = text ? all.filter(s => words.some(w => fold([s.cause, s.give, s.reach, s.name, s.center, s.city].join(" ")).includes(w))) : [], pick = svcRank(named.length ? named : all).slice(0, 6);
     const mine = typeof myCenter === "function" ? myCenter() : null, cen = []; for (const id of [mine && mine.id].concat(typeof cfIds === "function" ? cfIds() : [])) { const c = id && centerById(id); if (c && c.vol && !cen.some(x => x.id === id)) cen.push({ id, name: c.name, vol: c.vol }); }
     e.thread.push({ role: "assistant", t: Date.now(), serves: pick.map(s => s.id), vols: cen.slice(0, 4),
-      content: pick.length ? `Here are ${named.length ? "ways to serve that match" : "ways to serve, nearest to you first"}. Each is offered by the organization itself and opens on its own page. None is a scheduled event, so ask the host what is open before you go.` : "I found no way to serve in the knowledge base for that yet. The Events tab lists community service events when centers add them." });
+      content: pick.length ? `Here are ${named.length ? "ways to serve that match" : "ways to serve, nearest to you first"}. Each is offered by the organization itself and opens on its own page. None is a scheduled event, so ask the host what is open before you go.` : "I found no way to serve listed for that yet. The Events tab lists community service events when centers add them." });
   } catch (err) { e.thread.push({ role: "assistant", content: "The ways to serve couldn’t be opened just now.", t: Date.now(), failed: true }); }
   delete S.busy[e.id]; S.streaming = null; e.reflected = true; await Store.putEntry(e);
 }
@@ -10641,7 +10741,7 @@ function charityPage() {
   <section class="card fcol csec" id="serve-sec" style="gap:10px"><p class="kick">Serve in person</p>
     <p style="margin:0">Money is one way to give. Showing up is another: a shift at a pantry, a meal served, a skill offered.</p>
     <button class="btn" data-act="comm-serve">${svg("heart", 16)} Find ways to serve near me</button>
-    <p class="muted small" style="margin:0">This opens a chat with the question already written. It answers from the Entrusted knowledge base: your centers first, then what is near you.</p>
+    <p class="muted small" style="margin:0">This opens a chat with the question already written. It answers from the ways to serve listed in Entrusted: your centers first, then what is near you.</p>
     ${top.map(svcCard).join("")}
     <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sec sp" href="#serve" id="serve-all">See all ${svcList().filter(s => s.give !== "Money").length || ""} ways to serve</a><a class="btn sec sp" href="#events" data-act="svc-events" data-cat="Community Service">Service events</a></div></section>`;
 }
@@ -10687,19 +10787,22 @@ function viewMessage(id) {
 function viewEventsRefresh() {
   const c = EVS.editC || myCenter(), P = window.APP_PLATFORM; if (!c || !c.id) return `<p class="empty">Open your center’s page first.</p><a class="btn sec" href="#community">Centers</a>`; const x = cxOf(c); if (!x) { cxLoad(c); return `<p class="muted dots">Opening</p>`; }
   if (!x.can) return `<p class="empty">Only this center’s admins can refresh its events.</p><a class="btn sec" href="#community">Back</a>`;
-  if (!SCAN.url || SCAN.cid !== c.id) { SCAN.url = cMeta(c).evurl || ""; SCAN.cid = c.id; SCAN.res = null; SCAN.msg = ""; SCAN.pick = {}; }
-  const r = SCAN.res, on = k => SCAN.pick[k] !== false, when = s => { const d = new Date(s); return isNaN(d) ? s : d.toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); };
+  if (!SCAN.url || SCAN.cid !== c.id) { SCAN.url = cMeta(c).evurl || ((typeof centerById === "function" && centerById(c.id)) || {}).events || ""; SCAN.cid = c.id; SCAN.res = null; SCAN.msg = ""; SCAN.pick = {}; }
+  const r = SCAN.res, on = k => SCAN.pick[k] !== false, when = (s, f) => { const d = new Date(s); if (isNaN(d)) return s; const day = d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) });
+    /* a day with no time on the page, and a class or series already begun that the page still lists */
+    return (f && f.ongoing ? "Began " : "") + (f && f.notime ? day + " · time not listed" : day + " · " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })) + (f && f.ongoing ? " · " + (f.sched || "ongoing") : f && f.sched ? " · " + f.sched : ""); };
   const FL = { start: "time", end: "end time", speakers: "speaker", place: "place or room" };
   return `<section class="card fcol" id="scan" style="gap:10px"><p class="kick">Refresh ${esc(c.name)}’s events from its own page</p>
     <p class="small" style="margin:0">The page is read once, now, and the Companion lists the dated events it finds. Nothing is added until you choose. Events you typed by hand are never changed by a page.</p>
     <div class="fcol" style="gap:4px"><label class="fl" for="scan-url">The events page</label><input id="scan-url" class="fi" value="${esc(SCAN.url)}" placeholder="https://yourcenter.org/events" autocomplete="off" inputmode="url"></div>
     ${SCAN.msg ? `<p class="small" id="scan-msg" role="alert" style="color:#8a2b1f;margin:0">${esc(SCAN.msg)}</p>` : ""}
     <button class="btn" id="scan-go" data-act="scan-go"${SCAN.busy ? " disabled" : ""}>${svg("refresh", 16)} ${SCAN.busy ? "Reading the page…" : r ? "Read it again" : "Read the page"}</button>
-    <p class="muted small" style="margin:0">A center’s own web page only, not a social platform. Each press uses the Companion once, up to eight times a day for a center. It reads words: a calendar drawn only by a script, or events shown only as pictures, cannot be read this way.</p></section>
+    <p class="muted small" style="margin:0">A center’s own web page only, not a social platform. Each press uses the Companion once, up to eight times a day for a center. It reads the page’s words and each event’s own page: a calendar drawn only by a script, or details shown only inside a picture, cannot be read this way.</p></section>
   ${r ? `<section class="card fcol" id="scan-res" style="gap:10px"><p class="kick">What the page lists${r.read && r.read.title ? " · " + esc(r.read.title) : ""}</p>${r.note ? `<p class="small">${esc(r.note)}</p>` : ""}
-    ${r.add.length ? `<p style="font-weight:600;color:var(--ink);margin:0">New · ${r.add.length}</p>${r.add.map((f, i) => `<label class="svc" data-scan="a${i}" style="flex-direction:row;gap:10px;align-items:flex-start"><input type="checkbox" data-act="scan-pick" data-k="a${i}"${on("a" + i) && !f.dup ? " checked" : SCAN.pick["a" + i] === true ? " checked" : ""}><span class="sp fcol" style="gap:2px"><b style="color:var(--ink)">${esc(f.name)}</b><span class="small">${esc(when(f.start))}${f.room || f.place ? " · " + esc([f.place, f.room].filter(Boolean).join(" · ")) : ""}${f.speakers ? " · " + esc(f.speakers) : ""}</span>${f.desc ? `<span class="small muted">${esc(f.desc)}</span>` : ""}${f.dup ? `<span class="small" style="color:var(--gold)">An event with this name was already added by hand. Tick it only if this is another one.</span>` : ""}</span></label>`).join("")}` : ""}
-    ${r.change.length ? `<p style="font-weight:600;color:var(--ink);margin:0">Changed · ${r.change.length}</p>${r.change.map((ch, i) => `<label class="svc" data-scan="c${i}" style="flex-direction:row;gap:10px;align-items:flex-start"><input type="checkbox" data-act="scan-pick" data-k="c${i}"${on("c" + i) ? " checked" : ""}><span class="sp fcol" style="gap:2px"><b style="color:var(--ink)">${esc(ch.name)}</b><span class="small">New ${esc(ch.fields.map(f => FL[f] || f).join(", "))}: ${esc(when(ch.to.start))}${ch.to.room || ch.to.place ? " · " + esc([ch.to.place, ch.to.room].filter(Boolean).join(" · ")) : ""}${ch.to.speakers ? " · " + esc(ch.to.speakers) : ""}</span><span class="small muted">Was ${esc(when(ch.was.start))}${ch.was.place ? " · " + esc(ch.was.place) : ""}${ch.was.speakers ? " · " + esc(ch.was.speakers) : ""}. Members who said they are coming are told it changed.</span></span></label>`).join("")}` : ""}
-    <p class="small muted" id="scan-same" style="margin:0">${r.same ? r.same + (r.same === 1 ? " event is" : " events are") + " already listed and unchanged. " : ""}${!r.add.length && !r.change.length ? (r.same ? "Nothing to add." : "No dated events were found on that page.") : ""}</p>
+    ${r.read && (r.read.words || r.read.pages) ? `<p class="muted small" id="scan-read" style="margin:0">Read: the page${r.read.pages ? ` and ${r.read.pages} ${r.read.pages === 1 ? "event’s own page" : "events’ own pages"} it links to` : ""}${r.read.data ? ", with the event details the site states for search engines" : ""}.</p>` : ""}
+    ${r.add.length ? `<p style="font-weight:600;color:var(--ink);margin:0">New · ${r.add.length}</p>${r.add.map((f, i) => `<label class="svc" data-scan="a${i}" style="flex-direction:row;gap:10px;align-items:flex-start"><input type="checkbox" data-act="scan-pick" data-k="a${i}"${on("a" + i) && !f.dup ? " checked" : SCAN.pick["a" + i] === true ? " checked" : ""}><span class="sp fcol" style="gap:2px"><b style="color:var(--ink)">${esc(f.name)}</b><span class="small">${esc(when(f.start, f))}${f.room || f.place ? " · " + esc([f.place, f.room].filter(Boolean).join(" · ")) : ""}${f.speakers ? " · " + esc(f.speakers) : ""}</span>${f.desc ? `<span class="small muted">${esc(f.desc)}</span>` : ""}${f.dup ? `<span class="small" style="color:var(--gold)">An event with this name was already added by hand. Tick it only if this is another one.</span>` : ""}</span></label>`).join("")}` : ""}
+    ${r.change.length ? `<p style="font-weight:600;color:var(--ink);margin:0">Changed · ${r.change.length}</p>${r.change.map((ch, i) => `<label class="svc" data-scan="c${i}" style="flex-direction:row;gap:10px;align-items:flex-start"><input type="checkbox" data-act="scan-pick" data-k="c${i}"${on("c" + i) ? " checked" : ""}><span class="sp fcol" style="gap:2px"><b style="color:var(--ink)">${esc(ch.name)}</b><span class="small">New ${esc(ch.fields.map(f => FL[f] || f).join(", "))}: ${esc(when(ch.to.start, ch.to))}${ch.to.room || ch.to.place ? " · " + esc([ch.to.place, ch.to.room].filter(Boolean).join(" · ")) : ""}${ch.to.speakers ? " · " + esc(ch.to.speakers) : ""}</span><span class="small muted">Was ${esc(when(ch.was.start))}${ch.was.place ? " · " + esc(ch.was.place) : ""}${ch.was.speakers ? " · " + esc(ch.was.speakers) : ""}. Members who said they are coming are told it changed.</span></span></label>`).join("")}` : ""}
+    <p class="small muted" id="scan-same" style="margin:0">${r.same ? r.same + (r.same === 1 ? " event is" : " events are") + " already listed and unchanged. " : ""}${!r.add.length && !r.change.length ? (r.same ? "Nothing to add." : "No dated events were found on that page. If its events show only inside pictures, or its calendar is drawn by a script, add them by hand with Add an event.") : ""}</p>
     ${r.add.length || r.change.length ? `<button class="btn" id="scan-apply" data-act="scan-apply"${SCAN.busy ? " disabled" : ""}>Add and update what is ticked</button><p class="muted small" style="margin:0">They are published at once as ${esc(c.name)}’s events. Read them over first: a page can be out of date, and the Companion can misread one.</p>` : ""}</section>` : ""}`;
 }
 
@@ -10717,13 +10820,13 @@ document.addEventListener("click", async ev => {
   if (a === "comm-serve") { const w = $("#w-text"); S.draftKind = "serve"; S.draftPrompt = ""; S.wctx = null; S.draft = servePrompt(); if (route() === "write") { if (w) w.value = S.draft; render(); } else { S.jfresh = true; location.hash = "#write"; } }
   else if (a === "svc-f") { SV[b.dataset.key] = b.dataset.v || ""; SV.n = 12; render(); }
   else if (a === "svc-more") { SV.n += 12; render(); }
-  else if (a === "brand-edit") { const key = b.dataset.key, s = (BR.srv || {})[key] || {}; BR.sheet = { key, label: b.dataset.label || brandName(key), d: { logo: s.logo || "", banner: s.banner || "", c1: s.c1 || "", c2: s.c2 || "", noLogo: !!s.noLogo, noBanner: !!s.noBanner, vol: s.vol || "", kbLogo: !!s.kbLogo, kbBanner: !!s.kbBanner, lock: !!s.lock }, msg: "" }; brandSheet(); }
+  else if (a === "brand-edit") { const key = b.dataset.key, s = (BR.srv || {})[key] || {}; BR.sheet = { key, label: b.dataset.label || brandName(key), d: { logo: s.logo || "", banner: s.banner || "", c1: s.c1 || "", c2: s.c2 || "", noLogo: !!s.noLogo, noBanner: !!s.noBanner, vol: s.vol || "", about: s.about || "", site: s.site || "", so: { ...(s.so || {}) }, kbLogo: !!s.kbLogo, kbBanner: !!s.kbBanner, lock: !!s.lock }, msg: "" }; brandSheet(); }
   else if (a === "brand-pick") { brandSheetRead(); BR.sheet.pick = b.dataset.k; const f = document.getElementById("brand-file"); if (f) f.click(); }
   else if (a === "brand-clear") { brandSheetRead(); BR.sheet.d[b.dataset.k] = ""; brandSheet(); }
   else if (a === "brand-none") { brandSheetRead(); const k = b.dataset.k === "logo" ? "noLogo" : "noBanner"; BR.sheet.d[k] = !BR.sheet.d[k]; brandSheet(); }
   else if (a === "brand-nocolor") { brandSheetRead(); BR.sheet.d.c1 = BR.sheet.d.c1 ? "" : "#5E6B3B"; if (!BR.sheet.d.c1) BR.sheet.d.c2 = ""; brandSheet(); }
   else if (a === "brand-save") { brandSheetRead(); const s = BR.sheet; if (!s || !api) { if (s) { s.msg = "Pictures are kept in the published app, not in this preview."; brandSheet(); } return; } b.disabled = true;
-    try { const d = s.d, adm = typeof prIsAdmin === "function" && prIsAdmin(); await api("PUT", "/api/brand", { key: s.key, label: s.label, brand: { logo: d.logo, banner: d.banner, c1: d.c1, c2: d.c1 ? d.c2 : "", noLogo: d.noLogo, noBanner: d.noBanner, vol: d.vol, ...(adm ? { kbLogo: d.kbLogo, kbBanner: d.kbBanner, lock: d.lock, kbSeen: true } : {}) } });
+    try { const d = s.d, adm = typeof prIsAdmin === "function" && prIsAdmin(); await api("PUT", "/api/brand", { key: s.key, label: s.label, brand: { logo: d.logo, banner: d.banner, c1: d.c1, c2: d.c1 ? d.c2 : "", noLogo: d.noLogo, noBanner: d.noBanner, vol: d.vol, ...(/^w:/.test(s.key) ? { about: d.about || "", site: d.site || "", so: d.so || {} } : {}), ...(adm ? { kbLogo: d.kbLogo, kbBanner: d.kbBanner, lock: d.lock, kbSeen: true } : {}) } });
       const x = $("#brand-sheet"); if (x) x.remove(); BR.sheet = null; BR.at = 0; brandLoad(true); toast("Saved."); } catch (e) { s.msg = (e && e.message) || "It couldn’t be saved."; brandSheet(); } }
   else if (a === "brand-claim") claimSheet(b.dataset.key, b.dataset.label);
   else if (a === "claim-send") { const m = $("#claim-msg"); if (!api) return; b.disabled = true; try { await api("POST", "/api/brand/claim", { key: b.dataset.key, label: b.dataset.label, role: ($("#claim-role") || {}).value || "", note: ($("#claim-note") || {}).value || "" }); const x = $("#claim-sheet"); if (x) x.remove(); BR.at = 0; brandLoad(true); toast("Sent. The Entrusted team will confirm it with you."); } catch (e) { b.disabled = false; if (m) { m.hidden = false; m.textContent = (e && e.message) || "It couldn’t be sent."; } } }
@@ -10790,7 +10893,7 @@ function ntfLocal() {
     push({ id: "ev" + e.id + ":" + isoDay(new Date(t)), type: "event", at: Math.max(today, t - 2 * 86400e3), title: `${e.name} is ${d}`, body: `${evWhen(e)}${e.my === "maybe" ? " · you said maybe" : ""}`, link: "#event-" + e.id, pic: e.img ? { pub: e.img } : null }); } } catch (e) {}
   try { if (typeof prxToday === "function") for (const p of prxToday()) push({ id: "pr" + p.id + ":" + isoDay(), type: "practice", at: today, title: `Today: ${p.name}`, body: "A practice you intend.", link: "#practice-" + p.id }); } catch (e) {}
   try { if (typeof CAL !== "undefined" && CAL && calCovered(isoDay())) { const t = isoDay(), lim = isoDay(new Date(now + 3 * 86400e3)), a = calAuth();
-    for (const x of CAL.dates) { if (x[1] !== a || x[2] > lim || x[2] < t) continue; const o = occGet(x[0]); if (!o || occRecurs(o) || !occShown(o, { src: "" })) continue;
+    for (const x of CAL.dates) { if (x[1] !== a || x[2] > lim || x[2] < t) continue; const o = occGet(x[0]); if (!o || occRecurs(o) || !occShown(o, {})) continue;
       const days = Math.round((ntfDayStart(isoDate(x[2])) - today) / 86400e3);
       push({ id: "oc" + x[0] + ":" + x[2], type: "occasion", at: Math.max(today - 0, ntfDayStart(isoDate(x[2])) - 3 * 86400e3), title: `${o.t} · ${days <= 0 ? "today" : days === 1 ? "tomorrow" : "in " + days + " days"}`, body: x[5] || "", link: "#occasion-" + x[0] }); } } } catch (e) {}
   try { if (typeof pickUp === "function") { const p = pickUp()[0]; if (p && p.at && now - +new Date(p.at) > 20 * 3600e3) push({ id: "co" + isoDay(), type: "coach", at: today, title: "Pick up where you left off", body: `${p.kind} · ${p.title}`, link: p.href }); } } catch (e) {}
@@ -10869,7 +10972,10 @@ function mePicShrink(file) { return new Promise((res, rej) => { const img = new 
   c.getContext("2d").drawImage(img, (S2 - w) / 2, (S2 - h) / 2, w, h); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", 0.82)); } catch (e) { rej(e); } }; img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("not a picture")); }; img.src = u; }); }
 
 /* who I follow, in one place (Folders → My Life) */
-function viewCentersMine() { CF.mine = 1; CF.q = ""; return viewCenters(); }
+/* "My Followed Religious and Community Centers" is a way into the finder with Centers I follow switched on, not a page of its own:
+   the address becomes #centers at once, so a search typed there looks at every center again (Dec 26 2026: "This search didn't work when
+   trying to find a new center from here"). */
+function viewCentersMine() { CF.mine = 1; CF.q = ""; CF.n = 20; try { history.replaceState(null, "", "#centers"); } catch (e) {} return viewCenters(); }
 
 /* What the app works out on the device (events, practices, occasions, follows) can arrive after a page is drawn: the bell is set again,
    and the notifications page is drawn again if its list changed. Opening the page is not reading each notice: a notice is read when it
@@ -10898,6 +11004,103 @@ document.addEventListener("click", ev => {
 });
 document.addEventListener("change", async ev => { const t = ev.target; if (!t || t.id !== "me-picfile") return; const file = t.files && t.files[0]; if (!file) return;
   try { const d = await mePicShrink(file); S.profile.pic = d; await Store.putProfile({ pic: d }); render(); toast("Your picture is saved."); } catch (e) { toast("That picture couldn’t be read. Try another."); } });
+
+/* ===== views_dview.js · Dec 26 2026 (evening) · a member's default view =====
+   Ramsey: "I want to make this experience especially acceptable to Sunnis who don't appreciate Shia content and Shias who don't appreciate
+   Sunni content… Onboarding. I want to allow a user to set a default viewing experience. Have that be a default toggle that show in the
+   listing of Talks, Events: Source: All Sources, Sunni Only, Shia Only. Show Only Listings from: Your Followed Centers, Speakers, Channels,
+   or All Speakers. Choose a Primary Center and others to follow. Choose Speakers and Channels to Follow. Allow them to Edit the toggle
+   switch for default view modes in the profile settings. The talk, prayer, practice, events, center, and other filters that need to have
+   a default mode setting tight to the profile."
+   What it is: two choices kept on the profile (profile.dview = { src: "" | "sunni" | "shia", only: 0 | 1 }), asked in the welcome and
+   changed on the Profile. Every list opens on them; a list's own filter still changes that list for the visit.
+   - It is the member's own choice and is never inferred from their religion or their school (the Dec 23 rule stands).
+   - A source choice leaves out what comes from the other school's sources. What both share, and what carries no such mark (most of Mind,
+     Body and Other), stays: "If they choose sunni (it also includes the shared)."
+   - Nothing is hidden with no way back: the list's filter shows the choice as a chip that one tap removes.
+   - The front screens still lead with neither school; the welcome asks, it does not assume. */
+var DV = { sig: null, q: "", n: 6 };
+var dv = () => (S.profile && S.profile.dview) || {};
+var dvSrc = () => (dv().src === "sunni" || dv().src === "shia" ? dv().src : "");
+var dvOnly = () => !!dv().only;
+/* does an entry with this source mark stay under this choice? */
+var srcKeep = (tr, s) => !s || srcGroup(tr) !== (s === "sunni" ? "shia" : s === "shia" ? "sunni" : "-");
+var DV_SRC = [["", "All sources"], ["sunni", "Sunni only"], ["shia", "Shia only"]];
+/* who and where the member follows */
+function dvFollowIds() { return typeof folMine === "function" ? folMine().filter(f => f.state !== "unfollowed").map(f => f.id) : []; }
+var dvAny = () => dvFollowIds().length > 0 || (typeof cfAny === "function" && cfAny());
+/* is this talk (or prayer recording) from a speaker, a channel or a center the member follows? The primary center counts. */
+function dvFollowed(l) { if (!l) return false; const ids = dvFollowIds(); return (ids.length > 0 && typeof folCredits === "function" && folCredits(l).some(c => ids.includes(c[0]))) || (typeof cfFromFollowed === "function" && cfFromFollowed(l)); }
+/* a center under the source choice: one on record as the other school is left out; one with nothing on record stays */
+var dvCenterKeep = c => { const s = dvSrc(); return !s || !c || !c.tr || c.tr === s; };
+function dvEventKeep(e) { const s = dvSrc(); if (!s || !e) return true;
+  const id = String(e.center_key || "").replace(/^kb:/, ""), c = id && typeof centerById === "function" && typeof CENTERS !== "undefined" && CENTERS ? centerById(id) : null; if (c && !dvCenterKeep(c)) return false;
+  const o = e.occ && typeof occGet === "function" && typeof CAL !== "undefined" && CAL ? occGet(e.occ) : null; return !o || srcKeep(o.tr, s); }
+/* every list starts again from the default when it changes (and once, when the profile arrives) */
+function dvSync() {
+  if (!S.loaded) return; const sig = dvSrc() + "|" + (dvOnly() ? 1 : 0); if (DV.sig === sig) return; DV.sig = sig;
+  if (typeof TF !== "undefined") TF.f = {};
+  if (typeof PR !== "undefined") { PR.src = dvSrc(); PR.center = dvOnly() ? 2 : 0; PR.srcSet = 1; }
+  if (typeof PRX !== "undefined") { PRX.src = dvSrc(); PRX.from = dvOnly() ? 2 : 0; }
+  if (typeof EVS !== "undefined") EVS.f.host = dvOnly() ? "follow" : EVS.f.host === "follow" ? "" : EVS.f.host;
+  if (typeof OCC !== "undefined") OCC.tr = dvSrc();
+}
+/* the two choices, drawn the same way in the welcome and on the Profile */
+function dvChoices() {
+  const s = dvSrc(), o = dvOnly();
+  return `<div class="fcol" style="gap:6px"><span class="fl">Sources</span><div class="chips" id="dv-src" role="group" aria-label="Sources">${DV_SRC.map(([k, l]) => `<button type="button" class="chip${s === k ? " gold" : ""}" data-act="dv-src" data-k="${k}" aria-pressed="${s === k}">${l}</button>`).join("")}</div>
+    <span class="muted small">Sunni only leaves out what comes from Shia sources, and Shia only leaves out what comes from Sunni sources. What both share stays, and so does everything that carries no such mark.</span></div>
+  <div class="fcol" style="gap:6px"><span class="fl">Show listings from</span><div class="chips" id="dv-only" role="group" aria-label="Show listings from"><button type="button" class="chip${o ? "" : " gold"}" data-act="dv-only" data-v="0" aria-pressed="${!o}">Everyone</button><button type="button" class="chip${o ? " gold" : ""}" data-act="dv-only" data-v="1" aria-pressed="${o}">Only those I follow</button></div>
+    <span class="muted small">The centers, speakers and channels you follow. Everyone else is one tap away in each list’s filter.</span></div>`;
+}
+function dvCard() {
+  const nc = typeof cfIds === "function" ? cfIds().length : 0, np = dvFollowIds().length, sens = typeof srcSens === "function" && srcSens();
+  return `<section class="card fcol" id="dview" style="gap:12px"><h2>My default view</h2>
+    <p class="muted" style="margin:0">How Talks, Prayers, Practices, Events, Centers and Islamic occasions open for you. Any list can still be changed for a visit with its own filter.</p>
+    ${dvChoices()}
+    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#centers-mine" style="text-decoration:none">${svg("people", 13)} Centers I follow · ${nc}</a><a class="mini" href="#following" style="text-decoration:none">${svg("heart", 13)} Speakers and channels I follow · ${np}</a></div>
+    <label class="row" id="dv-sens" style="align-items:flex-start;gap:10px"><input type="checkbox" data-act="src-sens"${sens ? " checked" : ""} style="margin-top:4px"><span class="sp"><span style="color:var(--ink);font-weight:500">Also list topics that call for my choice</span><span class="muted small" style="display:block">Karbala and mourning, succession after the Prophet, disputed history and the like. Off: they are listed only under their own source, or when you search for one by name.</span></span></label></section>`;
+}
+/* the welcome: the two choices */
+function dvWelcome() {
+  return `<p class="muted">Entrusted gathers talks, prayers and practices from Sunni and Shia sources, and from many speakers and centers. Choose how the lists open for you. You can change this any time on your Profile, and any list with its own filter.</p>
+  <div class="fcol" id="w-dview" style="gap:14px">${dvChoices()}</div>`;
+}
+/* the welcome: other centers to follow, once the primary is chosen */
+function dvCenterPicks() {
+  if (typeof centersNear !== "function" || typeof CENTERS === "undefined" || !CENTERS) return ""; const m = typeof myCenter === "function" ? myCenter() : null;
+  const near = centersNear(8, 60).filter(c => (!m || c.id !== m.id) && dvCenterKeep(c)).slice(0, 5); if (!near.length) return `<p class="muted small" id="w-cfol">You can follow more centers any time from Community.</p>`;
+  return `<div class="fcol" id="w-cfol" style="gap:6px"><p class="kick">Others near you to follow</p><p class="muted small" style="margin:-2px 0 2px">Following a center brings its events, talks and prayers into your lists. Follow as many as you like; you can change this any time in Community.</p>
+    ${near.map(c => { const on = typeof cfGet === "function" && !!cfGet(c.id); return `<div class="row" style="align-items:center;gap:10px"><span class="sp" style="min-width:0"><b style="color:var(--ink)">${esc(c.name)}</b><br><span class="muted small">${esc([c.city, c.region].filter(Boolean).join(", "))}</span></span><button type="button" class="mini" data-act="dv-cfol" data-id="${esc(c.id)}" aria-pressed="${on}"${on ? ` style="background:var(--ol100);color:var(--ol800)"` : ""}>${on ? "✓ Following" : "Follow"}</button></div>`; }).join("")}</div>`;
+}
+/* the welcome: speakers and channels to follow. Those with the most talks here first; under a source choice, only those with
+   something that choice lists. */
+function dvPeople() {
+  if (typeof folLoad === "function" && typeof FOL !== "undefined" && !FOL) { folLoad().then(() => { if ($("#onb")) renderWelcome(); }); return `<p class="muted dots">Opening</p>`; }
+  if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") { const p = lecLoad(); if (p && p.then) p.then(() => { if ($("#onb")) renderWelcome(); }); }
+  const s = dvSrc(), cnt = {}, ok = {}, byId = {}; if (typeof LEC !== "undefined" && LEC) for (const l of LEC.list) byId[l.id] = l;
+  for (const [lid, cr] of Object.entries((FOL && FOL.credits) || {})) { const l = byId[lid]; for (const c of cr) { cnt[c[0]] = (cnt[c[0]] || 0) + 1; if (!l || (srcKeep(l.tr, s) && (!l.acc || l.acc === "standard"))) ok[c[0]] = 1; } }
+  const q = (DV.q || "").trim(), pool = q ? folFind(q) : folAll().filter(t => cnt[t.id] && ok[t.id]).sort((a, b) => cnt[b.id] - cnt[a.id]), list = pool.slice(0, q ? 12 : DV.n);
+  return `<div class="fcol" id="w-people" style="gap:8px"><form class="lsearch" id="dv-find" role="search" onsubmit="return false"><input id="dv-q" class="search" type="search" placeholder="A speaker or a channel" value="${esc(DV.q)}" autocomplete="off" enterkeyhint="search" aria-label="Find a speaker or a channel"><button class="btn" type="button" data-act="dv-find">${svg("search", 16)} Search</button></form>
+    ${list.map(t => { const on = !!folOf(t.id); return `<div class="row" style="align-items:center;gap:10px" data-dvp="${esc(t.id)}"><span class="ldi" style="flex:none">${svg(folIcon(t.kind), 18)}</span><span class="sp" style="min-width:0"><b style="color:var(--ink)">${esc(t.name)}</b><br><span class="muted small">${FOL_KIND[t.kind][0]}${cnt[t.id] ? " · " + cnt[t.id] + (cnt[t.id] === 1 ? " talk here" : " talks here") : ""}</span></span><button type="button" class="mini" data-act="dv-fol" data-id="${esc(t.id)}" aria-pressed="${on}"${on ? ` style="background:var(--ol100);color:var(--ol800)"` : ""}>${on ? "✓ Following" : "Follow"}</button></div>`; }).join("") || `<p class="muted small">${q ? "Nobody here goes by that name yet." : "Nobody is listed yet."}</p>`}
+    ${!q && pool.length > DV.n ? `<button type="button" class="btn ghost" data-act="dv-more">Show more</button>` : ""}
+    <p class="muted small">Following keeps someone’s new talks and prayers close in Entrusted. It is not a subscription on YouTube or anywhere else, and it is not an endorsement.</p></div>`;
+}
+/* a list that the default (or the filter) emptied says so, with the way back */
+function dvEmpty(what, act, attrs) { return `<div class="soft fcol" id="dv-empty" style="gap:8px"><p class="small" style="margin:0">Nothing here yet from the centers, speakers and channels you follow.${dvAny() ? "" : " You are not following anyone yet."}</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="mini" data-act="${act}"${attrs || ""}>Show ${what} from everyone</button><a class="mini" href="#search" data-act="fol-find" style="text-decoration:none">Find someone to follow</a></div></div>`; }
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act^='dv-']"); if (!b) return; const a = b.dataset.act, re = () => { if ($("#onb")) renderWelcome(); else render(); };
+  ev.preventDefault();
+  if (a === "dv-src") { await Store.putProfile({ dview: { ...dv(), src: b.dataset.k || "" } }); re(); if (!$("#onb")) toast("Saved. Your lists open this way from now on."); }
+  else if (a === "dv-only") { await Store.putProfile({ dview: { ...dv(), only: +b.dataset.v ? 1 : 0 } }); re(); if (!$("#onb")) toast("Saved. Your lists open this way from now on."); }
+  else if (a === "dv-cfol") { const c = typeof centerById === "function" ? centerById(b.dataset.id) : null; if (!c) return; const was = cfGet(c.id), p = typeof centerPlace === "function" ? centerPlace(c) : c;
+    /* the same record the follow sheet writes, with its defaults: told of new events, name shown to the center's admins, no email */
+    await Store.saveProfile({ cfollow: was ? cfList().filter(f => f.id !== c.id) : cfList().concat([{ id: c.id, name: c.name, address: p.address || "", at: Date.now(), notify: 1, named: 1, email: 0 }]) }); if (typeof cfSync === "function") cfSync(); re(); }
+  else if (a === "dv-fol") { const id = b.dataset.id, on = folOf(id); b.disabled = true; await folSet(id, { on: !on }); re(); }
+  else if (a === "dv-find") { DV.q = (($("#dv-q") || {}).value || "").trim(); re(); }
+  else if (a === "dv-more") { DV.n += 10; re(); }
+});
+document.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.target && ev.target.id === "dv-q") { ev.preventDefault(); DV.q = ev.target.value.trim(); if ($("#onb")) renderWelcome(); else render(); } });
 
 /* ================= Writing while you listen (Ramsey, Dec 22 2026) =================
    "As you're listening, like I did when starting my journey, you can add notes, reflection and ask questions to the

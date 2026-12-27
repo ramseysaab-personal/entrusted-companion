@@ -100,7 +100,7 @@ function viewTasbih() {
   tzLoad(); const L = carryList(), more = L.filter(x => !tzIn(x.k)), ord = tzOrder();
   const P = typeof defPath === "function" ? defPath() : "H";
   return `${tzCard()}
-  <section class="card fcol" id="tz-more" style="gap:8px"><p class="kick">More words to count</p>
+  <section class="card fcol" id="tz-more" style="gap:8px"><p class="kick">Counting words of remembrance</p>
     <p class="muted small">Tap one and the counter above counts it, in rounds of thirty-three. Tap its Arabic to hear how it is said.</p>
     <div class="fcol" style="gap:0">${more.map(tzRow).join("")}</div></section>
   <section class="card fcol" id="tz-story" style="gap:10px"><p class="kick">The story, from the book <i>Entrusted</i></p>

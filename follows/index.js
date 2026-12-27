@@ -16,7 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { itemKey, matchFollowers, plan } from "./core.js";
+import { itemKey, matchFollowers, plan, norm, nameIdent, talkNames } from "./core.js";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const readJson = f => { try { return JSON.parse(fs.readFileSync(path.join(HERE, "..", "public", "data", f), "utf8")); } catch (e) { return null; } };
 
@@ -30,11 +30,26 @@ export async function mountFollows({ app, admin, q, requireUser }) {
     occurred_at timestamptz NOT NULL DEFAULT now(), UNIQUE (item_key, audience, event_type));
   CREATE TABLE IF NOT EXISTS app_follow_deliveries (id bigserial PRIMARY KEY, user_id text NOT NULL, event_id bigint NOT NULL, item_key text NOT NULL, targets jsonb NOT NULL DEFAULT '[]'::jsonb,
     state text NOT NULL DEFAULT 'sent', sent_at timestamptz NOT NULL DEFAULT now(), read_at timestamptz, UNIQUE (user_id, item_key));
-  CREATE TABLE IF NOT EXISTS app_follow_credits (content_id text NOT NULL, target_id text NOT NULL, role text NOT NULL DEFAULT 'Speaker', by_user text, at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (content_id, target_id));`);
+  CREATE TABLE IF NOT EXISTS app_follow_credits (content_id text NOT NULL, target_id text NOT NULL, role text NOT NULL DEFAULT 'Speaker', by_user text, at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (content_id, target_id));
+  CREATE TABLE IF NOT EXISTS app_follow_names (id text PRIMARY KEY, name text NOT NULL, type text NOT NULL DEFAULT 'person', first_ref text, at timestamptz NOT NULL DEFAULT now());`);
 
   let dir = null; /* follow.json, read when the server starts and whenever the file changes */
-  const load = () => { const f = readJson("follow.json") || { who: [], chan: [], credits: {} }; dir = { ...f, ids: new Map([...(f.who || []).map(w => [w.id, { type: "creator", ...w }]), ...(f.chan || []).map(c => [c.id, { type: "channel", ...c }])]) }; return dir; };
+  const load = () => { const f = readJson("follow.json") || { who: [], chan: [], credits: {} }; dir = { ...f, ids: new Map([...(f.who || []).map(w => [w.id, { type: "creator", ...w }]), ...(f.chan || []).map(c => [c.id, { type: "channel", ...c }])]) };
+    /* every name on file, to find the page a name on a member's published talk belongs to */
+    dir.byname = new Map(); for (const w of f.who || []) if (w.follow !== false) for (const n of [w.name].concat(w.aliases || [])) { const k = norm(n); if (k && !dir.byname.has(k)) dir.byname.set(k, w.id); }
+    for (const c of f.chan || []) if (c.follow !== false) for (const n of [c.name, String(c.name).split(" — ")[0]]) { const k = norm(n); if (k && !dir.byname.has(k)) dir.byname.set(k, c.id); }
+    const fg = readJson("figures.json"); dir.figs = new Set(((fg && fg.figs) || []).flatMap(g => [g.name].concat(g.alias || [])).map(norm));
+    return dir; };
   load();
+  /* names that came with members' published talks and are in no file: each has a page of its own from then on (app_follow_names) */
+  let grown = new Map(); const growLoad = async () => { try { grown = new Map((await q(`SELECT id, name, type FROM app_follow_names`)).rows.map(r => [r.id, r])); } catch (e) {} return grown; }; await growLoad();
+  /* the page a name belongs to: one on file, one that grew here before, or a new one. Never a figure (a subject, not a credit). */
+  async function pageFor(name, role, ref) {
+    const x = nameIdent(name); if (!x || dir.figs.has(x.key) || dir.figs.has(x.key2)) return "";
+    const had = dir.byname.get(x.key) || dir.byname.get(x.key2); if (had) return had; if (dir.ids.has(x.id)) return x.id; /* the row is written even when the name was seen before: the table, not this process, is the record */
+    await q(`INSERT INTO app_follow_names (id, name, type, first_ref) VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING`, [x.id, x.name, role === "Publisher" ? "org" : "person", ref || null]);
+    grown.set(x.id, { id: x.id, name: x.name, type: role === "Publisher" ? "org" : "person" }); return x.id;
+  }
   const hiddenIds = async () => { try { const { rows } = await q(`SELECT id FROM app_talk_meta WHERE data->>'hide' = 'true'`); return new Set(rows.map(r => r.id)); } catch (e) { return new Set(); } };
 
   /* announce one item to the members who follow someone credited on it. Every statement is safe to run twice. */
@@ -67,6 +82,9 @@ export async function mountFollows({ app, admin, q, requireUser }) {
   app.locals.followPublish = async ({ id, data }) => {
     try {
       const key = itemKey(data || {}); if (!key) return;
+      /* its speaker and its publisher, as the talk itself names them, each to a page (Dec 26 2026: "I want the system to grow organically").
+         What an admin confirmed stays; a name adds to it and never replaces it. */
+      for (const [name, role] of talkNames(data)) { const t = await pageFor(name, role, "talk:" + id); if (t) await q(`INSERT INTO app_follow_credits (content_id, target_id, role) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, [id, t, /^SC/.test(t) ? "Source channel" : role]); }
       const { rows } = await q(`SELECT target_id, role FROM app_follow_credits WHERE content_id = $1`, [id]);
       const had = await q(`SELECT 1 FROM app_follow_items WHERE item_key = $1`, [key]);
       if (had.rows.length) { await q(`UPDATE app_follow_items SET refs = refs || $2::jsonb WHERE item_key = $1 AND NOT refs @> $2::jsonb`, [key, JSON.stringify(["talk:" + id])]); if (!rows.length) return; }
@@ -74,7 +92,7 @@ export async function mountFollows({ app, admin, q, requireUser }) {
     } catch (e) { console.error("Follows: publish", e.message); }
   };
 
-  const target = id => { const t = dir.ids.get(String(id || "")); return t && t.follow !== false ? t : null; };
+  const target = id => { const t = dir.ids.get(String(id || "")) || (grown.has(String(id || "")) ? { type: "creator", ...grown.get(String(id)) } : null); return t && t.follow !== false ? t : null; };
   /* what a member follows, and what is new from them. An item that is hidden or withdrawn now is left out, whatever was sent before. */
   app.get("/api/follows", requireUser, async (req, res, next) => {
     try {
@@ -85,7 +103,8 @@ export async function mountFollows({ app, admin, q, requireUser }) {
       const lec = readJson("lectures.json"), cat = new Set(((lec && lec.list) || []).map(l => l.id)), ok = new Set(pub.rows.map(r => r.id));
       const news = d.rows.map(r => { const ref = (r.refs || []).map(x => String(x).replace(/^talk:/, "")).find(id => (cat.has(id) || ok.has(id)) && !hid.has(id)); return ref ? { id: String(r.id), ref, title: r.title, kind: r.kind, targets: r.targets, at: r.sent_at, read: !!r.read_at } : null; }).filter(Boolean);
       const extra = {}; for (const r of cr.rows) if (ok.has(r.content_id)) (extra[r.content_id] = extra[r.content_id] || []).push([r.target_id, r.role]);
-      res.json({ follows: f.rows.map(r => ({ type: r.target_type, id: r.target_id, state: r.state, scope: r.scope, delivery: r.delivery, at: r.followed_at })), news, unread: news.filter(n => !n.read).length, credits: extra });
+      res.json({ follows: f.rows.map(r => ({ type: r.target_type, id: r.target_id, state: r.state, scope: r.scope, delivery: r.delivery, at: r.followed_at })), news, unread: news.filter(n => !n.read).length, credits: extra,
+        names: [...grown.values()].filter(g => !dir.ids.has(g.id)).map(g => ({ id: g.id, name: g.name, type: g.type })) });
     } catch (e) { next(e); }
   });
   /* follow, change what is followed (talks, prayers or both; notices on or off), or stop. Following never brings the backlog. */
@@ -129,7 +148,7 @@ export async function mountFollows({ app, admin, q, requireUser }) {
   admin.post("/follows/sync", async (req, res, next) => { try { res.json(await sync()); } catch (e) { next(e); } });
   admin.post("/follows/credit", async (req, res, next) => {
     try {
-      const id = String((req.body && req.body.id) || ""), ids = (Array.isArray(req.body && req.body.targets) ? req.body.targets : []).map(String).filter(x => dir.ids.has(x)).slice(0, 12);
+      const id = String((req.body && req.body.id) || ""), ids = (Array.isArray(req.body && req.body.targets) ? req.body.targets : []).map(String).filter(x => dir.ids.has(x) || grown.has(x)).slice(0, 12);
       const { rows } = await q(`SELECT data, status FROM app_lectures WHERE id = $1`, [id]); if (!rows.length) return res.status(404).json({ error: "not_found" });
       await q(`DELETE FROM app_follow_credits WHERE content_id = $1`, [id]);
       for (const t of ids) await q(`INSERT INTO app_follow_credits (content_id, target_id, role, by_user) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`, [id, t, /^SC/.test(t) ? "Source channel" : rows[0].data && rows[0].data.mod === "prayer" ? "Reciter" : "Speaker", req.user.id]);

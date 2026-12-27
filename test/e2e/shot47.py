@@ -1,6 +1,6 @@
 # Dec 19: the same changes in the Claude preview (no server). Serve the preview build on 8771 with data/, appendix/ and
 # logo.svg beside it (see CLAUDE.md, Testing). Run from test/e2e:  python3 shot47.py
-import asyncio, json, os, sys
+import asyncio, json, os, re, sys
 from playwright.async_api import async_playwright
 STUB = open("shot2.py").read().split('STUB = """')[1].split('"""')[0].replace('faith:"muslim"}', 'faith:"muslim"},loc:{name:"Canton",admin1:"Michigan",country:"United States",cc:"US",lat:42.3087,lng:-83.4822,mode:"manual"},pview:"grid"')   # the older Prayers checks were written for the pictures; the list (the default since Dec 24, 4 pm) is checked at the end
 OK = []; BAD = []
@@ -111,9 +111,11 @@ async def run(b, name, vp):
     for l in LEC:
         if l["mod"] == "faith" and l["sub"] not in subs: subs.append(l["sub"])
     await pg.click("#l-fbtn"); await pg.wait_for_timeout(600)   # the subcategories are inside the Filter since 11 am on Dec 23
-    check(name, "Dec 23: the subcategories are chips, and one narrows the feed", await J("[...document.querySelectorAll('#l-subs [data-act=tf-sub]')].map(b=>b.dataset.k)") == [""] + subs); await J("document.querySelector(\"#l-subs [data-k='Islamic psychology']\").click()"); await pg.wait_for_timeout(600)
-    check(name, "Dec 23: and it shows only that subcategory's talks", await J("[...document.querySelectorAll('#l-list .tcard')].map(d=>d.dataset.lec)") == [l["id"] for l in LEC if l["mod"] == "faith" and l["sub"] == "Islamic psychology"]); await J("document.querySelector(\"#l-subs [data-k='']\").click()"); await pg.wait_for_timeout(500)
-    check(name, "Dec 23: the Filter offers a kind, who it is for, a virtue and a disease", await J("!!document.querySelector('#lf-kinds') && !!document.querySelector('#lf-aud') && !!document.querySelector('#lf-virtue') && !!document.querySelector('#lf-disease')")); await wide("the feed with the filter open"); await pg.screenshot(path=f"shots/p47_feed_{name}.png"); await pg.click("#l-fbtn"); await pg.wait_for_timeout(400)
+    # since the evening of Dec 26 the subcategories and the audience are found through the search box, not in the Filter
+    check(name, "Dec 26 evening: the Filter holds Kind, Publisher, Sources, a virtue and a disease, and no subcategories", await J("[...document.querySelectorAll('#l-filter .fl')].map(e=>e.innerText.trim())") == ["Kind", "Publisher", "Sources", "A virtue it forms", "A disease of the heart it speaks to"] and not await J("!!document.querySelector('#l-subs, #lf-aud')"), await J("[...document.querySelectorAll('#l-filter .fl')].map(e=>e.innerText.trim())"))
+    await pg.fill("#l-q", "Islamic psychology"); await pg.press("#l-q", "Enter"); await pg.wait_for_timeout(900); got = await J("[...document.querySelectorAll('#l-list .tcard')].map(d=>d.dataset.lec)"); wantp = [l["id"] for l in LEC if l["mod"] == "faith" and l["sub"] == "Islamic psychology" and l.get("acc", "standard") in ("", "standard")]
+    check(name, "Dec 26 evening: a subcategory typed in the search box finds its talks", set(wantp) <= set(got) and len(wantp) > 0, [len(got), len(wantp)]); await pg.fill("#l-q", ""); await pg.press("#l-q", "Enter"); await pg.wait_for_timeout(700); await J("document.querySelector('#l-fbtn').getAttribute('aria-expanded')==='true'||document.querySelector('#l-fbtn').click()"); await pg.wait_for_timeout(400)
+    check(name, "Dec 23: the Filter offers a kind, a virtue and a disease", await J("!!document.querySelector('#lf-kinds') && !!document.querySelector('#lf-virtue') && !!document.querySelector('#lf-disease')")); await wide("the feed with the filter open"); await pg.screenshot(path=f"shots/p47_feed_{name}.png"); await pg.click("#l-fbtn"); await pg.wait_for_timeout(400)
     await pg.click("#l-list .tcard[data-lec=L001] [data-act=tf-save]"); await pg.wait_for_timeout(600); await pg.fill("#tf-plname", "For the heart"); await pg.click("#tf-newpl button[type=submit]"); await pg.wait_for_timeout(900); await pg.click("#tf-sheet [data-act=sheet-close]"); await pg.wait_for_timeout(400)
     await go("#lectures-my", 1200); check(name, "Dec 23: a playlist is made and kept without a server", "For the heart" in await J(T + "(document.querySelector('#myl-lists'))") and "1 talk" in await J(T + "(document.querySelector('#myl-lists'))"))
     await go("#virtue-12", 1800); check(name, "Dec 23: a virtue's page lists its talks", await J("[...document.querySelectorAll('#v-talks .tmini')].map(d=>d.dataset.lec)") == [l["id"] for l in LEC if 12 in l["virtues"]])
@@ -185,7 +187,7 @@ async def run(b, name, vp):
     check(name, "Dec 25 late: a zip code lists the nearest centers without a server", o[0] == "#centers" and o[1].startswith("CLOSEST TO 48187") and o[2] == 20 and "Canton" in o[3], o); await wide("centers"); await pg.screenshot(path=f"shots/p_centers_{name}.png")
     await pg.click("[data-act=cs-tr][data-v=shia]"); await pg.wait_for_timeout(700); check(name, "Dec 25 late: no tradition is on record until someone states it, and the page says so", await J("document.querySelectorAll('#cs-list [data-cid]').length") == 0 and "have a tradition on record" in await J(T + "(document.querySelector('#cs-trnote'))"))
     await pg.click("[data-act=cs-clear]"); await pg.wait_for_timeout(500); await pg.fill("#cs-q", "48187"); await pg.click("[data-act=cs-go]"); await pg.wait_for_timeout(900); await pg.click("#cs-list [data-cid]:nth-child(3)"); await pg.wait_for_timeout(1800)
-    check(name, "Dec 25 late: a center's page has Follow, Share this page and QR code", await J("[...document.querySelectorAll('#c-acts button')].map(b=>b.innerText.trim())") in (["Follow", "Share this page", "QR code"], ["Primary · settings", "Share this page", "QR code"]))
+    check(name, "Dec 25 late: a center's page has Follow, Share this page and QR code", await J("[...document.querySelectorAll('#c-acts button')].map(b=>b.innerText.trim())") in (["Follow this center", "Share this page", "QR code"], ["Following · Follow settings", "Share this page", "QR code"]))
     await pg.click("#c-qr"); await pg.wait_for_timeout(1800); check(name, "Dec 25 late: the QR code is drawn in the preview too", await J("!!document.querySelector('#cf-qrimg svg path')") and "#center-EL-" in await J("document.querySelector('#cf-qrlink').innerText")); await J("(d=>d&&d.remove())(document.querySelector('#cf-qrsheet'))")
     if await J("document.querySelector('#cf-btn').innerText.trim()") == "Follow":
         await pg.click("#cf-btn"); await pg.wait_for_timeout(700); await pg.click("#cf-save"); await pg.wait_for_timeout(900); check(name, "Dec 25 late: following works without a server", await J("document.querySelector('#cf-btn').innerText.trim()") == "Following")
@@ -216,6 +218,38 @@ async def run(b, name, vp):
     check(name, "Dec 26: the serve chat answers from the sheet without a server or a model", await J("document.querySelectorAll('#view article.svc').length") >= 1, t[-300:]); await wide("the serve chat")
     await go("#folders", 1200); t = await J(V); check(name, "Dec 26: My Life links the centers and the speakers I follow", "My Followed Religious and Community Centers" in t and "My Followed Speakers, Channels, Publishers" in t)
     await go("#profile", 1500); check(name, "Dec 26: the Profile begins with the member's own picture", await J("!!document.querySelector('#me-pic [data-act=me-pick], #me-pic input[type=file], #me-pic button')") and "never sent to the Companion" in await J(T + "(document.querySelector('#me-pic'))"))
+    # ---- Dec 26 (evening), in the preview: the Tasbih wording, every speaker and publisher a link, the simpler filters, the default view,
+    # the coming occasion in Practices, Lives of Faith as an entry, nothing about how content was gathered
+    T = lambda sel: f"[...document.querySelectorAll('{sel}')].map(e=>e.innerText.trim())"; QQ = lambda s: f"(e=>e?e.innerText.replace(/\\n+/g,' / '):'')(document.querySelector('{s}'))"
+    await go("#tasbih", 1200); check(name, "Dec 26 evening: “Counting words of remembrance”", (await J(QQ("#tz-more .kick"))).upper().startswith("COUNTING WORDS OF REMEMBRANCE"))
+    await go("#lecture-L031", 2200); by = await J("[...document.querySelectorAll('#l-by a')].map(a=>a.getAttribute('href'))")
+    check(name, "Dec 26 evening: a talk's speaker and publisher are links, each with Follow", by == ["#who-N-abdal-hakim-murad", "#who-N-islam-on-demand"] and await J("document.querySelectorAll('#l-credits [data-act=fol-quick]').length") == 2, by)
+    t = await J("document.querySelector('#view').innerText"); check(name, "Dec 26 evening: the talk's page does not say how it was gathered", not re.search(r"Astra|scrap|knowledge base|Mapping basis|Source-screened", t, re.I))
+    await J("document.querySelector('#l-credits [data-act=fol-quick][data-id=N-islam-on-demand]').click()"); await pg.wait_for_timeout(900); await go("#who-N-islam-on-demand", 1500)
+    check(name, "Dec 26 evening: the publisher's page opens and shows it is followed, without a server", "Islam On Demand" in await J(QQ("#who-head")) and "Following" in await J(QQ("#who-head")), (await J(QQ("#who-head")))[:200]); await wide("a publisher's page")
+    check(name, "Dec 26 evening: with no server there is no request to manage a page", not await J("!!document.querySelector('#brand-claim')"))
+    await go("#lectures", 1800); await J("document.querySelector('#l-fbtn').getAttribute('aria-expanded')==='true'||document.querySelector('#l-fbtn').click()"); await pg.wait_for_timeout(500)
+    check(name, "Dec 26 evening: Publisher and Sources as he listed them", await J(T("#lf-pub button")) == ["Any channel", "Speakers, channels and centers I follow", "My added talks"] and await J(T("#lf-src button")) == ["All sources", "Sunni (includes shared)", "Shia (includes shared)"], [await J(T("#lf-pub button")), await J(T("#lf-src button"))])
+    await pg.click("#lf-pub [data-k=fol]"); await pg.wait_for_timeout(700); got = await J("[...document.querySelectorAll('#l-list .tcard')].map(d=>d.dataset.lec)")
+    check(name, "Dec 26 evening: “I follow” lists the followed publisher's talks", len(got) > 0 and set(got) <= {l["id"] for l in LEC if l.get("pub") == "Islam On Demand"}, got[:4])
+    await pg.click("[data-act=tf-clear][data-k=all]"); await pg.wait_for_timeout(500); await pg.click("#lf-done"); await pg.wait_for_timeout(500)
+    check(name, "Dec 26 evening: Lives of Faith is the first entry of the Faith talks, and is not counted as a talk", await J("(c=>!!c&&c===document.querySelector('#l-list').firstElementChild&&!!c.querySelector('.ttile.series'))(document.querySelector('#l-series'))") and await J("document.querySelectorAll('#l-list .tcard').length") == n); await pg.screenshot(path=f"shots/p47_lives_{name}.png")
+    await go("#remember", 1500); check(name, "Dec 26 evening: Prayers chips are Any source, Sunni, Shia", await J(T("#pr-src button")) == ["Any source", "Sunni", "Shia"], await J(T("#pr-src button")))
+    await go("#practices", 2200); check(name, "Dec 26 evening: Practices shows all eleven categories, the three sources and the coming occasion", len(await J(T("#prx-cats button"))) == 12 and await J(T("#prx-src button")) == ["Any source", "Sunni", "Shia"] and await J("!!document.querySelector('#prx-occ-next a.occrow')"), await J(T("#prx-cats button"))); await wide("Practices")
+    await go("#profile", 1500); await J("document.querySelector('#dview').scrollIntoView()"); await pg.screenshot(path=f"shots/p47_dview_{name}.png"); await wide("the Profile")
+    await pg.click("#dview #dv-src [data-k=shia]"); await pg.wait_for_timeout(900); await go("#lectures", 1500); got = await J("[...document.querySelectorAll('#l-list .tcard')].map(d=>d.dataset.lec)"); G = {"sunni": 1}
+    check(name, "Dec 26 evening: Shia only on the Profile opens Talks without talks from Sunni sources, with the choice as a chip", len(got) > 0 and not any(l.get("tr") == "sunni" for l in LEC if l["id"] in got) and await J(T("#l-bar .chip.out")) == ["Shia"], [len(got), await J(T("#l-bar .chip.out"))])
+    await go("#figures", 1200); check(name, "Dec 26 evening: and the Companions wait under their own chip on Lives of Faith", "Companions of the Prophet" in await J(QQ("#fig-aside")))
+    await go("#profile", 1200); await pg.click("#dview #dv-src [data-k='']"); await pg.wait_for_timeout(700)
+    pn2 = await ctx.new_page(); await pn2.add_init_script(STUB); await pn2.goto("http://127.0.0.1:8771/index.html#new"); await pn2.wait_for_timeout(3500)
+    await pn2.evaluate("document.querySelectorAll('#onb input[type=checkbox]').forEach(c=>{ if(!c.checked) c.click() })"); seen = []
+    for i in range(8):
+        h2 = await pn2.evaluate("(document.querySelector('#onb h2')||{innerText:''}).innerText"); seen.append(h2)
+        if "know you" in h2: await pn2.fill("#onb input", "Test")
+        if h2.startswith("Speakers"): break
+        await pn2.evaluate("(document.querySelector('#onb [data-act=w-next]')||{click(){}}).click()"); await pn2.wait_for_timeout(800)
+    check(name, "Dec 26 evening: the welcome has What you see first, the primary center, then speakers and channels", seen[-3:] == ["What you see first", "Your primary center", "Speakers and channels to follow"], seen)
+    await pn2.wait_for_timeout(1500); check(name, "Dec 26 evening: its last step lists people to follow and fits the screen", await pn2.evaluate("document.querySelectorAll('#w-people [data-dvp]').length") >= 4 and not await pn2.evaluate("(d=>d.scrollWidth>d.clientWidth+1)(document.querySelector('#onb > div'))")); await pn2.screenshot(path=f"shots/p47_welcome7_{name}.png"); await pn2.close()
     check(name, "no page errors", not errs, str(errs)); await ctx.close()
 async def main():
     os.makedirs("shots", exist_ok=True)

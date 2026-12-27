@@ -39,7 +39,7 @@ function ntfLocal() {
     push({ id: "ev" + e.id + ":" + isoDay(new Date(t)), type: "event", at: Math.max(today, t - 2 * 86400e3), title: `${e.name} is ${d}`, body: `${evWhen(e)}${e.my === "maybe" ? " · you said maybe" : ""}`, link: "#event-" + e.id, pic: e.img ? { pub: e.img } : null }); } } catch (e) {}
   try { if (typeof prxToday === "function") for (const p of prxToday()) push({ id: "pr" + p.id + ":" + isoDay(), type: "practice", at: today, title: `Today: ${p.name}`, body: "A practice you intend.", link: "#practice-" + p.id }); } catch (e) {}
   try { if (typeof CAL !== "undefined" && CAL && calCovered(isoDay())) { const t = isoDay(), lim = isoDay(new Date(now + 3 * 86400e3)), a = calAuth();
-    for (const x of CAL.dates) { if (x[1] !== a || x[2] > lim || x[2] < t) continue; const o = occGet(x[0]); if (!o || occRecurs(o) || !occShown(o, { src: "" })) continue;
+    for (const x of CAL.dates) { if (x[1] !== a || x[2] > lim || x[2] < t) continue; const o = occGet(x[0]); if (!o || occRecurs(o) || !occShown(o, {})) continue;
       const days = Math.round((ntfDayStart(isoDate(x[2])) - today) / 86400e3);
       push({ id: "oc" + x[0] + ":" + x[2], type: "occasion", at: Math.max(today - 0, ntfDayStart(isoDate(x[2])) - 3 * 86400e3), title: `${o.t} · ${days <= 0 ? "today" : days === 1 ? "tomorrow" : "in " + days + " days"}`, body: x[5] || "", link: "#occasion-" + x[0] }); } } } catch (e) {}
   try { if (typeof pickUp === "function") { const p = pickUp()[0]; if (p && p.at && now - +new Date(p.at) > 20 * 3600e3) push({ id: "co" + isoDay(), type: "coach", at: today, title: "Pick up where you left off", body: `${p.kind} · ${p.title}`, link: p.href }); } } catch (e) {}
@@ -118,7 +118,10 @@ function mePicShrink(file) { return new Promise((res, rej) => { const img = new 
   c.getContext("2d").drawImage(img, (S2 - w) / 2, (S2 - h) / 2, w, h); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", 0.82)); } catch (e) { rej(e); } }; img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("not a picture")); }; img.src = u; }); }
 
 /* who I follow, in one place (Folders → My Life) */
-function viewCentersMine() { CF.mine = 1; CF.q = ""; return viewCenters(); }
+/* "My Followed Religious and Community Centers" is a way into the finder with Centers I follow switched on, not a page of its own:
+   the address becomes #centers at once, so a search typed there looks at every center again (Dec 26 2026: "This search didn't work when
+   trying to find a new center from here"). */
+function viewCentersMine() { CF.mine = 1; CF.q = ""; CF.n = 20; try { history.replaceState(null, "", "#centers"); } catch (e) {} return viewCenters(); }
 
 /* What the app works out on the device (events, practices, occasions, follows) can arrive after a page is drawn: the bell is set again,
    and the notifications page is drawn again if its list changed. Opening the page is not reading each notice: a notice is read when it

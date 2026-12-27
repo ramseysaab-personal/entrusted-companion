@@ -56,14 +56,17 @@ async def run(b, name, vp):
     check(name, "A a talk's card carries no source label of the app's (the sheet's own sentences may name one); the Filter and a talk's own page do", meta == 0, meta)
     await tap("#l-fbtn"); chips = await J("[...document.querySelectorAll('#lf-src [data-act=src-set]')].map(b=>b.innerText.replace(/\\s+/g,' ').trim())")
     want = lambda g: len([l for l in faith if grp(l.get("tr")) == g and acc(l) != "explicit_only"])
-    check(name, "A the Filter has Sources: Any, Sunni Sources, Shia Sources, each with what choosing it would list", chips[:3] == ["Any", f"Sunni Sources {want('sunni')}", f"Shia Sources {want('shia')}"], chips)
-    subs = await J(Q("#l-filter")); check(name, "A the new subcategories are in the Filter", all(s in subs for s in sorted({l.get("sub") for l in faith if acc(l) == "standard" and l.get("sub")})) and "Teachings of the Prophets" in subs, subs[-300:])
+    # since the evening of Dec 26: three chips, each school with what both share; the subcategories left the Filter and are found by search
+    keep = lambda s, o, rows=None: [l["id"] for l in (rows or faith) if grp(l.get("tr")) != o and (acc(l) == "standard" or (acc(l) == "opt_in" and grp(l.get("tr")) == s))]
+    check(name, "A the Filter has Sources: all, Sunni and Shia, each with the shared ones", chips == ["All sources", "Sunni (includes shared)", "Shia (includes shared)"], chips)
+    check(name, "A the subcategories are no longer in the Filter", not await J("!!document.querySelector('#l-subs')") and "Teachings of the Prophets" not in await J(Q("#l-filter")))
     await shot("filter"); await wide("the Filter")
-    await tap("#lf-src [data-act=src-set][data-k=shia]"); await tap("#lf-done"); ids = await J(IDS); shia = [l["id"] for l in faith if l.get("tr") == "shia" and acc(l) != "explicit_only"]
-    check(name, "A Shia Sources lists the Shia-sourced talks, with the by-choice ones (the member chose the source), never one found by name only", set(ids) == set(shia) and len(ids) == want("shia"), [len(ids), len(shia)])
-    check(name, "A the chosen source shows beside the Filter button and can be removed there", "Shia Sources" in await J(Q("#l-bar")) and await J("!!document.querySelector('#l-bar [data-act=tf-clear][data-k=src]')"))
-    await tap("#l-fbtn"); await tap("#lf-keep [data-act=tf-keep]", 1200); check(name, "A Keep as my default keeps the source for this tab", (prof().get("lfil") or {}).get("faith", {}).get("src") == "shia", prof().get("lfil"))
-    await tap("#l-filter [data-act=tf-clear][data-k=all]", 1200); api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "lfil": {}}}); await reload("lectures")
+    await tap("#lf-src [data-act=src-set][data-k=shia]"); await tap("#lf-done"); ids = await J(IDS); shia = keep("shia", "sunni")
+    check(name, "A Shia lists the Shia-sourced talks (the by-choice ones too: the member chose the source), the shared and the unmarked, never one from Sunni sources or found by name only", set(ids) == set(shia) and not any(grp(l.get("tr")) == "sunni" for l in faith if l["id"] in ids), [len(ids), len(shia), sorted(set(ids) ^ set(shia))[:6]])
+    check(name, "A the chosen source shows beside the Filter button and can be removed there", "Shia" in await J(Q("#l-bar")) and await J("!!document.querySelector('#l-bar [data-act=tf-clear][data-k=src]')"))
+    await tap("#l-fbtn"); check(name, "A the Filter no longer keeps a default of its own (the default view is on the Profile)", not await J("!!document.querySelector('#lf-keep')") and "Profile" in await J(Q("#lf-more")))
+    await tap("#l-filter [data-act=tf-clear][data-k=all]", 1200); await reload("lectures")
+    await search("#l-q", "#l-search", "Teachings of the Prophets"); got = await J(IDS); check(name, "A a subcategory is found through the search box", len(got) > 0 and all(next(l for l in faith if l["id"] == i).get("sub") == "Teachings of the Prophets" for i in got[:8]), got[:5]); await search("#l-q", "#l-search", "")
     X = exp[0]; listed = await J(IDS); check(name, "A an entry marked found-by-name-only is in no list", X["id"] not in listed)
     await search("#l-q", "#l-search", "patience"); check(name, "A nor in a search for something else", X["id"] not in await J(IDS))
     ask = (X.get("alias") or [X["title"]])[0] if len((X.get("alias") or [""])[0]) >= 6 else X["title"]
@@ -71,17 +74,17 @@ async def run(b, name, vp):
     await go("#lecture-" + X["id"], 1800); nt = await J(Q("#src-note")); check(name, "A its page opens with its source and its notice, and says it is never suggested", "never suggested" in nt and ("shia sources" in nt.lower() or "sunni sources" in nt.lower() or X.get("tr") not in ("sunni", "shia")), nt); await shot("explicit")
     await go("#lectures", 1200); await search("#l-q", "#l-search", ""); await tap("#l-sens [data-act=src-sens]", 1500)
     ids = await J(IDS); check(name, "A Show them: the by-choice talks join the list, and the choice is kept on the profile", set(ids) == set(std + opt) and prof().get("sens") == 1, [len(ids), len(std) + len(opt)])
-    await tap("#l-fbtn"); o = await J("document.querySelector('#lf-sens input').checked"); check(name, "A the same choice is a tick in the Filter, and unticking it puts them away again", o is True)
-    await tap("#lf-sens input", 1500); await tap("#lf-done"); check(name, "A unticked: back to the standard list", set(await J(IDS)) == set(std) and not prof().get("sens"))
+    await go("#profile", 1500); o = await J("document.querySelector('#dv-sens input').checked"); check(name, "A the same choice is a tick under My default view on the Profile, and unticking it puts them away again", o is True)
+    await tap("#dv-sens input", 1500); await go("#lectures", 1500); check(name, "A unticked: back to the standard list", set(await J(IDS)) == set(std) and not prof().get("sens"))
     # about a person
     fcount = {}
     for l in faith:
         if acc(l) == "standard":
             for f in l.get("figs", []): fcount[f] = fcount.get(f, 0) + 1
     F0 = max(fcount, key=fcount.get); fig0 = next(f for f in FIG if f["id"] == F0)
-    await tap("#l-fbtn"); opts = await J("[...document.querySelectorAll('#lf-fig option')].map(o=>o.value)")
-    check(name, "A the Filter can narrow to talks about a prophet, an Imam or a companion", F0 in opts and opts[0] == "", opts[:5])
-    await pg.select_option("#lf-fig", F0); await pg.wait_for_timeout(900); await tap("#lf-done"); ids = await J(IDS); about = [l["id"] for l in faith if F0 in l.get("figs", []) and acc(l) != "explicit_only"]
+    # the talks about a person are opened from that person's page (the Filter's own list of people left it on the evening of Dec 26)
+    await go("#figure-" + F0, 2000); check(name, "A a prophet's, an Imam's or a companion's page leads to the talks about them", await J("!!document.querySelector('[data-act=fig-talks]')"))
+    await J("document.querySelector('[data-act=fig-talks]').click()"); await pg.wait_for_timeout(1800); ids = await J(IDS); about = [l["id"] for l in faith if F0 in l.get("figs", []) and acc(l) != "explicit_only"]
     check(name, "A choosing one lists the talks about them (theirs by choice too) and names them beside the Filter", set(ids) == set(about) and ("About " + fig0["name"]) in await J(Q("#l-bar")), [len(ids), len(about)])
     await tap("#l-bar [data-act=tf-clear][data-k=fig]", 1000)
     ser = [l for l in LEC if l.get("series")]
@@ -93,15 +96,18 @@ async def run(b, name, vp):
     pe = [p for p in PRAY.values() if p["id"].startswith("pl-") and p.get("cat") != "guided"]; pshia = [p["id"] for p in pe if p.get("tr") == "shia" and acc(p) != "explicit_only"]; pstd = [p["id"] for p in pe if acc(p) == "standard"]
     pexp = [p for p in pe if acc(p) == "explicit_only" and p["id"][3:] in {d["id"] for d in KB["duas"]}]
     await reload("remember"); chips = await J("[...document.querySelectorAll('#pr-src [data-act=src-pray]')].map(b=>b.innerText.trim())")
-    check(name, "B Prayers has source chips: Any source, Sunni Sources, Shia Sources, Shared", chips == ["Any source", "Sunni Sources", "Shia Sources", "Shared"], chips)
+    check(name, "B Prayers has source chips: Any source, Sunni, Shia; no Shared chip", chips == ["Any source", "Sunni", "Shia"], chips)
+    pkeep = lambda s, o: [p["id"] for p in pe if grp(p.get("tr")) != o and (acc(p) == "standard" or (acc(p) == "opt_in" and grp(p.get("tr")) == s))]; pshia = pkeep("shia", "sunni")
     ids = await J(PIDS); check(name, "B the list holds the standard entries and none by choice or by name only", set(ids) >= set(pstd) and not (set(ids) & {p["id"] for p in pe if acc(p) != "standard"}), [len(ids), len(pstd), sorted(set(pstd) - set(ids))[:5]])
     lab = await J("(a=>a?a.innerText:'')(document.querySelector('#pr-list [data-pr=\"pl-D008\"]'))"); check(name, "B Duʿāʾ Kumayl says Shia Sources on its row: not only a supplication", "Shia Sources" in lab and "Supplication" in lab, lab)
     await tap("#pr-src [data-act=src-pray][data-k=shia]", 1200); ids = await J(PIDS)
-    check(name, "B Shia Sources lists the Shia duʿāʾ, with the by-choice ones, never one found by name only", set(ids) == set(pshia), [len(ids), len(pshia), sorted(set(ids) ^ set(pshia))[:6]])
-    check(name, "B the choice is kept for next time", prof().get("prsrc") == "shia"); await shot("prayers_shia"); await wide("Prayers")
-    await reload("remember"); check(name, "B after a reload Prayers opens on the same source", await J("(b=>b&&b.getAttribute('aria-pressed'))(document.querySelector('#pr-src [data-k=shia]'))") == "true" and set(await J(PIDS)) == set(pshia))
-    await tap("#pr-src [data-act=src-pray][data-k=sunni]", 1200); ids = await J(PIDS); psun = [p["id"] for p in pe if p.get("tr") == "sunni" and acc(p) != "explicit_only"]
-    check(name, "B Sunni Sources lists the Sunni-sourced supplications", set(ids) == set(psun) and len(psun) >= 4, [ids, psun])
+    check(name, "B Shia lists the Shia duʿāʾ, with the by-choice ones, and what both share; never one from Sunni sources or found by name only", set(ids) & set(p["id"] for p in pe) == set(pshia), [len(ids), len(pshia), sorted((set(ids) & set(p["id"] for p in pe)) ^ set(pshia))[:6]])
+    await shot("prayers_shia"); await wide("Prayers")
+    await reload("remember"); check(name, "B the chip is for the visit: after a reload Prayers opens as the default view says (any source here)", await J("(b=>b&&b.getAttribute('aria-pressed'))(document.querySelector('#pr-src [data-k=\"\"]'))") == "true")
+    api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "dview": {"src": "shia", "only": 0}}}); await reload("remember"); check(name, "B with Shia only as the default view, Prayers opens on Shia", await J("(b=>b&&b.getAttribute('aria-pressed'))(document.querySelector('#pr-src [data-k=shia]'))") == "true" and set(await J(PIDS)) & set(p["id"] for p in pe) == set(pshia))
+    api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "dview": {}}}); await reload("remember")
+    await tap("#pr-src [data-act=src-pray][data-k=sunni]", 1200); ids = await J(PIDS); psun = pkeep("sunni", "shia")
+    check(name, "B Sunni lists the Sunni-sourced supplications and what both share, none from Shia sources", set(ids) & set(p["id"] for p in pe) == set(psun) and len(psun) >= 4, [len(ids), len(psun)])
     await tap("#pr-src [data-act=src-pray][data-k='']", 1200)
     if pexp:
         P0 = pexp[0]; d0 = next(d for d in KB["duas"] if d["id"] == P0["id"][3:]); al = [a for a in P0.get("alias", []) if len(a) >= 4]

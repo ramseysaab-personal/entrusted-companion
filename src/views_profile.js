@@ -200,7 +200,9 @@ async function ppDraft() {
 }
 
 /* ---------- Welcome (first sign-in, and once for existing members) ---------- */
-const WSTEPS = 6; /* the letter, then five steps: name, what brings you, faith, location, primary mosque or religious center */
+/* the letter, then seven steps: name, what brings you, faith, location, the default view, the primary center and others to follow,
+   speakers and channels to follow. (Dec 26 2026, evening: the last three; the center was the fifth and last step before.) */
+const WSTEPS = 8;
 function welcomeNeeded() { const p = persona(); return !(p.done || p.skipped); }
 function onboard() {
   if (!welcomeNeeded() || $("#onb")) return;
@@ -209,7 +211,7 @@ function onboard() {
 }
 function renderWelcome() {
   const d = $("#onb"); if (!d) return; const st = S.ws || 0; const p = S.pd;
-  const dots = st ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 1}">${[1, 2, 3, 4, 5].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
+  const dots = st ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 1}">${[1, 2, 3, 4, 5, 6, 7].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
   const nav = (next = "Continue", skip) => `<div class="row" style="margin-top:4px">${st ? `<button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button>` : ""}<button class="btn sp" data-act="w-next">${next}</button></div>${skip ? `<button class="btn ghost" data-act="w-next">${skip}</button>` : ""}`;
   let h = "";
   if (st === 0) h = welcomeLetter();
@@ -218,14 +220,21 @@ function renderWelcome() {
   if (st === 3) h = `${dots}<h2 class="serif wt">Where are you in your faith?</h2><p class="muted">Entrusted is rooted in the Qur’an and written for everyone who seeks God. Your answer helps your Companion speak your language. Everyone is welcome here.</p>${secFaith()}${nav()}`;
   if (st === 4) h = `${dots}<h2 class="serif wt">Where are you?</h2><p class="muted">Your location sets prayer times and the Qibla direction, and lets your Companion know your time of day.</p>${secPlace()}
     <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-next">${S.profile.loc ? "Continue" : "Continue without location"}</button></div>`;
-  /* Step 5 (Ramsey, Dec 21 2026): right after the location, the same chooser as the top of Community. The places
-     nearest the location just given are listed first; anything can be searched for; it can be left for later. */
-  if (st === 5) { const c = S.profile.center, full = typeof cFull === "function" ? cFull() : "religious center";
+  /* Step 5 (Ramsey, Dec 26 2026): how the lists open: the sources, and everyone or only those I follow. It is asked, never assumed
+     from the faith step before it. */
+  if (st === 5) h = `${dots}<h2 class="serif wt">What you see first</h2>${typeof dvWelcome === "function" ? dvWelcome() : ""}${nav()}`;
+  /* Step 6 (Ramsey, Dec 21 2026; the fifth until Dec 26): the same chooser as the top of Community. The places nearest the location
+     just given are listed first; anything can be searched for; it can be left for later. Once chosen, others near to follow. */
+  if (st === 6) { const c = S.profile.center, full = typeof cFull === "function" ? cFull() : "religious center";
     h = `${dots}<h2 class="serif wt">Your primary ${esc(full)}</h2><p class="muted">Choose the ${esc(full)} you belong to, or want to belong to. It sits at the top of Community with its directions, programs and events, and your Companion starts there when you ask what is happening near you.</p>
-    <div class="fcol" id="w-center" style="gap:10px">${c && c.name ? `<div class="soft row"><span style="color:var(--ol600)">${svg("people", 20)}</span><span class="sp"><b style="color:var(--ink)">${esc(c.name)}</b>${c.address ? `<br><span class="muted small">${esc(c.address)}</span>` : ""}</span><button class="mini" data-act="w-center-clear">Change</button></div>` : (typeof centerChooser === "function" ? centerChooser() : "")}</div>
-    <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-done">${c && c.name ? "Finish" : "Finish and choose later"}</button></div>`; }
+    <div class="fcol" id="w-center" style="gap:10px">${c && c.name ? `<div class="soft row"><span style="color:var(--ol600)">${svg("people", 20)}</span><span class="sp"><b style="color:var(--ink)">${esc(c.name)}</b>${c.address ? `<br><span class="muted small">${esc(c.address)}</span>` : ""}</span><button class="mini" data-act="w-center-clear">Change</button></div>${typeof dvCenterPicks === "function" ? dvCenterPicks() : ""}` : (typeof centerChooser === "function" ? centerChooser() : "")}</div>
+    <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-next">${c && c.name ? "Continue" : "Continue and choose later"}</button></div>`; }
+  /* Step 7: speakers and channels to follow */
+  if (st === 7) h = `${dots}<h2 class="serif wt">Speakers and channels to follow</h2><p class="muted">Follow the teachers and channels you already listen to. Their talks come first for you, and you are told here when something new of theirs is added. You can skip this and follow anyone later from a talk.</p>${typeof dvPeople === "function" ? dvPeople() : ""}
+    <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-done">Finish</button></div>`;
   d.classList.toggle("s0", !st); d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Welcome to Entrusted Companion">${h}</div>`;
-  const box = d.firstElementChild; box.scrollTop = 0;
+  const box = d.firstElementChild; box.scrollTop = S.wsAt === st ? S.wsTop || 0 : 0; S.wsAt = st; /* a tap inside a step (Follow, a chip) keeps the place */
+  box.addEventListener("scroll", () => { S.wsTop = box.scrollTop; }, { passive: true });
 }
 
 /* ---------- saving ---------- */

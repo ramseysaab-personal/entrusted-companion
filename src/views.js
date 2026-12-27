@@ -356,6 +356,7 @@ function viewProfile() {
   ${whoCard()}
   ${profileCards("purpose")}
   ${profileCards("rest")}
+  ${typeof dvCard === "function" ? dvCard() : ""}
   <section class="card fcol" id="ci-card" style="gap:8px"><h2>Instructions for your Companion</h2>
   <p class="muted" style="margin:0">In your own words, how should your Companion speak with you and relate to you? It reads this before every reply, with your faith, your “Who am I?” and your Entrusted purpose.</p>
   <textarea id="ci-text" class="fi" rows="5" maxlength="1500" placeholder="For example: Call me by my first name. Keep it short and practical. Be direct with me when I am avoiding something. Give me one verse, not five. Answer in English with the Arabic for prayers." aria-label="Your instructions for the Companion" style="min-height:120px;resize:vertical">${esc(persona().instr || "")}</textarea>

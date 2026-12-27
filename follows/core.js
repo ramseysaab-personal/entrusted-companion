@@ -37,3 +37,27 @@ export function plan(known, items) {
   }
   return { first, baseline, fresh, refs };
 }
+
+/* ---- a page for every speaker and publisher a talk names (Dec 26 2026) ----
+   The same rules as src/build_follow.py, for a talk a member published: the name as written, without what stands in brackets or after a
+   dash, without a title for matching ("Dr. Dan Siegel" and "Dan Siegel" are one page). Returns { key, id, name } or null for what is not
+   a name to follow (a part played in one recording, a translator's line, nothing at all). A name is never guessed at or merged with a
+   different spelling. */
+const TITLE = /^((dr|sh|shaykh|sheikh|shaikh|ustadh|ustadha|mufti|prof|professor|imam|sayyid|sayed|mawlana|maulana|allamah|mr|mrs|ms)\.?\s+)+/;
+const SKIP = new Set(["", "various", "unknown", "anonymous", "multiple", "multiple speakers", "various speakers", "n a", "na", "none"]);
+export function nameIdent(raw) {
+  let n = String(raw || "").replace(/\s+/g, " ").trim().replace(/\s*\([^)]*\)/g, "").split(/\s+[—–]\s+/)[0]; if (n.includes(" | ")) n = n.split(" | ").pop();
+  n = n.replace(/\s+(editorial team|contributors|staff)$/i, "").trim(); if (/^[A-Za-z ]{3,24}:\s/.test(n)) return null;
+  const k = norm(n); if (SKIP.has(k) || k.length < 2 || k.length > 70 || /^(english )?(translation|translated|edited|adapted|compiled)\b/.test(k) || /\bedition$/.test(k)) return null;
+  const k2 = k.replace(TITLE, ""); if (k2.length < 2) return null;
+  /* the ID travels in addresses, so it is plain letters, digits and dashes: any other letter is written as its code point (as build_follow.py does) */
+  return { key: k, key2: k2, id: ("N-" + k2.replace(/ /g, "-").replace(/[^a-z0-9-]/g, c => c.codePointAt(0).toString(16))).slice(0, 80), name: n.slice(0, 120) };
+}
+/* the names a published talk carries: its speakers and its publisher or channel. [[name, role]] */
+export function talkNames(data) {
+  const d = data || {}, out = [], seen = new Set(), add = (v, role) => { for (const p of String(v || "").split(/\s*;\s*|\s+\/\s+/)) { const x = p.trim(); if (x && !seen.has(norm(x))) { seen.add(norm(x)); out.push([x, role]); } } };
+  /* a member's link often carries one name only, its channel's: when "by" and the publisher are the same words it is the publisher */
+  const pub = String(d.pub || d.ch || "").trim(), same = b => !!pub && norm(b) === norm(pub);
+  for (const b of Array.isArray(d.by) ? d.by : d.by ? [d.by] : []) if (!same(b)) add(b, d.mod === "prayer" ? "Reciter" : "Speaker");
+  add(pub, "Publisher"); return out.slice(0, 8);
+}

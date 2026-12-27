@@ -43,7 +43,7 @@ header.top .ib.av.pic{padding:0;overflow:hidden}header.top .ib.av.pic img{width:
 .bban + .bhead .blogo{margin-top:-30px;box-shadow:0 0 0 3px var(--surf);position:relative}
 .baccent{height:4px;border-radius:2px;margin:0}
 .svc{border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere}.svc .cand{flex:none}.svc h3{margin:0;font-size:16px;color:var(--ink)}.svc .small{margin:0}
-.msg{max-width:86%;padding:9px 12px;border-radius:14px;background:var(--ol50);align-self:flex-start;white-space:pre-wrap}.msg.me{align-self:flex-end;background:var(--ol600);color:var(--onacc);padding:9px 12px;border-radius:14px}.msg.me .who{color:var(--onacc);opacity:.82}.vref.wrapok{white-space:normal;text-align:left;overflow-wrap:anywhere}a.mini{display:inline-flex;align-items:center;gap:5px;text-decoration:none}.msg .who{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.msg{max-width:86%;padding:9px 12px;border-radius:14px;background:var(--ol50);align-self:flex-start;white-space:pre-wrap}.msg.me{align-self:flex-end;background:var(--ol600);color:var(--onacc);padding:9px 12px;border-radius:14px}.msg.me .who{color:var(--onacc);opacity:.82}.vref.wrapok{white-space:normal;text-align:left;overflow-wrap:anywhere}a.byl{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}a.byl:hover{color:var(--ol800)}a.mini{display:inline-flex;align-items:center;gap:5px;text-decoration:none}.msg .who{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
 header.top h1{margin:0;font-size:23px;font-weight:600;color:var(--ink);letter-spacing:-.3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:42px;height:42px;border-radius:21px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--surf);color:var(--ink);text-decoration:none;flex:none}
 .ib.fill{background:var(--ol600);color:var(--onacc);border-color:transparent}
@@ -421,7 +421,7 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 #l-bar .chip{display:inline-flex;align-items:center;gap:5px;flex:none}#l-bar .sp .chip{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
 @media (min-width:700px){.tgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px 16px}}
-.tcard{display:flex;flex-direction:column;gap:9px;min-width:0}
+.tcard,.tser{display:flex;flex-direction:column;gap:9px;min-width:0}
 .tth{position:relative;display:block;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,var(--ol100),var(--ol50));border:1px solid var(--line);color:var(--ol800);text-decoration:none}
 .tth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .ttile{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 12px 26px;text-align:center;font-size:13px;font-weight:600;overflow:hidden}.ttile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -446,6 +446,7 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 .tfchkb{max-height:204px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:2px 12px;background:var(--surf);-webkit-overflow-scrolling:touch}
 .tfchkb label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;color:var(--body);cursor:pointer;border-top:1px solid var(--line)}.tfchkb label:first-child{border-top:0}
 .tfchkb input{width:18px;height:18px;flex:none;accent-color:var(--ol600)}
+.ttile.series{background:linear-gradient(150deg,var(--ol800),#22352b);color:#fff}.ttile.series svg{opacity:.92}
 .ttile.reel{background:linear-gradient(160deg,#2a3b32,#121916);color:#fff;gap:5px;padding-bottom:22px}.tphone{height:56%;aspect-ratio:9/16;border:2px solid rgba(255,255,255,.82);border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;overflow:visible!important}
 .tmini .ttile.reel{padding-bottom:6px}.tmini .ttile.reel>span:last-child{display:none}.tmini .tphone{height:74%;border-width:1.5px;border-radius:6px}.tmini .tphone svg{width:12px;height:12px}
 .tthi.fit{object-fit:contain!important;background:#121916}
@@ -830,6 +831,9 @@ function fitTitle() {
   while (h.scrollWidth > h.clientWidth + 1 && f > 11) { f -= 1; h.style.fontSize = f + "px"; }
 }
 window.addEventListener("resize", () => { try { fitTitle(); } catch (e) {} });
+/* the title's own font arrives after the first draw and is wider than the stand-in: fit again when it does ("Lives of Fai…", Dec 26 2026) */
+try { if (document.fonts) { document.fonts.ready.then(() => fitTitle()).catch(() => {}); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => { try { fitTitle(); } catch (e) {} }); } } catch (e) {}
+window.addEventListener("load", () => { try { fitTitle(); } catch (e) {} });
 function topHTML(title, back) {
   const initials = (S.name || "Me").slice(0, 2);
   const prev = trail[trail.length - 1]; if (prev && prev !== route()) back = "#" + prev; /* go back to where you came from */
@@ -845,7 +849,7 @@ let lastRoute = "";
 function render() {
   const r = route(); const view = $("#view");
   let title, back, tab, html;
-  try { [title, back, tab, html] = page(r); }
+  try { if (typeof dvSync === "function") dvSync(); [title, back, tab, html] = page(r); }
   catch (err) { console.error(err); [title, back, tab, html] = ["Companion", "#chat", "", `<div class="card fcol"><p>This screen couldn’t open.</p><p class="muted small">${esc(String(err && err.message || err))}</p><a class="btn" href="#chat">Go to your journal</a></div>`]; }
   $("#top").innerHTML = topHTML(title, back); fitTitle(); $("#tabs").innerHTML = tabsHTML(tab);
   const keep = r === lastRoute ? { y: window.scrollY, f: document.activeElement && document.activeElement.id, v: document.activeElement && document.activeElement.value, s: document.activeElement && document.activeElement.selectionStart } : null;

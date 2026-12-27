@@ -88,16 +88,19 @@ async def run(b, name, vp):
     # ---- B. the subcategories are inside the Filter (they sat above the list until 11 am on Dec 23)
     await go("#lectures", 800); order = await J("[...document.querySelectorAll('#view > *')].map(e=>e.id).filter(x=>/^l-(search|subs|bar|sort|list)$/.test(x))")
     check(name, "B only the Filter button and the switch sit between the search box and Order", order == ["l-search", "l-bar", "l-sort", "l-list"] and await J("document.querySelector('#l-fbtn').innerText.trim()") == "Filter", order)
+    # since the evening of Dec 26 the Filter holds only Kind, Publisher, Sources, a virtue and a disease; a subcategory is found through the search box
+    GRP = {"sunni": "sunni", "shia": "shia", "shared_quran": "shared", "muslim_shared": "shared"}
     for h, mod in MOD.items():
-        await go("#" + h, 700); await tap("#l-fbtn", 600); want = subs(mod); got = await J("[...document.querySelectorAll('#l-filter #l-subs [data-act=tf-sub]')].map(b=>b.dataset.k)")
-        check(name, f"B #{h}: the Filter holds the sheet's subcategories, in the order they first appear", got == ([""] + want if len(want) > 1 else []), got); await tap("#l-fbtn", 400)
-    await go("#lectures", 800); await tap("#l-fbtn", 600); sub = "Forgiveness and return"; want = [l["id"] for l in LEC if l["mod"] == "faith" and l["sub"] == sub]
-    check(name, "B the chips wrap inside the Filter: none runs off the side", await J("[...document.querySelectorAll('#l-subs .chip')].every(c=>{const r=c.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})")); await wide("the filter's subcategories")
-    await tap(f"#l-subs [data-k='{sub}']", 800); got = await J(cards)
-    check(name, "B a subcategory narrows the feed to its talks", got == want and len(want) >= 5, got); check(name, "B and the page says how many are showing", f"Showing {len(want)} of {NF}." in await J(Q("#l-found")))
-    check(name, "B its chip shows the count from the sheet", await J(f"document.querySelector(\"#l-subs [data-k='{sub}']\").innerText.replace(/\\s+/g,' ').trim()") == f"{sub} {len(want)}")
-    await shot("sub"); await tap("#lf-done", 600); check(name, "B closed, the choice shows beside the Filter button, which counts it", sub in await J(Q("#l-bar")) and await J("document.querySelector('#l-fbtn').innerText.trim()") == "Filter · 1" and len(await J(cards)) == len(want))
-    await tap("#l-bar [data-act=tf-clear][data-k=sub]", 700); check(name, "B and it comes off from there", len(await J(cards)) == NF)
+        await go("#" + h, 700); await tap("#l-fbtn", 600); got = await J("[...document.querySelectorAll('#l-filter .fl')].map(e=>e.innerText.trim())")
+        check(name, f"B #{h}: the Filter holds Kind, Publisher, Sources, a virtue and a disease, and no subcategories", [g for g in got if g != "Kind"] == ["Publisher", "Sources", "A virtue it forms", "A disease of the heart it speaks to"] and not await J("!!document.querySelector('#l-subs, #lf-aud, #lf-keep')"), got); await tap("#l-fbtn", 400)
+    await go("#lectures", 800); sub = "Forgiveness and return"; want = [l["id"] for l in LEC if l["mod"] == "faith" and l["sub"] == sub]
+    await pg.fill("#l-q", sub); await pg.press("#l-q", "Enter"); await pg.wait_for_timeout(1000); got = await J(cards)
+    check(name, "B a subcategory typed in the search box finds its talks", set(want) <= set(got) and len(want) >= 5, [len(got), len(want)]); await pg.fill("#l-q", ""); await pg.press("#l-q", "Enter"); await pg.wait_for_timeout(800)
+    await tap("#l-fbtn", 600); check(name, "B the chips wrap inside the Filter: none runs off the side", await J("[...document.querySelectorAll('#l-filter .chip')].every(c=>{const r=c.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})")); await wide("the filter")
+    await tap("#lf-src [data-k=sunni]", 800); got = await J(cards); want = [l["id"] for l in LEC if l["mod"] == "faith" and GRP.get(l.get("tr")) != "shia"]
+    check(name, "B a source narrows the feed: Sunni leaves out the talks from Shia sources", set(got) >= set(want) and not any(GRP.get(BYID[i].get("tr")) == "shia" for i in got), [len(got), len(want)])
+    await shot("sub"); await tap("#lf-done", 600); check(name, "B closed, the choice shows beside the Filter button, which counts it", "Sunni" in await J(Q("#l-bar")) and await J("document.querySelector('#l-fbtn').innerText.trim()") == "Filter · 1")
+    await tap("#l-bar [data-act=tf-clear][data-k=src]", 700); check(name, "B and it comes off from there", len(await J(cards)) == NF)
     check(name, "B every row shown has a subcategory and an audience in the sheet", all(SHEET[l["id"]].get("Subcategory") and (SHEET[l["id"]].get("Audience") in ("Muslim", "Christian", "Jewish", "Universal") or int(l["id"][1:]) > 150) for l in LEC), [l["id"] for l in LEC if not SHEET[l["id"]].get("Subcategory")][:5])
 
     # ---- C. the Filter
@@ -123,22 +126,18 @@ async def run(b, name, vp):
     await tap("#l-bar [data-act=tf-clear][data-k=disease]", 700); check(name, "C a choice can be taken off from the bar", len(await J(cards)) == len(H))
 
     # ---- C2. who it is for: nothing is decided from a member's faith; the choice is theirs and is kept
-    await go("#lectures", 800); await tap("#l-fbtn", 700); a = await J("[...document.querySelectorAll('#lf-aud [data-act=tf-aud]')].map(b=>b.innerText.trim()+(b.getAttribute('aria-pressed')==='true'?'*':''))")
-    check(name, "C2 a Muslim member's lists open on everything, with every faith offered", a == ["Everything*", "Muslim", "Christian", "Jewish", "Universal"] and len(await J(cards)) == NF, a)
-    check(name, "C2 who a talk is for names faiths only; where its sources come from is a separate choice (Dec 25)", not re.search(r"sunni|shia", " ".join(a), re.I) and await J("[...document.querySelectorAll('#lf-src [data-act=src-set]')].map(b=>b.dataset.k)") == ["", "sunni", "shia", "shared"])
-    await tap("#lf-aud [data-k=all]", 900); uni = [l["id"] for l in LEC if l["mod"] == "faith" and l["aud"] == "all"]
-    check(name, "C2 Universal shows only the talks marked for everyone, and says how many more are there", await J(cards) == uni and f"{NF - len(uni)} more are here" in await J(Q("#l-audnote")) and prof().get("laud") == "all", await J(Q("#l-audnote")))
-    await tap("#l-audnote [data-act=tf-aud]", 900); check(name, "C2 Show everything brings them all back", len(await J(cards)) == NF and prof().get("laud") == "any")
+    await go("#lectures", 800); await tap("#l-fbtn", 700)
+    check(name, "C2 a Muslim member's lists open on everything; the Filter asks for no faith", not await J("!!document.querySelector('#lf-aud')") and len(await J(cards)) == NF)
+    check(name, "C2 where a talk's sources come from is a choice of three (since the evening of Dec 26)", await J("[...document.querySelectorAll('#lf-src [data-act=src-set]')].map(b=>b.dataset.k)") == ["", "sunni", "shia"])
     await tap("#l-fbtn", 500) if await J("!!document.querySelector('#l-filter')") else None
     c2, p2 = await page_for(other); await p2.goto(B + "/#lectures"); await p2.wait_for_timeout(4500); J2 = lambda js: p2.evaluate(js)
     check(name, "C2 a Christian member sees the same lists: nothing is decided from a faith", await J2(cards) == [l["id"] for l in LEC if l["mod"] == "faith"] and not await J2("!!document.querySelector('#l-audnote')")); await c2.close()
-    # a default the member keeps for a tab
-    await tap("#l-fbtn", 600); await tap("#l-subs [data-k='Islamic psychology']", 700); await tap("#lf-keep [data-act=tf-keep]", 900); ip = [l["id"] for l in LEC if l["mod"] == "faith" and l["sub"] == "Islamic psychology"]
-    check(name, "C2 Keep as my default saves the choices for this tab on the profile", (prof().get("lfil") or {}).get("faith", {}).get("sub") == "Islamic psychology" and "This is your default" in await J(Q("#lf-keep")))
-    await reload("lectures"); check(name, "C2 the tab then opens that way", await J(cards) == ip and "Islamic psychology" in await J(Q("#l-bar")), (await J(cards))[:3])
-    await go("#lectures-thinkers", 800); check(name, "C2 another tab is untouched by it", len(await J(cards)) == NT)
-    await go("#lectures", 700); await tap("#l-fbtn", 600); await tap("#lf-keep [data-act=tf-unkeep]", 900); await tap("#l-filter [data-act=tf-clear][data-k=all]", 700); await tap("#l-fbtn", 400)
-    check(name, "C2 Forget my default clears it", "faith" not in (prof().get("lfil") or {}) and len(await J(cards)) == NF)
+    # the default a member keeps is their default view, on the Profile (profile.dview); the Filter keeps none of its own
+    api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "dview": {"src": "sunni", "only": 0}}}); ip = [l["id"] for l in LEC if l["mod"] == "faith" and GRP.get(l.get("tr")) != "shia"]
+    await reload("lectures"); got = await J(cards); check(name, "C2 with Sunni only as the default view the tab opens that way, the choice shown as a chip", set(ip) <= set(got) and not any(GRP.get(BYID[i].get("tr")) == "shia" for i in got) and "Sunni" in await J(Q("#l-bar")), [len(got), len(ip)])
+    await go("#lectures-thinkers", 800); check(name, "C2 a tab with no such marks is whole under it", len(await J(cards)) == NT)
+    api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "dview": {}}}); await reload("lectures")
+    check(name, "C2 back to all sources, everything is listed", len(await J(cards)) == NF)
 
     # ---- D. save, pin and playlists, right from the feed
     await go("#lectures", 900); card = "#l-list .tcard[data-lec=L009]"
@@ -178,10 +177,10 @@ async def run(b, name, vp):
     check(name, "E a member cannot change a talk's place", api(user, "POST", "/api/admin/talks/meta/L005", {"sub": "x"}, raw=True).get("_status") in (401, 403))
     api(admin, "POST", "/api/admin/talks/meta/L005", {"sub": "Burnout and rest", "ord": 1}); api(admin, "POST", "/api/admin/talks/meta/L006", {"hide": True}); api(admin, "POST", "/api/admin/talks/meta/L050", {"aud": "christian"})
     m = api(user, "GET", "/api/lectures/public")["meta"]; check(name, "E the server sends what the admins set, and only that", m == {"L005": {"sub": "Burnout and rest", "ord": 1}, "L006": {"hide": True}, "L050": {"aud": "christian"}}, m)
-    await reload("lectures"); await tap("#l-fbtn", 600); await tap("#lf-aud [data-k=muslim]", 900); await tap("#l-fbtn", 500); got = await J(cards); want = ["L005"] + [l["id"] for l in LEC if l["mod"] == "faith" and l["id"] not in ("L005", "L006", "L050")]
-    check(name, "E a talk given the number 1 heads its tab, one taken off is gone, one marked for another faith is not shown", got == want, got[:5])
+    await reload("lectures"); got = await J(cards); want = ["L005"] + [l["id"] for l in LEC if l["mod"] == "faith" and l["id"] not in ("L005", "L006")]
+    check(name, "E a talk given the number 1 heads its tab, and one taken off is gone (who a talk is for no longer narrows the list)", got == want, got[:5])
     check(name, "E its new subcategory is a chip, and on its card", "Burnout and rest" in await J(Q("#l-list .tcard[data-lec=L005] .tmeta")))
-    await tap("#l-fbtn", 600); check(name, "E and a choice in the Filter", "Burnout and rest" in await J("[...document.querySelectorAll('#l-subs [data-act=tf-sub]')].map(b=>b.dataset.k)")); await tap("#lf-aud [data-k=any]", 800); await tap("#l-fbtn", 400)
+    await pg.fill("#l-q", "Burnout and rest"); await pg.press("#l-q", "Enter"); await pg.wait_for_timeout(1000); check(name, "E and it is found through the search box", "L005" in await J(cards)); await pg.fill("#l-q", ""); await pg.press("#l-q", "Enter"); await pg.wait_for_timeout(700)
     await go("#lecture-L006", 1000); check(name, "E a talk taken off the lists still opens for someone who kept its address", BYID["L006"]["title"] in await J(Q("#l-head")))
     ap = await ctx.new_page(); await ap.add_init_script("try{localStorage.setItem('entrusted-dev-user','admin@example.com')}catch(e){}"); await ap.goto(B + "/admin.html"); await ap.wait_for_timeout(3800); A = lambda js: ap.evaluate(js)
     rows = await A("[...document.querySelectorAll('#tmlist tr[data-tm]')].map(r=>r.dataset.tm)")

@@ -83,5 +83,7 @@ export function seen(ev, user, mine) { return !!ev && ((ev.state === "published"
 export const PCATS = ["prayer", "dhikr", "dua", "quran", "fast", "give", "visit", "study", "body", "life", "other"];
 export function cleanPractice(b) {
   b = b || {}; const q = String(b.q || "").trim();
-  return { name: line(b.name, 120), desc: paras(b.desc, 4, 600), aim: paras(b.aim, 2, 400), cat: PCATS.includes(b.cat) ? b.cat : "other", what: paras(b.what, 3, 500), src: paras(b.src, 2, 500), q: /^\d{1,3}:\d{1,3}([-–]\d{1,3})?(;\s*\d{1,3}:\d{1,3}([-–]\d{1,3})?){0,3}$/.test(q) ? q : "", url: url(b.url), occ: /^EV\d{4}$/.test(b.occ || "") ? b.occ : "" };
+  return { name: line(b.name, 120), desc: paras(b.desc, 4, 600), aim: paras(b.aim, 2, 400), cat: PCATS.includes(b.cat) ? b.cat : "other", what: paras(b.what, 3, 500), src: paras(b.src, 2, 500), q: /^\d{1,3}:\d{1,3}([-–]\d{1,3})?(;\s*\d{1,3}:\d{1,3}([-–]\d{1,3})?){0,3}$/.test(q) ? q : "", url: url(b.url), occ: /^EV\d{4}$/.test(b.occ || "") ? b.occ : "",
+    /* Dec 26 2026: the center a member says they do it with ("I do this with my center"), so a center's practices can be listed */
+    ...(Array.isArray(b.centers) && b.centers.length ? { centers: b.centers.map(x => String(x || "")).filter(x => /^[A-Za-z0-9:_-]{3,60}$/.test(x)).slice(0, 3), cname: line(b.cname, 120) } : {}) };
 }

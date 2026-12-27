@@ -70,13 +70,15 @@ function cfSync() {
 }
 function cfButton(c, mine) {
   if (!c || !c.id) return ""; const f = cfGet(c.id);
-  if (mine) return `<button class="mini" id="cf-btn" data-act="cf-open" data-id="${esc(c.id)}" data-prim="1">${svg("check", 13, 2.2)} Primary · settings</button>`;
-  return `<button class="btn${f ? " sec" : ""}" id="cf-btn" data-act="cf-open" data-id="${esc(c.id)}" aria-pressed="${!!f}">${f ? svg("check", 16, 2.2) + " Following" : svg("plus", 16, 2.2) + " Follow"}</button>`;
+  /* Dec 26 2026: "There should be a button that I can follow the center. Primary setting to 'Follow settings'." A primary center is
+     followed by being the primary; its button and a followed center's open the same sheet. */
+  if (mine) return `<button class="btn sec" id="cf-btn" data-act="cf-open" data-id="${esc(c.id)}" data-prim="1" aria-pressed="true">${svg("check", 16, 2.2)} Following · Follow settings</button>`;
+  return `<button class="btn${f ? " sec" : ""}" id="cf-btn" data-act="cf-open" data-id="${esc(c.id)}" aria-pressed="${!!f}">${f ? svg("check", 16, 2.2) + " Following · Follow settings" : svg("plus", 16, 2.2) + " Follow this center"}</button>`;
 }
 function cfSheet(c, prim) {
   const f = prim ? cfPrim() : cfGet(c.id), on = !!f || prim; CF.sheet = CF.sheet && CF.sheet.id === c.id && !!CF.sheet.prim === !!prim ? CF.sheet : { id: c.id, prim: !!prim, c, notify: f ? !!f.notify : true, named: f ? !!f.named : true, email: f ? !!f.email : false };
   const s = CF.sheet, row = (k, label, sub) => `<button class="swrow" role="switch" aria-checked="${!!s[k]}" data-act="cf-sw" data-k="${k}"><span class="sp"><span style="display:block;color:var(--ink);font-weight:500">${label}</span><span class="muted small">${sub}</span></span><span class="sw" aria-hidden="true"><i></i></span></button>`;
-  sheet("cf-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">${prim ? "Your primary " + esc(cWord()) : on ? "Following" : "Follow"} ${prim ? "" : esc(c.name)}</h2>${closeX("cf-sheet")}</div>
+  sheet("cf-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">${prim ? "Follow settings · your primary " + esc(cWord()) : on ? "Follow settings ·" : "Follow"} ${prim ? "" : esc(c.name)}</h2>${closeX("cf-sheet")}</div>
     ${prim ? `<p class="muted" style="margin:0">${esc(c.name)}</p>` : ""}
     ${row("notify", "Tell me about its new events and activities", "In the app, and in your daily summary if you turned that on.")}
     ${row("named", "Let its admins see my name", "They always see how many members follow. Your name is in their list only while this is on.")}
@@ -90,7 +92,7 @@ function cfPrimAsk(c) { return c && c.id && !(S.profile && S.profile.cprim) ? `<
 function cfActs(c, mine) {
   if (!c || !c.id) return ""; const r = "center-" + c.id;
   const small = `<button class="mini" id="c-share" data-act="share" data-r="${esc(r)}">${svg("share", 13)} Share this page</button><button class="mini" id="c-qr" data-act="cf-qr" data-id="${esc(c.id)}">${svg("grid", 13)} QR code</button>`;
-  return mine ? `<div class="row" id="c-acts" style="gap:8px;flex-wrap:wrap">${cfButton(c, true)}${small}</div>` : `<div class="fcol" id="c-acts" style="gap:8px">${cfButton(c, false)}<div class="row" style="gap:8px;flex-wrap:wrap">${small}</div></div>`;
+  return `<div class="fcol" id="c-acts" style="gap:8px">${cfButton(c, mine)}<div class="row" style="gap:8px;flex-wrap:wrap">${small}</div></div>`;
 }
 /* for a center's own admins: how many follow it (never shown to members) */
 function cfAdminLine(c, x) { return x && x.followers != null ? `<p class="small" id="cx-fcount" style="margin:0;color:var(--ink)"><b>${x.followers}</b> ${x.followers === 1 ? "follower" : "followers"} · <b>${x.primary || 0}</b> chose it as their primary. <span class="muted">Only this page’s admins see these numbers.</span></p>` : ""; }
@@ -142,7 +144,8 @@ var cfMi = () => { const l = (S.profile && S.profile.loc) || {}; return /^(US|GB
 var cfDist = km => { const mi = cfMi(), v = mi ? km / 1.609 : km; return (v < 10 ? v.toFixed(1) : Math.round(v)) + (mi ? " mi" : " km"); };
 function cfResults() {
   if (!CENTERS) return { wait: 1 }; cfAnnotate();
-  const q = CF.q.trim(), tr = CF.tr, pass = c => (!tr || c.tr === tr) && cfKindOk(c), here = cHere(); let list = [], head = "", from = null;
+  /* with no chip chosen, the member's default view leaves out centers on record as the other school; ones with nothing on record stay */
+  const q = CF.q.trim(), tr = CF.tr, dvk = c => CF.all || typeof dvCenterKeep !== "function" || dvCenterKeep(c), pass = c => (tr ? c.tr === tr : dvk(c)) && cfKindOk(c), here = cHere(); let list = [], head = "", from = null;
   if (CF.mine) { const ids = new Set(cfIds()); list = CENTERS.filter(c => ids.has(c.id) && pass(c)).map(c => ({ c })); head = "Centers you follow"; }
   else if (q) {
     const p = cfPostal(q); if (p && p.wait) return { wait: 1 };
@@ -167,6 +170,7 @@ function viewCenters() {
     <form class="qsearch" id="cs-form" onsubmit="return false"><input id="cs-q" class="search" type="search" placeholder="Name, leader, city or zip code" aria-label="Find by name, leader, city or zip code" value="${esc(CF.q)}" autocomplete="off" enterkeyhint="search"><button class="btn" type="button" data-act="cs-go">Search</button></form>
     <div class="chips" id="cs-tr" role="group" aria-label="Tradition">${[["", "All"], ["sunni", "Sunni"], ["shia", "Shia"]].map(([k, l]) => `<button class="chip${CF.tr === k ? " gold" : " out"}" data-act="cs-tr" data-v="${k}" aria-pressed="${CF.tr === k}">${l}</button>`).join("")}${cfAny() ? `<button class="chip${CF.mine ? " gold" : " out"}" data-act="cs-mine" aria-pressed="${!!CF.mine}">Centers I follow</button>` : ""}${CF.q || CF.tr || CF.mine || CF.kind ? `<button class="chip out" data-act="cs-clear">Clear</button>` : ""}</div>
     <div class="chips" id="cs-kind" role="group" aria-label="Kind of center">${CF_KINDS.map(([k, l]) => `<button class="chip${(CF.kind || "") === k ? " gold" : " out"}" data-act="cs-kind" data-v="${k}" aria-pressed="${(CF.kind || "") === k}">${l}</button>`).join("")}</div>
+    ${!CF.tr && typeof dvSrc === "function" && dvSrc() ? `<p class="muted small" id="cs-dv" style="margin:0">${CF.all ? "Showing every center." : `Centers on record as ${dvSrc() === "sunni" ? "Shia" : "Sunni"} are left out, as your default view asks.`} <button class="vref" data-act="cs-all" style="font:inherit">${CF.all ? "Follow my default view" : "Show every center"}</button></p>` : ""}
     ${CF.tr && !r.wait ? `<p class="muted small" id="cs-trnote" style="margin:0">${r.stated} of ${CENTERS.length.toLocaleString()} centers have a tradition on record so far. A center is listed as Sunni or Shia only when it, or the Entrusted team, has said so; the rest are under All.</p>` : ""}</section>`;
   if (r.wait) return `${tabs}${box}<p class="muted dots">Opening the directory</p>`;
   const list = r.list || [], shown = list.slice(0, CF.n);
@@ -256,6 +260,7 @@ document.addEventListener("click", async ev => {
   else if (a === "cs-go") { const i = $("#cs-q"); CF.q = i ? i.value : ""; CF.n = 20; CF.mine = 0; render(); }
   else if (a === "cs-tr") { const i = $("#cs-q"); if (i) CF.q = i.value; CF.tr = b.dataset.v || ""; CF.n = 20; render(); }
   else if (a === "cs-mine") { CF.mine = CF.mine ? 0 : 1; CF.n = 20; render(); }
+  else if (a === "cs-all") { CF.all = CF.all ? 0 : 1; CF.n = 20; render(); }
   else if (a === "cs-clear") { CF.q = ""; CF.tr = ""; CF.mine = 0; CF.kind = ""; CF.n = 20; render(); }
   else if (a === "cs-kind") { const i = $("#cs-q"); if (i) CF.q = i.value; CF.kind = b.dataset.v || ""; CF.n = 20; render(); }
   else if (a === "cs-more") { CF.n += 20; render(); }

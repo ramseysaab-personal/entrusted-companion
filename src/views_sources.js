@@ -13,7 +13,9 @@
 var SRC_NAME = { sunni: "Sunni Sources", shia: "Shia Sources", shared_quran: "Shared · the Qur’an", muslim_shared: "Shared among Muslims", editorial: "", general: "", other_tradition: "Another tradition", unclassified: "" };
 var srcLabel = tr => SRC_NAME[tr] || "";
 var srcGroup = tr => (tr === "sunni" || tr === "shia" ? tr : tr === "shared_quran" || tr === "muslim_shared" ? "shared" : "");
-var SRC_CHIPS = [["", "Any"], ["sunni", "Sunni Sources"], ["shia", "Shia Sources"], ["shared", "Shared"]];
+/* Dec 26 2026 (evening): "remove the shared option… If they choose sunni (it also includes the shared). If they choose Shia (it also
+   includes the shared)." A source choice leaves out the other school's entries (srcKeep, views_dview.js); there is no Shared chip. */
+var SRC_CHIPS = [["", "All sources"], ["sunni", "Sunni"], ["shia", "Shia"]];
 var srcSens = () => !!(S.profile && S.profile.sens);
 var figMuted = () => (S.profile && S.profile.fmute) || [];
 var srcAdmin = () => typeof prIsAdmin === "function" && prIsAdmin();
@@ -21,16 +23,20 @@ var srcAdmin = () => typeof prIsAdmin === "function" && prIsAdmin();
 function srcShown(x, f) {
   if (!x) return false; if (x.mine || x.member) return true;
   const mu = figMuted(); if (mu.length && (x.figs || []).some(id => mu.includes(id))) return false;
+  /* the member's source choice: this list's own (f.src; "" is all sources), else their default view. An entry asked for by name is
+     still found. It holds for an admin too: it is their own reading choice. */
+  const s = f && typeof f.src === "string" ? f.src : typeof dvSrc === "function" ? dvSrc() : "";
+  if (s && !(f && f.ask) && typeof srcKeep === "function" && !srcKeep(x.tr, s)) return false;
   if (srcAdmin()) return true;
   if (x.acc === "explicit_only") return !!(f && f.ask);
-  if (x.acc === "opt_in") return srcSens() || !!(f && ((f.src && f.src === srcGroup(x.tr)) || (f.fig && (x.figs || []).includes(f.fig)) || f.ask));
+  if (x.acc === "opt_in") return srcSens() || !!((s && s === srcGroup(x.tr)) || (f && ((f.fig && (x.figs || []).includes(f.fig)) || f.ask)));
   return true;
 }
 /* the words on a card: where its sources come from; and, for an admin only, how it is offered (an admin sees every entry, a member does not) */
 /* Talks: the feed's cards still name no tradition (Ramsey, Dec 22: "No bias… on the front screens"); the Filter and a talk's own page do.
    Prayers: each row says it ("make sure the audience know it's not just a supplication, it's Shia"). */
 var srcTag = x => [(x.tr === "sunni" || x.tr === "shia") && !/^L\d+$|^u/.test(String(x.id || "")) ? srcLabel(x.tr) : "", srcAdmin() && x.acc === "explicit_only" ? "Admin view: found by name only" : srcAdmin() && x.acc === "opt_in" ? "Admin view: listed by choice" : ""].filter(Boolean).join(" · ");
-var srcPass = (x, f) => (!f.src || srcGroup(x.tr) === f.src) && (!f.fig || (x.figs || []).includes(f.fig));
+var srcPass = (x, f) => (typeof srcKeep !== "function" || srcKeep(x.tr, f.src || "")) && (!f.fig || (x.figs || []).includes(f.fig));
 /* asked for by name: the query holds the entry's title or one of its other names (four letters or more) */
 function srcAsked(x, q) { const h = fold(q || "").trim(); if (h.length < 4) return false; return [x.title || x.t || ""].concat(x.alias || []).some(n => { const k = fold(n).trim(); return k.length >= 4 && (h.includes(k) || (k.includes(h) && h.length >= 6)); }); }
 /* the notice an entry carries, and its source, on its own page */
@@ -41,15 +47,7 @@ function srcNotice(x) {
 /* ---- Talks: the list a tab shows, the Filter's extra choices, the line about what is not listed ---- */
 function srcList(tab, q) { const f = typeof tfF === "function" && tab ? tfF(tab) : {}; return lecEvery().filter(l => srcShown(l, q && srcAsked(l, q) ? { ...f, ask: 1 } : f)); }
 function srcFilterBlock(ls, f) {
-  /* each count is what choosing that source would list: with it chosen, its by-choice talks are listed too */
-  const tab = lecRoute(route()), hid = lecHid(), n = { sunni: 0, shia: 0, shared: 0 };
-  for (const l of lecEvery()) { const g = srcGroup(l.tr); if (g && l.mod === tab && !l.off && !hid[l.id] && (!l.mine || l.ask === "approved") && srcShown(l, { src: g })) n[g]++; }
-  const figs = new Map(); for (const l of ls) for (const id of l.figs || []) figs.set(id, (figs.get(id) || 0) + 1);
-  if (figs.size && !FIG) figLoad();
-  const opts = FIG ? [...figs].map(([id, c]) => [figGet(id), c]).filter(x => x[0]).sort((a, b) => FIG_ORDER.indexOf(a[0].kind) - FIG_ORDER.indexOf(b[0].kind) || (a[0].order || 99) - (b[0].order || 99) || a[0].name.localeCompare(b[0].name)) : [];
-  return `${n.sunni + n.shia + n.shared ? `<div class="fcol" style="gap:6px"><span class="fl">Sources</span><div class="chips" id="lf-src">${SRC_CHIPS.filter(([k]) => !k || n[k]).map(([k, lab]) => `<button class="chip${(f.src || "") === k ? " gold" : ""}" data-act="src-set" data-k="${k}" aria-pressed="${(f.src || "") === k}">${lab}${k ? ` <span class="muted" style="font-weight:400">${n[k]}</span>` : ""}</button>`).join("")}</div><span class="muted small">Where a talk’s sources come from. Many talks are general and carry no such mark.</span></div>` : ""}
-    ${opts.length ? `<div class="fcol" style="gap:6px"><label class="fl" for="lf-fig">About a prophet, an Imam or a companion</label><select id="lf-fig" class="fi"><option value="">Anyone</option>${opts.map(([t, c]) => `<option value="${esc(t.id)}"${f.fig === t.id ? " selected" : ""}>${esc(t.name)} · ${FIG_KIND[t.kind][0]} (${c})</option>`).join("")}</select><a class="vref small" href="#figures" style="align-self:flex-start">Browse all of them</a></div>` : ""}
-    <label class="row" id="lf-sens" style="align-items:flex-start;gap:10px"><input type="checkbox" data-act="src-sens"${srcSens() ? " checked" : ""} style="margin-top:4px"><span class="sp"><span style="color:var(--ink);font-weight:500">Include topics that call for my choice</span><span class="muted small" style="display:block">Karbala and mourning, succession after the Prophet, disputed history and the like. Off: they are listed only when you filter to their source or to a person.</span></span></label>`;
+  return `<div class="fcol" style="gap:6px"><span class="fl">Sources</span><div class="chips" id="lf-src">${[["", "All sources"], ["sunni", "Sunni (includes shared)"], ["shia", "Shia (includes shared)"]].map(([k, lab]) => `<button class="chip${(f.src || "") === k ? " gold" : ""}" data-act="src-set" data-k="${k}" aria-pressed="${(f.src || "") === k}">${lab}</button>`).join("")}</div><span class="muted small">Sunni leaves out talks from Shia sources, and Shia leaves out talks from Sunni sources. A talk with no such mark stays.</span></div>`;
 }
 function srcHiddenNote(tab) {
   if (srcAdmin()) return ""; const f = tfF(tab), hid = lecHid(), mu = figMuted();
@@ -58,10 +56,12 @@ function srcHiddenNote(tab) {
 }
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='src-'],[data-act^='fig-']"); if (!b) return; const a = b.dataset.act;
+  if (a === "fig-series") { FIGS.kind = b.dataset.k || ""; FIGS.q = ""; return; } /* the link itself opens the page */
+  if (a === "fig-talks") return; /* a link to Talks, set up by its own listener below; stopping it here left "See all in Talks" doing nothing */
   if (a === "src-sens") { if (b.tagName !== "INPUT") ev.preventDefault(); await Store.putProfile({ sens: srcSens() ? 0 : 1 }); render(); return; }
   ev.preventDefault();
   if (a === "src-set") { const tab = lecRoute(route()), f = tfF(tab); f.src = b.dataset.k || ""; render(); }
-  else if (a === "src-pray") { PR.src = b.dataset.k || ""; PR.srcSet = 1; await Store.putProfile({ prsrc: PR.src }); render(); } /* kept, so a member who reads from one school's sources finds Prayers that way next time */
+  else if (a === "src-pray") { PR.src = b.dataset.k || ""; PR.srcSet = 1; render(); } /* for this visit; how Prayers opens is the member's default view (Profile) */
   else if (a === "fig-mute") { const id = b.dataset.id, mu = figMuted(); await Store.putProfile({ fmute: mu.includes(id) ? mu.filter(x => x !== id) : mu.concat([id]).slice(-80) }); toast(mu.includes(id) ? "Shown again." : "Left out of your lists, search and suggestions."); render(); }
   else if (a === "fig-more") { FIGS.more = FIGS.more === b.dataset.id ? "" : b.dataset.id; render(); }
   else if (a === "fig-kind") { FIGS.kind = b.dataset.k || ""; render(); }
@@ -83,13 +83,32 @@ var figTalks = id => (typeof lecEvery === "function" && typeof LEC !== "undefine
 var figPrayers = id => (typeof prayItems === "function" ? prayItems().filter(it => (it.figs || []).includes(id) && !it.off && !it.word && (it.acc !== "explicit_only" || srcAdmin())) : []);
 function figRow(f) { const n = figTalks(f.id).length, mu = figMuted().includes(f.id); return `<a class="chrow" href="#figure-${esc(f.id)}" data-fig="${esc(f.id)}" style="text-decoration:none">${svg("people", 20)}<span class="sp" style="min-width:0"><span class="cht">${esc(f.name)}${f.ar ? ` <span lang="ar" class="muted" style="font-weight:400">${esc(f.ar)}</span>` : ""}</span><span class="chm">${esc(f.roles.join(" · ") || FIG_KIND[f.kind][0])}${n ? " · " + n + (n === 1 ? " talk" : " talks") : ""}${mu ? " · left out of your lists" : ""}</span></span>${svg("chev", 18)}</a>`; }
 function figSearchRows(q, id) { if (!FIG) figLoad(); const hits = figFind(q); return hits.length ? `<section class="card fcol" id="${id || "s-figs"}" style="gap:8px"><p class="kick">Prophets, Imams and companions · ${hits.length}</p><p class="muted small" style="margin:-2px 0 2px">People the talks and prayers are about. They are subjects to study, not speakers to follow.</p>${hits.slice(0, 8).map(figRow).join("")}</section>` : ""; }
+/* Dec 26 2026 (evening), Ramsey: "I love the prophets page you created. I want this to be presented as a talk. So let's have links inside
+   the talks section with lesson pages like this. Make a thumbnail for it, just like the other entries. It obviously needs to allow for
+   subpages like you have here." Lives of Faith is one entry in Talks → Faith: a card with a drawn picture, first in the list, that opens
+   the page of groups, whose rows open each life's own page. It is a <div class="tser">, not an <article class="tcard">, so the talks' own
+   count, order and arrows stay as they were. One card for all the groups keeps the front of Talks from leading with either school. Under a member's source
+   choice one group is not put forward on the page (the Twelve Imams under Sunni only, the Companions under Shia only): it stays one tap
+   away under its own chip, and a single life is still found by name. */
+var figKindAside = k => { const s = typeof dvSrc === "function" ? dvSrc() : ""; return (k === "imam" && s === "sunni") || (k === "companion" && s === "shia"); };
+function figSeries(q, f, grid) {
+  if (!FIG) { figLoad(); return ""; } if (f && (f.kind || f.pub || f.virtue || f.disease || f.who || f.fig || f.center)) return ""; /* a filter asks for talks of one sort */
+  const mu = figMuted(), ks = FIG_ORDER.filter(k => !figKindAside(k) && FIG.figs.some(x => x.kind === k && !mu.includes(x.id))); if (!ks.length) return "";
+  const h = typeof lecWords === "function" ? lecWords(q) : [], names = { prophet: "the prophets", household: "the Prophet’s household", imam: "the Imams", companion: "the companions" };
+  const about = ks.map(k => names[k]).join(", ").replace(/, ([^,]*)$/, " and $1"), n = FIG.figs.filter(x => ks.includes(x.kind) && !mu.includes(x.id)).length;
+  if (h.length) { const hay = fold("lives of faith lesson series " + about + " " + ks.map(k => FIG_KIND[k][1]).join(" ")); if (!h.every(w => hay.includes(w))) return ""; }
+  const tile = `<span class="ttile series">${svg("people", 26, 1.6)}<span>Lives of Faith</span></span><span class="tbadge">${svg("book", 11, 2.2)} Lesson series</span><span class="tdur">${n} lives</span>`, go = `href="#figures" data-act="fig-series" data-k=""`;
+  return grid ? `<div class="tser" id="l-series" data-series="figures"><a class="tth" ${go} aria-label="Open Lives of Faith">${tile}</a><div class="fcol" style="gap:0"><a class="ttitle" ${go}>Lives of Faith</a><p class="tmeta">Lesson series · ${n} lives</p><p class="tsum">${esc(about.charAt(0).toUpperCase() + about.slice(1))}: a short study of each life, a question to carry, and what there is to hear and read.</p></div></div>`
+    : `<div class="tmini" id="l-series" data-series="figures" style="border-top:0"><a class="tth" ${go} aria-label="Open Lives of Faith">${tile}</a><a class="sp tmt" ${go} style="min-width:0;display:block;text-decoration:none"><span class="ttitle" style="font-size:15px">Lives of Faith</span><span class="tmeta" style="display:block">Lesson series · ${n} lives · ${esc(about)}</span></a></div>`;
+}
 function viewFigures() {
   if (!FIG) { figLoad(); return `<p class="muted dots">Opening</p>`; } if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad();
-  const hits = FIGS.q ? figFind(FIGS.q) : null, kinds = FIG_ORDER.filter(k => FIG.figs.some(f => f.kind === k));
+  const hits = FIGS.q ? figFind(FIGS.q) : null, kinds = FIG_ORDER.filter(k => FIG.figs.some(f => f.kind === k)), aside = kinds.filter(k => !FIGS.kind && figKindAside(k));
   return `<section class="card fcol" style="gap:8px"><p class="kick">Prophets, Imams and companions</p><p class="muted">The people the talks, prayers and occasions are about. Open one to read a short study, a question to carry, and what there is to hear and read. They are subjects to learn from; following is for today’s speakers and channels.</p>
     <form class="lsearch" id="fig-search" role="search"><input id="fig-q" class="search" type="search" placeholder="A name: Musa, Husayn, Umar, Fatimah" value="${esc(FIGS.q)}" autocomplete="off" enterkeyhint="search" aria-label="Find a person by name"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>
     <div class="chips" id="fig-kinds"><button class="chip${FIGS.kind ? "" : " gold"}" data-act="fig-kind" data-k="">All</button>${kinds.map(k => `<button class="chip${FIGS.kind === k ? " gold" : ""}" data-act="fig-kind" data-k="${k}">${FIG_KIND[k][1]}</button>`).join("")}</div></section>
-  ${hits ? `<section class="card fcol" id="fig-hits" style="gap:8px"><p class="kick">${hits.length} for “${esc(FIGS.q)}”</p>${hits.map(figRow).join("") || `<p class="muted small">No one by that name here.</p>`}</section>` : kinds.filter(k => !FIGS.kind || FIGS.kind === k).map(k => `<section class="card fcol" id="fig-${k}" style="gap:8px"><p class="kick">${FIG_KIND[k][1]}</p>${FIG.figs.filter(f => f.kind === k).sort((a, b) => (a.order || 99) - (b.order || 99)).map(figRow).join("")}</section>`).join("")}
+  ${hits ? `<section class="card fcol" id="fig-hits" style="gap:8px"><p class="kick">${hits.length} for “${esc(FIGS.q)}”</p>${hits.map(figRow).join("") || `<p class="muted small">No one by that name here.</p>`}</section>` : kinds.filter(k => (!FIGS.kind && !aside.includes(k)) || FIGS.kind === k).map(k => `<section class="card fcol" id="fig-${k}" style="gap:8px"><p class="kick">${FIG_KIND[k][1]}</p>${FIG.figs.filter(f => f.kind === k).sort((a, b) => (a.order || 99) - (b.order || 99)).map(figRow).join("")}</section>`).join("")}
+  ${!hits && aside.length ? `<p class="muted small" id="fig-aside">${aside.map(k => FIG_KIND[k][1]).join(" and ")}: listed under ${aside.length === 1 ? "its" : "their"} own chip above, as your default view asks.</p>` : ""}
   <p class="note" style="text-align:left">Each study was drafted for the Entrusted team and is being reviewed. A verse beside a later person is a lens for reflection; it is not said to name them.</p>`;
 }
 function viewFigure(id) {
@@ -161,7 +180,7 @@ function viewHadiths() {
   <p class="note" style="text-align:left">A study aid from the Entrusted team’s research, still being reviewed by scholars. A shared theme does not mean two reports share a chain or a grade.</p>`;
 }
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-act=had-o],[data-act=had-more],[data-act=fig-talks]"); if (!b) return;
-  if (b.dataset.act === "fig-talks") { if (typeof tfF === "function") { const f = tfF("faith"); f.fig = b.dataset.id; f.src = ""; f.sub = ""; } return; }
+  if (b.dataset.act === "fig-talks") { if (typeof tfF === "function") { const f = tfF("faith"); f.fig = b.dataset.id; f.src = typeof dvSrc === "function" ? dvSrc() : ""; f.pub = ""; } return; }
   ev.preventDefault(); if (b.dataset.act === "had-o") { HADS.o = b.dataset.k || ""; HADS.n = 20; } else HADS.n = (HADS.n || 20) + 20; render(); });
 
 /* the Chat button and the comment icon on a person's page and on a compared report */

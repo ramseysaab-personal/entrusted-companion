@@ -74568,6 +74568,16 @@
    "Both workbooks updated. No accounts, privileges, images in storage, follows, calendar dates or live events changed.",
    "Keep future schema, content and linking changes here. Record private management actions only in the app audit log.",
    "Recorded"
+  ],
+  [
+   "EL-2026.12.26.4",
+   "2026-12-26",
+   "Religious Centers",
+   "J18:M18",
+   "Add social links",
+   "Islamic Institute Of America: its WhatsApp, Facebook, Instagram and YouTube links, as its own site (iiofa.org) gives them. Added by Claude at Ramsey's request. No other cell changed.",
+   "The app shows them beside Website on the center's page. A center's admins can change them on Edit the page.",
+   "Added"
   ]
  ],
  "Islamic Calendar": [
@@ -133814,10 +133824,10 @@
    "https://www.iiofa.org/wp-content/uploads/2025/07/IIA-logo-with-black-lettering-e1753442139428-300x293.png",
    "",
    "",
-   "",
-   "",
-   "",
-   "",
+   "https://wa.me/13134328722",
+   "https://www.facebook.com/theiiofa/",
+   "https://www.instagram.com/islamicinstituteofamerica/",
+   "https://www.youtube.com/islamicinstituteofamerica",
    "",
    "",
    "",
