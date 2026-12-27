@@ -1,0 +1,14 @@
+{
+  "note": "Dec 26 2026 (night). Ramsey: 'Prophets and Key Figures in the Quran (include Mary, and others that aren't prophets but spoken about in the Qur'an…). Include the English versions of the names.' Claude's additions for Ramsey and Astra to review and move into the sheet's Faith Figures tab: people the Qur'an itself speaks of, each with the passage where it does. No study, virtue or question is written for them here.",
+  "kind": { "F04": "quran" },
+  "en": { "P02": "Enoch, by tradition", "P03": "Noah", "P06": "Abraham", "P07": "Lot", "P08": "Ishmael", "P09": "Isaac", "P10": "Jacob", "P11": "Joseph", "P12": "Job", "P14": "Moses", "P15": "Aaron", "P17": "David", "P18": "Solomon", "P19": "Elijah", "P20": "Elisha", "P21": "Jonah", "P22": "Zechariah", "P23": "John the Baptist", "P24": "Jesus", "F04": "Mary", "Q04": "Saul" },
+  "figs": [
+    { "id": "Q01", "name": "Luqman", "ar": "لقمان", "alias": ["Luqman the Wise", "Lokman", "Luqmaan"], "roles": ["Given wisdom; his counsel to his son"], "pass": "31:12-19" },
+    { "id": "Q02", "name": "The wife of Pharaoh", "ar": "امرأة فرعون", "alias": ["Asiya", "Asiyah", "Aasiya", "wife of Firawn"], "roles": ["An example for those who believe"], "pass": "66:11" },
+    { "id": "Q03", "name": "The mother of Musa", "ar": "أم موسى", "alias": ["mother of Moses", "Umm Musa"], "roles": ["Inspired to trust God with her child"], "pass": "28:7-13" },
+    { "id": "Q04", "name": "Talut", "ar": "طالوت", "alias": ["Saul", "Taloot"], "roles": ["Appointed king over the Children of Israel"], "pass": "2:246-251" },
+    { "id": "Q05", "name": "Dhul-Qarnayn", "ar": "ذو القرنين", "alias": ["Dhul Qarnain", "Zulqarnayn", "Dhu al-Qarnayn"], "roles": ["Given power in the land, and just with it"], "pass": "18:83-98" },
+    { "id": "Q06", "name": "The servant Musa met", "ar": "عبدًا من عبادنا", "alias": ["Al-Khidr", "Khidr", "Khizr", "Khadir"], "roles": ["A servant given knowledge from God; called al-Khidr in tradition"], "pass": "18:60-82" },
+    { "id": "Q07", "name": "The People of the Cave", "ar": "أصحاب الكهف", "alias": ["Companions of the Cave", "Ashab al-Kahf", "the Sleepers", "Seven Sleepers"], "roles": ["Young believers who took refuge with God"], "pass": "18:9-26" }
+  ]
+}

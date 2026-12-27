@@ -110,6 +110,26 @@ Ramsey's rule: nothing from Hindu, Buddhist, Taoist, Confucian, Zen or other Eas
 - **Writing to the sheet.** On December 19 the Sheets connector could read the master but refused every change ("Permission denied for document"), and could not open files made with the Drive connector. What worked: build an .xlsx here, upload it with Drive `create_file` (`disableConversionToGoogleType: true`), then in Chrome open the master, File → Import → paste the file's link → **Insert new sheet(s)** (never "Replace spreadsheet"), copy and paste values only where an existing tab changes, delete the helper tabs, and read everything back with the Sheets connector to compare.
 - Check: `test/e2e/shot50.py` (57 checks on the preview: phone, desktop and a reader whose profile includes the Bible).
 
+## December 26 (night): sources as switches, three Lives of Faith entries, listings and rights
+
+**Sources.** A source choice is a set of three switches, General, Sunni and Shia (`src/views_sources.js`: `srcNorm`, `srcKeep`, `srcToggle`, `srcSwitches`). It is written as letters (`g`, `s`, `h`; an empty string is all three) so that every place that held the old single choice still holds a string. General is what both schools share and everything with no mark. The same control is drawn in the Talks filter, Prayers, Practices, Islamic occasions, the center finder and the default view. An entry the sheet lists by choice appears under its own source once the member has turned a source off and kept that one; the Profile's box for it is gone.
+
+**Lives of Faith.** Three entries lead Talks → Faith (`FIG_GROUPS`): the prophets and others the Qur'an speaks of, the Prophet's family and the Twelve Imams (from a Shia perspective), and the companions. Each answers to one switch. `src/content/figures_extra.json` holds the English names, the move of Maryam beside the prophets, and seven lives the Qur'an speaks of that the sheet does not have yet; `src/build_sources.py` reads it.
+
+**Profile.** The name and the picture are one tile (`mePicCard` in `src/views_notify.js`).
+
+**Listings and rights** (`src/views_rights.js`, `engage/`, `public/rights.html`). The app lists centers, speakers and channels that never asked to be listed, so each listing says what it is:
+
+- its status, from the server: independent, or managed by an authorized representative (someone was assigned or approved for that page). Neither is an endorsement, and the page says so;
+- Entrusted staff edit a listing as staff (`own` from `/api/community/page`), and the server records who posted an event (`data.by`: `organizer`, `team` or `member`);
+- three doors: ask to manage, suggest a correction, request removal. The last two open `#listing-rights`; the same form is `/rights.html` for someone with no account. `POST /api/rights` stores the request (`app_rights`) and answers with a reference. It changes nothing by itself;
+- `/admin.html` → Corrections, rights and removal requests: read, set a state, and remove a listing from the app or restore it (`app_suppressed`, keys `c:`, `w:`, `l:`). Removing hides; the row still has to leave the sheet or the directory;
+- `#sources-and-listings` says all of this to members, with YouTube's terms and Google's privacy policy linked.
+
+**YouTube captions** are read only when the secret `YT_CAPTIONS` is `1`. By default the app plays YouTube in YouTube's player and reads nothing from its pages; a member can paste a transcript they are permitted to share.
+
+Tests: `test/e2e/shot67.py`; rule tests in `test/engage/core.test.mjs` and `test/talks/read.test.mjs`. The test server needs `YT_CAPTIONS=1 RIGHTS_PER_HOUR=500`.
+
 ## December 26 (evening): pages for every speaker and publisher, taking ownership of a page, the default view, simpler filters, Lives of Faith in Talks
 
 **Every speaker and publisher of a talk has a page.** `src/build_follow.py` (output "1.1") now credits every name in the sheet's Speaker and Publisher columns. A name that matches an identity, one of its aliases or a channel uses that ID; any other gets its own, `N-` and the name in plain letters (`N-abdal-hakim-murad`). A title (Dr., Shaykh, Mufti…) is set aside for matching and never anything else; names joined by ";" are split; a reader's or translator's line and a prophet's, an Imam's or a companion's name are never a credit. The name under a talk's title is a link to the page, and "In this talk" has a Follow button for each. A member's talk has two optional fields, "Who is speaking" and "Channel or publisher"; when an admin publishes it, each name gets a page of its own (table `app_follow_names`), so the list of people and channels grows as talks are added.

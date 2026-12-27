@@ -107,11 +107,15 @@ function ntfMark(ids, read) { const st = ntfState(), now = Date.now(), fol = [];
 /* ---- the member's own picture (Dec 26 2026: "Allow me to add a profile pic for myself"). Kept small on the profile; shown in the
    header and on the Profile page, to the member alone. It is never sent to the AI. ---- */
 var mePic = () => (S.profile && typeof S.profile.pic === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(S.profile.pic) ? S.profile.pic : "");
-function mePicCard() {
-  const p = mePic();
-  return `<section class="card" id="me-pic"><div class="row" style="align-items:center;gap:14px"><span class="mepic">${p ? `<img src="${p}" alt="Your picture">` : esc((S.name || "Me").slice(0, 2))}</span>
-    <div class="fcol sp" style="gap:6px"><h2 style="font-size:17px">Your picture</h2><p class="muted small" style="margin:0">Shown at the top of the app, to you. It is not shown to other members and is never sent to the Companion.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="mini" data-act="me-pic">${svg("image", 13)} ${p ? "Change" : "Add a picture"}</button>${p ? `<button class="mini" data-act="me-pic-x">${svg("x", 13)} Remove</button>` : ""}</div></div></div>
+/* Dec 26 2026 (night), Ramsey: "Make the Name thumbnail inside the Name Subsection. This doesn't need two. Like Facebook profile image,
+   they place a camera inside the thumbnail… when you click the image, it gives you an option to change or remove". One tile: the picture
+   with a small pencil on it beside the name; a tap opens Change and Remove (or the picker at once when there is no picture yet). */
+function mePicCard(note) {
+  const p = mePic(), open = !!S.picMenu && !!p;
+  return `<section class="card" id="me-pic"><div class="row" style="align-items:center;gap:14px"><button type="button" class="mepic mepicb" data-act="me-pic-menu" aria-label="${p ? "Change or remove your picture" : "Add your picture"}" aria-expanded="${open}">${p ? `<img src="${p}" alt="Your picture">` : `<span>${esc((S.name || "Me").slice(0, 2))}</span>`}<i class="mepen" aria-hidden="true">${svg(p ? "edit" : "image", 13, 2)}</i></button>
+    <div class="fcol sp" style="gap:6px;min-width:0"><h2 id="me-name">${esc(S.name || "Your profile")}</h2>${note ? `<p class="muted small" style="margin:0">${note}</p>` : ""}</div></div>
+    ${open ? `<div class="row" id="me-picmenu" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="mini" data-act="me-pic">${svg("image", 13)} Change picture</button><button class="mini" data-act="me-pic-x">${svg("x", 13)} Remove picture</button></div>` : ""}
+    <p class="muted small" id="me-picnote" style="margin:10px 0 0">${p ? "Your picture is shown at the top of the app, to you alone. It is never sent to the Companion." : "Tap the circle to add your picture. It is shown to you alone and is never sent to the Companion."}</p>
     <input type="file" id="me-picfile" accept="image/*" hidden></section>`;
 }
 function mePicShrink(file) { return new Promise((res, rej) => { const img = new Image(), u = URL.createObjectURL(file); img.onload = () => { try { const S2 = 160, c = document.createElement("canvas"); c.width = c.height = S2; const k = Math.max(S2 / img.width, S2 / img.height), w = img.width * k, h = img.height * k;
@@ -145,8 +149,9 @@ document.addEventListener("click", ev => {
   else if (a === "ntf-off" || a === "ntf-toggle") { const st = ntfState(), t = b.dataset.t; if (a === "ntf-off" || !st.off[t]) st.off[t] = 1; else delete st.off[t]; ntfSave(st);
     if (a === "ntf-off") { const s = $("#ntf-menu"); if (s) s.remove(); toast(`“${ntfType(t)[1]}” is off. Turn it back on in the settings.`); } else b.setAttribute("aria-checked", String(!st.off[t])); render(); ntfBell(); }
   else if (a === "ntf-report") { const n = ntfAll(true).find(x => x.id === id), s = $("#ntf-menu"); if (s) s.remove(); if (n && typeof openPageFeedback === "function") openPageFeedback("notice:" + n.type + ":" + String(n.id).slice(0, 60), "A notification: " + n.title, "down"); }
-  else if (a === "me-pic") { const f = document.getElementById("me-picfile"); if (f) f.click(); }
-  else if (a === "me-pic-x") { S.profile.pic = ""; Store.putProfile({ pic: "" }).catch(() => {}); render(); }
+  else if (a === "me-pic-menu") { if (mePic()) { S.picMenu = !S.picMenu; render(); } else { const f = document.getElementById("me-picfile"); if (f) f.click(); } }
+  else if (a === "me-pic") { S.picMenu = 0; const f = document.getElementById("me-picfile"); if (f) f.click(); }
+  else if (a === "me-pic-x") { S.picMenu = 0; S.profile.pic = ""; Store.putProfile({ pic: "" }).catch(() => {}); render(); }
 });
 document.addEventListener("change", async ev => { const t = ev.target; if (!t || t.id !== "me-picfile") return; const file = t.files && t.files[0]; if (!file) return;
   try { const d = await mePicShrink(file); S.profile.pic = d; await Store.putProfile({ pic: d }); render(); toast("Your picture is saved."); } catch (e) { toast("That picture couldn’t be read. Try another."); } });

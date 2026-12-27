@@ -255,7 +255,7 @@ function ctxLine(e) {
 
 /* ---------- Remember: duʿāʾ and adhkār with videos ---------- */
 /* Featured recitation on the Prayers page. */
-var RAHMAN = { yt: "sHDmxMrCfCw", surah: 55, virtue: 5, truth: 2,
+var RAHMAN = { by: "Omar Hisham Al Arabi", yt: "sHDmxMrCfCw", surah: 55, virtue: 5, truth: 2,
   name: "Sūrat ar-Raḥmān", ar: "سورة الرحمن",
   summary: "Sūrat ar-Raḥmān (55) opens with one of God’s own names, the Most Merciful, who taught the Qur’an, created the human being and taught him speech (55:1–4). It walks through His gifts: the sun and moon in their courses, the balance set in place, the two seas, the gardens prepared for those who stand in awe of Him. After each one it asks the same question, thirty-one times: So which of the favors of your Lord would you deny?",
   lessons: "Let the refrain become a practice of gratitude. Each time it returns, name one favor in your own day: your breath, your family, your work, this moment of quiet. Everything on earth will pass; what remains is the Face of your Lord, full of majesty and honor (55:26–27). Receive what He has given, and live in gratitude." };
@@ -299,6 +299,7 @@ function viewListenItem(id) {
     <div><p class="serif" style="font-size:25px;line-height:1.2;color:var(--ink)">${esc(it.title)}</p>${it.ar ? `<p lang="ar" class="muted" style="font-size:18px;margin-top:2px">${esc(it.ar)}</p>` : ""}</div>
     ${it.why ? `<p style="color:var(--ink)">${esc(it.why)}</p>` : ""}
     ${pe && typeof srcNotice === "function" ? srcNotice(pe) : ""}
+    ${x.yt ? `<p class="muted small" id="pl-credit" style="margin:0"><b style="color:var(--ink)">${x.by ? "Recitation: " + esc(x.by) + " · " : ""}Source: YouTube</b><br>Recording shared through YouTube and played in its own player. Inclusion does not imply the reciter’s or the publisher’s affiliation with Entrusted.</p>` : ""}
     ${VID.key === it.vk ? vidPlayer(it.vk, x.yt, it.t, x.name) : ""}
     ${vidButton(it.vk, x.yt, it.t, x.name, "Watch and listen", { cls: "btn", split: 1 })}
     ${read}

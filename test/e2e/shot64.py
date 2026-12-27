@@ -100,9 +100,9 @@ async def run(b, name, vp):
     check(name, "B each row has its town and how far it is; the member's primary is marked", all(re.search(r"\d (mi|km)", r) for r in rows) and any("Your primary" in r for r in rows if r.startswith(C1["id"])), rows[:3])
     await shot("centers"); await wide("the list of centers")
     await tap("#cs-more", 900); check(name, "B Show 20 more adds twenty", await J("document.querySelectorAll('#cs-list [data-cid]').length") == 40)
-    await tap("[data-act=cs-tr][data-v=shia]", 900); rows = await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(a=>a.dataset.cid)")
+    await tap("[data-act=cs-tr][data-v=g]", 500); await tap("[data-act=cs-tr][data-v=s]", 900); rows = await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(a=>a.dataset.cid)")
     check(name, "B Shia lists only centers with that tradition on record, and says how few have one", rows == [C2["id"]] and "have a tradition on record" in await J(Q("#cs-trnote")), rows)
-    await tap("[data-act=cs-tr][data-v=sunni]", 900); check(name, "B Sunni lists none yet, and says so (a tradition is never guessed)", await J("document.querySelectorAll('#cs-list [data-cid]').length") == 0 and "Try All" in await J(Q("#cs-none")))
+    await tap("[data-act=cs-tr][data-v=s]", 500); await tap("[data-act=cs-tr][data-v=h]", 900); check(name, "B Sunni lists none yet, and says so (a tradition is never guessed)", await J("document.querySelectorAll('#cs-list [data-cid]').length") == 0 and "switches" in await J(Q("#cs-none")))
     await tap("[data-act=cs-clear]", 700); await P[0].fill("#cs-q", "Testname"); await P[0].press("#cs-q", "Enter"); await P[0].wait_for_timeout(900)
     rows = await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(a=>a.dataset.cid+'|'+a.innerText)"); check(name, "B a center is found by its imam's name", len(rows) == 1 and rows[0].startswith(C2["id"]) and "Shia" in rows[0] and "Testname" in rows[0], rows)
     await P[0].fill("#cs-q", "Dearborn"); await tap("[data-act=cs-go]", 900); rows = await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(a=>a.innerText)")
@@ -176,7 +176,7 @@ async def run(b, name, vp):
     # ---- G. the member again: the Profile, the footers, Folders
     await ctx.close(); ctx, pg = await page_for(user); pg.on("pageerror", lambda e: errs.append(str(e)[:300])); P[0] = pg
     await reload("who-" + WHO); check(name, "G a member is shown no count on a speaker's page", not await J("!!document.querySelector('#who-fcount')"))
-    await go("#centers", 1500); await tap("[data-act=cs-tr][data-v=sunni]", 900); check(name, "G the Sunni filter now lists the center the admin recorded", await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(a=>a.dataset.cid)") == [C1["id"]])
+    await go("#centers", 1500); await tap("[data-act=cs-tr][data-v=g]", 500); await tap("[data-act=cs-tr][data-v=h]", 900); check(name, "G the Sunni filter now lists the center the admin recorded", await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(a=>a.dataset.cid)") == [C1["id"]])
     await go("#profile", 2000); k = await J("[...document.querySelectorAll('#view h2, #view .kick')].map(e=>e.innerText.trim().toUpperCase())")
     check(name, "G the Profile has no streaks card; the clock sits right under Location and prayer", not await J("!!document.querySelector('#my-streaks')") and "MY STREAKS AND PRAYER BEADS" not in k and k.index("CLOCK") == k.index("LOCATION AND PRAYER") + 1, k)
     check(name, "G Share Entrusted is the last card, after A Word of Care", k.index("SHARE ENTRUSTED") > k.index("A WORD OF CARE") and k.index("SHARE ENTRUSTED") == len(k) - 1, k[-4:])

@@ -583,7 +583,7 @@ await q(`CREATE TABLE IF NOT EXISTS app_settings (key text PRIMARY KEY, value te
 const setting = async key => { const { rows } = await q(`SELECT value, updated_at FROM app_settings WHERE key = $1`, [key]); return rows[0] || { value: "", updated_at: null }; };
 app.get("/api/companion/guide", requireUser, async (req, res, next) => { try { const s = await setting("companion_guide"); res.json({ text: s.value || "" }); } catch (e) { next(e); } });
 /* the words of the welcome and of the invitation to share (Dec 24 2026, 4 pm): an admin's own wording over the app's defaults (APP_WORDS in src/views_trust.js) */
-const WORD_KEYS = { title: 120, kicker: 80, body: 700, share: 1200 };
+const WORD_KEYS = { title: 120, kicker: 80, body: 700, share: 1200, contact: 120 };
 const appWords = async () => { const { rows } = await q(`SELECT key, value FROM app_settings WHERE key LIKE 'words_%'`); const o = {}; for (const r of rows) if (r.value) o[r.key.slice(6)] = r.value; return o; };
 app.get("/api/app/words", requireUser, async (req, res, next) => { try { res.json({ words: await appWords() }); } catch (e) { next(e); } });
 admin.get("/app/words", async (req, res, next) => { try { res.json({ words: await appWords() }); } catch (e) { next(e); } });

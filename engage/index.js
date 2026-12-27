@@ -7,6 +7,9 @@
                          member wrote to prove it stays here, private.
      app_threads, app_thread_msgs   one thread per question; the member on one side, the profile's managers on the other.
      app_notices         what the server tells one member inside the app. Never an email, never a push: the notifications page reads it.
+     app_rights          (Dec 26, night) a correction, rights or removal request from anyone, signed in or not. Private to the admins.
+     app_suppressed      (Dec 26, night) listings an Entrusted admin took out of the app, by stable key ("c:", "w:", "l:"), so that a
+                         rebuilt directory or talk list cannot bring one back. Removing is hiding: nothing is deleted, and it can be restored.
    Who manages a profile: a center → its admins in app_center_admins; a person, organization or channel → members whose claim was approved;
    an Entrusted admin manages any. It is checked on every call. */
 import crypto from "node:crypto";
@@ -14,7 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public");
-import { profKey, isCenterKey, cleanBrand, brandProblem, cleanClaim, claimProblem, CLAIM_STATES, cleanAsk, askProblem, threadSide, cleanNotice, scanEvents, scanDiff, scanUrlProblem, pageEventData, pageEventLinks, line, paras, url } from "./core.js";
+import { goneKey, cleanRights, rightsProblem, rightsRef, RIGHTS_STATES, profKey, isCenterKey, cleanBrand, brandProblem, cleanClaim, claimProblem, CLAIM_STATES, cleanAsk, askProblem, threadSide, cleanNotice, scanEvents, scanDiff, scanUrlProblem, pageEventData, pageEventLinks, line, paras, url } from "./core.js";
 import { cleanEvent, eventProblem, instant, CATS } from "../community/core.js";
 
 export async function mountEngage({ app, admin, q, requireUser, isAdmin, centerKey, adminEmails, ai, safeGet, htmlText, local }) {
@@ -28,6 +31,10 @@ export async function mountEngage({ app, admin, q, requireUser, isAdmin, centerK
   await q(`CREATE TABLE IF NOT EXISTS app_thread_msgs (id bigserial PRIMARY KEY, thread_id text NOT NULL REFERENCES app_threads(id) ON DELETE CASCADE, side text NOT NULL, user_id text NOT NULL, body text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`);
   await q(`CREATE TABLE IF NOT EXISTS app_notices (id bigserial PRIMARY KEY, user_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, type text NOT NULL, title text NOT NULL, body text NOT NULL DEFAULT '', link text NOT NULL DEFAULT '', pic text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now())`);
   await q(`CREATE INDEX IF NOT EXISTS app_notices_user ON app_notices (user_id, created_at DESC)`);
+
+  await q(`CREATE TABLE IF NOT EXISTS app_rights (n bigserial PRIMARY KEY, kind text NOT NULL, key text NOT NULL DEFAULT '', label text NOT NULL DEFAULT '', url text NOT NULL DEFAULT '', scope text NOT NULL DEFAULT '', body text NOT NULL,
+    name text NOT NULL DEFAULT '', email text NOT NULL DEFAULT '', relation text NOT NULL DEFAULT '', state text NOT NULL DEFAULT 'received', note text NOT NULL DEFAULT '', decided_by text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`);
+  await q(`CREATE TABLE IF NOT EXISTS app_suppressed (key text PRIMARY KEY, label text NOT NULL DEFAULT '', reason text NOT NULL DEFAULT '', request_n bigint, by text, created_at timestamptz NOT NULL DEFAULT now())`);
 
   const wrap = fn => async (req, res, next) => { try { await fn(req, res); } catch (e) { next(e); } };
   const who = req => ({ id: req.user.id, admin: isAdmin(req.user) });
@@ -57,7 +64,10 @@ export async function mountEngage({ app, admin, q, requireUser, isAdmin, centerK
     /* how many follow a profile, for the people who manage it (a member is never shown a count) */
     const ids = (u.admin ? [] : mine).map(k => k.slice(2));
     if (ids.length) for (const r of (await q(`SELECT target_id, count(*)::int AS n FROM app_follows WHERE state <> 'unfollowed' AND target_id = ANY($1) GROUP BY target_id`, [ids]).catch(() => ({ rows: [] }))).rows) counts["w:" + r.target_id] = r.n;
-    res.json({ brand, mine, counts, claims: c.rows.map(r => ({ id: r.id, key: r.key, label: r.label, state: r.state, at: r.created_at })), isAdmin: u.admin });
+    /* which pages someone manages (the page says "managed by an authorized representative"; never who), and which were taken out */
+    const [ca, pc, gn] = await Promise.all([q(`SELECT DISTINCT center_key FROM app_center_admins LIMIT 20000`).catch(() => ({ rows: [] })), q(`SELECT DISTINCT key FROM app_profile_claims WHERE state = 'approved' LIMIT 20000`), q(`SELECT key FROM app_suppressed LIMIT 20000`)]);
+    const managed = ca.rows.map(r => String(r.center_key || "")).filter(k => /^kb:/.test(k)).map(k => "c:" + k.slice(3)).concat(pc.rows.map(r => r.key)), gone = gn.rows.map(r => r.key);
+    res.json({ brand, mine, counts, managed, gone, claims: c.rows.map(r => ({ id: r.id, key: r.key, label: r.label, state: r.state, at: r.created_at })), isAdmin: u.admin });
   }));
   app.put("/api/brand", requireUser, wrap(async (req, res) => {
     const u = who(req), b = req.body || {}, key = profKey(b.key); if (!key) return res.status(400).json({ error: "no_profile" });
@@ -209,8 +219,8 @@ export async function mountEngage({ app, admin, q, requireUser, isAdmin, centerK
   const scanSeen = new Map();
   const cats = async () => { try { const a = JSON.parse(((await q(`SELECT value FROM app_settings WHERE key = 'event_cats'`)).rows[0] || {}).value || "[]"); return Array.isArray(a) && a.length ? a.map(x => line(x, 40)).filter(Boolean).slice(0, 30) : CATS; } catch (e) { return CATS; } };
   const centerOf = async (req, res) => { const u = who(req), b = req.body || {}, id = /^[\w.:-]{1,60}$/.test(String(b.center || "")) ? String(b.center) : ""; if (!id) { res.status(400).json({ error: "no_center" }); return null; }
-    const key = centerKey(id); if (!(u.admin || (await q(`SELECT 1 FROM app_center_admins WHERE center_key = $1 AND user_id = $2`, [key, u.id])).rows[0])) { res.status(403).json({ error: "not_yours", message: "Only this center’s admins can refresh its events." }); return null; }
-    return { u, id, key, b }; };
+    const key = centerKey(id), own = !!(await q(`SELECT 1 FROM app_center_admins WHERE center_key = $1 AND user_id = $2`, [key, u.id])).rows[0]; if (!(u.admin || own)) { res.status(403).json({ error: "not_yours", message: "Only this center’s admins can refresh its events." }); return null; }
+    return { u, id, key, b, own }; };
   app.post("/api/community/events/scan", requireUser, wrap(async (req, res) => {
     const c = await centerOf(req, res); if (!c) return;
     const href = url(c.b.url), prob = scanUrlProblem(href); if (prob) return res.status(400).json({ error: "bad_url", message: prob });
@@ -242,7 +252,7 @@ export async function mountEngage({ app, admin, q, requireUser, isAdmin, centerK
     const mk = f => { const s = scanEvents([f], { today: "0000-00-00", cats: list })[0]; if (!s) return null;
       const d = cleanEvent({ name: s.name, start: s.start, end: s.end, tz, virtual: s.virtual, url: s.url, desc: s.desc, speakers: s.speakers, cats: s.cats, center_name: name,
         place: { name: [s.place || name, s.room].filter(Boolean).join(" · "), addr: line(pl.addr, 200), city: line(pl.city, 80), region: line(pl.region, 60), zip: line(pl.zip, 12), lat: pl.lat, lng: pl.lng } }, list);
-      d.src = href; d.room = s.room; if (f && f.notime === true || s.notime) d.notime = true; if (f && f.ongoing === true) d.ongoing = true; if (s.sched) d.sched = s.sched; return eventProblem(d) ? null : d; };
+      d.src = href; d.room = s.room; d.by = c.own ? "organizer" : "team"; /* read by the center's own admin, or compiled by Entrusted staff from the center's page */ if (f && f.notime === true || s.notime) d.notime = true; if (f && f.ongoing === true) d.ongoing = true; if (s.sched) d.sched = s.sched; return eventProblem(d) ? null : d; };
     let added = 0, changed = 0;
     for (const f of (Array.isArray(c.b.add) ? c.b.add : []).slice(0, 40)) { const d = mk(f); if (!d) continue;
       await q(`INSERT INTO app_events (id, owner_id, center_key, group_id, data, starts_at, state) VALUES ($1, $2, $3, '', $4, $5, 'published')`, ["e" + crypto.randomBytes(7).toString("hex"), c.u.id, c.key, JSON.stringify(d), instant(d.start, d.tz)]); added++; }
@@ -253,5 +263,38 @@ export async function mountEngage({ app, admin, q, requireUser, isAdmin, centerK
       const going = (await q(`SELECT user_id FROM app_event_rsvp WHERE event_id = $1 AND status IN ('going', 'maybe')`, [prev.id])).rows.map(r => r.user_id);
       await notify(going, { type: "event", title: `“${prev.data.name}” changed`, body: "Its time, room or speaker was updated. Open it to see.", link: "#event-" + prev.id }); changed++; }
     res.json({ ok: true, added, changed });
+  }));
+
+  /* ---- corrections, rights and removal requests (Dec 26 2026, night) ----
+     Open to anyone: no account, no claim. Kept small and slow on purpose (five an hour from one address); nothing a request says is
+     acted on by the app. The admins are told inside the app; the answer to the person is the reference to quote. */
+  const rhits = new Map();
+  app.post("/api/rights", wrap(async (req, res) => {
+    const ip = String(req.ip || ""), now = Date.now(), seen = (rhits.get(ip) || []).filter(t => now - t < 3600e3);
+    if (seen.length >= (parseInt(process.env.RIGHTS_PER_HOUR, 10) || 5)) return res.status(429).json({ error: "slow", message: "That is several requests in an hour. Please try again later, or write them together as one." });
+    const b = req.body || {}; if (b.site) return res.json({ ok: true, ref: rightsRef(0) }); /* a box people never see; only a script fills it */
+    const c = cleanRights(b), prob = rightsProblem(c); if (prob) return res.status(400).json({ error: "incomplete", message: prob });
+    seen.push(now); rhits.set(ip, seen); if (rhits.size > 5000) rhits.clear();
+    const n = (await q(`INSERT INTO app_rights (kind, key, label, url, scope, body, name, email, relation) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING n`, [c.kind, c.key, c.label, c.url, c.scope, c.body, c.name, c.email, c.relation])).rows[0].n;
+    await app.locals.notifyAdmins({ type: "review", title: `A ${c.kind === "optout" ? "removal" : c.kind} request · ${rightsRef(n)}`, body: line(c.label || c.url || "A listing", 120) + ". Open the admin page to read it.", link: "/admin.html" });
+    res.json({ ok: true, ref: rightsRef(n) });
+  }));
+  admin.get("/rights", wrap(async (req, res) => {
+    const [r, g] = await Promise.all([q(`SELECT n, kind, key, label, url, scope, body, name, email, relation, state, note, created_at, updated_at FROM app_rights ORDER BY (state IN ('actioned', 'declined', 'closed')), created_at DESC LIMIT 300`), q(`SELECT key, label, reason, request_n, created_at FROM app_suppressed ORDER BY created_at DESC LIMIT 2000`)]);
+    res.json({ list: r.rows.map(x => ({ ...x, ref: rightsRef(x.n) })), gone: g.rows, states: RIGHTS_STATES });
+  }));
+  admin.post("/rights/:n", wrap(async (req, res) => {
+    const b = req.body || {}, n = parseInt(req.params.n, 10), state = RIGHTS_STATES.includes(b.state) ? b.state : null; if (!n || !state) return res.status(400).json({ error: "bad_request" });
+    const r = await q(`UPDATE app_rights SET state = $2, note = $3, decided_by = $4, updated_at = now() WHERE n = $1 RETURNING n`, [n, state, paras(b.note, 4, 600), req.user.id]); if (!r.rows.length) return res.status(404).json({ error: "not_found" });
+    res.json({ ok: true });
+  }));
+  /* take a listing out of the app, or put it back. Hiding only: the entry stays in the data until it leaves the sheet or the directory,
+     and the key keeps it out when that data is rebuilt. Those who manage it are told nothing here; the admin writes to whoever asked. */
+  admin.post("/suppress", wrap(async (req, res) => {
+    const b = req.body || {}, key = goneKey(b.key); if (!key) return res.status(400).json({ error: "bad_key", message: "A key looks like c:<center id>, w:<speaker or channel id> or l:<talk id>." });
+    if (b.on === false || b.on === 0) { await q(`DELETE FROM app_suppressed WHERE key = $1`, [key]); return res.json({ ok: true, gone: false }); }
+    await q(`INSERT INTO app_suppressed (key, label, reason, request_n, by) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (key) DO UPDATE SET label = EXCLUDED.label, reason = EXCLUDED.reason, request_n = EXCLUDED.request_n, by = EXCLUDED.by`,
+      [key, line(b.label, 160), line(b.reason, 300), parseInt(b.request_n, 10) || null, req.user.id]);
+    res.json({ ok: true, gone: true });
   }));
 }

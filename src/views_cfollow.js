@@ -13,7 +13,9 @@
    choices for their primary center. The server keeps a copy (app_center_follows) so a center's admins can see their numbers. What those
    admins see of one member is that member's choice: their name only with `named`, their address only with `email`. A member is never shown
    how many follow a center; its admins are. */
-var CF = { q: "", tr: "", n: 20, zips: null, zbusy: 0, prof: null, meta: null, mbusy: 0, ann: "", sheet: null, stats: {}, visited: {}, viewed: {}, mine: 0 };
+/* the finder's three switches: the member's default view until one is tapped (CF.tr null), then this visit's own choice */
+var cfTr = () => (CF.tr == null ? (typeof dvSrc === "function" ? dvSrc() : "") : srcNorm(CF.tr));
+var CF = { q: "", tr: null, n: 20, zips: null, zbusy: 0, prof: null, meta: null, mbusy: 0, ann: "", sheet: null, stats: {}, visited: {}, viewed: {}, mine: 0 };
 var CF_TR = { sunni: "Sunni", shia: "Shia", other: "Other" };
 /* Dec 26 2026: "Mosques narrows it too much… Someone may want to make a charity non religious center as the primary, like Zaman
    International." The finder speaks of centers: religious, community and charity. A chip narrows it by the directory's own Type. */
@@ -116,7 +118,7 @@ async function cfQr(c) {
       for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + m) * cell * k, (y + m) * cell * k, cell * k, cell * k);
       png = cv.toDataURL("image/png"); } catch (e) { svgQ = ""; } }
   sheet("cf-qrsheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">QR code for this page</h2>${closeX("cf-qrsheet")}</div>
-    <p class="muted" style="margin:0">${esc(c.name)}. Print it or show it on a screen: scanning it opens this page in Entrusted.</p>
+    <p class="muted" style="margin:0">${esc(c.name)}. Print it or show it on a screen: scanning it opens this page in Entrusted.</p><p class="small" id="cf-qrcap" style="margin:0;text-align:center;color:var(--ink);font-weight:600">${typeof rgManaged === "function" && rgManaged("c:" + c.id) ? "Organization-managed listing on Entrusted" : "Independent directory listing on Entrusted"}</p>
     ${svgQ ? `<div id="cf-qrimg" style="align-self:center;background:#fff;border-radius:16px;padding:6px;line-height:0">${svgQ}</div>` : `<p class="soft small" role="alert">The QR code couldn’t be drawn here. The link below opens the same page.</p>`}
     <p class="small" id="cf-qrlink" style="margin:0;word-break:break-all;text-align:center;color:var(--ink)">${esc(url)}</p>
     ${png ? `<a class="btn" id="cf-qrdl" href="${png}" download="${esc(c.name.replace(/[^\w ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40) || "center")}-qr.png">${svg("image", 16)} Save the QR code as a picture</a>` : ""}
@@ -145,7 +147,7 @@ var cfDist = km => { const mi = cfMi(), v = mi ? km / 1.609 : km; return (v < 10
 function cfResults() {
   if (!CENTERS) return { wait: 1 }; cfAnnotate();
   /* with no chip chosen, the member's default view leaves out centers on record as the other school; ones with nothing on record stay */
-  const q = CF.q.trim(), tr = CF.tr, dvk = c => CF.all || typeof dvCenterKeep !== "function" || dvCenterKeep(c), pass = c => (tr ? c.tr === tr : dvk(c)) && cfKindOk(c), here = cHere(); let list = [], head = "", from = null;
+  const q = CF.q.trim(), tr = cfTr(), pass = c => (!tr || tr.includes(srcCode(c.tr))) && cfKindOk(c) && (typeof rgGone !== "function" || !rgGone("c:" + c.id) || rgAdmin()), here = cHere(); let list = [], head = "", from = null;
   if (CF.mine) { const ids = new Set(cfIds()); list = CENTERS.filter(c => ids.has(c.id) && pass(c)).map(c => ({ c })); head = "Centers you follow"; }
   else if (q) {
     const p = cfPostal(q); if (p && p.wait) return { wait: 1 };
@@ -165,17 +167,17 @@ function cfRow(x) {
   return `<a class="chrow eprow tsm" href="#center-${esc(c.id)}" data-cid="${esc(c.id)}" style="text-decoration:none"><span class="tth epth cth">${cLogo(c, " in") || `<span class="ttile">${svg("people", 20, 1.6)}</span>`}</span><span class="sp" style="min-width:0"><span class="cht">${esc(c.name)}</span><span class="chm">${esc([c.city, c.region, c.cc && c.cc !== "US" ? c.cc : ""].filter(Boolean).join(", "))}${x.km != null ? " · " + cfDist(x.km) : ""}</span><span class="chm">${esc([c.kind, c.tr ? CF_TR[c.tr] : "", c.leader ? c.leader : "", mine ? "Your primary" : f ? "Following" : ""].filter(Boolean).join(" · "))}</span></span>${svg("chev", 18)}</a>`;
 }
 function viewCenters() {
-  const r = cfResults(), tabs = typeof comSeg === "function" ? comSeg("community") : "";
-  const box = `<section class="card fcol" id="cs-box" style="gap:10px"><p class="kick">Find a religious, community or charity center</p>
+  const r = cfResults(), tr = cfTr(), tabs = typeof comSeg === "function" ? comSeg("community") : "";
+  const box = `<section class="card fcol" id="cs-box" style="gap:10px"><p class="kick">Find a religious, community or charity center</p><p class="muted small" id="cs-indep" style="margin:-4px 0 0">Independent directory. Inclusion does not imply affiliation with or endorsement of Entrusted. ${typeof rgHow !== "undefined" ? rgHow : ""}</p>
     <form class="qsearch" id="cs-form" onsubmit="return false"><input id="cs-q" class="search" type="search" placeholder="Name, leader, city or zip code" aria-label="Find by name, leader, city or zip code" value="${esc(CF.q)}" autocomplete="off" enterkeyhint="search"><button class="btn" type="button" data-act="cs-go">Search</button></form>
-    <div class="chips" id="cs-tr" role="group" aria-label="Tradition">${[["", "All"], ["sunni", "Sunni"], ["shia", "Shia"]].map(([k, l]) => `<button class="chip${CF.tr === k ? " gold" : " out"}" data-act="cs-tr" data-v="${k}" aria-pressed="${CF.tr === k}">${l}</button>`).join("")}${cfAny() ? `<button class="chip${CF.mine ? " gold" : " out"}" data-act="cs-mine" aria-pressed="${!!CF.mine}">Centers I follow</button>` : ""}${CF.q || CF.tr || CF.mine || CF.kind ? `<button class="chip out" data-act="cs-clear">Clear</button>` : ""}</div>
+    <div class="chips" id="cs-tr" role="group" aria-label="Tradition on record">${(t => SRC_CHIPS.map(([k, l]) => `<button class="chip${t.includes(k) ? " gold" : " out"}" data-act="cs-tr" data-v="${k}" aria-pressed="${t.includes(k)}">${t.includes(k) ? "✓ " : ""}${k === "g" ? "None on record" : l}</button>`).join(""))(cfTr() || "gsh")}${cfAny() ? `<button class="chip${CF.mine ? " gold" : " out"}" data-act="cs-mine" aria-pressed="${!!CF.mine}">Centers I follow</button>` : ""}${CF.q || CF.tr || CF.mine || CF.kind ? `<button class="chip out" data-act="cs-clear">Clear</button>` : ""}</div>
     <div class="chips" id="cs-kind" role="group" aria-label="Kind of center">${CF_KINDS.map(([k, l]) => `<button class="chip${(CF.kind || "") === k ? " gold" : " out"}" data-act="cs-kind" data-v="${k}" aria-pressed="${(CF.kind || "") === k}">${l}</button>`).join("")}</div>
-    ${!CF.tr && typeof dvSrc === "function" && dvSrc() ? `<p class="muted small" id="cs-dv" style="margin:0">${CF.all ? "Showing every center." : `Centers on record as ${dvSrc() === "sunni" ? "Shia" : "Sunni"} are left out, as your default view asks.`} <button class="vref" data-act="cs-all" style="font:inherit">${CF.all ? "Follow my default view" : "Show every center"}</button></p>` : ""}
-    ${CF.tr && !r.wait ? `<p class="muted small" id="cs-trnote" style="margin:0">${r.stated} of ${CENTERS.length.toLocaleString()} centers have a tradition on record so far. A center is listed as Sunni or Shia only when it, or the Entrusted team, has said so; the rest are under All.</p>` : ""}</section>`;
+    ${CF.tr == null && dvSrc() ? `<p class="muted small" id="cs-dv" style="margin:0">Opened on your default view. Tap a switch above to change it for this visit.</p>` : ""}
+    ${tr && !r.wait ? `<p class="muted small" id="cs-trnote" style="margin:0">${r.stated} of ${CENTERS.length.toLocaleString()} centers have a tradition on record so far. A center is listed as Sunni or Shia only when it, or the Entrusted team, has said so; the rest have none on record.</p>` : ""}</section>`;
   if (r.wait) return `${tabs}${box}<p class="muted dots">Opening the directory</p>`;
   const list = r.list || [], shown = list.slice(0, CF.n);
   return `${tabs}${box}<section class="card fcol" id="cs-res" style="gap:8px">${r.head ? `<p class="kick">${esc(r.head)} · ${list.length >= 200 && (r.from || !CF.q) ? "the nearest 200" : list.length}</p>` : ""}
-    ${shown.length ? `<div class="fcol" id="cs-list" style="gap:6px">${shown.map(cfRow).join("")}</div>${list.length > shown.length ? `<button class="btn sec" id="cs-more" data-act="cs-more">Show 20 more</button>` : ""}` : `<p class="muted" id="cs-none">${CF.q ? (CF.tr ? "No center with that tradition on record matches. Try All." : /^\d{5}/.test(CF.q.trim()) ? "That zip code isn’t in the table. Try a city or a name." : "Nothing in the directory matches. Try a city, a shorter name, or a zip code.") : CF.mine ? "You don’t follow a center yet." : CF.tr ? "No center has that tradition on record yet." : "Type a name, a leader, a city or a zip code. Add your location on your Profile to see the centers nearest you."}</p>`}
+    ${shown.length ? `<div class="fcol" id="cs-list" style="gap:6px">${shown.map(cfRow).join("")}</div>${list.length > shown.length ? `<button class="btn sec" id="cs-more" data-act="cs-more">Show 20 more</button>` : ""}` : `<p class="muted" id="cs-none">${CF.q ? (tr ? "No center with that tradition on record matches. Turn the other switches back on." : /^\d{5}/.test(CF.q.trim()) ? "That zip code isn’t in the table. Try a city or a name." : "Nothing in the directory matches. Try a city, a shorter name, or a zip code.") : CF.mine ? "You don’t follow a center yet." : CF.tr ? "No center has that tradition on record yet." : "Type a name, a leader, a city or a zip code. Add your location on your Profile to see the centers nearest you."}</p>`}
     <p class="muted small" style="margin:0">From the Entrusted directory of religious, community and charity centers.</p></section>`;
 }
 
@@ -258,10 +260,9 @@ document.addEventListener("click", async ev => {
   else if (a === "cfind-near") { CF.q = ""; CF.mine = 0; CF.n = 20; }
   else if (a === "cfind-mine") { CF.q = ""; CF.mine = 1; CF.n = 20; }
   else if (a === "cs-go") { const i = $("#cs-q"); CF.q = i ? i.value : ""; CF.n = 20; CF.mine = 0; render(); }
-  else if (a === "cs-tr") { const i = $("#cs-q"); if (i) CF.q = i.value; CF.tr = b.dataset.v || ""; CF.n = 20; render(); }
+  else if (a === "cs-tr") { const i = $("#cs-q"); if (i) CF.q = i.value; CF.tr = srcToggle(cfTr(), b.dataset.v); CF.n = 20; render(); }
   else if (a === "cs-mine") { CF.mine = CF.mine ? 0 : 1; CF.n = 20; render(); }
-  else if (a === "cs-all") { CF.all = CF.all ? 0 : 1; CF.n = 20; render(); }
-  else if (a === "cs-clear") { CF.q = ""; CF.tr = ""; CF.mine = 0; CF.kind = ""; CF.n = 20; render(); }
+  else if (a === "cs-clear") { CF.q = ""; CF.tr = null; CF.mine = 0; CF.kind = ""; CF.n = 20; render(); }
   else if (a === "cs-kind") { const i = $("#cs-q"); if (i) CF.q = i.value; CF.kind = b.dataset.v || ""; CF.n = 20; render(); }
   else if (a === "cs-more") { CF.n += 20; render(); }
   else if (a === "cf-open") { const c = b.dataset.prim ? myCenter() : (centerById(b.dataset.id) && centerPlace(centerById(b.dataset.id))); if (!c) return; CF.sheet = null; cfSheet(c, !!b.dataset.prim); }

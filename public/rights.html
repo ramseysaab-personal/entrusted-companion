@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrusted · Corrections, rights and removal</title>
+<link rel="icon" href="logo.svg">
+<!-- Dec 26 2026 (night). A page anyone can open without an account: a center, a speaker, a publisher or a reader asks for a
+     correction or a removal. It posts to /api/rights, which stores the request for the Entrusted team and answers with a reference.
+     Nothing here changes a listing by itself. -->
+<style>
+  :root { --ink:#1f2a1c; --muted:#666b5e; --line:#dedbcd; --bg:#f5f4ec; --card:#fff; --ol:#5c6b3a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:#33382e; font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:24px 16px 60px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; }
+  h1 { font-size:24px; line-height:1.25; color:var(--ink); margin:0 0 8px; }
+  h2 { font-size:17px; color:var(--ink); margin:22px 0 6px; }
+  p { margin:0 0 10px; } .muted { color:var(--muted); } .small { font-size:14px; }
+  label { display:block; font-weight:600; color:var(--ink); font-size:14px; margin:14px 0 4px; }
+  input, textarea, select { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; color:var(--ink); }
+  textarea { min-height:130px; resize:vertical; }
+  button { font:inherit; font-weight:600; border:0; border-radius:999px; background:var(--ol); color:#fff; padding:12px 22px; margin-top:16px; cursor:pointer; }
+  button[disabled] { opacity:.6; }
+  a { color:var(--ol); }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  #msg { color:#9a3412; font-size:14px; min-height:20px; margin-top:10px; }
+  .brand { display:flex; align-items:center; gap:10px; margin-bottom:16px; color:var(--ink); font-weight:600; text-decoration:none; }
+  .brand img { width:36px; height:36px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="/"><img src="logo.svg" alt="">Entrusted</a>
+  <div class="card" id="form">
+    <h1>Corrections, rights and removal</h1>
+    <p>Use this form to request a correction, raise a rights or privacy concern, or ask us to remove a listing or resource. You do not need to claim a listing to submit a request. We may ask for information needed to verify your authority and understand the affected material.</p>
+    <p class="muted small">Entrusted independently lists religious and community centers, speakers and resources for learning and reflection. Unless a relationship is expressly identified, a listing does not mean the person or organization takes part in, sponsors or endorses Entrusted.</p>
+    <label for="kind">What is it about?</label>
+    <select id="kind">
+      <option value="correction">A correction</option>
+      <option value="optout">Remove a listing</option>
+      <option value="management">Who manages a listing</option>
+      <option value="copyright">Copyright</option>
+      <option value="trademark">A name or logo, or an implied affiliation</option>
+      <option value="privacy">Privacy</option>
+      <option value="other">Something else</option>
+    </select>
+    <label for="label">The listing or resource</label>
+    <input id="label" maxlength="160" placeholder="The center, speaker, channel, talk or prayer" autocomplete="off">
+    <label for="url">Its link, if you have one</label>
+    <input id="url" type="url" maxlength="400" placeholder="https://" autocomplete="off">
+    <label for="body">What should change, and why</label>
+    <textarea id="body" maxlength="6000"></textarea>
+    <label for="relation">Your relationship to it (optional)</label>
+    <input id="relation" maxlength="200" placeholder="A board member, the speaker, a member of the congregation, a reader" autocomplete="off">
+    <label for="name">Your name</label>
+    <input id="name" maxlength="120" autocomplete="name">
+    <label for="email">An email where we can answer you</label>
+    <input id="email" type="email" maxlength="160" autocomplete="email">
+    <div class="hp" aria-hidden="true"><label for="site">Leave this empty</label><input id="site" tabindex="-1" autocomplete="off"></div>
+    <button id="send" type="button">Send the request</button>
+    <p id="msg" role="alert"></p>
+    <p class="muted small">Your request is private: only the Entrusted team reads it. Sending it changes nothing by itself. Please do not include passwords, identity documents or anything you would not want kept with the request.</p>
+  </div>
+  <div class="card" id="done" hidden>
+    <h1>We received your request</h1>
+    <p>Your reference is <b id="ref"></b>. We will review the affected material and contact you if we need more information.</p>
+    <p class="muted small">Keep the reference: quote it if you write to us about this request.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, q = new URLSearchParams(location.search);
+  if (q.get("label")) $("label").value = q.get("label").slice(0, 160);
+  if (q.get("kind") && $("kind").querySelector('option[value="' + q.get("kind").replace(/[^a-z]/g, "") + '"]')) $("kind").value = q.get("kind");
+  var key = /^(c:[\w.:-]{1,60}|w:[A-Za-z0-9_-]{1,80}|l:[\w.:-]{1,80})$/.test(q.get("about") || "") ? q.get("about") : "";
+  $("send").onclick = async function () {
+    var b = { kind: $("kind").value, key: key, label: $("label").value, url: $("url").value, body: $("body").value, relation: $("relation").value, name: $("name").value, email: $("email").value, site: $("site").value };
+    $("msg").textContent = ""; $("send").disabled = true; $("send").textContent = "Sending";
+    try {
+      var r = await fetch("/api/rights", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }), d = await r.json().catch(function () { return {}; });
+      if (!r.ok) throw new Error(d.message || "It couldn’t be sent just now. Please try again.");
+      $("ref").textContent = d.ref || "received"; $("form").hidden = true; $("done").hidden = false; window.scrollTo(0, 0);
+    } catch (e) { $("msg").textContent = e.message || "It couldn’t be sent just now. Please try again."; }
+    $("send").disabled = false; $("send").textContent = "Send the request";
+  };
+})();
+</script>
+</body>
+</html>

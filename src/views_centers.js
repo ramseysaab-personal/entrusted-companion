@@ -50,7 +50,7 @@ function centerInfoBox(c, mine) {
   const k = cKey(c); CINFO_C[k] = c; const st = CINFO[k] || {}, info = st.info || (mine && c.info) || null, busy = st.state === "busy", p = (info && info.place) || {};
   const has = info && (info.text || p.friday || p.hours || (p.programs || []).length);
   let body;
-  if (has) body = `<div class="cinfo-head"><span class="muted small sp">Revised ${esc(cWhen(info.at))}</span>${window.APP_PLATFORM ? `<button class="mini" data-act="cinfo-refresh" data-key="${esc(k)}"${busy ? " disabled" : ""}>${svg("refresh", 13)} ${busy ? "Checking" : "Refresh"}</button>` : ""}</div>
+  if (has) body = `<div class="cinfo-head"><span class="muted small sp">Summary generated ${esc(cWhen(info.at))}</span>${window.APP_PLATFORM ? `<button class="mini" data-act="cinfo-refresh" data-key="${esc(k)}"${busy ? " disabled" : ""}>${svg("refresh", 13)} ${busy ? "Checking" : "Refresh"}</button>` : ""}</div>
       ${busy ? `<p class="muted small dots">Checking the latest events, programs and activities at ${esc(c.name)}</p>` : ""}
       ${info.text ? `<p>${esc(info.text)}</p>` : ""}${placeFacts(p)}
       ${(info.sources || []).length ? `<details><summary class="muted small" style="cursor:pointer">Where this came from</summary><div class="fcol" style="gap:4px;margin-top:6px">${info.sources.map(s => `<a class="small" href="${esc(s.url)}" target="_blank" rel="noopener" style="color:var(--ol800)">${esc(s.title || cHost(s.url))}</a>`).join("")}</div></details>` : ""}
@@ -58,25 +58,28 @@ function centerInfoBox(c, mine) {
   else if (busy || st.state === "reading") body = `<p class="muted dots">Checking the latest events, programs and activities at ${esc(c.name)}</p><p class="muted small">The first look takes up to a minute. After that it is saved here and opens straight away.</p>`;
   else if (!window.APP_PLATFORM) body = `<p class="muted small">Programs and events are looked up in the published app, not in this preview.</p>`;
   else body = `<p class="small">${mine ? "Nothing has been saved for it yet." : "Nothing has been looked up for this place yet."}</p><button class="btn sec" data-act="cinfo-look" data-key="${esc(k)}">${svg("search", 16)} Find its latest programs and events</button>`;
-  return `<div class="soft fcol" id="cinfo" style="gap:8px"><p class="kick" style="color:var(--ol800)">Latest programs, events and activities</p>${body}${st.msg && !busy ? `<p class="muted small" role="status">${esc(st.msg)}</p>` : ""}</div>`;
+  return `<div class="soft fcol" id="cinfo" style="gap:8px"><p class="kick" style="color:var(--ol800)">Latest programs, events and activities</p>${has ? `<p class="small" id="cinfo-by" style="margin:0"><b style="color:var(--ink)">AI-assisted summary by Entrusted, compiled from public sources.</b> It was prepared by Entrusted and does not imply the center’s approval. Confirm dates and details with the organizer.</p>` : ""}${body}${st.msg && !busy ? `<p class="muted small" role="status">${esc(st.msg)}</p>` : ""}</div>`;
 }
 
 /* ---------- a place's own page ---------- */
 function viewCenter(id) {
   if (!CENTERS) return `<p class="muted dots">Opening the directory</p>`;
   const c = centerById(id); if (!c) return `<p class="empty">This place isn’t in the directory anymore.</p><a class="btn sec" href="#search">Back to Search</a>`;
+  /* taken out by the Entrusted team at the center's request (views_rights.js): its page says only that, to everyone but an admin */
+  if (typeof rgGone === "function" && rgGone("c:" + c.id) && !rgAdmin()) return rgGoneNote();
   const pl = centerPlace(c), mine = cIsMine(pl), far = cFar(c), w = cWord();
   const meta = typeof cMeta === "function" ? cMeta(pl) : {};
   return `<section class="card fcol" id="c-head" style="gap:12px">${pl.id && typeof brandBanner === "function" ? brandBanner("c:" + pl.id) : ""}<div class="row" style="gap:12px;align-items:center">${typeof cLogo === "function" ? cLogo(pl) : ""}<div class="sp" style="min-width:0"><p class="kick">${esc([c.kind || "Religious center", meta.tr ? CF_TR[meta.tr] : "", far].filter(Boolean).join(" · "))}</p>
       <h2 class="serif" style="font-size:26px;line-height:1.2;font-weight:500;color:var(--ink);margin-top:4px">${esc(c.name)}</h2>
       ${c.alt ? `<p class="muted small" style="margin-top:2px">Also listed as ${esc(c.alt)}</p>` : ""}<p class="muted small" style="margin-top:2px">${esc([pl.address, c.cc && c.cc !== "US" ? c.cc : ""].filter(Boolean).join(", "))}</p>${meta.leader ? `<p class="muted small" id="c-leader" style="margin-top:2px">${esc(meta.leader)}</p>` : ""}</div></div>
+    ${pl.id && typeof listingBadge === "function" ? rgAdminGone("c:" + pl.id) + listingBadge("c:" + pl.id) : ""}
     <div class="chips">${placeChips(pl)}</div>
     ${typeof cxTop === "function" ? cxTop(pl) : ""}
     ${typeof cfActs === "function" ? cfActs(pl, mine) + cfTradBar(pl) : ""}
     ${centerInfoBox(mine ? { ...pl, info: S.profile.center.info } : pl, mine)}
     <button class="btn" data-act="center-ask" data-id="${esc(c.id)}">${svg("chat", 16)} Ask a question about it</button>
     ${mine ? `<p class="soft small" style="display:flex;align-items:center;gap:8px">${svg("check", 16, 2.2)} This is your primary ${esc(w)}. It is at the top of <a class="vref" href="#community">Community</a>.</p>` : `<button class="btn sec" data-act="center-mine" data-id="${esc(c.id)}">${svg("people", 16)} Make this my primary ${esc(w)}</button>`}
-    <p class="muted small">From the Entrusted directory of religious, community and charity centers. If something here is wrong, tell us with the feedback button on any page.</p></section>${typeof cxBody === "function" ? cxBody(pl, mine) : ""}`;
+    <p class="muted small" style="margin:0">From the Entrusted directory of religious, community and charity centers. Check the center’s own website for current details.</p>${pl.id && typeof listingLinks === "function" ? listingLinks("c:" + pl.id, c.name) : ""}</section>${typeof cxBody === "function" ? cxBody(pl, mine) : ""}`;
 }
 function wireCenters(r) {
   if (r.startsWith("center-")) { if (!CENTERS) loadCenters(); else { const c = centerById(r.slice(7)); if (c) cInfoGet(centerPlace(c), { mine: cIsMine(centerPlace(c)) }); } }
@@ -149,7 +152,7 @@ function giveCards(e, m) {
       ${p.donate ? "" : `<p class="small muted">No donation page is listed for it yet${p.website ? "; its website is the place to look" : ""}.</p>`}
       <div class="chips" style="margin-top:2px">${p.donate ? `<a class="chip gold" href="${esc(p.donate)}" target="_blank" rel="noopener">${svg("heart", 13)} Donate</a>` : ""}${p.website ? `<a class="chip" href="${esc(p.website)}" target="_blank" rel="noopener">Website</a>` : ""}${p.id ? `<a class="chip out" href="#center-${esc(p.id)}">Open its page</a>` : ""}</div></article>`).join("")}</div>` : ""}
     ${cs.length ? `<p class="kick" style="margin-top:14px">On LaunchGood${(m.terms || []).length ? " · " + esc(m.terms.join(", ")) : ""}</p><div class="fcol" style="gap:10px;margin-top:6px">${cs.map(lgCard).join("")}</div>` : ""}
-    ${team.length ? `<p class="kick" style="margin-top:14px">Campaigns we are supporting</p><div class="fcol" style="gap:10px;margin-top:6px">${team.map(lgCard).join("")}</div>` : ""}`;
+    ${team.length ? `<p class="kick" style="margin-top:14px">Campaigns we are supporting</p><p class="muted small" style="margin:2px 0 0">Selected by Entrusted. Inclusion does not imply a partnership with the organizer.</p><div class="fcol" style="gap:10px;margin-top:6px">${team.map(lgCard).join("")}</div>` : ""}`;
 }
 
 document.addEventListener("click", async ev => {

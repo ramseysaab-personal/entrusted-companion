@@ -153,8 +153,15 @@ const clip = t => { t = String(t || ""); const cut = t.length > MAXC; if (cut) t
 const WMAX = 90000; /* about 15,000 words: a talk of an hour and a half */
 const clipW = t => { t = String(t || ""); const cut = t.length > WMAX; if (cut) t = t.slice(0, WMAX).replace(/\s+\S*$/, ""); return { text: t, cut, words: t ? t.split(/\s+/).length : 0 }; };
 const capEnt = s => String(s || "").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&nbsp;/g, " ");
+/* Dec 26 2026 (night): OFF unless the secret YT_CAPTIONS is "1". Ramsey: "I'm concerned about legal issues with me embedding content and
+   scraping sites… I need to make sure I'm ok legally with this app." YouTube's terms allow its player and its documented APIs; they do
+   not allow reading its pages by a program without YouTube's written permission, and its own caption download is only for a video's
+   owner. This is the one place the app read a YouTube page itself, so it waits for his word (and a lawyer's). A member can still paste a
+   transcript they are allowed to share. */
+export const ytCaptionsOn = env => !!env && env.YT_CAPTIONS === "1";
 export async function ytTranscript(vid, env, local) {
   try {
+    if (!ytCaptionsOn(env)) return "";
     if (!/^[A-Za-z0-9_-]{11}$/.test(String(vid || ""))) return "";
     const page = await safeGet((env && env.YT_WATCH_URL || "https://www.youtube.com/watch") + "?v=" + vid + "&hl=en", { local, max: 4 * 1024 * 1024, timeout: 9000 }); if (page.status !== 200) return "";
     const m = page.body.toString("utf8").match(/"captionTracks":(\[.*?\])/); if (!m) return "";
@@ -239,7 +246,7 @@ export async function mountLectures({ app, admin, q, requireUser, env, ai, devAu
   app.get("/api/lectures/public", requireUser, async (req, res, next) => {
     try {
       const [pub, mine] = await Promise.all([q(`SELECT id, data, mod FROM app_lectures WHERE status = 'approved' ORDER BY decided_at DESC NULLS LAST LIMIT 300`), q(`SELECT id, status FROM app_lectures WHERE user_id = $1`, [req.user.id])]);
-      res.json({ lectures: pub.rows, mine: mine.rows, opened: await openedMap(), meta: await metaMap() });
+      res.json({ lectures: pub.rows, mine: mine.rows, opened: await openedMap(), meta: await metaMap(), caps: ytCaptionsOn(env) });
     } catch (e) { next(e); }
   });
   app.get("/api/lectures/meta", requireUser, async (req, res) => {

@@ -23,6 +23,28 @@ const hex = v => (/^#[0-9a-f]{6}$/i.test(String(v || "").trim()) ? String(v).tri
 export const profKey = v => (/^(c:[\w.:-]{1,60}|w:[A-Za-z0-9_-]{1,80})$/.test(String(v || "")) ? String(v) : "");
 export const isCenterKey = k => /^c:/.test(String(k || ""));
 
+/* ---- corrections, rights and removal requests (Dec 26 2026, night) ----
+   Ramsey: "I'm concerned about legal issues with me embedding content and scraping sites… I need to make sure I'm ok legally with this
+   app." Anyone can ask for a correction or a removal, with no account and without claiming a listing. A request changes nothing by
+   itself: an Entrusted admin reads it and acts. What it says is a stranger's text: it is stored and shown as data, never followed. */
+export const RIGHTS_KINDS = ["correction", "management", "optout", "copyright", "trademark", "privacy", "other"];
+export const RIGHTS_STATES = ["received", "triage", "awaiting_information", "under_review", "actioned", "declined", "closed"];
+/* what a removal names: a center (c:), a person, organization or channel (w:), or a talk or prayer entry (l:), by its stable ID, so a
+   rebuilt list cannot bring it back */
+export const goneKey = v => { const k = String(v || "").trim(); return /^(c:[\w.:-]{1,60}|w:[A-Za-z0-9_-]{1,80}|l:[\w.:-]{1,80})$/.test(k) ? k : ""; };
+export function cleanRights(b) {
+  b = b || {};
+  return { kind: RIGHTS_KINDS.includes(b.kind) ? b.kind : "other", key: goneKey(b.key), label: line(b.label, 160), url: line(b.url, 400), scope: line(b.scope, 300),
+    body: paras(b.body, 8, 1200), name: line(b.name, 120), email: line(b.email, 160).toLowerCase(), relation: line(b.relation, 200) };
+}
+export function rightsProblem(c) {
+  if (!c.key && !c.url && !c.label) return "Tell us which listing or resource this is about: its name or its link.";
+  if (c.body.length < 10) return "Tell us what should change, in a sentence or two.";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(c.email)) return "Add an email address where we can answer you.";
+  return "";
+}
+export const rightsRef = n => "ER-" + String(n).padStart(5, "0");
+
 /* What a manager may set on a profile, laid over what was there. An Entrusted admin may also approve the knowledge base's suggested
    picture (kbLogo, kbBanner) and lock the profile; a manager's change never touches those three. */
 export const SOCIAL = ["whatsapp", "facebook", "instagram", "youtube", "x", "tiktok", "telegram", "linkedin"];

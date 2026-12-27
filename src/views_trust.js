@@ -18,6 +18,7 @@ var APP_WORDS = {
   title: "Organize your life around God.",
   kicker: "A God-centered AI life companion",
   body: "Entrusted is an AI companion you can talk to and learn from about anything in your life. Like a righteous friend, it listens, answers your questions and guides you toward a faithful response. It is rooted in the Qur’an, with psychology and the great thinkers beside it, to help you grow closer to God.",
+  contact: "", /* an email for corrections and rights requests; set on /admin.html, shown on Sources, affiliations and rights */
   share: "Check out the Entrusted Companion app. It’s a God-centered AI life companion that helps you organize your life around God. Like a righteous friend, it listens, answers your questions about anything in your life, and guides you toward a faithful response. It is rooted in the Qur’an, with psychology and the great thinkers beside it. In one place you can talk and journal, study the Qur’an, pray, learn from talks by scholars and thinkers, and plan your day.\n\nCenter your heart on God. Shape your character. Strive from inner peace.",
 };
 var APP_WORDS_SET = {}; let appWordsAt = 0;
@@ -107,7 +108,8 @@ function viewLetter() {
 function aboutAppCard() {
   return `<section class="card fcol" style="gap:8px"><h2>About the App</h2>
     <a class="pcard" href="#letter" style="padding:6px 0"><span class="sp"><span class="pl">Why Entrusted Companion exists</span><span class="muted small">A letter from Ramsey Saab, author of <i>Entrusted</i></span></span>${svg("chev", 18)}</a>
-    <a class="pcard" href="#terms" style="padding:6px 0"><span class="sp"><span class="pl">Terms, privacy and care</span><span class="muted small">What the Companion is, and what it isn’t</span></span>${svg("chev", 18)}</a></section>`;
+    <a class="pcard" href="#terms" style="padding:6px 0"><span class="sp"><span class="pl">Terms, privacy and care</span><span class="muted small">What the Companion is, and what it isn’t</span></span>${svg("chev", 18)}</a>
+    <a class="pcard" id="about-sources" href="#sources-and-listings" style="padding:6px 0"><span class="sp"><span class="pl">Sources, affiliations and rights</span><span class="muted small">Who manages a listing, whose the talks are, and how to ask for a correction or a removal</span></span>${svg("chev", 18)}</a></section>`;
 }
 /* A quiet reminder under every conversation. */
 function chatNote() { return `<p class="note" style="margin-top:2px">A companion for reflection, not a scholar, therapist or doctor. Its answers can be mistaken. <a href="#terms">Terms and care</a></p>`; }

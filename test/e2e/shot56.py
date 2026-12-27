@@ -73,8 +73,8 @@ async def run(b, name, vp):
     check(name, "A a picture that will not load leaves the drawn tile, not a broken image", await J("(a=>!a.querySelector('img') && a.querySelector('.ttile').innerText.trim()==='Video')(document.querySelector('#l-list .tcard[data-lec=L002]'))"))
     cols = await J("new Set([...document.querySelectorAll('#l-list .tcard')].slice(0,6).map(a=>Math.round(a.getBoundingClientRect().left))).size")
     check(name, "A one picture across on a phone, more than one on a wide screen", cols == 1 if phone else cols >= 2, cols); await wide("the feed"); await shot("feed")
-    t = await J(V); lab = await J("[...document.querySelectorAll('#l-list .tmeta')].filter(m=>/Sunni|Shia|Shi‘a/i.test(m.innerText)).length")
-    check(name, "A nothing on the feed says lecture, and the app puts no tradition's label on a card (Dec 25: the sheet's own sentence may say where a talk is from)", not re.search(r"lecture", t, re.I) and lab == 0, [re.findall(r".{20}(?:lecture).{20}", t, re.I)[:2], lab])
+    t = await J(V); lab = await J("[...document.querySelectorAll('#l-list article .tmeta')].filter(m=>/Sunni|Shia|Shi‘a/i.test(m.innerText)).length")
+    check(name, "A nothing on the feed says lecture, and the app puts no tradition's label on a talk's card (Dec 26, night: the second Lives of Faith entry says “From a Shia perspective”, as he named it; Dec 25: the sheet's own sentence may say where a talk is from)", not re.search(r"lecture", t, re.I) and lab == 0, [re.findall(r".{20}(?:lecture).{20}", t, re.I)[:2], lab])
     await go("#lectures-other", 900); o = await J("""(a=>({img:!!a.querySelector('img'),tile:a.querySelector('.ttile').innerText.trim(),badge:a.querySelector('.tbadge').innerText.trim(),dur:(a.querySelector('.tdur')||{}).innerText}))(document.querySelector('#l-list .tcard[data-lec=L127]'))""")
     check(name, "A a page has a drawn tile with its site, its kind and its reading time", not o["img"] and o["tile"] == "consumer.ftc.gov" and o["badge"] == "Article" and "min read" in (o["dur"] or ""), o)
     # the plain list is one tap away, and it is remembered
@@ -97,7 +97,7 @@ async def run(b, name, vp):
     await pg.fill("#l-q", sub); await pg.press("#l-q", "Enter"); await pg.wait_for_timeout(1000); got = await J(cards)
     check(name, "B a subcategory typed in the search box finds its talks", set(want) <= set(got) and len(want) >= 5, [len(got), len(want)]); await pg.fill("#l-q", ""); await pg.press("#l-q", "Enter"); await pg.wait_for_timeout(800)
     await tap("#l-fbtn", 600); check(name, "B the chips wrap inside the Filter: none runs off the side", await J("[...document.querySelectorAll('#l-filter .chip')].every(c=>{const r=c.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})")); await wide("the filter")
-    await tap("#lf-src [data-k=sunni]", 800); got = await J(cards); want = [l["id"] for l in LEC if l["mod"] == "faith" and GRP.get(l.get("tr")) != "shia"]
+    await tap("#lf-src [data-k=h]", 800); got = await J(cards); want = [l["id"] for l in LEC if l["mod"] == "faith" and GRP.get(l.get("tr")) != "shia"]
     check(name, "B a source narrows the feed: Sunni leaves out the talks from Shia sources", set(got) >= set(want) and not any(GRP.get(BYID[i].get("tr")) == "shia" for i in got), [len(got), len(want)])
     await shot("sub"); await tap("#lf-done", 600); check(name, "B closed, the choice shows beside the Filter button, which counts it", "Sunni" in await J(Q("#l-bar")) and await J("document.querySelector('#l-fbtn').innerText.trim()") == "Filter · 1")
     await tap("#l-bar [data-act=tf-clear][data-k=src]", 700); check(name, "B and it comes off from there", len(await J(cards)) == NF)
@@ -128,7 +128,7 @@ async def run(b, name, vp):
     # ---- C2. who it is for: nothing is decided from a member's faith; the choice is theirs and is kept
     await go("#lectures", 800); await tap("#l-fbtn", 700)
     check(name, "C2 a Muslim member's lists open on everything; the Filter asks for no faith", not await J("!!document.querySelector('#lf-aud')") and len(await J(cards)) == NF)
-    check(name, "C2 where a talk's sources come from is a choice of three (since the evening of Dec 26)", await J("[...document.querySelectorAll('#lf-src [data-act=src-set]')].map(b=>b.dataset.k)") == ["", "sunni", "shia"])
+    check(name, "C2 where a talk's sources come from is a choice of three (since the evening of Dec 26)", await J("[...document.querySelectorAll('#lf-src [data-act=src-set]')].map(b=>b.dataset.k)") == ["g", "s", "h"])
     await tap("#l-fbtn", 500) if await J("!!document.querySelector('#l-filter')") else None
     c2, p2 = await page_for(other); await p2.goto(B + "/#lectures"); await p2.wait_for_timeout(4500); J2 = lambda js: p2.evaluate(js)
     check(name, "C2 a Christian member sees the same lists: nothing is decided from a faith", await J2(cards) == [l["id"] for l in LEC if l["mod"] == "faith"] and not await J2("!!document.querySelector('#l-audnote')")); await c2.close()

@@ -14,18 +14,15 @@
    - The front screens still lead with neither school; the welcome asks, it does not assume. */
 var DV = { sig: null, q: "", n: 6 };
 var dv = () => (S.profile && S.profile.dview) || {};
-var dvSrc = () => (dv().src === "sunni" || dv().src === "shia" ? dv().src : "");
+var dvSrc = () => srcNorm(dv().src); /* "" is every source; else letters among g, s, h (views_sources.js) */
 var dvOnly = () => !!dv().only;
-/* does an entry with this source mark stay under this choice? */
-var srcKeep = (tr, s) => !s || srcGroup(tr) !== (s === "sunni" ? "shia" : s === "shia" ? "sunni" : "-");
-var DV_SRC = [["", "All sources"], ["sunni", "Sunni only"], ["shia", "Shia only"]];
 /* who and where the member follows */
 function dvFollowIds() { return typeof folMine === "function" ? folMine().filter(f => f.state !== "unfollowed").map(f => f.id) : []; }
 var dvAny = () => dvFollowIds().length > 0 || (typeof cfAny === "function" && cfAny());
 /* is this talk (or prayer recording) from a speaker, a channel or a center the member follows? The primary center counts. */
 function dvFollowed(l) { if (!l) return false; const ids = dvFollowIds(); return (ids.length > 0 && typeof folCredits === "function" && folCredits(l).some(c => ids.includes(c[0]))) || (typeof cfFromFollowed === "function" && cfFromFollowed(l)); }
 /* a center under the source choice: one on record as the other school is left out; one with nothing on record stays */
-var dvCenterKeep = c => { const s = dvSrc(); return !s || !c || !c.tr || c.tr === s; };
+var dvCenterKeep = c => { const s = dvSrc(); return !s || !c || s.includes(srcCode(c.tr)); };
 function dvEventKeep(e) { const s = dvSrc(); if (!s || !e) return true;
   const id = String(e.center_key || "").replace(/^kb:/, ""), c = id && typeof centerById === "function" && typeof CENTERS !== "undefined" && CENTERS ? centerById(id) : null; if (c && !dvCenterKeep(c)) return false;
   const o = e.occ && typeof occGet === "function" && typeof CAL !== "undefined" && CAL ? occGet(e.occ) : null; return !o || srcKeep(o.tr, s); }
@@ -41,22 +38,21 @@ function dvSync() {
 /* the two choices, drawn the same way in the welcome and on the Profile */
 function dvChoices() {
   const s = dvSrc(), o = dvOnly();
-  return `<div class="fcol" style="gap:6px"><span class="fl">Sources</span><div class="chips" id="dv-src" role="group" aria-label="Sources">${DV_SRC.map(([k, l]) => `<button type="button" class="chip${s === k ? " gold" : ""}" data-act="dv-src" data-k="${k}" aria-pressed="${s === k}">${l}</button>`).join("")}</div>
-    <span class="muted small">Sunni only leaves out what comes from Shia sources, and Shia only leaves out what comes from Sunni sources. What both share stays, and so does everything that carries no such mark.</span></div>
+  return `<div class="fcol" style="gap:6px"><span class="fl">Sources</span>${srcSwitches(s, "dv-src", "dv-src", "Sources")}
+    <span class="muted small">${SRC_HELP} All three on is every source. Topics such as Karbala and mourning, succession after the Prophet and disputed history are listed under their own source once you turn a source off, or when you search for one by name.</span></div>
   <div class="fcol" style="gap:6px"><span class="fl">Show listings from</span><div class="chips" id="dv-only" role="group" aria-label="Show listings from"><button type="button" class="chip${o ? "" : " gold"}" data-act="dv-only" data-v="0" aria-pressed="${!o}">Everyone</button><button type="button" class="chip${o ? " gold" : ""}" data-act="dv-only" data-v="1" aria-pressed="${o}">Only those I follow</button></div>
     <span class="muted small">The centers, speakers and channels you follow. Everyone else is one tap away in each list’s filter.</span></div>`;
 }
 function dvCard() {
-  const nc = typeof cfIds === "function" ? cfIds().length : 0, np = dvFollowIds().length, sens = typeof srcSens === "function" && srcSens();
+  const nc = typeof cfIds === "function" ? cfIds().length : 0, np = dvFollowIds().length;
   return `<section class="card fcol" id="dview" style="gap:12px"><h2>My default view</h2>
     <p class="muted" style="margin:0">How Talks, Prayers, Practices, Events, Centers and Islamic occasions open for you. Any list can still be changed for a visit with its own filter.</p>
     ${dvChoices()}
-    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#centers-mine" style="text-decoration:none">${svg("people", 13)} Centers I follow · ${nc}</a><a class="mini" href="#following" style="text-decoration:none">${svg("heart", 13)} Speakers and channels I follow · ${np}</a></div>
-    <label class="row" id="dv-sens" style="align-items:flex-start;gap:10px"><input type="checkbox" data-act="src-sens"${sens ? " checked" : ""} style="margin-top:4px"><span class="sp"><span style="color:var(--ink);font-weight:500">Also list topics that call for my choice</span><span class="muted small" style="display:block">Karbala and mourning, succession after the Prophet, disputed history and the like. Off: they are listed only under their own source, or when you search for one by name.</span></span></label></section>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#centers-mine" style="text-decoration:none">${svg("people", 13)} Centers I follow · ${nc}</a><a class="mini" href="#following" style="text-decoration:none">${svg("heart", 13)} Speakers and channels I follow · ${np}</a></div></section>`;
 }
 /* the welcome: the two choices */
 function dvWelcome() {
-  return `<p class="muted">Entrusted gathers talks, prayers and practices from Sunni and Shia sources, and from many speakers and centers. Choose how the lists open for you. You can change this any time on your Profile, and any list with its own filter.</p>
+  return `<p class="muted">Entrusted gathers talks, prayers and practices from Sunni and Shia sources, and from many speakers and centers. Choose how the lists open for you: tap a source to turn it off. You can change this any time on your Profile, and any list with its own filter.</p>
   <div class="fcol" id="w-dview" style="gap:14px">${dvChoices()}</div>`;
 }
 /* the welcome: other centers to follow, once the primary is chosen */
@@ -84,7 +80,7 @@ function dvEmpty(what, act, attrs) { return `<div class="soft fcol" id="dv-empty
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='dv-']"); if (!b) return; const a = b.dataset.act, re = () => { if ($("#onb")) renderWelcome(); else render(); };
   ev.preventDefault();
-  if (a === "dv-src") { await Store.putProfile({ dview: { ...dv(), src: b.dataset.k || "" } }); re(); if (!$("#onb")) toast("Saved. Your lists open this way from now on."); }
+  if (a === "dv-src") { await Store.putProfile({ dview: { ...dv(), src: srcToggle(dvSrc(), b.dataset.k) } }); re(); if (!$("#onb")) toast("Saved. Your lists open this way from now on."); }
   else if (a === "dv-only") { await Store.putProfile({ dview: { ...dv(), only: +b.dataset.v ? 1 : 0 } }); re(); if (!$("#onb")) toast("Saved. Your lists open this way from now on."); }
   else if (a === "dv-cfol") { const c = typeof centerById === "function" ? centerById(b.dataset.id) : null; if (!c) return; const was = cfGet(c.id), p = typeof centerPlace === "function" ? centerPlace(c) : c;
     /* the same record the follow sheet writes, with its defaults: told of new events, name shown to the center's admins, no email */

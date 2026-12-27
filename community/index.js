@@ -54,7 +54,8 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
     const groups = (await q(`SELECT * FROM app_groups WHERE center_key = $1 AND ($2 OR NOT hidden) ORDER BY data->>'name'`, [key, can])).rows.map(groupOut);
     /* how many follow it: for its own admins only (a member is never shown a count) */
     const fol = can ? (await q(`SELECT count(*)::int AS n, count(*) FILTER (WHERE is_primary)::int AS p FROM app_center_follows WHERE center_key = $1`, [key])).rows[0] : null;
-    res.json({ key, can, page: page ? page.data : null, updated_at: page ? page.updated_at : null, groups, ...(fol ? { followers: fol.n, primary: fol.p } : {}) });
+    /* own: this member is one of the center's own admins. An Entrusted admin can edit any listing (can), but as Entrusted staff, never as the center. */
+    res.json({ key, can, own: keys.includes(key), page: page ? page.data : null, updated_at: page ? page.updated_at : null, groups, ...(fol ? { followers: fol.n, primary: fol.p } : {}) });
   }));
   /* what the centers say of themselves, for the finder: tradition, logo, who leads it. Only centers that stated one of them. */
   app.get("/api/community/meta", requireUser, wrap(async (req, res) => {
@@ -168,6 +169,9 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
     if (!gid) data.group_name = "";
     /* a member may say an event is at a center; only that center's admins (or an Entrusted admin) make it the center's own, published at once */
     const state = nextState(prev ? prev.state : "", { user: u, mine: keys, center_key: key, ask: b.ask });
+    /* who posted it, decided here and never by the page (Dec 26 2026, night): the center's own admin for their center is the organizer;
+       an Entrusted admin posts as Entrusted, even for a center; anyone else is a community member. A venue is not an organizer. */
+    data.by = prev && prev.data && prev.data.by ? prev.data.by : key && keys.includes(key) ? "organizer" : u.admin ? "team" : "member";
     const at = instant(data.start, data.tz);
     if (prev) await q(`UPDATE app_events SET center_key = $2, group_id = $3, data = $4, starts_at = $5, state = $6, updated_at = now() WHERE id = $1`, [prev.id, key, gid, JSON.stringify(data), at, state]);
     else {

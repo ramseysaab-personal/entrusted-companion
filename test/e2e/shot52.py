@@ -90,7 +90,7 @@ async def run(b, name, vp):
     t = await p2.evaluate(O); check(name, "3 step four is the location, and it now continues", "Where are you?" in t and "Canton Township" in t and await p2.evaluate("document.querySelector('#onb .row [data-act=w-next]').innerText.trim()") == "Continue", t[:200])
     check(name, "3 seven dots, the fourth lit (the welcome gained three steps on the evening of Dec 26)", await p2.evaluate("[document.querySelectorAll('#onb .dotsrow span').length,[...document.querySelectorAll('#onb .dotsrow span')].findIndex(s=>s.classList.contains('on'))]") == [7, 3])
     await p2.click("#onb .row [data-act=w-next]"); await p2.wait_for_timeout(900); t = await p2.evaluate(O)
-    check(name, "3 step five asks what the member sees first, and chooses nothing for them", "What you see first" in t and await p2.evaluate("document.querySelector('#onb #dv-src [aria-pressed=true]').innerText") == "All sources", t[:200])
+    check(name, "3 step five asks what the member sees first, and chooses nothing for them", "What you see first" in t and await p2.evaluate("document.querySelectorAll('#onb #dv-src [aria-pressed=true]').length") == 3, t[:200])
     await p2.click("#onb [data-act=w-next]"); await p2.wait_for_timeout(2500); t = await p2.evaluate(O)
     check(name, "3 step six asks for the primary mosque or religious center", "Your primary center" in t and "Near Canton Township" in t and "Continue and choose later" in t, t[:300])
     rows = await p2.evaluate("[...document.querySelectorAll('#onb [data-act=comm-kpick]')].map(b=>b.innerText.replace(/\\n+/g,' | '))"); check(name, "3 the places nearest the location are listed, as in Community", 1 <= len(rows) <= 5 and all("Canton" in r or " mi" in r for r in rows), str(rows)[:300])

@@ -40,6 +40,18 @@ for r in table("Faith Figures"):
     figs.append({"id": fid, "kind": ROLE(fid), "name": r["Display name"], "ar": r.get("Arabic", ""), "alias": [clean(a) for a in r.get("Search aliases", "").split(",") if a.strip()],
                  "roles": semi(r.get("Roles")), "order": (nums(r.get("Imam order")) or [0])[0], "pass": r.get("Study passage", ""), "purl": web(r.get("Study URL")),
                  "virtues": [n for n in nums(r.get("Virtue IDs")) if n in VN], "diseases": [d for d in re.findall(r"D\d\d", r.get("Disease IDs", "")) if d in DN], "q": r.get("Study question", "")})
+# Dec 26 2026 (night): people the Qur'an speaks of who are not in the sheet yet (Q..), Maryam moved beside them, and English names.
+# src/content/figures_extra.json is Claude's draft for Ramsey and Astra; a row that reaches the sheet under the same name wins.
+EXTRA = json.load(open(os.path.join(ROOT, "src/content/figures_extra.json"), encoding="utf-8"))
+for x in EXTRA["figs"]:
+    assert re.match(r"^Q\d\d$", x["id"]) and re.match(r"^\d+:\d+(-\d+)?$", x["pass"]), x
+    if any(f["name"].lower() == x["name"].lower() for f in figs): continue
+    ch, vs = x["pass"].split(":")
+    figs.append({"id": x["id"], "kind": "quran", "name": x["name"], "ar": x.get("ar", ""), "alias": x.get("alias", []), "roles": x.get("roles", []), "order": 0,
+                 "pass": x["pass"], "purl": f"https://quran.com/{ch}/{vs}", "virtues": [], "diseases": [], "q": ""})
+for f in figs:
+    if f["id"] in EXTRA["kind"]: f["kind"] = EXTRA["kind"][f["id"]]
+    if EXTRA["en"].get(f["id"]): f["en"] = EXTRA["en"][f["id"]]
 FID = {f["id"]: f for f in figs}; assert len(FID) == len(figs)
 n_st = 0
 for r in table("Figure Studies"):

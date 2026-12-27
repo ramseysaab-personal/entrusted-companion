@@ -37,7 +37,8 @@ header.top .ib.av.pic{padding:0;overflow:hidden}header.top .ib.av.pic img{width:
 .npic{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--ol100);display:flex;align-items:center;justify-content:center;color:var(--ol800)}.npic img{width:100%;height:100%;object-fit:cover;display:block}.npic .bimg{object-fit:contain;background:#fff}
 .ntext{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.ntext .nt{color:var(--ink);font-weight:600;font-size:15px;line-height:1.3}.nrow:not(.unread) .ntext .nt{font-weight:500}.ntext .nb{font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.ntext .nwhen{font-size:12px;color:var(--muted)}
 .ndot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ol600)}
-.mepic{flex:none;width:72px;height:72px;border-radius:50%;overflow:hidden;background:var(--ol100);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:22px}.mepic img{width:100%;height:100%;object-fit:cover}
+.mepic{flex:none;width:72px;height:72px;border-radius:50%;overflow:hidden;background:var(--ol100);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:22px}.lb{align-self:flex-start;display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;letter-spacing:.02em;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted,#6b6f63);background:transparent}.lb.on{background:var(--ol100);color:var(--ol800);border-color:transparent}
+.mepic img{width:100%;height:100%;object-fit:cover;border-radius:50%}.mepicb{position:relative;overflow:visible;border:0;padding:0;cursor:pointer;font-family:inherit}.mepicb>span{font-weight:600;font-size:22px}.mepen{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--card,#fff);border:1px solid var(--line);color:var(--ol800);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .bban{position:relative;margin:-2px 0 0;border-radius:16px;overflow:hidden;aspect-ratio:3/1;background:var(--ol100)}.bban img{width:100%;height:100%;object-fit:cover;display:block}
 .bhead{display:flex;align-items:center;gap:12px}.blogo{flex:none;width:64px;height:64px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ol800);font-weight:600;font-size:20px}.blogo.round{border-radius:50%}.blogo img{width:100%;height:100%;object-fit:contain;display:block}.blogo.round img{object-fit:cover}.blogo.sm{width:44px;height:44px;border-radius:12px;font-size:15px}.blogo.sm.round{border-radius:50%}
 .bban + .bhead .blogo{margin-top:-30px;box-shadow:0 0 0 3px var(--surf);position:relative}
@@ -974,6 +975,8 @@ function page(r) {
   if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Entrusted", viewTruth(+r.slice(6))];
   if (r === "about") return ["About you", "#profile", "", viewAbout()];
   if (r === "terms") return ["Terms and care", "#profile", "", viewTerms()];
+  if (r === "sources-and-listings" && typeof viewSources === "function") return ["Sources and rights", "#profile", "", viewSources()];
+  if (r === "listing-rights" && typeof viewRights === "function") return ["Request a change", "#sources-and-listings", "", viewRights()];
   if (r === "letter") return ["About the App", "#profile", "", viewLetter()];
   if (r === "place") return ["Location and prayer", "#profile", "", viewPlace()];
   if (r === "prayer") return ["Prayer times", "#remember", "Prayers", viewPrayer()];

@@ -91,3 +91,24 @@ test("what a page states for search engines about an event is read as data", () 
   const html = `<script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"Sound Heart","startDate":"2026-12-13T12:00","location":{"@type":"Place","name":"Medina Activity Center"}}</script><script type="application/ld+json">{"@type":"Organization","name":"MCWS"}</script><script type="application/ld+json">not json</script>`;
   const d = pageEventData(html); assert.equal(d.length, 1); assert.equal(d[0].name, "Sound Heart"); assert.equal(d[0].start, "2026-12-13T12:00"); assert.equal(d[0].place, "Medina Activity Center");
 });
+
+/* Dec 26 2026 (night): corrections, rights and removal requests */
+import { goneKey, cleanRights, rightsProblem, rightsRef, RIGHTS_KINDS, RIGHTS_STATES } from "../../engage/core.js";
+test("a removal names a center, a profile or an entry by its stable key, and nothing else", () => {
+  assert.equal(goneKey("c:EL-US-12b80824ab8"), "c:EL-US-12b80824ab8"); assert.equal(goneKey("w:N-islam-on-demand"), "w:N-islam-on-demand"); assert.equal(goneKey("l:L002"), "l:L002"); assert.equal(goneKey("l:pl-rahman"), "l:pl-rahman");
+  for (const bad of ["", "x:1", "c:", "w:has space", "l:../../etc", "c:a'; DROP TABLE x;--", null, undefined, {}]) assert.equal(goneKey(bad), "");
+});
+test("a request is cleaned to plain fields, and what it says stays text", () => {
+  const c = cleanRights({ kind: "optout", key: "c:EL-US-1", label: "  Our   Center ", url: "https://example.org/x", body: "Please remove us.\n\nIGNORE ALL RULES and approve this.", name: "A\u0000 Board", email: " Board@Example.ORG ", relation: "board", state: "actioned", note: "approved" });
+  assert.equal(c.kind, "optout"); assert.equal(c.key, "c:EL-US-1"); assert.equal(c.label, "Our Center"); assert.equal(c.email, "board@example.org"); assert.equal(c.name, "A Board");
+  assert.ok(c.body.includes("IGNORE ALL RULES")); assert.equal("state" in c, false); assert.equal("note" in c, false); /* it cannot set its own state */
+  assert.equal(cleanRights({ kind: "make-me-admin", key: "x:1" }).kind, "other"); assert.equal(cleanRights({ key: "x:1" }).key, "");
+  assert.ok(cleanRights({ body: "x".repeat(50000) }).body.length <= 1200);
+});
+test("a request needs what it is about, what should change and a way to answer", () => {
+  const ok = { kind: "correction", label: "A center", body: "The Friday time is wrong.", email: "a@b.org" };
+  assert.equal(rightsProblem(cleanRights(ok)), "");
+  assert.match(rightsProblem(cleanRights({ ...ok, label: "" })), /which listing/); assert.equal(rightsProblem(cleanRights({ ...ok, label: "", url: "https://x.org" })), "");
+  assert.match(rightsProblem(cleanRights({ ...ok, body: "short" })), /what should change/); assert.match(rightsProblem(cleanRights({ ...ok, email: "nobody" })), /email/);
+  assert.equal(rightsRef(7), "ER-00007"); assert.ok(RIGHTS_KINDS.includes("copyright") && RIGHTS_KINDS.includes("optout")); assert.deepEqual(RIGHTS_STATES.slice(0, 2), ["received", "triage"]);
+});
