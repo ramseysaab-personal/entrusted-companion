@@ -19,7 +19,7 @@
 var NTF = { list: null, at: 0, busy: 0, f: "", unread: 0, n: 30 };
 var NTF_TYPES = [["talk", "Talks and prayers", "lecture", "New talks and prayers from those you follow"], ["center", "Centers", "people", "New events and activities at centers you follow"],
   ["event", "My events", "days", "Events you said Going or Maybe to, and changes to them"], ["practice", "Practices", "leaf", "Practices you intend, on the days they come"],
-  ["occasion", "Islamic occasions", "days", "Occasions in the next days, under your calendar"], ["message", "Questions and answers", "chat", "Answers to your questions, and questions for a center or profile you manage"],
+  ["occasion", "Special occasions and holidays", "days", "Occasions in the next days, under your calendar"], ["message", "Questions and answers", "chat", "Answers to your questions, and questions for a center or profile you manage"],
   ["coach", "Coaching", "spark", "Where you left off"], ["review", "Requests", "flag", "Decisions on what you asked to publish or manage"], ["app", "Entrusted", "info", "Notes from the Entrusted team"]];
 var ntfType = k => NTF_TYPES.find(t => t[0] === k) || NTF_TYPES[NTF_TYPES.length - 1];
 function ntfState() { const s = (S.profile && S.profile.ntf) || {}; return { read: { ...(s.read || {}) }, del: { ...(s.del || {}) }, unread: { ...(s.unread || {}) }, off: { ...(s.off || {}) } }; }

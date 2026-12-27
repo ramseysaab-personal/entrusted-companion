@@ -175,7 +175,7 @@ function charitySection() {
    then the news and the search for other places. Charity is its own tab; "#community-give" still opens it. */
 function viewCommunity() {
   const r = route(), c = S.profile.center, tabs = typeof comSeg === "function" ? comSeg(r === "community-give" ? "charity" : r) : "";
-  if (r === "charity" || r === "community-give") return `${tabs}${charitySection()}`;
+  if (r === "charity" || r === "community-give") return `${tabs}<p class="kick segsub" id="seg-sub">Give to centers and causes, and serve in person</p>${charitySection()}`;
   /* Dec 25 2026 (late): "Add a find other religious center box at the very top… before you present the primary mosque"; "Move news and announcements… to the bottom"; a share of the mosque's page at the bottom too. */
   return `${tabs}<p class="kick segsub" id="seg-sub">Religious, community and charity centers</p>${typeof cfindBox === "function" ? cfindBox() : ""}${centerCard()}${c && c.name && !COMM.form && typeof cxBody === "function" ? cxBody(c, true) : ""}${typeof pinnedTop === "function" ? pinnedTop("community") : ""}${findSection()}${newsSection()}${c && c.id && !COMM.form ? `<div class="row" id="comm-share">${shareButton("center-" + c.id, "Share this " + cWord() + "’s page")}</div>` : ""}`;
 }

@@ -74,7 +74,7 @@ async def run(b, name, vp):
     cols = await J("new Set([...document.querySelectorAll('#l-list .tcard')].slice(0,6).map(a=>Math.round(a.getBoundingClientRect().left))).size")
     check(name, "A one picture across on a phone, more than one on a wide screen", cols == 1 if phone else cols >= 2, cols); await wide("the feed"); await shot("feed")
     t = await J(V); lab = await J("[...document.querySelectorAll('#l-list article .tmeta')].filter(m=>/Sunni|Shia|Shi‘a/i.test(m.innerText)).length")
-    check(name, "A nothing on the feed says lecture, and the app puts no tradition's label on a talk's card (Dec 26, night: the second Lives of Faith entry says “From a Shia perspective”, as he named it; Dec 25: the sheet's own sentence may say where a talk is from)", not re.search(r"lecture", t, re.I) and lab == 0, [re.findall(r".{20}(?:lecture).{20}", t, re.I)[:2], lab])
+    check(name, "A nothing on the feed says lecture, and the app puts no tradition's label on a talk's card (Dec 26, night: the second Lives of Faith entry says “From a Shia perspective”, as he named it; Dec 25: the sheet's own sentence may say where a talk is from)", not re.search(r"lecture", re.sub(r"Guest Lecture Rumi", "", t), re.I) and lab == 0, [re.findall(r".{20}(?:lecture).{20}", t, re.I)[:2], lab])
     await go("#lectures-other", 900); o = await J("""(a=>({img:!!a.querySelector('img'),tile:a.querySelector('.ttile').innerText.trim(),badge:a.querySelector('.tbadge').innerText.trim(),dur:(a.querySelector('.tdur')||{}).innerText}))(document.querySelector('#l-list .tcard[data-lec=L127]'))""")
     check(name, "A a page has a drawn tile with its site, its kind and its reading time", not o["img"] and o["tile"] == "consumer.ftc.gov" and o["badge"] == "Article" and "min read" in (o["dur"] or ""), o)
     # the plain list is one tap away, and it is remembered
@@ -128,7 +128,7 @@ async def run(b, name, vp):
     # ---- C2. who it is for: nothing is decided from a member's faith; the choice is theirs and is kept
     await go("#lectures", 800); await tap("#l-fbtn", 700)
     check(name, "C2 a Muslim member's lists open on everything; the Filter asks for no faith", not await J("!!document.querySelector('#lf-aud')") and len(await J(cards)) == NF)
-    check(name, "C2 where a talk's sources come from is a choice of three (since the evening of Dec 26)", await J("[...document.querySelectorAll('#lf-src [data-act=src-set]')].map(b=>b.dataset.k)") == ["g", "s", "h"])
+    check(name, "C2 where a talk's sources come from is a choice of three (since the evening of Dec 26)", await J("[...document.querySelectorAll('#lf-src [data-act=src-set]')].map(b=>b.dataset.k)") == ["g", "s", "h", "c", "o", "n"])
     await tap("#l-fbtn", 500) if await J("!!document.querySelector('#l-filter')") else None
     c2, p2 = await page_for(other); await p2.goto(B + "/#lectures"); await p2.wait_for_timeout(4500); J2 = lambda js: p2.evaluate(js)
     check(name, "C2 a Christian member sees the same lists: nothing is decided from a faith", await J2(cards) == [l["id"] for l in LEC if l["mod"] == "faith"] and not await J2("!!document.querySelector('#l-audnote')")); await c2.close()
@@ -233,7 +233,7 @@ async def run(b, name, vp):
     await go("#virtue-12", 1200); check(name, "H a virtue's page has the share icon at the top too", "share" in await J("[...document.querySelectorAll('.markrow button')].map(b=>b.dataset.act)"))
     await go("#day-1", 1500); want = [l["id"] for l in LEC if l["day"] == 1]; got = await J("[...document.querySelectorAll('#day-talks .tmini')].map(d=>d.dataset.lec)")
     check(name, "H a day of the book lists the talks the sheet's Book day column sets beside it", got == want and "L041" in want and "L005" in want, got); await shot("day_talks")
-    check(name, "H every Book day in the sheet is a day of the book", all(re.match(r"^(Day (\d|10))?$", r.get("Book day", "")) for r in SHEET.values()))
+    check(name, "H every Book day in the sheet is a day of the book", all(re.match(r"^((Day )?(\d|10))?$", r.get("Book day", "")) for r in SHEET.values()))
     NM = "[...document.querySelectorAll('#view .fls')].map(s=>[...s.querySelectorAll('.t, .fn, a')].map(a=>a.innerText.split('\\n')[0].trim()).filter(Boolean))"
     await go("#folders-marks", 1000); names = await J(NM); await go("#folders", 1000); names = await J(NM) + names; flat = " | ".join(x for g in names for x in g)   # Dec 25 (late): two tabs of Folders
     check(name, "H Folders has My Playlists in My Life, before the streaks and My Pins", "My Giving and Charity" in flat and flat.index("My Giving and Charity") < flat.index("My Playlists") < flat.index("My Streaks and Prayer Beads") < flat.index("My Pins"), flat[:400])

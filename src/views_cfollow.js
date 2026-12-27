@@ -14,7 +14,7 @@
    admins see of one member is that member's choice: their name only with `named`, their address only with `email`. A member is never shown
    how many follow a center; its admins are. */
 /* the finder's three switches: the member's default view until one is tapped (CF.tr null), then this visit's own choice */
-var cfTr = () => (CF.tr == null ? (typeof dvSrc === "function" ? dvSrc() : "") : srcNorm(CF.tr));
+var cfTr = () => srcNorm(CF.tr == null ? (typeof dvSrc === "function" ? dvSrc() : "") : CF.tr, "gsh"); /* a center answers to three: nothing on record, Sunni, Shia */
 var CF = { q: "", tr: null, n: 20, zips: null, zbusy: 0, prof: null, meta: null, mbusy: 0, ann: "", sheet: null, stats: {}, visited: {}, viewed: {}, mine: 0 };
 var CF_TR = { sunni: "Sunni", shia: "Shia", other: "Other" };
 /* Dec 26 2026: "Mosques narrows it too much… Someone may want to make a charity non religious center as the primary, like Zaman
@@ -170,7 +170,7 @@ function viewCenters() {
   const r = cfResults(), tr = cfTr(), tabs = typeof comSeg === "function" ? comSeg("community") : "";
   const box = `<section class="card fcol" id="cs-box" style="gap:10px"><p class="kick">Find a religious, community or charity center</p><p class="muted small" id="cs-indep" style="margin:-4px 0 0">Independent directory. Inclusion does not imply affiliation with or endorsement of Entrusted. ${typeof rgHow !== "undefined" ? rgHow : ""}</p>
     <form class="qsearch" id="cs-form" onsubmit="return false"><input id="cs-q" class="search" type="search" placeholder="Name, leader, city or zip code" aria-label="Find by name, leader, city or zip code" value="${esc(CF.q)}" autocomplete="off" enterkeyhint="search"><button class="btn" type="button" data-act="cs-go">Search</button></form>
-    <div class="chips" id="cs-tr" role="group" aria-label="Tradition on record">${(t => SRC_CHIPS.map(([k, l]) => `<button class="chip${t.includes(k) ? " gold" : " out"}" data-act="cs-tr" data-v="${k}" aria-pressed="${t.includes(k)}">${t.includes(k) ? "✓ " : ""}${k === "g" ? "None on record" : l}</button>`).join(""))(cfTr() || "gsh")}${cfAny() ? `<button class="chip${CF.mine ? " gold" : " out"}" data-act="cs-mine" aria-pressed="${!!CF.mine}">Centers I follow</button>` : ""}${CF.q || CF.tr || CF.mine || CF.kind ? `<button class="chip out" data-act="cs-clear">Clear</button>` : ""}</div>
+    <div class="chips" id="cs-tr" role="group" aria-label="Tradition on record">${(t => SRC_CHIPS.slice(0, 3).map(([k, l]) => `<button class="chip${t.includes(k) ? " gold" : " out"}" data-act="cs-tr" data-v="${k}" aria-pressed="${t.includes(k)}">${t.includes(k) ? "✓ " : ""}${k === "g" ? "None on record" : l}</button>`).join(""))(cfTr() || "gsh")}${cfAny() ? `<button class="chip${CF.mine ? " gold" : " out"}" data-act="cs-mine" aria-pressed="${!!CF.mine}">Centers I follow</button>` : ""}${CF.q || CF.tr || CF.mine || CF.kind ? `<button class="chip out" data-act="cs-clear">Clear</button>` : ""}</div>
     <div class="chips" id="cs-kind" role="group" aria-label="Kind of center">${CF_KINDS.map(([k, l]) => `<button class="chip${(CF.kind || "") === k ? " gold" : " out"}" data-act="cs-kind" data-v="${k}" aria-pressed="${(CF.kind || "") === k}">${l}</button>`).join("")}</div>
     ${CF.tr == null && dvSrc() ? `<p class="muted small" id="cs-dv" style="margin:0">Opened on your default view. Tap a switch above to change it for this visit.</p>` : ""}
     ${tr && !r.wait ? `<p class="muted small" id="cs-trnote" style="margin:0">${r.stated} of ${CENTERS.length.toLocaleString()} centers have a tradition on record so far. A center is listed as Sunni or Shia only when it, or the Entrusted team, has said so; the rest have none on record.</p>` : ""}</section>`;
@@ -260,7 +260,7 @@ document.addEventListener("click", async ev => {
   else if (a === "cfind-near") { CF.q = ""; CF.mine = 0; CF.n = 20; }
   else if (a === "cfind-mine") { CF.q = ""; CF.mine = 1; CF.n = 20; }
   else if (a === "cs-go") { const i = $("#cs-q"); CF.q = i ? i.value : ""; CF.n = 20; CF.mine = 0; render(); }
-  else if (a === "cs-tr") { const i = $("#cs-q"); if (i) CF.q = i.value; CF.tr = srcToggle(cfTr(), b.dataset.v); CF.n = 20; render(); }
+  else if (a === "cs-tr") { const i = $("#cs-q"); if (i) CF.q = i.value; CF.tr = srcToggle(cfTr(), b.dataset.v, "gsh"); CF.n = 20; render(); }
   else if (a === "cs-mine") { CF.mine = CF.mine ? 0 : 1; CF.n = 20; render(); }
   else if (a === "cs-clear") { CF.q = ""; CF.tr = null; CF.mine = 0; CF.kind = ""; CF.n = 20; render(); }
   else if (a === "cs-kind") { const i = $("#cs-q"); if (i) CF.q = i.value; CF.kind = b.dataset.v || ""; CF.n = 20; render(); }

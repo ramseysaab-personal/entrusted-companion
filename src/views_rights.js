@@ -38,7 +38,7 @@ var rgAdminGone = key => (rgAdmin() && rgGone(key) ? `<p class="soft small" id="
 var talksIndependent = () => `<p class="muted small" id="l-indep" style="margin:0 4px">Speakers and publishers are independent of Entrusted unless a relationship is explicitly stated. ${rgHow}</p>`;
 function talkIndependent(l) {
   if (!l) return ""; if (l.mine) return `<p class="muted small" id="l-indep" style="margin:0">Added by you. This does not imply the source’s affiliation with Entrusted.</p>`;
-  return `<p class="muted small" id="l-indep" style="margin:0">${l.member ? "Added by a member and reviewed for listing by Entrusted." : "Independently selected by Entrusted."} Inclusion does not imply the speaker’s or publisher’s endorsement of Entrusted.</p>`;
+  return `<p class="muted small" id="l-indep" style="margin:0">${l.member ? "Added by a member and reviewed for listing by Entrusted." : "Independently selected by Entrusted."} Inclusion does not imply the speaker’s or publisher’s endorsement of Entrusted.${l.rv ? ` <span id="l-rv">It is listed for study; the Entrusted team has not yet watched it through.</span>` : ""}</p>`;
 }
 var entrustedReading = id => `<p class="muted small" id="${id || "l-ours"}" style="margin:0">Entrusted’s interpretation. These connections do not imply the speaker’s approval or endorsement.</p>`;
 

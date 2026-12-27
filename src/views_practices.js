@@ -18,10 +18,15 @@ var prxFromMine = p => { const c = typeof myCenter === "function" ? myCenter() :
 var prxFromFollowed = p => prxFromMine(p) || (typeof cfFromFollowed === "function" && cfFromFollowed(p));
 /* Dec 26 2026 (evening): "In the practices module in the top, highlight an Islamic occasion coming up… a good link to show learning there." */
 function prxOccCard() {
-  if (!CAL || typeof occList !== "function" || !calCovered(isoDay())) return ""; const today = isoDay(), all = occList({}).filter(o => o.x && !occRecurs(o.e) && o.x[3] >= today);
-  const up = all.find(o => o.x[2] >= today), now = all.find(o => o.x[2] < today), nx = up || now; if (!nx) return ""; /* what comes next leads; a season already under way is named under it */
-  const n = CAL.rules.filter(r => nx.e.rules.includes(r.id) && prxShown(prxFromRule(r), { src: PRX.src })).length;
-  return `<section class="card fcol" id="prx-occ-next" style="gap:8px"><p class="kick">${up ? (up.x[2] === today ? "An Islamic occasion today" : "The next Islamic occasion") : "An Islamic occasion now"}</p>${occRow(nx.e, nx.x)}${up && now ? `<p class="kick" style="margin-top:4px">Now</p>${occRow(now.e, now.x)}` : ""}<p class="muted small" style="margin:0">${n ? `${n} ${n === 1 ? "practice is" : "practices are"} tied to ${up && now ? "the next one" : "it"}. ` : ""}Open an occasion to learn what it marks and how people keep it. <a class="vref" href="#occasions">All occasions</a></p></section>`;
+  if (!CAL || typeof occList !== "function" || !calCovered(isoDay())) return ""; const today = isoDay(), every = occList({}), all = every.filter(o => o.x && !occRecurs(o.e) && o.x[3] >= today);
+  const up = all.find(o => o.x[2] >= today), now = all.find(o => o.x[2] < today); if (!up && !now) return ""; /* what comes next leads; a season already under way is named under it */
+  const cnt = o => CAL.rules.filter(r => o.e.rules.includes(r.id) && prxShown(prxFromRule(r), { src: PRX.src })).length;
+  const days = o => Math.round((Date.parse(o.x[2]) - Date.parse(today)) / 864e5);
+  /* Dec 27 2026: "make it more clear on how these occasions relate to the practices. All occasion link… can be a little more expressive." */
+  const one = (o, head) => { const n = cnt(o); return `<div class="fcol prxocc" data-occ="${esc(o.e.id)}" style="gap:6px"><p class="kick" style="color:var(--ol800);margin:0">${head}</p>${occRow(o.e, o.x)}${n ? `<a class="vref wrapok" href="#occasion-${esc(o.e.id)}" data-n="${n}" style="font-size:14px;line-height:1.4">${n} ${n === 1 ? "practice is" : "practices are"} kept for it. Open it to see ${n === 1 ? "it" : "them"}, and choose what you intend.</a>` : `<span class="muted small">Open it to learn what it marks and how people keep it.</span>`}</div>`; };
+  return `<section class="card fcol" id="prx-occ-next" style="gap:12px"><p class="kick">Practices follow the seasons</p><p class="muted small" id="prx-occ-why" style="margin:-4px 0 0">Many practices belong to a time: a month, a night, a day. An occasion’s page says what it marks and lists the practices people keep for it. Nothing here is an obligation the app sets.</p>
+    ${up ? one(up, up.x[2] === today ? "Today" : `Next · in ${days(up)} ${days(up) === 1 ? "day" : "days"}`) : ""}${now ? one(now, "Under way now") : ""}
+    <a class="btn sec" id="prx-occ-all" href="#occasions" style="white-space:normal;text-align:left;line-height:1.3;height:auto;padding:12px 16px;font-size:15px"><span style="flex:none;display:inline-flex">${svg("days", 18)}</span><span>See all ${every.length} special occasions and holidays, and the practices each one carries</span></a></section>`;
 }
 var PRX_CATS = [["prayer", "Prayer"], ["dhikr", "Remembrance"], ["dua", "Supplication"], ["quran", "Qur’an"], ["fast", "Fasting"], ["give", "Charity and service"], ["visit", "Visitation"], ["study", "Study and reflection"], ["body", "Health and body"], ["life", "Work, family and daily life"], ["other", "Other"]];
 var prxCat = k => (PRX_CATS.find(c => c[0] === k) || ["", "Practice"])[1];
@@ -62,9 +67,11 @@ function prxRow(p) { const on = prxIntended(p.id), nx = p.rule ? prxNextText(p) 
 function viewPractices() {
   if (!CAL) calLoad(); if (!PRX.pub) prxLoad(); const h = fold(PRX.q || "").trim(), f = { src: PRX.src, ask: 0 };
   const all = prxAll().filter(p => prxShown(p, h && typeof srcAsked === "function" && srcAsked({ title: p.name, alias: [] }, PRX.q) ? { ...f, ask: 1 } : f)), cats = PRX_CATS, myC = typeof myCenter === "function" ? myCenter() : null, fol = (typeof dvAny === "function" && dvAny()) || PRX.from === 2; /* every category shows, with or without entries */
-  let hits = all.filter(p => (!PRX.cat || p.cat === PRX.cat) && srcKeep(p.tr, PRX.src) && (!PRX.from || (PRX.from === 2 ? prxFromFollowed(p) : prxFromMine(p))) && (!h || fold([p.name, p.desc, p.aim, p.what, p.src, prxCat(p.cat)].join(" ")).includes(h)));
-  if (PRX.sort === "next") hits = hits.map(p => ({ p, x: p.rule ? prxNext(p) : null })).sort((a, b) => (a.x ? a.x.day : a.p.rule ? "9" : "0") < (b.x ? b.x.day : b.p.rule ? "9" : "0") ? -1 : 1).map(o => o.p);
-  const mineI = all.filter(p => prxIntended(p.id)), hid = srcAdmin() || !CAL ? 0 : CAL.rules.filter(r => r.vis === "opt_in" && srcKeep(r.tr, f.src) && !prxShown(prxFromRule(r), f)).length;
+  let hits = all.filter(p => (!PRX.cat || p.cat === PRX.cat) && srcKeep(srcOf(p), PRX.src) && (!PRX.from || (PRX.from === 2 ? prxFromFollowed(p) : prxFromMine(p))) && (!h || fold([p.name, p.desc, p.aim, p.what, p.src, prxCat(p.cat)].join(" ")).includes(h)));
+  if (PRX.sort === "next") { /* by the day a practice comes: one whose night opens the evening before counts from that evening (Dec 27 2026: it was ordered by the day after) */
+    const key = o => { if (!o.x) return o.p.rule ? "9" : "0"; if (!o.x.eve) return o.x.day; const d = isoDate(o.x.day); d.setDate(d.getDate() - 1); return isoDay(d); };
+    hits = hits.map(p => ({ p, x: p.rule ? prxNext(p) : null })).map(o => ({ ...o, k: key(o) })).sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : 0)).map(o => o.p); }
+  const mineI = all.filter(p => prxIntended(p.id)), hid = srcAdmin() || !CAL ? 0 : CAL.rules.filter(r => r.vis === "opt_in" && srcKeep(srcOf(r), f.src) && !prxShown(prxFromRule(r), f)).length;
   return `${PR_SEG("practices")}
   ${prxOccCard()}
   ${mineI.length ? `<section class="card fcol" id="prx-mine" style="gap:8px"><p class="kick">My intended practices · ${mineI.length}</p>${mineI.slice(0, 5).map(prxRow).join("")}${mineI.length > 5 ? `<a class="vref small" href="#prayers-my">See all ${mineI.length} in My Prayers</a>` : ""}</section>` : ""}
@@ -77,7 +84,7 @@ function viewPractices() {
   <section class="card fcol" id="prx-list" style="gap:8px"><p class="kick">${hits.length} ${hits.length === 1 ? "practice" : "practices"}</p>
     <p class="muted small" style="margin:-2px 0 2px">Ways people return to God, each with where it comes from. Open one to read about it; tap “I intend this” and it is kept with your prayers. Nothing here is an obligation the app sets, and it promises no reward.</p>
     ${hits.slice(0, PRX.n).map(prxRow).join("") || (PRX.from === 2 && !h && typeof dvEmpty === "function" ? dvEmpty("practices", "prx-from", ` data-v="2"`) : PRX.from ? `<p class="muted small">No practice has been added from there yet. A center’s members add one with “Add a practice” and “I do this with my center”.</p>` : `<p class="muted small">${PRX.cat && !h ? "Nothing of that kind is listed yet. Add your own with “Add a practice”." : "Nothing matches that."}</p>`)}${hits.length > PRX.n ? `<button class="btn sec" data-act="prx-more">Show 20 more</button>` : ""}
-    ${hid ? `<p class="muted small" id="prx-sens">${hid} more on topics such as Karbala and mourning: listed once you turn a source off above, or by name in the search box.</p>` : ""}</section>
+    ${hid ? `<p class="muted small" id="prx-sens">${hid} more on topics such as Karbala and mourning: listed once you keep one school above and switch the other off, or by name in the search box.</p>` : ""}</section>
   ${typeof calAuthLine === "function" && CAL ? calAuthLine() : ""}`;
 }
 function viewPractice(id) {
@@ -122,7 +129,7 @@ function viewPracticeForm(id) {
     ${f.k === "times" ? `<div class="fcol" style="gap:4px"><label class="fl" for="pf-n">How many times a week</label><input id="pf-n" class="fi" type="number" min="1" max="7" value="${+f.n || 3}" style="max-width:120px"></div>` : ""}
     <p class="muted small" style="margin:0">It is named in your daily summary on its days, if you have the summary on. Nothing is counted against you.</p></section>
   <section class="card fcol" style="gap:12px"><p class="kick">Where it comes from · optional</p>${ta("pf-src", "Where the Qur’an or a teaching speaks of it", F.src, "In your own words, or the source you learned it from")}${inp("pf-q", "A verse (surah:verse)", F.q, "94:7")}${inp("pf-url", "A link", F.url, "https://")}
-    ${occs.length ? `<div class="fcol" style="gap:4px"><label class="fl" for="pf-occ">An Islamic occasion it belongs to</label><select id="pf-occ" class="fi"><option value="">None</option>${occs.map(o => `<option value="${esc(o.e.id)}"${F.occ === o.e.id ? " selected" : ""}>${esc(o.e.t)}</option>`).join("")}</select></div>` : ""}
+    ${occs.length ? `<div class="fcol" style="gap:4px"><label class="fl" for="pf-occ">A special occasion or holiday it belongs to</label><select id="pf-occ" class="fi"><option value="">None</option>${occs.map(o => `<option value="${esc(o.e.id)}"${F.occ === o.e.id ? " selected" : ""}>${esc(o.e.t)}</option>`).join("")}</select></div>` : ""}
     ${typeof myCenter === "function" && myCenter() ? `<label class="row" style="align-items:center;gap:10px"><input type="checkbox" id="pf-center"${F.center ? " checked" : ""}><span>I do this with my ${esc(cWord())}: ${esc(myCenter().name)}</span></label>` : ""}</section>
   <section class="card fcol" style="gap:10px">${PRX.msg ? `<p class="small" role="alert" style="color:#8a2b1f;margin:0">${esc(PRX.msg)}</p>` : ""}<div class="row" style="gap:8px"><a class="btn sec sp" href="${id ? "#practice-" + esc(id) : "#practices"}">Cancel</a><button class="btn sp" type="button" data-act="pf-save">Save my practice</button></div></section></form>`;
 }
@@ -164,5 +171,5 @@ function calSearchRows(q, one) {
   const evs = (typeof EVS !== "undefined" && EVS.list ? EVS.list : []).filter(e => evUpcoming(e) && has([e.name, e.speakers, e.center_name, e.group_name, (e.cats || []).join(" "), e.place && e.place.name, e.place && e.place.city].join(" ")));
   const prx = (CAL || PRX.pub ? prxAll() : []).filter(p => has([p.name, prxCat(p.cat)].join(" ")) && prxShown(p, { ask: ask(p.name) ? 1 : 0 }));
   const sec = (id, title, rows, more) => rows.length ? `<section id="${id}" class="fcol" style="gap:8px"><h2 class="kick" style="color:var(--muted)">${title} · ${rows.length}</h2>${rows.slice(0, n).join("")}${!one && rows.length > n ? `<button class="chip" style="align-self:flex-start" data-act="s-filter" data-f="events">Show all ${rows.length}</button>` : ""}</section>` : "";
-  return sec("s-events", "Events", evs.map(e => evRow(e)), "#events") + sec("s-occ", "Islamic occasions", occ.map(e => occRow(e)), "#occasions") + sec("s-prx", "Practices", prx.map(prxRow), "#practices");
+  return sec("s-events", "Events", evs.map(e => evRow(e)), "#events") + sec("s-occ", "Special occasions and holidays", occ.map(e => occRow(e)), "#occasions") + sec("s-prx", "Practices", prx.map(prxRow), "#practices");
 }

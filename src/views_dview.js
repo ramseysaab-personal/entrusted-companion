@@ -14,7 +14,7 @@
    - The front screens still lead with neither school; the welcome asks, it does not assume. */
 var DV = { sig: null, q: "", n: 6 };
 var dv = () => (S.profile && S.profile.dview) || {};
-var dvSrc = () => srcNorm(dv().src); /* "" is every source; else letters among g, s, h (views_sources.js) */
+var dvSrc = () => { const d = dv(); return d.sv === 2 ? srcNorm(d.src) : srcUp(d.src); }; /* "" is every source; else letters among g, s, h, c, o, n (views_sources.js). sv 2 marks a choice made with the six switches; an older one is read as it was meant */
 var dvOnly = () => !!dv().only;
 /* who and where the member follows */
 function dvFollowIds() { return typeof folMine === "function" ? folMine().filter(f => f.state !== "unfollowed").map(f => f.id) : []; }
@@ -22,10 +22,10 @@ var dvAny = () => dvFollowIds().length > 0 || (typeof cfAny === "function" && cf
 /* is this talk (or prayer recording) from a speaker, a channel or a center the member follows? The primary center counts. */
 function dvFollowed(l) { if (!l) return false; const ids = dvFollowIds(); return (ids.length > 0 && typeof folCredits === "function" && folCredits(l).some(c => ids.includes(c[0]))) || (typeof cfFromFollowed === "function" && cfFromFollowed(l)); }
 /* a center under the source choice: one on record as the other school is left out; one with nothing on record stays */
-var dvCenterKeep = c => { const s = dvSrc(); return !s || !c || s.includes(srcCode(c.tr)); };
+var dvCenterKeep = c => { const s = srcNorm(dvSrc(), "gsh"); return !s || !c || s.includes(srcCode(c.tr)); }; /* a center answers only to the three Muslim switches */
 function dvEventKeep(e) { const s = dvSrc(); if (!s || !e) return true;
   const id = String(e.center_key || "").replace(/^kb:/, ""), c = id && typeof centerById === "function" && typeof CENTERS !== "undefined" && CENTERS ? centerById(id) : null; if (c && !dvCenterKeep(c)) return false;
-  const o = e.occ && typeof occGet === "function" && typeof CAL !== "undefined" && CAL ? occGet(e.occ) : null; return !o || srcKeep(o.tr, s); }
+  const o = e.occ && typeof occGet === "function" && typeof CAL !== "undefined" && CAL ? occGet(e.occ) : null; return !o || srcKeep(srcOf(o), s); }
 /* every list starts again from the default when it changes (and once, when the profile arrives) */
 function dvSync() {
   if (!S.loaded) return; const sig = dvSrc() + "|" + (dvOnly() ? 1 : 0); if (DV.sig === sig) return; DV.sig = sig;
@@ -39,20 +39,20 @@ function dvSync() {
 function dvChoices() {
   const s = dvSrc(), o = dvOnly();
   return `<div class="fcol" style="gap:6px"><span class="fl">Sources</span>${srcSwitches(s, "dv-src", "dv-src", "Sources")}
-    <span class="muted small">${SRC_HELP} All three on is every source. Topics such as Karbala and mourning, succession after the Prophet and disputed history are listed under their own source once you turn a source off, or when you search for one by name.</span></div>
+    <span class="muted small">${SRC_HELP} All six on is every source. Your Companion follows the same choice in its replies. Topics such as Karbala and mourning, succession after the Prophet and disputed history are listed under their own school once you keep that school and switch the other off, or when you search for one by name.</span></div>
   <div class="fcol" style="gap:6px"><span class="fl">Show listings from</span><div class="chips" id="dv-only" role="group" aria-label="Show listings from"><button type="button" class="chip${o ? "" : " gold"}" data-act="dv-only" data-v="0" aria-pressed="${!o}">Everyone</button><button type="button" class="chip${o ? " gold" : ""}" data-act="dv-only" data-v="1" aria-pressed="${o}">Only those I follow</button></div>
     <span class="muted small">The centers, speakers and channels you follow. Everyone else is one tap away in each list’s filter.</span></div>`;
 }
 function dvCard() {
   const nc = typeof cfIds === "function" ? cfIds().length : 0, np = dvFollowIds().length;
   return `<section class="card fcol" id="dview" style="gap:12px"><h2>My default view</h2>
-    <p class="muted" style="margin:0">How Talks, Prayers, Practices, Events, Centers and Islamic occasions open for you. Any list can still be changed for a visit with its own filter.</p>
+    <p class="muted" style="margin:0">How Talks, Prayers, Practices, Events, Centers and special occasions open for you, and what your Companion draws on when it answers. Any list can still be changed for a visit with its own filter.</p>
     ${dvChoices()}
     <div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#centers-mine" style="text-decoration:none">${svg("people", 13)} Centers I follow · ${nc}</a><a class="mini" href="#following" style="text-decoration:none">${svg("heart", 13)} Speakers and channels I follow · ${np}</a></div></section>`;
 }
 /* the welcome: the two choices */
 function dvWelcome() {
-  return `<p class="muted">Entrusted gathers talks, prayers and practices from Sunni and Shia sources, and from many speakers and centers. Choose how the lists open for you: tap a source to turn it off. You can change this any time on your Profile, and any list with its own filter.</p>
+  return `<p class="muted">Entrusted gathers talks, prayers and practices from Sunni and Shia sources, from Christian and other faiths’ teachers, and from psychology and the great thinkers, with the Qur’an at the center. Choose how the lists open for you: tap a source to turn it off. Your Companion follows the same choice. You can change this any time on your Profile, and any list with its own filter.</p>
   <div class="fcol" id="w-dview" style="gap:14px">${dvChoices()}</div>`;
 }
 /* the welcome: other centers to follow, once the primary is chosen */
@@ -68,7 +68,7 @@ function dvPeople() {
   if (typeof folLoad === "function" && typeof FOL !== "undefined" && !FOL) { folLoad().then(() => { if ($("#onb")) renderWelcome(); }); return `<p class="muted dots">Opening</p>`; }
   if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") { const p = lecLoad(); if (p && p.then) p.then(() => { if ($("#onb")) renderWelcome(); }); }
   const s = dvSrc(), cnt = {}, ok = {}, byId = {}; if (typeof LEC !== "undefined" && LEC) for (const l of LEC.list) byId[l.id] = l;
-  for (const [lid, cr] of Object.entries((FOL && FOL.credits) || {})) { const l = byId[lid]; for (const c of cr) { cnt[c[0]] = (cnt[c[0]] || 0) + 1; if (!l || (srcKeep(l.tr, s) && (!l.acc || l.acc === "standard"))) ok[c[0]] = 1; } }
+  for (const [lid, cr] of Object.entries((FOL && FOL.credits) || {})) { const l = byId[lid]; for (const c of cr) { cnt[c[0]] = (cnt[c[0]] || 0) + 1; if (!l || (srcKeep(srcOf(l), s) && (!l.acc || l.acc === "standard"))) ok[c[0]] = 1; } }
   const q = (DV.q || "").trim(), pool = q ? folFind(q) : folAll().filter(t => cnt[t.id] && ok[t.id]).sort((a, b) => cnt[b.id] - cnt[a.id]), list = pool.slice(0, q ? 12 : DV.n);
   return `<div class="fcol" id="w-people" style="gap:8px"><form class="lsearch" id="dv-find" role="search" onsubmit="return false"><input id="dv-q" class="search" type="search" placeholder="A speaker or a channel" value="${esc(DV.q)}" autocomplete="off" enterkeyhint="search" aria-label="Find a speaker or a channel"><button class="btn" type="button" data-act="dv-find">${svg("search", 16)} Search</button></form>
     ${list.map(t => { const on = !!folOf(t.id); return `<div class="row" style="align-items:center;gap:10px" data-dvp="${esc(t.id)}"><span class="ldi" style="flex:none">${svg(folIcon(t.kind), 18)}</span><span class="sp" style="min-width:0"><b style="color:var(--ink)">${esc(t.name)}</b><br><span class="muted small">${FOL_KIND[t.kind][0]}${cnt[t.id] ? " · " + cnt[t.id] + (cnt[t.id] === 1 ? " talk here" : " talks here") : ""}</span></span><button type="button" class="mini" data-act="dv-fol" data-id="${esc(t.id)}" aria-pressed="${on}"${on ? ` style="background:var(--ol100);color:var(--ol800)"` : ""}>${on ? "✓ Following" : "Follow"}</button></div>`; }).join("") || `<p class="muted small">${q ? "Nobody here goes by that name yet." : "Nobody is listed yet."}</p>`}
@@ -80,8 +80,8 @@ function dvEmpty(what, act, attrs) { return `<div class="soft fcol" id="dv-empty
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='dv-']"); if (!b) return; const a = b.dataset.act, re = () => { if ($("#onb")) renderWelcome(); else render(); };
   ev.preventDefault();
-  if (a === "dv-src") { await Store.putProfile({ dview: { ...dv(), src: srcToggle(dvSrc(), b.dataset.k) } }); re(); if (!$("#onb")) toast("Saved. Your lists open this way from now on."); }
-  else if (a === "dv-only") { await Store.putProfile({ dview: { ...dv(), only: +b.dataset.v ? 1 : 0 } }); re(); if (!$("#onb")) toast("Saved. Your lists open this way from now on."); }
+  if (a === "dv-src") { await Store.putProfile({ dview: { ...dv(), src: srcToggle(dvSrc(), b.dataset.k), sv: 2 } }); re(); if (!$("#onb")) toast("Saved. Your lists open this way from now on."); }
+  else if (a === "dv-only") { await Store.putProfile({ dview: { ...dv(), src: dvSrc(), sv: 2, only: +b.dataset.v ? 1 : 0 } }); re(); if (!$("#onb")) toast("Saved. Your lists open this way from now on."); }
   else if (a === "dv-cfol") { const c = typeof centerById === "function" ? centerById(b.dataset.id) : null; if (!c) return; const was = cfGet(c.id), p = typeof centerPlace === "function" ? centerPlace(c) : c;
     /* the same record the follow sheet writes, with its defaults: told of new events, name shown to the center's admins, no email */
     await Store.saveProfile({ cfollow: was ? cfList().filter(f => f.id !== c.id) : cfList().concat([{ id: c.id, name: c.name, address: p.address || "", at: Date.now(), notify: 1, named: 1, email: 0 }]) }); if (typeof cfSync === "function") cfSync(); re(); }

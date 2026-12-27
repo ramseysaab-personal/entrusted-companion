@@ -198,6 +198,7 @@ function viewSearch() {
       + grp("glossary", "Appendix", res.appx.map(x => apRow(x.p, AP_ONE[x.p.sec] + (x.rel ? " · related words" : ""))).concat(res.glossary.map((x, i) => glossItem(x.g, !!x.open && i < 2))), 0, 6)
       + (show("people") && typeof folSearchRows === "function" ? folSearchRows(sq.q, "s-people") : "")
       + ((show("people") || show("lectures")) && typeof figSearchRows === "function" ? figSearchRows(sq.q, "s-figs") : "")
+      + ((show("virtues") || show("lectures")) && typeof heartSearchRows === "function" ? heartSearchRows(sq.q) : "")
       + (show("events") && typeof calSearchRows === "function" ? calSearchRows(sq.q, one) : "")
       + (prs.length && show("prayers") ? `<section id="s-prayers" class="fcol" style="gap:8px"><h2 class="kick" style="color:var(--muted)">Prayers · ${prs.length}</h2>${prs.slice(0, one ? 40 : 4).map(it => prSmallRow(it)).join("")}${!one && prs.length > 4 ? `<button class="chip" style="align-self:flex-start" data-act="s-filter" data-f="prayers">Show all ${Math.min(prs.length, 40)} in Prayers</button>` : ""}</section>` : "")
       + grp("centers", "Religious centers", res.centers.map(centerRes), 0, 4);

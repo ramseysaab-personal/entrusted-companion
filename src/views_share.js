@@ -26,7 +26,7 @@ function shareFor(r) {
   if (r.startsWith("event-")) { const e = typeof evById === "function" ? evById(r.slice(6)) : null; if (!e || e.state !== "published") return null;
     return { title: e.name, text: `${e.name}\n${evWhen(e, true)}${evPlace(e) ? "\n" + evPlace(e) : ""}\n\nFrom the community’s events in Entrusted Companion.`, url: shareLink(r), label: `Event: ${e.name}` }; }
   if (r.startsWith("occasion-")) { const o = typeof occGet === "function" ? occGet(r.slice(9)) : null; if (!o) return null; const x = typeof occNext === "function" && calCovered(isoDay()) ? occNext(o.id) : null;
-    return { title: o.t, text: `${o.t}${x ? " · " + occWhen(x) : ""} (${o.hij}). ${clip(o.why || o.what, 200)}\n\nFrom the Islamic occasions in Entrusted Companion.`, url: shareLink(r), label: `Occasion: ${o.t}` }; }
+    return { title: o.t, text: `${o.t}${x ? " · " + occWhen(x) : ""} (${o.hij}). ${clip(o.why || o.what, 200)}\n\nFrom the special occasions and holidays in Entrusted Companion.`, url: shareLink(r), label: `Occasion: ${o.t}` }; }
   if (r.startsWith("group-")) { const g = typeof EVS !== "undefined" && EVS.grp[r.slice(6)] && EVS.grp[r.slice(6)].g; if (!g) return null;
     return { title: g.name, text: `${g.name} at ${g.center_name || "the center"}${g.when ? " · " + g.when : ""}.\n\nFrom Entrusted Companion.`, url: shareLink(r), label: `Group: ${g.name}` }; }
   if (r.startsWith("figure-")) { const f = typeof figGet === "function" ? figGet(r.slice(7)) : null; if (!f) return null;

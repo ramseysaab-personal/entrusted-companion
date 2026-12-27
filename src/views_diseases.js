@@ -95,6 +95,7 @@ function shChamber(c, lab) {
     <div class="fcol" style="gap:10px;padding:4px 0 12px">
       <p><b style="color:var(--ink)">${esc(lab.ego)}.</b> ${refLinks(esc(c.ego))}</p>
       <p><b style="color:var(--ink)">${esc(lab.dhikr)}.</b> <i>${esc(c.dhikr)}</i>${center ? "" : ` <a class="vref" href="#tasbih">Practice it</a>`}</p>
+      ${center ? "" : `<a class="btn sec shopen" href="#chamber-${esc(c.id)}" data-ch="${esc(c.id)}">Open the full study of this chamber</a>`}
       <div><p class="muted small" style="margin-bottom:6px">${esc(lab.home)}</p><div class="chips">${ds.map(d => `<a class="chip out" href="#disease-${d.id}">${svg("pulse", 12)} ${esc(d.en)}</a>`).join("")}</div></div>
       <div><p class="muted small" style="margin-bottom:6px">${esc(lab.heal)}</p><div class="chips">${vs.map(v => `<a class="chip" href="#virtue-${v.n}">${svg("leaf", 12)} ${esc(v.en)}</a>`).join("")}</div></div>
     </div></details>`;
@@ -110,7 +111,8 @@ function shUnited(u) {
     ${u.chambers.map(c => shChamber(c, u.voices.labels)).join("")}
     <p class="serif" style="font-size:20px;color:var(--ink);text-align:center;margin-top:10px">${esc(u.voices.close)}</p>
     ${u.whole.map(p => `<p style="margin-top:6px">${rich(p)}</p>`).join("")}
-    <p class="muted small">The four chambers are the author’s own way of noticing, set out in the master file by the Entrusted team. They are a lens for reflection, never a diagnosis.</p></article>
+    <p class="muted small">The four chambers are the author’s own way of noticing. They are a lens for reflection, never a diagnosis.</p></article>
+  ${typeof heartDoors === "function" ? heartDoors() : ""}
   <article class="card reading fcol" id="sh-move" style="gap:10px"><p class="kick">${esc(u.move.title)}</p><p>${rich(u.move.intro)}</p>
     ${u.move.steps.map((x, i) => `<section class="rstep" aria-label="${esc(x.t)}"><p class="rk"><span class="rn">${i + 1}</span>${esc(x.t)}</p><p>${rich(x.x)}</p><div class="chips" style="margin-top:8px">${x.links.map(([h, ic, lab]) => `<a class="chip" href="#${esc(h)}">${svg(ic, 13)} ${esc(lab)}</a>`).join("")}</div></section>`).join("")}
     <div class="soft" id="sh-ask" style="margin-top:6px"><p class="kick" style="color:var(--ol800)">${esc(u.ask.title)}</p><p class="muted small" style="margin:4px 0 8px">${esc(u.ask.from)} Tap one to write your answer.</p>
@@ -153,7 +155,7 @@ function viewSoundHeart() {
     ${m.def.map(p => `<p class="serif" style="font-size:18px;line-height:1.4;color:var(--ink)">${rich(p)}</p>`).join("")}
     <div class="soft"><p class="kick" style="color:var(--ol800)">Watch for the counterfeit</p><p style="margin-top:4px">${esc(s.counterfeit)}</p></div>
     <p class="muted"><b style="color:var(--ink)">Its opposite: the diseased heart.</b> ${esc(s.opposite)}</p>
-    <nav class="fcol" id="sh-jump" aria-label="On this page" style="gap:6px;border-top:1px solid var(--line);padding-top:12px"><p class="kick">On this page</p><div class="chips">${[["sh-united", "A united heart"], ["sh-voices", "The four voices"], ["sh-move", "The movement"], ["sh-lessons", "Twelve lessons"], ["sh-why", "Why it matters"], ["sh-sound", "In the Qur’an"], ["sh-how", "How it is tainted"], ["sh-heal", "How it is healed"]].map(([id, lab]) => `<button class="chip out" data-act="sh-jump" data-to="${id}">${lab}</button>`).join("")}</div></nav>
+    <nav class="fcol" id="sh-jump" aria-label="On this page" style="gap:6px;border-top:1px solid var(--line);padding-top:12px"><p class="kick">On this page</p><div class="chips">${[["sh-united", "A united heart"], ["sh-voices", "The four voices"], ["sh-chambers", "Open a chamber"], ["sh-move", "The movement"], ["sh-lessons", "Twelve lessons"], ["sh-why", "Why it matters"], ["sh-sound", "In the Qur’an"], ["sh-how", "How it is tainted"], ["sh-heal", "How it is healed"]].map(([id, lab]) => `<button class="chip out" data-act="sh-jump" data-to="${id}">${lab}</button>`).join("")}</div></nav>
   </article></div><div class="rd-main">
   ${s.united ? shUnited(s.united) : ""}
   ${s.lessons ? shLessons(s.lessons) : ""}
@@ -289,6 +291,7 @@ function viewDisease(d) {
   <article class="card reading fcol" id="d-wisdom" style="gap:6px"><p class="kick">Wider wisdom</p>
     <p class="muted small">Scholars, Imam ʿAlī, Christian and Jewish voices and modern research, as witnesses beside the Qur’an.</p>${d.wisdom.map(p => `<p>${rich(p)}</p>`).join("")}</article>
   ${dNotes(d)}
+  ${typeof heartFor === "function" ? heartFor("disease", d.id) : ""}
   ${typeof hadBlock === "function" ? hadBlock("disease", d.id) : ""}
   ${dBook(d)}
   ${dFurther(d)}

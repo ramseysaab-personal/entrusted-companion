@@ -104,7 +104,7 @@ function viewEvents() {
   if (!EVS.list) { evLoad(); } const P = window.APP_PLATFORM, all = (EVS.list || []).filter(e => (e.state === "published" && !e.hidden || e.can) && (e.can || typeof dvEventKeep !== "function" || dvEventKeep(e))), up = all.filter(evUpcoming).sort((a, b) => +new Date(a.at) - +new Date(b.at)), past = all.filter(e => !evUpcoming(e)).sort((a, b) => +new Date(b.at) - +new Date(a.at));
   const rec = up.filter(e => e.spot || evMineHost(e)).sort((a, b) => (!!b.spot - !!a.spot) || +new Date(a.at) - +new Date(b.at)).slice(0, 3), seenIds = ((S.profile && S.profile.evseen) || []), last = seenIds.map(x => evById(x.id)).find(Boolean);
   const shown = evApply(EVS.past ? past : up);
-  return `${comSeg("events")}${typeof cfNewCard === "function" ? cfNewCard() : ""}
+  return `${comSeg("events")}<p class="kick segsub" id="seg-sub">Events, classes, special occasions and holidays</p>${typeof cfNewCard === "function" ? cfNewCard() : ""}
   ${rec.length ? `<section class="card fcol" id="ev-rec" style="gap:8px"><p class="kick">Recommended events</p><p class="muted small" style="margin:-2px 0 2px">${myCenter() ? "Coming up at " + esc(myCenter().name) + ", and what the Entrusted team put forward." : "What the Entrusted team put forward."}</p>${rec.map(e => evRow(e)).join("")}</section>` : ""}
   ${last ? `<section class="card fcol" id="ev-last" style="gap:8px"><p class="kick">Last viewed event</p>${evRow(last, { plain: 1 })}</section>` : ""}
   ${typeof occSummary === "function" ? occSummary() : ""}${typeof svcStrip === "function" ? svcStrip() : ""}
@@ -123,7 +123,7 @@ function viewMyEvents() {
   const seenE = ((S.profile && S.profile.evseen) || []).map(x => evById(x.id)).filter(Boolean).slice(0, 6), seenO = typeof occGet === "function" && CAL ? ((S.profile && S.profile.occseen) || []).map(x => occGet(x.id)).filter(Boolean).slice(0, 6) : [];
   const markRow = m => { let x; if ((x = /^event-(.+)$/.exec(m.r)) && evById(x[1])) return evRow(evById(x[1]), { plain: 1 }); if ((x = /^occasion-(.+)$/.exec(m.r)) && typeof occGet === "function" && CAL && occGet(x[1])) return occRow(occGet(x[1])); return `<a class="chrow" href="#${esc(m.r)}" style="text-decoration:none">${svg(m.kind === "giving" ? "heart" : "bookmark", 18)}<span class="sp" style="min-width:0"><span class="cht">${esc(m.label)}</span><span class="chm">${m.kind === "giving" ? "A cause to give to" : "Saved"}</span></span>${svg("chev", 18)}</a>`; };
   const none = `<p class="muted small">Nothing here yet.</p>`;
-  return `${comSeg("events-my")}
+  return `${comSeg("events-my")}<p class="kick segsub" id="seg-sub">Events I am going to, saved or added</p>
   ${asked.length ? `<section class="card fcol" id="ev-review" style="gap:8px"><p class="kick" style="color:var(--gold)">Admin · waiting for review · ${asked.length}</p>${asked.map(e => `${evRow(e, { plain: 1 })}<div class="row" style="gap:8px"><button class="mini on" data-act="ev-adm" data-id="${esc(e.id)}" data-s="published">Approve and publish</button><button class="mini" data-act="ev-adm" data-id="${esc(e.id)}" data-s="declined">Not now</button></div>`).join("")}</section>` : ""}
   ${evAddLink()}
   <section class="card fcol" id="evm-going" style="gap:8px"><p class="kick">Going or maybe · ${going.length}</p>${going.map(e => evRow(e)).join("") || `<p class="muted small">When you tap Going or Maybe on an event, it is kept here.</p>`}</section>
@@ -195,7 +195,7 @@ function viewEventForm(id) {
   <section class="card fcol" style="gap:12px"><p class="kick">More about it · all optional</p>
     ${inp("evf-speakers", "Speaker or speakers", d.speakers, "")}
     ${groups.length ? `<div class="fcol" style="gap:4px"><label class="fl" for="evf-group">A group or club it belongs to</label><select id="evf-group" class="fi"><option value="">None</option>${groups.map(g => `<option value="${esc(g.id)}"${F.group_id === g.id ? " selected" : ""}>${esc(g.name)}</option>`).join("")}</select></div>` : ""}
-    ${occs.length ? `<div class="fcol" style="gap:4px"><label class="fl" for="evf-occ">An Islamic occasion it marks</label><select id="evf-occ" class="fi"><option value="">None</option>${occs.map(o => `<option value="${esc(o.e.id)}"${d.occ === o.e.id ? " selected" : ""}>${esc(o.e.t)}${o.x ? " · " + esc(occWhen(o.x, true)) : ""}</option>`).join("")}</select></div>` : ""}
+    ${occs.length ? `<div class="fcol" style="gap:4px"><label class="fl" for="evf-occ">A special occasion or holiday it marks</label><select id="evf-occ" class="fi"><option value="">None</option>${occs.map(o => `<option value="${esc(o.e.id)}"${d.occ === o.e.id ? " selected" : ""}>${esc(o.e.t)}${o.x ? " · " + esc(occWhen(o.x, true)) : ""}</option>`).join("")}</select></div>` : ""}
     <div class="fcol" style="gap:6px"><span class="fl">Category (up to four)</span>${multi("cats", EVS.cats)}</div>
     <div class="fcol" style="gap:6px"><span class="fl">Ages</span>${multi("age", EV_AGES)}</div>
     <div class="fcol" style="gap:6px"><span class="fl">Audience</span>${multi("aud", EV_AUDS)}</div>

@@ -33,19 +33,26 @@ VN = {int(r[0]) for r in T["Virtues"][1:] if r and r[0].strip().isdigit()}
 DN = {r[1] for r in T["The Forty Diseases"][1:] if len(r) > 1 and re.match(r"D\d\d$", r[1])}
 
 # ---- figures
-ROLE = lambda fid: {"P": "prophet", "I": "imam", "C": "companion", "F": "household"}[fid[0]]
+# Dec 27 2026 (Astra's release EL-2026.12.27.1): QS.. are others the Qur'an speaks of (they replace the app's own Q01…Q07 of the night
+# before, which the sheet took in), H.. are Muslim contributors through history.
+ROLE = lambda fid: "quran" if fid.startswith("QS") else {"P": "prophet", "I": "imam", "C": "companion", "F": "household", "H": "history"}[fid[0]]
 figs = []
 for r in table("Faith Figures"):
-    fid = r["Figure ID"]; assert re.match(r"^[PICF]\d\d$", fid), fid
+    fid = r["Figure ID"]; assert re.match(r"^([PICFH]|QS)\d\d$", fid), fid
     figs.append({"id": fid, "kind": ROLE(fid), "name": r["Display name"], "ar": r.get("Arabic", ""), "alias": [clean(a) for a in r.get("Search aliases", "").split(",") if a.strip()],
                  "roles": semi(r.get("Roles")), "order": (nums(r.get("Imam order")) or [0])[0], "pass": r.get("Study passage", ""), "purl": web(r.get("Study URL")),
                  "virtues": [n for n in nums(r.get("Virtue IDs")) if n in VN], "diseases": [d for d in re.findall(r"D\d\d", r.get("Disease IDs", "")) if d in DN], "q": r.get("Study question", "")})
 # Dec 26 2026 (night): people the Qur'an speaks of who are not in the sheet yet (Q..), Maryam moved beside them, and English names.
 # src/content/figures_extra.json is Claude's draft for Ramsey and Astra; a row that reaches the sheet under the same name wins.
 EXTRA = json.load(open(os.path.join(ROOT, "src/content/figures_extra.json"), encoding="utf-8"))
+OLD = {}   # an ID the app used before the sheet had the person: a pin, a bookmark or a shared link made with it still opens
 for x in EXTRA["figs"]:
     assert re.match(r"^Q\d\d$", x["id"]) and re.match(r"^\d+:\d+(-\d+)?$", x["pass"]), x
-    if any(f["name"].lower() == x["name"].lower() for f in figs): continue
+    same = next((f for f in figs if f["name"].lower() == x["name"].lower()), None)
+    if same:
+        OLD[x["id"]] = same["id"]
+        if not same["roles"] or all(re.match(r"^Qur’anic (figure|group)", r_) for r_ in same["roles"]): same["roles"] = x.get("roles", []) or same["roles"]   # the line under the name says who they are, not only that the Qur'an names them
+        continue
     ch, vs = x["pass"].split(":")
     figs.append({"id": x["id"], "kind": "quran", "name": x["name"], "ar": x.get("ar", ""), "alias": x.get("alias", []), "roles": x.get("roles", []), "order": 0,
                  "pass": x["pass"], "purl": f"https://quran.com/{ch}/{vs}", "virtues": [], "diseases": [], "q": ""})
@@ -66,7 +73,7 @@ for r in table("Figure Studies"):
                   "pass": r.get("Study passage", ""), "purl": web(r.get("Study URL")), "q": r.get("Study question", ""), "tr": tr, "mtr": mtr, "topics": semi(r.get("Topic tags")),
                   "acc": r.get("Access mode", "").lower() or "standard", "macc": r.get("Further reading access", "").lower() or "opt_in", "links": links, "mfigs": [x for x in semi(r.get("Further figure IDs")) if x in FID]}
     n_st += 1
-json.dump({"v": "EL-2026.12.25.3", "figs": figs}, open(os.path.join(ROOT, "public/data/figures.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+json.dump({"v": "EL-2026.12.27.1", "figs": figs, "old": OLD}, open(os.path.join(ROOT, "public/data/figures.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(f"{len(figs)} figures ({sum(f['kind'] == 'prophet' for f in figs)} prophets, {sum(f['kind'] == 'imam' for f in figs)} Imams, {sum(f['kind'] == 'companion' for f in figs)} companions, {sum(f['kind'] == 'household' for f in figs)} of the household), {n_st} with a study; figures.json {os.path.getsize(os.path.join(ROOT, 'public/data/figures.json')):,} bytes")
 
 # ---- hadith compared

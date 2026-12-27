@@ -46,49 +46,10 @@ async def run(b, name, vp):
     ncards = "document.querySelectorAll('#l-list article').length"; series = "[...document.querySelectorAll('#l-list [data-series]')].map(x=>x.dataset.series)"
     ALL3 = [["General", "true"], ["Sunni", "true"], ["Shia", "true"]]
 
-    # ---- A. Sources: three switches, more than one at a time
-    await reload("lectures"); await tap("#l-fbtn", 700)
-    check(name, "A the Talks filter has three source switches, all on", await J(sw("#lf-src")) == ALL3, await J(sw("#lf-src")))
-    check(name, "A with all on, the standard Faith talks are listed", await J(ncards) == listed(""), [await J(ncards), listed("")])
-    await tap("#lf-src [data-k=h]", 700); got = await J(sw("#lf-src"))
-    check(name, "A Shia off leaves General and Sunni on, and lists Sunni by-choice topics too", got == [["General", "true"], ["Sunni", "true"], ["Shia", "false"]] and await J(ncards) == listed("gs"), [got, await J(ncards), listed("gs")])
-    await tap("#lf-src [data-k=g]", 700); check(name, "A General off too leaves only Sunni sources", await J(ncards) == listed("s") and listed("s") > 0, [await J(ncards), listed("s")])
-    await tap("#lf-src [data-k=h]", 700); check(name, "A Sunni and Shia together, without General", await J(ncards) == listed("sh"), [await J(ncards), listed("sh")])
-    await tap("#lf-src [data-k=h]", 500); await tap("#lf-src [data-k=s]", 700); check(name, "A the last switch cannot be turned off: all three come back", await J(sw("#lf-src")) == ALL3, await J(sw("#lf-src")))
-    await wide("the Talks filter"); await shot("filter"); await tap("#lf-done", 500)
-    for h, sel, what in (("remember", "#pr-src", "Prayers"), ("practices", "#prx-src", "Practices"), ("occasions", "#occ-tr", "Islamic occasions")):
-        await go(h, 2200); a0 = await J(sw(sel)); await tap(f"{sel} [data-k=h]", 800); a1 = await J(sw(sel)); await tap(f"{sel} [data-k=g]", 800); a2 = await J(sw(sel))
-        check(name, f"A {what}: the same three switches, each on or off", a0 == ALL3 and a1 == [["General", "true"], ["Sunni", "true"], ["Shia", "false"]] and a2 == [["General", "false"], ["Sunni", "true"], ["Shia", "false"]], [a0, a1, a2]); await wide(what)
-    await go("centers", 2200); check(name, "A the finder has the three switches, by what is on record", (await J(sw("#cs-tr")))[:3] == [["None on record", "true"], ["Sunni", "true"], ["Shia", "true"]], await J(sw("#cs-tr")))
-    await go("profile", 2000); dv = await J(Q("#dview"))
-    check(name, "A the default view has the three switches and no box for by-choice topics", await J(sw("#dv-src")) == ALL3 and not await J("!!document.querySelector('#dv-sens')") and "Only" not in dv.replace("Only those I follow", "") and "call for my choice" not in dv, dv[:300])
-    await J("document.querySelector('#dview').scrollIntoView()"); await shot("dview")
-    await tap("#dv-src [data-k=h]", 1200); check(name, "A turning Shia off there is kept on the profile", prof().get("dview", {}).get("src") == "gs", prof().get("dview"))
-    await go("lectures", 2000); check(name, "A and Talks opens that way", await J(ncards) == listed("gs") and await J(series) == ["quran", "companions"], [await J(ncards), await J(series)])
-    api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "dview": {"src": "sunni", "only": 0}}}); await reload("profile")
-    check(name, "A a choice kept before tonight (Sunni) reads as General and Sunni", await J(sw("#dv-src")) == [["General", "true"], ["Sunni", "true"], ["Shia", "false"]], await J(sw("#dv-src")))
-    await go("figures", 1500); check(name, "B on Lives of Faith the group outside my sources waits under its chip", "Family of the Prophet" in await J(Q("#fig-aside")) and not await J("!!document.querySelector('section[data-group=family]')"), await J(Q("#fig-aside")))
-    api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "dview": {"src": "", "only": 0}}})
-
-    # ---- B. Lives of Faith: three entries
-    await reload("lectures"); cards3 = await J("[...document.querySelectorAll('#l-list [data-series]')].map(x=>[x.dataset.series,x.querySelector('.ttitle').innerText,x.querySelector('.tmeta').innerText])")
-    nq = sum(1 for f in FIG["figs"] if f["kind"] in ("prophet", "quran")); nf = sum(1 for f in FIG["figs"] if f["kind"] in ("household", "imam")); nc = sum(1 for f in FIG["figs"] if f["kind"] == "companion")
-    check(name, "B three entries lead Talks → Faith, in his order", [c[:2] for c in cards3] == [["quran", "Prophets and Key Figures in the Qur’an"], ["family", "The Family of the Prophet and the Twelve Imams"], ["companions", "Companions of the Prophet and Other Key Figures in Islam"]], cards3)
-    check(name, "B each says how many lives; the second says it is from a Shia perspective", [c[2] for c in cards3] == [f"Lesson series · {nq} lives", f"Lesson series · {nf} lives · From a Shia perspective", f"Lesson series · {nc} lives"], [c[2] for c in cards3])
-    check(name, "B the talks themselves are still counted as before", await J(ncards) == listed("")); await wide("Talks with three entries"); await shot("talks")
-    await tap("#l-series a.ttitle", 1500); names = await J("[...document.querySelectorAll('section[data-group] a.chrow .cht')].map(x=>x.innerText.replace(/\\s+/g,' ').trim())")
-    check(name, "B the first opens the prophets and the others the Qur’an speaks of", await J("location.hash") == "#figures" and await J(Q("#fig-title")) == "Prophets and Key Figures in the Qur’an" and len(names) == nq and await J("[...document.querySelectorAll('section[data-group]')].map(s=>s.id)") == ["fig-prophet", "fig-quran"], [len(names), nq])
-    check(name, "B with English names beside the Arabic ones, Mary and Muhammad among them", any(x.startswith("Musa · Moses") for x in names) and any(x.startswith("Isa · Jesus") for x in names) and any(x.startswith("Maryam bint Imran · Mary") for x in names) and any(x.startswith("Muhammad") for x in names) and any(x.startswith("Luqman") for x in names), names[:6])
-    await P[0].fill("#fig-q", "Moses"); await P[0].press("#fig-q", "Enter"); await P[0].wait_for_timeout(900); check(name, "B a life is found by its English name", "Musa" in await J(Q("#fig-hits")), await J(Q("#fig-hits")))
-    await go("figure-Q01", 1300); check(name, "B someone the Qur’an speaks of opens with the passage and no invented study", "Luqman" in await J(Q("#fig-head")) and "31:12-19" in await J(Q("#fig-verse")) and not await J("!!document.querySelector('#fig-life')") and not await J("!!document.querySelector('#fig-q')"), await J(Q("#fig-verse")))
-    await go("figure-P06", 1200); check(name, "B a prophet's page says the English name", await J(Q("#fig-en")) == "In English: Abraham", await J(Q("#fig-en")))
-    await go("lectures", 1500); await tap("#l-series-family a.ttitle", 1500)
-    check(name, "B the second opens the household and the Twelve Imams, said to be from Shia sources", await J(Q("#fig-title")) == "The Family of the Prophet and the Twelve Imams" and "From a Shia perspective" in await J(Q("#fig-note")) and await J("document.querySelectorAll('section[data-group] a.chrow').length") == nf and not await J("[...document.querySelectorAll('section[data-group] .cht')].some(x=>/Maryam/.test(x.innerText))"), await J(Q("#fig-note")))
-    await wide("a group of lives"); await shot("family")
-    await go("lectures", 1500); await tap("#l-series-companions a.ttitle", 1500); check(name, "B the third opens the companions", await J(Q("#fig-title")) == "Companions of the Prophet and Other Key Figures in Islam" and await J("document.querySelectorAll('section[data-group] a.chrow').length") == nc)
-
+    # ---- A and B (the source switches; the Lives of Faith entries) moved to shot68.py on Dec 27, when the three switches became six,
+    #      the entries became pages on a shelf, and the people the Qur'an speaks of came from the sheet with their stories.
     # ---- C. the name and the picture in one tile
-    await go("profile", 1800); me = await J(Q("#me-pic"))
+    await reload("profile"); me = await J(Q("#me-pic"))
     check(name, "C one tile holds the name and the picture", "Ramsey" in await J(Q("#me-name")) and "Your picture" not in me.split(" / ")[0] and await J("document.querySelectorAll('#view h2').length && [...document.querySelectorAll('#view h2')].filter(h=>h.innerText.trim()==='Ramsey').length") == 1 and await J("!!document.querySelector('#me-pic .mepen')"), me[:200])
     api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "pic": PIC}}); await reload("profile")
     check(name, "C with a picture, nothing offers Change or Remove until the picture is tapped", await J("!!document.querySelector('#me-pic img')") and not await J("!!document.querySelector('#me-picmenu')"))

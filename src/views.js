@@ -202,6 +202,7 @@ function viewDay(d) {
     <div class="chips"><a class="chip" href="#truths-listen">${svg("play", 13)} The Seven Truths and Declaration</a><a class="chip" href="#pl-closing">${svg("play", 13)} The Closing Prayer</a><a class="chip" href="#truths">${svg("scroll", 13)} Sign the Declaration</a></div></section>` : ""}
   ${typeof dayHeart === "function" ? dayHeart(d) : ""}
   ${typeof tfDayTalks === "function" ? tfDayTalks(d.day) : ""}
+  ${typeof heartFor === "function" ? heartFor("day", +d.day) : ""}
   ${typeof hadBlock === "function" ? hadBlock("chapter", Object.values(CHAP).filter(c => c.day === d.day).map(c => c.n), "Hadith in this day’s chapters, in Sunni and Shia sources") : ""}
   ${typeof dayRefs === "function" ? dayRefs(d.day) : ""}
   ${next ? `<a class="btn sec" href="#day-${next.day}">Next: Day ${next.day} · ${esc(next.title)}</a>` : `<a class="btn sec" href="#virtues">Continue with the Entrusted Virtues</a>`}</div></div>`;
@@ -294,6 +295,7 @@ function viewVirtue(v) {
   ${typeof virtueConnect === "function" ? virtueConnect(v) : ""}
   ${typeof virtueDiseases === "function" ? virtueDiseases(v) : ""}
   ${typeof tfVirtueTalks === "function" ? tfVirtueTalks(v.n) : ""}
+  ${typeof heartFor === "function" ? heartFor("virtue", v.n) : ""}
   ${typeof hadBlock === "function" ? hadBlock("virtue", v.n) : ""}
   ${typeof virtueRefs === "function" ? virtueRefs(v) : ""}
   ${virtueExtras(v)}
@@ -375,7 +377,7 @@ function viewProfile() {
 
 /* ---------- events ---------- */
 function wire(r) {
-  wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r); if (typeof wireDiseases === "function") wireDiseases(r);
+  wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r); if (typeof wireDiseases === "function") wireDiseases(r); if (typeof wireHeart === "function") wireHeart(r);
   if (typeof wireLectures === "function") wireLectures(r);
   if (typeof wireEvents === "function") wireEvents(r);
   if (typeof wirePractices === "function") wirePractices(r);

@@ -70,7 +70,7 @@ function occSummary() {
   if (!CAL) { calLoad(); return `<section class="card" id="occ-sum"><p class="muted dots">Opening the calendar</p></section>`; }
   const today = isoDay(), all = occList({}), dated = all.filter(o => o.x && !occRecurs(o.e)), now = dated.filter(o => o.x[2] <= today && o.x[2] !== o.x[3]), next = dated.filter(o => o.x[2] >= today || o.x[2] === o.x[3]).filter(o => !now.includes(o)).slice(0, 5);
   const spot = EVS && EVS.spot ? occGet(EVS.spot) : null;
-  return `<section class="card fcol" id="occ-sum" style="gap:10px"><p class="kick">Islamic occasions and historical dates</p>${calToday()}
+  return `<section class="card fcol" id="occ-sum" style="gap:10px"><p class="kick">Special occasions and holidays</p>${calToday()}
     ${spot && occShown(spot, {}) ? `<div id="occ-spot"><p class="kick" style="color:var(--gold)">In the spotlight</p>${occRow(spot)}</div>` : ""}
     ${now.length ? `<div id="occ-now" class="fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">Under way</p>${now.slice(0, 3).map(o => occRow(o.e, o.x)).join("")}</div>` : ""}
     ${next.length ? `<div id="occ-next" class="fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">The next ${next.length}</p>${next.map(o => occRow(o.e, o.x)).join("")}</div>` : ""}
@@ -79,15 +79,15 @@ function occSummary() {
 function viewOccasions() {
   if (!CAL) { calLoad(); return `<p class="muted dots">Opening the calendar</p>`; }
   const h = fold(OCC.q || "").trim(), f = { src: OCC.tr }, all = occList(f), types = [...new Set(CAL.events.map(e => e.type))];
-  const hits = all.filter(o => srcKeep(o.e.tr, OCC.tr) && (!OCC.type || o.e.type === OCC.type) && (!h || fold([o.e.t, o.e.hij, o.e.what, o.e.topics.join(" "), (o.e.figs || []).map(id => (typeof figGet === "function" && figGet(id) || {}).name || "").join(" ")].join(" ")).includes(h)));
-  const hid = srcAdmin() ? 0 : CAL.events.filter(e => e.acc === "opt_in" && srcKeep(e.tr, f.src) && !occShown(e, f) && !(figMuted().length && e.figs.some(id => figMuted().includes(id)))).length;
-  return `<section class="card fcol" style="gap:8px"><p class="kick">Islamic occasions and historical dates</p><p class="muted">The Hijri year’s seasons, nights, births, passings and turning points: what happened, why it matters, and how people keep it. Listed by their next date.</p>${calToday()}
+  const hits = all.filter(o => srcKeep(srcOf(o.e), OCC.tr) && (!OCC.type || o.e.type === OCC.type) && (!h || fold([o.e.t, o.e.hij, o.e.what, o.e.topics.join(" "), (o.e.figs || []).map(id => (typeof figGet === "function" && figGet(id) || {}).name || "").join(" ")].join(" ")).includes(h)));
+  const hid = srcAdmin() ? 0 : CAL.events.filter(e => e.acc === "opt_in" && srcKeep(srcOf(e), f.src) && !occShown(e, f) && !(figMuted().length && e.figs.some(id => figMuted().includes(id)))).length;
+  return `<section class="card fcol" id="occ-top" style="gap:8px"><p class="kick">Special occasions and holidays</p><p class="muted">The year’s seasons, nights, holidays, births, passings and turning points: what happened, why it matters, and how people keep it. Listed by their next date.</p>${calToday()}
     <form class="lsearch" id="occ-search" role="search"><input id="occ-q" class="search" type="search" placeholder="A name, a month, a person" value="${esc(OCC.q)}" autocomplete="off" enterkeyhint="search" aria-label="Find an occasion"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>
-    ${srcSwitches(OCC.tr, "occ-tr", "occ-tr", "Sources")}
+    ${srcSwitches(OCC.tr, "occ-tr", "occ-tr", "Sources")}${!CAL.events.some(e => "con".includes(srcCode(srcOf(e)))) ? `<p class="muted small" id="occ-soon" style="margin:0">So far these are the occasions of the Hijri year. Christian, other faiths’ and non-religious holidays will be listed under their own switch as they are added.</p>` : ""}
     <label class="fl" for="occ-type" style="margin-top:2px">Kind</label><select id="occ-type" class="fi"><option value="">Every kind</option>${types.map(t => `<option value="${t}"${OCC.type === t ? " selected" : ""}>${esc(OCC_TYPE[t] || t)}</option>`).join("")}</select></section>
   <section class="card fcol" id="occ-list" style="gap:8px"><p class="kick">${hits.length} ${hits.length === 1 ? "occasion" : "occasions"}</p>${hits.slice(0, OCC.n).map(o => occRow(o.e, o.x)).join("") || `<p class="muted small">Nothing matches that.</p>`}
     ${hits.length > OCC.n ? `<button class="btn sec" data-act="occ-more">Show 20 more</button>` : ""}
-    ${hid ? `<p class="muted small" id="occ-sens">${hid} more on Karbala and mourning, succession and disputed history: listed once you turn a source off above, or by name in the search box.</p>` : ""}</section>
+    ${hid ? `<p class="muted small" id="occ-sens">${hid} more on Karbala and mourning, succession and disputed history: listed once you keep one school above and switch the other off, or by name in the search box.</p>` : ""}</section>
   ${calAuthCard()}
   <p class="note" style="text-align:left">Compiled for the Entrusted team from each tradition’s own sources and still being reviewed. Dates differ between communities; yours may keep another day.</p>`;
 }

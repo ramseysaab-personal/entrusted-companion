@@ -72,14 +72,33 @@ if CF and CF[0]:
     _h = [clean(x) for x in CF[0]]
     for _r in CF[1:]:
         _d = dict(zip(_h, _r + [""] * (len(_h) - len(_r)))); _k = clean(_d.get("Content key"))
-        if not _k or clean(_d.get("Review state")).lower() != "approved": continue
+        _rs = clean(_d.get("Review state")).lower()
+        # Dec 27 2026 (EL-2026.12.27.1): the 22 new recordings are "needs_review". Ramsey asked for them as entries now ("Create new entries
+        # of talks and things from the KB Astra added"), as he did on Dec 23 for rows still under review: they are built, marked rv, and their
+        # page says nobody on the team has watched them through yet. Nothing announces them (the follow rules: an import tells nobody).
+        if not _k or _rs not in ("approved", "needs_review"): continue
         _tr = clean(_d.get("Source tradition")).lower(); _acc = clean(_d.get("Access mode")).lower() or "standard"
-        assert _tr in ("shia", "sunni", "shared_quran", "muslim_shared", "editorial", "general", "other_tradition", "unclassified") and _acc in ("standard", "opt_in", "explicit_only"), (_k, _tr, _acc)
-        FILT[_k] = {"tr": _tr, "figs": semi(_d.get("Figure IDs")), "topics": semi(_d.get("Topic tags")), "acc": _acc, "cnote": clean(_d.get("Content note")), "alias": [clean(a) for a in str(_d.get("Search aliases") or "").split(",") if a.strip()], "group": clean(_d.get("Study group"))}
+        assert _tr in ("shia", "sunni", "shared_quran", "muslim_shared", "editorial", "general", "other_tradition", "unclassified", "christian", "other_faith", "non_religious") and _acc in ("standard", "opt_in", "explicit_only"), (_k, _tr, _acc)
+        FILT[_k] = {"tr": _tr, "figs": semi(_d.get("Figure IDs")), "topics": semi(_d.get("Topic tags")), "acc": _acc, "cnote": clean(_d.get("Content note")), "alias": [clean(a) for a in str(_d.get("Search aliases") or "").split(",") if a.strip()], "group": clean(_d.get("Study group")), "rv": _rs != "approved", "fg": clean(_d.get("Faith group")), "mod": clean(_d.get("Module")).lower()}
+# Dec 27 2026, Ramsey: the source switches are "General Muslim, Sunni, Shia, Christian, Other Faiths, Non-Religious… update the virtue KB
+# file to accommodate that". Content Filters has a column "Faith group" (Claude added it that day, one of those six names per row). An
+# empty cell is read by this rule, which is also how the column was first filled: a school's sources are that school; what Muslims share,
+# and anything unmarked in Faith or among the prayers, is General Muslim; "general" outside Faith is Non-Religious. fg is one letter.
+FG = {"general muslim": "g", "sunni": "s", "shia": "h", "christian": "c", "other faiths": "o", "non-religious": "n"}
+def faith_group(tr, faithish, cell=""):
+    if cell: assert cell.lower() in FG, ("Faith group", cell); return FG[cell.lower()]
+    if tr in ("sunni", "shia"): return "s" if tr == "sunni" else "h"
+    if tr in ("shared_quran", "muslim_shared"): return "g"
+    if tr == "christian": return "c"
+    if tr in ("other_tradition", "other_faith"): return "o"
+    if tr == "non_religious": return "n"
+    return "g" if faithish else "n"
 def filt_into(x, key):
     f = FILT.get(key)
-    if not f: return
-    x["tr"] = f["tr"]
+    if not f:
+        x["fg"] = faith_group("", key.startswith("prayer:") or x.get("mod") == "faith"); return
+    x["tr"] = f["tr"]; x["fg"] = faith_group(f["tr"], key.startswith("prayer:") or x.get("mod") == "faith", f["fg"])
+    if f["rv"]: x["rv"] = 1
     if f["figs"]: x["figs"] = f["figs"]
     if f["topics"]: x["topics"] = f["topics"]
     if f["acc"] != "standard": x["acc"] = f["acc"]
@@ -132,7 +151,7 @@ for i, r in enumerate(rs):
         refs.append(f"{su}:{a}" + (f"–{b}" if b != a else ""))
     secs = 0; native = clean(r.get("Native content type", "")); plat = clean(r.get("Platform", ""))
     if kind != "yt" and num(r["Duration seconds"]): secs = num(r["Duration seconds"])   # a reel whose length was observed
-    day = re.match(r"^Day (\d{1,2})$", clean(r.get("Book day", ""))); assert day or not clean(r.get("Book day", "")), (L, r.get("Book day"))
+    day = re.match(r"^(?:Day )?(\d{1,2})$", clean(r.get("Book day", ""))); assert day or not clean(r.get("Book day", "")), (L, r.get("Book day"))
     if kind == "yt":
         hms = [int(float(x)) for x in r["Exact duration (hh:mm:ss)"].split(":")] if r["Exact duration (hh:mm:ss)"].strip() else [0, 0, 0]
         secs = num(r["Duration seconds"]) or hms[0] * 3600 + hms[1] * 60 + hms[2]   # 0 when the sheet has not measured it yet

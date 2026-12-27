@@ -1,7 +1,7 @@
 {
   "note": "Dec 26 2026 (night). Ramsey: 'Prophets and Key Figures in the Quran (include Mary, and others that aren't prophets but spoken about in the Qur'an…). Include the English versions of the names.' Claude's additions for Ramsey and Astra to review and move into the sheet's Faith Figures tab: people the Qur'an itself speaks of, each with the passage where it does. No study, virtue or question is written for them here.",
   "kind": { "F04": "quran" },
-  "en": { "P02": "Enoch, by tradition", "P03": "Noah", "P06": "Abraham", "P07": "Lot", "P08": "Ishmael", "P09": "Isaac", "P10": "Jacob", "P11": "Joseph", "P12": "Job", "P14": "Moses", "P15": "Aaron", "P17": "David", "P18": "Solomon", "P19": "Elijah", "P20": "Elisha", "P21": "Jonah", "P22": "Zechariah", "P23": "John the Baptist", "P24": "Jesus", "F04": "Mary", "Q04": "Saul" },
+  "en": { "P02": "Enoch, by tradition", "P03": "Noah", "P06": "Abraham", "P07": "Lot", "P08": "Ishmael", "P09": "Isaac", "P10": "Jacob", "P11": "Joseph", "P12": "Job", "P14": "Moses", "P15": "Aaron", "P17": "David", "P18": "Solomon", "P19": "Elijah", "P20": "Elisha", "P21": "Jonah", "P22": "Zechariah", "P23": "John the Baptist", "P24": "Jesus", "F04": "Mary", "Q04": "Saul", "QS04": "Saul", "QS12": "Korah" },
   "figs": [
     { "id": "Q01", "name": "Luqman", "ar": "لقمان", "alias": ["Luqman the Wise", "Lokman", "Luqmaan"], "roles": ["Given wisdom; his counsel to his son"], "pass": "31:12-19" },
     { "id": "Q02", "name": "The wife of Pharaoh", "ar": "امرأة فرعون", "alias": ["Asiya", "Asiyah", "Aasiya", "wife of Firawn"], "roles": ["An example for those who believe"], "pass": "66:11" },

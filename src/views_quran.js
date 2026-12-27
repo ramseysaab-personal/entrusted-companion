@@ -69,6 +69,7 @@ function viewQuranStudy() {
   const list = KB.study.filter(x => ad ? x.surah === ad[0] : !f || fold(x.name + " " + x.ar + " " + x.surah + " " + x.summary).includes(f));
   return `${QURAN_SEG("quran")}
   ${typeof qidAsk === "function" ? qidAsk() : ""}
+  <a class="card" id="q-stories" href="#figures-quran"><span class="qsth" aria-hidden="true">${svg("quill", 34, 1.5)}</span><span class="fcol" style="gap:3px;min-width:0"><span class="kick">Prophetic stories</span><b style="color:var(--ink);font-size:17px;line-height:1.25">Prophets and Key Figures in the Qur’an</b><span class="muted small">Muhammad, Ibrahim, Musa, Isa, Maryam and those the Qur’an speaks of: the stories it tells of each, where they meet the heart, and the virtues they form.</span></span><span style="flex:none;display:inline-flex;color:var(--muted)">${svg("chev", 18)}</span></a>
   <div class="card" id="q-intro">
     <p>Listen to a surah, read along, and bring it into your life: what it teaches, the virtue it forms, and the truth it holds. Tap a surah to see what it carries.</p></div>
   ${qBox("q-filter", S.qf)}
@@ -110,6 +111,7 @@ function viewStudy(n) {
       ${rec ? `<button class="pcard" data-act="rec-open" data-id="${rec.id}" style="border:0;background:none;text-align:left;font:inherit;width:100%;cursor:pointer"><span style="color:var(--ol600)">${svg("beads", 20)}</span><span class="sp"><span class="muted small">Guided remembrance</span><span class="pl">${esc(rec.name)}</span></span>${svg("play", 16)}</button>` : ""}
     </div></section>
   ${typeof studyDiseases === "function" ? studyDiseases(x) : ""}
+  ${typeof heartFor === "function" ? heartFor("study", +x.surah) : ""}
   ${typeof hadBlock === "function" ? hadBlock("study", x.id) : ""}
   <section class="card fcol"><h2>Reflect on ${esc(x.name.split(" (")[0])}</h2><p class="muted">Write what this surah stirs in you, or ask your Companion about it.</p>
     <div class="chips">${studyPrompts(x).map(p => `<button class="chip" data-act="ctx-write" data-kind="study" data-n="${x.surah}" data-p="${esc(p)}">${esc(p.replace(/[:…]?\s*$/, "…"))}</button>`).join("")}</div>

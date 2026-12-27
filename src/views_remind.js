@@ -132,7 +132,7 @@ function viewReminders() {
     ${sw("rm-part", "follow", "New talks from speakers and channels I follow", r.parts.follow, "What was added from those you follow since you last looked")}
     ${sw("rm-part", "events", "My events", r.parts.events, "Events you said Going or Maybe to, in the two days before them")}
     ${sw("rm-part", "practices", "My intended practices", r.parts.practices, "The practices you intend, on the days they come. A fast is never prompted.")}
-    ${sw("rm-part", "occasions", "Islamic occasions", r.parts.occasions, "An occasion on its day and the day before, under the calendar you chose. Off unless you turn it on.")}</section>
+    ${sw("rm-part", "occasions", "Special occasions and holidays", r.parts.occasions, "An occasion on its day and the day before, under the calendar you chose. Off unless you turn it on.")}</section>
   <a class="card pcard" id="rm-tocoach" href="#coach"><span class="sp"><span class="kick">What it carries</span><span class="pl">Entrusted Coaching and today’s insights and activities</span><span class="muted small">See what today’s message would say, on the Coach tab.</span></span>${svg("chev", 18)}</a>
   ${typeof showPrayer === "function" && !showPrayer() ? "" : `<section class="card fcol" id="rm-prayers" style="gap:4px"><p class="kick">The daily prayers</p>
     <p class="muted small" style="margin-bottom:4px">A notification when a prayer begins${hasLoc ? " in " + esc(placeName(loc) || "your location") : ""}, for the prayers you choose. Times follow your settings in Location and prayer.</p>

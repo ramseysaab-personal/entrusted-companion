@@ -246,7 +246,7 @@ function markFor(r) {
   if ((m = /^truth-(\d+)$/.exec(r))) { const t = TRUTHS.find(x => +x.number === +m[1]); return t && { r, kind: "book", label: `Truth ${t.number} · ${t.title}` }; }
   if ((m = /^(study|surah|watch)-(\d+)$/.exec(r))) { const s = typeof sName === "function" && typeof QURAN !== "undefined" && QURAN ? sName(+m[2]) : null; return { r, kind: "quran", label: `${{ study: "Qur’an study", surah: "Surah", watch: "Watch and reflect" }[m[1]]} · ${s ? s[2] : m[2]}` }; }
   if ((m = /^lecture-(.+)$/.exec(r)) && !/^(add|edit-|from-)/.test(m[1])) { const l = typeof lecById === "function" ? lecById(m[1]) : null; return l && { r, kind: typeof lecIsPrayer === "function" && lecIsPrayer(l) ? "prayer" : "lectures", label: `${l.title}${l.by.length ? " · " + l.by.join(", ") : ""}` }; }
-  if ((m = /^figure-([A-Z]\d+)$/.exec(r))) { const f = typeof figGet === "function" ? figGet(m[1]) : null; return f && { r, kind: "lectures", label: `${f.name} · ${FIG_KIND[f.kind][0]}` }; }
+  if ((m = /^figure-([A-Z]{1,2}\d+)$/.exec(r))) { const f = typeof figGet === "function" ? figGet(m[1]) : null; return f && { r, kind: "lectures", label: `${f.name} · ${FIG_KIND[f.kind][0]}` }; }
   if ((m = /^hadith-(.+)$/.exec(r))) { const h = typeof hadGet === "function" ? hadGet(m[1]) : null; return h && { r, kind: "book", label: `Hadith compared · ${h.t}` }; }
   if ((m = /^practice-(.+)$/.exec(r)) && !/^(add|edit-)/.test(m[1])) { const p = typeof prxGet === "function" ? prxGet(m[1]) : null; return p && { r, kind: "prayer", label: `Practice · ${p.name}` }; }
   if ((m = /^pl-(.+)$/.exec(r))) { const x = typeof listenItem === "function" ? listenItem(m[1]) : null; return x && { r, kind: "prayer", label: x.title }; }

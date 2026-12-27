@@ -787,3 +787,17 @@ A member can connect their Quran.com account from Profile → Quran.com (`#quran
 
 **Rules from Quran Foundation that the app follows:** the button reads exactly "Sign in with Quran ID"; the entry card uses their approved wording; each permission's purpose is explained before consent; "Quran data provided by Quran Foundation" is shown on the connection page; the reading-days line is a plain fact with no pressure. Their kit asks for their own button artwork, which still needs to be added.
 
+
+
+## December 27: six sources, pages, the four chambers and the stories
+
+Ramsey's message of Dec 27 2026, with Astra's releases EL-2026.12.27.1 and .2 of the master sheet.
+
+- **Sources are six switches**: General Muslim, Sunni, Shia, Christian, Other Faiths, Non-Religious (`src/views_sources.js`: `SRC_CHIPS`, `srcCode`, `srcOf`, `srcNorm`, `srcUp`, `srcNarrow`). The builders give every talk and prayer a letter (`fg`) from the sheet's Content Filters column "Faith group". The default view keeps the choice (`profile.dview`, `sv: 2`); an older three-letter choice is read as it was meant. The Companion is told the choice (`src/persona.js`, "THEIR SOURCES").
+- **`src/build_heart.py` → `public/data/heart.json`**: nine tabs of the sheet (chambers, stories, lives, links, bridges, comparisons, media, practice paths, the guide), every ID checked. Run it after `build_lectures.py` and `build_sources.py`.
+- **`src/views_heart.js`**: the pages. A chamber (`#chamber-CH1`…), a story (`#story-HS-…`), One Life. Four Chambers. One Center. (`#heart-yusuf`), How Faith Forms Our Character (`#faith-character`), the shelf of pages in Talks and Kind → Pages, and `heartFor`, the block a virtue, a disease, a day, a surah's study and a talk each carry so the links run both ways.
+- **Lives of Faith** has a fourth group, Muslim Contributors Through History, and an address per group (`#figures-quran`, `-family`, `-companions`, `-history`). A life's page lists its stories first.
+- **Special Occasions and Holidays** replaces "Islamic Occasions" on every member page.
+- To add a page later: add it to `pagesFor()` and give its route a `markFor`, `shareFor` and `ctxFor` in `views_heart.js`, and a line in `page(r)` in the template.
+
+Check: `python3 test/e2e/shot68.py` (the Talks server; see CLAUDE.md, Testing).
