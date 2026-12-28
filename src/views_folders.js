@@ -25,6 +25,7 @@ var FSTD = {
   practices: { sec: 1, name: "My Intended Practices", icon: "leaf", href: "prayers-my" }, /* opens My Prayers, which holds them (Dec 25 2026) */
   fcenters: { sec: 1, name: "My Followed Religious and Community Centers", icon: "people", href: "centers-mine" }, /* Dec 26 2026: the finder, on the centers I follow */
   fwho: { sec: 1, name: "My Followed Speakers, Channels, Publishers", icon: "mic", href: "following" },
+  feedback: { sec: 1, name: "My Feedback and Analytics", icon: "pulse", href: "my-feedback" }, /* Dec 28 2026: "Place that in the Folder module, My Talks Module and link that in the feedback notifications" */
   streaks: { sec: 1, name: "My Streaks and Prayer Beads", icon: "days", href: "streaks" }, /* opens the streaks page, not a folder */
   pins: { sec: 1, name: "My Pins", icon: "tack" },
   quran: { sec: 2, dom: 1, name: "Qur’an", icon: "quran", href: "quran-my" }, /* opens the My Qur’an tab of the Qur’an module, which holds all of it (Ramsey, Dec 21 2026) */
@@ -87,7 +88,7 @@ function fCount(key) {
   if (key === "intent") { const n = S.intentions.filter(i => i.status === "open").length; return n ? n + " open" : ""; }
   if (key === "media") return fPhotos().length;
   if (key === "playlists") return ((S.profile && S.profile.lists) || []).length || "";
-  if (key === "streaks" || key === "fcenters" || key === "fwho") return ""; /* its name, "My Streaks and Prayer Beads", needs the whole line on a phone */
+  if (key === "streaks" || key === "fcenters" || key === "fwho" || key === "feedback") return ""; /* its name, "My Streaks and Prayer Beads", needs the whole line on a phone */
   return fEntries(key).length + fMarks(key).length + (typeof vIn === "function" ? vIn(key).length : 0);
 }
 var fSortMode = key => (S.profile.csort || {})[key] === "manual" ? "manual" : "date";

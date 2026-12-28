@@ -241,7 +241,7 @@ function askSheet(o) {
     <button class="btn" id="ask-send" data-act="ask-send" data-key="${esc(o.key)}" data-label="${esc(o.label)}" data-kind="${esc(o.kind || "")}" data-aid="${esc(o.aid || "")}" data-title="${esc(o.title || "")}">Send the question</button>`);
 }
 function askLoad(force) { const P = window.APP_PLATFORM; if (!P || !P.api || ASK.busy) return; if (!force && ASK.list && Date.now() - ASK.at < 30e3) return; ASK.busy = 1; ASK.at = Date.now();
-  P.api("GET", "/api/threads" + (ASK.key ? "?key=" + encodeURIComponent(ASK.key) : "")).then(d => { ASK.busy = 0; ASK.list = (d && d.threads) || []; if (route() === "messages") render(); }).catch(() => { ASK.busy = 0; ASK.list = ASK.list || []; if (route() === "messages") render(); }); }
+  P.api("GET", "/api/threads" + (ASK.key ? "?key=" + encodeURIComponent(ASK.key) : "")).then(d => { ASK.busy = 0; const was = JSON.stringify(ASK.list); ASK.list = (d && d.threads) || []; if (route() === "messages" && was !== JSON.stringify(ASK.list)) render(); /* Dec 28 2026: drawn again only when something changed (the page asked again each time it was drawn, and so never rested) */ }).catch(() => { ASK.busy = 0; const had = !!ASK.list; ASK.list = ASK.list || []; if (route() === "messages" && !had) render(); }); }
 var askWhen = t => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 function viewMessages() {
   if (!window.APP_PLATFORM) return `<p class="empty">Questions are kept in the published app, not in this preview.</p>`; askLoad(); const l = ASK.list;

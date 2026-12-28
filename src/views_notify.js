@@ -16,11 +16,14 @@
    NOTHING HERE SENDS ANYTHING: no email, no push. The daily summary is still set in Reminders and still off by default.
    The standing rules hold: a fast is never shown as due; a practice the sheet says not to remind of never appears; a notice never carries
    journal text, the wording of a task, or a count of other people. The bell's number is the member's own unread notices. */
-var NTF = { list: null, at: 0, busy: 0, f: "", unread: 0, n: 30 };
-var NTF_TYPES = [["talk", "Talks and prayers", "lecture", "New talks and prayers from those you follow"], ["center", "Centers", "people", "New events and activities at centers you follow"],
+var NTF = { list: null, at: 0, busy: 0, f: "", fs: [], q: "", unread: 0, n: 30 };
+/* Dec 28 2026: "a multi selection chip for types of Alerts: New Talk Alerts, Likes and Feedback, Daily Coaching, Reminders, Etc."
+   Each chip gathers the kinds of notice that belong together; several can be on at once. */
+var NTF_CHIPS = [["talk", "New talk alerts", ["talk"]], ["dm", "Messages", ["dm", "message"]], ["people", "Likes and feedback", ["people"]], ["coach", "Daily coaching", ["coach"]], ["remind", "Reminders", ["practice", "occasion", "event"]], ["center", "Centers", ["center"]], ["review", "Requests", ["review"]], ["app", "Entrusted", ["app"]]];
+var NTF_TYPES = [["talk", "New talks and prayers", "lecture", "New talks and prayers from those you follow"], ["center", "Centers", "people", "New events and activities at centers you follow"],
   ["event", "My events", "days", "Events you said Going or Maybe to, and changes to them"], ["practice", "Practices", "leaf", "Practices you intend, on the days they come"],
   ["occasion", "Special occasions and holidays", "days", "Occasions in the next days, under your calendar"], ["message", "Questions and answers", "chat", "Answers to your questions, and questions for a center or profile you manage"],
-  ["coach", "Coaching", "spark", "Where you left off"], ["review", "Requests", "flag", "Decisions on what you asked to publish or manage"], ["people", "People", "people", "What those you follow shared, requests to follow you, and replies to what you shared"], ["app", "Entrusted", "info", "Notes from the Entrusted team"]];
+  ["dm", "Messages", "chat", "A message from another member, or from the Entrusted team"], ["coach", "Daily coaching", "spark", "Where you left off"], ["review", "Requests", "flag", "Decisions on what you asked to publish or manage"], ["people", "Likes and feedback", "people", "Likes on what you shared, what those you follow shared, and requests to follow you"], ["app", "Entrusted", "info", "Notes from the Entrusted team"]];
 var ntfType = k => NTF_TYPES.find(t => t[0] === k) || NTF_TYPES[NTF_TYPES.length - 1];
 function ntfState() { const s = (S.profile && S.profile.ntf) || {}; return { read: { ...(s.read || {}) }, del: { ...(s.del || {}) }, unread: { ...(s.unread || {}) }, off: { ...(s.off || {}) } }; }
 function ntfSave(st) {
@@ -72,17 +75,23 @@ function ntfRow(n) {
     <span class="ntext"><span class="nt">${esc(n.title)}</span>${n.body ? `<span class="nb">${esc(n.body)}</span>` : ""}<span class="nwhen">${esc(ntfType(n.type)[1])} · ${ntfAgo(n.at)}</span></span>${n.read ? "" : `<i class="ndot" aria-label="Unread"></i>`}</a>
     <button class="ib xs" data-act="ntf-more" data-id="${esc(n.id)}" aria-label="More about this notification">${svg("dots", 18)}</button></article>`;
 }
+/* Dec 28 2026: "Let's break this module up into two tabs. One Tab will be application notifications. Call it Notifications. The other tab
+   will be messages, and that will be the user profile to user messages." */
+var NTF_SEG = [["notifications", "Notifications"], ["messages", "Messages"]];
+var ntfSeg = r => seg(NTF_SEG.map(([h, l]) => [h, l + (h === "messages" && typeof dmUnread === "function" && dmUnread() ? " · " + dmUnread() : "")]), r);
 function viewNotifications() {
   ntfLoad(); if (typeof folMineLoad === "function") folMineLoad(); if (typeof EVS !== "undefined" && !EVS.list && typeof evLoad === "function") evLoad(); if (typeof CAL !== "undefined" && !CAL && typeof calLoad === "function") calLoad();
-  const all = ntfAll(), kinds = NTF_TYPES.filter(t => all.some(n => n.type === t[0])), list = all.filter(n => (!NTF.unread || !n.read) && (!NTF.f || n.type === NTF.f)), day = Date.now() - 86400e3, week = Date.now() - 7 * 86400e3;
+  const all = ntfAll(), chips = NTF_CHIPS.filter(c => all.some(n => c[2].includes(n.type))), on = NTF.fs.filter(k => chips.some(c => c[0] === k)), types = on.length ? [].concat(...NTF_CHIPS.filter(c => on.includes(c[0])).map(c => c[2])) : null, q = fold(NTF.q || "");
+  const list = all.filter(n => (!NTF.unread || !n.read) && (!types || types.includes(n.type)) && (!q || fold((n.title || "") + " " + (n.body || "")).includes(q))), day = Date.now() - 86400e3, week = Date.now() - 7 * 86400e3;
   const grp = (label, rows) => (rows.length ? `<p class="kick" style="margin-top:6px">${label}</p>${rows.map(ntfRow).join("")}` : ""), shown = list.slice(0, NTF.n), un = all.filter(n => !n.read).length;
-  return `<section class="card fcol" id="ntf" style="gap:8px">
+  return `<form class="lsearch" id="ntf-search" role="search"><input id="ntf-q" class="search" type="search" placeholder="Search my notifications" value="${esc(NTF.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search my notifications"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>
+  <section class="card fcol" id="ntf" style="gap:8px">
     <div class="row" style="align-items:center;gap:8px"><div class="chips sp" id="ntf-tabs" role="radiogroup" aria-label="Which notifications"><button class="chip" role="radio" aria-checked="${!NTF.unread}" data-act="ntf-tab" data-v="">All</button><button class="chip" role="radio" aria-checked="${!!NTF.unread}" data-act="ntf-tab" data-v="1">Unread${un ? " · " + un : ""}</button></div>
       <button class="ib sm" data-act="ntf-settings" id="ntf-set" aria-label="Notification settings">${svg("dots", 18)}</button></div>
-    ${kinds.length > 1 ? `<div class="chips" id="ntf-kinds" role="radiogroup" aria-label="Kind of notification"><button class="chip" role="radio" aria-checked="${!NTF.f}" data-act="ntf-kind" data-v="">Every kind</button>${kinds.map(t => `<button class="chip" role="radio" aria-checked="${NTF.f === t[0]}" data-act="ntf-kind" data-v="${t[0]}">${esc(t[1])}</button>`).join("")}</div>` : ""}
+    ${chips.length > 1 ? `<div class="chips" id="ntf-kinds" role="group" aria-label="Kinds of notification, choose one or more"><button class="chip${on.length ? " out" : " gold"}" aria-pressed="${!on.length}" data-act="ntf-kind" data-v="">Every kind</button>${chips.map(c => `<button class="chip${on.includes(c[0]) ? " gold" : " out"}" aria-pressed="${on.includes(c[0])}" data-act="ntf-kind" data-v="${c[0]}">${esc(c[1])}</button>`).join("")}</div>` : ""}
     ${un ? `<button class="mini" id="ntf-allread" data-act="ntf-allread" style="align-self:flex-start">${svg("check", 13)} Mark all as read</button>` : ""}
     <div id="ntf-list" class="fcol" style="gap:2px">${shown.length ? grp("New", shown.filter(n => n.at >= day)) + grp("The last 7 days", shown.filter(n => n.at < day && n.at >= week)) + grp("Earlier", shown.filter(n => n.at < week))
-      : `<p class="muted" id="ntf-none">${NTF.unread || NTF.f ? "Nothing here." : "Nothing new yet. When someone you follow adds a talk, a center you follow adds an event, a practice you intend comes due, or a question of yours is answered, it is listed here."}</p>`}</div>
+      : `<p class="muted" id="ntf-none">${NTF.unread || on.length || q ? "Nothing here." : "Nothing new yet. When someone you follow adds a talk, a center you follow adds an event, a practice you intend comes due, or a question of yours is answered, it is listed here."}</p>`}</div>
     ${list.length > NTF.n ? `<button class="btn sec" id="ntf-more" data-act="ntf-next">Show more</button>` : ""}
     <p class="muted small" style="margin:0">These are shown here, inside the app. Nothing on this page sends an email or a notification to your phone; your daily summary is set in <a class="vref wrapok" href="#reminders">Reminders</a>.</p></section>`;
 }
@@ -139,7 +148,7 @@ document.addEventListener("click", ev => {
   if (a === "ntf-open") { ntfMark([id], true); ntfBell(); if ((b.getAttribute("href") || "") === "#notifications") { ev.preventDefault(); render(); } return; }
   ev.preventDefault();
   if (a === "ntf-tab") { NTF.unread = b.dataset.v ? 1 : 0; NTF.n = 30; render(); }
-  else if (a === "ntf-kind") { NTF.f = b.dataset.v || ""; NTF.n = 30; render(); }
+  else if (a === "ntf-kind") { const v = b.dataset.v || ""; NTF.fs = !v ? [] : NTF.fs.includes(v) ? NTF.fs.filter(k => k !== v) : NTF.fs.concat([v]); NTF.n = 30; render(); }
   else if (a === "ntf-next") { NTF.n += 30; render(); }
   else if (a === "ntf-allread") { ntfMark(ntfAll().filter(n => !n.read).map(n => n.id), true); render(); ntfBell(); toast("All marked as read."); }
   else if (a === "ntf-more") { const n = ntfAll(true).find(x => x.id === id); if (n) ntfMenu(n); }
@@ -155,3 +164,5 @@ document.addEventListener("click", ev => {
 });
 document.addEventListener("change", async ev => { const t = ev.target; if (!t || t.id !== "me-picfile") return; const file = t.files && t.files[0]; if (!file) return;
   try { const d = await mePicShrink(file); S.profile.pic = d; await Store.putProfile({ pic: d }); render(); toast("Your picture is saved."); } catch (e) { toast("That picture couldn’t be read. Try another."); } });
+
+document.addEventListener("submit", ev => { const f = ev.target; if (!f || f.id !== "ntf-search") return; ev.preventDefault(); NTF.q = (f.querySelector("input") || {}).value || ""; NTF.n = 30; render(); });

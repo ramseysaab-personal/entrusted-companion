@@ -9,7 +9,7 @@ import asyncio, json, os, re, sys
 _d = os.path.dirname(os.path.abspath(__file__)); src = open(os.path.join(_d, "shot67.py"), encoding="utf-8").read()
 exec(src[:src.index("\nasync def run(")], globals())  # shot67.py's helpers and data
 FIG = D("figures.json"); LEC = D("lectures.json")["list"]; H = D("heart.json")
-CLEAN4 = CLEAN3 + "; DELETE FROM app_post_replies; DELETE FROM app_post_likes; DELETE FROM app_post_views; DELETE FROM app_posts; DELETE FROM app_member_follows; DELETE FROM app_members; DELETE FROM app_center_admins"
+CLEAN4 = CLEAN3 + "; DELETE FROM app_post_replies; DELETE FROM app_post_likes; DELETE FROM app_post_views; DELETE FROM app_posts; DELETE FROM app_member_follows; DELETE FROM app_members; DELETE FROM app_center_admins; DELETE FROM app_dm_msgs; DELETE FROM app_dm_threads; DELETE FROM app_member_blocks"
 SITE = "http://127.0.0.1:8794/page/center"
 norm = lambda t: re.sub(r"\s+", " ", t or "").strip()
 
@@ -43,9 +43,9 @@ async def run(b, name, vp):
     # ---- A. Talks: pages are entries; the list has pictures; the Publisher chips
     await reload("lectures")
     check(name, "A the ten pages are ordinary cards of the list, first, with no shelf to scroll sideways", await J(pages) == ["l-series", "l-series-family", "l-series-companions", "l-series-history", "l-page-CH1", "l-page-CH2", "l-page-CH3", "l-page-CH4", "l-page-yusuf", "l-page-character"] and not await J(has(".tshelfrow")) and await J("[...document.querySelectorAll('#l-list > *')].slice(0,10).every(x=>x.matches('.tcard[data-page]'))"), await J(pages))
-    check(name, "A a page's card has Save and Share, and opens its page", await J(has("#l-series [data-act=tf-mark]")) and await J(has("#l-series [data-act=share]")) and await J("document.querySelector('#l-series a.ttitle').getAttribute('href')") == "#figures-quran"); await wide("Talks with the pages"); await shot("talks")
+    check(name, "A a page's card has Save and Share, and opens its page", await J(has("#l-series [data-act=tf-mark]")) and await J(has("#l-series [data-act=fd-share]")) and await J("document.querySelector('#l-series a.ttitle').getAttribute('href')") == "#figures-quran"); await wide("Talks with the pages"); await shot("talks")
     await tap("#l-fbtn", 700)
-    check(name, "A the Publisher chips read as he asked", await J("[...document.querySelectorAll('#lf-pub button')].map(b=>b.innerText.trim())") == ["Any channel", "Created by those I follow", "Recommended by those I follow", "My added talks"], await J("[...document.querySelectorAll('#lf-pub button')].map(b=>b.innerText.trim())"))
+    check(name, "A the Publisher chips read as he asked", await J("[...document.querySelectorAll('#lf-pub button')].map(b=>b.innerText.trim())") == ["Any channel", "Created by those I follow", "Recommended by those I follow", "From members", "My added talks"], await J("[...document.querySelectorAll('#lf-pub button')].map(b=>b.innerText.trim())"))
     await tap("#lf-kinds [data-k=page]", 800); check(name, "A Kind → Pages lists the ten and no recording", await J("document.querySelectorAll('#l-list > [data-page]').length") == 10 and await J("document.querySelectorAll('#l-list article').length") == 0)
     check(name, "A Substack is a kind of its own", await J(has("#lf-kinds [data-k=substack]")), await J("[...document.querySelectorAll('#lf-kinds button')].map(b=>b.dataset.k)"))
     await tap("#lf-kinds [data-k=substack]", 800); nsub = sum(1 for l in LEC if l.get("plat") == "Substack" and l["mod"] == "faith" and not l.get("acc"))
@@ -186,7 +186,7 @@ async def run(b, name, vp):
     check(name, "H a handle someone has is refused", api(Bm, "PUT", "/api/social/me", {"handle": hA}, raw=True).get("_status") == 409)
     # share a talk with everyone
     await go("lecture-L055", 2200); await tap("#mk-repost", 1500)
-    check(name, "H Repost: who can see it and how replies come, chosen each time", await J("[...document.querySelectorAll('#soc-aud button')].map(b=>b.innerText.trim())") == ["Only me", "My followers", "Everyone on Entrusted"] and await J("document.querySelector('#soc-aud [aria-pressed=true]').dataset.k") == "followers" and await J("document.querySelector('#soc-rep [aria-pressed=true]').dataset.k") == "private", await J("[...document.querySelectorAll('#soc-aud button')].map(b=>b.innerText.trim())"))
+    check(name, "H Repost: who can see it, chosen each time; nobody comments under it", await J("[...document.querySelectorAll('#soc-aud button')].map(b=>b.innerText.trim())") == ["Only me", "My followers", "Everyone on Entrusted"] and await J("document.querySelector('#soc-aud [aria-pressed=true]').dataset.k") == "followers" and not await J(has("#soc-rep")) and "writes to you in a message" in await J(Q("#soc-msgnote")), await J("[...document.querySelectorAll('#soc-aud button')].map(b=>b.innerText.trim())"))
     await tap("#soc-aud [data-k=public]", 500); await P["pg"].fill("#soc-text", "This one stayed with me."); await wide("the share sheet"); await shot("sharesheet"); await tap("#soc-go", 2500)
     posts = api(A, "GET", "/api/social/u?h=" + hA)["posts"]; pid = posts[0]["id"]
     check(name, "H it is on my page, for everyone, with my words", len(posts) == 1 and posts[0]["aud"] == "public" and posts[0]["kind"] == "talk" and posts[0]["ref"] == "lecture-L055" and posts[0]["text"] == "This one stayed with me.", posts[:1])
@@ -208,16 +208,16 @@ async def run(b, name, vp):
     await wide("a member's page"); await shot("upage")
     await tap("#soc-follow", 2500); await tap("#u-tabs [data-k=added]", 900); check(name, "H he follows, and now sees the reflection she shared with her followers, under Added", "Following" in await J(Q("#soc-follow")) and await J("[...document.querySelectorAll('#u-list article')].map(a=>a.dataset.kind)") == ["chat"])
     await tap("#u-tabs [data-k=reposts]", 900); await tap(f"#u-list article[data-post='{pid}'] [data-act=soc-like]", 1500); await go("post-" + pid, 2500)
-    check(name, "H the post's own page: the talk, her words, and a reply that goes to her alone", await J(has(f"article[data-post='{pid}'] a[href='#lecture-L055']")) and "This one stayed with me." in await J(Q(".spost")) and "Only they will read this" in await J("document.querySelector('#soc-reply').placeholder") and not await J(has("#soc-own")))
-    await P["pg"].fill("#soc-reply", "Thank you for sharing this."); await tap("[data-act=soc-reply]", 2500)
-    check(name, "H he sees what he wrote, marked private", "Thank you for sharing this." in await J(Q("#soc-thread")) and "private" in await J(Q("#soc-thread")))
-    await go("people", 3000); check(name, "H People: what she shared and what his center recommends, and who he follows", await J("document.querySelectorAll('#pe-feed article').length") == 3 and await J("document.querySelectorAll('#pe-feed article a.socby[href^=\"#center-\"]').length") == 1 and "@" + hA in await J(Q("#pe-ing")), (await J(Q("#pe-feed")))[:120])
+    check(name, "H the post's own page: the talk, her words, and a message that goes to her alone (Dec 28: nothing is written under a post)", await J(has(f"article[data-post='{pid}'] a[href='#lecture-L055']")) and "This one stayed with me." in await J(Q(".spost")) and not await J(has("#soc-reply")) and "Message" in await J(Q("#soc-msg")) and not await J(has("#soc-own")))
+    await tap("#soc-msg", 2200); await P["pg"].fill("#dm-text", "Thank you for sharing this."); await tap("#dm-send", 2000)
+    check(name, "H he sees what he wrote, in their conversation, with the post linked", "Thank you for sharing this." in await J(Q("#dm-list")) and await J("(a=>!!a&&a.getAttribute('href'))(document.querySelector('.dmrow .dmref'))") == "#post-" + pid)
+    await go("people", 3000); check(name, "H People: what she shared and what his center recommends, and who he follows", await J("document.querySelectorAll('#pe-feed article').length") == 3 and await J("document.querySelectorAll('#pe-feed article a.fdhead[href^=\"#center-\"]').length") == 1 and "@" + hA in await J(Q("#pe-ing")), (await J(Q("#pe-feed")))[:120])
     await wide("People"); await shot("people"); await c2.close(); P["pg"] = pg
     check(name, "H a third member cannot read the private reply, and cannot see the followers' post", "thread" in (x := api(Cm, "GET", "/api/social/post?id=" + pid)["post"]) and x["thread"] == [] and "stats" not in x and api(Cm, "GET", "/api/social/post?id=" + chat["id"], raw=True).get("_status") == 404)
     await reload("post-" + pid, 5000)
-    check(name, "H the author sees her numbers and the reply, and can change who sees it", "2 people opened it" in await J(Q("#soc-own")) and "1 like" in await J(Q("#soc-own")) and "Thank you for sharing this." in await J(Q("#soc-thread")) and await J(has("#po-aud [data-k=me]")), (await J(Q("#soc-own")))[:160])
-    check(name, "H she was told of the follow, the like and the reply, inside the app", int(sql(f"SELECT count(*) FROM app_notices n JOIN app_users u ON u.id = n.user_id WHERE u.email = '{A}' AND n.type = 'people'")) == 3)
-    await go("my-feedback", 3000); check(name, "H Feedback lists what she shared with what was said of it, for her alone", "On patience with my son" in await J(Q("#fb-posts")) and "Thank you for sharing this." in await J(Q("#fb-posts")) and "never listed" in await J(Q("#fb-top")), (await J(Q("#fb-posts")))[:200])
+    check(name, "H the author sees her numbers, and can change who sees it", "2 people opened it" in await J(Q("#soc-own")) and "1 like" in await J(Q("#soc-own")) and await J(has("#po-aud [data-k=me]")) and not await J(has("#po-rep")), (await J(Q("#soc-own")))[:160])
+    check(name, "H she was told of the follow, the like and the message, inside the app", int(sql(f"SELECT count(*) FROM app_notices n JOIN app_users u ON u.id = n.user_id WHERE u.email = '{A}' AND n.type = 'people'")) == 2 and int(sql(f"SELECT count(*) FROM app_notices n JOIN app_users u ON u.id = n.user_id WHERE u.email = '{A}' AND n.type = 'dm'")) == 1)
+    await go("my-feedback", 3000); check(name, "H Feedback lists what she shared with what was said of it, for her alone", "On patience with my son" in await J(Q("#fb-posts")) and "liked it" in await J(Q("#fb-posts")) and "never listed" in await J(Q("#fb-top")), (await J(Q("#fb-posts")))[:200])
     await go("post-" + pid, 2500); await tap("#po-aud [data-k=me]", 1800)
     check(name, "H for her alone: nobody else can open it any more", api(Bm, "GET", "/api/social/post?id=" + pid, raw=True).get("_status") == 404 and api(A, "GET", "/api/social/post?id=" + pid)["post"]["aud"] == "me")
     # a page for followers only: asking, accepting

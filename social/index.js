@@ -3,6 +3,7 @@
    for which post, on every request: a page key sent by the app is only a request, never proof of authority. */
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { mountDm } from "./dm.js";
 import { line, cleanHandle, handleProblem, cleanMember, cleanShow, wholeEmail, cleanStreaks, pageKind, canActAs, cleanPost, postProblem, canSee, canOpen, cleanReply, cleanRef, AUD, REPLIES, KINDS } from "./core.js";
 
 export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerKey }) {
@@ -54,6 +55,8 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
   const member = async id => { const r = (await q(`SELECT user_id, handle, data, streaks FROM app_members WHERE user_id = $1`, [id])).rows[0]; return r ? { id: r.user_id, handle: r.handle, ...r.data, st: r.streaks || null } : null; };
   const byHandle = async h => { const r = (await q(`SELECT user_id, handle, data, streaks FROM app_members WHERE handle = $1`, [cleanHandle(h)])).rows[0]; return r ? { id: r.user_id, handle: r.handle, ...r.data, st: r.streaks || null } : null; };
   const rel = async (u, targetId) => { if (u.id === targetId) return { self: true, follows: true, admin: u.admin }; const f = (await q(`SELECT state FROM app_member_follows WHERE follower = $1 AND target = $2`, [u.id, targetId])).rows[0]; return { self: false, follows: !!f && f.state === "active", asked: !!f && f.state === "pending", admin: u.admin }; };
+  const blockOf = (a, b) => (app.locals.blockOf ? app.locals.blockOf(a, b) : Promise.resolve(""));
+  const hiddenFor = id => (app.locals.hiddenFor ? app.locals.hiddenFor(id) : Promise.resolve(new Set()));
   const card = m => (m ? { handle: m.handle, name: m.name || "@" + m.handle, pic: m.pic || "" } : null);
   /* a post as a viewer is shown it. Numbers go only to its author, to the managers of its page, and to an Entrusted admin. */
   const counts = async ids => { const out = {}; if (!ids.length) return out;
@@ -79,7 +82,7 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
     const u = who(req), m = await member(u.id), pages = await minePages(u.id);
     const f = (await q(`SELECT count(*) FILTER (WHERE state = 'active')::int AS n, count(*) FILTER (WHERE state = 'pending')::int AS p FROM app_member_follows WHERE target = $1`, [u.id])).rows[0];
     const g = (await q(`SELECT count(*)::int AS n FROM app_member_follows WHERE follower = $1 AND state = 'active'`, [u.id])).rows[0];
-    res.json({ member: m ? { handle: m.handle, name: m.name, bio: m.bio, pic: m.pic, links: m.links || {}, vis: m.vis, ask: !!m.ask, streaks: m.streaks || "", find: m.find !== false, replies: m.replies || "private", show: cleanShow(m.show), contact: { email: !!(m.contact && m.contact.email), link: (m.contact && m.contact.link) || "" } } : null, pages, isAdmin: u.admin, email: req.user.email || "", followers: f.n, requests: f.p, following: g.n });
+    res.json({ member: m ? { handle: m.handle, name: m.name, bio: m.bio, pic: m.pic, links: m.links || {}, vis: m.vis, ask: !!m.ask, streaks: m.streaks || "", find: m.find !== false, replies: m.replies || "private", show: cleanShow(m.show), contact: { email: !!(m.contact && m.contact.email), link: (m.contact && m.contact.link) || "", phone: (m.contact && m.contact.phone) || "" }, msg: m.msg || "all" } : null, pages, isAdmin: u.admin, email: req.user.email || "", followers: f.n, requests: f.p, following: g.n });
   }));
   app.get("/api/social/handle", requireUser, wrap(async (req, res) => {
     const h = cleanHandle(req.query.h), prob = handleProblem(h); if (prob) return res.json({ ok: false, message: prob });
@@ -117,8 +120,8 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
 
   /* ---- someone's page ---- */
   app.get("/api/social/u", requireUser, wrap(async (req, res) => {
-    const u = who(req), m = await byHandle(req.query.h); if (!m || (m.vis === "private" && m.id !== u.id && !u.admin)) return res.status(404).json({ error: "not_found", message: "There is no page by that name, or it is private." });
-    const r = await rel(u, m.id), open = canOpen(m, r);
+    const u = who(req), m = await byHandle(req.query.h); if (!m || (m.vis === "private" && m.id !== u.id && !u.admin) || (m.id !== u.id && !u.admin && (await blockOf(m.id, u.id)) === "block")) return res.status(404).json({ error: "not_found", message: "There is no page by that name, or it is private." });
+    const r = await rel(u, m.id), open = canOpen(m, r), mine = r.self ? "" : await blockOf(u.id, m.id);
     if (!open) return res.json({ closed: true, member: { handle: m.handle, name: m.name || "@" + m.handle, pic: m.pic || "" }, rel: { follows: false, asked: !!r.asked } });
     const rows = (await q(`SELECT * FROM app_posts WHERE page = $1 ORDER BY created_at DESC LIMIT 120`, ["u:" + m.id])).rows, posts = await visible(rows, u);
     if (r.self) { const c = await counts(posts.map(p => p.id)); for (const p of posts) p.stats = c[p.id] || { people: 0, views: 0, likes: 0, replies: 0 }; }
@@ -128,17 +131,17 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
     if (see("center")) { const c = (await q(`SELECT center_key, center_name FROM app_center_follows WHERE user_id = $1 AND is_primary LIMIT 1`, [m.id]).catch(() => ({ rows: [] }))).rows[0]; if (c && /^kb:/.test(c.center_key)) extra.center = { id: c.center_key.slice(3), name: c.center_name || "" }; }
     if (see("manages")) extra.manages = await minePages(m.id);
     const email = m.contact && m.contact.email ? (await q(`SELECT email FROM app_users WHERE id = $1`, [m.id])).rows[0] : null;
-    extra.contact = { ...(email && email.email ? { email: email.email } : {}), ...(m.contact && m.contact.link ? { link: m.contact.link } : {}) };
+    extra.contact = { ...(email && email.email ? { email: email.email } : {}), ...(m.contact && m.contact.link ? { link: m.contact.link } : {}), ...(m.contact && m.contact.phone ? { phone: m.contact.phone } : {}) };
     if (see("likes")) { const [a, b] = await Promise.all([q(`SELECT ref, label, updated_at FROM app_likes WHERE user_id = $1 AND rating = 'up' ORDER BY updated_at DESC LIMIT 200`, [m.id]).catch(() => ({ rows: [] })), q(`SELECT l.post_id, l.created_at, p.* FROM app_post_likes l JOIN app_posts p ON p.id = l.post_id WHERE l.user_id = $1 ORDER BY l.created_at DESC LIMIT 100`, [m.id])]);
       const lp = (await visible(b.rows, u)).map(p => ({ ref: "post-" + p.id, label: p.title || "A reflection", kind: "post", by: p.by && (p.by.name || p.by.label) || "", at: b.rows.find(x => x.id === p.id).created_at }));
       extra.liked = a.rows.map(x => ({ ref: x.ref, label: x.label, at: x.updated_at })).concat(lp).sort((x, y) => new Date(y.at) - new Date(x.at)); }
     if (see("following")) { const [mm, cc, ww] = await Promise.all([q(`SELECT m.handle, m.data FROM app_member_follows f JOIN app_members m ON m.user_id = f.target WHERE f.follower = $1 AND f.state = 'active' AND m.data->>'vis' <> 'private' ORDER BY f.created_at DESC LIMIT 300`, [m.id]),
         q(`SELECT center_key, center_name, is_primary FROM app_center_follows WHERE user_id = $1 ORDER BY is_primary DESC, center_name LIMIT 300`, [m.id]).catch(() => ({ rows: [] })), q(`SELECT target_id FROM app_follows WHERE user_id = $1 AND state <> 'unfollowed' LIMIT 500`, [m.id]).catch(() => ({ rows: [] }))]);
       extra.following = { people: mm.rows.map(x => ({ handle: x.handle, name: x.data.name || "@" + x.handle, pic: x.data.pic || "", bio: line(x.data.bio, 120) })), centers: cc.rows.filter(x => /^kb:/.test(x.center_key) && (sh.center || r.self || !x.is_primary)).map(x => ({ id: x.center_key.slice(3), name: x.center_name || "", primary: !!x.is_primary })), who: ww.rows.map(x => x.target_id) }; }
-    res.json({ member: { handle: m.handle, name: m.name || "@" + m.handle, bio: m.bio || "", pic: m.pic || "", links: m.links || {}, vis: m.vis, ask: !!m.ask, show: sh, ...(showSt && m.st ? { st: m.st } : {}) }, rel: { self: !!r.self, follows: !!r.follows && !r.self, asked: !!r.asked }, posts, ...extra });
+    res.json({ member: { handle: m.handle, name: m.name || "@" + m.handle, bio: m.bio || "", pic: m.pic || "", links: m.links || {}, vis: m.vis, ask: !!m.ask, show: sh, ...(showSt && m.st ? { st: m.st } : {}) }, rel: { self: !!r.self, follows: !!r.follows && !r.self, asked: !!r.asked, state: mine, msg: r.self ? false : m.msg !== "off" }, posts, ...extra });
   }));
   app.post("/api/social/follow", requireUser, wrap(async (req, res) => {
-    const u = who(req), b = req.body || {}, m = await byHandle(b.h); if (!m || m.id === u.id || m.vis === "private") return res.status(404).json({ error: "not_found" });
+    const u = who(req), b = req.body || {}, m = await byHandle(b.h); if (!m || m.id === u.id || m.vis === "private" || (b.on !== false && (await blockOf(m.id, u.id)) === "block")) return res.status(404).json({ error: "not_found" });
     if (b.on === false) { await q(`DELETE FROM app_member_follows WHERE follower = $1 AND target = $2`, [u.id, m.id]); return res.json({ ok: true, follows: false, asked: false }); }
     const state = m.ask ? "pending" : "active", had = (await q(`SELECT state FROM app_member_follows WHERE follower = $1 AND target = $2`, [u.id, m.id])).rows[0];
     if (!had) { await q(`INSERT INTO app_member_follows (follower, target, state) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, [u.id, m.id, state]);
@@ -215,11 +218,14 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
       await q(`INSERT INTO app_post_likes (post_id, user_id, anon) VALUES ($1, $2, $3) ON CONFLICT (post_id, user_id) DO UPDATE SET anon = $3`, [r.id, u.id, anon]);
       /* the like is the feedback: whoever shared it is told at once, with the name unless it was given without one */
       if (!had && r.user_id !== u.id) { const by = anon ? { name: "A member" } : await nameOf(u.id), to = pageKind(r.page) === "u" ? [r.user_id] : (await managersOf([r.page])).filter(x => x !== u.id);
-        await notify(to, { type: "people", title: `${by.name} liked what ${pageKind(r.page) === "u" ? "you" : (r.data.label || "your page")} shared`.slice(0, 160), body: line(r.data.title, 160), link: "#post-" + r.id }); } }
+        await notify(to, { type: "people", title: `${by.name} liked what ${pageKind(r.page) === "u" ? "you" : (r.data.label || "your page")} shared`.slice(0, 160), body: line(r.data.title, 160), link: "#my-feedback" }); } }   /* Dec 28 2026: a like's notice opens the feedback page, where each post lists who liked it */
     res.json({ ok: true, liked: b.on !== false });
   }));
   app.post("/api/social/reply", requireUser, wrap(async (req, res) => {
     const u = who(req), b = req.body || {}, r = (await q(`SELECT * FROM app_posts WHERE id = $1`, [String(b.id || "")])).rows[0]; if (!r || !(await visible([r], u)).length) return res.status(404).json({ error: "not_found" });
+    /* Dec 28 2026: nothing is written under a post any more ("remove the ability to add a comment to the public thread"): an answer is a
+       message to its author (social/dm.js), linked to the post. What was written before stays where it was. */
+    return res.status(410).json({ error: "closed", message: "Nothing is written under a post now. Send its author a message instead." });
     if (r.replies === "off") return res.status(409).json({ error: "closed", message: "Replies are closed on this post." });
     const body = cleanReply(b.text); if (!body) return res.status(400).json({ error: "empty", message: "Write a few words first." });
     if ((await q(`SELECT count(*)::int AS n FROM app_post_replies WHERE user_id = $1 AND created_at > now() - interval '1 hour'`, [u.id])).rows[0].n >= 30) return res.status(429).json({ error: "slow", message: "That is a lot of replies in an hour. Try again later." });
@@ -244,13 +250,22 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
   };
   app.get("/api/social/feed", requireUser, wrap(async (req, res) => {
     const u = who(req), pages = await followedPages(u.id); if (!pages.length) return res.json({ posts: [] });
-    const rows = (await q(`SELECT * FROM app_posts WHERE page = ANY($1) AND NOT hidden AND aud <> 'me' ORDER BY created_at DESC LIMIT 120`, [pages])).rows; res.json({ posts: (await visible(rows, u)).slice(0, 80) });
+    const hid = await hiddenFor(u.id), rows = (await q(`SELECT * FROM app_posts WHERE page = ANY($1) AND NOT hidden AND aud <> 'me' ORDER BY created_at DESC LIMIT 120`, [pages])).rows.filter(r => !hid.has(r.user_id)); res.json({ posts: (await visible(rows, u)).slice(0, 80) });
+  }));
+  /* Dec 28 2026: what members chose to share with everyone on Entrusted, for the "From members" list in Talks ("see… all of the reshared and
+     shared talks and reflections… coming from regular members"). Only a post its author made for everyone, on a page that is open to everyone;
+     never one from someone this member muted or blocked, or who blocked them. Each still carries its author's name: it is their page's post. */
+  app.get("/api/social/community", requireUser, wrap(async (req, res) => {
+    const u = who(req), hid = await hiddenFor(u.id);
+    const rows = (await q(`SELECT p.* FROM app_posts p JOIN app_members m ON m.user_id = p.user_id WHERE p.page = 'u:' || p.user_id AND p.aud = 'public' AND NOT p.hidden AND m.data->>'vis' = 'public' AND p.kind = ANY($1) ORDER BY p.created_at DESC LIMIT 200`, [["talk", "prayer", "chat", "note"]])).rows.filter(r => !hid.has(r.user_id));
+    res.json({ posts: await visible(rows, u) });
   }));
   /* the things those I follow recommend, as references the lists can filter by ("Recommended by those I follow") */
   app.get("/api/social/recs", requireUser, wrap(async (req, res) => {
     const u = who(req), pages = await followedPages(u.id); if (!pages.length) return res.json({ recs: [] });
     const rows = (await q(`SELECT * FROM app_posts WHERE page = ANY($1) AND NOT hidden AND aud <> 'me' AND kind = ANY($2) ORDER BY created_at DESC LIMIT 600`, [pages, ["talk", "prayer", "practice", "event", "who", "center"]])).rows;
-    res.json({ recs: (await visible(rows, u)).map(p => ({ id: p.id, kind: p.kind, ref: p.ref, page: p.page, by: p.by && (p.by.label || p.by.name) || "" })) });
+    const hid = await hiddenFor(u.id);
+    res.json({ recs: (await visible(rows, u)).filter(p => !(p.page.startsWith("u:") && hid.has(p.page.slice(2)))).map(p => ({ id: p.id, kind: p.kind, ref: p.ref, page: p.page, by: p.by && (p.by.label || p.by.name) || "" })) });
   }));
   /* everything one center, speaker, organization or channel recommends, and whether the viewer may speak as it */
   app.get("/api/social/page", requireUser, wrap(async (req, res) => {
@@ -291,5 +306,6 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
   }));
   /* an Entrusted admin hides a post (it is kept, and can be shown again) */
   admin.post("/social/hide", wrap(async (req, res) => { const b = req.body || {}; await q(`UPDATE app_posts SET hidden = $2 WHERE id = $1`, [String(b.id || ""), b.on !== false]); res.json({ ok: true }); }));
+  await mountDm({ app, q, requireUser, isAdmin, wrap, nameOf, byHandle, member, notify });
 }
 export { cleanRef, KINDS };

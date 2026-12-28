@@ -8,7 +8,7 @@ import asyncio, base64, io, json, os, re, sys
 _d = os.path.dirname(os.path.abspath(__file__)); src = open(os.path.join(_d, "shot67.py"), encoding="utf-8").read()
 exec(src[:src.index("\nasync def run(")], globals())  # shot67.py's helpers and data
 LEC = D("lectures.json")["list"]
-CLEAN5 = CLEAN3 + "; DELETE FROM app_post_replies; DELETE FROM app_post_likes; DELETE FROM app_post_views; DELETE FROM app_posts; DELETE FROM app_member_follows; DELETE FROM app_members; DELETE FROM app_center_admins; DELETE FROM app_likes; DELETE FROM app_profile_claims"
+CLEAN5 = CLEAN3 + "; DELETE FROM app_post_replies; DELETE FROM app_post_likes; DELETE FROM app_post_views; DELETE FROM app_posts; DELETE FROM app_member_follows; DELETE FROM app_members; DELETE FROM app_center_admins; DELETE FROM app_likes; DELETE FROM app_profile_claims; DELETE FROM app_dm_msgs; DELETE FROM app_dm_threads; DELETE FROM app_member_blocks"
 SITE = "http://127.0.0.1:8794/page/center"
 def jpeg():
     from PIL import Image
@@ -62,14 +62,14 @@ async def run(b, name, vp):
     await tap("#u-bio-pen", 600); await P["pg"].fill("#u-bio-in", "A mother of three, learning to return."); await tap("[data-act=pg-bio-save]", 1800)
     check(name, "B the bio is changed from the page itself", api(A, "GET", "/api/social/me")["member"]["bio"] == "A mother of three, learning to return." and "learning to return" in await J(Q("#u-bio")) and not await J(has("#u-bio-ed")))
     check(name, "B four tabs, a search above them, and Create", (await J("[...document.querySelectorAll('#u-tabs a')].map(a=>a.innerText.trim())")) == ["Added", "Liked", "Reposts", "Following"] and await J("document.querySelector('#u-search').compareDocumentPosition(document.querySelector('#u-tabs'))&4") == 4 and await J("document.querySelector('#u-create').compareDocumentPosition(document.querySelector('#u-tabs'))&4") == 4)
-    await tap("#u-create", 600); check(name, "B Create lists a talk, a prayer, a practice, an event and a note", (await J("[...document.querySelectorAll('#u-createlist a.chrow')].map(a=>a.getAttribute('href'))")) == ["#lecture-add", "#prayer-add", "#practice-add", "#event-add"] and await J(has("#u-createlist [data-act=pg-note]")))
-    check(name, "B the numbers are hers alone, with a way to the feedback", await J(has("#soc-stats #u-fb[href='#my-feedback']")) and "Only you see these" in await J(Q("#soc-stats")))
+    await tap("#u-create", 600); check(name, "B Create lists a talk, a prayer, a practice, an event and a note", (await J("[...document.querySelectorAll('#u-createlist a.chrow')].map(a=>a.getAttribute('href'))")) == ["#lecture-add", "#prayer-add", "#practice-add", "#event-add"] and await J(has("#u-createlist [data-act=pg-note]"))); await tap("#u-createlist [data-act=sheet-close]", 400)
+    check(name, "B the numbers are hers alone, with a way to the feedback", await J(has("#soc-stats[href='#my-feedback'] #u-fb")) and "only you see these" in await J(Q("#soc-stats")))
     await wide("My Page, the owner"); await shot("mypage")
-    await tap("#u-edit", 1800)
+    await tap("#u-self a[href='#my-page-edit']", 1800)   # Dec 28: no Edit my page button; the settings are a link in the line under the header
     check(name, "B the settings: privacy switches as they begin, contact, and the picture pointing to Me", (await J("['center','manages','likes','following'].map(k=>document.getElementById('sf-show-'+k).checked)")) == [True, True, False, False] and not await J("document.getElementById('sf-fbanon').checked") and await J(has("#sf-picrow a[href='#profile']")) and not await J(has("#sf-file")))
     await P["pg"].check("#sf-c-email"); await P["pg"].fill("#sf-c-link", "aminayusuf.example/about"); await wide("the page's settings"); await tap("[data-act=sf-save]", 3000)
-    check(name, "B saved, back on My Page", await J("location.hash") == "#my-page" and api(A, "GET", "/api/social/me")["member"]["contact"] == {"email": True, "link": "https://aminayusuf.example/about"})
-    await tap("#u-contact-btn", 700); check(name, "B Contact opens her email and her one link", A in await J(Q("#u-contact")) and "aminayusuf.example/about" in await J(Q("#u-contact")) and await J(has("#u-contact a[href^='mailto:']")))
+    check(name, "B saved, back on My Page", await J("location.hash") == "#my-page" and api(A, "GET", "/api/social/me")["member"]["contact"] == {"email": True, "link": "https://aminayusuf.example/about", "phone": ""})
+    await tap("#u-more-btn", 700); await tap("#u-menu [data-act=pg-contact]", 700); check(name, "B contact information opens her email and her one link", A in await J(Q("#u-contact")) and "aminayusuf.example/about" in await J(Q("#u-contact")) and await J(has("#u-contact a[href^='mailto:']"))); await tap("#u-contact [data-act=sheet-close]", 400)
 
     # ---- C. a like is given at the click
     await go("lecture-L055", 2500); L = next(l for l in LEC if l["id"] == "L055")
@@ -85,7 +85,7 @@ async def run(b, name, vp):
     c2 = await swap(Bm); await reload("u-" + hA, 5500); await tap("#u-tabs [data-k=liked]", 900)
     check(name, "C a visitor is told she keeps her likes private", "keeps what they liked private" in await J(Q("#u-private")) and not await J(has("#u-list [data-liked]")))
     await tap("#u-tabs [data-k=following]", 700); check(name, "C and who she follows", "keeps who they follow private" in await J(Q("#u-private")))
-    check(name, "C the visitor's header: Follow with her name, Contact, no pencil, no numbers, no Create", "Follow Amina" in await J(Q("#soc-follow")) and await J(has("#u-contact-btn")) and not await J(has("#u-bio-pen")) and not await J(has("#soc-stats")) and not await J(has("#u-create")) and not await J(has("#u-edit")))
+    check(name, "C the visitor's header: Follow with her name, Contact, no pencil, no numbers, no Create", "Follow" in await J(Q("#soc-follow")) and await J(has("#u-msg")) and await J(has("#u-more-btn")) and not await J(has("#u-bio-pen")) and not await J(has("#soc-stats")) and not await J(has("#u-create")) and not await J(has("#u-edit")))
     await wide("My Page, a visitor"); await shot("visitor")
     api(A, "PUT", "/api/social/me", {"handle": hA, "name": "Amina Yusuf", "vis": "public", "bio": "A mother of three, learning to return.", "pic": me["pic"], "show": {"center": True, "manages": True, "likes": True, "following": True}, "contact": {"email": True, "link": "https://aminayusuf.example/about"}})
     await reload("u-" + hA, 5500); await tap("#u-tabs [data-k=liked]", 900)
@@ -130,17 +130,19 @@ async def run(b, name, vp):
     await tap(f"#u-list article[data-post='{pid1}'] [data-act=soc-like]", 1500)
     await tap("#u-tabs [data-k=following]", 1200)
     secs = await J("[...document.querySelectorAll('#u-list [data-fsec]')].map(s=>s.dataset.fsec)")
-    check(name, "E Following lists her centers and the speaker she follows", secs == ["center", "who"] and await J("document.querySelectorAll('#u-list [data-fsec=center] .pgfrow').length") == 2 and await J(has("#u-list [data-fsec=who] a[href='#who-C002']")), secs)
+    check(name, "E Following lists her centers and the speaker she follows", secs == ["center", "who", "people"] and await J("document.querySelectorAll('#u-list [data-fsec=center] .pgfrow').length") == 2 and await J(has("#u-list [data-fsec=who] a[href='#who-C002']")), secs)
     await tap(f"#u-list [data-act=pg-cfol][data-cid='{C2['id']}']", 1800)
-    check(name, "E one tap follows the same center, without giving his name to it", any(f["id"] == C2["id"] and not f.get("named") for f in api(Bm, "GET", "/api/docs/profile/me")["data"].get("cfollow") or []) and await J(f"document.querySelector('#u-list [data-act=pg-cfol][data-cid=\"{C2['id']}\"]').disabled"))
+    check(name, "E one tap follows the same center, without giving his name to it", any(f["id"] == C2["id"] and not f.get("named") for f in api(Bm, "GET", "/api/docs/profile/me")["data"].get("cfollow") or []) and await J(f"document.querySelector('#u-list [data-fsec=center] [data-id=\"{C2['id']}\"] .pgfb2').innerText.trim()") == "Following")
     await tap("#u-list [data-fsec=who] [data-act=fol-quick]", 2000)
-    check(name, "E and one tap follows the same speaker", "Following" in await J(Q("#u-list [data-fsec=who] .pgacts")))
+    check(name, "E and one tap follows the same speaker", await J(Q("#u-list [data-fsec=who] .pgfb2")) == "Following")
     await wide("Following"); await shot("following")
     await tap("#soc-follow", 2200); await c2.close()
     c3 = await swap(Cm); api(Cm, "PUT", "/api/docs/profile/me", {"data": {**base, "fbanon": True}}); await reload("u-" + hA, 5500); await tap("#u-tabs [data-k=reposts]", 900); await tap(f"#u-list article[data-post='{pid1}'] [data-act=soc-like]", 1500); await c3.close(); P["pg"] = pg
 
     # ---- F. feedback, post by post, and its export
-    api(Bm, "POST", "/api/social/reply", {"id": pid1, "text": "This helped me today."})
+    # Dec 28: nothing is written under a post any more (an answer is a message); what was written before stays for its author
+    check(name, "F the server no longer takes a reply under a post", api(Bm, "POST", "/api/social/reply", {"id": pid1, "text": "This helped me today."}, raw=True).get("_status") == 410)
+    sql(f"INSERT INTO app_post_replies (post_id, user_id, body, private) SELECT '{pid1}', id, 'This helped me today.', true FROM app_users WHERE email = '{Bm}'")
     await reload("my-feedback", 5500)
     card = f"#fb-posts article[data-post='{pid1}']"
     check(name, "F the post's numbers and who liked it: a name that opens their page, and one without a name", "2 likes" in (await J(Q(card + " .pgfbn"))).replace("  ", " ") and await J(has(card + f" .pgfbl a[href='#u-{hB}']")) and "Bilal Karim liked it" in await J(Q(card)) and "A member, without a name liked it" in await J(Q(card)), await J(Q(card)))
@@ -149,7 +151,7 @@ async def run(b, name, vp):
     async with P["pg"].expect_download() as dl: await P["pg"].click("#fb-export")
     f = await (await dl.value).path(); csv = open(f, encoding="utf-8-sig").read()
     check(name, "F Export saves a spreadsheet with a row for each piece of feedback", csv.startswith('"Kind","Page","Title"') and '"Like","Bilal Karim","' + hB + '"' in csv and '"Reply","Bilal Karim"' in csv and "This helped me today." in csv, csv[:200])
-    check(name, "F she was told of each: the follow, two likes and the reply", int(sql(f"SELECT count(*) FROM app_notices n JOIN app_users u ON u.id = n.user_id WHERE u.email = '{A}' AND n.type = 'people'")) == 4)
+    check(name, "F she was told of each: the follow and the two likes", int(sql(f"SELECT count(*) FROM app_notices n JOIN app_users u ON u.id = n.user_id WHERE u.email = '{A}' AND n.type = 'people'")) == 3)
     await wide("Feedback"); await shot("feedback")
     # a page's managers read what was said of what the page is credited with
     api(Bm, "POST", "/api/likes", {"ref": "center-" + C1["id"], "r": "up", "label": C1["name"], "anon": False}); api(Cm, "POST", "/api/likes", {"ref": "center-" + C1["id"], "r": "down", "label": C1["name"], "anon": True})
@@ -167,13 +169,14 @@ async def run(b, name, vp):
 
     # ---- H. Recommended by those I follow, in Prayers and Practices
     api(cadm, "POST", "/api/social/posts", {"as": "c:" + C1["id"], "kind": "prayer", "ref": "pl-closing", "title": "The Entrusted Closing Prayer", "label": C1["name"]}); api(cadm, "POST", "/api/social/posts", {"as": "c:" + C1["id"], "kind": "practice", "ref": "practice-std-quran", "title": "A portion of the Qur’an", "label": C1["name"]})
-    await reload("remember", 6000); await tap("#pr-center [data-v='3']", 1500)
+    # Dec 28: the chips tell a center's recommendation ("All centers") from a member's ("From members I follow")
+    await reload("remember", 6000); await tap("#pr-center [data-v='4']", 1800)
     got = await J("[...document.querySelectorAll('#pr-list [data-pr]')].map(a=>a.dataset.pr)")
-    check(name, "H Prayers: Recommended by those I follow keeps what her center recommends", "Recommended by those I follow" in await J(Q("#pr-center [data-v='3']")) and got == ["pl-closing"], got)
-    await tap("#pr-center [data-v='3']", 600); await go("practices", 2500); await tap("#prx-from [data-v='3']", 1200)
+    check(name, "H Prayers: All centers keeps what her center recommends", "All centers" in await J(Q("#pr-center [data-v='4']")) and got == ["pl-closing"], got)
+    await tap("#pr-center [data-v='4']", 600); await go("practices", 2500); await tap("#prx-from [data-v='4']", 1500)
     got = await J("[...document.querySelectorAll('#prx-list a.prxrow')].map(a=>a.dataset.prx)")
     check(name, "H Practices: the same chip keeps what her center recommends, not her own repost", got == ["std-quran"], got)
-    await tap("#prx-from [data-v='3']", 600)
+    await tap("#prx-from [data-v='4']", 600)
 
     # ---- I. a center: programs, the imam's message, the logo and the email from its site; the claim near the top
     await go("center-" + C1["id"], 3000)

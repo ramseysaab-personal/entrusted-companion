@@ -408,7 +408,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
   }
   async function loadStats() {
     const s = await api("GET", "/api/admin/stats");
-    $("#stats").innerHTML = [["People", s.users], ["Active in the last 7 days", s.active7], ["Journal entries", s.entries], ["Chat messages", s.messages], ["Companion calls today", s.ai_today], ["Tokens, last 30 days", n(+s.in30 + +s.out30)], ["Open concerns", s.concerns], ["Listening to the audiobook", s.listeners], ["Listened in the app, last 30 days", dur(s.listen30)]]
+    $("#stats").innerHTML = [["Members", s.users], ["Active in the last 7 days", s.active7], ["Journal entries", s.entries], ["Chat messages", s.messages], ["Companion calls today", s.ai_today], ["Tokens, last 30 days", n(+s.in30 + +s.out30)], ["Open concerns", s.concerns], ["Listening to the audiobook", s.listeners], ["Listened in the app, last 30 days", dur(s.listen30)]]
       .map(([k, v]) => `<div class="card stat"><b>${typeof v === "string" && /[a-z,—]/.test(v) ? v : n(v)}</b><span>${k}</span></div>`).join("");
   }
   /* which audiobook days someone has started (from the app's Listen page) */

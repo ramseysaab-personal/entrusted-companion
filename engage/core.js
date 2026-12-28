@@ -78,7 +78,7 @@ export const askProblem = a => (a.body.length < 3 ? "Write your question first."
 export function threadSide(t, user, manages) { if (!t || !user) return ""; if (t.user_id === user.id) return "member"; return manages || user.admin ? "host" : ""; }
 
 /* notices */
-export const NTYPES = ["talk", "event", "center", "practice", "occasion", "message", "coach", "review", "people", "app"];
+export const NTYPES = ["talk", "event", "center", "practice", "occasion", "message", "dm", "coach", "review", "people", "app"]; /* "dm": a message from one member to another (Dec 28 2026) */
 export function cleanNotice(n) { n = n || {}; const link = String(n.link || ""); return { type: NTYPES.includes(n.type) ? n.type : "app", title: line(n.title, 160), body: line(n.body, 300), link: /^(#[\w.:~-]{1,120}|\/admin\.html)$/.test(link) ? link : "", pic: line(n.pic, 200) }; }
 
 /* ---- events read from a center's own events page ----

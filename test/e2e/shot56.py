@@ -65,19 +65,19 @@ async def run(b, name, vp):
         check(name, f"A #{h} opens as pictures: the sheet's {len(want)} talks, in its order", got == want and await J("document.querySelector('#l-list').dataset.view") == "grid", got[:4])
     await go("#lectures", 1200); L = BYID["L001"]
     await J("document.querySelector('#l-list article[data-lec=L001]').scrollIntoView()"); await pg.wait_for_timeout(900)  # on a phone the ten pages come first (Dec 27), and a picture loads when it nears the screen
-    c = await J("""(a=>({src:a.querySelector('img.tthi').getAttribute('src'),nat:a.querySelector('img.tthi').naturalWidth,href:a.querySelector('a.tth').getAttribute('href'),badge:a.querySelector('.tbadge').innerText.trim(),dur:a.querySelector('.tdur').innerText.trim(),title:a.querySelector('.ttitle').innerText.trim(),meta:a.querySelector('.tmeta').innerText.trim(),sum:a.querySelector('.tsum').innerText.trim(),acts:[...a.querySelectorAll('.tact button')].map(b=>b.innerText.trim()),ratio:(r=>Math.round(r.width/r.height*100)/100)(a.querySelector('a.tth').getBoundingClientRect())}))(document.querySelector('#l-list .tcard:not([data-page])[data-lec=L001]'))""")
+    c = await J("""(a=>({src:a.querySelector('img.tthi').getAttribute('src'),nat:a.querySelector('img.tthi').naturalWidth,href:a.querySelector('a.tth').getAttribute('href'),badge:a.querySelector('.tbadge').innerText.trim(),dur:a.querySelector('.tdur').innerText.trim(),title:a.querySelector('.ttitle').innerText.trim(),meta:a.querySelector('.tmeta').innerText.trim(),sum:a.querySelector('.tsum').innerText.trim(),acts:[...a.querySelectorAll('.tact .fdi')].map(b=>b.dataset.act),ratio:(r=>Math.round(r.width/r.height*100)/100)(a.querySelector('a.tth').getBoundingClientRect())}))(document.querySelector('#l-list .tcard:not([data-page])[data-lec=L001]'))""")
     check(name, "A a recording's card carries YouTube's own picture of it, and the picture opens the talk", c["src"] == f"https://i.ytimg.com/vi/{L['vid']}/hqdefault.jpg" and c["nat"] > 0 and c["href"] == "#lecture-L001", c)
     check(name, "A the card says what kind of thing it is and how long", c["badge"] == "Video" and c["dur"] == "26 min" and 1.7 < c["ratio"] < 1.85, c)
     check(name, "A the title, who and what, and one line on when to choose it", c["title"] == L["title"] and L["by"][0] in c["meta"] and L["sub"] in c["meta"] and c["sum"] == L["when"], c)
-    check(name, "A Save, Pin, Playlist and Share sit on the card", c["acts"] == ["Save", "Pin", "Playlist", "Share"], c["acts"])
+    check(name, "A the card's one row of icons: like, chat, repost, share; pin, playlist, save and the X (Dec 28)", c["acts"] == ["like", "chat-ctx", "soc-repost", "fd-share", "f-pinmark", "tf-save", "tf-mark", "lec-remove"], c["acts"])
     await J("document.querySelector('#l-list .tcard:not([data-page])[data-lec=L002] img.tthi').dispatchEvent(new Event('error'))"); await pg.wait_for_timeout(200)
     check(name, "A a picture that will not load leaves the drawn tile, not a broken image", await J("(a=>!a.querySelector('img') && a.querySelector('.ttile').innerText.trim()==='Video')(document.querySelector('#l-list .tcard:not([data-page])[data-lec=L002]'))"))
     cols = await J("new Set([...document.querySelectorAll('#l-list .tcard:not([data-page])')].slice(0,6).map(a=>Math.round(a.getBoundingClientRect().left))).size")
     check(name, "A one picture across on a phone, more than one on a wide screen", cols == 1 if phone else cols >= 2, cols); await wide("the feed"); await shot("feed")
     t = await J(V); lab = await J("[...document.querySelectorAll('#l-list article .tmeta')].filter(m=>/Sunni|Shia|Shi‘a/i.test(m.innerText)).length")
     check(name, "A nothing on the feed says lecture, and the app puts no tradition's label on a talk's card (Dec 26, night: the second Lives of Faith entry says “From a Shia perspective”, as he named it; Dec 25: the sheet's own sentence may say where a talk is from)", not re.search(r"lecture", re.sub(r"Guest Lecture Rumi", "", t), re.I) and lab == 0, [re.findall(r".{20}(?:lecture).{20}", t, re.I)[:2], lab])
-    await go("#lectures-other", 900); o = await J("""(a=>({img:!!a.querySelector('img'),tile:a.querySelector('.ttile').innerText.trim(),badge:a.querySelector('.tbadge').innerText.trim(),dur:(a.querySelector('.tdur')||{}).innerText}))(document.querySelector('#l-list .tcard:not([data-page])[data-lec=L127]'))""")
-    check(name, "A a page has a drawn tile with its site, its kind and its reading time", not o["img"] and o["tile"] == "consumer.ftc.gov" and o["badge"] == "Article" and "min read" in (o["dur"] or ""), o)
+    await go("#lectures-other", 900); o = await J("""(a=>({img:!!a.querySelector('img'),shape:a.dataset.shape,k:a.querySelector('.fdk').innerText.trim().toLowerCase(),w:Math.round(a.querySelector('.tth').getBoundingClientRect().width)}))(document.querySelector('#l-list .tcard:not([data-page])[data-lec=L127]'))""")
+    check(name, "A a page is text with a small tile: its kind, its site and its reading time in the line above the title (Dec 28: never a picture-sized box)", not o["img"] and o["shape"] == "text" and o["w"] <= 70 and "article" in o["k"] and "consumer.ftc.gov" in o["k"] and "min read" in o["k"], o)
     # the plain list is one tap away, and it is remembered
     await go("#lectures", 900); await tap("#l-bar [data-act=tf-view][data-k=list]", 900)
     check(name, "A the plain list is one tap away", await J("document.querySelector('#l-list').dataset.view") == "list" and await J("[...document.querySelectorAll('#l-list details.lec')].length") == len([l for l in LEC if l["mod"] == "faith"]) and not await J("document.querySelectorAll('#l-list .tcard:not([data-page])').length"))
@@ -143,7 +143,7 @@ async def run(b, name, vp):
     # ---- D. save, pin and playlists, right from the feed
     await go("#lectures", 900); card = "#l-list .tcard:not([data-page])[data-lec=L009]"
     await tap(card + " [data-act=tf-mark]", 1000); mk = [m for m in prof().get("marks", []) if m["r"] == "lecture-L009"]
-    check(name, "D Save on a card bookmarks the talk", len(mk) == 1 and await J(f"document.querySelector('{card} [data-act=tf-mark]').innerText.trim()") == "Saved", mk)
+    check(name, "D Save on a card bookmarks the talk", len(mk) == 1 and await J(f"document.querySelector('{card} [data-act=tf-mark]').getAttribute('aria-pressed')") == "true", mk)
     check(name, "D and opens the folder choices, as Save does elsewhere", "Add to a folder" in await J(Q("#ff-sheet")), await J(Q("#ff-sheet"))); await tap("#ff-sheet [data-act=sheet-close]", 500)
     await tap(card + " [data-act=f-pinmark]", 900); mk = [m for m in prof().get("marks", []) if m["r"] == "lecture-L009"]
     check(name, "D Pin on a card pins it, and it heads the tab", mk and mk[0].get("pinned") and BYID["L009"]["title"] in await J(Q("#pinned-top")), mk)
@@ -151,7 +151,7 @@ async def run(b, name, vp):
     await pg.fill("#tf-plname", "Patience"); await tap("#tf-newpl button[type=submit]", 900); ls = prof().get("lists", [])
     check(name, "D naming a playlist makes it with this talk in it", len(ls) == 1 and ls[0]["name"] == "Patience" and ls[0]["items"] == ["L009"], ls)
     check(name, "D the sheet now shows it ticked", await J("document.querySelector('#tf-pls [data-act=tf-toggle]').getAttribute('aria-pressed')") == "true"); await shot("playlist_sheet")
-    await tap("#tf-sheet [data-act=sheet-close]", 500); check(name, "D the card says it is in a playlist", await J(f"document.querySelector('{card} [data-act=tf-save]').innerText.trim()") == "Playlist · 1")
+    await tap("#tf-sheet [data-act=sheet-close]", 500); check(name, "D the card says it is in a playlist", (await J(f"document.querySelector('{card} [data-act=tf-save]').getAttribute('aria-label')")).startswith("In 1 playlist"))
     await tap("#l-list .tcard:not([data-page])[data-lec=L063] [data-act=tf-save]", 700); await tap("#tf-pls [data-act=tf-toggle]", 900); await tap("#tf-sheet [data-act=sheet-close]", 400)
     await go("#lectures-thinkers", 800); first = (await J(cards))[0]; await tap(f"#l-list .tcard:not([data-page])[data-lec={first}] [data-act=tf-save]", 700); await tap("#tf-pls [data-act=tf-toggle]", 900); await tap("#tf-sheet [data-act=sheet-close]", 400)
     ls = prof().get("lists", []); pid = ls[0]["id"]; check(name, "D more talks join the same playlist, from any tab, in the order added", ls[0]["items"] == ["L009", "L063", first], ls)
@@ -198,8 +198,8 @@ async def run(b, name, vp):
     # ---- F. a link a member shared shows as the kind it is (a reel, a podcast)
     rid = "u" + name + "reel"; api(user, "POST", "/api/lectures/ask", {"lecture": {"id": rid, "title": "A short reminder on patience", "url": "https://www.tiktok.com/@teacher/video/7300000000000000000", "vid": "", "t": 0, "why": "It steadied me.", "by": "A teacher", "mod": "faith", "an": None}})
     api(admin, "POST", "/api/admin/lectures/" + rid, {"status": "approved"}); await reload("lectures")
-    r = await J(f"(a=>a?({{badge:a.querySelector('.tbadge').innerText.trim(),type:a.dataset.type,tile:a.querySelector('.ttile').innerText.trim()}}):null)(document.querySelector('#l-list .tcard:not([data-page])[data-lec={rid}]'))")
-    check(name, "F a shared TikTok link is in the feed as a Reel, with its platform on the tile", r == {"badge": "Reel", "type": "reel", "tile": "TikTok"}, r)
+    r = await J(f"(a=>a?({{type:a.dataset.type,shape:a.dataset.shape,k:a.querySelector('.fdk').innerText.trim().toLowerCase()}}):null)(document.querySelector('#l-list .tcard:not([data-page])[data-lec={rid}]'))")
+    check(name, "F a shared TikTok link is in the feed as a Reel, upright, with its platform named", r and r["type"] == "reel" and r["shape"] == "tall" and "reel" in r["k"] and "tiktok" in r["k"], r)
     await tap("#l-fbtn", 700); check(name, "F and Reel is then a kind to filter by", "reel" in await J("[...document.querySelectorAll('#lf-kinds [data-act=tf-kind]')].map(b=>b.dataset.k)")); await tap("#l-fbtn", 400)
     sql("DELETE FROM app_lectures")
 
@@ -230,7 +230,7 @@ async def run(b, name, vp):
     check(name, "H Share offers the social sites, each with this talk's link", sites == ["WhatsApp", "Facebook", "X", "LinkedIn", "Telegram"] and fb.startswith("https://www.facebook.com/sharer/sharer.php?u=") and "%23lecture-L041" in fb and BYID["L041"]["title"] in await J(Q("#share-sheet")), fb)
     check(name, "H with Instagram and TikTok, text, email and copy", await J("[...document.querySelectorAll('#share-sites [data-act=share-paste]')].map(b=>b.dataset.app)") == ["Instagram", "TikTok"] and await J("!!document.querySelector('#share-sheet a[href^=\"sms:\"]') && !!document.querySelector('#share-sheet a[href^=\"mailto:\"]') && !!document.querySelector('#share-sheet [data-act=share-copy]')"))
     await tap("#share-sites [data-app=Instagram]", 700); check(name, "H Instagram copies the message and says so", "Instagram" in await J(Q("#share-msg")) or "Couldn’t copy" in await J(Q("#share-msg")), await J(Q("#share-msg"))); await wide("the share sheet"); await shot("share"); await tap("#share-sheet [data-act=share-close]", 400)
-    await go("#lectures", 900); await tap("#l-list .tcard:not([data-page])[data-lec=L010] [data-act=share]", 800); check(name, "H a card shares its own talk", BYID["L010"]["title"] in await J(Q("#share-sheet"))); await tap("#share-sheet [data-act=share-close]", 400)
+    await go("#lectures", 900); await tap("#l-list .tcard:not([data-page])[data-lec=L010] [data-act=fd-share]", 800); check(name, "H a card shares its own talk", BYID["L010"]["title"] in await J(Q("#share-sheet"))); await tap("#share-sheet [data-act=share-close]", 400)
     await go("#virtue-12", 1200); check(name, "H a virtue's page has the share icon at the top too", "share" in await J("[...document.querySelectorAll('.markrow button')].map(b=>b.dataset.act)"))
     await go("#day-1", 1500); want = [l["id"] for l in LEC if l["day"] == 1]; got = await J("[...document.querySelectorAll('#day-talks .tmini')].map(d=>d.dataset.lec)")
     check(name, "H a day of the book lists the talks the sheet's Book day column sets beside it", got == want and "L041" in want and "L005" in want, got); await shot("day_talks")

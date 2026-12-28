@@ -828,3 +828,16 @@ Ramsey's message of Dec 27 2026 (23:33), with Substack's creator page as the mod
 - To show another kind of thing under a page's tabs: give it a case in `socKindOfRef` and `pgHit` (`src/views_mypage.js`).
 
 Check: `python3 test/e2e/shot70.py` (the Talks server; see CLAUDE.md, Testing), `python3 test/e2e/shot69.py` and `npm run test:social`.
+
+## December 28: members and messaging, one card for every list
+
+Ramsey's message of Dec 28 2026 (14:53), with Substack's feed and its "⋯" menu as the model. `CLAUDE.md` holds the rules; this is the map. Nothing was written to the master sheet. This is the first of that day's two pushes; the second is the section after this one.
+
+- **Messages** are `social/dm.js` (tables `app_dm_threads`, `app_dm_msgs`, `app_member_blocks`; routes under `/api/dm/…`) and `src/views_dm.js` (state `DM`). One thread for each pair of members, one for each member with the Entrusted team. The rules a message must pass are `cleanDm` and `dmProblem` in `social/core.js`: read those first. `viewDm(key)` draws a conversation (`key` is a thread id, `to-<handle>` or `support`); `viewDmHome` is the Messages tab; `viewDmNew` finds who to write to. `dmGo(handle, ref)` opens a conversation from anywhere, with `ref` (an address in the app) carried as the message's link. Mute and block are one route, `POST /api/dm/block`; the server applies them in `/api/dm/send`, `/api/social/u`, `/api/social/follow`, `/api/social/feed`, `/recs` and `/community` (`blockOf`, `hiddenFor`).
+- **Notifications has two tabs** (`NTF_SEG` in `src/views_notify.js`; the routes are in `socExtraPage`, `src/views_social.js`). The kinds are chips that can be several at once (`NTF_CHIPS`); a new kind of notice needs an entry in `NTYPES` (`engage/core.js`), in `NTF_TYPES`, and a chip in `NTF_CHIPS`.
+- **`src/views_feed.js` is the card.** `fdOf(ref)` says what an address is (its kind, its type, its shape, its name, its picture); `fdCard(x, o)` draws it wide, upright, square or as text; `fdActs(x, o)` is the row of icons; `fdPostCard(p, o)` is the same for something a page shared. To give a new kind of thing a card: a case in `fdOf` (and a name in `FD_NAME`), and `markFor` / `shareFor` / `ctxFor` for its address if it should be saved, shared or talked about. Talks' own card (`tfCard`, `src/views_talkfeed.js`) and a page entry (`pageEntry`, `src/views_heart.js`) use the same shapes and icons and keep their old classes. `fdCommunity` is Talks → From members.
+- **My Page** (`src/views_mypage.js`): `viewUser` is the header, the row of buttons, the search with `+`, the tabs and the lists; the three sheets are `pgMenuSheet`, `pgContactSheet`, `pgCreateSheet`; a row of Following is `pgFolRow`; `fbAdminBlock` is the admins' part of the feedback page.
+- **Prayers and Practices** share `fromChips` (`src/views_prayers.js`); what each chip keeps is `prFrom` and `prxFrom`. The raised hand is `prHand` (prayers) and inside `prxRow` (practices).
+- A conversation's icons are `entryIcons` (`src/views_journal.js`); the row under a reply is `msgBar` (`src/views_actions.js`).
+
+Check: `python3 test/e2e/shot71.py` (the Talks server; see CLAUDE.md, Testing) and `npm run test:social`.

@@ -386,4 +386,6 @@ ctxFor = function (r) {
   if (/^occasion-EV\d{4}$/.test(r) && typeof CAL !== "undefined" && CAL) { const o = occGet(r.slice(9)); if (o) return { kind: "occasion", label: `Occasion · ${o.t}`, text: [o.hij, clip(o.what, 300), clip(o.why, 300)].filter(Boolean).join(" "), prompts: [o.ref ? o.ref + " " : `What ${o.t} asks of me: `, `A question about ${o.t}: `] }; }
   return _ctxFor1(r);
 };
-document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-act=pr-center]"); if (!b) return; ev.preventDefault(); const v = [1, 2, 3].includes(+b.dataset.v) ? +b.dataset.v : 1; PR.center = PR.center === v ? 0 : v; render(); });
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-act=pr-center]"); if (!b) return; ev.preventDefault(); const v = [1, 2, 3, 4, 5, 6].includes(+b.dataset.v) ? +b.dataset.v : 1; PR.center = PR.center === v ? 0 : v; if ((v === 3 || v === 4 || v === 5) && typeof socRecsLoad === "function") socRecsLoad(); render(); });
+document.addEventListener("click", async ev => { const b = ev.target.closest && ev.target.closest("[data-act=pr-intend]"); if (!b) return; ev.preventDefault(); ev.stopPropagation(); const it = { ...((S.profile && S.profile.printent) || {}) }, k = b.dataset.k; if (it[k]) delete it[k]; else it[k] = { at: Date.now(), t: String(b.dataset.title || "").slice(0, 120) };
+  await Store.putProfile({ printent: it }); toast(it[k] ? "Kept under My intended." : "Let go. You can take it up again any time."); render(); });

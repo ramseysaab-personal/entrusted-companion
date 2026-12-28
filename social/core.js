@@ -43,6 +43,7 @@ export const AUD = ["me", "followers", "public"];                /* who may see 
 export const REPLIES = ["off", "private", "open"];               /* no replies; a reply goes to the author alone; replies are shown under the post */
 export const LINKS = ["website", "youtube", "substack", "instagram", "facebook", "x", "tiktok", "linkedin", "telegram"];
 const img = v => (/^[a-f0-9-]{36}$/.test(String(v || "")) ? String(v) : "");
+export const phone = v => { const t = String(v == null ? "" : v).replace(/[^\d+() .\-x]/gi, "").replace(/\s+/g, " ").trim().slice(0, 30); return t.replace(/\D/g, "").length >= 7 ? t : ""; };
 export function cleanMember(b) {
   b = b || {}; const links = {}; for (const k of LINKS) { const u = url((b.links || {})[k]); if (u) links[k] = u; }
   const vis = VIS.includes(b.vis) ? b.vis : "private", st = ["followers", "public"].includes(b.streaks) ? b.streaks : "";
@@ -58,7 +59,33 @@ export function cleanMember(b) {
     show: cleanShow(b.show),
     /* how to reach them: their account's email only if they tick it, and one link ("allow an email to be visible only if the user allows it.
        And one website or social media link for the contact") */
-    contact: { email: !!(b.contact && b.contact.email), link: url(b.contact && b.contact.link) } };
+    contact: { email: !!(b.contact && b.contact.email), link: url(b.contact && b.contact.link), phone: phone(b.contact && b.contact.phone) },   /* Dec 28 2026: and a number, only if they type one ("full contact page with numbers and links") */
+    /* Dec 28 2026: who may send this member a message. Anyone on Entrusted unless they narrow it. */
+    msg: MSG.includes(b.msg) ? b.msg : "all" };
+}
+
+/* ---- messages between two members (Dec 28 2026: "a very simple, basic messaging system, one user to the next") ----
+   One thread for each pair of members, and one between a member and the Entrusted team. A message is plain text; it may point at one thing in
+   the app (a talk, an event, a post…), kept as an address and a title, never as a copy of it. What a message says is the sender's own words to
+   one person: it is never shown on a page, never counted, and never read to the model. */
+export const MSG = ["all", "follow", "off"];        /* everyone on Entrusted; only people this member follows; nobody */
+export const DM_MAX = 2000;
+export function cleanDm(b) {
+  b = b || {}; const body = tidy(String(b.text == null ? "" : b.text).replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n"), DM_MAX), r = b.ref && typeof b.ref === "object" ? b.ref : null, ref = r ? cleanRef(r.ref) : "";
+  return { body, ...(ref ? { ref, ref_kind: KINDS.concat(["post", "cause", "serve"]).includes(r.kind) ? r.kind : "page", ref_title: line(r.title, 160) } : {}) };
+}
+/* May `from` write to `to`? `to` is the other member's page data (or null when they have none), `x` what is known between the two. */
+export function dmProblem(c, to, x) {
+  x = x || {};
+  if (!c.body) return "Write a few words first.";
+  if (x.self) return "That is your own page.";
+  if (x.blockedByThem) return "This member is not receiving messages.";          /* never says why */
+  if (x.blockedByMe) return "You blocked this member. Unblock them to write to them.";
+  if (x.thread) return "";                                                        /* a thread that exists can always be answered */
+  if (!to || to.vis === "private") return "This member is not receiving messages.";
+  const m = MSG.includes(to.msg) ? to.msg : "all";
+  if (m === "off" || (m === "follow" && !x.theyFollowMe)) return "This member is not receiving messages.";
+  return "";
 }
 export const SHOWS = { center: true, manages: true, likes: false, following: false };
 export function cleanShow(v) { v = v && typeof v === "object" ? v : {}; const o = {}; for (const k of Object.keys(SHOWS)) o[k] = typeof v[k] === "boolean" ? v[k] : SHOWS[k]; return o; }

@@ -1,7 +1,7 @@
 /* Social: the rules (Dec 27 2026). No server, no database. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanHandle, handleProblem, cleanMember, cleanStreaks, pageKind, canActAs, cleanPost, postProblem, canSee, canOpen, cleanRef } from "../../social/core.js";
+import { cleanHandle, handleProblem, cleanMember, cleanStreaks, pageKind, canActAs, cleanPost, postProblem, canSee, canOpen, cleanRef, cleanDm, dmProblem, phone, MSG, DM_MAX } from "../../social/core.js";
 import { cleanPage, cleanCong, cleanHours, cleanInvite, cleanWa, fillFromHtml, fillFromModel } from "../../community/core.js";
 
 test("a handle is lowercase letters, numbers and the underscore, three to 24 long, and never one the app keeps", () => {
@@ -74,7 +74,7 @@ test("what a page shows: the center and managed pages unless switched off, likes
   assert.deepEqual(cleanShow(undefined), { center: true, manages: true, likes: false, following: false }); assert.deepEqual(SHOWS, cleanShow({}));
   assert.deepEqual(cleanShow({ center: false, likes: true, other: 1 }), { center: false, manages: true, likes: true, following: false });
   const m = cleanMember({ handle: "amina", contact: { email: 1, link: "example.org/me" } });
-  assert.deepEqual(m.contact, { email: true, link: "https://example.org/me" }); assert.equal(cleanMember({ handle: "amina" }).contact.email, false); assert.equal(cleanMember({ handle: "amina", contact: { link: "javascript:alert(1)" } }).contact.link, "");
+  assert.deepEqual(m.contact, { email: true, link: "https://example.org/me", phone: "" }); assert.equal(cleanMember({ handle: "amina" }).contact.email, false); assert.equal(cleanMember({ handle: "amina", contact: { link: "javascript:alert(1)" } }).contact.link, "");
 });
 test("a member is found by email only when the whole address is typed", () => {
   assert.equal(wholeEmail("  Amina@Example.ORG "), "amina@example.org"); assert.equal(wholeEmail("amina@example"), ""); assert.equal(wholeEmail("amina"), ""); assert.equal(wholeEmail("a b@example.org"), "");
@@ -95,4 +95,42 @@ test("a center's weekly programs, and an email a site hides from robots", () => 
   const m = fillFromModel(JSON.stringify({ programs: [{ name: "Sunday School", days: "Sunday", start: "10:00 AM", end: "1:00 PM" }], imam: { title: "A message from the Imam", body: "Our doors are open to every neighbor, and our prayer is that each of you finds rest here.", by: "Imam X" } }));
   assert.equal(m.programs[0].name, "Sunday School"); assert.equal(m.imam.by, "Imam X"); assert.equal(fillFromModel(JSON.stringify({ imam: { body: "Welcome." } })).imam, undefined, "a line too short to be a message is not one");
   assert.equal(cleanPage({ logoUrl: "http://center.org/logo.png" }).logoUrl, undefined); assert.equal(cleanPage({ logoUrl: "https://center.org/logo.png" }).logoUrl, "https://center.org/logo.png");
+});
+
+/* Dec 28 2026: messages between two members */
+test("a message: its words, and the one entry it may be linked to", () => {
+  assert.equal(cleanDm({ text: "  Salam.\n\n\n\nHow are you?  " }).body.includes("\n\n\n"), false, "runs of blank lines are folded");
+  assert.equal(cleanDm({ text: "x".repeat(DM_MAX + 500) }).body.length <= DM_MAX, true);
+  assert.equal(cleanDm({ text: "" }).body, ""); assert.equal(cleanDm(null).body, "");
+  const m = cleanDm({ text: "About this", ref: { ref: "#lecture-L001", kind: "talk", title: "A talk\nwith a break" } });
+  assert.equal(m.ref, "lecture-L001"); assert.equal(m.ref_kind, "talk"); assert.equal(/\n/.test(m.ref_title), false);
+  assert.equal(cleanDm({ text: "x", ref: { ref: "https://evil.example/x", kind: "talk" } }).ref, undefined, "a link is an address in the app, never an outside one");
+  assert.equal(cleanDm({ text: "x", ref: { ref: "post-p0123456789abcdef", kind: "nonsense" } }).ref_kind, "page");
+  assert.equal(cleanDm({ text: "x", ref: "lecture-L001" }).ref, undefined, "a bare string is not a link");
+});
+test("who may be written to", () => {
+  const c = { body: "Salam" }, open = { vis: "public", msg: "all" };
+  assert.equal(dmProblem({ body: "" }, open, {}), "Write a few words first.");
+  assert.equal(dmProblem(c, open, {}), ""); assert.equal(dmProblem(c, open, { self: true }), "That is your own page.");
+  assert.equal(dmProblem(c, { vis: "followers", msg: "all" }, {}), "", "a page for followers can still be written to");
+  assert.equal(dmProblem(c, { vis: "private", msg: "all" }, {}), "This member is not receiving messages.");
+  assert.equal(dmProblem(c, null, {}), "This member is not receiving messages.");
+  assert.equal(dmProblem(c, { vis: "public", msg: "off" }, {}), "This member is not receiving messages.");
+  assert.equal(dmProblem(c, { vis: "public", msg: "follow" }, {}), "This member is not receiving messages.");
+  assert.equal(dmProblem(c, { vis: "public", msg: "follow" }, { theyFollowMe: true }), "");
+  assert.equal(dmProblem(c, { vis: "public", msg: "off" }, { thread: true }), "", "a conversation that exists can always be answered");
+  assert.equal(dmProblem(c, { vis: "private" }, { thread: true }), "");
+  /* a block wins over everything, and the one blocked is never told why */
+  assert.equal(dmProblem(c, open, { thread: true, blockedByThem: true }), "This member is not receiving messages.");
+  assert.equal(dmProblem(c, open, { blockedByThem: true }), dmProblem(c, { vis: "public", msg: "off" }, {}), "blocked reads the same as closed");
+  assert.match(dmProblem(c, open, { thread: true, blockedByMe: true }), /Unblock/);
+  assert.equal(dmProblem(c, { vis: "public", msg: "whatever" }, {}), "", "an unknown setting is read as open");
+});
+test("the messaging setting and a phone number on a member's page", () => {
+  assert.deepEqual(MSG, ["all", "follow", "off"]);
+  assert.equal(cleanMember({ name: "A", vis: "public" }).msg, "all"); assert.equal(cleanMember({ name: "A", vis: "public", msg: "follow" }).msg, "follow"); assert.equal(cleanMember({ name: "A", msg: "everyone!" }).msg, "all");
+  assert.equal(phone("(734) 555-0100"), "(734) 555-0100"); assert.equal(phone("+1 734 555 0100 x12"), "+1 734 555 0100 x12");
+  assert.equal(phone("call me <script>"), "", "words are not a number"); assert.equal(phone("12345"), "", "too short to be a number"); assert.equal(phone(null), "");
+  assert.equal(cleanMember({ name: "A", vis: "public", contact: { phone: "734.555.0100", link: "javascript:alert(1)" } }).contact.phone, "734.555.0100");
+  assert.equal(cleanMember({ name: "A", vis: "public", contact: { link: "javascript:alert(1)" } }).contact.link, "");
 });

@@ -465,7 +465,7 @@ app.post("/api/feedback", requireUser, async (req, res, next) => {
     await q(`INSERT INTO app_feedback (user_id, entry_id, msg_t, rating, category, note, excerpt, question) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
       [req.user.id, clip(b.entryId, 100), Number.isFinite(+b.t) ? +b.t : null, b.rating === "up" ? "up" : b.rating === "hide" ? "hide" : "down", clip(b.category, 80), clip(b.note, 4000), clip(b.excerpt, 4000), clip(b.question, 2000)]);
     res.json({ ok: true });
-    if (b.rating !== "hide" && app.locals.notifyAdmins) app.locals.notifyAdmins({ type: "app", title: "A member left feedback", body: b.rating === "up" ? "Marked helpful, with a note." : "Open the admin page to read it.", link: "/admin.html" }); /* inside the app, for the Entrusted admins (Dec 26 2026) */
+    if (b.rating !== "hide" && app.locals.notifyAdmins) app.locals.notifyAdmins({ type: "app", title: "A member left feedback", body: b.rating === "up" ? "Marked helpful, with a note." : "Open Feedback to read it.", link: "#my-feedback" }); /* Dec 28 2026: "Don't link to the /admin app": the feedback page inside the app shows an admin the members' feedback too */ /* inside the app, for the Entrusted admins (Dec 26 2026) */
     if (b.rating !== "hide") notifyFeedback(req, b); /* not awaited: a slow mail service must never hold up the person. A reason for hiding a section or removing a lecture (rating "hide") is read in the admin console; it sends no email. */
   } catch (e) { next(e); }
 });

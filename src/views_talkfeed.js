@@ -80,10 +80,10 @@ var tfF = tab => TF.f[tab] || (TF.f[tab] = { ...tfF0(), src: typeof dvSrc === "f
 function tfApply(ls, tab) {
   const f = tfF(tab);
   return ls.filter(l => (!f.kind || tfType(l) === f.kind) && (!f.virtue || l.virtues.includes(f.virtue)) && (!f.disease || l.diseases.includes(f.disease)) && (!f.who || (typeof folHas === "function" && folHas(l, f.who))) && (typeof srcPass !== "function" || srcPass(l, f)) && (!f.center || (f.center === 2 ? (typeof cfFromFollowed === "function" && cfFromFollowed(l)) : (typeof lecFromCenter === "function" && lecFromCenter(l, myCenter()))))
-    && (!f.pub || (f.pub === "mine" ? !!l.mine : f.pub === "rec" ? typeof socRecd === "function" && socRecd("lecture-" + l.id) : typeof dvFollowed === "function" && dvFollowed(l))));
+    && (!f.pub || f.pub === "mem" || (f.pub === "mine" ? !!l.mine : f.pub === "rec" ? typeof socRecd === "function" && socRecd("lecture-" + l.id) : typeof dvFollowed === "function" && dvFollowed(l))));
 }
 /* Dec 27 2026: "Change the filter tile Publisher: 'Speakers, channels and centers I follow' to Publisher: 'Created by those I follow'… Then add a filter next to it 'Recommended by those I follow'" (what the centers, speakers, channels and people a member follows recommend: views_social.js) */
-var TF_PUB = [["", "Any channel"], ["fol", "Created by those I follow"], ["rec", "Recommended by those I follow"], ["mine", "My added talks"]];
+var TF_PUB = [["", "Any channel"], ["fol", "Created by those I follow"], ["rec", "Recommended by those I follow"], ["mem", "From members"], ["mine", "My added talks"]]; /* Dec 28 2026: "From members": the talks and reflections members shared with everyone, kept apart from what centers and speakers recommend */
 var tfView = () => (S.profile && S.profile.lview) || "";
 var tfCount = (ls, key) => { const m = new Map(); for (const l of ls) for (const k of [].concat(key(l))) if (k) m.set(k, (m.get(k) || 0) + 1); return m; };
 
@@ -97,7 +97,7 @@ function tfBar(ls, tab) {
   if (open && ds.size && typeof DIS !== "undefined" && !DIS && typeof disLoad === "function") disLoad().then(() => { if (/^lectures/.test(route())) render(); });
   const dName = id => { const d = typeof disById === "function" && typeof DIS !== "undefined" && DIS ? disById(id) : null; return d ? d.en : id; };
   const vName = k => (VIRT.find(v => v.n === k) || {}).en || "Virtue " + k;
-  const chosen = [f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.pub ? [f.pub === "mine" ? "My added talks" : f.pub === "rec" ? "Recommended by those I follow" : "Created by those I follow", "pub"] : null, f.src ? [srcWords(f.src), "src"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null, f.fig && typeof figGet === "function" && figGet(f.fig) ? ["About " + figGet(f.fig).name, "fig"] : null, f.center === 2 ? ["Centers I follow", "center"] : f.center && typeof myCenter === "function" && myCenter() ? ["From " + myCenter().name, "center"] : null].filter(Boolean);
+  const chosen = [f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.pub ? [f.pub === "mine" ? "My added talks" : f.pub === "mem" ? "From members" : f.pub === "rec" ? "Recommended by those I follow" : "Created by those I follow", "pub"] : null, f.src ? [srcWords(f.src), "src"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null, f.fig && typeof figGet === "function" && figGet(f.fig) ? ["About " + figGet(f.fig).name, "fig"] : null, f.center === 2 ? ["Centers I follow", "center"] : f.center && typeof myCenter === "function" && myCenter() ? ["From " + myCenter().name, "center"] : null].filter(Boolean);
   const shown = tfApply(ls, tab).length;
   return `<div class="row" id="l-bar" style="align-items:center;gap:8px"><button class="chip${n ? " gold" : ""}" id="l-fbtn" data-act="tf-open" aria-expanded="${open}" aria-controls="l-filter">${svg("filter", 14, 2)} Filter${n ? " · " + n : ""}</button>
     <span class="sp" style="display:flex;gap:6px;flex-wrap:wrap;min-width:0">${chosen.map(([lab, k]) => `<button class="chip out" data-act="tf-clear" data-k="${k}" aria-label="Remove the filter ${esc(lab)}">${esc(lab)} ${svg("x", 12, 2.2)}</button>`).join("")}</span>
@@ -135,14 +135,21 @@ function tfThumbsLoad() {
   TF.thBusy = true; for (const u of want) TF.th[u] = "";
   P.api("POST", "/api/lectures/thumbs", { urls: want }).then(d => { let got = 0; for (const [u, v] of Object.entries((d && d.thumbs) || {})) if (v && /^https?:\/\//.test(v)) { TF.th[u] = v; got++; } TF.thBusy = false; if (got && /^(lectures|lecture-|playlists$|day-|virtue-)/.test(route())) render(); }).catch(() => { TF.thBusy = false; });
 }
+/* Dec 28 2026: a card takes its shape from what the talk is (views_feed.js): a recording is wide, a reel or a Short upright, a podcast
+   square, and a page, an article, a link, a Substack reading, a book or a file is text with a small tile — "I also don't like the way a page
+   or something that is not video content in the gallery view is presented as just a big box". Under it one row of icons, as on Substack:
+   like, chat with the Companion about it, repost, share; then save, pin, playlist and the X that hides it from my lists. */
 function tfCard(l) {
-  const r = "lecture-" + l.id, mk = fMarksAll().find(x => x.r === r), pls = tfInLists(l.id).length, line = l.when || l.sum || l.why || "";
+  const r = "lecture-" + l.id, mk = fMarksAll().find(x => x.r === r), pls = tfInLists(l.id).length, line = l.when || l.sum || l.why || "", x = fdOf(r), t = esc(l.title);
   const meta = [l.by.join(", "), lecFmt(l), (l.sub || l.cat) !== lecMod(l.mod)[1] ? l.sub || l.cat : "", typeof srcTag === "function" ? srcTag(l) : ""].filter(Boolean).join(" · ");
-  return `<article class="tcard${l.off ? " admoff" : ""}" data-lec="${esc(l.id)}" data-op="${(LECS.opened || {})[l.id] || 0}" data-type="${tfType(l)}" data-sub="${esc(l.sub || l.cat || "")}">
-    <a class="tth" href="#${r}" aria-label="Open ${esc(l.title)}">${tfThumb(l)}</a>
-    <div class="fcol" style="gap:0"><a class="ttitle" href="#${r}">${esc(l.title)}</a>
-      <p class="tmeta">${esc(meta)}</p>${line ? `<p class="tsum">${esc(line)}</p>` : ""}
-      <div class="tact"><button class="mini${mk ? " on" : ""}" data-act="tf-mark" data-r="${r}" aria-pressed="${!!mk}" aria-label="${mk ? "Saved for later. Tap to remove" : "Save " + esc(l.title) + " for later"}">${svg("bookmark", 14, 2)} ${mk ? "Saved" : "Save"}</button><button class="mini${mk && mk.pinned ? " on" : ""}" data-act="f-pinmark" data-r="${r}" aria-pressed="${!!(mk && mk.pinned)}" aria-label="${mk && mk.pinned ? "Pinned to the top of Talks. Tap to unpin" : "Pin " + esc(l.title) + " to the top of Talks"}">${svg("tack", 14, 2)} ${mk && mk.pinned ? "Pinned" : "Pin"}</button><button class="mini${pls ? " on" : ""}" data-act="tf-save" data-id="${esc(l.id)}" aria-label="${pls ? "In " + pls + (pls === 1 ? " playlist" : " playlists") + ". Change" : "Add " + esc(l.title) + " to a playlist"}">${svg("plus", 14, 2.2)} Playlist${pls ? " · " + pls : ""}</button>${l.mine && !l.vid && !l.url ? "" : `<button class="mini" data-act="share" data-r="${r}" aria-label="Share ${esc(l.title)}">${svg("share", 14, 2)} Share</button>`}</div>${typeof admBar === "function" && !l.mine ? admBar(l.id, "talk", l) : ""}</div></article>`;
+  const text = `<a class="ttitle" href="#${r}">${t}</a><p class="tmeta">${esc(meta)}</p>${line ? `<p class="tsum">${esc(line)}</p>` : ""}`;
+  const body = x.shape === "wide" ? `<a class="tth" href="#${r}" aria-label="Open ${t}">${tfThumb(l)}</a><div class="fcol" style="gap:0">${text}</div>`
+    : `<div class="fdside"><div class="sp fcol" style="gap:0;min-width:0"><span class="fdk">${svg(x.icon, 12, 2)} ${esc(x.name)}${x.type === "reel" ? ((l.plat || tfPlat(l.url)) ? " · " + esc(l.plat || tfPlat(l.url)) : "") : l.url && !l.vid && !l.feed ? " · " + esc(lecHost(l.url)) : ""}${x.long ? " · " + esc(x.long) : ""}</span>${text}</div><a class="tth fdth ${x.shape}" href="#${r}" aria-label="Open ${t}">${tfThumb(l)}</a></div>`;
+  const save = `<button class="fdi${mk ? " on" : ""}" data-act="tf-mark" data-r="${r}" aria-pressed="${!!mk}" aria-label="${mk ? "Saved for later. Tap to remove" : "Save " + t + " for later"}">${svg("bookmark", 17, mk ? 2.4 : 1.8)}</button>`;
+  const more = `<button class="fdi${mk && mk.pinned ? " on" : ""}" data-act="f-pinmark" data-r="${r}" aria-pressed="${!!(mk && mk.pinned)}" aria-label="${mk && mk.pinned ? "Pinned to the top of Talks. Tap to unpin" : "Pin " + t + " to the top of Talks"}">${svg("tack", 17)}</button><button class="fdi nofill${pls ? " on" : ""}" data-act="tf-save" data-id="${esc(l.id)}" aria-label="${pls ? "In " + pls + (pls === 1 ? " playlist" : " playlists") + ". Change" : "Add " + t + " to a playlist"}">${svg("plus", 17, 2.2)}</button>`;
+  return `<article class="tcard fd${l.off ? " admoff" : ""}" data-lec="${esc(l.id)}" data-op="${(LECS.opened || {})[l.id] || 0}" data-type="${tfType(l)}" data-shape="${x.shape}" data-sub="${esc(l.sub || l.cat || "")}">
+    ${typeof fdFrom === "function" ? fdFrom(r) : ""}${l.mine ? `<p class="fdfrom mem" data-from="mine">${svg("people", 12, 2)} Added by me${l.ask === "approved" ? " · published for everyone" : ""}</p>` : ""}${body}
+    ${fdActs(x, { save, more, actcls: " tact", x: l.mine ? null : ["lec-remove", `data-id="${esc(l.id)}"`, "Hide " + l.title + " from my lists"] })}${typeof admBar === "function" && !l.mine ? admBar(l.id, "talk", l) : ""}</article>`;
 }
 /* a talk as one small row with its picture: on a virtue's page and inside a playlist */
 function tfMini(l, extra, pl) {
@@ -422,7 +429,7 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='tf-']"); if (!b) return; const a = b.dataset.act, tab = lecRoute(route()), f = tfF(tab);
   if (a === "tf-play") { TF.pl = b.dataset.pl || ""; return; } /* the link itself opens the talk */
   ev.preventDefault();
-  if (a === "tf-pub") { f.pub = b.dataset.k || ""; if (f.pub === "rec" && typeof socRecsLoad === "function") socRecsLoad(); render(); }
+  if (a === "tf-pub") { f.pub = b.dataset.k || ""; if (f.pub === "rec" && typeof socRecsLoad === "function") socRecsLoad(); if (f.pub === "mem" && typeof fdComLoad === "function") fdComLoad(true); render(); }
   else if (a === "tf-faud") { if (typeof tfFormKeep === "function") tfFormKeep(); if (LECS.form) LECS.form.vis = b.dataset.k || "me"; render(); }
   else if (a === "tf-mark") { /* Save on a card: bookmark it, then offer the folders, as Save does everywhere else. A second tap takes the bookmark off. */
     const r = b.dataset.r, ms = fMarksAll(); if (ms.some(x => x.r === r)) { await Store.putProfile({ marks: ms.filter(x => x.r !== r) }); toast("Bookmark removed."); return; }

@@ -202,15 +202,15 @@ async def run(b, name, vp):
 
     # ---- E. reels and posts
     await go("#lectures", 2500); tk = next(l for l in LEC if l["kind"] == "reel" and "tiktok.com" in l["url"] and l["mod"] == "faith")
-    c = await J(f"(a=>a&&({{src:(a.querySelector('img.tthi')||{{getAttribute:()=>''}}).getAttribute('src'),cls:(a.querySelector('img.tthi')||{{}}).className||'',tile:a.querySelector('.ttile').className,phone:!!a.querySelector('.tphone'),lab:a.querySelector('.ttile').innerText.trim(),badge:a.querySelector('.tbadge').innerText.trim()}}))(document.querySelector('#l-list .tcard:not([data-page])[data-lec={tk['id']}]'))")
+    c = await J(f"(a=>a&&({{src:(a.querySelector('img.tthi')||{{getAttribute:()=>''}}).getAttribute('src'),cls:(a.querySelector('img.tthi')||{{}}).className||'',tile:a.querySelector('.ttile').className,phone:!!a.querySelector('.tphone'),lab:(a.querySelector('.fdk')||{{innerText:''}}).innerText.trim(),badge:a.querySelector('.tbadge').innerText.trim()}}))(document.querySelector('#l-list .tcard:not([data-page])[data-lec={tk['id']}]'))")
     check(name, "E a TikTok reel's card carries the picture TikTok gives of it, fitted whole on a dark ground", bool(c) and c["src"] == M + "/pic.jpg" and c["cls"] == "tthi fit" and c["badge"] == "Reel", c)
-    check(name, "E under it, a reel is drawn as an upright frame with its platform's name", bool(c) and c["phone"] and "reel" in c["tile"] and c["lab"] == "TikTok", c)
+    check(name, "E under it, a reel is drawn as an upright frame with its platform's name", bool(c) and c["phone"] and "reel" in c["tile"] and "tiktok" in c["lab"].lower(), c)
     await go(f"#lecture-{tk['id']}", 1200)
     check(name, "E on its page the picture is upright, and opens the reel on TikTok", await J("(a=>a&&a.classList.contains('port')&&a.getAttribute('href'))(document.querySelector('#l-pic'))") == tk["url"] and "Watch on TikTok" in await J(Q("#l-head")) and await J("(r=>r.height>r.width*1.5)(document.querySelector('#l-pic').getBoundingClientRect())"), await J(Q("#l-head")))
     await shot("reel")
     await go("#lectures-thinkers", 1500); ig = next(l for l in LEC if l["kind"] == "reel" and "instagram.com" in l["url"])
-    c = await J(f"(a=>a&&({{img:!!a.querySelector('img.tthi'),phone:!!a.querySelector('.tphone'),lab:a.querySelector('.ttile').innerText.trim()}}))(document.querySelector('#l-list .tcard:not([data-page])[data-lec={ig['id']}]'))")
-    check(name, "E a reel whose platform gives no picture keeps the drawn frame", bool(c) and not c["img"] and c["phone"] and c["lab"] == "Instagram", c)
+    c = await J(f"(a=>a&&({{img:!!a.querySelector('img.tthi'),phone:!!a.querySelector('.tphone'),lab:(a.querySelector('.fdk')||{{innerText:''}}).innerText.trim()}}))(document.querySelector('#l-list .tcard:not([data-page])[data-lec={ig['id']}]'))")
+    check(name, "E a reel whose platform gives no picture keeps the drawn frame", bool(c) and not c["img"] and c["phone"] and "instagram" in c["lab"].lower(), c)
     xs = [l for l in LEC if l["kind"] == "post"]
     check(name, "E the two posts on X are in the list now", [l["id"] for l in xs] == ["L149", "L150"] and all(l["plat"] == "X" for l in xs), [l["id"] for l in xs])
     c = await J("(a=>a&&({type:a.dataset.type,badge:a.querySelector('.tbadge').innerText.trim(),title:a.querySelector('.ttitle').innerText.trim()}))(document.querySelector('#l-list .tcard:not([data-page])[data-lec=L149]'))")

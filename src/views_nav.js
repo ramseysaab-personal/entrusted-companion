@@ -27,7 +27,8 @@ document.addEventListener("click", async ev => {
      with the member's name unless their usual choice is to give feedback without one */
   if (window.APP_PLATFORM && APP_PLATFORM.api) APP_PLATFORM.api("POST", "/api/likes", { ref, r: now, label: b.dataset.label || "", anon: !!(S.profile && S.profile.fbanon) }).catch(() => {});
   if (typeof SCL !== "undefined") SCL.u = {};
-  render(); if (now && typeof openPageFeedback === "function") openPageFeedback(ref, b.dataset.label || "", now);
+  render(); if (now && b.dataset.quiet) { toast(now === "up" ? "Liked. It is kept under Liked on your page." : "Noted."); return; } /* Dec 28 2026: the heart on a card in a list is one tap; the sheet for a note opens from the entry's own page */
+  if (now && typeof openPageFeedback === "function") openPageFeedback(ref, b.dataset.label || "", now);
 });
 
 /* ---- 2. before and after ---- */
