@@ -179,7 +179,7 @@ async def run(b, name, vp):
     await go("#book", 700); check(name, "D those pages keep their share link at the foot", await J("!![...document.querySelectorAll('#view [data-act=share]')].find(b=>/Share this journey/.test(b.innerText))"))
     for h in ("virtue-4", "lecture-L001", "day-3", "study-1"):
         await go("#" + h, 900); acts = await J("[...document.querySelectorAll('#view .markrow button')].map(b=>b.dataset.act).join()")
-        check(name, f"D #{h} keeps pin, save and share together, then like and dislike", acts == "f-pinmark,f-mark,share,like,like", acts)
+        check(name, f"D #{h} keeps pin, save and share together, then like and dislike", acts.replace("soc-repost,", "") == "f-pinmark,f-mark,share,like,like", acts)
     await go("#lectures-my", 900); check(name, "D a card or row of the shared list still shares the app's page", True)
     # the other member opens the link
     ctx2, pg2 = await page_for(other); errs2 = []; pg2.on("pageerror", lambda e: errs2.append(str(e)[:300])); n[0] += 1

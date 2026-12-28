@@ -38,7 +38,7 @@ function cMeta(c) {
   const a = (c.id && CF.prof && CF.prof[c.id]) || {}, b = (c.id && CF.meta && CF.meta["kb:" + c.id]) || {}, x = typeof cxOf === "function" ? cxOf(c) : null, p = (x && x.page) || {};
   const d = (c.id && typeof centerById === "function" && CENTERS && centerById(c.id)) || {}; /* the directory's own social links and leader, under what the sheet's profile and the center's admins say */
   const so = { ...(d.so || {}), ...(a.so || {}), ...(p.socials || {}) };
-  return { tr: p.tradition || b.tr || a.tr || "", leader: p.leader || b.leader || a.leader || d.lead || "", logoImg: p.logo || b.logo || "", logoUrl: "", live: p.live || a.live || "", so, aka: p.aliases || b.aka || a.aka || [], vol: p.vol || d.vol || "", evurl: p.evurl || d.events || "" };
+  return { tr: p.tradition || b.tr || a.tr || "", leader: p.leader || b.leader || a.leader || d.lead || "", logoImg: p.logo || b.logo || "", logoUrl: p.logoUrl || b.lu || "", live: p.live || a.live || "", so, aka: p.aliases || b.aka || a.aka || [], vol: p.vol || d.vol || "", evurl: p.evurl || d.events || "" };
 }
 /* tradition and leader onto the directory's rows, once per load, so the finder can filter and search by them */
 function cfAnnotate() {

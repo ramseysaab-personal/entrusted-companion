@@ -449,7 +449,9 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 .tfchkb input{width:18px;height:18px;flex:none;accent-color:var(--ol600)}
 .ttile.series{background:linear-gradient(150deg,var(--ol800),#22352b);color:#fff}.ttile.series svg{opacity:.92}
 /* Dec 27 2026: pages (the app's own entries) as a shelf at the head of Talks, the four doors on the Sound Heart, a story's own page */
-details.qs.lec summary .tth,.lecpg .tth{flex:none}.lecpg{padding:12px 14px}.lecpg .ttile.series>span{display:none}.lecpg .tdur{font-size:10px}.lecrow{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.lecrow>svg{flex:none;color:var(--muted)}.lecpg.admoff{opacity:.5}
+details.qs.lec summary .tth,.lecpg .tth{flex:none}.cgprog{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.cgpr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(64px,.7fr) minmax(64px,.7fr);gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}.cgpr:first-child{border-top:0}.cgph{background:var(--ink);color:#fff;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding:8px 12px}.cgpr b{color:var(--ink);font-weight:600}
+.pgpost{padding:12px 14px}.pgpost .chrow,.pgfrow .chrow{padding-left:0;padding-right:0}.pgacts .mini{flex:none}.pgfrow{display:flex;flex-direction:column;gap:4px;padding:4px 0;border-top:1px solid var(--line)}.pgfrow:first-of-type{border-top:0}#u-tabs a{cursor:pointer}.pgfb .chrow{padding-left:0;padding-right:0}
+.lecpg{padding:12px 14px}.lecpg .ttile.series>span{display:none}.lecpg .tdur{font-size:10px}.lecrow{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.lecrow>svg{flex:none;color:var(--muted)}.lecpg.admoff{opacity:.5}
 .socav{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;overflow:hidden;background:var(--ol100);color:var(--ol800);font-weight:600;font-size:13px;position:relative}.socav.big{font-size:22px}.socav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .socby{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}.socby>span:last-child{display:flex;flex-direction:column;min-width:0}.socby b{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.socby .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .socst{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}.socrow{gap:8px;align-items:center;flex-wrap:wrap;margin:-6px 0 2px}.socrow .mini{display:inline-flex;align-items:center;gap:6px}
@@ -568,6 +570,8 @@ const IC = {
   tdown: '<path d="M7.5 13.5v-9H4.5v9z"/><path d="M7.5 13.5l3.5 6.5a2 2 0 002.6-2.4l-.9-3.1h5a2 2 0 002-2.3l-1.1-6.2a2 2 0 00-2-1.5H7.5"/>',
   dots: '<circle cx="5.5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18.5" cy="12" r="1.2"/>',
   link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+  download: '<path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/>',
+  repost: '<path d="M16.5 3l4 4-4 4"/><path d="M3.5 11.5V10a3 3 0 013-3h14"/><path d="M7.5 21l-4-4 4-4"/><path d="M20.5 12.5V14a3 3 0 01-3 3h-14"/>',
   share: '<path d="M12 3.5v11"/><path d="M8 7.5l4-4 4 4"/><path d="M8 10.5H6.5v10h11v-10H16"/>',
   tack: '<path d="M9 3.5h6l-1 5.5 3.5 3.5h-11L10 9z"/><path d="M12 12.5v8"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
@@ -866,7 +870,7 @@ function topHTML(title, back) {
   const left = `<a class="hlogo" href="#chat" aria-label="Home"><img src="${LOGO}" alt="Entrusted"></a>` + (back ? `<a class="ib back" href="${back}" aria-label="Back">${svg("back", 22)}</a>` : "");
   const pic = typeof mePic === "function" ? mePic() : "", un = typeof ntfUnread === "function" ? ntfUnread() : 0;
   const on = re => (re.test(route()) ? ' aria-current="page"' : "");
-  return `${left}<h1${String(title).length > 9 ? ' class="long"' : ""}>${esc(title)}</h1><a class="ib${typeof commUnread === "function" && commUnread() ? " dot" : ""}" href="#community" aria-label="Community"${on(/^(community(-\w+)?|lg-.+|charity|events(-my)?|event-.+|occasions|occasion-.+|group-.+|centers(-mine)?|center-.+|serve|message-.+|messages)$/)}>${svg("people", 23)}</a><a class="ib" href="#folders" aria-label="Folders"${on(/^folders?(-|$)/)}>${svg("folder")}</a><a class="ib" href="#search" aria-label="Search"${on(/^(search|appendix(-\w+)?|glossary|ap-.+)$/)}>${svg("search")}</a><a class="ib bell" href="#notifications" aria-label="${un ? "Notifications, " + un + " unread" : "Notifications"}"${on(/^notifications$/)}>${svg("bell")}<i class="nbadge"${un ? "" : " hidden"}>${un > 9 ? "9+" : un || ""}</i></a><a class="ib av${pic ? " pic" : ""}" href="#profile" aria-label="Profile"${on(/^(profile|streaks|coach|reminders)$/)}>${pic ? `<img src="${pic}" alt="">` : esc(initials)}</a>`;
+  return `${left}<h1${String(title).length > 9 ? ' class="long"' : ""}>${esc(title)}</h1><a class="ib${typeof commUnread === "function" && commUnread() ? " dot" : ""}" href="#community" aria-label="Community"${on(/^(community(-\w+)?|lg-.+|charity|events(-my)?|event-.+|occasions|occasion-.+|group-.+|centers(-mine)?|center-.+|serve|message-.+|messages)$/)}>${svg("people", 23)}</a><a class="ib" href="#folders" aria-label="Folders"${on(/^folders?(-|$)/)}>${svg("folder")}</a><a class="ib" href="#search" aria-label="Search"${on(/^(search|appendix(-\w+)?|glossary|ap-.+)$/)}>${svg("search")}</a><a class="ib bell" href="#notifications" aria-label="${un ? "Notifications, " + un + " unread" : "Notifications"}"${on(/^notifications$/)}>${svg("bell")}<i class="nbadge"${un ? "" : " hidden"}>${un > 9 ? "9+" : un || ""}</i></a><a class="ib av${pic ? " pic" : ""}" href="#my-page" aria-label="My page and profile"${on(/^(profile|streaks|coach|reminders|my-page|my-page-edit|my-feedback)$/)}>${pic ? `<img src="${pic}" alt="">` : esc(initials)}</a>`;
 }
 function route() { const h = (location.hash || "#chat").slice(1).replace(/~x[\d:.a-z]*$/, ""); return h || "chat"; } /* a "~x3:159.analysis" tail named the Scholar Review panel (removed Dec 21 2026); old links still open their page */
 let lastRoute = "";
@@ -948,8 +952,8 @@ function page(r) {
   if (r === "quran") return ["The Qur’an", "", "Qur’an", viewQuranStudy()];
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
   if (r === "quran-my") return ["The Qur’an", "", "Qur’an", viewMyQuran()];
-  if (r === "streaks") return ["Profile", "#chat", "", (typeof profSeg === "function" ? profSeg("streaks") : "") + viewStreaks()];
-  if (r === "coach") return ["Profile", "#chat", "", viewCoach()];
+  /* Dec 27 2026 (night): "Combine Streaks and Coach as one module": the coaching sits inside Streaks, and the old address opens it */
+  if (r === "streaks" || r === "coach") return ["Streaks", "#chat", "", (typeof profSeg === "function" ? profSeg("streaks") : "") + viewStreaks()];
   if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
   if (r.startsWith("surah-")) { const n = +r.slice(6); return [QURAN && sName(n) ? sName(n)[2] : "The Qur’an", "#quran-read", "Qur’an", viewSurah(n)]; }
   if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Journey", "#book", "Entrusted", d ? viewDay(d) : ""]; }
@@ -968,7 +972,7 @@ function page(r) {
   if (r === "learn-words") return ["Words of prayer", "#remember", "Prayers", viewLearnWords()];
   if (r === "truths") return ["Entrusted", "", "Entrusted", viewTruths()];
   if (r === "truths-listen") return ["Seven Truths", "#truths", "Entrusted", viewTruthsListen()];
-  if (r === "reminders") return ["Profile", "#chat", "", viewReminders()];
+  if (r === "reminders") return ["Reminders", "#chat", "", viewReminders()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "folders" || r === "folders-marks" || r === "folders-mine") return ["Folders", "#chat", "", viewFolders(r)];
   if (r === "community" || r === "charity" || /^community-(center|news|find|give)$/.test(r)) return ["Community", "#chat", "", viewCommunity()];
@@ -1002,7 +1006,7 @@ function page(r) {
   if (r.startsWith("ap-")) { const p = apGet(r.slice(3)); return [p ? AP_ONE[p.sec] : "Appendix", "#appendix" + (p ? "-" + p.sec : ""), "", viewApPage(r.slice(3))]; }
   if (r.startsWith("center-")) return ["Center", "#centers", "", viewCenter(r.slice(7))];
   if (r.startsWith("lg-")) return ["Giving", "#community", "", viewCampaign(r.slice(3))];
-  if (r === "profile") return ["Profile", "#chat", "", viewProfile()];
+  if (r === "profile") return ["Me", "#chat", "", viewProfile()];
   if (r.startsWith("truth-")) return ["Seven Truths", "#truths", "Entrusted", viewTruth(+r.slice(6))];
   if (r === "about") return ["About you", "#profile", "", viewAbout()];
   if (r === "terms") return ["Terms and care", "#profile", "", viewTerms()];

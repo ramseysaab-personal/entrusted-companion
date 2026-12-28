@@ -48,7 +48,7 @@ async def run(b, name, vp):
     # ---- A. the icon row on a talk: pin, save, share, like, dislike, comment; a like is kept at once and the form opens
     faith = [l for l in LEC if l["mod"] == "faith" and l.get("vid")]; L0, L1, L2 = faith[0], faith[1], faith[2]
     await reload("lecture-" + L1["id"]); row = await J(ROW)
-    check(name, "A a talk's top row: pin, save, share, like, dislike, comment", row == ["f-pinmark", "f-mark:lecture-" + L1["id"], "share:lecture-" + L1["id"], "like:up", "like:down", "chat-ctx"] or [x.split(":")[0] for x in row] == ["f-pinmark", "f-mark", "share", "like", "like", "chat-ctx"], row)
+    check(name, "A a talk's top row: repost (Dec 27 night), pin, save, share, like, dislike, comment", [x.split(":")[0] for x in row] == ["soc-repost", "f-pinmark", "f-mark", "share", "like", "like", "chat-ctx"], row)
     o = await J("(()=>{const n=document.querySelector('#pnav'),m=document.querySelector('.markrow'),h=document.querySelector('#l-head');return [!!n,!!(n.compareDocumentPosition(m)&4),!!(m.compareDocumentPosition(h)&4),n.getBoundingClientRect().top<m.getBoundingClientRect().top,document.querySelectorAll('nav.pnav').length]})()")
     check(name, "A before and after sit at the very top, above the icons (and again at the foot of the talk)", o == [True, True, True, True, 2] and await J("document.querySelector('#pnav').innerText===document.querySelector('#pnav-foot').innerText"), o); await shot("talk_top"); await wide("a talk")
     await tap(".markrow [data-act=like][data-r=up]", 1200)
@@ -100,7 +100,7 @@ async def run(b, name, vp):
     check(name, "C the Prayers sections have no X, and one that was put away is shown again", o[0] is False and o[1] is False and o[2] > 5 and o[3], o); await wide("Prayers")
     await go(pr[2], 1400); o = await J("(n=>[n.dataset.from,[...n.querySelectorAll('a')].map(a=>a.getAttribute('href')), !!(n.compareDocumentPosition(document.querySelector('.markrow'))&4)])(document.querySelector('#pnav'))")
     check(name, "C a prayer has before and after at the very top, in the list's order", o == ["list", [pr[1], pr[3]], True], [o, pr[:4]]); await shot("prayer_top"); await wide("a prayer")
-    row = await J(ROW); check(name, "C and the same icons, with like, dislike and comment", [x.split(":")[0] for x in row] == ["f-pinmark", "f-mark", "share", "like", "like", "chat-ctx"], row)
+    row = await J(ROW); check(name, "C and the same icons, with like, dislike and comment", [x.split(":")[0] for x in row] == ["soc-repost", "f-pinmark", "f-mark", "share", "like", "like", "chat-ctx"], row)
     await tap("#pnav a.nx", 1300); check(name, "C Next opens the next prayer", await J("location.hash") == pr[3])
     await go("#prayers-med", 1300); med = await J("[...document.querySelectorAll('#pr-list a[data-pr]')].map(a=>a.getAttribute('href'))")
     await go(med[0], 1300); o = await J("[...document.querySelectorAll('#pnav a')].map(a=>a.getAttribute('href'))"); check(name, "C a guided sitting moves through the guided sittings", o == [med[1]], [o, med[:2]])
@@ -131,7 +131,7 @@ async def run(b, name, vp):
 
     # ---- F. the Profile in four tabs; the clock
     await reload("profile"); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+'|'+a.getAttribute('href')+'|'+(a.getAttribute('aria-current')||''))")
-    check(name, "F Profile has four tabs: Profile, Streaks, Coach, Reminders", tabs == ["Profile|#profile|page", "Streaks|#streaks|", "Coach|#coach|", "Reminders|#reminders|"], tabs); await shot("profile"); await wide("Profile")
+    check(name, "F the Profile has four tabs: My Page, Streaks, Reminders, Me (Dec 27 night)", tabs == ["My Page|#my-page|", "Streaks|#streaks|", "Reminders|#reminders|", "Me|#profile|page"], tabs); await shot("profile"); await wide("Profile")
     order = await J("['.pcard','#home-days,#prof-days,[id*=days]','#who-card','#ci-card','#clock-card'].map(s=>{const e=document.querySelector('#view '+s.split(',').join(',#view '));return e?Math.round(e.getBoundingClientRect().top+scrollY):-1})")
     check(name, "F the order: About you, Who am I, the clock (under Location since Dec 25 late), then instructions; no streaks card on the Profile", order[0] > 0 and order[1] == -1 and order[0] < order[2] < order[4] < order[3], order)
     check(name, "F no Reminders card on the Profile tab any more (it is a tab)", not await J("!!document.querySelector('#remind-card')"))
@@ -140,11 +140,11 @@ async def run(b, name, vp):
     await go("#remember", 1500); t24 = await J(Q("#pt-card")); check(name, "F with 24 hours, prayer times are written 18:31-style", bool(re.search(r"\b([01]\d|2[0-3]):[0-5]\d\b", t24)) and not re.search(r"\b(AM|PM)\b", t24), t24[:200])
     await go("#profile", 1200); await tap("#clock-card [data-act=clock-set][data-v='12']", 1200); await go("#remember", 1500); t12 = await J(Q("#pt-card"))
     check(name, "F with 12 hours, they are written with AM and PM", bool(re.search(r"\b\d{1,2}:[0-5]\d\s?(AM|PM)\b", t12)), t12[:200])
-    for h, want in (("streaks", "Streaks"), ("coach", "Coach"), ("reminders", "Reminders")):
+    for h, want in (("streaks", "Streaks"), ("coach", "Streaks"), ("reminders", "Reminders")):
         await go("#" + h, 1500); o = await J("[(a=>a&&a.innerText.trim())(document.querySelector('#view nav.seg a[aria-current=page]')), document.querySelector('header.top h1, #top h1').innerText.trim()]")
-        check(name, f"F #{h} is a tab of the Profile", o == [want, "Profile"], o); await wide(h)
+        check(name, f"F #{h} is a tab of the Profile, titled by its own name", o == [want, want], o); await wide(h)
     await go("#coach", 1500); o = await J("[!!document.querySelector('#rm-recs'), !!document.querySelector('#rm-story'), !!document.querySelector('#rm-daily')]")
-    check(name, "F Coach holds Entrusted Coaching and Today's insights and activities", o == [True, True, False], o); await shot("coach")
+    check(name, "F Streaks holds Entrusted Coaching and Today's insights and activities (the old Coach address too)", o == [True, True, False], o); await shot("coach")
     await go("#reminders", 1500); o = await J("[!!document.querySelector('#rm-daily'), !!document.querySelector('#rm-prayers'), !!document.querySelector('#rm-recs'), (a=>a&&a.getAttribute('href'))(document.querySelector('#rm-tocoach'))]")
     check(name, "F Reminders holds the daily summary and the daily prayers, and points to Coach for what the message carries", o == [True, True, False, "#coach"], o); await shot("reminders")
     await go("#chat", 1500); check(name, "F Home's coaching card links to the Coach tab", await J("(a=>a?a.getAttribute('href'):'none')(document.querySelector('#home-recs a[href=\"#coach\"], .recs a[href=\"#coach\"]'))") == "#coach")

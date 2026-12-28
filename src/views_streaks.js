@@ -176,7 +176,8 @@ function viewStreaks() {
       <a class="btn sec" href="#tasbih">${svg("beads", 16)} Open the prayer bead counter</a></section>`;
   return `<section class="card fcol" style="gap:10px"><p class="kick">Days in a row, and prayer beads</p>${stTiles(false)}
     <p>${praise ? esc(stPraise()) + " Each of these days was given to you." : "Each day you return is a day given to you."}</p></section>
-  <section class="soft fcol" style="gap:8px"><p style="font-weight:600;color:var(--ink)">How to read this</p><p class="small">${ST_WHY}</p>
+  ${typeof coachBlocks === "function" ? coachBlocks() : ""}
+  <section class="soft fcol" id="st-how" style="gap:8px"><p style="font-weight:600;color:var(--ink)">Streak Analysis: How to read this</p><p class="small">${ST_WHY}</p>
     <p class="small">Let a long streak or a full string of beads move you to gratitude, not to pride. Let a broken one move you back, not into blame. If a day is missed, nothing is lost that return cannot recover: there is no arrival, only return.</p></section>
   ${cards}
   ${beads}
@@ -191,3 +192,6 @@ function viewStreaks() {
     ${stat("Chats and reflections on the Qur’an", String(qc))}${stat("Chats, reflections and journal entries in all", String(es.length))}
     <p class="muted small">Time counts only while the app is in front of you and in use, or something is playing. Your journal and chat screens are never timed.</p></section>`;
 }
+
+/* Dec 27 2026 (night): the old Coach address opens the Streaks page at the coaching ("Combine Streaks and Coach as one module") */
+window.addEventListener("hashchange", () => { if (location.hash !== "#coach") return; setTimeout(() => { const e = document.getElementById("rm-recs"); if (e && route() === "coach" && S.restoreY == null) window.scrollTo(0, Math.max(0, e.getBoundingClientRect().top + window.scrollY - 70)); }, 60); });

@@ -815,3 +815,16 @@ Ramsey's message of Dec 27 2026 (15:28), with Astra's community-architecture han
 - To let another kind of page be shared or recommended: add its route to `SOC_RECABLE` and make sure it has a `markFor` or a `shareFor` (or a case in `socPostOf`); add its kind to `KINDS` in `social/core.js` if it is new.
 
 Check: `python3 test/e2e/shot69.py` (the Talks server; see CLAUDE.md, Testing) and `npm run test:social`.
+
+## December 27 (night): My Page, the repost icon, likes as feedback, a center's programs
+
+Ramsey's message of Dec 27 2026 (23:33), with Substack's creator page as the model. `CLAUDE.md` holds the rules; this is the map. Nothing was written to the master sheet.
+
+- **The Profile's tabs** are My Page, Streaks, Reminders, Me (`PROF_SEG` in `src/views_nav.js`). Streaks now holds the coaching too (`coachBlocks()`, drawn by `viewStreaks`); `#coach` opens the same page at the coaching.
+- **`src/views_mypage.js`** (joined right after `views_social.js`; state `PG`): `viewMyHome` (`#my-page`) and `viewUser` (`#u-<handle>`), one drawing for the owner and for a visitor: the header (`#u-head`), the owner's numbers and `+ Create`, the search and kind chips, and four tabs, Added, Liked, Reposts, Following (`#u-tabs`, `#u-list`). `viewMyFeedback` (`#my-feedback`) and `pgCsv` (the export). `socPicSync` puts the Profile picture on the page. `fbWhere` says where a like goes. `brandClaimTop` is the claim button near the top of a center's page. `socSearchRows` is Members in Search.
+- **`src/views_social.js`**: the page's settings are `viewMyPageEdit` (`#my-page-edit`: handle, name, bio, who can see the page, what the page shows, contact, links, streaks, replies, the usual choice for feedback). The repost icon is added to the icon row by the `markRow` wrapper (`#mk-repost`); the sheet posts to every page ticked (`SCL.form.to`).
+- **Server.** `social/core.js`: `cleanShow`, `SHOWS`, `wholeEmail`, `own` on a post. `social/index.js`: `PUT /api/social/pic`, `PUT /api/social/bio`, `GET /api/social/feedback`; `GET /api/social/u` also returns the center, the managed pages, the contact, what was liked and who is followed, each only when shown; `app.locals.likeGiven` tells the managers of the pages an entry is credited to. `app_likes` and `app_post_likes` have `anon`. `community/core.js`: `cleanPrograms`, `cfEmail`, and `fillFromHtml` / `fillFromModel` return an email hidden from robots, `programs` and `imam`; a page keeps `programs` and `logoUrl`.
+- **A center's programs** are entered on the times form and shown by `progTable` under the prayer times (`src/views_cong.js`).
+- To show another kind of thing under a page's tabs: give it a case in `socKindOfRef` and `pgHit` (`src/views_mypage.js`).
+
+Check: `python3 test/e2e/shot70.py` (the Talks server; see CLAUDE.md, Testing), `python3 test/e2e/shot69.py` and `npm run test:social`.

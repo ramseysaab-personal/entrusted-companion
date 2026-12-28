@@ -134,7 +134,7 @@ async def run(b, name, vp):
     check(name, "C nobody is followed from a person's page", not await J("!!document.querySelector('#view [data-act^=fol-]')"))
     check(name, "C the further reading and differences stay closed until opened", S0["study"]["more"][:30] not in await J("document.querySelector('#view').innerText"))
     await tap("#fig-more [data-act=fig-more]"); check(name, "C opened, they show the sheet's words", S0["study"]["more"][:30] in await J(Q("#fig-more")))
-    row = await J("[...document.querySelectorAll('#view .markrow > *')].map(e=>e.dataset.act)"); check(name, "C the page can be pinned, saved, shared, liked and discussed", row[:3] == ["f-pinmark", "f-mark", "share"] and "like" in row and "chat-ctx" in row, row); await shot("figure"); await wide("a person's page")
+    row = await J("[...document.querySelectorAll('#view .markrow > *')].map(e=>e.dataset.act)"); check(name, "C the page can be pinned, saved, shared, liked and discussed", [x for x in row if x != "soc-repost"][:3] == ["f-pinmark", "f-mark", "share"] and "like" in row and "chat-ctx" in row, row); await shot("figure"); await wide("a person's page")
     await go("#lectures", 1200); before = await J(IDS); mine = [l["id"] for l in faith if S0["id"] in l.get("figs", []) and acc(l) == "standard"]
     await go("#figure-" + S0["id"], 1500); await tap("#fig-mute [data-act=fig-mute]", 1500); await go("#lectures", 1500); after = await J(IDS)
     check(name, "C Leave them out for me: talks about them leave the lists", S0["id"] in (prof().get("fmute") or []) and not (set(after) & set(mine)) and (not mine or len(after) == len(before) - len(mine)), [len(before), len(after), len(mine)])

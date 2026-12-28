@@ -139,7 +139,7 @@ function startSearch(q) {
       S.sq.aiBusy = false; if (mine()) render(); })
     .catch(() => { if (S.sq && S.sq.id === id) { S.sq.aiBusy = false; if (mine()) render(); } });
 }
-var SRCH_F = [["all", "All"], ["quran", "Qur’an"], ["book", "Book"], ["journal", "Journal and chats"], ["virtues", "Virtues and diseases"], ["glossary", "Appendix"], ["centers", "Religious centers"], ["lectures", "Talks"], ["prayers", "Prayers"], ["events", "Events and practices"], ["people", "Speakers and channels"]];
+var SRCH_F = [["all", "All"], ["quran", "Qur’an"], ["book", "Book"], ["journal", "Journal and chats"], ["virtues", "Virtues and diseases"], ["glossary", "Appendix"], ["centers", "Religious centers"], ["lectures", "Talks"], ["prayers", "Prayers"], ["events", "Events and practices"], ["people", "Speakers and channels"], ["members", "Members"]];
 /* Prayers in Search (Dec 23 2026, 9:40 pm: "I want to be able to search for a du'a or surah or dzikr based on the name or the keyword"): the same
    list the Prayers module searches (prayItems, views_prayers.js), by name, by its words, or by what it is for */
 var searchPrayers = q => (typeof prFind === "function" ? prFind(prayItems().filter(it => (!it.off || prIsAdmin()) && (!it.l || it.pub || it.mine) && prListed(it, { ask: typeof srcAsked === "function" && srcAsked(it, q) })), q) : []);
@@ -197,6 +197,7 @@ function viewSearch() {
       + grp("lectures", "Talks", (res.lectures || []).map(x => `<a class="res" href="#lecture-${esc(x.l.id)}"><span class="k">${esc(lecMod(x.l.mod)[1])}${x.l.mine ? " · added by you" : ""} · ${esc([x.l.vid ? "" : lecKind(x.l)[0], x.l.by.join(", "), lecLong(x.l)].filter(Boolean).join(" · "))}${x.rel ? " · related words" : ""}</span><span class="t">${esc(x.l.title)}</span><span class="x">${esc(x.l.when || x.l.sum || x.l.why || "")}</span></a>`), 0, 4)
       + grp("glossary", "Appendix", res.appx.map(x => apRow(x.p, AP_ONE[x.p.sec] + (x.rel ? " · related words" : ""))).concat(res.glossary.map((x, i) => glossItem(x.g, !!x.open && i < 2))), 0, 6)
       + (show("people") && typeof folSearchRows === "function" ? folSearchRows(sq.q, "s-people") : "")
+      + (show("members") && typeof socSearchRows === "function" ? socSearchRows(sq.q, f === "members") : "")
       + ((show("people") || show("lectures")) && typeof figSearchRows === "function" ? figSearchRows(sq.q, "s-figs") : "")
       + ((show("virtues") || show("lectures")) && typeof heartSearchRows === "function" ? heartSearchRows(sq.q) : "")
       + (show("events") && typeof calSearchRows === "function" ? calSearchRows(sq.q, one) : "")
@@ -204,8 +205,8 @@ function viewSearch() {
       + grp("centers", "Religious centers", res.centers.map(centerRes), 0, 4);
     if (f === "centers" && !res.centers.length) out += !CENTERS ? `<p class="muted dots">Opening the directory</p>` : `<p class="muted">No mosque, Islamic center or school in the directory matches “${esc(sq.q)}”. Try its city, or part of its name.</p>`;
   }
-  const done = res && !sq.aiBusy, weak = done && !direct && !aiV.length && f !== "centers";
-  return `${head}${weak ? searchAsk(sq.q, true) : ""}${out}${done && !weak && f !== "centers" ? searchAsk(sq.q, false) : ""}`;
+  const done = res && !sq.aiBusy, weak = done && !direct && !aiV.length && f !== "centers" && f !== "members";
+  return `${head}${weak ? searchAsk(sq.q, true) : ""}${out}${done && !weak && f !== "centers" && f !== "members" ? searchAsk(sq.q, false) : ""}`;
 }
 document.addEventListener("click", ev => {
   const fb = ev.target.closest("[data-act=s-filter]"); if (fb) { ev.preventDefault(); const was = S.sf; S.sf = fb.dataset.f; if (S.sq && was === "centers" && S.sf !== "centers" && !S.sq.ai && !S.sq.aiBusy) startSearch(S.sq.q); else render(); window.scrollTo(0, 0); return; }

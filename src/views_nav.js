@@ -23,7 +23,10 @@ document.addEventListener("click", async ev => {
   const ref = b.dataset.ref, r = b.dataset.r, now = likeOf(ref) === r ? "" : r, fb = { ...((S.profile && S.profile.pageFb) || {}) };
   if (now) fb[ref] = now; else delete fb[ref];
   await Store.putProfile({ pageFb: fb });
-  if (window.APP_PLATFORM && APP_PLATFORM.api) APP_PLATFORM.api("POST", "/api/likes", { ref, r: now, label: b.dataset.label || "" }).catch(() => {});
+  /* Dec 27 2026 (night): the like is given at this click ("They can close the window without saving and the feedback is saved and sent"),
+     with the member's name unless their usual choice is to give feedback without one */
+  if (window.APP_PLATFORM && APP_PLATFORM.api) APP_PLATFORM.api("POST", "/api/likes", { ref, r: now, label: b.dataset.label || "", anon: !!(S.profile && S.profile.fbanon) }).catch(() => {});
+  if (typeof SCL !== "undefined") SCL.u = {};
   render(); if (now && typeof openPageFeedback === "function") openPageFeedback(ref, b.dataset.label || "", now);
 });
 
@@ -60,7 +63,8 @@ function navRow(r) {
 }
 
 /* ---- 3. the Profile's four tabs, and the clock ---- */
-var PROF_SEG = [["profile", "Profile"], ["streaks", "Streaks"], ["coach", "Coach"], ["reminders", "Reminders"]];
+/* Dec 27 2026 (night): "Change Profile Tab Title to 'Me' and move to the right… The default tab will be the My Page", "Combine Streaks and Coach" */
+var PROF_SEG = [["my-page", "My Page"], ["streaks", "Streaks"], ["reminders", "Reminders"], ["profile", "Me"]];
 var profSeg = r => seg(PROF_SEG, r, "s4");
 function clockCard() {
   const c = (S.profile && S.profile.clock) || "";
@@ -71,10 +75,11 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act=clock-set]"); if (!b) return; ev.preventDefault();
   await Store.putProfile({ clock: b.dataset.v }); render();
 });
-function viewCoach() {
-  if (typeof RMD !== "undefined" && !RMD.building && Date.now() - (RMD.builtAt || 0) > 20000) { RMD.building = true; RMD.builtAt = Date.now(); dailyStory().then(x => { const was = JSON.stringify((RMD.story || {}).items || null); RMD.story = x; RMD.building = false; if (route() === "coach" && JSON.stringify(x.items) !== was) render(); }).catch(() => { RMD.building = false; }); }
-  return `${profSeg("coach")}
-  <section class="card fcol recs" id="rm-recs" style="gap:8px"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("heart", 14)} Entrusted Coaching</p>${pickUpBlock()}${recBlock(entrustedRecs(), 8)}
+/* Entrusted Coaching and Today's Insights, now two parts of the Streaks page */
+function coachBlocks() {
+  if (typeof RMD !== "undefined" && !RMD.building && Date.now() - (RMD.builtAt || 0) > 20000) { RMD.building = true; RMD.builtAt = Date.now(); dailyStory().then(x => { const was = JSON.stringify((RMD.story || {}).items || null); RMD.story = x; RMD.building = false; if (/^(coach|streaks)$/.test(route()) && JSON.stringify(x.items) !== was) render(); }).catch(() => { RMD.building = false; }); }
+  return `<section class="card fcol recs" id="rm-recs" style="gap:8px"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("heart", 14)} Entrusted Coaching</p>${pickUpBlock()}${recBlock(entrustedRecs(), 8)}
     <p class="muted small">Drawn from your last entries and what you opened, on your device. A reflection for you to weigh, not a verdict on your heart.</p></section>
   <section class="card fcol" id="rm-story" style="gap:4px"><p class="kick">Today’s Insights and Activities</p><p class="muted small">What your daily message would carry right now, after the coaching. It is gathered on your device from what is already here. To receive it each day, turn it on under <a class="vref" href="#reminders">Reminders</a>.</p>${storyCard(RMD.story)}</section>`;
 }
+function viewCoach() { return profSeg("streaks") + viewStreaks(); }

@@ -77,7 +77,7 @@ function viewCenter(id) {
     ${typeof cxTop === "function" ? cxTop(pl) : ""}
     ${/* Dec 27 2026: "Move Ask a Question and Make this primary… to just above the following button on top" */ ""}<div class="fcol" id="c-top" style="gap:8px"><button class="btn" id="c-ask" data-act="center-ask" data-id="${esc(c.id)}">${svg("chat", 16)} Ask a question about it</button>
     ${mine ? `<p class="soft small" id="c-prim" style="display:flex;align-items:center;gap:8px;margin:0">${svg("check", 16, 2.2)} This is your primary ${esc(w)}. It is at the top of <a class="vref" href="#community">Community</a>.</p>` : `<button class="btn sec" id="c-prim" data-act="center-mine" data-id="${esc(c.id)}">${svg("people", 16)} Make this my primary ${esc(w)}</button>`}</div>
-    ${typeof cfActs === "function" ? cfActs(pl, mine) + cfTradBar(pl) : ""}
+    ${typeof cfActs === "function" ? cfActs(pl, mine) + cfTradBar(pl) : ""}${pl.id && typeof brandClaimTop === "function" ? brandClaimTop("c:" + pl.id, c.name, true) : ""}
     ${centerInfoBox(mine ? { ...pl, info: S.profile.center.info } : pl, mine)}
     <p class="muted small" style="margin:0">From the Entrusted directory of religious, community and charity centers. Check the center’s own website for current details.</p>${pl.id && typeof listingLinks === "function" ? listingLinks("c:" + pl.id, c.name) : ""}</section>${typeof cxBody === "function" ? cxBody(pl, mine) : ""}`;
 }

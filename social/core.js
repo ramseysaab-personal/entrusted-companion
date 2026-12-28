@@ -51,8 +51,19 @@ export function cleanMember(b) {
     ask: vis === "followers" ? true : !!b.ask,
     streaks: vis === "private" ? "" : st === "public" && vis !== "public" ? "followers" : st,   /* the member's own streaks on their page: off unless they turn it on, and never wider than the page itself */
     find: vis !== "private" && b.find !== false,                                                 /* whether a search by name finds this page */
-    replies: REPLIES.includes(b.replies) ? b.replies : "private" };
+    replies: REPLIES.includes(b.replies) ? b.replies : "private",
+    /* Dec 27 2026 (night). What else a page shows, each the member's own switch. Their primary center and the pages they manage are on the
+       page unless switched off ("Primary Religious Center… Admin'd Centers… as links"); what they liked and who they follow are on it only
+       once they switch them on ("others may view if they allowed those permissions"). A private page shows nothing whatever these say. */
+    show: cleanShow(b.show),
+    /* how to reach them: their account's email only if they tick it, and one link ("allow an email to be visible only if the user allows it.
+       And one website or social media link for the contact") */
+    contact: { email: !!(b.contact && b.contact.email), link: url(b.contact && b.contact.link) } };
 }
+export const SHOWS = { center: true, manages: true, likes: false, following: false };
+export function cleanShow(v) { v = v && typeof v === "object" ? v : {}; const o = {}; for (const k of Object.keys(SHOWS)) o[k] = typeof v[k] === "boolean" ? v[k] : SHOWS[k]; return o; }
+/* an email typed whole into a search: the only way a search by email finds anyone (never a part of one) */
+export const wholeEmail = v => { const s = String(v == null ? "" : v).trim().toLowerCase(); return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(s) && s.length <= 160 ? s : ""; };
 /* the streak numbers a member chose to show: three small whole numbers and a day, sent by their own device */
 export function cleanStreaks(b) { b = b || {}; const n = v => Math.max(0, Math.min(99999, Math.floor(+v || 0))); return { q: n(b.q), s: n(b.s), r: n(b.r), beads: n(b.beads), at: /^\d{4}-\d\d-\d\d$/.test(b.at || "") ? b.at : "" }; }
 
@@ -68,6 +79,7 @@ export const cleanRef = v => { const s = String(v == null ? "" : v).replace(/^#/
 export function cleanPost(b, kindOfPage) {
   b = b || {}; const kind = KINDS.includes(b.kind) ? b.kind : "", ref = cleanRef(b.ref);
   const snap = b.snap && typeof b.snap === "object" ? b.snap : {}, out = { kind, ref, title: line(b.title, 160), text: paras(b.text, 6, 1200), sub: line(b.sub, 200), label: line(b.label, 140) };
+  if ((b.own === true || kind === "chat" || kind === "note") && kindOfPage === "u") out.own = true;   /* something the member added themselves (their own talk, prayer, practice or event): it is listed under Added, the rest under Reposts */
   /* a copy of a conversation or a reflection, made when it was shared: the turns the member chose, as plain text. No picture, ever. */
   if (kind === "chat") { const ms = (Array.isArray(snap.messages) ? snap.messages : []).slice(0, 40).map(m => ({ role: m && m.role === "user" ? "user" : "assistant", content: String((m && m.content) || "").replace(/\[\[[^\]]*\]\]/g, "").slice(0, 6000).trim() })).filter(m => m.content); if (ms.length) out.snap = { messages: ms }; }
   if (kind === "verse") { const en = paras(snap.en, 3, 1500), ar = tidy(snap.ar, 2500); if (en || ar) out.snap = { en, ar, src: line(snap.src, 80) }; }

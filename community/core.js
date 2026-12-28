@@ -35,6 +35,9 @@ export function cleanPage(b) {
   if (name) out.name = name; if (about) out.about = about; if (phone) out.phone = phone; if (email) out.email = email;
   const cong = cleanCong(b.cong), hours = cleanHours(b.hours), invite = cleanInvite(b.invite), wa = cleanWa(b.wa);
   if (cong) out.cong = cong; if (hours) out.hours = hours; if (invite) out.invite = invite; if (wa) out.wa = wa;
+  /* Dec 27 2026 (night): the programs a center runs every week ("It's very common for Religious centers to have Saturday school and Sunday
+     programs"), and its logo by its own address on its own site, chosen by its own admin (shown from there, never copied here) */
+  const programs = cleanPrograms(b.programs), logoUrl = url(b.logoUrl); if (programs.length) out.programs = programs; if (logoUrl && (/^https:/.test(logoUrl) || (process.env.TALKS_FETCH_LOCAL === "1" && /^http:\/\/127\.0\.0\.1[:/]/.test(logoUrl)))) out.logoUrl = logoUrl.slice(0, 400);
   return out;
 }
 /* ---- congregational prayer: when a center prays together, in which hall. A time is the center's own short text ("6:55 AM", "13:45",
@@ -47,6 +50,11 @@ export function cleanCong(b) {
   const jumuah = (Array.isArray(b.jumuah) ? b.jumuah : []).map(j => ({ hall: line((j || {}).hall, 40), at: line((j || {}).at, 24), iq: line((j || {}).iq, 24), note: line((j || {}).note, 80) })).filter(j => j.at || j.iq).slice(0, 8);
   const note = line(b.note, 240);
   return Object.keys(daily).length || jumuah.length || note ? { halls, daily, jumuah, note, at: DAY.test(b.at || "") ? b.at : "" } : null;
+}
+/* weekly programs: a name, its days, when it starts and ends, as the center says them ("Saturday School · Saturday · 10:00 AM · 3:00 PM").
+   Like the prayer times they are not events: nothing is dated, sent or counted because of them. */
+export function cleanPrograms(v) {
+  return (Array.isArray(v) ? v : []).map(x => ({ name: line((x || {}).name, 80), days: line((x || {}).days, 60), start: line((x || {}).start, 24), end: line((x || {}).end, 24), note: line((x || {}).note, 120) })).filter(x => x.name && (x.days || x.start || x.end || x.note)).slice(0, 16);
 }
 /* hours of operation: one short line a day, Monday first ("9 AM to 5 PM", "Closed", "By appointment") */
 export function cleanHours(b) {
@@ -85,9 +93,19 @@ export function fillFromHtml(html, base) {
   const icon = (/<link\b[^>]*\brel\s*=\s*["'](?:apple-touch-icon|icon|shortcut icon)["'][^>]*>/i.exec(h) || [""])[0], ih = /\bhref\s*=\s*["']([^"']+)["']/i.exec(icon);
   out.logo = abs(meta("og:image") || (ih ? ih[1] : "")).slice(0, 400);
   const tel = /<a\b[^>]*\bhref\s*=\s*["']tel:([+\d][\d\s().-]{6,20})["']/i.exec(h); if (tel) out.phone = tel[1].replace(/\s+/g, " ").trim().slice(0, 40);
-  const mail = /<a\b[^>]*\bhref\s*=\s*["']mailto:([^"'?\s]+@[^"'?\s]+\.[a-z]{2,})/i.exec(h); if (mail) out.email = mail[1].slice(0, 120);
+  const mail = /<a\b[^>]*\bhref\s*=\s*["']mailto:([^"'?\s]+@[^"'?\s]+\.[a-z]{2,})/i.exec(h); if (mail) out.email = decodeURIComponentSafe(mail[1]).slice(0, 120);
+  /* Dec 27 2026 (night; "didn't capture the email for the Islamic Institute"): an address a site hides from robots (Cloudflare's data-cfemail),
+     one in its structured data, or one written in its text. Never a picture's name or a tracker's address. */
+  if (!out.email) { const cf = /data-cfemail\s*=\s*["']([0-9a-f]{6,200})["']/i.exec(h) || /\/cdn-cgi\/l\/email-protection#([0-9a-f]{6,200})/i.exec(h); if (cf) { const e = cfEmail(cf[1]); if (EMAIL_RX.test(e)) out.email = e.slice(0, 120); } }
+  if (!out.email) { const ld = /"email"\s*:\s*"(?:mailto:)?([^"\s]+@[^"\s]+\.[a-z]{2,})"/i.exec(h); if (ld && EMAIL_RX.test(ld[1])) out.email = ld[1].slice(0, 120); }
+  if (!out.email) { const text = h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&#64;|&commat;|\s*[\[(]\s*at\s*[\])]\s*/gi, "@").replace(/\s*[\[(]\s*dot\s*[\])]\s*/gi, ".");
+    for (const m of text.matchAll(/[a-z0-9][a-z0-9._%+-]{0,60}@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/gi)) { const e = m[0].toLowerCase(); if (/\.(png|jpe?g|gif|webp|svg|css|js)$/.test(e) || /sentry|wixpress|example\.|@2x|schema\.org/.test(e)) continue; out.email = e.slice(0, 120); break; } }
   return out;
 }
+const EMAIL_RX = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+function decodeURIComponentSafe(v) { try { return decodeURIComponent(v); } catch (e) { return v; } }
+/* Cloudflare's email protection: the first byte is the key, each next byte is a letter xor the key */
+export function cfEmail(hex) { try { const k = parseInt(hex.slice(0, 2), 16); let o = ""; for (let i = 2; i + 1 < hex.length; i += 2) o += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16) ^ k); return o; } catch (e) { return ""; } }
 /* what the model answered about a center's own page, kept short and plain. Unknown keys are dropped; nothing here is saved by itself. */
 export function fillFromModel(text) {
   let j = null; try { const m = /\{[\s\S]*\}/.exec(String(text || "")); j = m ? JSON.parse(m[0]) : null; } catch (e) { j = null; } if (!j || typeof j !== "object") return {};
@@ -95,6 +113,9 @@ export function fillFromModel(text) {
   if (about) o.about = about; if (leader) o.leader = leader; if (aliases.length) o.aliases = aliases;
   const cong = cleanCong(j.cong), hours = cleanHours(j.hours); if (cong) o.cong = cong; if (hours) o.hours = hours;
   const ev = url(j.events), vol = url(j.volunteer); if (ev) o.evurl = ev; if (vol) o.vol = vol;
+  const programs = cleanPrograms(j.programs); if (programs.length) o.programs = programs;
+  /* a message the site itself carries from its imam or its board: its own words, quoted; never one the model wrote */
+  const im = j.imam && typeof j.imam === "object" ? { title: line(j.imam.title, 120), body: paras(j.imam.body, 2, 900), by: line(j.imam.by, 80) } : null; if (im && im.body.length > 40) o.imam = im;
   return o;
 }
 export const TRADS = ["sunni", "shia", "other"];

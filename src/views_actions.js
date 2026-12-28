@@ -204,7 +204,8 @@ function pageFbRow(ref, label) {
 }
 function openPageFeedback(ref, label, rating) {
   sheet("fb-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:24px;font-weight:500">${rating === "up" ? "What helped?" : "Tell us what went wrong"}</h2>${closeX("fb-sheet")}</div>
-    <p class="muted small">${esc(label)}. Your note goes to the Entrusted team. Thank you for helping shape the book and the app.</p>
+    <p class="muted small" id="fb-sent">${esc(label)}. ${rating === "up" ? "Your like is saved" : "Your feedback is saved"}${typeof fbWhere === "function" ? fbWhere(ref) : " and goes to the Entrusted team"}. You can close this; a note is optional.</p>
+    ${window.APP_PLATFORM ? `<label class="row small" id="fb-anonrow" style="gap:8px;align-items:flex-start"><input type="checkbox" id="fb-anon" data-act="fb-anon" data-ref="${esc(ref)}" data-label="${esc(label)}" data-r="${rating}"${S.profile && S.profile.fbanon ? " checked" : ""} style="margin-top:3px"><span class="sp">Give my feedback without my name <span class="muted">· kept as my usual choice</span></span></label>` : ""}
     ${rating === "down" ? `<div class="chips" role="radiogroup" aria-label="What kind of problem">${FB_PAGE_CATS.map((c, i) => `<button class="chip" role="radio" aria-checked="${i === 0 ? "true" : "false"}" data-act="fb-cat" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>` : ""}
     <label class="fl" for="fb-note">${rating === "up" ? "Your note, or an idea for sharing the book and app (optional)" : "What should change? (optional)"}</label><textarea id="fb-note" class="fi" rows="4"></textarea>
     <button class="btn" data-act="pfb-send" data-ref="${esc(ref)}" data-label="${esc(label)}" data-r="${rating}">Send feedback</button>`);

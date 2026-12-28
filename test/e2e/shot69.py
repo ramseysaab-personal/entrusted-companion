@@ -132,19 +132,19 @@ async def run(b, name, vp):
 
     # ---- F. what a center recommends
     await go("lecture-L055", 2200)
-    check(name, "F a center's admin has Recommend under a talk's icons", await J(has("#soc-rec")))
-    await tap("#soc-rec", 1500); check(name, "F the sheet says who it is shared as, and that their own name is not shown", "Canton" in await J(Q("#soc-as [aria-pressed=true]")) and "Your own name is not shown" in await J(Q("#soc-sheet")), await J(Q("#soc-as")))
+    check(name, "F a center's admin has the repost icon first among a talk's icons (Dec 27, night), and no button under them", await J("document.querySelector('.markrow').firstElementChild.id") == "mk-repost" and not await J(has("#soc-rec")) and not await J(has("#soc-mine")))
+    await tap("#mk-repost", 1500); check(name, "F the sheet ticks the page they manage, says it is a recommendation, and that their own name is not shown", await J("[...document.querySelectorAll('#soc-to input:checked')].map(x=>x.dataset.k)") == ["c:" + C1["id"]] and "recommends it to others" in await J(Q("#soc-means")) and "Your own name is not shown" in await J(Q("#soc-sheet")), await J(Q("#soc-to")))
     await P["pg"].fill("#soc-text", "For our Thursday circle."); await tap("#soc-go", 2200)
-    await go("who-C002", 2000); await tap("#soc-rec", 1500); await tap("#soc-go", 2200)
+    await go("who-C002", 2000); await tap("#mk-repost", 1500); await tap("#soc-go", 2200)
     for r in ("practice-std-jumuah", "pl-closing", "figure-P25"):
-        await go(r, 1800); await tap("#soc-rec", 1300); check(name, f"F Recommend opens for {r}, naming what it is", len(await J(Q("#soc-what"))) > 8 and await J(has("#soc-go")) and "Canton" in await J(Q("#soc-as [aria-pressed=true]")), await J(Q("#soc-what"))); await J("document.querySelector('#soc-sheet').remove()")
+        await go(r, 1800); await tap("#mk-repost", 1300); check(name, f"F Repost opens for {r}, naming what it is", len(await J(Q("#soc-what"))) > 8 and await J(has("#soc-go")) and await J("[...document.querySelectorAll('#soc-to input:checked')].map(x=>x.dataset.k)") == ["c:" + C1["id"]], await J(Q("#soc-what"))); await J("document.querySelector('#soc-sheet').remove()")
     await go("center-" + C1["id"], 3500)
     check(name, "F the center's page lists what it recommends: a speaker to follow and a talk, with its own numbers", await J("document.querySelectorAll('#soc-recs .socrec').length") == 2 and await J(has("#soc-recs a[href='#who-C002']")) and await J(has("#soc-recs a[href='#lecture-L055']")) and "For our Thursday circle" in await J(Q("#soc-recs")) and await J(has("#soc-recs .socst")), (await J(Q("#soc-recs")))[:240])
     await c2.close(); P["pg"] = pg
     check(name, "F a member cannot recommend as a center, whatever the app sends", api(A, "POST", "/api/social/posts", {"as": "c:" + C1["id"], "kind": "talk", "ref": "lecture-L001", "title": "x"}, raw=True).get("_status") == 403 and api(A, "POST", "/api/social/posts", {"as": "u:someone", "kind": "talk", "ref": "lecture-L001"}, raw=True).get("_status") == 403)
     await reload("center-" + C1["id"], 5000)
     check(name, "F a member sees the recommendations, no numbers, and no way to change them", await J("document.querySelectorAll('#soc-recs .socrec').length") == 2 and not await J(has("#soc-recs .socst")) and not await J(has("#soc-recs [data-act=rec-off]")) and "not the Entrusted team" in await J(Q("#soc-recs")))
-    await go("lecture-L055", 2500); check(name, "F the talk says who among those I follow recommends it; a member has no Recommend button", "Recommended by Canton" in await J(Q("#soc-recby")) and not await J(has("#soc-rec")) and await J(has("#soc-mine")), await J(Q("#soc-row")))
+    await go("lecture-L055", 2500); check(name, "F the talk says who among those I follow recommends it; a member has no Recommend button", "Recommended by Canton" in await J(Q("#soc-recby")) and await J(has("#mk-repost")) and not await J(has("#soc-mine")), await J(Q("#soc-row")))
     await go("lectures", 1800); await tap("#l-fbtn", 700); await tap("#lf-pub [data-k=rec]", 1500)
     check(name, "F Recommended by those I follow lists exactly that talk", await J("[...document.querySelectorAll('#l-list > article')].map(a=>a.dataset.lec)") == ["L055"], await J("[...document.querySelectorAll('#l-list > article')].map(a=>a.dataset.lec)"))
     await tap("#lf-pub [data-k='']", 600)
@@ -171,8 +171,8 @@ async def run(b, name, vp):
     api(A, "PUT", "/api/docs/profile/me", {"data": base})
 
     # ---- H. a member's own page
-    await reload("profile")
-    check(name, "H the Profile has My page, private until chosen otherwise", "Entrusted is private by default" in await J(Q("#soc-card")) and await J(has("#soc-start")), (await J(Q("#soc-card")))[:120])
+    await reload("my-page")
+    check(name, "H My Page is the Profile's first tab, private until chosen otherwise", "Entrusted is private by default" in await J(Q("#soc-card")) and await J(has("#soc-start")) and await J("[...document.querySelectorAll('nav.seg a')].map(a=>a.innerText.trim())") == ["My Page", "Streaks", "Reminders", "Me"], (await J(Q("#soc-card")))[:120])
     await tap("#soc-start", 1800); await P["pg"].fill("#sf-handle", "Admin"); await tap("[data-act=sf-check]", 1200)
     check(name, "H a handle the app keeps is refused", "kept for the app" in await J(Q("#sf-hmsg")), await J(Q("#sf-hmsg")))
     await P["pg"].fill("#sf-handle", "@" + hA.upper()); await tap("[data-act=sf-check]", 1200); check(name, "H a free handle is offered in lowercase", "@" + hA in await J(Q("#sf-hmsg")), await J(Q("#sf-hmsg")))
@@ -181,33 +181,33 @@ async def run(b, name, vp):
     await wide("My page's form"); await shot("mypage"); await tap("[data-act=sf-save]", 3000)
     me = api(A, "GET", "/api/social/me")["member"]
     check(name, "H saved: the handle, public, the links", me["handle"] == hA and me["vis"] == "public" and me["links"].get("substack") == "https://substack.com/@amina" and me["streaks"] == "public", me)
-    check(name, "H the Profile now shows the handle and who can see the page", "@" + hA in await J(Q("#soc-handle")) and "Everyone on Entrusted" in await J(Q("#soc-vis")))
+    check(name, "H saving returns to My Page, with the handle and who can open it", await J("location.hash") == "#my-page" and "@" + hA in await J(Q("#u-handle")) and "any member of Entrusted can open it" in await J(Q("#u-self")), await J(Q("#u-self")))
     api(Bm, "PUT", "/api/social/me", {"handle": hB, "name": "Bilal", "vis": "public"})
     check(name, "H a handle someone has is refused", api(Bm, "PUT", "/api/social/me", {"handle": hA}, raw=True).get("_status") == 409)
     # share a talk with everyone
-    await go("lecture-L055", 2200); await tap("#soc-mine", 1500)
-    check(name, "H Share on my page: who can see it and how replies come, chosen each time", await J("[...document.querySelectorAll('#soc-aud button')].map(b=>b.innerText.trim())") == ["Only me", "My followers", "Everyone on Entrusted"] and await J("document.querySelector('#soc-aud [aria-pressed=true]').dataset.k") == "followers" and await J("document.querySelector('#soc-rep [aria-pressed=true]').dataset.k") == "private", await J("[...document.querySelectorAll('#soc-aud button')].map(b=>b.innerText.trim())"))
+    await go("lecture-L055", 2200); await tap("#mk-repost", 1500)
+    check(name, "H Repost: who can see it and how replies come, chosen each time", await J("[...document.querySelectorAll('#soc-aud button')].map(b=>b.innerText.trim())") == ["Only me", "My followers", "Everyone on Entrusted"] and await J("document.querySelector('#soc-aud [aria-pressed=true]').dataset.k") == "followers" and await J("document.querySelector('#soc-rep [aria-pressed=true]').dataset.k") == "private", await J("[...document.querySelectorAll('#soc-aud button')].map(b=>b.innerText.trim())"))
     await tap("#soc-aud [data-k=public]", 500); await P["pg"].fill("#soc-text", "This one stayed with me."); await wide("the share sheet"); await shot("sharesheet"); await tap("#soc-go", 2500)
     posts = api(A, "GET", "/api/social/u?h=" + hA)["posts"]; pid = posts[0]["id"]
     check(name, "H it is on my page, for everyone, with my words", len(posts) == 1 and posts[0]["aud"] == "public" and posts[0]["kind"] == "talk" and posts[0]["ref"] == "lecture-L055" and posts[0]["text"] == "This one stayed with me.", posts[:1])
     # the share sheet of any page offers Entrusted first
-    await go("figure-P25", 1800); await tap(".markrow [data-act=share]", 1200); check(name, "H the Share sheet leads with Entrusted", await J("document.querySelector('#share-sheet #share-ent').compareDocumentPosition(document.querySelector('#share-to'))&4") == 4 and await J(has("#share-ent [data-act=soc-share]")))
+    await go("figure-P25", 1800); await tap(".markrow [data-act=share]", 1200); check(name, "H the Share sheet leads with Entrusted", await J("document.querySelector('#share-sheet #share-ent').compareDocumentPosition(document.querySelector('#share-to'))&4") == 4 and await J(has("#share-ent [data-act=soc-repost]")))
     await tap("#share-sheet [data-act=share-close]", 500)
     # a reflection, shared as a copy
     eid = "e69" + name; api(A, "PUT", "/api/docs/entries/" + eid, {"data": {"id": eid, "created": 1798000000000, "text": "I was short with my son today and I regret it.", "status": "ready", "kind": "journal", "title": "On patience with my son", "ack": "Thank you for writing this.", "reflection": "Patience is asked of us most at home.", "thread": [{"role": "user", "content": "How do I begin again?", "t": 1}, {"role": "assistant", "content": "Begin with one kind word tonight.", "t": 2}], "themes": []}})
     await reload("entry-" + eid, 4500); await tap("[data-act=c-share]", 2000)
     check(name, "H a conversation's share sheet offers my page", await J(has("#cs-ent [data-act=soc-share-entry]")))
     await tap("#cs-ent [data-act=soc-share-entry]", 1500); prev = await J(Q("#soc-preview"))
-    check(name, "H it shows exactly what will be shared: my words only, unless I choose the whole of it", "short with my son" in prev and "Begin with one kind word" not in prev and "copy made now" in await J(Q("#soc-sheet")) and not await J(has("#soc-as [data-k^='c:']")), prev[:200])
+    check(name, "H it shows exactly what will be shared: my words only, unless I choose the whole of it", "short with my son" in prev and "Begin with one kind word" not in prev and "copy made now" in await J(Q("#soc-sheet")) and not await J(has("#soc-to input[data-k^='c:']")), prev[:200])
     await tap("#soc-go", 2500); chat = [p for p in api(A, "GET", "/api/social/u?h=" + hA)["posts"] if p["kind"] == "chat"][0]
     check(name, "H the post holds only my turns, for my followers, and no picture", [m["role"] for m in chat["snap"]["messages"]] == ["user", "user"] and chat["aud"] == "followers" and "photos" not in json.dumps(chat), chat["snap"])
     # another member
     c2 = await swap(Bm); await reload("u-" + hA, 5000)
     check(name, "H another member opens the page: the name, the handle, the links, the streaks she chose to show", "@" + hA in await J(Q("#u-head")) and "A mother of three" in await J(Q("#u-head")) and await J("document.querySelectorAll('#u-links a').length") == 2 and await J(has("#u-streaks")), (await J(Q("#u-head")))[:160])
-    check(name, "H he sees what is for everyone, not what is for her followers, and no numbers", await J("[...document.querySelectorAll('#u-posts article')].map(a=>a.dataset.post)") == [pid] and not await J(has("#u-posts .socst")), await J("[...document.querySelectorAll('#u-posts article')].length"))
+    check(name, "H he sees what is for everyone under Reposts (the page opens there, since nothing she added is shown to him), and no numbers", await J("document.querySelector('#u-list').dataset.tab") == "reposts" and await J("[...document.querySelectorAll('#u-list article')].map(a=>a.dataset.post)") == [pid] and not await J(has("#u-list .socst")) and not await J(has("#soc-stats")), await J("[...document.querySelectorAll('#u-list article')].length"))
     await wide("a member's page"); await shot("upage")
-    await tap("#soc-follow", 2500); check(name, "H he follows, and now sees what is for followers too", await J("document.querySelector('#soc-follow').getAttribute('aria-pressed')") == "true" and await J("document.querySelectorAll('#u-posts article').length") == 2)
-    await tap(f"#u-posts article[data-post='{pid}'] [data-act=soc-like]", 1500); await go("post-" + pid, 2500)
+    await tap("#soc-follow", 2500); await tap("#u-tabs [data-k=added]", 900); check(name, "H he follows, and now sees the reflection she shared with her followers, under Added", "Following" in await J(Q("#soc-follow")) and await J("[...document.querySelectorAll('#u-list article')].map(a=>a.dataset.kind)") == ["chat"])
+    await tap("#u-tabs [data-k=reposts]", 900); await tap(f"#u-list article[data-post='{pid}'] [data-act=soc-like]", 1500); await go("post-" + pid, 2500)
     check(name, "H the post's own page: the talk, her words, and a reply that goes to her alone", await J(has(f"article[data-post='{pid}'] a[href='#lecture-L055']")) and "This one stayed with me." in await J(Q(".spost")) and "Only they will read this" in await J("document.querySelector('#soc-reply').placeholder") and not await J(has("#soc-own")))
     await P["pg"].fill("#soc-reply", "Thank you for sharing this."); await tap("[data-act=soc-reply]", 2500)
     check(name, "H he sees what he wrote, marked private", "Thank you for sharing this." in await J(Q("#soc-thread")) and "private" in await J(Q("#soc-thread")))
@@ -216,8 +216,8 @@ async def run(b, name, vp):
     check(name, "H a third member cannot read the private reply, and cannot see the followers' post", "thread" in (x := api(Cm, "GET", "/api/social/post?id=" + pid)["post"]) and x["thread"] == [] and "stats" not in x and api(Cm, "GET", "/api/social/post?id=" + chat["id"], raw=True).get("_status") == 404)
     await reload("post-" + pid, 5000)
     check(name, "H the author sees her numbers and the reply, and can change who sees it", "2 people opened it" in await J(Q("#soc-own")) and "1 like" in await J(Q("#soc-own")) and "Thank you for sharing this." in await J(Q("#soc-thread")) and await J(has("#po-aud [data-k=me]")), (await J(Q("#soc-own")))[:160])
-    check(name, "H she was told of the follow and of the reply, inside the app", int(sql(f"SELECT count(*) FROM app_notices n JOIN app_users u ON u.id = n.user_id WHERE u.email = '{A}' AND n.type = 'people'")) == 2)
-    await go("my-page", 2500); check(name, "H My page counts what she shared, for her alone", "1" in await J(Q("#soc-stats .st3")) and "On patience with my son" in await J(Q("#soc-stats")) and "never who" in await J(Q("#soc-stats")), (await J(Q("#soc-stats")))[:200])
+    check(name, "H she was told of the follow, the like and the reply, inside the app", int(sql(f"SELECT count(*) FROM app_notices n JOIN app_users u ON u.id = n.user_id WHERE u.email = '{A}' AND n.type = 'people'")) == 3)
+    await go("my-feedback", 3000); check(name, "H Feedback lists what she shared with what was said of it, for her alone", "On patience with my son" in await J(Q("#fb-posts")) and "Thank you for sharing this." in await J(Q("#fb-posts")) and "never listed" in await J(Q("#fb-top")), (await J(Q("#fb-posts")))[:200])
     await go("post-" + pid, 2500); await tap("#po-aud [data-k=me]", 1800)
     check(name, "H for her alone: nobody else can open it any more", api(Bm, "GET", "/api/social/post?id=" + pid, raw=True).get("_status") == 404 and api(A, "GET", "/api/social/post?id=" + pid)["post"]["aud"] == "me")
     # a page for followers only: asking, accepting
@@ -228,7 +228,7 @@ async def run(b, name, vp):
     await tap("#pe-req [data-ok='1']", 2500); check(name, "H accepted, they can open it", api(Cm, "GET", "/api/social/u?h=" + hA).get("closed") is None and len(api(Cm, "GET", "/api/social/u?h=" + hA)["posts"]) == 1)
     api(A, "PUT", "/api/social/me", {"handle": hA, "name": "Amina", "vis": "private"})
     check(name, "H made private again, the page is gone for everyone else and a post cannot be shared", api(Bm, "GET", "/api/social/u?h=" + hA, raw=True).get("_status") == 404 and api(A, "POST", "/api/social/posts", {"kind": "talk", "ref": "lecture-L001", "title": "x", "aud": "followers"}, raw=True).get("_status") == 409 and api(A, "POST", "/api/social/posts", {"kind": "talk", "ref": "lecture-L001", "title": "x", "aud": "me"}).get("ok") is True)
-    await reload("lecture-L001", 5000); await tap("#soc-mine", 1500); check(name, "H the sheet says so and points to My page", await J(has("#soc-need a[href='#my-page']")) and not await J(has("#soc-go")))
+    await reload("lecture-L001", 5000); await tap("#mk-repost", 1500); check(name, "H the sheet says so and points to the page's settings", await J(has("#soc-need a[href='#my-page-edit']")) and not await J(has("#soc-go")))
     await tap("#soc-sheet [data-act=soc-setup]", 800)
     # the talk form
     await go("lecture-add", 2000); check(name, "I Add a talk asks who can see it, and begins with only me", await J("[...document.querySelectorAll('#lf-aud button')].map(b=>[b.innerText.trim(),b.getAttribute('aria-pressed')])") == [["Only me", "true"], ["My followers", "false"], ["Everyone on Entrusted", "false"]], await J(Q("#lf-aud")))

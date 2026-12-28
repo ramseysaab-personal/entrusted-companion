@@ -66,7 +66,7 @@ async def run(b, name, vp):
     # ---- 0. the header ----
     await reload("chat")
     hd = await J("[...document.querySelectorAll('header.top > a')].map(a=>a.getAttribute('aria-label').split(',')[0])")
-    check(name, "0 the header runs Home, Community, Folders, Search, Notifications, Profile", hd == ["Home", "Community", "Folders", "Search", "Notifications", "Profile"], hd)
+    check(name, "0 the header runs Home, Community, Folders, Search, Notifications, Profile", hd == ["Home", "Community", "Folders", "Search", "Notifications", "My page and profile"], hd)
     check(name, "0 Home is the Entrusted logo and opens the home page", await J("(a=>!!a.querySelector('img')&&a.getAttribute('href')==='#chat')(document.querySelector('header.top a[aria-label=Home]'))"))
     await go("community")
     hd = await J("[...document.querySelectorAll('header.top > a')].map(a=>a.getAttribute('aria-label').split(',')[0])")
@@ -236,7 +236,7 @@ async def run(b, name, vp):
     api(admin, "POST", "/api/admin/brand/claims/" + cl[0]["id"], {"state": "revoked"}); check(name, "I a withdrawn claim ends the access", api(user, "GET", "/api/brand")["mine"] == [])
     # the member's own picture
     await go("profile", 1500); await P[0].set_input_files("#me-picfile", {"name": "me.png", "mimeType": "image/png", "buffer": png(300, 200)}); await P[0].wait_for_timeout(1800)
-    check(name, "I the member's own picture shows in the header and on the Profile", await J("!!document.querySelector('header.top a[aria-label=Profile] img')&&!!document.querySelector('#me-pic .mepic img')") and str(prof().get("pic", "")).startswith("data:image/jpeg"))
+    check(name, "I the member's own picture shows in the header and on the Profile", await J("!!document.querySelector('header.top a.av img')&&!!document.querySelector('#me-pic .mepic img')") and str(prof().get("pic", "")).startswith("data:image/jpeg"))
     await shot("profile_pic")
 
     # ---- J. events read from the center's own page ----

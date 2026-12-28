@@ -386,4 +386,4 @@ ctxFor = function (r) {
   if (/^occasion-EV\d{4}$/.test(r) && typeof CAL !== "undefined" && CAL) { const o = occGet(r.slice(9)); if (o) return { kind: "occasion", label: `Occasion · ${o.t}`, text: [o.hij, clip(o.what, 300), clip(o.why, 300)].filter(Boolean).join(" "), prompts: [o.ref ? o.ref + " " : `What ${o.t} asks of me: `, `A question about ${o.t}: `] }; }
   return _ctxFor1(r);
 };
-document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-act=pr-center]"); if (!b) return; ev.preventDefault(); const v = +b.dataset.v === 2 ? 2 : 1; PR.center = PR.center === v ? 0 : v; render(); });
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-act=pr-center]"); if (!b) return; ev.preventDefault(); const v = [1, 2, 3].includes(+b.dataset.v) ? +b.dataset.v : 1; PR.center = PR.center === v ? 0 : v; render(); });

@@ -66,3 +66,33 @@ test("reading a center's own site: its links, never a share button; what the mod
   const m = fillFromModel('Here you go: {"about":"A mosque in Canton.","leader":"Imam X","aliases":["MAC"],"cong":{"jumuah":[{"at":"12:30 PM"}]},"run":"rm -rf","events":"javascript:x"}');
   assert.deepEqual(Object.keys(m).sort(), ["about", "aliases", "cong", "leader"]); assert.deepEqual(fillFromModel("no json here"), {}); assert.deepEqual(fillFromModel('{"about": 5'), {});
 });
+
+/* Dec 27 2026 (night) */
+import { cleanShow, wholeEmail, SHOWS } from "../../social/core.js";
+import { cleanPrograms, cfEmail } from "../../community/core.js";
+test("what a page shows: the center and managed pages unless switched off, likes and following only when switched on", () => {
+  assert.deepEqual(cleanShow(undefined), { center: true, manages: true, likes: false, following: false }); assert.deepEqual(SHOWS, cleanShow({}));
+  assert.deepEqual(cleanShow({ center: false, likes: true, other: 1 }), { center: false, manages: true, likes: true, following: false });
+  const m = cleanMember({ handle: "amina", contact: { email: 1, link: "example.org/me" } });
+  assert.deepEqual(m.contact, { email: true, link: "https://example.org/me" }); assert.equal(cleanMember({ handle: "amina" }).contact.email, false); assert.equal(cleanMember({ handle: "amina", contact: { link: "javascript:alert(1)" } }).contact.link, "");
+});
+test("a member is found by email only when the whole address is typed", () => {
+  assert.equal(wholeEmail("  Amina@Example.ORG "), "amina@example.org"); assert.equal(wholeEmail("amina@example"), ""); assert.equal(wholeEmail("amina"), ""); assert.equal(wholeEmail("a b@example.org"), "");
+});
+test("what a member wrote is theirs (Added); a repost is marked as theirs only by the page's own owner", () => {
+  assert.equal(cleanPost({ kind: "note", text: "A few words." }, "u").own, true); assert.equal(cleanPost({ kind: "chat", ref: "entry-1", text: "x" }, "u").own, true);
+  assert.equal(cleanPost({ kind: "talk", ref: "lecture-L001" }, "u").own, undefined); assert.equal(cleanPost({ kind: "talk", ref: "lecture-m1", own: true }, "u").own, true);
+  assert.equal(cleanPost({ kind: "talk", ref: "lecture-L001", own: true }, "c").own, undefined, "a center's post is its recommendation");
+});
+test("a center's weekly programs, and an email a site hides from robots", () => {
+  const p = cleanPrograms([{ name: "Saturday School", days: "Saturday", start: "10:00 AM", end: "3:00 PM" }, { name: "", start: "9" }, { name: "Quran Academy", days: "Mon, Wed, Fri", start: "5:00 PM", end: "7:00 PM", note: "Ages 7 and up", run: "x" }]);
+  assert.deepEqual(p, [{ name: "Saturday School", days: "Saturday", start: "10:00 AM", end: "3:00 PM", note: "" }, { name: "Quran Academy", days: "Mon, Wed, Fri", start: "5:00 PM", end: "7:00 PM", note: "Ages 7 and up" }]);
+  assert.equal(cleanPrograms(Array.from({ length: 30 }, (_, i) => ({ name: "P" + i, days: "Sunday" }))).length, 16); assert.deepEqual(cleanPrograms([{ name: "Only a name" }]), [], "a program with no day or time says nothing"); assert.deepEqual(cleanPrograms("x"), []);
+  const enc = s => { const k = 0x5a; return k.toString(16).padStart(2, "0") + [...s].map(c => (c.charCodeAt(0) ^ k).toString(16).padStart(2, "0")).join(""); };
+  assert.equal(cfEmail(enc("info@iiofa.org")), "info@iiofa.org"); assert.equal(cfEmail("zz"), "");
+  assert.equal(fillFromHtml(`<a href="/cdn-cgi/l/email-protection#${enc("info@iiofa.org")}">[email&#160;protected]</a>`, "https://iiofa.org/").email, "info@iiofa.org");
+  assert.equal(fillFromHtml(`<p>Write to office [at] center [dot] org</p><img src="logo@2x.png">`, "https://center.org/").email, "office@center.org");
+  const m = fillFromModel(JSON.stringify({ programs: [{ name: "Sunday School", days: "Sunday", start: "10:00 AM", end: "1:00 PM" }], imam: { title: "A message from the Imam", body: "Our doors are open to every neighbor, and our prayer is that each of you finds rest here.", by: "Imam X" } }));
+  assert.equal(m.programs[0].name, "Sunday School"); assert.equal(m.imam.by, "Imam X"); assert.equal(fillFromModel(JSON.stringify({ imam: { body: "Welcome." } })).imam, undefined, "a line too short to be a message is not one");
+  assert.equal(cleanPage({ logoUrl: "http://center.org/logo.png" }).logoUrl, undefined); assert.equal(cleanPage({ logoUrl: "https://center.org/logo.png" }).logoUrl, "https://center.org/logo.png");
+});

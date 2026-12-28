@@ -2,7 +2,8 @@
    The rules are in ./core.js; read its first comment before changing anything here. Every route checks who is asking, as which page,
    for which post, on every request: a page key sent by the app is only a request, never proof of authority. */
 import crypto from "node:crypto";
-import { line, cleanHandle, handleProblem, cleanMember, cleanStreaks, pageKind, canActAs, cleanPost, postProblem, canSee, canOpen, cleanReply, cleanRef, AUD, REPLIES, KINDS } from "./core.js";
+import fs from "node:fs";
+import { line, cleanHandle, handleProblem, cleanMember, cleanShow, wholeEmail, cleanStreaks, pageKind, canActAs, cleanPost, postProblem, canSee, canOpen, cleanReply, cleanRef, AUD, REPLIES, KINDS } from "./core.js";
 
 export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerKey }) {
   await q(`CREATE TABLE IF NOT EXISTS app_members (user_id text PRIMARY KEY REFERENCES app_users(id) ON DELETE CASCADE, handle text NOT NULL UNIQUE, data jsonb NOT NULL DEFAULT '{}'::jsonb, streaks jsonb, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`);
@@ -16,8 +17,32 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
   await q(`CREATE TABLE IF NOT EXISTS app_post_replies (id bigserial PRIMARY KEY, post_id text NOT NULL REFERENCES app_posts(id) ON DELETE CASCADE, user_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, body text NOT NULL, private boolean NOT NULL DEFAULT false, hidden boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now())`);
   await q(`CREATE INDEX IF NOT EXISTS app_post_replies_p ON app_post_replies (post_id, created_at)`);
 
+  /* Dec 27 2026 (night): a like can be given without a name ("make it easy for a user to remain anonymous when giving feedback"). A like given
+     before that night was promised to be nameless, so the old rows stay so. */
+  await q(`ALTER TABLE app_post_likes ADD COLUMN IF NOT EXISTS anon boolean NOT NULL DEFAULT true`);
+  await q(`ALTER TABLE app_likes ADD COLUMN IF NOT EXISTS anon boolean NOT NULL DEFAULT true`).catch(() => {});
+
   const wrap = fn => async (req, res, next) => { try { await fn(req, res); } catch (e) { next(e); } };
   const who = req => ({ id: req.user.id, admin: isAdmin(req.user) });
+  /* who is credited on a talk of the catalog (public/data/follow.json, read again when the file changes) and on a member's published talk */
+  let cat = { at: 0, credits: {} };
+  const catalog = () => { try { const f = new URL("../public/data/follow.json", import.meta.url), t = fs.statSync(f).mtimeMs; if (t !== cat.at) cat = { at: t, credits: JSON.parse(fs.readFileSync(f, "utf8")).credits || {} }; } catch (e) {} return cat.credits; };
+  /* the pages an entry belongs to: a talk's speakers, publisher and channels; a center's own page and its events */
+  const pagesOf = async ref => { const out = new Set(); let m = /^lecture-([\w-]+)$/.exec(ref);
+    if (m) { for (const c of catalog()[m[1]] || []) out.add("w:" + c[0]); for (const r of (await q(`SELECT target_id FROM app_follow_credits WHERE content_id = $1`, [m[1]]).catch(() => ({ rows: [] }))).rows) out.add("w:" + r.target_id); }
+    if ((m = /^who-([\w-]+)$/.exec(ref))) out.add("w:" + m[1]);
+    if ((m = /^center-([\w-]+)$/.exec(ref))) out.add("c:" + m[1]);
+    if ((m = /^event-([\w-]+)$/.exec(ref))) { const e = (await q(`SELECT center_key FROM app_events WHERE id = $1`, [m[1]]).catch(() => ({ rows: [] }))).rows[0]; if (e && /^kb:/.test(e.center_key)) out.add("c:" + e.center_key.slice(3)); }
+    return [...out]; };
+  /* the accounts that manage these pages */
+  const managersOf = async keys => { const ids = new Set(); if (!keys.length) return [];
+    const cs = keys.filter(k => k.startsWith("c:")).map(k => "kb:" + k.slice(2)); if (cs.length) for (const r of (await q(`SELECT user_id FROM app_center_admins WHERE center_key = ANY($1)`, [cs]).catch(() => ({ rows: [] }))).rows) ids.add(r.user_id);
+    for (const r of (await q(`SELECT user_id FROM app_profile_claims WHERE key = ANY($1) AND state = 'approved'`, [keys]).catch(() => ({ rows: [] }))).rows) ids.add(r.user_id);
+    return [...ids]; };
+  const nameOf = async id => { const m = (await q(`SELECT handle, data FROM app_members WHERE user_id = $1`, [id])).rows[0]; if (m && m.data.vis !== "private") return { handle: m.handle, name: m.data.name || "@" + m.handle, pic: m.data.pic || "" }; const u = (await q(`SELECT name FROM app_users WHERE id = $1`, [id])).rows[0]; return { handle: "", name: line((u && u.name) || "A member", 60), pic: "" }; };
+  /* a like or a dislike on any entry reaches the people it is for (server.js calls this from POST /api/likes) */
+  app.locals.likeGiven = async (userId, ref, rating, label, anon) => { try { const keys = await pagesOf(ref), ids = (await managersOf(keys)).filter(x => x !== userId); if (!ids.length) return;
+      const by = anon ? { name: "A member" } : await nameOf(userId); await notify(ids, { type: "people", title: `${by.name} ${rating === "up" ? "liked" : "marked as not helpful"}: ${line(label, 120) || "an entry"}`.slice(0, 160), body: "Open Feedback on My Page to read it.", link: "#my-feedback" }); } catch (e) {} };
   const notify = (ids, n) => (app.locals.notify ? app.locals.notify(ids, n) : Promise.resolve());
   /* the pages this account may speak as, beside its own: the centers it is an admin of, and the profiles it was approved to manage */
   const minePages = async id => {
@@ -54,7 +79,7 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
     const u = who(req), m = await member(u.id), pages = await minePages(u.id);
     const f = (await q(`SELECT count(*) FILTER (WHERE state = 'active')::int AS n, count(*) FILTER (WHERE state = 'pending')::int AS p FROM app_member_follows WHERE target = $1`, [u.id])).rows[0];
     const g = (await q(`SELECT count(*)::int AS n FROM app_member_follows WHERE follower = $1 AND state = 'active'`, [u.id])).rows[0];
-    res.json({ member: m ? { handle: m.handle, name: m.name, bio: m.bio, pic: m.pic, links: m.links || {}, vis: m.vis, ask: !!m.ask, streaks: m.streaks || "", find: m.find !== false, replies: m.replies || "private" } : null, pages, isAdmin: u.admin, followers: f.n, requests: f.p, following: g.n });
+    res.json({ member: m ? { handle: m.handle, name: m.name, bio: m.bio, pic: m.pic, links: m.links || {}, vis: m.vis, ask: !!m.ask, streaks: m.streaks || "", find: m.find !== false, replies: m.replies || "private", show: cleanShow(m.show), contact: { email: !!(m.contact && m.contact.email), link: (m.contact && m.contact.link) || "" } } : null, pages, isAdmin: u.admin, email: req.user.email || "", followers: f.n, requests: f.p, following: g.n });
   }));
   app.get("/api/social/handle", requireUser, wrap(async (req, res) => {
     const h = cleanHandle(req.query.h), prob = handleProblem(h); if (prob) return res.json({ ok: false, message: prob });
@@ -73,6 +98,17 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
     if (!d.streaks) await q(`UPDATE app_members SET streaks = NULL WHERE user_id = $1`, [u.id]);
     res.json({ ok: true, member: { handle: h, ...d } });
   }));
+  /* the picture alone: the member's Profile picture is the picture of their page ("The User profile image should be the same as the Public profile image") */
+  app.put("/api/social/pic", requireUser, wrap(async (req, res) => {
+    const m = await member(req.user.id); if (!m) return res.json({ ok: false }); let pic = /^[a-f0-9-]{36}$/.test(String((req.body || {}).pic || "")) ? String(req.body.pic) : "";
+    if (pic && !(await q(`SELECT 1 FROM app_pub_images WHERE id = $1 AND owner_id = $2`, [pic, req.user.id]).catch(() => ({ rows: [] }))).rows[0]) pic = "";
+    await q(`UPDATE app_members SET data = jsonb_set(data, '{pic}', $2::jsonb), updated_at = now() WHERE user_id = $1`, [req.user.id, JSON.stringify(pic)]); res.json({ ok: true, pic });
+  }));
+  /* the few lines under the name, changed from the page itself */
+  app.put("/api/social/bio", requireUser, wrap(async (req, res) => {
+    const m = await member(req.user.id); if (!m) return res.status(409).json({ error: "no_page" }); const bio = cleanMember({ bio: (req.body || {}).bio }).bio;
+    await q(`UPDATE app_members SET data = jsonb_set(data, '{bio}', $2::jsonb), updated_at = now() WHERE user_id = $1`, [req.user.id, JSON.stringify(bio)]); res.json({ ok: true, bio });
+  }));
   /* the streak numbers a member chose to show on their page, sent by their own device (the server keeps no streaks of its own) */
   app.put("/api/social/streaks", requireUser, wrap(async (req, res) => {
     const m = await member(req.user.id); if (!m || !m.streaks) return res.json({ ok: false });
@@ -87,7 +123,19 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
     const rows = (await q(`SELECT * FROM app_posts WHERE page = $1 ORDER BY created_at DESC LIMIT 120`, ["u:" + m.id])).rows, posts = await visible(rows, u);
     if (r.self) { const c = await counts(posts.map(p => p.id)); for (const p of posts) p.stats = c[p.id] || { people: 0, views: 0, likes: 0, replies: 0 }; }
     const showSt = m.streaks === "public" || (m.streaks === "followers" && (r.follows || r.self));
-    res.json({ member: { handle: m.handle, name: m.name || "@" + m.handle, bio: m.bio || "", pic: m.pic || "", links: m.links || {}, vis: m.vis, ask: !!m.ask, ...(showSt && m.st ? { st: m.st } : {}) }, rel: { self: !!r.self, follows: !!r.follows && !r.self, asked: !!r.asked }, posts });
+    /* the rest of the page, each part only if its owner shows it (they always see their own) */
+    const sh = cleanShow(m.show), see = k => r.self || sh[k], extra = {};
+    if (see("center")) { const c = (await q(`SELECT center_key, center_name FROM app_center_follows WHERE user_id = $1 AND is_primary LIMIT 1`, [m.id]).catch(() => ({ rows: [] }))).rows[0]; if (c && /^kb:/.test(c.center_key)) extra.center = { id: c.center_key.slice(3), name: c.center_name || "" }; }
+    if (see("manages")) extra.manages = await minePages(m.id);
+    const email = m.contact && m.contact.email ? (await q(`SELECT email FROM app_users WHERE id = $1`, [m.id])).rows[0] : null;
+    extra.contact = { ...(email && email.email ? { email: email.email } : {}), ...(m.contact && m.contact.link ? { link: m.contact.link } : {}) };
+    if (see("likes")) { const [a, b] = await Promise.all([q(`SELECT ref, label, updated_at FROM app_likes WHERE user_id = $1 AND rating = 'up' ORDER BY updated_at DESC LIMIT 200`, [m.id]).catch(() => ({ rows: [] })), q(`SELECT l.post_id, l.created_at, p.* FROM app_post_likes l JOIN app_posts p ON p.id = l.post_id WHERE l.user_id = $1 ORDER BY l.created_at DESC LIMIT 100`, [m.id])]);
+      const lp = (await visible(b.rows, u)).map(p => ({ ref: "post-" + p.id, label: p.title || "A reflection", kind: "post", by: p.by && (p.by.name || p.by.label) || "", at: b.rows.find(x => x.id === p.id).created_at }));
+      extra.liked = a.rows.map(x => ({ ref: x.ref, label: x.label, at: x.updated_at })).concat(lp).sort((x, y) => new Date(y.at) - new Date(x.at)); }
+    if (see("following")) { const [mm, cc, ww] = await Promise.all([q(`SELECT m.handle, m.data FROM app_member_follows f JOIN app_members m ON m.user_id = f.target WHERE f.follower = $1 AND f.state = 'active' AND m.data->>'vis' <> 'private' ORDER BY f.created_at DESC LIMIT 300`, [m.id]),
+        q(`SELECT center_key, center_name, is_primary FROM app_center_follows WHERE user_id = $1 ORDER BY is_primary DESC, center_name LIMIT 300`, [m.id]).catch(() => ({ rows: [] })), q(`SELECT target_id FROM app_follows WHERE user_id = $1 AND state <> 'unfollowed' LIMIT 500`, [m.id]).catch(() => ({ rows: [] }))]);
+      extra.following = { people: mm.rows.map(x => ({ handle: x.handle, name: x.data.name || "@" + x.handle, pic: x.data.pic || "", bio: line(x.data.bio, 120) })), centers: cc.rows.filter(x => /^kb:/.test(x.center_key) && (sh.center || r.self || !x.is_primary)).map(x => ({ id: x.center_key.slice(3), name: x.center_name || "", primary: !!x.is_primary })), who: ww.rows.map(x => x.target_id) }; }
+    res.json({ member: { handle: m.handle, name: m.name || "@" + m.handle, bio: m.bio || "", pic: m.pic || "", links: m.links || {}, vis: m.vis, ask: !!m.ask, show: sh, ...(showSt && m.st ? { st: m.st } : {}) }, rel: { self: !!r.self, follows: !!r.follows && !r.self, asked: !!r.asked }, posts, ...extra });
   }));
   app.post("/api/social/follow", requireUser, wrap(async (req, res) => {
     const u = who(req), b = req.body || {}, m = await byHandle(b.h); if (!m || m.id === u.id || m.vis === "private") return res.status(404).json({ error: "not_found" });
@@ -112,8 +160,12 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
     res.json({ ok: true });
   }));
   app.get("/api/social/find", requireUser, wrap(async (req, res) => {
-    const s = String(req.query.q || "").trim().replace(/^@/, "").toLowerCase().replace(/[%_\\]/g, "").slice(0, 40); if (s.length < 2) return res.json({ list: [] });
-    const { rows } = await q(`SELECT handle, data FROM app_members WHERE data->>'vis' <> 'private' AND coalesce(data->>'find', 'true') <> 'false' AND (handle LIKE $1 OR lower(data->>'name') LIKE $2) ORDER BY (handle = $3) DESC, handle LIMIT 20`, [s + "%", "%" + s + "%", s]);
+    /* by a whole email address ("Search by handle or email"): only the exact address, and only a page its owner lets be found */
+    const mail = wholeEmail(req.query.q);
+    if (mail) { const { rows } = await q(`SELECT m.handle, m.data FROM app_members m JOIN app_users u ON u.id = m.user_id WHERE lower(u.email) = $1 AND m.data->>'vis' <> 'private' AND coalesce(m.data->>'find', 'true') <> 'false' LIMIT 1`, [mail]);
+      return res.json({ list: rows.map(r => ({ handle: r.handle, name: r.data.name || "@" + r.handle, pic: r.data.pic || "", bio: line(r.data.bio, 120) })) }); }
+    const s = String(req.query.q || "").trim().replace(/^@/, "").toLowerCase().slice(0, 40).replace(/[%_\\]/g, "\\$&"); if (s.replace(/\\/g, "").length < 2) return res.json({ list: [] });
+    const { rows } = await q(`SELECT handle, data FROM app_members WHERE data->>'vis' <> 'private' AND coalesce(data->>'find', 'true') <> 'false' AND (handle LIKE $1 OR lower(data->>'name') LIKE $2) ORDER BY (handle = $3) DESC, handle LIMIT 20`, [s + "%", "%" + s + "%", s.replace(/\\/g, "")]);
     res.json({ list: rows.map(r => ({ handle: r.handle, name: r.data.name || "@" + r.handle, pic: r.data.pic || "", bio: line(r.data.bio, 120) })) });
   }));
 
@@ -158,7 +210,12 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
   }));
   app.post("/api/social/like", requireUser, wrap(async (req, res) => {
     const u = who(req), b = req.body || {}, r = (await q(`SELECT * FROM app_posts WHERE id = $1`, [String(b.id || "")])).rows[0]; if (!r || !(await visible([r], u)).length) return res.status(404).json({ error: "not_found" });
-    if (b.on === false) await q(`DELETE FROM app_post_likes WHERE post_id = $1 AND user_id = $2`, [r.id, u.id]); else await q(`INSERT INTO app_post_likes (post_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`, [r.id, u.id]);
+    if (b.on === false) await q(`DELETE FROM app_post_likes WHERE post_id = $1 AND user_id = $2`, [r.id, u.id]);
+    else { const anon = b.anon === true, had = (await q(`SELECT 1 FROM app_post_likes WHERE post_id = $1 AND user_id = $2`, [r.id, u.id])).rows[0];
+      await q(`INSERT INTO app_post_likes (post_id, user_id, anon) VALUES ($1, $2, $3) ON CONFLICT (post_id, user_id) DO UPDATE SET anon = $3`, [r.id, u.id, anon]);
+      /* the like is the feedback: whoever shared it is told at once, with the name unless it was given without one */
+      if (!had && r.user_id !== u.id) { const by = anon ? { name: "A member" } : await nameOf(u.id), to = pageKind(r.page) === "u" ? [r.user_id] : (await managersOf([r.page])).filter(x => x !== u.id);
+        await notify(to, { type: "people", title: `${by.name} liked what ${pageKind(r.page) === "u" ? "you" : (r.data.label || "your page")} shared`.slice(0, 160), body: line(r.data.title, 160), link: "#post-" + r.id }); } }
     res.json({ ok: true, liked: b.on !== false });
   }));
   app.post("/api/social/reply", requireUser, wrap(async (req, res) => {
@@ -208,6 +265,29 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
     const rows = (await q(`SELECT * FROM app_posts WHERE page = ANY($1) ORDER BY created_at DESC LIMIT 400`, [keys])).rows, c = await counts(rows.map(r => r.id));
     const f = (await q(`SELECT count(*) FILTER (WHERE state = 'active')::int AS n, count(*) FILTER (WHERE state = 'active' AND created_at > now() - interval '30 days')::int AS n30 FROM app_member_follows WHERE target = $1`, [u.id])).rows[0];
     res.json({ followers: f.n, followers30: f.n30, pages, posts: rows.map(r => ({ id: r.id, page: r.page, kind: r.kind, ref: r.ref, title: r.data.title || "", aud: r.aud, at: r.created_at, ...(c[r.id] || { people: 0, views: 0, likes: 0, replies: 0 }) })) });
+  }));
+  /* Feedback, post by post, for the one who shared it and for a page's managers ("Have the system include all feedback on posts too in the
+     analytics by post… click back into the user profile that left the feedback and know who they are"). A name is shown unless the like was
+     given without one; who merely opened something is never listed. For a page, the likes and notes on what it is credited on are here too. */
+  app.get("/api/social/feedback", requireUser, wrap(async (req, res) => {
+    const u = who(req), pages = await minePages(u.id), keys = ["u:" + u.id].concat(pages.map(p => p.key));
+    const rows = (await q(`SELECT * FROM app_posts WHERE page = ANY($1) ORDER BY created_at DESC LIMIT 400`, [keys])).rows, ids = rows.map(r => r.id), c = await counts(ids), names = new Map();
+    const by = async (id, anon) => { if (anon) return { handle: "", name: "A member, without a name", pic: "" }; if (!names.has(id)) names.set(id, await nameOf(id)); return names.get(id); };
+    const fb = {}; if (ids.length) {
+      for (const l of (await q(`SELECT post_id, user_id, anon, created_at FROM app_post_likes WHERE post_id = ANY($1) ORDER BY created_at DESC LIMIT 2000`, [ids])).rows) (fb[l.post_id] = fb[l.post_id] || []).push({ type: "like", at: l.created_at, by: await by(l.user_id, l.anon) });
+      for (const x of (await q(`SELECT post_id, user_id, body, private, created_at FROM app_post_replies WHERE post_id = ANY($1) AND NOT hidden ORDER BY created_at DESC LIMIT 2000`, [ids])).rows) (fb[x.post_id] = fb[x.post_id] || []).push({ type: "reply", at: x.created_at, text: x.body, private: !!x.private, by: await by(x.user_id, false) }); }
+    const posts = rows.map(r => ({ id: r.id, page: r.page, kind: r.kind, ref: r.ref, title: r.data.title || "", aud: r.aud, at: r.created_at, ...(c[r.id] || { people: 0, views: 0, likes: 0, replies: 0 }), feedback: (fb[r.id] || []).sort((a, b) => new Date(b.at) - new Date(a.at)) }));
+    /* what members said of the entries a managed page is credited on */
+    const entries = []; if (pages.length) { const mine = new Set(pages.map(p => p.key)), cr = catalog(), refs = new Map();
+      for (const [id, list] of Object.entries(cr)) for (const x of list) if (mine.has("w:" + x[0])) refs.set("lecture-" + id, "w:" + x[0]);
+      for (const p of pages) refs.set((p.key.startsWith("c:") ? "center-" : "who-") + p.key.slice(2), p.key);
+      const cks = pages.filter(p => p.key.startsWith("c:")).map(p => "kb:" + p.key.slice(2)); if (cks.length) for (const e of (await q(`SELECT id, center_key FROM app_events WHERE center_key = ANY($1) LIMIT 2000`, [cks]).catch(() => ({ rows: [] }))).rows) refs.set("event-" + e.id, "c:" + e.center_key.slice(3));
+      if (refs.size) { const all = [...refs.keys()], notes = {};
+        for (const n of (await q(`SELECT user_id, entry_id, rating, category, note, created_at FROM app_feedback WHERE entry_id = ANY($1) AND coalesce(note, '') <> '' ORDER BY created_at DESC LIMIT 1000`, [all.map(x => "page:" + x)]).catch(() => ({ rows: [] }))).rows) (notes[n.entry_id.slice(5) + "|" + n.user_id] = notes[n.entry_id.slice(5) + "|" + n.user_id] || []).push(n);
+        for (const l of (await q(`SELECT user_id, ref, rating, label, anon, updated_at FROM app_likes WHERE ref = ANY($1) ORDER BY updated_at DESC LIMIT 2000`, [all]).catch(() => ({ rows: [] }))).rows) { const ns = notes[l.ref + "|" + l.user_id] || [];
+          entries.push({ ref: l.ref, page: refs.get(l.ref), title: l.label || "", rating: l.rating, at: l.updated_at, by: await by(l.user_id, l.anon), note: ns.map(n => n.note).join(" · "), category: (ns[0] && ns[0].category) || "" }); } } }
+    const f = (await q(`SELECT count(*) FILTER (WHERE state = 'active')::int AS n, count(*) FILTER (WHERE state = 'active' AND created_at > now() - interval '30 days')::int AS n30 FROM app_member_follows WHERE target = $1`, [u.id])).rows[0];
+    res.json({ followers: f.n, followers30: f.n30, pages, posts, entries });
   }));
   /* an Entrusted admin hides a post (it is kept, and can be shown again) */
   admin.post("/social/hide", wrap(async (req, res) => { const b = req.body || {}; await q(`UPDATE app_posts SET hidden = $2 WHERE id = $1`, [String(b.id || ""), b.on !== false]); res.json({ ok: true }); }));

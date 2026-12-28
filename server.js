@@ -477,7 +477,12 @@ app.post("/api/likes", requireUser, async (req, res, next) => {
     const b = req.body || {}, ref = clip(b.ref, 160), r = b.r === "up" || b.r === "down" ? b.r : "";
     if (!ref) return res.status(400).json({ error: "ref" });
     if (!r) await q(`DELETE FROM app_likes WHERE user_id = $1 AND ref = $2`, [req.user.id, ref]);
-    else await q(`INSERT INTO app_likes (user_id, ref, rating, label) VALUES ($1, $2, $3, $4) ON CONFLICT (user_id, ref) DO UPDATE SET rating = $3, label = $4, updated_at = now()`, [req.user.id, ref, r, clip(b.label, 300)]);
+    else { /* Dec 27 2026 (night): the like is given at the click and reaches whoever manages the page it belongs to, with the member's name
+         unless they gave it without one. Changing only the name choice afterwards tells nobody again. */
+      const anon = b.anon === true, had = (await q(`SELECT rating FROM app_likes WHERE user_id = $1 AND ref = $2`, [req.user.id, ref])).rows[0];
+      await q(`INSERT INTO app_likes (user_id, ref, rating, label) VALUES ($1, $2, $3, $4) ON CONFLICT (user_id, ref) DO UPDATE SET rating = $3, label = $4, updated_at = now()`, [req.user.id, ref, r, clip(b.label, 300)]);
+      await q(`UPDATE app_likes SET anon = $3 WHERE user_id = $1 AND ref = $2`, [req.user.id, ref, anon]).catch(() => {});
+      if ((!had || had.rating !== r) && app.locals.likeGiven) app.locals.likeGiven(req.user.id, ref, r, clip(b.label, 300), anon); }
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
