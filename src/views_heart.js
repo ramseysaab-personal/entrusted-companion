@@ -225,19 +225,36 @@ function pagesFor(tab) {
     if (Object.keys(HRT.cmps).length) out.push({ id: "l-page-character", href: "#faith-character", t: "How Faith Forms Our Character", tile: "Faith and character", icon: "book", src: "gc", badge: "Page", dur: Object.keys(HRT.cmps).length + " studies", meta: "A study by choice · Islamic and Christian teaching", sum: "Purifying the self in Islam and sanctification in Christian teaching, side by side: following Muhammad, becoming like Christ, and what each asks of an ordinary day." }); }
   return out;
 }
-function pageCards(tab, q, f, grid) {
+/* Dec 27 2026, afternoon. Ramsey: "I don't like the horizontal scrolling of the pages. Let's just bring the pages the same way you present
+   the rest of the site… Just have it come through just like the rest of the talk entries… make sure that we can move it up and down the
+   same way you can in an admin." A page is now one entry among the talks: a card with its drawn picture in the pictures view, a row with
+   a small picture in the list. As listed, the pages lead until an admin moves one (Top, Up, Down, Bottom, Hide and Spotlight work on a
+   page as on a talk: its place is kept under its own id, PG-…). In the other orders (Newest, Popular, Shortest) they follow the talks,
+   since a page has no date, count or length to sort by. Kind → Pages lists only them; any other filter leaves them out, as before. */
+var pageId = p => "PG-" + (p.series ? "figures-" + p.series : p.id.replace(/^l-page-/, ""));
+function pageItems(tab, q, f) {
   if (tab === "faith") { if (typeof FIG !== "undefined" && !FIG && typeof figLoad === "function") figLoad(); if (!HRT) heartLoad(); }
-  if (f && ((f.kind && f.kind !== "page") || f.pub || f.virtue || f.disease || f.who || f.fig || f.center)) return ""; /* a filter asks for talks of one sort */
-  const s = f && typeof f.src === "string" ? f.src : typeof dvSrc === "function" ? dvSrc() : "", sn = srcNorm(s), h = typeof lecWords === "function" ? lecWords(q) : [];
-  const ps = pagesFor(tab).filter(p => (!sn || p.src.split("").some(c => sn.includes(c))) && (!h.length || h.every(w => fold("pages lives of faith lesson series " + p.t + " " + p.tile + " " + p.meta + " " + p.sum).includes(w)))); if (!ps.length) return "";
-  const all = f && f.kind === "page", attr = p => `href="${p.href}"${p.series ? ` data-act="fig-series" data-k="${p.series}"` : ""}`, tile = p => `<span class="ttile series">${svg(p.icon, 26, 1.6)}<span>${esc(p.tile)}</span></span><span class="tbadge">${svg("scroll", 11, 2.2)} ${esc(p.badge)}</span><span class="tdur">${esc(p.dur)}</span>`;
-  const card = p => `<div class="tser" id="${p.id}"${p.series ? ` data-series="${p.series}"` : ""} data-page="1"><a class="tth" ${attr(p)} aria-label="Open ${esc(p.t)}">${tile(p)}</a><div class="fcol" style="gap:0"><a class="ttitle" ${attr(p)}>${esc(p.t)}</a><p class="tmeta">${esc(p.meta)}</p><p class="tsum">${esc(p.sum)}</p></div></div>`;
-  const mini = p => `<div class="tmini" id="${p.id}"${p.series ? ` data-series="${p.series}"` : ""} data-page="1" style="border-top:0"><a class="tth" ${attr(p)} aria-label="Open ${esc(p.t)}">${tile(p)}</a><a class="sp tmt" ${attr(p)} style="min-width:0;display:block;text-decoration:none"><span class="ttitle" style="font-size:15px">${esc(p.t)}</span><span class="tmeta" style="display:block">${esc(p.meta)}</span></a></div>`;
-  if (all || h.length) return ps.map(grid ? card : mini).join("");
-  const more = `<button class="mini" id="l-pages-all" data-act="tf-kind" data-k="page">See all ${ps.length} pages</button>`;
-  return grid ? `<section class="tshelf" id="l-pages" aria-label="Pages"><div class="row" style="align-items:center"><p class="kick sp" style="margin:0">${svg("scroll", 13)} Pages · ${ps.length}</p>${more}</div><div class="tshelfrow">${ps.map(card).join("")}</div></section>`
-    : `<section class="fcol" id="l-pages" aria-label="Pages" style="gap:0"><div class="row" style="align-items:center"><p class="kick sp" style="margin:0">${svg("scroll", 13)} Pages · ${ps.length}</p>${ps.length > 4 ? more : ""}</div>${ps.slice(0, 4).map(mini).join("")}</section>`;
+  if (f && ((f.kind && f.kind !== "page") || f.pub || f.virtue || f.disease || f.who || f.fig || f.center)) return []; /* a filter asks for talks of one sort */
+  const s = f && typeof f.src === "string" ? f.src : typeof dvSrc === "function" ? dvSrc() : "", sn = srcNorm(s), h = typeof lecWords === "function" ? lecWords(q) : [], adm = typeof prIsAdmin === "function" && prIsAdmin();
+  return pagesFor(tab).map((p, i) => { const pid = pageId(p), m = (typeof prMeta === "function" && prMeta(pid)) || {}; return { ...p, page: 1, pid, mod: tab, ord: m.ord || i + 1, off: !!m.hide, spot: !!m.spot }; })
+    .filter(p => (!p.off || adm) && (!sn || p.src.split("").some(c => sn.includes(c))) && (!h.length || h.every(w => fold("pages lives of faith lesson series " + p.t + " " + p.tile + " " + p.meta + " " + p.sum).includes(w))));
 }
+var pageById = pid => pageItems("faith", "", null).find(p => p.pid === pid) || null;
+/* talks (already in their order) and pages as one list */
+function pageMerge(talks, pages, mode) {
+  if (!pages.length) return talks; if (mode && mode !== "rec") return talks.concat(pages);
+  if (mode === "rec") return pages.concat(talks);
+  const key = x => [x.spot ? 0 : 1, x.ord || 9e9]; return talks.map((x, i) => [x, i]).concat(pages.map((x, i) => [x, -1 - (pages.length - i)])).sort((a, b) => { const ka = key(a[0]), kb = key(b[0]); return ka[0] - kb[0] || ka[1] - kb[1] || a[1] - b[1]; }).map(x => x[0]);
+}
+function pageEntry(p, grid) {
+  const attr = `href="${p.href}"${p.series ? ` data-act="fig-series" data-k="${p.series}"` : ""}`, tile = `<span class="ttile series">${svg(p.icon, 26, 1.6)}<span>${esc(p.tile)}</span></span><span class="tbadge">${svg("scroll", 11, 2.2)} ${esc(p.badge)}</span><span class="tdur">${esc(p.dur)}</span>`;
+  const mk = typeof fMarksAll === "function" ? fMarksAll().find(x => x.r === p.href.slice(1)) : null;
+  /* a page is a div, not an article, so that "the talks" of a list still means the recordings and readings (the suites count articles) */
+  if (grid) return `<div role="article" class="tcard tpage${p.off ? " admoff" : ""}" id="${p.id}" data-lec="${p.pid}" data-page="1"${p.series ? ` data-series="${p.series}"` : ""} data-type="page"><a class="tth" ${attr} aria-label="Open ${esc(p.t)}">${tile}</a><div class="fcol" style="gap:0"><a class="ttitle" ${attr}>${esc(p.t)}</a><p class="tmeta">${esc(p.meta)}</p><p class="tsum">${esc(p.sum)}</p>
+      <div class="tact"><button class="mini${mk ? " on" : ""}" data-act="tf-mark" data-r="${esc(p.href.slice(1))}" aria-pressed="${!!mk}" aria-label="${mk ? "Saved for later. Tap to remove" : "Save " + esc(p.t) + " for later"}">${svg("bookmark", 14, 2)} ${mk ? "Saved" : "Save"}</button><button class="mini" data-act="share" data-r="${esc(p.href.slice(1))}" aria-label="Share ${esc(p.t)}">${svg("share", 14, 2)} Share</button></div>${typeof admBar === "function" ? admBar(p.pid, "talk", p) : ""}</div></div>`;
+  return `<div role="article" class="card lec lecpg tsm${p.off ? " admoff" : ""}" id="${p.id}" data-lec="${p.pid}" data-page="1"${p.series ? ` data-series="${p.series}"` : ""}><a class="lecrow" ${attr} aria-label="Open ${esc(p.t)}"><span class="tth epth">${tile}</span><span class="sp" style="min-width:0"><span style="display:block;font-weight:600;color:var(--ink)">${esc(p.t)}</span><span class="muted small">${esc(p.meta)}</span></span>${svg("chev", 18)}</a></div>`;
+}
+function pageCards(tab, q, f, grid) { return pageItems(tab, q, f).map(p => pageEntry(p, grid)).join(""); } /* kept for callers that list the pages alone */
 var pageCount = (tab, f) => { const sn = srcNorm(f && typeof f.src === "string" ? f.src : typeof dvSrc === "function" ? dvSrc() : ""); return pagesFor(tab).filter(p => !sn || p.src.split("").some(c => sn.includes(c))).length; };
 
 /* ---- Search: chambers and stories by name ---- */
@@ -258,7 +275,7 @@ markFor = function (r) {
   if ((m = /^figures-([a-z]+)$/.exec(r))) { const g = typeof figGroup === "function" ? figGroup(m[1]) : null; return g && { r, kind: "lectures", label: `Lives of Faith · ${g.t}` }; }
   return _markForH(r);
 };
-SHAREABLE = new RegExp(SHAREABLE.source.replace("^figure-[A-Z]\\d+$", "^figure-[A-Z]{1,2}\\d+$") + "|^chamber-CH[1-4]$|^story-HS-[A-Z]{1,2}\\d\\d-\\d\\d$|^heart-yusuf$|^faith-character$|^figures(-[a-z]+)?$");
+SHAREABLE = new RegExp(SHAREABLE.source.replace("^figure-[A-Z]\\d+$", "^figure-[A-Z]{1,2}\\d+$") + "|^chamber-CH[1-4]$|^story-HS-[A-Z]{1,2}\\d\\d-\\d\\d$|^heart-yusuf$|^faith-character$|^figures(-[a-z]+)?$|^join-[\\w.:-]{3,60}$|^u-[a-z0-9_]{3,24}$|^post-p[a-f0-9]{16}$");
 var _shareForH = shareFor;
 shareFor = function (r) {
   const from = "\n\nFrom the Entrusted Companion App.";

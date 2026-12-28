@@ -70,15 +70,15 @@ function viewCenter(id) {
   const pl = centerPlace(c), mine = cIsMine(pl), far = cFar(c), w = cWord();
   const meta = typeof cMeta === "function" ? cMeta(pl) : {};
   return `<section class="card fcol" id="c-head" style="gap:12px">${pl.id && typeof brandBanner === "function" ? brandBanner("c:" + pl.id) : ""}<div class="row" style="gap:12px;align-items:center">${typeof cLogo === "function" ? cLogo(pl) : ""}<div class="sp" style="min-width:0"><p class="kick">${esc([c.kind || "Religious center", meta.tr ? CF_TR[meta.tr] : "", far].filter(Boolean).join(" · "))}</p>
-      <h2 class="serif" style="font-size:26px;line-height:1.2;font-weight:500;color:var(--ink);margin-top:4px">${esc(c.name)}</h2>
+      <h2 class="serif" id="c-name" style="font-size:26px;line-height:1.2;font-weight:500;color:var(--ink);margin-top:4px">${esc(typeof cgName === "function" ? cgName(pl) : c.name)}</h2>
       ${c.alt ? `<p class="muted small" style="margin-top:2px">Also listed as ${esc(c.alt)}</p>` : ""}<p class="muted small" style="margin-top:2px">${esc([pl.address, c.cc && c.cc !== "US" ? c.cc : ""].filter(Boolean).join(", "))}</p>${meta.leader ? `<p class="muted small" id="c-leader" style="margin-top:2px">${esc(meta.leader)}</p>` : ""}</div></div>
     ${pl.id && typeof listingBadge === "function" ? rgAdminGone("c:" + pl.id) + listingBadge("c:" + pl.id) : ""}
     <div class="chips">${placeChips(pl)}</div>
     ${typeof cxTop === "function" ? cxTop(pl) : ""}
+    ${/* Dec 27 2026: "Move Ask a Question and Make this primary… to just above the following button on top" */ ""}<div class="fcol" id="c-top" style="gap:8px"><button class="btn" id="c-ask" data-act="center-ask" data-id="${esc(c.id)}">${svg("chat", 16)} Ask a question about it</button>
+    ${mine ? `<p class="soft small" id="c-prim" style="display:flex;align-items:center;gap:8px;margin:0">${svg("check", 16, 2.2)} This is your primary ${esc(w)}. It is at the top of <a class="vref" href="#community">Community</a>.</p>` : `<button class="btn sec" id="c-prim" data-act="center-mine" data-id="${esc(c.id)}">${svg("people", 16)} Make this my primary ${esc(w)}</button>`}</div>
     ${typeof cfActs === "function" ? cfActs(pl, mine) + cfTradBar(pl) : ""}
     ${centerInfoBox(mine ? { ...pl, info: S.profile.center.info } : pl, mine)}
-    <button class="btn" data-act="center-ask" data-id="${esc(c.id)}">${svg("chat", 16)} Ask a question about it</button>
-    ${mine ? `<p class="soft small" style="display:flex;align-items:center;gap:8px">${svg("check", 16, 2.2)} This is your primary ${esc(w)}. It is at the top of <a class="vref" href="#community">Community</a>.</p>` : `<button class="btn sec" data-act="center-mine" data-id="${esc(c.id)}">${svg("people", 16)} Make this my primary ${esc(w)}</button>`}
     <p class="muted small" style="margin:0">From the Entrusted directory of religious, community and charity centers. Check the center’s own website for current details.</p>${pl.id && typeof listingLinks === "function" ? listingLinks("c:" + pl.id, c.name) : ""}</section>${typeof cxBody === "function" ? cxBody(pl, mine) : ""}`;
 }
 function wireCenters(r) {

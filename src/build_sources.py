@@ -63,17 +63,26 @@ FID = {f["id"]: f for f in figs}; assert len(FID) == len(figs)
 n_st = 0
 for r in table("Figure Studies"):
     f = FID.get(r["Figure ID"])
-    if not f or r.get("Review state", "").lower() != "approved": continue
+    if not f: continue
+    # Dec 27 2026, afternoon (EL-2026.12.27.5; Ramsey: "expand on all the pages to have a better life and setting intro… Display the complete
+    # expanded biography in the Life and Setting section above Stories From This Life. Preserve paragraph breaks… Do not truncate or summarize").
+    # Column D is every life's biography now (Lives of Faith column G repeats it, by Figure ID). It is shown for all 92, whole, with its
+    # paragraphs. The rest of a study (what to look for, the further reading) still waits for the sheet's approval; rvl marks a biography
+    # whose row is still in editorial review, and the page says so.
+    life = re.sub(r"[ \t]+\n", "\n", str(r.get("Life and historical setting", "") or "")).strip()
+    if life: f["life"] = re.sub(r"\n{3,}", "\n\n", life)
+    if life and r.get("Review state", "").lower() != "approved": f["rvl"] = 1
+    if r.get("Review state", "").lower() != "approved": continue
     tr = r.get("Profile tradition", "").lower() or "unclassified"; mtr = r.get("Further reading tradition", "").lower() or tr
     assert tr in TR and mtr in TR, (f["id"], tr, mtr)
     urls = [web(r.get(k)) for k in ("Reading URL", "Second reading URL", "Further source URL", "Comparison URL")]; rtr = [x.lower() for x in semi(r.get("Reading traditions"))]
     links = [{"u": u, "tr": (rtr[i] if i < len(rtr) and rtr[i] in TR else ""), "more": i >= 2} for i, u in enumerate(urls) if u]   # the last two belong to the further reading
-    f["study"] = {"title": r.get("Study title", ""), "life": r.get("Life and historical setting", ""), "look": r.get("What to look for", ""), "more": r.get("Further reading and differences", ""),
+    f["study"] = {"title": r.get("Study title", ""), "look": r.get("What to look for", ""), "more": r.get("Further reading and differences", ""),
                   "path": semi(r.get("Study path • event IDs")), "other": semi(r.get("Other event IDs")), "res": [x for x in semi(r.get("Resource IDs")) if x in LEC], "pray": [x for x in semi(r.get("Prayer IDs")) if x in PRAY],
                   "pass": r.get("Study passage", ""), "purl": web(r.get("Study URL")), "q": r.get("Study question", ""), "tr": tr, "mtr": mtr, "topics": semi(r.get("Topic tags")),
                   "acc": r.get("Access mode", "").lower() or "standard", "macc": r.get("Further reading access", "").lower() or "opt_in", "links": links, "mfigs": [x for x in semi(r.get("Further figure IDs")) if x in FID]}
     n_st += 1
-json.dump({"v": "EL-2026.12.27.1", "figs": figs, "old": OLD}, open(os.path.join(ROOT, "public/data/figures.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+json.dump({"v": "EL-2026.12.27.5", "figs": figs, "old": OLD}, open(os.path.join(ROOT, "public/data/figures.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(f"{len(figs)} figures ({sum(f['kind'] == 'prophet' for f in figs)} prophets, {sum(f['kind'] == 'imam' for f in figs)} Imams, {sum(f['kind'] == 'companion' for f in figs)} companions, {sum(f['kind'] == 'household' for f in figs)} of the household), {n_st} with a study; figures.json {os.path.getsize(os.path.join(ROOT, 'public/data/figures.json')):,} bytes")
 
 # ---- hadith compared

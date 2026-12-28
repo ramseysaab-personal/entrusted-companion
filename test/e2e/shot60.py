@@ -72,11 +72,11 @@ async def run(b, name, vp):
 
     # ---- B. before and after follow the list the member came from
     await reload("lectures"); await pg.wait_for_timeout(600)
-    ids0 = await J("[...document.querySelectorAll('#l-list [data-lec], #l-list a[href^=\"#lecture-\"]')].map(a=>(a.dataset.lec||a.getAttribute('href').slice(9))).filter((x,i,a)=>a.indexOf(x)===i)")
+    ids0 = await J("[...document.querySelectorAll('#l-list [data-lec]:not([data-page]), #l-list a[href^=\"#lecture-\"]')].map(a=>(a.dataset.lec||a.getAttribute('href').slice(9))).filter((x,i,a)=>a.indexOf(x)===i)")
     await go("#lecture-" + ids0[1], 1400); o = await J("(n=>[n.dataset.from,[...n.querySelectorAll('a')].map(a=>a.getAttribute('href'))])(document.querySelector('#pnav'))")
     check(name, "B from the list as listed: the talks either side of it in that list", o == ["list", ["#lecture-" + ids0[0], "#lecture-" + ids0[2]]], [o, ids0[:3]])
     await go("#lectures", 1200); await tap("#l-sort [data-v=short], #l-sort [data-k=short], #l-sort button:last-child", 1200)
-    ids1 = await J("[...document.querySelectorAll('#l-list [data-lec], #l-list a[href^=\"#lecture-\"]')].map(a=>(a.dataset.lec||a.getAttribute('href').slice(9))).filter((x,i,a)=>a.indexOf(x)===i)")
+    ids1 = await J("[...document.querySelectorAll('#l-list [data-lec]:not([data-page]), #l-list a[href^=\"#lecture-\"]')].map(a=>(a.dataset.lec||a.getAttribute('href').slice(9))).filter((x,i,a)=>a.indexOf(x)===i)")
     check(name, "B (setup) sorting changes the order", ids1[:3] != ids0[:3], [ids0[:3], ids1[:3]])
     await go("#lecture-" + ids1[1], 1400); o = await J("[...document.querySelectorAll('#pnav a')].map(a=>a.getAttribute('href'))")
     check(name, "B after the member sorts, the arrows follow their sort", o == ["#lecture-" + ids1[0], "#lecture-" + ids1[2]], [o, ids1[:3]])
@@ -88,7 +88,7 @@ async def run(b, name, vp):
     check(name, "B a talk outside the remembered list falls back to its own tab's order", o[0] == "tab" and len(o[1]) == 2 and all(h[9:] in [l["id"] for l in body] for h in o[1]), o)
     # an admin's order
     api(admin, "POST", "/api/admin/talks/order", {"mod": "faith", "ids": [ids0[2], ids0[0], ids0[1]] + ids0[3:]}); api(admin, "GET", "/api/admin/talks/meta")
-    await reload("lectures"); await pg.wait_for_timeout(800); ids2 = await J("[...document.querySelectorAll('#l-list [data-lec], #l-list a[href^=\"#lecture-\"]')].map(a=>(a.dataset.lec||a.getAttribute('href').slice(9))).filter((x,i,a)=>a.indexOf(x)===i)")
+    await reload("lectures"); await pg.wait_for_timeout(800); ids2 = await J("[...document.querySelectorAll('#l-list [data-lec]:not([data-page]), #l-list a[href^=\"#lecture-\"]')].map(a=>(a.dataset.lec||a.getAttribute('href').slice(9))).filter((x,i,a)=>a.indexOf(x)===i)")
     await go("#lecture-" + ids0[0], 1400); o = await J("[...document.querySelectorAll('#pnav a')].map(a=>a.getAttribute('href'))")
     check(name, "B after an admin moves a talk, the arrows follow the admins' order", ids2[:3] == [ids0[2], ids0[0], ids0[1]] and o == ["#lecture-" + ids0[2], "#lecture-" + ids0[1]], [ids2[:3], o])
     sql("DELETE FROM app_talk_meta"); api(admin, "GET", "/api/admin/talks/meta")

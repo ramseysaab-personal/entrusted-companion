@@ -61,14 +61,16 @@ async def run(b, name, vp):
 
     # ---- B. pages in Talks
     want = ["l-series", "l-series-family", "l-series-companions", "l-series-history", "l-page-CH1", "l-page-CH2", "l-page-CH3", "l-page-CH4", "l-page-yusuf", "l-page-character"]
-    check(name, "B Faith leads with a shelf of ten pages", await J(pages) == want and await J(has("#l-pages .tshelfrow")), await J(pages)); await wide("Talks"); await shot("talks")
+    check(name, "B Faith leads with the ten pages, as entries of the list (Dec 27, afternoon: no shelf)", await J(pages) == want and not await J(has("#l-list .tshelfrow")) and await J("[...document.querySelectorAll('#l-list > *')].slice(0,10).every(x=>x.matches('[data-page]'))"), await J(pages)); await wide("Talks"); await shot("talks")
     check(name, "B the talks' own count is unchanged by the pages", await J(ncards) == listed6("faith", ""))
     await tap("#l-fbtn", 700); check(name, "B Kind has Pages with its count", "Pages 10" in await J("[...document.querySelectorAll('#lf-kinds button')].map(x=>x.innerText.replace(/\\s+/g,' ')).join('|')"))
     await tap("#lf-kinds [data-k=page]", 800); check(name, "B Kind Pages lists the ten and no recording", await J(pages) == want and await J(ncards) == 0 and not await J(has("#l-pages")) and "Pages" in await J(Q("#l-found")), [await J(pages), await J(ncards)]); await shot("pages")
     await tap("#lf-kinds [data-k=video]", 800); check(name, "B another kind hides the pages", await J(pages) == [] and await J(ncards) > 0)
     await tap("#lf-kinds [data-k='']", 600); await tap("#lf-src [data-k=h]", 700); check(name, "B Shia off: the Family and Imams page is not put forward", "l-series-family" not in await J(pages) and "l-series" in await J(pages)); await tap("#lf-src [data-k=h]", 500)
     await go("lectures-thinkers", 1500); check(name, "B Mind has no pages", await J(pages) == [])
-    await go("lectures", 1500); await tap("#l-pages-all", 900); check(name, "B See all opens Kind Pages", await J(pages) == want and await J(ncards) == 0)
+    await go("lectures", 1500)
+    if not await J(has("#lf-kinds")): await tap("#l-fbtn", 700)
+    await tap("#lf-kinds [data-k=page]", 900); check(name, "B Kind Pages again lists only the pages", await J(pages) == want and await J(ncards) == 0)
     await tap("#l-page-CH1 a.ttitle", 1500); check(name, "B a chamber's card opens its page", await J("location.hash") == "#chamber-CH1" and await J(has("#ch-head")))
 
     # ---- C. the lists of lives

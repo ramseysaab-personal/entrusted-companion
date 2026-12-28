@@ -114,7 +114,7 @@ for r in table("Lives of Faith"):
     fid = r["Figure ID"]; assert fid in FIGS, fid
     st = [s for s in semi(r["Story IDs"]) if s in SID]; cmp_ = r["Comparison ID"]; assert not cmp_ or cmp_ in cmps, (fid, cmp_)
     o = {"coll": r["Collection"], "disc": r["Roles or discipline"], "stories": st, "chs": [c for c in semi(r["Chamber IDs"]) if c in CH]}
-    if r["Text origin"] != "First scene" and r["Who they are"]: o["who"] = r["Who they are"]      # "First scene" repeats the first story (the import guide): not shown twice
+    if r["Text origin"] not in ("First scene", "Figure Studies D") and r["Who they are"]: o["who"] = r["Who they are"]   # Dec 27, afternoon: column G now repeats Figure Studies D, which figures.json already carries as the life      # "First scene" repeats the first story (the import guide): not shown twice
     if cmp_: o["cmp"] = cmp_
     if r["Base access"].lower() != "standard": o["acc"] = r["Base access"].lower()
     urls = [u for u in (web(r["Reading URL"]), web(r["Second reading URL"])) if u]

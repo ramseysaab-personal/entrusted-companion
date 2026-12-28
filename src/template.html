@@ -449,6 +449,15 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 .tfchkb input{width:18px;height:18px;flex:none;accent-color:var(--ol600)}
 .ttile.series{background:linear-gradient(150deg,var(--ol800),#22352b);color:#fff}.ttile.series svg{opacity:.92}
 /* Dec 27 2026: pages (the app's own entries) as a shelf at the head of Talks, the four doors on the Sound Heart, a story's own page */
+details.qs.lec summary .tth,.lecpg .tth{flex:none}.lecpg{padding:12px 14px}.lecpg .ttile.series>span{display:none}.lecpg .tdur{font-size:10px}.lecrow{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.lecrow>svg{flex:none;color:var(--muted)}.lecpg.admoff{opacity:.5}
+.socav{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;overflow:hidden;background:var(--ol100);color:var(--ol800);font-weight:600;font-size:13px;position:relative}.socav.big{font-size:22px}.socav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.socby{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}.socby>span:last-child{display:flex;flex-direction:column;min-width:0}.socby b{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.socby .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.socst{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}.socrow{gap:8px;align-items:center;flex-wrap:wrap;margin:-6px 0 2px}.socrow .mini{display:inline-flex;align-items:center;gap:6px}
+.socme{align-self:flex-end;max-width:92%;background:var(--ol100);border-radius:16px 16px 4px 16px;padding:10px 14px}.socans{align-self:flex-start;max-width:96%;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px}.socme p,.socans p{margin:0 0 6px}.socme p:last-child,.socans p:last-child{margin:0}
+.socrep{border-top:1px solid var(--line);padding-top:10px}.socrep:first-of-type{border-top:0;padding-top:0}.socrec{border-top:1px solid var(--line);padding-top:8px}.fl+.socrec{border-top:0;padding-top:0}
+.cgt{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.cgr{display:grid;grid-template-columns:minmax(72px,1.1fr) repeat(var(--cols,1),minmax(0,1fr));gap:8px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);font-size:15px}.cgr:first-child{border-top:0}.cgr b{color:var(--ink);font-weight:600;text-align:right}.cgh span{font-size:12px;color:var(--muted);text-align:right;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cgj{margin-top:10px}.cgjr{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.cgjr:first-of-type{border-top:0}.cgn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}.cgjr b{color:var(--ink)}
+.cgform{display:flex;flex-direction:column;gap:8px}.cgfr{display:grid;grid-template-columns:72px repeat(var(--cols,1),minmax(0,1fr));gap:8px;align-items:center}.cgfr .fl{margin:0}.cgfi input{margin-top:3px;flex:none}
 .tshelf{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;min-width:0;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .tshelfrow{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -2px;-webkit-overflow-scrolling:touch}
 .tshelfrow .tser{flex:0 0 232px;scroll-snap-align:start}.tshelfrow .tser .tsum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tshelfrow .tser .ttitle{font-size:15px}
@@ -775,6 +784,7 @@ async function chat(e, text) {
   if (e.mode === "local" && typeof localChat === "function") return localChat(e, text);
   if (e.mode === "give" && typeof giveChat === "function") return giveChat(e, text);
   if (e.mode === "serve" && typeof serveChat === "function") return serveChat(e, text);
+  if (e.mode === "friday" && typeof fridayChat === "function") return fridayChat(e, text);
   if (!S.sample || S.busy[e.id]) return;
   e.thread = e.thread || [];
   if (text) e.thread.push({ role: "user", content: text, t: Date.now() });
@@ -903,6 +913,9 @@ window.addEventListener("hashchange", () => {
 
 function page(r) {
   if (!S.loaded) return ["Companion", "", "Chat", `<p class="muted dots">Opening your journal</p>`];
+  /* Dec 27 2026: the pages of views_cong.js and views_social.js (a center's prayer times and invitation, People, a member's page, a post) */
+  if (typeof cgExtraPage === "function") { const x = cgExtraPage(r); if (x) return x; }
+  if (typeof socExtraPage === "function") { const x = socExtraPage(r); if (x) return x; }
   if (r === "chat") return ["Companion", "", "Chat", viewHome()];
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }

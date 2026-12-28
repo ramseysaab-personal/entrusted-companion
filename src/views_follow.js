@@ -104,7 +104,7 @@ function viewWho(id) {
     ${links.length ? `<div class="row" style="flex-wrap:wrap">${links.map(([u, lab]) => `<a class="btn sec sp" href="${esc(u)}" target="_blank" rel="noopener" style="min-width:150px">${svg("link", 16)} ${esc(lab)}</a>`).join("")}</div>` : ""}</article>
   <section class="card fcol" id="who-talks" style="gap:8px"><p class="kick">In Entrusted · ${talks.length}</p>${talks.length ? talks.slice(0, 60).map(l => lecSmallRow(l, { lines: [[(l.by || []).join(", "), typeof lecLong === "function" ? lecLong(l) : ""].filter(Boolean).join(" · "), l.when || l.sum || ""] })).join("") : `<p class="muted">Nothing of ${t.kind === "person" ? "theirs" : "this " + k[0].toLowerCase() + "’s"} is in Entrusted yet. You can still follow: you will be told when something is added.</p>`}
 </section>
-  ${near.length ? `<section class="card fcol" style="gap:8px"><p class="kick">${t.kind === "channel" ? "Connected with this channel" : "Their channels"}</p><div class="chips">${near.join("")}</div>${t.kind === "channel" ? `<p class="muted small">Not everyone named is in every upload.</p>` : ""}</section>` : ""}`;
+  ${near.length ? `<section class="card fcol" style="gap:8px"><p class="kick">${t.kind === "channel" ? "Connected with this channel" : "Their channels"}</p><div class="chips">${near.join("")}</div>${t.kind === "channel" ? `<p class="muted small">Not everyone named is in every upload.</p>` : ""}</section>` : ""}${typeof whoSubstack === "function" ? whoSubstack(t) : ""}`;
 }
 /* ---- what I follow, and what is new from them ---- */
 function viewFollowing() {

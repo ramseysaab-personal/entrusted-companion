@@ -468,6 +468,15 @@ a.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
 .tfchkb input{width:18px;height:18px;flex:none;accent-color:var(--ol600)}
 .ttile.series{background:linear-gradient(150deg,var(--ol800),#22352b);color:#fff}.ttile.series svg{opacity:.92}
 /* Dec 27 2026: pages (the app's own entries) as a shelf at the head of Talks, the four doors on the Sound Heart, a story's own page */
+details.qs.lec summary .tth,.lecpg .tth{flex:none}.lecpg{padding:12px 14px}.lecpg .ttile.series>span{display:none}.lecpg .tdur{font-size:10px}.lecrow{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.lecrow>svg{flex:none;color:var(--muted)}.lecpg.admoff{opacity:.5}
+.socav{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;overflow:hidden;background:var(--ol100);color:var(--ol800);font-weight:600;font-size:13px;position:relative}.socav.big{font-size:22px}.socav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.socby{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}.socby>span:last-child{display:flex;flex-direction:column;min-width:0}.socby b{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.socby .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.socst{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}.socrow{gap:8px;align-items:center;flex-wrap:wrap;margin:-6px 0 2px}.socrow .mini{display:inline-flex;align-items:center;gap:6px}
+.socme{align-self:flex-end;max-width:92%;background:var(--ol100);border-radius:16px 16px 4px 16px;padding:10px 14px}.socans{align-self:flex-start;max-width:96%;background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px}.socme p,.socans p{margin:0 0 6px}.socme p:last-child,.socans p:last-child{margin:0}
+.socrep{border-top:1px solid var(--line);padding-top:10px}.socrep:first-of-type{border-top:0;padding-top:0}.socrec{border-top:1px solid var(--line);padding-top:8px}.fl+.socrec{border-top:0;padding-top:0}
+.cgt{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.cgr{display:grid;grid-template-columns:minmax(72px,1.1fr) repeat(var(--cols,1),minmax(0,1fr));gap:8px;align-items:center;padding:9px 12px;border-top:1px solid var(--line);font-size:15px}.cgr:first-child{border-top:0}.cgr b{color:var(--ink);font-weight:600;text-align:right}.cgh span{font-size:12px;color:var(--muted);text-align:right;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cgj{margin-top:10px}.cgjr{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.cgjr:first-of-type{border-top:0}.cgn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}.cgjr b{color:var(--ink)}
+.cgform{display:flex;flex-direction:column;gap:8px}.cgfr{display:grid;grid-template-columns:72px repeat(var(--cols,1),minmax(0,1fr));gap:8px;align-items:center}.cgfr .fl{margin:0}.cgfi input{margin-top:3px;flex:none}
 .tshelf{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;min-width:0;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .tshelfrow{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0 -2px;-webkit-overflow-scrolling:touch}
 .tshelfrow .tser{flex:0 0 232px;scroll-snap-align:start}.tshelfrow .tser .tsum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tshelfrow .tser .ttitle{font-size:15px}
@@ -563,7 +572,7 @@ details.qs.lec summary .n{color:var(--ol800)}details.qs.lec[open] summary .n{bac
 
 </script>
 
-<script>window.BUILD_ID="e492a3603230";</script>
+<script>window.BUILD_ID="b897db4ee714";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=58d24a812d"></script>
 <script>
@@ -1096,6 +1105,7 @@ async function chat(e, text) {
   if (e.mode === "local" && typeof localChat === "function") return localChat(e, text);
   if (e.mode === "give" && typeof giveChat === "function") return giveChat(e, text);
   if (e.mode === "serve" && typeof serveChat === "function") return serveChat(e, text);
+  if (e.mode === "friday" && typeof fridayChat === "function") return fridayChat(e, text);
   if (!S.sample || S.busy[e.id]) return;
   e.thread = e.thread || [];
   if (text) e.thread.push({ role: "user", content: text, t: Date.now() });
@@ -1224,6 +1234,9 @@ window.addEventListener("hashchange", () => {
 
 function page(r) {
   if (!S.loaded) return ["Companion", "", "Chat", `<p class="muted dots">Opening your journal</p>`];
+  /* Dec 27 2026: the pages of views_cong.js and views_social.js (a center's prayer times and invitation, People, a member's page, a post) */
+  if (typeof cgExtraPage === "function") { const x = cgExtraPage(r); if (x) return x; }
+  if (typeof socExtraPage === "function") { const x = socExtraPage(r); if (x) return x; }
   if (r === "chat") return ["Companion", "", "Chat", viewHome()];
   if (r === "write") return ["New entry", "#chat", "Chat", viewWrite()];
   if (r.startsWith("entry-")) { const e = S.entries.find(x => x.id === r.slice(6)); return [e ? (e.title || "Entry") : "Entry", "#chat", "Chat", e ? viewEntry(e) : `<p class="empty">This entry isn't here anymore.</p>`]; }
@@ -1701,7 +1714,7 @@ function viewProfile() {
 
 /* ---------- events ---------- */
 function wire(r) {
-  wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r); if (typeof wireDiseases === "function") wireDiseases(r); if (typeof wireHeart === "function") wireHeart(r);
+  wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r); if (typeof wireDiseases === "function") wireDiseases(r); if (typeof wireHeart === "function") wireHeart(r); if (typeof wireCong === "function") wireCong(r); if (typeof wireSocial === "function") wireSocial(r);
   if (typeof wireLectures === "function") wireLectures(r);
   if (typeof wireEvents === "function") wireEvents(r);
   if (typeof wirePractices === "function") wirePractices(r);
@@ -5710,7 +5723,7 @@ function centerCard() {
   const c = S.profile.center, w = cWord();
   if (c && c.name && !COMM.form) {
     return `<section class="card fcol csec" id="center" style="gap:10px"><div class="row" style="align-items:center;gap:4px"><p class="kick sp">My primary ${esc(cFull())}</p>${markIcons("community-center", " sm")}</div>
-      ${c.id && typeof brandBanner === "function" ? brandBanner("c:" + c.id) : ""}<div class="row" style="gap:12px;align-items:center">${typeof cLogo === "function" ? cLogo(c) : ""}<div class="sp" style="min-width:0"><span class="serif" style="display:block;font-size:24px;line-height:1.2;color:var(--ink)">${esc(c.name)}</span>${c.address ? `<span class="muted small" style="display:block;margin-top:2px">${esc(c.address)}</span>` : ""}</div></div>
+      ${c.id && typeof brandBanner === "function" ? brandBanner("c:" + c.id) : ""}<div class="row" style="gap:12px;align-items:center">${typeof cLogo === "function" ? cLogo(c) : ""}<div class="sp" style="min-width:0"><span class="serif" style="display:block;font-size:24px;line-height:1.2;color:var(--ink)">${esc(typeof cgName === "function" ? cgName(c) : c.name)}</span>${c.address ? `<span class="muted small" style="display:block;margin-top:2px">${esc(c.address)}</span>` : ""}</div></div>
       ${c.id && typeof listingBadge === "function" ? listingBadge("c:" + c.id) : ""}
       <div class="chips">${placeChips(c)}<button class="chip out" data-act="comm-change">Change</button></div>
       ${typeof cxTop === "function" ? cxTop(c) : ""}
@@ -6236,15 +6249,15 @@ function viewCenter(id) {
   const pl = centerPlace(c), mine = cIsMine(pl), far = cFar(c), w = cWord();
   const meta = typeof cMeta === "function" ? cMeta(pl) : {};
   return `<section class="card fcol" id="c-head" style="gap:12px">${pl.id && typeof brandBanner === "function" ? brandBanner("c:" + pl.id) : ""}<div class="row" style="gap:12px;align-items:center">${typeof cLogo === "function" ? cLogo(pl) : ""}<div class="sp" style="min-width:0"><p class="kick">${esc([c.kind || "Religious center", meta.tr ? CF_TR[meta.tr] : "", far].filter(Boolean).join(" · "))}</p>
-      <h2 class="serif" style="font-size:26px;line-height:1.2;font-weight:500;color:var(--ink);margin-top:4px">${esc(c.name)}</h2>
+      <h2 class="serif" id="c-name" style="font-size:26px;line-height:1.2;font-weight:500;color:var(--ink);margin-top:4px">${esc(typeof cgName === "function" ? cgName(pl) : c.name)}</h2>
       ${c.alt ? `<p class="muted small" style="margin-top:2px">Also listed as ${esc(c.alt)}</p>` : ""}<p class="muted small" style="margin-top:2px">${esc([pl.address, c.cc && c.cc !== "US" ? c.cc : ""].filter(Boolean).join(", "))}</p>${meta.leader ? `<p class="muted small" id="c-leader" style="margin-top:2px">${esc(meta.leader)}</p>` : ""}</div></div>
     ${pl.id && typeof listingBadge === "function" ? rgAdminGone("c:" + pl.id) + listingBadge("c:" + pl.id) : ""}
     <div class="chips">${placeChips(pl)}</div>
     ${typeof cxTop === "function" ? cxTop(pl) : ""}
+    ${/* Dec 27 2026: "Move Ask a Question and Make this primary… to just above the following button on top" */ ""}<div class="fcol" id="c-top" style="gap:8px"><button class="btn" id="c-ask" data-act="center-ask" data-id="${esc(c.id)}">${svg("chat", 16)} Ask a question about it</button>
+    ${mine ? `<p class="soft small" id="c-prim" style="display:flex;align-items:center;gap:8px;margin:0">${svg("check", 16, 2.2)} This is your primary ${esc(w)}. It is at the top of <a class="vref" href="#community">Community</a>.</p>` : `<button class="btn sec" id="c-prim" data-act="center-mine" data-id="${esc(c.id)}">${svg("people", 16)} Make this my primary ${esc(w)}</button>`}</div>
     ${typeof cfActs === "function" ? cfActs(pl, mine) + cfTradBar(pl) : ""}
     ${centerInfoBox(mine ? { ...pl, info: S.profile.center.info } : pl, mine)}
-    <button class="btn" data-act="center-ask" data-id="${esc(c.id)}">${svg("chat", 16)} Ask a question about it</button>
-    ${mine ? `<p class="soft small" style="display:flex;align-items:center;gap:8px">${svg("check", 16, 2.2)} This is your primary ${esc(w)}. It is at the top of <a class="vref" href="#community">Community</a>.</p>` : `<button class="btn sec" data-act="center-mine" data-id="${esc(c.id)}">${svg("people", 16)} Make this my primary ${esc(w)}</button>`}
     <p class="muted small" style="margin:0">From the Entrusted directory of religious, community and charity centers. Check the center’s own website for current details.</p>${pl.id && typeof listingLinks === "function" ? listingLinks("c:" + pl.id, c.name) : ""}</section>${typeof cxBody === "function" ? cxBody(pl, mine) : ""}`;
 }
 function wireCenters(r) {
@@ -7857,8 +7870,9 @@ var lecAddLink = mod => `<div class="row" id="l-addrow" style="justify-content:f
 var lecBox = (val, mine) => `<form class="lsearch" id="l-search" role="search"><input id="l-q" class="search" type="search" placeholder="${mine ? "Search my talks" : "Topic, speaker or word"}" value="${esc(val || "")}" autocomplete="off" enterkeyhint="search" aria-label="${mine ? "Search my saved, added and recently opened talks" : "Find a talk by topic, speaker or word"}"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>`;
 function lecRow(l) {
   const p = lecPos()[l.id], open = LECS.open === l.id, k = lecKind(l), sub = [l.by.join(", "), lecFmt(l) || (l.vid ? "" : k[0]), lecLong(l), typeof srcTag === "function" ? srcTag(l) : ""].filter(Boolean).join(" · ") || l.cat;
-  const inner = `<details class="card qs lec"${open ? " open" : ""} data-lec="${esc(l.id)}" data-op="${(LECS.opened || {})[l.id] || 0}">
-    <summary><span class="n" aria-hidden="true">${svg(k[1], 14, 2)}</span><span class="sp"><span style="display:block;font-weight:600;color:var(--ink)">${esc(l.title)}</span><span class="muted small">${esc(sub)}${l.vid && p && p.t > 30 ? " · heard to " + mmss(p.t) : ""}</span></span></summary>
+  /* Dec 27 2026: "I like the small thumbnail images. Let's go ahead and redo this view… with the small thumbnail images": each row leads with the talk's own picture */
+  const inner = `<details class="card qs lec tsm"${open ? " open" : ""} data-lec="${esc(l.id)}" data-op="${(LECS.opened || {})[l.id] || 0}">
+    <summary>${typeof tfThumb === "function" ? `<span class="tth epth" aria-hidden="true">${tfThumb(l)}</span>` : `<span class="n" aria-hidden="true">${svg(k[1], 14, 2)}</span>`}<span class="sp" style="min-width:0"><span style="display:block;font-weight:600;color:var(--ink)">${esc(l.title)}</span><span class="muted small">${esc(sub)}${l.vid && p && p.t > 30 ? " · heard to " + mmss(p.t) : ""}</span></span></summary>
     <div class="fcol" style="gap:10px;padding-top:10px">${l.when ? `<p><b style="color:var(--ink)">When to choose it.</b> ${esc(l.when)}</p>` : ""}${l.sum ? `<p class="muted">${esc(l.sum)}</p>` : l.why ? `<p class="muted">${esc(l.why)}</p>` : ""}
       <div class="row"><a class="btn sp" href="#lecture-${esc(l.id)}">Open this talk</a><button class="btn sec" data-act="lec-remove" data-id="${esc(l.id)}" style="width:auto;flex:none;padding:0 14px" aria-label="Remove ${esc(l.title)} from my lists">Not for me</button></div></div></details>`;
   return typeof swipeWrap === "function" ? swipeWrap("lec", l.id, null, inner, "talk from your lists", "Remove") : inner;
@@ -7878,7 +7892,7 @@ function viewLectures(r) {
   ${mode === "rec" && typeof tfRecNote === "function" ? tfRecNote() : ""}${q && typeof folSearchRows === "function" ? folSearchRows(q) : ""}
   ${q ? `<p class="muted small" id="l-found">${found.length} of ${base.length} match “${esc(q)}”.${others.length ? " Also: " + others.map(([m, n]) => `<a class="vref" href="#${m[2]}">${n} in ${m[1]}</a>`).join(" · ") : ""}</p>` : tfF(tab).kind === "page" ? `<p class="muted small" id="l-found">Pages: the app’s own lesson pages. They open here, and link to the talks, verses, virtues and prayers that go with them.</p>` : cut ? `<p class="muted small" id="l-found">Showing ${found.length} of ${base.length}.</p>` : ""}
   ${tfAudNote(base, forMe, tab)}${typeof srcHiddenNote === "function" && !q ? srcHiddenNote(tab) : ""}
-  ${typeof navSet === "function" ? navSet("talks", found.map(x => "lecture-" + x.id)) : ""}<div class="${grid ? "tgrid" : "fcol"}" id="l-list" data-view="${grid ? "grid" : "list"}"${grid ? "" : ` style="gap:8px"`}>${(typeof pageCards === "function" ? pageCards(tab, q, tfF(tab), grid) : "") + found.map(grid ? tfCard : lecRow).join("") || (!q && tfF(tab).pub === "fol" && typeof dvEmpty === "function" ? dvEmpty("talks", "tf-clear", ` data-k="pub"`) : "") || `<p class="empty">${q ? "No talk here matches that." + (others.length ? "" : " Try a virtue, a feeling, or a speaker’s name.") : cut ? "Nothing here matches those choices." : "Nothing here yet."}</p>`}</div>
+  ${typeof navSet === "function" ? navSet("talks", found.map(x => "lecture-" + x.id)) : ""}<div class="${grid ? "tgrid" : "fcol"}" id="l-list" data-view="${grid ? "grid" : "list"}"${grid ? "" : ` style="gap:8px"`}>${(typeof pageMerge === "function" ? pageMerge(found, pageItems(tab, q, tfF(tab)), mode) : found).map(x => (x.page ? pageEntry(x, grid) : (grid ? tfCard : lecRow)(x))).join("") || (!q && tfF(tab).pub === "fol" && typeof dvEmpty === "function" ? dvEmpty("talks", "tf-clear", ` data-k="pub"`) : "") || `<p class="empty">${q ? "No talk here matches that." + (others.length ? "" : " Try a virtue, a feeling, or a speaker’s name.") : cut ? "Nothing here matches those choices." : "Nothing here yet."}</p>`}</div>
   ${typeof talksIndependent === "function" ? talksIndependent() : ""}<p class="note" style="text-align:left">These recordings, pages and books belong to their speakers, authors and publishers. Recordings play from YouTube, and their pictures come from YouTube too; pages and files open on their publishers’ sites. They were chosen from their publishers’ descriptions; not every one has been heard or read in full by the Entrusted team yet. The links to verses, virtues and diseases of the heart are ours, by theme: no speaker or author here is said to teach Entrusted Living.${tab === "health" ? " Nothing here is medical advice." : ""} ${grid ? "Open a talk to take it off your lists." : "Swipe a talk left, or tap “Not for me”, to take it off your lists."}</p>`;
 }
 
@@ -7948,7 +7962,7 @@ function lecDoc(l) {
   /* a reel opens on its own site (Astra's schema); when the platform gives a picture of it, the picture is the way in, as on YouTube */
   const reel = l.kind === "reel" || (typeof tfType === "function" && tfType(l) === "reel"), pic = reel && typeof tfPic === "function" && tfPic(l);
   return `${pic ? `<a class="tth lhero port" id="l-pic" href="${esc(l.url)}" target="_blank" rel="noopener" data-act="lec-out" data-id="${esc(l.id)}" aria-label="Watch ${esc(l.title)} on ${esc(l.plat || lecHost(l.url))}">${tfThumb(l)}<span class="lplay">${svg("play", 30, 2)}</span></a>` : `<div class="ldoc" id="l-doc"><span class="ldi">${svg(k[1], 24)}</span><span class="sp" style="min-width:0"><span class="ldt">${esc(meta)}</span><span class="muted small">${esc(lecHost(l.url))}</span></span></div>`}
-    <div class="row" style="flex-wrap:wrap"><a class="btn sp" id="l-open" href="${esc(l.url)}" target="_blank" rel="noopener" data-act="lec-out" data-id="${esc(l.id)}" style="min-width:150px">${svg("link", 16)} ${l.kind === "site" ? "Open the website" : l.kind === "ebook" ? "Open the book’s page" : l.kind === "reel" || (typeof tfType === "function" && tfType(l) === "reel") ? "Watch on " + esc(l.plat || (typeof tfPlat === "function" && tfPlat(l.url)) || lecHost(l.url)) : l.kind === "post" ? "Read on " + esc(l.plat || lecHost(l.url)) : "Open and read"}</a>
+    <div class="row" style="flex-wrap:wrap"><a class="btn sp" id="l-open" href="${esc(l.url)}" target="_blank" rel="noopener" data-act="lec-out" data-id="${esc(l.id)}" style="min-width:150px">${svg("link", 16)} ${l.kind === "site" ? "Open the website" : l.kind === "ebook" ? "Open the book’s page" : l.kind === "reel" || (typeof tfType === "function" && tfType(l) === "reel") ? "Watch on " + esc(l.plat || (typeof tfPlat === "function" && tfPlat(l.url)) || lecHost(l.url)) : l.kind === "post" ? "Read on " + esc(l.plat || lecHost(l.url)) : typeof tfType === "function" && tfType(l) === "substack" ? "Read on Substack" : "Open and read"}</a>
       ${l.file && typeof l.file === "string" ? `<a class="btn sec sp" id="l-file" href="${esc(l.file)}" target="_blank" rel="noopener" data-act="lec-out" data-id="${esc(l.id)}" style="min-width:150px">${svg("file", 16)} ${/epub/i.test(l.fmt) ? "Get the e-book (EPUB)" : "Open the PDF"}</a>` : ""}</div>
     <p class="muted small">It opens on ${l.mine || l.member ? "its own site" : "its publisher’s site"} in a new tab. Come back and tap Chat to write what you are reading or ask about it.</p>`;
 }
@@ -7978,6 +7992,7 @@ function viewLecture(id) {
     <div class="row tact" id="l-acts" style="align-items:center;margin-top:0"><button class="mini" id="l-save" data-act="tf-save" data-id="${esc(l.id)}" style="display:inline-flex;align-items:center;gap:6px">${svg("plus", 14, 2.2)} Playlist${tfInLists(l.id).length ? " · " + tfInLists(l.id).length : ""}</button><a class="mini" id="l-askb" href="#write" data-act="chat-ctx" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none">${svg("chat", 14, 2)} Ask and reflect</a><span class="sp"></span><button class="mini" id="l-share" data-act="share" data-r="lecture-${esc(l.id)}" style="display:inline-flex;align-items:center;gap:6px">${svg("share", 14, 2)} Share</button></div></article>
   ${l.feed && typeof tfEpisodes === "function" ? tfEpisodes(l) : ""}
   ${!reading && l.note && (l.care || /needs content review/i.test(l.review || "")) ? `<section class="card fcol" id="l-care" style="gap:6px"><p class="kick">A note before you begin</p><p>${esc(l.note)}</p></section>` : ""}
+  ${typeof subBlock === "function" ? subBlock(l) : ""}
   ${!l.mine && typeof heartFor === "function" ? heartFor("talk", l) : ""}
   ${!l.mine && typeof hadBlock === "function" ? hadBlock("talk", l.id) : ""}
   ${lecAsk(l)}
@@ -8213,6 +8228,9 @@ document.addEventListener("submit", async ev => {
   location.hash = "#lecture-" + rec.id;
   /* its own title, channel, picture and episodes first (so what is offered to everyone is named), then the Companion's reading */
   await lecLook(rec.id);
+  /* Dec 27 2026: "When a user creates a new Talk… they can choose who it's visible to": for followers or everyone, the share sheet opens on it */
+  /* fm.vis is who may see it on the member's own page; fm.aud is a prayer's audience (a faith) and is something else */
+  if (!old && !fm.pray && fm.vis && fm.vis !== "me" && !rec.file && typeof socShareOpen === "function") { const sp = socPostOf("lecture-" + rec.id); if (sp) { socShareOpen(sp, "me"); if (SCL.form) { SCL.form.aud = fm.vis; socShareDraw(); } } }
   /* offered to everyone as it was added: it goes to the Entrusted team, and nobody else sees it until it is reviewed */
   if (offer) { try { await lecSubmit(lecMine().find(y => y.id === rec.id) || rec); await Store.saveProfile({ mylecs: lecMine().map(y => y.id === rec.id ? { ...y, ask: "pending" } : y) }); toast("Added, and sent to the Entrusted team to review for everyone."); } catch (e) { toast("Added to My Talks. Offering it to everyone didn’t go through here; you can ask again from its page."); } }
   /* an edit of a talk that was asked to be shared goes back for review; one that became a file is taken back */
@@ -8329,7 +8347,7 @@ setTimeout(() => { try { lecLoad(); } catch (e) {} }, 2200);
    listening, so they can return to it. A playlist is theirs alone and is never sent anywhere but their own profile. */
 var TF = { f: {}, open: {}, cat: null, catOf: null, pl: "", ren: "", sure: "", feeds: {}, ep: {}, epAll: {}, th: {}, thBusy: false };
 var TF_AUD = [["any", "Everything"], ["muslim", "Muslim"], ["christian", "Christian"], ["jewish", "Jewish"], ["all", "Universal"]];
-var TF_TYPES = { page: ["Pages", "scroll"], video: ["Video", "play"], short: ["Short", "play"], reel: ["Reel", "play"], playlist: ["Playlist", "ul"], podcast: ["Podcast", "mic"], post: ["Post", "chat"], site: ["Website", "link"], article: ["Article", "scroll"], ebook: ["Book", "book"], pdf: ["PDF", "file"], doc: ["Document", "file"], app: ["App", "grid"], link: ["Link", "link"], file: ["File", "file"], image: ["Picture", "image"] };
+var TF_TYPES = { substack: ["Substack", "scroll"], page: ["Pages", "scroll"], video: ["Video", "play"], short: ["Short", "play"], reel: ["Reel", "play"], playlist: ["Playlist", "ul"], podcast: ["Podcast", "mic"], post: ["Post", "chat"], site: ["Website", "link"], article: ["Article", "scroll"], ebook: ["Book", "book"], pdf: ["PDF", "file"], doc: ["Document", "file"], app: ["App", "grid"], link: ["Link", "link"], file: ["File", "file"], image: ["Picture", "image"] };
 /* an app's own page in a store (Ramsey, Dec 24 2026: "link related apps like the Lose it app… app links are also a file type to be able to add to a Talk") */
 var tfIsApp = u => { const h = u ? lecHost(u) : ""; return /^apps\.apple\.com$/.test(h) || (/^play\.google\.com$/.test(h) && /\/store\/apps/.test(String(u))) || /^apps\.microsoft\.com$/.test(h); };
 
@@ -8343,6 +8361,7 @@ function tfType(l) {
   const u = String(l.url || "").toLowerCase(), h = l.url ? lecHost(l.url) : "";
   if (l.kind === "feed" && l.feed) return l.feed.type === "ytpl" || l.feed.what === "playlist" ? "playlist" : "podcast";
   if (l.series) return l.series === "Podcast" ? "podcast" : "playlist"; /* Dec 25: a series the sheet lists as one link (its creator is not cleared for a feed): it opens on its own site */
+  if (!l.vid && l.url && (l.plat === "Substack" || /(^|\.)substack\.com$/.test(h))) return "substack";   /* Dec 27 2026: a Substack post or publication, the sheet's or a member's ("Include Substack as part of the URL posts") */
   if (!l.vid && l.url && (l.app || tfIsApp(l.url))) return "app";   /* an app's store page, a link its member marked as an app, or the sheet's Resource type "App" */
   if (l.vid) return l.short ? "short" : /podcast/i.test(l.format || "") ? "podcast" : "video";
   if (l.kind === "image" || l.kind === "file") return l.kind === "file" && l.file && /pdf/i.test(l.file.kind || "") ? "pdf" : l.kind;
@@ -8381,9 +8400,10 @@ var tfF = tab => TF.f[tab] || (TF.f[tab] = { ...tfF0(), src: typeof dvSrc === "f
 function tfApply(ls, tab) {
   const f = tfF(tab);
   return ls.filter(l => (!f.kind || tfType(l) === f.kind) && (!f.virtue || l.virtues.includes(f.virtue)) && (!f.disease || l.diseases.includes(f.disease)) && (!f.who || (typeof folHas === "function" && folHas(l, f.who))) && (typeof srcPass !== "function" || srcPass(l, f)) && (!f.center || (f.center === 2 ? (typeof cfFromFollowed === "function" && cfFromFollowed(l)) : (typeof lecFromCenter === "function" && lecFromCenter(l, myCenter()))))
-    && (!f.pub || (f.pub === "mine" ? !!l.mine : typeof dvFollowed === "function" && dvFollowed(l))));
+    && (!f.pub || (f.pub === "mine" ? !!l.mine : f.pub === "rec" ? typeof socRecd === "function" && socRecd("lecture-" + l.id) : typeof dvFollowed === "function" && dvFollowed(l))));
 }
-var TF_PUB = [["", "Any channel"], ["fol", "Speakers, channels and centers I follow"], ["mine", "My added talks"]];
+/* Dec 27 2026: "Change the filter tile Publisher: 'Speakers, channels and centers I follow' to Publisher: 'Created by those I follow'… Then add a filter next to it 'Recommended by those I follow'" (what the centers, speakers, channels and people a member follows recommend: views_social.js) */
+var TF_PUB = [["", "Any channel"], ["fol", "Created by those I follow"], ["rec", "Recommended by those I follow"], ["mine", "My added talks"]];
 var tfView = () => (S.profile && S.profile.lview) || "";
 var tfCount = (ls, key) => { const m = new Map(); for (const l of ls) for (const k of [].concat(key(l))) if (k) m.set(k, (m.get(k) || 0) + 1); return m; };
 
@@ -8397,7 +8417,7 @@ function tfBar(ls, tab) {
   if (open && ds.size && typeof DIS !== "undefined" && !DIS && typeof disLoad === "function") disLoad().then(() => { if (/^lectures/.test(route())) render(); });
   const dName = id => { const d = typeof disById === "function" && typeof DIS !== "undefined" && DIS ? disById(id) : null; return d ? d.en : id; };
   const vName = k => (VIRT.find(v => v.n === k) || {}).en || "Virtue " + k;
-  const chosen = [f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.pub ? [f.pub === "mine" ? "My added talks" : "Those I follow", "pub"] : null, f.src ? [srcWords(f.src), "src"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null, f.fig && typeof figGet === "function" && figGet(f.fig) ? ["About " + figGet(f.fig).name, "fig"] : null, f.center === 2 ? ["Centers I follow", "center"] : f.center && typeof myCenter === "function" && myCenter() ? ["From " + myCenter().name, "center"] : null].filter(Boolean);
+  const chosen = [f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.pub ? [f.pub === "mine" ? "My added talks" : f.pub === "rec" ? "Recommended by those I follow" : "Created by those I follow", "pub"] : null, f.src ? [srcWords(f.src), "src"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null, f.fig && typeof figGet === "function" && figGet(f.fig) ? ["About " + figGet(f.fig).name, "fig"] : null, f.center === 2 ? ["Centers I follow", "center"] : f.center && typeof myCenter === "function" && myCenter() ? ["From " + myCenter().name, "center"] : null].filter(Boolean);
   const shown = tfApply(ls, tab).length;
   return `<div class="row" id="l-bar" style="align-items:center;gap:8px"><button class="chip${n ? " gold" : ""}" id="l-fbtn" data-act="tf-open" aria-expanded="${open}" aria-controls="l-filter">${svg("filter", 14, 2)} Filter${n ? " · " + n : ""}</button>
     <span class="sp" style="display:flex;gap:6px;flex-wrap:wrap;min-width:0">${chosen.map(([lab, k]) => `<button class="chip out" data-act="tf-clear" data-k="${k}" aria-label="Remove the filter ${esc(lab)}">${esc(lab)} ${svg("x", 12, 2.2)}</button>`).join("")}</span>
@@ -8569,6 +8589,7 @@ function tfFormMore(f, x) {
       ${box("fvs", "lf-vs", "Virtues it forms", VIRT.map(v => [v.n, v.en]), f.vs || [])}
       ${box("fds", "lf-ds", "Diseases of the heart it speaks to", dis.map(d => [d.id, d.en]), f.ds || [])}
       <p class="muted small">A tag describes the talk. It does not describe you, and it diagnoses no one.</p></div>` : ""}
+    ${typeof socApi === "function" && socApi() && !f.pray ? `<div class="soft fcol" id="lf-aud" style="gap:6px"><p style="font-weight:600;display:flex;align-items:center;gap:6px">${svg("people", 16)} Who can see it</p><div class="chips" role="radiogroup">${SOC_AUD.map(([k, l, ic]) => `<button type="button" class="chip${(f.vis || "me") === k ? " gold" : ""}" data-act="tf-faud" data-k="${k}" aria-pressed="${(f.vis || "me") === k}">${svg(ic, 13)} ${l}</button>`).join("")}</div><p class="muted small" style="margin:0">${(f.aud || "me") === "me" ? "It is yours alone, in My Talks." : "After you add it, you choose your words and share it on your page."}</p></div>` : ""}
     <div class="soft fcol" id="lf-share" style="gap:6px"><p style="font-weight:600;display:flex;align-items:center;gap:6px">${svg("people", 16)} Publish it for everyone</p>
       <p class="muted small">If it helped you, it may help someone else: passing on what is good is itself a good deed. Ask, and the Entrusted team will review it. Nobody else sees it until it is approved, and it is published in Talks without your name.</p>
       ${asked ? `<p class="small">${x.ask === "approved" ? "It is published for everyone." : "It is with the Entrusted team for review."}</p>` : canShare ? `<button type="button" class="chip${f.share ? " gold" : ""}" id="lf-sharebtn" data-act="tf-fshare" role="switch" aria-checked="${!!f.share}" style="align-self:flex-start">${svg(f.share ? "check" : "plus", 13, 2.2)} ${f.share ? "Yes, ask to publish it for everyone" : "Ask to publish it for everyone"}</button>` : `<p class="muted small">A file or a picture you upload stays private to you. A video or a link can be published.</p>`}</div></div>`;
@@ -8721,7 +8742,8 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='tf-']"); if (!b) return; const a = b.dataset.act, tab = lecRoute(route()), f = tfF(tab);
   if (a === "tf-play") { TF.pl = b.dataset.pl || ""; return; } /* the link itself opens the talk */
   ev.preventDefault();
-  if (a === "tf-pub") { f.pub = b.dataset.k || ""; render(); }
+  if (a === "tf-pub") { f.pub = b.dataset.k || ""; if (f.pub === "rec" && typeof socRecsLoad === "function") socRecsLoad(); render(); }
+  else if (a === "tf-faud") { if (typeof tfFormKeep === "function") tfFormKeep(); if (LECS.form) LECS.form.vis = b.dataset.k || "me"; render(); }
   else if (a === "tf-mark") { /* Save on a card: bookmark it, then offer the folders, as Save does everywhere else. A second tap takes the bookmark off. */
     const r = b.dataset.r, ms = fMarksAll(); if (ms.some(x => x.r === r)) { await Store.putProfile({ marks: ms.filter(x => x.r !== r) }); toast("Bookmark removed."); return; }
     const mk = markFor(r); if (!mk) return; await Store.putProfile({ marks: ms.concat([{ ...mk, at: Date.now(), folder: null }]).slice(-500) }); toast("Saved for later. Choose a folder, or find it in My Talks."); if (typeof openFile === "function") openFile({ mark: r });
@@ -8980,12 +9002,13 @@ document.addEventListener("click", async ev => {
     catch (e) { toast("That didn’t go through. Are you still signed in as an admin?"); }
     render();
   } else if (a === "adm-move") {
-    ev.preventDefault(); const id = b.dataset.id, scope = b.dataset.scope, d = +b.dataset.d, card = b.closest("article"), box = card && card.parentElement; if (!box) return;
+    ev.preventDefault(); const id = b.dataset.id, scope = b.dataset.scope, d = +b.dataset.d, card = b.closest("article, [role=article]"), box = card && card.parentElement; if (!box) return;
     const idOf = el => (scope === "talk" ? el.dataset.lec : (el.querySelector(".admbar") || {}).dataset && el.querySelector(".admbar").dataset.adm) || "";
-    const seen = [...box.children].filter(el => el.matches("article")).map(idOf).filter(Boolean), at = seen.indexOf(id), far = Math.abs(d) > 1 /* Top or Bottom (Dec 26 2026): to the first or last place of the whole tab, not only of what is in view */, other = far ? id : seen[at + d]; if (at < 0 || !other) { toast(d < 0 ? "It is already first here." : "It is already last here."); return; }
+    const seen = [...box.children].filter(el => el.matches("article, [role=article]")).map(idOf).filter(Boolean), at = seen.indexOf(id), far = Math.abs(d) > 1 /* Top or Bottom (Dec 26 2026): to the first or last place of the whole tab, not only of what is in view */, other = far ? id : seen[at + d]; if (at < 0 || !other) { toast(d < 0 ? "It is already first here." : "It is already last here."); return; }
     /* the whole tab in its order as listed, with this one put before (or after) the neighbour in view */
     let full;
-    if (scope === "talk") { const l = lecById(id); if (!l) return; const prev = S.profile.lsort; if (prev) { toast("Choose As listed first: that is the order this changes."); return; } full = lecSorted(lecAll().filter(x => x.mod === l.mod && (!x.mine || x.ask === "approved"))).map(x => x.id); }
+    if (scope === "talk") { const l = lecById(id) || (typeof pageById === "function" ? pageById(id) : null); if (!l) return; const prev = S.profile.lsort; if (prev) { toast("Choose As listed first: that is the order this changes."); return; }
+      const ts = lecSorted(lecAll().filter(x => x.mod === l.mod && (!x.mine || x.ask === "approved"))); full = (typeof pageMerge === "function" ? pageMerge(ts, pageItems(l.mod, "", null), "") : ts).map(x => x.pid || x.id); } /* Dec 27 2026: the pages are entries of the tab too, and move with the talks */
     else { const it = prayItems().find(y => (y.mid || y.key) === id); if (!it) return; full = prayItems().filter(y => y.tab === it.tab && (!y.l || y.pub)).map(y => y.mid || y.key); }
     full = full.filter(x => x !== id); if (far) { if (d < 0) full.unshift(id); else full.push(id); } else { const j = full.indexOf(other); if (j < 0) return; full.splice(d < 0 ? j : j + 1, 0, id); }
     b.disabled = true;
@@ -9192,7 +9215,7 @@ function viewWho(id) {
     ${links.length ? `<div class="row" style="flex-wrap:wrap">${links.map(([u, lab]) => `<a class="btn sec sp" href="${esc(u)}" target="_blank" rel="noopener" style="min-width:150px">${svg("link", 16)} ${esc(lab)}</a>`).join("")}</div>` : ""}</article>
   <section class="card fcol" id="who-talks" style="gap:8px"><p class="kick">In Entrusted · ${talks.length}</p>${talks.length ? talks.slice(0, 60).map(l => lecSmallRow(l, { lines: [[(l.by || []).join(", "), typeof lecLong === "function" ? lecLong(l) : ""].filter(Boolean).join(" · "), l.when || l.sum || ""] })).join("") : `<p class="muted">Nothing of ${t.kind === "person" ? "theirs" : "this " + k[0].toLowerCase() + "’s"} is in Entrusted yet. You can still follow: you will be told when something is added.</p>`}
 </section>
-  ${near.length ? `<section class="card fcol" style="gap:8px"><p class="kick">${t.kind === "channel" ? "Connected with this channel" : "Their channels"}</p><div class="chips">${near.join("")}</div>${t.kind === "channel" ? `<p class="muted small">Not everyone named is in every upload.</p>` : ""}</section>` : ""}`;
+  ${near.length ? `<section class="card fcol" style="gap:8px"><p class="kick">${t.kind === "channel" ? "Connected with this channel" : "Their channels"}</p><div class="chips">${near.join("")}</div>${t.kind === "channel" ? `<p class="muted small">Not everyone named is in every upload.</p>` : ""}</section>` : ""}${typeof whoSubstack === "function" ? whoSubstack(t) : ""}`;
 }
 /* ---- what I follow, and what is new from them ---- */
 function viewFollowing() {
@@ -9420,7 +9443,10 @@ var srcOf = x => (x ? x.fg || x.tr || "" : "");
 /* A: the switches this list has (the center finder has three: nothing on record, Sunni, Shia) */
 var srcNorm = (v, A) => { A = A || SRC_ALL; v = String(v || ""); if (!/^[gshcon]*$/.test(v)) return ""; const o = A.split("").filter(c => v.includes(c)).join(""); return o.length === A.length ? "" : o; };
 var srcUp = v => { v = String(v || ""); if (v === "sunni") v = "gs"; else if (v === "shia") v = "gh"; if (!/^[gsh]*$/.test(v)) return ""; const o = srcNorm(v, "gsh"); return o ? srcNorm(o + "con") : ""; };
-var srcKeep = (tr, s) => { s = srcNorm(s); return !s || s.includes(srcCode(tr)); };
+/* Dec 27 2026 (EL-2026.12.27.6): an entry that sets two schools side by side carries both letters ("sh") and needs both switches on */
+var srcKeep = (tr, s) => { s = srcNorm(s); if (!s) return true; if (typeof tr === "string" && tr.length > 1 && /^[gshcon]+$/.test(tr)) return tr.split("").every(c => s.includes(c)); return s.includes(srcCode(tr)); };
+/* the name a member reads for where an entry's sources come from: one of the six groups ("Entries need to be more clear if they are General Muslim, Sunni, Shia") */
+var srcGroupName = x => { const v = srcOf(x); if (!v) return ""; if (v.length > 1 && /^[gshcon]+$/.test(v)) return v.split("").map(c => (SRC_CHIPS.find(y => y[0] === c) || [])[1]).filter(Boolean).join(" and "); return (SRC_CHIPS.find(y => y[0] === srcCode(v)) || [])[1] || ""; };
 /* one switch tapped: the last one left on cannot be turned off (all of them come back) */
 var srcToggle = (s, c, A) => { A = A || SRC_ALL; const on = (srcNorm(s, A) || A).split(""), i = on.indexOf(c); if (i >= 0) on.splice(i, 1); else on.push(c); return srcNorm(on.join("") || A, A); };
 var srcWords = s => { s = srcNorm(s); const on = SRC_CHIPS.filter(c => s.includes(c[0])).map(c => c[1]); return !s ? "All sources" : on.length <= 2 ? on.join(" and ") : on.slice(0, -1).join(", ") + " and " + on[on.length - 1]; };
@@ -9553,7 +9579,7 @@ function viewFigure(id) {
     ${f.en ? `<p id="fig-en" style="color:var(--ink);font-weight:500;margin:0">In English: ${esc(f.en)}</p>` : ""}${f.alias.length ? `<p class="muted small">Also written: ${esc(f.alias.join(", "))}</p>` : ""}
     ${st && st.title ? `<p class="serif" style="font-size:20px;line-height:1.3;color:var(--ink)">${esc(st.title)}</p>` : ""}
     ${st && (st.tr === "sunni" || st.tr === "shia") ? `<p class="muted small">${esc(srcLabel(st.tr))}</p>` : ""}</article>
-  ${st && st.life ? `<section class="card fcol" id="fig-life"><p class="kick">Life and setting</p><p>${esc(st.life)}</p>${uniq(st.links.filter(l => !l.more)).length ? `<div class="fcol" id="fig-links" style="gap:2px">${uniq(st.links.filter(l => !l.more)).map(link).join("")}</div>` : ""}</section>` : ""}
+  ${f.life ? `<section class="card fcol" id="fig-life" style="gap:10px"><p class="kick">Life and setting</p>${String(f.life).split(/\n\s*\n/).map(p => `<p class="figp">${esc(p.trim()).replace(/\n/g, "<br>")}</p>`).join("")}${f.rvl ? `<p class="muted small" id="fig-life-rv">This account is the Entrusted team’s and is still being reviewed.</p>` : ""}${st && uniq(st.links.filter(l => !l.more)).length ? `<div class="fcol" id="fig-links" style="gap:2px">${uniq(st.links.filter(l => !l.more)).map(link).join("")}</div>` : ""}</section>` : ""}
   ${typeof heartOfFigure === "function" ? heartOfFigure(f) : ""}
   ${st && st.look ? `<section class="card fcol" id="fig-look"><p class="kick">What to look for</p><p>${esc(st.look)}</p></section>` : ""}
   ${f.pass ? `<section class="card fcol" id="fig-verse"><p class="kick">A passage to read beside this life · ${esc(f.pass)}</p><button class="btn sec" data-act="goverse" data-r="${esc(String(f.pass).split(/[-–]/)[0])}">Read ${esc(f.pass)}</button><p class="muted small">${f.kind === "quran" && !f.study ? "Where the Qur’an speaks of this life." : f.kind === "history" ? "A verse chosen as a lens for reflection. It is not said to name this person." : "A lens for reflection chosen by the Entrusted team."}</p></section>` : ""}
@@ -9617,7 +9643,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
 /* the Chat button and the comment icon on a person's page and on a compared report */
 var _ctxFor0 = ctxFor;
 ctxFor = function (r) {
-  if (r.startsWith("figure-") && FIG) { const f = figGet(r.slice(7)); if (f) return { kind: "figure", label: `${f.name} · ${FIG_KIND[f.kind][0]}`, text: [f.study ? f.study.look || f.study.life : "", f.pass ? "A passage to read beside this life: " + f.pass + "." : ""].filter(Boolean).join(" "), prompts: [((f.study && f.study.q) || f.q || "What I want to learn from this life: ") + " ", `A question about ${f.name}: `] }; }
+  if (r.startsWith("figure-") && FIG) { const f = figGet(r.slice(7)); if (f) return { kind: "figure", label: `${f.name} · ${FIG_KIND[f.kind][0]}`, text: [(f.study && f.study.look) || String(f.life || "").slice(0, 1400), f.pass ? "A passage to read beside this life: " + f.pass + "." : ""].filter(Boolean).join(" "), prompts: [((f.study && f.study.q) || f.q || "What I want to learn from this life: ") + " ", `A question about ${f.name}: `] }; }
   if (r.startsWith("hadith-") && HAD) { const h = hadGet(r.slice(7)); if (h) return { kind: "hadith", label: `Hadith compared · ${h.t}`, text: `Cited from ${h.loc}. ${h.o === "sunni" ? "A related Shia source: " + (h.sh || "none recorded") : "A related Sunni source: " + (h.su || "none recorded")}. ${h.how || ""} This is a study comparison under review; it does not claim the reports share a chain or a grade.`, prompts: ["What this teaching asks of me today: ", "A question about this report: "] }; }
   return _ctxFor0(r);
 };
@@ -9786,7 +9812,7 @@ document.addEventListener("submit", ev => { const f = ev.target; if (!f || f.id 
 var EVS = { list: null, busy: 0, at: 0, cats: ["Lecture", "Classes", "Weekly Program", "Community Service", "Islamic Occasion", "Family Fun", "Youth", "Brothers", "Sisters", "Fundraiser", "Other"], adminOf: [], isAdmin: false, spot: "", f: { kind: "", host: "", aud: "", dist: "", cat: "", city: "" }, q: "", past: 0, open: 0, view: "", form: null, gform: null, cform: null, grp: {}, msg: "" };
 var CXS = {}, PUB = { urls: new Map() };
 var EV_AGES = ["Kids 4-11", "Teens 12-18", "Young Adult 18-30", "Adults 18+", "Senior 60+"], EV_AUDS = ["All", "Muslim", "Shia", "Sunni", "All Welcome", "Youth", "Women", "Men", "Families"], EV_GENDER = { M: "Brothers", F: "Sisters", Both: "Everyone" };
-var EV_SOCIAL = [["youtube", "YouTube"], ["instagram", "Instagram"], ["facebook", "Facebook"], ["whatsapp", "WhatsApp"], ["linkedin", "LinkedIn"], ["x", "X"], ["discord", "Discord"], ["tiktok", "TikTok"], ["telegram", "Telegram"], ["website", "Website"]];
+var EV_SOCIAL = [["youtube", "YouTube"], ["substack", "Substack"], ["instagram", "Instagram"], ["facebook", "Facebook"], ["whatsapp", "WhatsApp"], ["linkedin", "LinkedIn"], ["x", "X"], ["discord", "Discord"], ["tiktok", "TikTok"], ["telegram", "Telegram"], ["website", "Website"]];
 var comCur = r => (/^community(-|$)/.test(r) ? "community" : r);
 var comSeg = r => seg([["community", "Centers"], ["events", "Events"], ["charity", "Charity"], ["events-my", "My Events"]], comCur(r), "s4");
 var evOn = () => /^(community|events|charity|event-|occasion|group-|center-|centers$)/.test(route());
@@ -10035,10 +10061,14 @@ function cxBody(c, mine) {
 function viewCenterEdit() {
   const c = EVS.editC || myCenter(); if (!c) return `<p class="empty">Choose a center first.</p><a class="btn sec" href="#community">Community</a>`; const x = cxOf(c); if (!x) { cxLoad(c); return `<p class="muted dots">Opening</p>`; }
   if (!x.can) return `<p class="empty">Only this center’s admins can change its page.</p><a class="btn sec" href="#community">Back</a>`;
-  if (!EVS.cform || EVS.cform.k !== cKey(c)) EVS.cform = { k: cKey(c), p: JSON.parse(JSON.stringify({ live: "", socials: {}, imam: {}, msg: {}, ...(x.page || {}) })) }; const p = EVS.cform.p; p.imam = p.imam || {}; p.msg = p.msg || {}; p.socials = p.socials || {};
+  if (!EVS.cform || EVS.cform.k !== cKey(c)) { EVS.cform = { k: cKey(c), p: JSON.parse(JSON.stringify({ live: "", socials: {}, imam: {}, msg: {}, ...(x.page || {}) })) };
+    /* Dec 27 2026: "The profile has all the listing on social media, but the edit listing fields is empty. We need to match that." The form
+       opens with what the page already shows: the directory's and the sheet's links, leader, other names and pages, under the admins' own. */
+    const m0 = typeof cMeta === "function" ? cMeta(c) : null, p0 = EVS.cform.p; if (m0) { p0.socials = { ...(m0.so || {}), ...(p0.socials || {}) }; if (!p0.socials.website && c.website) p0.socials.website = c.website; if (!p0.leader) p0.leader = m0.leader || ""; if (!(p0.aliases || []).length) p0.aliases = (m0.aka || []).slice(); if (!p0.live) p0.live = m0.live || ""; if (!p0.vol) p0.vol = m0.vol || ""; if (!p0.evurl) p0.evurl = m0.evurl || ""; if (!p0.phone && c.phone) p0.phone = c.phone; if (!p0.email && c.email) p0.email = c.email; } }
+  const p = EVS.cform.p; p.imam = p.imam || {}; p.msg = p.msg || {}; p.socials = p.socials || {};
   const inp = (idn, lab, val, ph) => `<div class="fcol" style="gap:4px"><label class="fl" for="${idn}">${lab}</label><input id="${idn}" class="fi" value="${esc(val || "")}" placeholder="${esc(ph || "")}" autocomplete="off"></div>`;
   return `<form class="fcol" id="cx-form" style="gap:14px" onsubmit="return false"><section class="card fcol" style="gap:12px"><p class="kick">The page of ${esc(c.name)}</p><p class="muted small" style="margin:0">What you write here is shown to every member who opens this ${esc(cWord())}.</p>
-    ${inp("cxf-live", "Live stream (a YouTube or Facebook link)", p.live, "https://youtube.com/@yourmosque/live")}
+    ${typeof cxFormExtra === "function" ? cxFormExtra(c, p) : ""}
     <div class="fcol" style="gap:4px"><label class="fl" for="cxf-trad">Tradition (members can filter the directory by it; leave it unstated if you prefer)</label><select id="cxf-trad" class="fi">${[["", "Not stated"], ["sunni", "Sunni"], ["shia", "Shia"], ["other", "Other"]].map(([k, l]) => `<option value="${k}"${(p.tradition || "") === k ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     ${inp("cxf-leader", "Imam or leader (a name members can search by)", p.leader, "Imam’s name")}
     ${inp("cxf-aka", "Other names and keywords people search for (separate them with commas)", (p.aliases || []).join(", "), "MAC, MCWS")}
@@ -10046,15 +10076,16 @@ function viewCenterEdit() {
     ${inp("cxf-vol", "Where to volunteer or get involved", p.vol, "https://yourcenter.org/volunteer")}
     <div class="fcol" style="gap:6px"><span class="fl">Logo <span class="muted small" style="display:block;font-weight:400">Upload only material you own or are authorized to share.</span></span><div class="row" style="align-items:center;gap:10px">${p.logo ? `<span class="clogo">${pubImg(p.logo, "", "tthi")}</span><button type="button" class="mini" data-act="cxf-logo-x">Remove</button>` : ""}<button type="button" class="mini" data-act="cxf-logo">${svg("image", 14)} ${p.logo ? "Choose another logo" : "Add the logo"}</button><input type="file" id="cxf-logofile" accept="image/*" hidden></div></div>
     ${c.id && typeof brandOf === "function" ? `<div class="fcol" style="gap:6px"><span class="fl">Banner and colors</span><button type="button" class="mini" id="cxf-brand" data-act="brand-edit" data-key="c:${esc(c.id)}" data-label="${esc(c.name)}" style="align-self:flex-start">${svg("image", 14)} Banner, colors and suggested pictures</button></div>` : ""}</section>
-  <section class="card fcol" style="gap:10px"><p class="kick">Social media and links</p>${EV_SOCIAL.map(([k, l]) => inp("cxf-so-" + k, l, p.socials[k], k === "whatsapp" ? "A WhatsApp channel or group link" : "https://")).join("")}</section>
+  <section class="card fcol" style="gap:10px"><p class="kick">Social media and links</p>${inp("cxf-live", "Live stream (a YouTube or Facebook link)", p.live, "https://youtube.com/@yourmosque/live")}${EV_SOCIAL.map(([k, l]) => inp("cxf-so-" + k, l, p.socials[k], k === "whatsapp" ? "A WhatsApp channel or group link" : "https://")).join("")}</section>
   <section class="card fcol" style="gap:10px"><p class="kick">Message from the Imam or the board</p><p class="muted small" style="margin:0">A welcome, news, plans, help needed. Two paragraphs at most. Leave it empty and nothing is shown.</p>
     ${inp("cxf-im-title", "Heading", p.imam.title, "Welcome")}<div class="fcol" style="gap:4px"><label class="fl" for="cxf-im-body">Message</label><textarea id="cxf-im-body" class="fi" rows="5">${esc(p.imam.body || "")}</textarea></div>${inp("cxf-im-by", "From", p.imam.by, "Imam’s name, or the board")}${inp("cxf-im-link", "A link (optional)", p.imam.link, "https://")}
     <div class="row" style="align-items:center;gap:10px">${p.imam.img ? `<span class="tth epth">${pubImg(p.imam.img, "", "tthi")}</span><button type="button" class="mini" data-act="cxf-img-x">Remove</button>` : ""}<button type="button" class="mini" data-act="cxf-img">${svg("image", 14)} ${p.imam.img ? "Choose another picture" : "Add a picture"}</button><input type="file" id="cxf-file" accept="image/*" hidden></div></section>
   <section class="card fcol" style="gap:10px"><p class="kick">Message from the ${esc(cWord())}, with a link</p>${inp("cxf-ms-title", "Heading", p.msg.title, "Ramadan schedule")}<div class="fcol" style="gap:4px"><label class="fl" for="cxf-ms-body">Message</label><textarea id="cxf-ms-body" class="fi" rows="3">${esc(p.msg.body || "")}</textarea></div>${inp("cxf-ms-link", "The link", p.msg.link, "https://")}${inp("cxf-ms-label", "What the button says", p.msg.label, "See the schedule")}</section>
+  ${typeof cxFormCards === "function" ? cxFormCards(c, p) : ""}
   <section class="card fcol" style="gap:10px">${EVS.msg ? `<p class="small" role="alert" style="color:#8a2b1f;margin:0">${esc(EVS.msg)}</p>` : ""}<div class="row" style="gap:8px"><a class="btn sec sp" href="#community" data-act="cx-back">Cancel</a><button class="btn sp" type="button" data-act="cxf-save">Save the page</button></div></section></form>`;
 }
 function cxFormRead() { const F = EVS.cform; if (!F || !$("#cx-form")) return; const p = F.p, v = idn => (document.getElementById(idn) || {}).value || ""; p.live = v("cxf-live"); p.tradition = v("cxf-trad"); p.leader = v("cxf-leader"); p.aliases = v("cxf-aka").split(/[;,\n]/).map(s => s.trim()).filter(Boolean); p.evurl = v("cxf-evurl"); p.vol = v("cxf-vol"); for (const [k] of EV_SOCIAL) p.socials[k] = v("cxf-so-" + k);
-  p.imam = { ...p.imam, title: v("cxf-im-title"), body: v("cxf-im-body"), by: v("cxf-im-by"), link: v("cxf-im-link") }; p.msg = { ...p.msg, title: v("cxf-ms-title"), body: v("cxf-ms-body"), link: v("cxf-ms-link"), label: v("cxf-ms-label") }; }
+  p.imam = { ...p.imam, title: v("cxf-im-title"), body: v("cxf-im-body"), by: v("cxf-im-by"), link: v("cxf-im-link") }; p.msg = { ...p.msg, title: v("cxf-ms-title"), body: v("cxf-ms-body"), link: v("cxf-ms-link"), label: v("cxf-ms-label") }; if (typeof cxFormExtraRead === "function") cxFormExtraRead(p); }
 var cxBackHash = c => (c && c.id && !cIsMine(c) ? "#center-" + c.id : "#community");
 /* ---------- a group or club ---------- */
 async function grpLoad(id, force) { const P = window.APP_PLATFORM; if (!P || !P.api) { EVS.grp[id] = { gone: 1 }; return; } const st = EVS.grp[id]; if (st && (st.busy || (!force && Date.now() - st.at < 60000))) return; EVS.grp[id] = { ...(st || {}), busy: 1 };
@@ -10195,6 +10226,10 @@ var HIJ_M = ["", "Muharram", "Safar", "Rabiʿ al-Awwal", "Rabiʿ al-Thani", "Jum
 /* three everyday practices, the Entrusted team's draft: the Qur'an only */
 var PRX_STD = [
   { id: "std-salah", name: "The five daily prayers", cat: "prayer", tr: "shared_quran", std: 1, desc: "Dawn, midday, afternoon, sunset and night: five times a day to stand before God, wherever the day has taken you.", aim: "To return to God through the day, so that no part of it is lived far from Him.", what: "Pray each prayer in its time. If one is missed, return at the next. There is no arrival, only return.", freq: { k: "daily" }, q: "2:238; 11:114; 17:78", src: "The Qur’an: “Guard the prayers” (2:238); the two ends of the day and the first hours of the night (11:114); from the sun’s decline to the dark of night, and the dawn (17:78).", links: [["#prayer", "Today’s prayer times"], ["#learn-why", "Why we pray"], ["#reminders", "A notification when each prayer begins"]] },
+  /* Dec 27 2026. Ramsey: "I want people see the Friday Prayer in Congregation listed as a highlight… Make the listing just under the 5 daily
+     prayers and have it marked as general shared, sunni and shia practice… have a chat to pull up the closest Mosque's prayer times and
+     location." The Qur'an names the day and the call (62:9–10). How its obligation is understood differs between schools, and the entry says so. */
+  { id: "std-jumuah", name: "Friday Congregational Prayer · Jumuʿah", cat: "prayer", tr: "muslim_shared", grp: "General Muslim · kept by Sunni and Shia communities", std: 1, when: "Each Friday · around midday", desc: "Once a week the community gathers at midday on Friday: a sermon, then the prayer together, in place of the midday prayer.", aim: "To leave the week’s trade for an hour, remember God with others, and be reminded together of what the week is for.", what: "Go to a mosque on Friday for the sermon and the prayer. Arrive before the sermon begins and listen to it. Sunni and Shia communities both hold it; how its obligation is understood differs between schools, so follow your own.", freq: { k: "days", days: [5] }, q: "62:9-10", src: "The Qur’an: “O you who believe, when the call is made to the prayer on the day of congregation, hasten to the remembrance of God and leave off trade” (62:9); “and when the prayer is ended, disperse in the land and seek of God’s bounty” (62:10).", links: [["#friday-near", "Friday prayer near me: times, places and a map"], ["#community", "My primary center"], ["#centers", "Find a mosque"]] },
   { id: "std-quran", name: "A portion of the Qur’an each day", cat: "quran", tr: "shared_quran", std: 1, desc: "A page, a passage, a few verses: read or listened to with attention, every day.", aim: "To let God’s words, more than the day’s noise, shape what the heart returns to.", what: "Read or listen to what is easy for you, and stay with one verse.", freq: { k: "daily" }, q: "73:4; 73:20", src: "The Qur’an: “recite the Qur’an with measured recitation” (73:4); “so recite what is easy of it” (73:20).", links: [["#quran-read", "Continue reading"], ["#quran", "The study guide"]] },
   { id: "std-tasbih", name: "Remembrance after the prayer", cat: "dhikr", tr: "muslim_shared", std: 1, desc: "Glory be to God, praise be to God, God is greater: said on the fingers or on beads when the prayer ends.", aim: "To carry the prayer’s presence a little further into the hour that follows.", what: "After a prayer, say the three phrases, thirty-three, thirty-three and thirty-four times. Each one is a prayer bead.", freq: { k: "daily" }, q: "33:41-42", src: "The Qur’an: “remember God with much remembrance, and glorify Him morning and evening” (33:41–42). The counted form is told in the book’s Chapter 26.", links: [["#tasbih", "Open the prayer bead counter"]] }];
 var RULE_CAT = { pray: "dua", prayer: "prayer", fast_optional: "fast", fast_ramadan: "fast", fast_discouraged: "fast", no_fast: "fast", read: "quran", reading_plan: "quran", study: "study", learn: "study", reflect: "study", visit: "visit", practice: "other" };
@@ -10224,7 +10259,7 @@ var prxFreqText = f => (!f || f.k === "none" ? "" : f.k === "daily" ? "Every day
 var practiceLink = r => `<a class="chip" href="#practice-${esc(r.id)}">${svg("leaf", 13)} Open the practice</a>`;
 function prxRow(p) { const on = prxIntended(p.id), nx = p.rule ? prxNextText(p) : "";
   return `<a class="chrow prxrow" href="#practice-${esc(p.id)}" data-prx="${esc(p.id)}" style="text-decoration:none;align-items:flex-start"><span class="occd" aria-hidden="true">${svg(p.cat === "prayer" ? "heart" : p.cat === "quran" ? "quran" : p.cat === "dhikr" ? "beads" : p.cat === "study" ? "book" : "leaf", 20)}</span><span class="sp" style="min-width:0"><span class="cht" style="white-space:normal">${esc(p.name)}</span>
-    <span class="chm" style="white-space:normal">${esc([prxCat(p.cat), typeof srcTag === "function" ? srcTag({ tr: p.tr, acc: p.acc }) : "", p.mine ? "Mine" : p.pubd ? "From a member" : ""].filter(Boolean).join(" · "))}</span><span class="chm" style="white-space:normal">${esc([nx ? "Next: " + nx : p.when || prxFreqText(p.freq), on ? "✓ I intend this" : ""].filter(Boolean).join(" · "))}</span></span>${svg("chev", 18)}</a>`; }
+    <span class="chm" style="white-space:normal">${esc([prxCat(p.cat), p.mine ? "" : p.grp || (typeof srcGroupName === "function" ? srcGroupName(p) : ""), typeof srcTag === "function" ? srcTag({ acc: p.acc }) : "", p.mine ? "Mine" : p.pubd ? "From a member" : ""].filter(Boolean).join(" · "))}</span><span class="chm" style="white-space:normal">${esc([nx ? "Next: " + nx : p.when || prxFreqText(p.freq), on ? "✓ I intend this" : ""].filter(Boolean).join(" · "))}</span></span>${svg("chev", 18)}</a>`; }
 function viewPractices() {
   if (!CAL) calLoad(); if (!PRX.pub) prxLoad(); const h = fold(PRX.q || "").trim(), f = { src: PRX.src, ask: 0 };
   const all = prxAll().filter(p => prxShown(p, h && typeof srcAsked === "function" && srcAsked({ title: p.name, alias: [] }, PRX.q) ? { ...f, ask: 1 } : f)), cats = PRX_CATS, myC = typeof myCenter === "function" ? myCenter() : null, fol = (typeof dvAny === "function" && dvAny()) || PRX.from === 2; /* every category shows, with or without entries */
@@ -10254,7 +10289,7 @@ function viewPractice(id) {
   const on = prxIntended(id), pr = p.pr && typeof prayItems === "function" ? prayItems().find(y => y.key === p.pr) : null, nx = p.rule ? prxNext(p) : null, occs = p.rule && CAL ? CAL.events.filter(e => e.rules.includes(p.rule.id) && occShown(e, { src: srcGroup(p.tr) })) : p.occ && CAL && occGet(p.occ) ? [occGet(p.occ)] : [];
   const talk = p.talk && typeof lecById === "function" ? lecById(p.talk) : null, noRemind = p.rule && (p.fast || p.pol === "never");
   const part = (h, t, idn) => (t ? `<section class="card fcol" id="${idn}"><p class="kick">${h}</p>${String(t).split(/\n\n+/).map(x => `<p>${esc(x)}</p>`).join("")}</section>` : "");
-  return `<div class="studyp fcol" style="gap:14px"><article class="card fcol" id="prx-head" style="gap:10px"><p class="kick">${esc([prxCat(p.cat), OCC_TR[p.tr] || "", p.mine ? "My own practice" : p.pubd ? "Added by a member · reviewed by the Entrusted team" : p.std ? "From the Entrusted team" : ""].filter(Boolean).join(" · "))}</p>
+  return `<div class="studyp fcol" style="gap:14px"><article class="card fcol" id="prx-head" style="gap:10px"><p class="kick">${esc([prxCat(p.cat), p.mine ? "" : p.grp || (typeof srcGroupName === "function" ? srcGroupName(p) : "") || OCC_TR[p.tr] || "", p.mine ? "My own practice" : p.pubd ? "Added by a member · reviewed by the Entrusted team" : p.std ? "From the Entrusted team" : ""].filter(Boolean).join(" · "))}</p>
     <h2 style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(p.name)}</h2>
     ${p.when || prxFreqText(p.freq) ? `<p class="muted">${esc(p.when || prxFreqText(p.freq))}${p.freq && p.freq.time ? " · " + esc(p.freq.time) : ""}</p>` : ""}
     ${nx ? `<p class="small" id="prx-next"><b style="color:var(--ink)">Next:</b> ${esc(prxNextText(p))} <span class="muted">· ${esc(calHijri(nx.day))} · ${esc((CAL.auth[calAuth()] || {}).short || "")}</span></p>` : ""}
@@ -10360,7 +10395,7 @@ var CF_KINDS = [["", "Every kind"], ["mosque", "Mosques and prayer spaces", ["Mo
 var cfKindOk = c => { const k = CF_KINDS.find(x => x[0] === (CF.kind || "")); return !k || !k[2] || k[2].includes(c.kind); };
 /* Plain icons of our own beside each name. The companies' own logos are theirs: put an official file at public/social/<key>.svg and the build uses it. */
 var SOC_FILES = [];
-var SOC = [["whatsapp", "WhatsApp", "chat"], ["facebook", "Facebook", "people"], ["instagram", "Instagram", "image"], ["youtube", "YouTube", "tv"], ["x", "X", "edit"], ["tiktok", "TikTok", "pulse"], ["telegram", "Telegram", "mail"], ["linkedin", "LinkedIn", "link"], ["discord", "Discord", "mic"]];
+var SOC = [["substack", "Substack", "scroll"], ["whatsapp", "WhatsApp", "chat"], ["facebook", "Facebook", "people"], ["instagram", "Instagram", "image"], ["youtube", "YouTube", "tv"], ["x", "X", "edit"], ["tiktok", "TikTok", "pulse"], ["telegram", "Telegram", "mail"], ["linkedin", "LinkedIn", "link"], ["discord", "Discord", "mic"]];
 var socIcon = (k, ic) => (SOC_FILES.includes(k) ? `<img src="social/${k}.svg" alt="" width="14" height="14" style="display:block">` : svg(ic, 13));
 
 /* ---------- what the centers say of themselves ---------- */
@@ -10404,8 +10439,8 @@ function cfSync() {
   const P = window.APP_PLATFORM; if (!P || !P.api || !S.profile) return; const m = typeof myCenter === "function" ? myCenter() : null, p = cfPrim();
   const list = cfList().filter(f => !(m && m.id === f.id)).map(f => ({ center: { id: f.id, name: f.name, address: f.address || "" }, primary: false, notify: !!f.notify, named: !!f.named, email_ok: !!f.email && !!f.named }));
   if (m && m.id) list.push({ center: { id: m.id, name: m.name, address: m.address || "" }, primary: true, notify: !!p.notify, named: !!p.named, email_ok: !!p.email && !!p.named });
-  const sig = JSON.stringify(list); if (CF.sig === sig) return; CF.sig = sig;
-  P.api("PUT", "/api/community/follows", { list }).catch(() => { CF.sig = ""; });
+  const sig = JSON.stringify(list); if (CF.sig === sig) return CF.syncing || null; CF.sig = sig;
+  return (CF.syncing = P.api("PUT", "/api/community/follows", { list }).catch(() => { CF.sig = ""; }));
 }
 function cfButton(c, mine) {
   if (!c || !c.id) return ""; const f = cfGet(c.id);
@@ -10971,7 +11006,7 @@ var NTF = { list: null, at: 0, busy: 0, f: "", unread: 0, n: 30 };
 var NTF_TYPES = [["talk", "Talks and prayers", "lecture", "New talks and prayers from those you follow"], ["center", "Centers", "people", "New events and activities at centers you follow"],
   ["event", "My events", "days", "Events you said Going or Maybe to, and changes to them"], ["practice", "Practices", "leaf", "Practices you intend, on the days they come"],
   ["occasion", "Special occasions and holidays", "days", "Occasions in the next days, under your calendar"], ["message", "Questions and answers", "chat", "Answers to your questions, and questions for a center or profile you manage"],
-  ["coach", "Coaching", "spark", "Where you left off"], ["review", "Requests", "flag", "Decisions on what you asked to publish or manage"], ["app", "Entrusted", "info", "Notes from the Entrusted team"]];
+  ["coach", "Coaching", "spark", "Where you left off"], ["review", "Requests", "flag", "Decisions on what you asked to publish or manage"], ["people", "People", "people", "What those you follow shared, requests to follow you, and replies to what you shared"], ["app", "Entrusted", "info", "Notes from the Entrusted team"]];
 var ntfType = k => NTF_TYPES.find(t => t[0] === k) || NTF_TYPES[NTF_TYPES.length - 1];
 function ntfState() { const s = (S.profile && S.profile.ntf) || {}; return { read: { ...(s.read || {}) }, del: { ...(s.del || {}) }, unread: { ...(s.unread || {}) }, off: { ...(s.off || {}) } }; }
 function ntfSave(st) {
@@ -11525,19 +11560,36 @@ function pagesFor(tab) {
     if (Object.keys(HRT.cmps).length) out.push({ id: "l-page-character", href: "#faith-character", t: "How Faith Forms Our Character", tile: "Faith and character", icon: "book", src: "gc", badge: "Page", dur: Object.keys(HRT.cmps).length + " studies", meta: "A study by choice · Islamic and Christian teaching", sum: "Purifying the self in Islam and sanctification in Christian teaching, side by side: following Muhammad, becoming like Christ, and what each asks of an ordinary day." }); }
   return out;
 }
-function pageCards(tab, q, f, grid) {
+/* Dec 27 2026, afternoon. Ramsey: "I don't like the horizontal scrolling of the pages. Let's just bring the pages the same way you present
+   the rest of the site… Just have it come through just like the rest of the talk entries… make sure that we can move it up and down the
+   same way you can in an admin." A page is now one entry among the talks: a card with its drawn picture in the pictures view, a row with
+   a small picture in the list. As listed, the pages lead until an admin moves one (Top, Up, Down, Bottom, Hide and Spotlight work on a
+   page as on a talk: its place is kept under its own id, PG-…). In the other orders (Newest, Popular, Shortest) they follow the talks,
+   since a page has no date, count or length to sort by. Kind → Pages lists only them; any other filter leaves them out, as before. */
+var pageId = p => "PG-" + (p.series ? "figures-" + p.series : p.id.replace(/^l-page-/, ""));
+function pageItems(tab, q, f) {
   if (tab === "faith") { if (typeof FIG !== "undefined" && !FIG && typeof figLoad === "function") figLoad(); if (!HRT) heartLoad(); }
-  if (f && ((f.kind && f.kind !== "page") || f.pub || f.virtue || f.disease || f.who || f.fig || f.center)) return ""; /* a filter asks for talks of one sort */
-  const s = f && typeof f.src === "string" ? f.src : typeof dvSrc === "function" ? dvSrc() : "", sn = srcNorm(s), h = typeof lecWords === "function" ? lecWords(q) : [];
-  const ps = pagesFor(tab).filter(p => (!sn || p.src.split("").some(c => sn.includes(c))) && (!h.length || h.every(w => fold("pages lives of faith lesson series " + p.t + " " + p.tile + " " + p.meta + " " + p.sum).includes(w)))); if (!ps.length) return "";
-  const all = f && f.kind === "page", attr = p => `href="${p.href}"${p.series ? ` data-act="fig-series" data-k="${p.series}"` : ""}`, tile = p => `<span class="ttile series">${svg(p.icon, 26, 1.6)}<span>${esc(p.tile)}</span></span><span class="tbadge">${svg("scroll", 11, 2.2)} ${esc(p.badge)}</span><span class="tdur">${esc(p.dur)}</span>`;
-  const card = p => `<div class="tser" id="${p.id}"${p.series ? ` data-series="${p.series}"` : ""} data-page="1"><a class="tth" ${attr(p)} aria-label="Open ${esc(p.t)}">${tile(p)}</a><div class="fcol" style="gap:0"><a class="ttitle" ${attr(p)}>${esc(p.t)}</a><p class="tmeta">${esc(p.meta)}</p><p class="tsum">${esc(p.sum)}</p></div></div>`;
-  const mini = p => `<div class="tmini" id="${p.id}"${p.series ? ` data-series="${p.series}"` : ""} data-page="1" style="border-top:0"><a class="tth" ${attr(p)} aria-label="Open ${esc(p.t)}">${tile(p)}</a><a class="sp tmt" ${attr(p)} style="min-width:0;display:block;text-decoration:none"><span class="ttitle" style="font-size:15px">${esc(p.t)}</span><span class="tmeta" style="display:block">${esc(p.meta)}</span></a></div>`;
-  if (all || h.length) return ps.map(grid ? card : mini).join("");
-  const more = `<button class="mini" id="l-pages-all" data-act="tf-kind" data-k="page">See all ${ps.length} pages</button>`;
-  return grid ? `<section class="tshelf" id="l-pages" aria-label="Pages"><div class="row" style="align-items:center"><p class="kick sp" style="margin:0">${svg("scroll", 13)} Pages · ${ps.length}</p>${more}</div><div class="tshelfrow">${ps.map(card).join("")}</div></section>`
-    : `<section class="fcol" id="l-pages" aria-label="Pages" style="gap:0"><div class="row" style="align-items:center"><p class="kick sp" style="margin:0">${svg("scroll", 13)} Pages · ${ps.length}</p>${ps.length > 4 ? more : ""}</div>${ps.slice(0, 4).map(mini).join("")}</section>`;
+  if (f && ((f.kind && f.kind !== "page") || f.pub || f.virtue || f.disease || f.who || f.fig || f.center)) return []; /* a filter asks for talks of one sort */
+  const s = f && typeof f.src === "string" ? f.src : typeof dvSrc === "function" ? dvSrc() : "", sn = srcNorm(s), h = typeof lecWords === "function" ? lecWords(q) : [], adm = typeof prIsAdmin === "function" && prIsAdmin();
+  return pagesFor(tab).map((p, i) => { const pid = pageId(p), m = (typeof prMeta === "function" && prMeta(pid)) || {}; return { ...p, page: 1, pid, mod: tab, ord: m.ord || i + 1, off: !!m.hide, spot: !!m.spot }; })
+    .filter(p => (!p.off || adm) && (!sn || p.src.split("").some(c => sn.includes(c))) && (!h.length || h.every(w => fold("pages lives of faith lesson series " + p.t + " " + p.tile + " " + p.meta + " " + p.sum).includes(w))));
 }
+var pageById = pid => pageItems("faith", "", null).find(p => p.pid === pid) || null;
+/* talks (already in their order) and pages as one list */
+function pageMerge(talks, pages, mode) {
+  if (!pages.length) return talks; if (mode && mode !== "rec") return talks.concat(pages);
+  if (mode === "rec") return pages.concat(talks);
+  const key = x => [x.spot ? 0 : 1, x.ord || 9e9]; return talks.map((x, i) => [x, i]).concat(pages.map((x, i) => [x, -1 - (pages.length - i)])).sort((a, b) => { const ka = key(a[0]), kb = key(b[0]); return ka[0] - kb[0] || ka[1] - kb[1] || a[1] - b[1]; }).map(x => x[0]);
+}
+function pageEntry(p, grid) {
+  const attr = `href="${p.href}"${p.series ? ` data-act="fig-series" data-k="${p.series}"` : ""}`, tile = `<span class="ttile series">${svg(p.icon, 26, 1.6)}<span>${esc(p.tile)}</span></span><span class="tbadge">${svg("scroll", 11, 2.2)} ${esc(p.badge)}</span><span class="tdur">${esc(p.dur)}</span>`;
+  const mk = typeof fMarksAll === "function" ? fMarksAll().find(x => x.r === p.href.slice(1)) : null;
+  /* a page is a div, not an article, so that "the talks" of a list still means the recordings and readings (the suites count articles) */
+  if (grid) return `<div role="article" class="tcard tpage${p.off ? " admoff" : ""}" id="${p.id}" data-lec="${p.pid}" data-page="1"${p.series ? ` data-series="${p.series}"` : ""} data-type="page"><a class="tth" ${attr} aria-label="Open ${esc(p.t)}">${tile}</a><div class="fcol" style="gap:0"><a class="ttitle" ${attr}>${esc(p.t)}</a><p class="tmeta">${esc(p.meta)}</p><p class="tsum">${esc(p.sum)}</p>
+      <div class="tact"><button class="mini${mk ? " on" : ""}" data-act="tf-mark" data-r="${esc(p.href.slice(1))}" aria-pressed="${!!mk}" aria-label="${mk ? "Saved for later. Tap to remove" : "Save " + esc(p.t) + " for later"}">${svg("bookmark", 14, 2)} ${mk ? "Saved" : "Save"}</button><button class="mini" data-act="share" data-r="${esc(p.href.slice(1))}" aria-label="Share ${esc(p.t)}">${svg("share", 14, 2)} Share</button></div>${typeof admBar === "function" ? admBar(p.pid, "talk", p) : ""}</div></div>`;
+  return `<div role="article" class="card lec lecpg tsm${p.off ? " admoff" : ""}" id="${p.id}" data-lec="${p.pid}" data-page="1"${p.series ? ` data-series="${p.series}"` : ""}><a class="lecrow" ${attr} aria-label="Open ${esc(p.t)}"><span class="tth epth">${tile}</span><span class="sp" style="min-width:0"><span style="display:block;font-weight:600;color:var(--ink)">${esc(p.t)}</span><span class="muted small">${esc(p.meta)}</span></span>${svg("chev", 18)}</a></div>`;
+}
+function pageCards(tab, q, f, grid) { return pageItems(tab, q, f).map(p => pageEntry(p, grid)).join(""); } /* kept for callers that list the pages alone */
 var pageCount = (tab, f) => { const sn = srcNorm(f && typeof f.src === "string" ? f.src : typeof dvSrc === "function" ? dvSrc() : ""); return pagesFor(tab).filter(p => !sn || p.src.split("").some(c => sn.includes(c))).length; };
 
 /* ---- Search: chambers and stories by name ---- */
@@ -11558,7 +11610,7 @@ markFor = function (r) {
   if ((m = /^figures-([a-z]+)$/.exec(r))) { const g = typeof figGroup === "function" ? figGroup(m[1]) : null; return g && { r, kind: "lectures", label: `Lives of Faith · ${g.t}` }; }
   return _markForH(r);
 };
-SHAREABLE = new RegExp(SHAREABLE.source.replace("^figure-[A-Z]\\d+$", "^figure-[A-Z]{1,2}\\d+$") + "|^chamber-CH[1-4]$|^story-HS-[A-Z]{1,2}\\d\\d-\\d\\d$|^heart-yusuf$|^faith-character$|^figures(-[a-z]+)?$");
+SHAREABLE = new RegExp(SHAREABLE.source.replace("^figure-[A-Z]\\d+$", "^figure-[A-Z]{1,2}\\d+$") + "|^chamber-CH[1-4]$|^story-HS-[A-Z]{1,2}\\d\\d-\\d\\d$|^heart-yusuf$|^faith-character$|^figures(-[a-z]+)?$|^join-[\\w.:-]{3,60}$|^u-[a-z0-9_]{3,24}$|^post-p[a-f0-9]{16}$");
 var _shareForH = shareFor;
 shareFor = function (r) {
   const from = "\n\nFrom the Entrusted Companion App.";
@@ -11582,6 +11634,531 @@ ctxFor = function (r) {
 };
 document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-act=h-order]"); if (!b) return; ev.preventDefault(); HRS.order = b.dataset.k === "q" ? "q" : "ch"; render(); });
 function wireHeart(r) { if (/^(chamber-|story-|heart-yusuf|faith-character|figure-)/.test(r) && typeof dFillVerses === "function") dFillVerses(); }
+
+/* ---------- A center's page, grown (Dec 27 2026, afternoon) ----------
+   Ramsey: "Congregational Prayer Times need to be more visible and managed related to each Center… Build a congregational prayer table that
+   is presented Mobile friendly… Allow a Center to say when group prayer is held and what days and where… Daily and Friday prayer will be
+   handled in a separate process and displayed to the Center, not in the events section." "Allow a center to manage hours of operation."
+   "Create a scrape AI summary of the center to crawl the web and populate all the fields… an easy button to establish their profile."
+   "Allow a Center to recommend viewing modes for their congregation that they invite… embedded in the QR code link." "Create an invite
+   flyer in HTML format with branding and QR code." "Friday Congregation Prayer… have a chat to pull up the closest Mosque's prayer times
+   and location. Include in that a map… the Primary center times available on top."
+   What a center states here is its own word, shown as it wrote it. A time is text: nothing is computed from it, and no reminder is sent
+   because of it. What the app read from a center's website is shown to its admin to accept or not; nothing is saved by itself. */
+var CG = { form: null, fill: null, inv: null, times: {}, tAt: 0, flyer: null };
+var CG_P5 = [["fajr", "Fajr"], ["dhuhr", "Dhuhr"], ["asr", "Asr"], ["maghrib", "Maghrib"], ["isha", "Isha"]], CG_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+var cgPage = c => { const x = typeof cxOf === "function" ? cxOf(c) : null; return (x && x.page) || {}; };
+/* a center's name as its admins wrote it, over the directory's */
+var cgName = c => (c && cgPage(c).name) || (c && c.id && typeof CF !== "undefined" && CF.meta && CF.meta["kb:" + c.id] && CF.meta["kb:" + c.id].name) || (c && c.name) || "";
+/* a time as the center wrote it; a plain 24-hour "13:45" follows the member's clock */
+function cgTime(t) { const m = /^(\d{1,2}):(\d\d)$/.exec(String(t || "").trim()); if (!m || +m[1] > 23) return String(t || ""); const d = new Date(2000, 0, 1, +m[1], +m[2]); return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...(typeof clk === "function" ? clk() : {}) }); }
+function congTable(g, o) {
+  if (!g) return ""; o = o || {}; const halls = g.halls && g.halls.length > 1 ? g.halls : null, rows = CG_P5.filter(([k]) => g.daily && g.daily[k] && g.daily[k].some(Boolean)), ju = g.jumuah || [];
+  return `${rows.length ? `<div class="cgt" role="table" aria-label="Daily congregational prayer"${halls ? ` style="--cols:${halls.length}"` : ""}>${halls ? `<div class="cgr cgh" role="row"><span role="columnheader"></span>${halls.map(h => `<span role="columnheader">${esc(h)}</span>`).join("")}</div>` : ""}${rows.map(([k, l]) => `<div class="cgr" role="row"><span role="rowheader">${l}</span>${(halls ? g.daily[k].slice(0, halls.length) : [g.daily[k][0]]).map(t => `<b role="cell">${esc(cgTime(t)) || "·"}</b>`).join("")}</div>`).join("")}</div>` : ""}
+    ${ju.length ? `<div class="cgj" id="cg-jumuah"><p class="fl" style="margin:0 0 6px">Friday prayer · Jumuʿah</p>${ju.map((j, i) => `<div class="cgjr"><span class="cgn">${i + 1}</span><span class="sp"><b>${esc(cgTime(j.at) || cgTime(j.iq))}</b>${j.at && j.iq ? ` <span class="muted">· prayer ${esc(cgTime(j.iq))}</span>` : ""}${j.hall ? `<span class="muted small" style="display:block">${esc(j.hall)}${j.note ? " · " + esc(j.note) : ""}</span>` : j.note ? `<span class="muted small" style="display:block">${esc(j.note)}</span>` : ""}</span></div>`).join("")}</div>` : ""}
+    ${g.note ? `<p class="small" style="margin:8px 0 0">${esc(g.note)}</p>` : ""}${o.bare ? "" : `<p class="muted small" style="margin:8px 0 0">When the congregation prays, as the center states it${g.at ? ", updated " + esc(g.at) : ""}. Times change through the year: check with the center before you go.</p>`}`;
+}
+function congCard(c) {
+  const p = cgPage(c), x = typeof cxOf === "function" ? cxOf(c) : null; if (!p.cong && !p.hours && !(x && x.can)) return "";
+  return `<section class="soft fcol" id="cg-card" style="gap:10px">${p.cong ? `<p class="kick" style="color:var(--ol800)">Congregational prayer</p>${congTable(p.cong)}` : x && x.can ? `<p class="kick" style="color:var(--ol800)">Congregational prayer</p><p class="small" style="margin:0">No prayer times are listed yet. Add when the congregation prays, in each hall, and the Friday prayer.</p>` : ""}
+    ${p.hours ? `<details id="cg-hours"${p.cong ? "" : " open"}><summary class="fl" style="cursor:pointer">Hours</summary><div class="cgt" style="margin-top:6px">${CG_DAYS.map((d, i) => (p.hours.days[i] ? `<div class="cgr"><span>${d}</span><b>${esc(p.hours.days[i])}</b></div>` : "")).join("")}</div>${p.hours.note ? `<p class="small" style="margin:6px 0 0">${esc(p.hours.note)}</p>` : ""}</details>` : ""}
+    ${x && x.can ? `<a class="mini" id="cg-edit" href="#center-times" data-act="cg-edit" style="align-self:flex-start;text-decoration:none;display:inline-flex;align-items:center;gap:6px">${svg("edit", 13)} ${p.cong || p.hours ? "Edit prayer times and hours" : "Add prayer times and hours"}</a>` : ""}</section>`;
+}
+/* ---- the form: prayer times by hall, the Friday prayers, the hours ---- */
+function cgFormStart(c) { const p = cgPage(c), g = p.cong || {}, halls = (g.halls || []).slice(0, 4); const n = Math.max(1, halls.length); CG.form = { k: cKey(c), halls: halls.length ? halls : [""], daily: Object.fromEntries(CG_P5.map(([k]) => [k, ((g.daily || {})[k] || []).concat(Array(n).fill("")).slice(0, n)])), jumuah: (g.jumuah || []).map(j => ({ ...j })).concat((g.jumuah || []).length ? [] : [{ hall: "", at: "", iq: "", note: "" }]), note: g.note || "", hours: ((p.hours || {}).days || []).concat(Array(7).fill("")).slice(0, 7), hnote: (p.hours || {}).note || "", msg: "" }; }
+function cgFormKeep() { const F = CG.form; if (!F || !$("#cg-form")) return; const v = id => (document.getElementById(id) || {}).value || "";
+  F.halls = F.halls.map((_, i) => v("cgf-h" + i)); for (const [k] of CG_P5) F.daily[k] = F.halls.map((_, i) => v(`cgf-${k}-${i}`)); F.jumuah = F.jumuah.map((_, i) => ({ hall: v("cgf-jh" + i), at: v("cgf-ja" + i), iq: v("cgf-ji" + i), note: v("cgf-jn" + i) })); F.note = v("cgf-note"); F.hours = F.hours.map((_, i) => v("cgf-d" + i)); F.hnote = v("cgf-hnote"); }
+function viewCenterTimes() {
+  const c = (typeof EVS !== "undefined" && EVS.editC) || (typeof myCenter === "function" ? myCenter() : null); if (!c) return `<p class="empty">Choose a center first.</p><a class="btn sec" href="#community">Community</a>`; const x = cxOf(c); if (!x) { cxLoad(c); return `<p class="muted dots">Opening</p>`; }
+  if (!x.can) return `<p class="empty">Only this center’s admins can change its prayer times.</p><a class="btn sec" href="#community">Back</a>`; if (!CG.form || CG.form.k !== cKey(c)) cgFormStart(c); const F = CG.form, n = F.halls.length;
+  const inp = (id, val, ph, lab) => `<input id="${id}" class="fi" value="${esc(val || "")}" placeholder="${esc(ph || "")}" aria-label="${esc(lab || ph || "")}" autocomplete="off">`;
+  return `<form class="fcol" id="cg-form" style="gap:14px" onsubmit="return false"><section class="card fcol" style="gap:10px"><p class="kick">Congregational prayer at ${esc(cgName(c))}</p><p class="muted small" style="margin:0">When the congregation prays together (the iqāmah or jamāʿah time), written the way you say it: “6:55 AM”, “13:45”, or “10 minutes after sunset”. Leave a box empty and it is not shown. Daily and Friday prayer are listed here, not among the events.</p>
+    <p class="fl" style="margin:0">Prayer halls or buildings</p>${F.halls.map((h, i) => `<div class="row" style="gap:8px">${inp("cgf-h" + i, h, n > 1 ? "Hall " + (i + 1) : "One hall: leave empty", "Name of hall " + (i + 1))}${n > 1 ? `<button type="button" class="mini" data-act="cg-hall-x" data-i="${i}" aria-label="Remove this hall">${svg("x", 12, 2.2)}</button>` : ""}</div>`).join("")}${n < 4 ? `<button type="button" class="mini" data-act="cg-hall" style="align-self:flex-start">${svg("plus", 13, 2.2)} Add another hall</button>` : ""}
+    <div class="cgform" style="--cols:${n}">${n > 1 ? `<div class="cgfr"><span></span>${F.halls.map((h, i) => `<span class="muted small">${esc(h || "Hall " + (i + 1))}</span>`).join("")}</div>` : ""}${CG_P5.map(([k, l]) => `<div class="cgfr"><label class="fl">${l}</label>${F.halls.map((_, i) => inp(`cgf-${k}-${i}`, F.daily[k][i], "", l + (n > 1 ? ", hall " + (i + 1) : ""))).join("")}</div>`).join("")}</div></section>
+  <section class="card fcol" style="gap:10px"><p class="kick">Friday prayer · Jumuʿah</p>${F.jumuah.map((j, i) => `<div class="soft fcol" style="gap:6px"><div class="row" style="gap:8px;align-items:center"><b class="sp" style="color:var(--ink)">Friday prayer ${i + 1}</b><button type="button" class="mini" data-act="cg-ju-x" data-i="${i}" aria-label="Remove this Friday prayer">${svg("x", 12, 2.2)}</button></div><div class="row" style="gap:8px">${inp("cgf-ja" + i, j.at, "Sermon begins · 12:30 PM", "When the sermon begins")}${inp("cgf-ji" + i, j.iq, "Prayer · 1:00 PM", "When the prayer is held")}</div>${inp("cgf-jh" + i, j.hall, "Where: main hall, MAC…", "Where")}${inp("cgf-jn" + i, j.note, "A note: the language of the sermon, parking…", "A note")}</div>`).join("")}${F.jumuah.length < 8 ? `<button type="button" class="mini" data-act="cg-ju" style="align-self:flex-start">${svg("plus", 13, 2.2)} Add a Friday prayer</button>` : ""}
+    <div class="fcol" style="gap:4px"><label class="fl" for="cgf-note">A note under the times <span class="fopt">optional</span></label>${inp("cgf-note", F.note, "Fajr moves with the season; see our site for today’s times.", "A note under the times")}</div></section>
+  <section class="card fcol" style="gap:8px"><p class="kick">Hours</p><p class="muted small" style="margin:0">When the office or the building is open, if that is useful to say. One short line a day.</p>${CG_DAYS.map((d, i) => `<div class="row" style="gap:8px;align-items:center"><label class="fl" for="cgf-d${i}" style="width:92px;flex:none;margin:0">${d}</label>${inp("cgf-d" + i, F.hours[i], i < 5 ? "9 AM to 5 PM" : "Closed", d)}</div>`).join("")}${inp("cgf-hnote", F.hnote, "A note: by appointment, open for every prayer…", "A note on the hours")}</section>
+  <section class="card fcol" style="gap:10px">${F.msg ? `<p class="small" role="alert" style="color:#8a2b1f;margin:0">${esc(F.msg)}</p>` : ""}<div class="row" style="gap:8px"><a class="btn sec sp" href="${cxBackHash(c)}">Cancel</a><button class="btn sp" type="button" data-act="cg-save">Save the times</button></div></section></form>`;
+}
+/* ---- "Fill this page from our website": what was found, to accept or not ---- */
+var CG_FILL = [["about", "About"], ["leader", "Imam or leader"], ["aliases", "Other names"], ["phone", "Phone"], ["email", "Email"], ["live", "Live stream"], ["evurl", "Events page"], ["vol", "Volunteer page"], ["cong", "Congregational prayer"], ["hours", "Hours"]];
+function cgFillBox(c) {
+  const st = CG.fill, site = (c && (c.website || (typeof centerById === "function" && c.id && (centerById(c.id) || {}).website))) || "";
+  if (!window.APP_PLATFORM) return "";
+  let body = "";
+  if (st && st.k === cKey(c) && st.busy) body = `<p class="muted dots" style="margin:0">Reading ${esc(cHost(st.url))}</p><p class="muted small" style="margin:0">Up to a minute: the home page, and its About, Contact and prayer pages if it links to them.</p>`;
+  else if (st && st.k === cKey(c) && st.d) { const f = st.d.found || {}, so = Object.keys(f.socials || {}), val = k => (k === "about" ? clip(f.about, 260) : k === "aliases" ? (f.aliases || []).join(", ") : k === "cong" ? [(f.cong.jumuah || []).length ? (f.cong.jumuah || []).length + " Friday prayer" + ((f.cong.jumuah || []).length === 1 ? "" : "s") : "", Object.keys(f.cong.daily || {}).length ? Object.keys(f.cong.daily).length + " daily times" : ""].filter(Boolean).join(", ") : k === "hours" ? f.hours.days.filter(Boolean).length + " days" : f[k]);
+    const rows = CG_FILL.filter(([k]) => f[k] && (k !== "aliases" || f.aliases.length));
+    body = `<p class="small" style="margin:0">Read from <b>${esc(cHost(st.d.read.url))}</b>${st.d.read.pages ? ` and ${st.d.read.pages} more of its pages` : ""}. Tick what is right; it is put into the form below, and nothing is saved until you press Save.</p>${st.d.note ? `<p class="small" role="status" style="margin:0">${esc(st.d.note)}</p>` : ""}
+      <div class="fcol" id="cg-found" style="gap:6px">${rows.map(([k, l]) => `<label class="row small cgfi" style="gap:8px;align-items:flex-start"><input type="checkbox" data-fill="${k}" checked><span><b style="color:var(--ink)">${l}.</b> ${esc(String(val(k) || ""))}</span></label>`).join("")}${so.map(k => `<label class="row small cgfi" style="gap:8px;align-items:flex-start"><input type="checkbox" data-fill="so:${k}" checked><span style="overflow-wrap:anywhere"><b style="color:var(--ink)">${esc((EV_SOCIAL.find(x => x[0] === k) || [k, k])[1])}.</b> ${esc(f.socials[k])}</span></label>`).join("")}${f.logoUrl ? `<div class="row small" style="gap:8px;align-items:center"><img src="${esc(f.logoUrl)}" alt="" referrerpolicy="no-referrer" style="width:44px;height:44px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line)"><span>A picture your site names as its own. If it is your logo, save it and add it under Logo below: the app shows only a logo you upload.</span></div>` : ""}</div>
+      ${rows.length || so.length ? `<button type="button" class="btn" data-act="cg-fill-use">${svg("check", 16, 2.2)} Put these into the form</button>` : `<p class="muted small" style="margin:0">Nothing to fill in was found on that page.</p>`}`; }
+  else body = `<p class="small" style="margin:0">Enter your website and the app reads it once: your social links, a phone and an email, who leads the center, your prayer times and hours, and a short About in plain words. You see everything before it is used.</p>${st && st.k === cKey(c) && st.msg ? `<p class="small" role="alert" style="color:#8a2b1f;margin:0">${esc(st.msg)}</p>` : ""}
+      <div class="row" style="gap:8px"><input id="cg-fill-url" class="fi sp" value="${esc((st && st.k === cKey(c) && st.url) || site)}" placeholder="https://yourcenter.org" aria-label="Your website" autocomplete="off" autocapitalize="none"><button type="button" class="btn" data-act="cg-fill" style="width:auto;flex:none;padding:0 16px">${svg("search", 16)} Read it</button></div>`;
+  return `<section class="soft fcol" id="cg-fill" style="gap:8px"><p class="kick" style="color:var(--ol800)">Fill this page from our website</p>${body}</section>`;
+}
+/* more fields of the page's own form (the form itself is viewCenterEdit, views_events.js) */
+function cxFormExtra(c, p) {
+  const inp = (idn, lab, val, ph) => `<div class="fcol" style="gap:4px"><label class="fl" for="${idn}">${lab}</label><input id="${idn}" class="fi" value="${esc(val || "")}" placeholder="${esc(ph || "")}" autocomplete="off"></div>`;
+  return `${cgFillBox(c)}${inp("cxf-name", "The center’s name, as it should read", p.name || c.name, c.name)}
+    <div class="fcol" style="gap:4px"><label class="fl" for="cxf-about">About the center <span class="fopt">four short paragraphs at most</span></label><textarea id="cxf-about" class="fi" rows="4">${esc(p.about || "")}</textarea></div>
+    <div class="row" style="gap:8px">${inp("cxf-phone", "Phone", p.phone, "")}${inp("cxf-email", "Email", p.email, "")}</div>`;
+}
+function cxFormExtraRead(p) { const v = idn => { const el = document.getElementById(idn); return el ? el.value : null; }; for (const k of ["name", "about", "phone", "email"]) { const x = v("cxf-" + k); if (x != null) p[k] = x; } const w = v("cxf-wa"); if (w != null) p.wa = { senders: w.split(/[;,\n]/).map(s => s.trim()).filter(Boolean) }; const iv = cgInviteRead(); if (iv) p.invite = iv; }
+/* ---- what a center recommends to those it invites, and its WhatsApp numbers: two more cards of the same form ---- */
+function cgInviteRead() { if (!$("#cg-inv")) return null; const src = [...document.querySelectorAll("#cg-inv-src [data-k]")].filter(b => b.getAttribute("aria-pressed") === "true").map(b => b.dataset.k).join(""), fa = (document.querySelector("#cg-inv-faith [aria-pressed=true]") || {}).dataset, own = $("#cg-inv-own"), note = $("#cg-inv-note");
+  const k = fa ? fa.k : ""; return { src: src.length === 6 ? "" : src, faith: k ? "muslim" : "", branch: k === "sunni" || k === "shia" ? k : "", own: !!(own && own.checked), note: note ? note.value : "" }; }
+function cxFormCards(c, p) {
+  const iv = p.invite || {}, src = typeof srcNorm === "function" ? srcNorm(iv.src || "") : "", on = k => !src || src.includes(k), fk = iv.branch || (iv.faith === "muslim" ? "muslim" : "");
+  return `<section class="card fcol" id="cg-inv" style="gap:10px"><p class="kick">For the people we invite</p><p class="muted small" style="margin:0">When someone joins Entrusted through this center’s invitation, QR code or flyer, these are suggested to them in the welcome, already chosen. They can change every one there, and later on their Profile.</p>
+    <span class="fl">Sources their lists open with</span><div class="chips" id="cg-inv-src" role="group">${(typeof SRC_CHIPS !== "undefined" ? SRC_CHIPS : []).map(([k, l]) => `<button type="button" class="chip${on(k) ? " gold" : " out"}" data-act="cg-inv-src" data-k="${k}" aria-pressed="${on(k)}">${l}</button>`).join("")}</div>
+    <span class="fl">How the Companion answers on practice and teaching</span><div class="chips" id="cg-inv-faith" role="radiogroup">${[["", "No suggestion"], ["muslim", "Muslim · no school named"], ["sunni", "Sunni"], ["shia", "Shia"]].map(([k, l]) => `<button type="button" class="chip${fk === k ? " gold" : ""}" data-act="cg-inv-faith" data-k="${k}" aria-pressed="${fk === k}">${l}</button>`).join("")}</div>
+    <label class="row small" style="gap:8px;align-items:center"><input type="checkbox" id="cg-inv-own"${iv.own ? " checked" : ""}> Suggest “My tradition only” for answers on practice and rulings</label>
+    <div class="fcol" style="gap:4px"><label class="fl" for="cg-inv-note">A line of welcome <span class="fopt">optional</span></label><input id="cg-inv-note" class="fi" maxlength="300" value="${esc(iv.note || "")}" placeholder="Welcome. Our Friday prayer and classes are all here." autocomplete="off"></div>
+    ${c.id ? `<div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#center-invite" data-act="cg-invite" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">${svg("mail", 13)} The invitation, its QR code and the flyer</a></div>` : ""}</section>
+  <section class="card fcol" id="cg-wa" style="gap:8px"><p class="kick">Announcements from WhatsApp</p><p class="muted small" style="margin:0">The WhatsApp numbers your announcements may be forwarded from, with the country code, separated by commas. Only this center’s admins see them. Forwarding to Entrusted’s number is not switched on yet; these are kept ready for it.</p><input id="cxf-wa" class="fi" value="${esc(((p.wa || {}).senders || []).join(", "))}" placeholder="+1 734 555 1212" autocomplete="off" aria-label="WhatsApp numbers announcements may be forwarded from"></section>`;
+}
+/* ---- the invitation: a link that carries only the center's ID, its QR code, and a flyer to paste into an email ---- */
+var cgInviteLink = c => shareLink("join-" + c.id);
+async function cgQrData(url) { const ok = typeof cfQrLib === "function" ? await cfQrLib() : false; if (!ok) return ""; try { const q = window.qrcode(0, "M"); q.addData(url); q.make(); const n = q.getModuleCount(), m = 4, cell = 8, k = 2, cv = document.createElement("canvas"); cv.width = cv.height = (n + m * 2) * cell * k; const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = "#1f2a1c"; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + m) * cell * k, (y + m) * cell * k, cell * k, cell * k); return cv.toDataURL("image/png"); } catch (e) { return ""; } }
+function cgFlyerHtml(c, o) {
+  const p = cgPage(c), name = cgName(c), e = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])), b = typeof brandOf === "function" && c.id ? brandOf("c:" + c.id) : {}, col = /^#[0-9a-f]{6}$/i.test(b.c1 || "") ? b.c1 : "#5d6b3a", ju = (p.cong && p.cong.jumuah) || [];
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1e8;font-family:Georgia,'Times New Roman',serif;color:#2b3324"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e3dfd2">
+<tr><td style="background:${col};padding:22px 28px;color:#ffffff"><div style="font:600 12px/1.4 Arial,Helvetica,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85">An invitation</div><div style="font-size:26px;line-height:1.25;margin-top:6px">${e(name)}</div></td></tr>
+<tr><td style="padding:26px 28px 8px"><p style="font-size:19px;line-height:1.5;margin:0 0 14px">Join us on <b>Entrusted</b>, a God-centered companion for daily life.</p>
+<p style="font:400 15px/1.6 Arial,Helvetica,sans-serif;margin:0 0 14px;color:#4a5340">${e(o.note || `Follow ${name} there for our prayer times, classes, events and the talks, prayers and practices we recommend. It is private by default: your reflections are yours.`)}</p>
+${ju.length ? `<p style="font:400 14px/1.6 Arial,Helvetica,sans-serif;margin:0 0 14px;color:#4a5340"><b>Friday prayer:</b> ${ju.map(j => e([cgTime(j.at) || cgTime(j.iq), j.hall].filter(Boolean).join(" · "))).join(" &nbsp;|&nbsp; ")}</p>` : ""}</td></tr>
+<tr><td align="center" style="padding:6px 28px 6px">${o.qr ? `<img src="${o.qr}" width="200" height="200" alt="QR code: ${e(o.url)}" style="display:block;border:0;width:200px;height:200px">` : ""}<p style="font:400 13px/1.5 Arial,Helvetica,sans-serif;color:#6b7360;margin:8px 0 0">Scan with your phone’s camera, or tap the button.</p></td></tr>
+<tr><td align="center" style="padding:14px 28px 26px"><a href="${e(o.url)}" style="display:inline-block;background:${col};color:#ffffff;text-decoration:none;font:600 16px/1 Arial,Helvetica,sans-serif;padding:15px 26px;border-radius:999px">Join ${e(name)} on Entrusted</a><p style="font:400 12px/1.5 Arial,Helvetica,sans-serif;color:#8a917e;margin:14px 0 0;word-break:break-all">${e(o.url)}</p></td></tr>
+<tr><td style="background:#f8f6ee;padding:14px 28px;font:400 12px/1.5 Arial,Helvetica,sans-serif;color:#8a917e">Sent by ${e(name)}. Entrusted is a reflection and study companion; it is free to join, and what you write there is private.</td></tr></table></td></tr></table>`;
+}
+function viewCenterInvite() {
+  const c = (typeof EVS !== "undefined" && EVS.editC) || (typeof myCenter === "function" ? myCenter() : null); if (!c || !c.id) return `<p class="empty">Choose a center first.</p><a class="btn sec" href="#community">Community</a>`; const x = cxOf(c); if (!x) { cxLoad(c); return `<p class="muted dots">Opening</p>`; }
+  if (!x.can) return `<p class="empty">Only this center’s admins can make its invitation.</p><a class="btn sec" href="${cxBackHash(c)}">Back</a>`;
+  const url = cgInviteLink(c), iv = cgPage(c).invite || null, st = CG.flyer && CG.flyer.k === c.id ? CG.flyer : null; if (!st) { CG.flyer = { k: c.id, qr: "", busy: 1 }; cgQrData(url).then(q => { CG.flyer = { k: c.id, qr: q, busy: 0 }; if (route() === "center-invite") render(); }); }
+  const html = st && !st.busy ? cgFlyerHtml(c, { url, qr: st.qr, note: iv && iv.note }) : "";
+  return `<div class="fcol" style="gap:14px"><section class="card fcol" style="gap:10px"><p class="kick">Invite your congregation</p><h2 class="serif" style="font-size:22px;font-weight:500;line-height:1.25;color:var(--ink)">${esc(cgName(c))}</h2>
+    <p class="muted small" style="margin:0">Someone who opens this link signs in and begins the welcome with ${esc(cgName(c))} as their primary center${iv && (iv.src || iv.faith) ? ", and with the sources and the Companion’s way of answering you suggested" : ""}. They can change every one of those. Someone who already uses Entrusted is offered to follow the center.</p>
+    <p class="small" id="ci-link" style="margin:0;word-break:break-all;color:var(--ink)">${esc(url)}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sp" data-act="cg-copy" data-u="${esc(url)}">${svg("copy", 16)} Copy the link</button>${st && st.qr ? `<a class="btn sec sp" id="ci-qr" href="${st.qr}" download="${esc(cgName(c).replace(/[^\w ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40) || "center")}-invite-qr.png">${svg("image", 16)} Save the QR code</a>` : ""}</div>
+    <p class="muted small" style="margin:0">${iv && (iv.src || iv.faith) ? `Suggested to those invited: ${esc([iv.src ? (typeof srcWords === "function" ? srcWords(iv.src) : iv.src) : "every source", iv.branch ? CF_TR[iv.branch] + " answers" : iv.faith ? "Muslim" : "", iv.own ? "my tradition only" : ""].filter(Boolean).join(" · "))}.` : "No sources or way of answering are suggested yet."} <a class="vref" href="#center-edit" data-act="cx-edit">Change what is suggested</a></p></section>
+  <section class="card fcol" id="ci-flyer" style="gap:10px"><p class="kick">The flyer</p><p class="muted small" style="margin:0">Made for an email or a newsletter: copy it and paste it into your message, or copy its HTML for a mailing tool. The QR code is inside it.</p>
+    ${html ? `<div id="ci-preview" style="border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#f4f1e8">${html}</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sp" data-act="cg-flyer-copy">${svg("copy", 16)} Copy the flyer</button><button class="btn sec sp" data-act="cg-flyer-html">${svg("file", 16)} Copy its HTML</button></div><button class="btn sec" data-act="cg-flyer-dl">${svg("file", 16)} Save it as a file</button><p id="ci-msg" class="note" role="status"></p>` : `<p class="muted dots">Drawing the QR code</p>`}</section></div>`;
+}
+/* ---- arriving by an invitation: #join-<center ID> ---- */
+var CG_JOIN = "entrusted-invite";
+function cgJoinKeep(id) { try { localStorage.setItem(CG_JOIN, JSON.stringify({ id, at: Date.now() })); } catch (e) {} }
+function cgJoinGet() { try { const j = JSON.parse(localStorage.getItem(CG_JOIN) || "null"); return j && Date.now() - j.at < 14 * 864e5 ? j.id : ""; } catch (e) { return ""; } }
+function cgJoinClear() { try { localStorage.removeItem(CG_JOIN); } catch (e) {} }
+(function () { const m = /^#join-([\w.:-]{3,60})$/.exec(location.hash || ""); if (m) cgJoinKeep(m[1]); })();
+async function cgInviteFetch(id) { const P = window.APP_PLATFORM; if (!P || !P.api) return null; try { return await P.api("GET", "/api/community/invite?id=" + encodeURIComponent(id)); } catch (e) { return null; } }
+/* in the welcome: the inviting center and what it suggests are already chosen, and each step still asks */
+async function cgWelcomeApply() {
+  const id = cgJoinGet(); if (!id || CG.inv) return; CG.inv = { id, busy: 1 }; if (typeof loadCenters === "function" && !CENTERS) { try { await loadCenters(); } catch (e) {} }
+  const c = typeof centerById === "function" ? centerById(id) : null, d = await cgInviteFetch(id), iv = (d && d.invite) || null; CG.inv = { id, c, d, iv };
+  if (!c) return; const patch = {}; if (!(S.profile.center && S.profile.center.name)) patch.center = centerPlace(c);
+  if (iv && iv.src && !(S.profile.dview && S.profile.dview.sv === 2)) patch.dview = { ...(S.profile.dview || {}), src: iv.src, sv: 2 };
+  if (Object.keys(patch).length) await Store.putProfile(patch);
+  if (S.pd && iv && iv.faith && !S.pd.faith) { S.pd.faith = iv.faith; if (typeof faithDefaults === "function") Object.assign(S.pd, faithDefaults(iv.faith)); if (iv.branch) S.pd.branch = iv.branch; if (iv.own) S.pd.own = true; }
+  if ($("#onb") && typeof renderWelcome === "function") renderWelcome();
+}
+if (typeof onboard === "function") { var _onboardC = onboard; onboard = function () { const had = !!$("#onb"); _onboardC(); if (!had && $("#onb")) cgWelcomeApply(); }; }
+if (typeof welcomeLetter === "function") { var _welcomeLetterC = welcomeLetter; welcomeLetter = function () { const h = _welcomeLetterC(), v = CG.inv; return v && v.c ? `<div class="soft fcol" id="w-invite" style="gap:4px;margin-bottom:12px"><p class="kick" style="color:var(--ol800)">You were invited by</p><b style="color:var(--ink);font-size:18px">${esc((v.d && v.d.name) || v.c.name)}</b>${v.iv && v.iv.note ? `<p class="small" style="margin:0">${esc(v.iv.note)}</p>` : ""}<p class="muted small" style="margin:0">It is set as your primary center, with what it suggests for its congregation. Every step that follows asks you, and you can change any of it.</p></div>` + h : h; }; }
+function viewJoin(id) {
+  if (typeof CENTERS !== "undefined" && !CENTERS) { if (typeof loadCenters === "function") loadCenters().then(() => { if (route() === "join-" + id) render(); }); return `<p class="muted dots">Opening the invitation</p>`; }
+  const c = centerById(id); if (!c) return `<p class="empty">This invitation’s center isn’t in the directory anymore.</p><a class="btn sec" href="#centers">Find a center</a>`;
+  const pl = centerPlace(c), mine = cIsMine(pl), st = CG.inv && CG.inv.id === id ? CG.inv : null; if (!st) { CG.inv = { id, busy: 1 }; cgInviteFetch(id).then(d => { CG.inv = { id, c, d, iv: (d && d.invite) || null }; if (route() === "join-" + id) render(); }); }
+  const iv = st && st.iv, name = (st && st.d && st.d.name) || c.name;
+  return `<section class="card fcol" id="join" style="gap:12px"><p class="kick">An invitation</p><div class="row" style="gap:12px;align-items:center">${typeof cLogo === "function" ? cLogo(pl) : ""}<h2 class="serif sp" style="font-size:24px;line-height:1.2;font-weight:500;color:var(--ink)">${esc(name)}</h2></div>
+    ${iv && iv.note ? `<p style="margin:0">${esc(iv.note)}</p>` : `<p class="muted" style="margin:0">${esc(name)} invites you to follow it on Entrusted: its prayer times, classes and events, and what it recommends.</p>`}
+    ${mine ? `<p class="soft small" style="margin:0">${svg("check", 16, 2.2)} It is already your primary center.</p>` : `<button class="btn" data-act="center-mine" data-id="${esc(c.id)}">${svg("people", 16)} Make it my primary center</button>`}${typeof cfButton === "function" && !mine ? cfButton(pl, false) : ""}
+    ${iv && iv.src ? `<div class="soft fcol" id="join-view" style="gap:6px"><p class="small" style="margin:0"><b style="color:var(--ink)">It suggests this view for its congregation:</b> ${esc(typeof srcWords === "function" ? srcWords(iv.src) : iv.src)}${iv.branch ? ", with " + esc(CF_TR[iv.branch]) + " answers on practice" : ""}.</p><button class="mini" data-act="cg-join-view" data-id="${esc(id)}" style="align-self:flex-start">Use this view</button><span class="muted small">You can change it any time on your Profile.</span></div>` : ""}
+    <a class="btn sec" href="#center-${esc(c.id)}">Open its page</a></section>`;
+}
+/* ---- Friday prayer near me: a chat with no model, from the directory and what centers state ---- */
+function fridayPrompt() { const near = typeof cNear === "function" ? cNear() : ""; return `Where and when is Friday prayer${near ? " near " + near : " near me"}?`; }
+async function saveFriday(text) {
+  const near = typeof cNear === "function" ? cNear() : "";
+  const en = { id: uid(), created: Date.now(), text: text || fridayPrompt(), prompt: null, ctx: null, status: "ready", kind: "question", mode: "friday", auto: true, themes: [], thread: [], title: `Friday prayer${near ? " near " + ((S.profile.loc || {}).name || near) : " near me"}`.slice(0, 80) };
+  S.draft = ""; S.draftPrompt = ""; S.draftKind = ""; S.wctx = null; await Store.putEntry(en); location.hash = "#entry-" + en.id; fridayChat(en, null);
+}
+var cgIsMosque = c => /mosque|masjid|islamic|muslim/i.test([c.kind, c.name].join(" "));
+async function fridayChat(e, text) {
+  if (S.busy[e.id]) return; e.thread = e.thread || []; if (text) e.thread.push({ role: "user", content: text, t: Date.now() });
+  S.busy[e.id] = "chat"; S.streaming = { id: e.id, text: "" }; await Store.putEntry(e);
+  try {
+    if (!CENTERS && typeof loadCenters === "function") await loadCenters();
+    const mine = typeof myCenter === "function" ? myCenter() : null, here = typeof cHere === "function" ? cHere() : null;
+    /* a follow-up names a place ("in Dearborn", "48187"): the directory is searched for it; otherwise the nearest to the member */
+    let near = text && typeof centersFind === "function" ? centersFind(text.replace(/\b(friday|prayer|jumu\S*|near|in|at|the|mosques?|masjids?|where|when|is|what|time|times)\b/gi, " ").trim(), 12).filter(cgIsMosque) : [];
+    const named = near.length > 0; if (!named) near = here ? (CENTERS || []).filter(c => c.lat != null && cgIsMosque(c)).map(c => ({ c, km: cKm(here, c) })).sort((a, b) => a.km - b.km).slice(0, 8).map(x => x.c) : [];
+    const ids = [...new Set([mine && mine.id].concat(near.map(c => c.id)).filter(Boolean))].slice(0, 12); let times = {};
+    const P = window.APP_PLATFORM; if (P && P.api && ids.length) { try { times = (await P.api("GET", "/api/community/times?ids=" + encodeURIComponent(ids.join(",")))).centers || {}; } catch (er) {} }
+    const have = ids.filter(id => times[id] && times[id].cong && (times[id].cong.jumuah || []).length).length;
+    e.thread.push({ role: "assistant", t: Date.now(), fri: { mine: mine && mine.id ? mine.id : "", near: near.map(c => c.id).filter(id => !(mine && id === mine.id)).slice(0, 7), times, named },
+      content: !ids.length ? "I don’t have your location or a primary center yet, so I can’t tell which mosques are near you. Add your location on your Profile, or type a city or a zip code here." : `Here ${mine && mine.id ? "is your primary center first, then " : "are "}the mosques ${named ? "that match" : "nearest to you"}. ${have ? `Friday prayer times are shown where a center has listed them (${have} of ${ids.length}).` : "None of these centers has listed its Friday prayer times in Entrusted yet."} Times change through the year, so check with the mosque before you go.` });
+  } catch (err) { e.thread.push({ role: "assistant", content: "The directory couldn’t be opened just now.", t: Date.now(), failed: true }); }
+  delete S.busy[e.id]; S.streaming = null; e.reflected = true; await Store.putEntry(e);
+}
+function fridayCards(e, m) {
+  if (m.failed || !m.fri) return ""; if (!CENTERS) { if (typeof loadCenters === "function") loadCenters().then(() => { if (route() === "entry-" + e.id) render(); }); return ""; } const f = m.fri, mine = f.mine ? centerById(f.mine) : null, near = (f.near || []).map(centerById).filter(Boolean), last = (e.thread || []).filter(x => x.fri).pop() === m;
+  const one = (c, top) => { const pl = centerPlace(c), t = f.times[c.id], g = t && t.cong, info = top && S.profile.center && S.profile.center.info && S.profile.center.info.place, far = typeof cFar === "function" ? cFar(c) : "";
+    return `<div class="${top ? "soft" : "card"} fcol fric" data-cid="${esc(c.id)}" style="gap:8px"><div class="row" style="gap:10px;align-items:center">${typeof cLogo === "function" ? cLogo(pl) : ""}<span class="sp" style="min-width:0"><a href="#center-${esc(c.id)}" style="font-weight:600;color:var(--ink);text-decoration:none">${esc((t && t.name) || c.name)}</a><span class="muted small" style="display:block">${esc([top ? "My primary center" : "", far, [c.street, c.city].filter(Boolean).join(", ")].filter(Boolean).join(" · "))}</span></span></div>
+      ${g && ((g.jumuah || []).length || Object.keys(g.daily || {}).length) ? congTable({ ...g, daily: top ? g.daily : {} }, { bare: 1 }) : info && info.friday ? `<p class="small" style="margin:0"><b style="color:var(--ink)">Friday prayer.</b> ${esc(info.friday)} <span class="muted">(from Entrusted’s summary of public sources, not the center’s own listing)</span></p>` : `<p class="muted small" style="margin:0">Its Friday prayer time is not listed in Entrusted yet.</p>`}
+      <div class="chips"><a class="chip" href="${esc(cMapLink([c.name, pl.address].filter(Boolean).join(", ")))}" target="_blank" rel="noopener">${svg("pin", 13)} Directions</a>${c.website ? `<a class="chip" href="${esc(c.website)}" target="_blank" rel="noopener">Website</a>` : ""}<a class="chip" href="#center-${esc(c.id)}">Its page</a></div></div>`; };
+  const loc = S.profile.loc || {}, q = f.named && near[0] ? [near[0].name, near[0].city].filter(Boolean).join(", ") : "mosque near " + ([loc.name, loc.admin1].filter(Boolean).join(", ") || (mine ? [mine.name, mine.city].filter(Boolean).join(", ") : "me")), key = (window.APP_CONFIG || {}).mapsKey;
+  return `<div class="fcol" id="fri-cards" style="gap:10px;margin-top:12px">${mine ? one(mine, true) : ""}
+    ${near.length || mine ? `<div class="lmapbox">${window.APP_PLATFORM && last ? `<iframe class="lmap" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map: ${esc(q)}" src="${key ? `https://www.google.com/maps/embed/v1/search?key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}` : `https://www.google.com/maps?q=${encodeURIComponent(q)}&output=embed`}"></iframe>` : ""}<a class="vref" href="${esc(cMapLink(q))}" target="_blank" rel="noopener">${svg("pin", 14)} Open this map in Google Maps</a></div>` : ""}
+    ${near.length ? `<p class="kick" style="margin:4px 0 0">${f.named ? "Matching" : "Nearest"} mosques</p>${near.map(c => one(c, false)).join("")}` : ""}
+    <div class="chips"><a class="chip" href="#centers">Find another center</a><a class="chip" href="#practice-std-jumuah">About the Friday prayer</a></div></div>`;
+}
+if (typeof localCards === "function") { var _localCardsC = localCards; localCards = function (e, m) { return e.mode === "friday" ? fridayCards(e, m) : _localCardsC(e, m); }; }
+
+/* ---- hooks: the center's page ---- */
+/* the congregational prayer card sits with the live stream, above the buttons; then what the center recommends, with its other blocks */
+if (typeof cxTop === "function") { var _cxTopC = cxTop; cxTop = function (c) { return _cxTopC(c) + (cxOf(c) ? congCard(c) : ""); }; }
+if (typeof cxBody === "function") { var _cxBodyC = cxBody; cxBody = function (c, mine) { const h = _cxBodyC(c, mine), p = cgPage(c), about = p.about ? `<section class="card fcol csec" id="cx-about" style="gap:8px"><p class="kick">About ${esc(cgName(c))}</p>${String(p.about).split(/\n\n+/).map(t => `<p style="margin:0">${esc(t)}</p>`).join("")}${p.phone || p.email ? `<div class="chips">${p.phone ? `<a class="chip" href="tel:${esc(String(p.phone).replace(/[^\d+]/g, ""))}">Call ${esc(p.phone)}</a>` : ""}${p.email ? `<a class="chip" href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : ""}</div>` : ""}</section>` : "";
+    const recs = c.id && typeof socPageRecs === "function" ? socPageRecs("c:" + c.id, cgName(c)) : "", x = cxOf(c), tools = x && x.can && c.id ? `<div class="row" id="cg-tools" style="gap:8px;flex-wrap:wrap;margin-top:-4px"><a class="mini" href="#center-times" data-act="cg-edit" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">${svg("days", 13)} Prayer times and hours</a><a class="mini" href="#center-invite" data-act="cg-invite" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">${svg("mail", 13)} Invite your congregation</a></div>` : "";
+    /* the admins' two new links go inside their box; About leads the blocks; the recommendations follow the groups */
+    let out = h; if (tools) out = out.replace(/(<section class="soft fcol" id="cx-admin"[\s\S]*?)(<\/section>)/, (m0, a, b) => a + tools + b);
+    return about + out + recs; }; }
+function cgExtraPage(r) {
+  if (r === "center-times") return ["Prayer times", "#community", "Chat", viewCenterTimes()];
+  if (r === "center-invite") return ["Invitation", "#community", "Chat", viewCenterInvite()];
+  if (/^join-[\w.:-]{3,60}$/.test(r)) return ["Invitation", "#community", "Chat", viewJoin(r.slice(5))];
+  if (r === "friday-near") { if (!CG.friBusy) { CG.friBusy = 1; setTimeout(() => saveFriday().finally(() => { CG.friBusy = 0; }), 0); } return ["Friday prayer", "#practices", "Prayers", `<p class="muted dots">Finding the mosques near you</p>`]; }
+  return null;
+}
+function wireCong(r) { if (r === "join-" + cgJoinGet() || /^join-/.test(r)) { const m = /^join-(.+)$/.exec(r); if (m) cgJoinKeep(m[1]); } if (!/^center-(times|invite)$/.test(r)) { if (r !== "center-times") CG.form = null; } if (r !== "center-edit" && CG.fill && !CG.fill.busy) CG.fill = null; if (typeof pubFill === "function") pubFill(); }
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act; if (!/^cg-/.test(a)) return; const P = window.APP_PLATFORM;
+  const cur = () => (typeof EVS !== "undefined" && EVS.editC) || (typeof myCenter === "function" ? myCenter() : null);
+  if (a === "cg-edit" || a === "cg-invite") { if (typeof EVS !== "undefined" && !/^center-(edit|times|invite)$/.test(route())) EVS.editC = EVS.pageC || (typeof myCenter === "function" ? myCenter() : null); CG.form = null; CG.flyer = null; }
+  else if (a === "cg-hall") { cgFormKeep(); const F = CG.form; if (F.halls.length === 1 && !F.halls[0]) F.halls[0] = "Main hall"; F.halls.push(""); for (const [k] of CG_P5) F.daily[k].push(""); render(); }
+  else if (a === "cg-hall-x") { cgFormKeep(); const F = CG.form, i = +b.dataset.i; F.halls.splice(i, 1); for (const [k] of CG_P5) F.daily[k].splice(i, 1); render(); }
+  else if (a === "cg-ju") { cgFormKeep(); CG.form.jumuah.push({ hall: "", at: "", iq: "", note: "" }); render(); }
+  else if (a === "cg-ju-x") { cgFormKeep(); CG.form.jumuah.splice(+b.dataset.i, 1); render(); }
+  else if (a === "cg-save" && P) { cgFormKeep(); const F = CG.form, c = cur(), x = cxOf(c); if (!c || !x) return; const halls = F.halls.map(h => h.trim()), multi = halls.filter(Boolean).length > 1;
+    const page = { ...(x.page || {}), cong: { halls: multi ? halls.map((h, i) => h || "Hall " + (i + 1)) : [], daily: Object.fromEntries(CG_P5.map(([k]) => [k, multi ? F.daily[k] : [F.daily[k][0]]])), jumuah: F.jumuah, note: F.note, at: typeof isoDay === "function" ? isoDay(new Date()) : "" }, hours: { days: F.hours, note: F.hnote } };
+    b.disabled = true; try { await P.api("PUT", "/api/community/page", { ...cxRef(c), page }); CG.form = null; await cxLoad(c, true); if (typeof cfMetaLoad === "function") cfMetaLoad(true); toast("The times are saved."); location.hash = cxBackHash(c); } catch (er) { F.msg = (er && er.message) || "That didn’t save. Try again."; b.disabled = false; render(); } }
+  else if (a === "cg-fill" && P) { if (typeof cxFormRead === "function") cxFormRead(); const c = cur(), u = ($("#cg-fill-url") || {}).value || ""; if (!c || !u.trim()) { toast("Enter your website’s address first."); return; } CG.fill = { k: cKey(c), url: u.trim(), busy: 1 }; render();
+    try { const d = await P.api("POST", "/api/community/page/fill", { center: c.id, name: c.name, url: /^https?:/i.test(u.trim()) ? u.trim() : "https://" + u.trim() }); CG.fill = { k: cKey(c), url: u.trim(), d }; } catch (er) { CG.fill = { k: cKey(c), url: u.trim(), msg: (er && er.message) || "That site could not be read just now." }; } if (route() === "center-edit") render(); }
+  else if (a === "cg-fill-use") { if (typeof cxFormRead === "function") cxFormRead(); const st = CG.fill, F = typeof EVS !== "undefined" && EVS.cform; if (!st || !st.d || !F) return; const f = st.d.found || {}, p = F.p; let n = 0;
+    for (const el of document.querySelectorAll("#cg-found [data-fill]")) { if (!el.checked) continue; const k = el.dataset.fill; n++; if (k.startsWith("so:")) { p.socials = p.socials || {}; p.socials[k.slice(3)] = f.socials[k.slice(3)]; } else p[k] = f[k]; }
+    CG.fill = null; toast(n ? `${n} put into the form. Look them over, then press Save the page.` : "Nothing was ticked."); render(); }
+  else if (a === "cg-inv-src") { const on = b.getAttribute("aria-pressed") === "true", box = b.parentElement, left = [...box.querySelectorAll("[aria-pressed=true]")].length; if (on && left <= 1) { toast("Leave at least one source on."); return; } b.setAttribute("aria-pressed", String(!on)); b.className = "chip" + (!on ? " gold" : " out"); }
+  else if (a === "cg-inv-faith") { for (const x of b.parentElement.querySelectorAll("[data-k]")) { const me = x === b; x.setAttribute("aria-pressed", String(me)); x.className = "chip" + (me ? " gold" : ""); } }
+  else if (a === "cg-copy") { const ok = typeof copyText === "function" ? await copyText(b.dataset.u) : false; toast(ok ? "Link copied." : "Couldn’t copy here."); }
+  else if (a === "cg-flyer-copy" || a === "cg-flyer-html" || a === "cg-flyer-dl") { const c = cur(), st = CG.flyer, iv = cgPage(c).invite, html = cgFlyerHtml(c, { url: cgInviteLink(c), qr: st && st.qr, note: iv && iv.note }), msg = $("#ci-msg");
+    if (a === "cg-flyer-dl") { const full = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(cgName(c))} on Entrusted</title></head><body style="margin:0">${html}</body></html>`, u = URL.createObjectURL(new Blob([full], { type: "text/html" })), el = document.createElement("a"); el.href = u; el.download = (cgName(c).replace(/[^\w ]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40) || "center") + "-invitation.html"; document.body.append(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); if (msg) msg.textContent = "Saved as a file you can attach or open."; return; }
+    let ok = false; if (a === "cg-flyer-copy" && navigator.clipboard && window.ClipboardItem) { try { await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([`${cgName(c)} invites you to Entrusted: ${cgInviteLink(c)}`], { type: "text/plain" }) })]); ok = true; } catch (er) { ok = false; } }
+    if (!ok) ok = typeof copyText === "function" ? await copyText(html) : false; if (msg) msg.textContent = !ok ? "Couldn’t copy here. Save it as a file instead." : a === "cg-flyer-copy" && window.ClipboardItem ? "Copied. Paste it into your email: the flyer appears as you see it here." : "The HTML is copied. Paste it into your mailing tool’s HTML box."; }
+  else if (a === "cg-join-view") { const st = CG.inv; if (st && st.iv && st.iv.src) { await Store.putProfile({ dview: { ...(S.profile.dview || {}), src: st.iv.src, sv: 2 } }); if (typeof dvSync === "function") dvSync(); toast("Your lists now open with that view. Change it any time on your Profile."); render(); } }
+});
+
+/* ---------- People: a member's own page, what they share, who follows whom, and what a page recommends (Dec 27 2026) ----------
+   Ramsey: "Let's expand on our architecture of the users in the system… This is evolving into almost a social network site with an AI
+   companion to bring you closer to God… In the profile setting, allow a user to create a user handle like YouTube or Substack… Allow a User
+   to have a profile that is visible to the followers of the user or publicly if they choose… Link to their public profile page similar to
+   how LinkedIn allows it. I want the user experience of Entrusted to feel like it's a private experience that they may or may not want to
+   share… If they do share a reflection or a chat with others, it'll be visible to them in their profile, and they'll be able to see the
+   statistics against it… allowing them to choose whether or not they allow others to chat and engage with it… What's unique about this
+   experience is that the shares can come from quran or book or any reflections they choose in the app."
+   The rules are the server's (social/core.js). On this side:
+     - nothing is shared by itself: a post exists only because its author pressed Share, saw what would be shown, and chose who sees it;
+     - a reflection is shared as a copy made at that moment; a picture is never part of it;
+     - numbers are shown to the author and to a page's managers only, as information and never as a score;
+     - the preview has no server: every part of this says so and shows nothing. */
+var SCL = { me: undefined, pages: [], isAdmin: false, n: {}, at: 0, busy: 0, recs: null, recsAt: 0, feed: null, feedAt: 0, u: {}, post: {}, people: null, stats: null, pg: {}, form: null, q: "", found: null, hmsg: "", stAt: "" };
+var SOC_AUD = [["me", "Only me", "lock"], ["followers", "My followers", "people"], ["public", "Everyone on Entrusted", "search"]];
+var SOC_REP = [["off", "No replies"], ["private", "Replies come to me alone"], ["open", "Replies show under it"]];
+var SOC_LINKS = [["website", "Website"], ["youtube", "YouTube"], ["substack", "Substack"], ["instagram", "Instagram"], ["facebook", "Facebook"], ["x", "X"], ["tiktok", "TikTok"], ["linkedin", "LinkedIn"], ["telegram", "Telegram"]];
+var socApi = () => { const P = window.APP_PLATFORM; return P && P.api ? P : null; };
+var socOn = r => /^(people|my-page|u-|post-|profile$)/.test(r || route());
+var socRe = () => { if (S.loaded) render(); };
+function socLoad(force) {
+  const P = socApi(); if (!P || !S.loaded || SCL.busy) return; if (!force && SCL.at && Date.now() - SCL.at < 60000) return; SCL.busy = 1;
+  P.api("GET", "/api/social/me").then(d => { SCL.me = d.member || null; SCL.pages = d.pages || []; SCL.isAdmin = !!d.isAdmin; SCL.n = { followers: d.followers || 0, requests: d.requests || 0, following: d.following || 0 }; SCL.at = Date.now(); SCL.busy = 0; socStreakPush(); if (socOn() || /^(lecture-|practice-|who-|event-|center-|pl-|community$)/.test(route())) socRe(); })
+    .catch(() => { SCL.busy = 0; SCL.at = Date.now(); if (SCL.me === undefined) SCL.me = null; });
+}
+/* the streak numbers a member chose to show, sent once a day by their own device */
+function socStreakPush() {
+  const P = socApi(), m = SCL.me; if (!P || !m || !m.streaks || typeof stOf !== "function") return; const t = typeof today === "function" ? today() : ""; if (SCL.stAt === t) return; SCL.stAt = t;
+  try { const b = typeof bdStat === "function" ? bdStat() : { cur: 0 }; P.api("PUT", "/api/social/streaks", { q: stOf("quran").cur, s: stOf("learn").cur, r: stOf("app").cur, beads: b.cur || 0, at: t }).catch(() => {}); } catch (e) {}
+}
+/* what those I follow recommend: the references the lists filter by */
+function socRecsLoad(force) {
+  const P = socApi(); if (!P || !S.loaded || SCL.rbusy) return; if (!force && SCL.recs && Date.now() - SCL.recsAt < 120000) return; SCL.rbusy = 1;
+  /* the server must first know which centers I follow, my primary one among them */
+  Promise.resolve(typeof cfSync === "function" ? cfSync() : null).catch(() => {}).then(() => P.api("GET", "/api/social/recs")).then(d => { SCL.recs = d.recs || []; SCL.recsAt = Date.now(); SCL.rbusy = 0; SCL.rset = null; if (typeof tfReset === "function") tfReset(); if (/^(lectures|lecture-|remember|practices|practice-|events|who-)/.test(route())) socRe(); }).catch(() => { SCL.rbusy = 0; SCL.recs = SCL.recs || []; SCL.recsAt = Date.now(); });
+}
+function socRecd(ref) { if (!SCL.recs) { socRecsLoad(); return false; } if (!SCL.rset) SCL.rset = new Set(SCL.recs.map(x => x.ref)); return SCL.rset.has(ref); }
+var socRecBy = ref => (SCL.recs || []).filter(x => x.ref === ref).map(x => x.by).filter((x, i, a) => x && a.indexOf(x) === i);
+/* on a talk's, a prayer's, a practice's or an event's own page: who among those I follow recommends it */
+function socRecLine(ref) { if (!socApi()) return ""; if (!SCL.recs) { socRecsLoad(); return ""; } const by = socRecBy(ref); return by.length ? `<p class="small" id="soc-recby" style="margin:0;color:var(--ol800)">${svg("heart", 13)} Recommended by ${esc(by.slice(0, 3).join(", "))}${by.length > 3 ? " and others" : ""}</p>` : ""; }
+
+/* ---- small pieces ---- */
+var socIni = n => String(n || "").replace(/^@/, "").replace(/[^\p{L}\p{N} ]+/gu, " ").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("").toUpperCase() || "·";
+function socAv(m, big) { const s = big ? 64 : 36; return `<span class="socav${big ? " big" : ""}" style="width:${s}px;height:${s}px" aria-hidden="true">${m && m.pic && typeof pubImg === "function" ? pubImg(m.pic, "", "tthi") : esc(socIni(m && (m.name || m.handle || m.label)))}</span>`; }
+var socWhen = t => { const d = new Date(t), ms = Date.now() - d; return ms < 36e5 ? Math.max(1, Math.round(ms / 6e4)) + " min ago" : ms < 864e5 ? Math.round(ms / 36e5) + " h ago" : d.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) }); };
+var socAudName = a => (SOC_AUD.find(x => x[0] === a) || SOC_AUD[0])[1];
+var socLink = h => shareLink("u-" + h);
+var socKindWord = k => ({ talk: "a talk", prayer: "a prayer", practice: "a practice", event: "an event", who: "a speaker or channel", center: "a center", verse: "a verse", book: "a passage", page: "a page", chat: "a reflection", note: "a note" })[k] || "something";
+var socStats = s => (s ? `<span class="socst" title="Only you see these numbers">${svg("pulse", 13)} ${s.people} ${s.people === 1 ? "person" : "people"} opened it · ${s.likes} ${s.likes === 1 ? "like" : "likes"} · ${s.replies} ${s.replies === 1 ? "reply" : "replies"}</span>` : "");
+/* what a post points to, drawn from what the app already knows of it */
+function socBody(p, full) {
+  const ref = p.ref || "", m = /^lecture-([\w-]+)$/.exec(ref), l = m && typeof lecById === "function" && typeof LEC !== "undefined" && LEC ? lecById(m[1]) : null;
+  if (p.kind === "note") return "";
+  if (p.kind === "chat") { const ms = (p.snap && p.snap.messages) || []; if (!full) { const first = ms.find(x => x.role === "user") || ms[0]; return first ? `<a class="soft socq" href="#post-${esc(p.id)}" style="text-decoration:none;color:inherit;display:block"><p class="kick" style="margin:0 0 4px">${esc(p.title || "A reflection")}</p><p style="margin:0">${esc(clip(first.content, 220))}</p></a>` : ""; }
+    return `<div class="fcol socchat" style="gap:10px"><p class="kick" style="margin:0">${esc(p.title || "A reflection")}</p>${ms.map(x => `<div class="${x.role === "user" ? "socme" : "socans"}">${String(x.content).split(/\n{2,}/).map(t => `<p>${esc(t).replace(/\n/g, "<br>")}</p>`).join("")}</div>`).join("")}<p class="muted small" style="margin:0">A copy made when it was shared. The Companion’s words are an AI’s reflection, not a scholar’s ruling.</p></div>`; }
+  if (p.kind === "verse" && p.snap) return `<a class="soft socq" href="#${esc(ref)}" style="text-decoration:none;color:inherit;display:block">${p.snap.ar ? `<p lang="ar" dir="rtl" class="arn" style="font-size:22px;line-height:1.9;margin:0 0 6px">${esc(p.snap.ar)}</p>` : ""}${p.snap.en ? `<p class="serif" style="font-size:19px;line-height:1.4;margin:0;color:var(--ink)">${esc(p.snap.en)}</p>` : ""}<p class="muted small" style="margin:6px 0 0">${esc(p.title || "")}${p.snap.src ? " · " + esc(p.snap.src) : ""}</p></a>`;
+  if (l && typeof lecSmallRow === "function") return lecSmallRow(l, { lines: [l.by.join(", "), l.when || l.sum || ""] });
+  const icon = { talk: "lecture", prayer: "heart", practice: "leaf", event: "days", who: "people", center: "people", verse: "quran", book: "book", page: "scroll" }[p.kind] || "link";
+  return `<a class="chrow" href="#${esc(ref)}" style="text-decoration:none"><span class="ldi" style="flex:none">${svg(icon, 20)}</span><span class="sp" style="min-width:0"><span class="cht" style="white-space:normal">${esc(p.title || "Open it in Entrusted")}</span>${p.sub ? `<span class="chm" style="white-space:normal">${esc(clip(p.sub, 160))}</span>` : ""}</span>${svg("chev", 18)}</a>`;
+}
+function socCard(p, o) {
+  o = o || {}; const by = p.by || {}, page = by.key, who = page ? `<a class="socby" href="#${page.startsWith("c:") ? "center-" + esc(page.slice(2)) : "who-" + esc(page.slice(2))}">${socAv({ name: by.label })}<span><b>${esc(by.label || "A page")}</b><span class="muted small">recommends ${socKindWord(p.kind)} · ${esc(socWhen(p.at))}</span></span></a>`
+    : `<a class="socby" href="#u-${esc(by.handle || "")}">${socAv(by)}<span><b>${esc(by.name || "A member")}</b><span class="muted small">@${esc(by.handle || "")} · ${esc(socWhen(p.at))}${p.mine ? " · " + esc(socAudName(p.aud)) : ""}</span></span></a>`;
+  return `<article class="card fcol spost${p.hidden ? " admoff" : ""}" data-post="${esc(p.id)}" style="gap:10px">${who}${p.text ? String(p.text).split(/\n\n+/).map(t => `<p style="margin:0">${esc(t)}</p>`).join("") : ""}${socBody(p, o.full)}
+    <div class="row socacts" style="gap:8px;align-items:center;flex-wrap:wrap"><button class="mini${p.liked ? " on" : ""}" data-act="soc-like" data-id="${esc(p.id)}" aria-pressed="${!!p.liked}" aria-label="${p.liked ? "You liked this. Tap to take it back" : "Like this"}">${svg("heart", 14, 2)} ${p.liked ? "Liked" : "Like"}</button>${o.full ? "" : `<a class="mini" href="#post-${esc(p.id)}" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px">${svg("chat", 14)} ${p.replies === "off" ? "Open" : p.replies === "open" ? "Open and reply" : "Open · write to them"}</a>`}${p.stats ? socStats(p.stats) : ""}</div></article>`;
+}
+
+/* ---- sharing: one sheet for everything ("the shares can come from quran or book or any reflections they choose in the app") ---- */
+function socPostOf(r) {
+  const mk = typeof markFor === "function" ? markFor(r) : null, sh = typeof shareFor === "function" ? shareFor(typeof shareKey === "function" ? shareKey(r) : r) : null;
+  if (!mk && !sh) { /* a speaker's, an organization's or a channel's page has no pin and no share message of its own: its name is enough */
+    const w = /^who-/.test(r) && typeof folGet === "function" ? folGet(r.slice(4)) : null; if (w) return { kind: "who", ref: r, title: w.name, sub: w.kind === "channel" ? "A channel" + (w.plat ? " on " + w.plat : "") : w.kind === "org" ? "An organization" : "A speaker" };
+    return null; }
+  /* where it points: the page's own shareable address (a member's own talk travels as lecture-from-<code>) */
+  const hash = sh && sh.url && sh.url.includes("#") ? sh.url.slice(sh.url.indexOf("#") + 1) : r;
+  const kind = /^lecture-/.test(r) ? (typeof lecById === "function" && lecById(r.slice(8)) && lecById(r.slice(8)).mod === "prayer" ? "prayer" : "talk") : /^(pl-|pg-|tasbih|word-)/.test(r) ? "prayer" : /^practice-/.test(r) ? "practice" : /^event-/.test(r) ? "event" : /^who-/.test(r) ? "who" : /^center-/.test(r) ? "center" : /^(verse-|quran-read)/.test(r) ? "verse" : /^(day-|book|listen)/.test(r) ? "book" : "page";
+  return { kind, ref: hash, title: (mk && mk.label) || (sh && (sh.label || sh.title)) || "", sub: sh ? clip(String(sh.text || "").split("\n")[0], 180) : "" };
+}
+function socShareOpen(post, as) {
+  if (!socApi()) { toast("Sharing on Entrusted works in the published app."); return; }
+  SCL.form = { post, as: as || "me", text: "", aud: (SCL.me && SCL.me.vis === "public") ? "followers" : "followers", replies: (SCL.me && SCL.me.replies) || "private", notify: true, whole: false, busy: 0, msg: "" };
+  if (SCL.me === undefined) socLoad(true); socShareDraw();
+}
+function socShareDraw() {
+  const f = SCL.form; if (!f) return; const p = f.post, me = SCL.me, isMe = f.as === "me", pg = SCL.pages.find(x => x.key === f.as), chat = p.kind === "chat";
+  const asRow = SCL.pages.length ? `<div class="fcol" style="gap:6px"><span class="fl">Share as</span><div class="chips" id="soc-as" role="radiogroup"><button class="chip${isMe ? " gold" : ""}" data-act="soc-as" data-k="me" aria-pressed="${isMe}">${svg("people", 13)} Me${me ? " · @" + esc(me.handle) : ""}</button>${chat ? "" : SCL.pages.map(x => `<button class="chip${f.as === x.key ? " gold" : ""}" data-act="soc-as" data-k="${esc(x.key)}" aria-pressed="${f.as === x.key}">${esc(x.label)}</button>`).join("")}</div>${isMe ? "" : `<p class="muted small" style="margin:0">It is shown on ${esc(pg ? pg.label : "the page")}’s page as its recommendation, and to those who follow it under “Recommended by those I follow”. Your own name is not shown.</p>`}</div>` : "";
+  const need = isMe && (!me || me.vis === "private");
+  const ms = chat ? (f.whole ? p.all : p.all.filter(x => x.role === "user")) : [];
+  sheet("soc-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">${isMe ? "Share on my page" : "Recommend"}</h2>${closeX("soc-sheet")}</div>
+    <div class="soft fcol" id="soc-what" style="gap:2px"><b style="color:var(--ink)">${esc(p.title || "A reflection")}</b>${p.sub ? `<span class="muted small">${esc(p.sub)}</span>` : ""}</div>${asRow}
+    ${chat ? `<div class="fcol" style="gap:6px"><span class="fl">What to share</span><div class="chips" role="radiogroup"><button class="chip${f.whole ? "" : " gold"}" data-act="soc-whole" data-v="0" aria-pressed="${!f.whole}">My words only</button><button class="chip${f.whole ? " gold" : ""}" data-act="soc-whole" data-v="1" aria-pressed="${f.whole}">The whole conversation</button></div>
+      <div class="soft fcol" id="soc-preview" style="gap:6px;max-height:180px;overflow:auto">${ms.map(x => `<p class="small" style="margin:0"><b>${x.role === "user" ? "Me" : "Companion"}:</b> ${esc(clip(x.content, 260))}</p>`).join("") || `<p class="small muted" style="margin:0">Nothing to share yet.</p>`}</div>
+      <p class="muted small" style="margin:0">This is exactly what will be shown: a copy made now. What you write later is not added, a picture is never included, and the rest of your journal stays private.</p></div>` : ""}
+    ${need ? `<div class="soft fcol" id="soc-need" style="gap:8px"><p class="small" style="margin:0">Your page is private, so nothing can be shown on it yet. Choose a handle and who may see your page first.</p><a class="btn" href="#my-page" data-act="soc-setup">${svg("people", 16)} Set up my page</a></div>` : `
+    <div class="fcol" style="gap:4px"><label class="fl" for="soc-text">${isMe ? "A few words of your own" : "Why you recommend it"} <span class="fopt">optional</span></label><textarea id="soc-text" class="fi" rows="3" maxlength="1200" placeholder="${isMe ? "What stayed with you?" : "For our Thursday circle: start here."}">${esc(f.text)}</textarea></div>
+    ${isMe ? `<div class="fcol" style="gap:6px"><span class="fl">Who can see it</span><div class="chips" id="soc-aud" role="radiogroup">${SOC_AUD.map(([k, l, ic]) => `<button class="chip${f.aud === k ? " gold" : ""}" data-act="soc-aud" data-k="${k}" aria-pressed="${f.aud === k}"${k === "public" && me.vis !== "public" ? " disabled title=\"Your page is for followers only\"" : ""}>${svg(ic, 13)} ${l}</button>`).join("")}</div>${me.vis !== "public" ? `<p class="muted small" style="margin:0">Your page is for the followers you accept, so a post is never wider than that.</p>` : ""}</div>
+    <div class="fcol" style="gap:6px"><span class="fl">Replies</span><div class="chips" id="soc-rep" role="radiogroup">${SOC_REP.map(([k, l]) => `<button class="chip${f.replies === k ? " gold" : ""}" data-act="soc-rep" data-k="${k}" aria-pressed="${f.replies === k}">${l}</button>`).join("")}</div></div>
+    ${f.aud !== "me" ? `<label class="row small" style="gap:8px;align-items:center"><input type="checkbox" id="soc-notify"${f.notify ? " checked" : ""}> Tell my followers in their Notifications</label>` : ""}` : ""}
+    ${f.msg ? `<p class="small" role="alert" style="color:#8a2b1f;margin:0">${esc(f.msg)}</p>` : ""}
+    <button class="btn" id="soc-go" data-act="soc-go"${f.busy || (chat && !ms.length) ? " disabled" : ""}>${svg("send", 16)} ${isMe ? (f.aud === "me" ? "Keep it on my page, for me alone" : "Share") : "Recommend it"}</button>`}`);
+}
+function socShareKeep() { const f = SCL.form; if (!f) return; const t = $("#soc-text"), n = $("#soc-notify"); if (t) f.text = t.value; if (n) f.notify = n.checked; }
+async function socShareGo() {
+  const f = SCL.form, P = socApi(); if (!f || !P || f.busy) return; socShareKeep(); const p = f.post; f.busy = 1; f.msg = ""; socShareDraw();
+  const pg = SCL.pages.find(x => x.key === f.as), body = { as: f.as, kind: p.kind, ref: p.ref || "", title: p.title, sub: p.sub || "", text: f.text, aud: f.aud, replies: f.replies, notify: f.notify, label: pg ? pg.label : "" };
+  if (p.kind === "chat") body.snap = { messages: f.whole ? p.all : p.all.filter(x => x.role === "user") }; else if (p.snap) body.snap = p.snap;
+  try { const d = await P.api("POST", "/api/social/posts", body); SCL.form = null; const s = $("#soc-sheet"); if (s) s.remove(); SCL.u = {}; SCL.pg = {}; SCL.stats = null; SCL.feed = null; socRecsLoad(true);
+    toast(f.as === "me" ? (d.aud === "me" ? "Kept on your page, for you alone." : `Shared with ${d.aud === "public" ? "everyone on Entrusted" : "your followers"}.`) : `${pg ? pg.label : "The page"} now recommends it.`); socRe(); }
+  catch (e) { f.busy = 0; f.msg = (e && e.message) || "That didn’t go through. Try again."; socShareDraw(); }
+}
+
+/* ---- my page: the handle, what is shown, who may see it ("allow all of that to be managed from the profile") ---- */
+function socProfileCard() {
+  if (!socApi()) return `<section class="card fcol" id="soc-card" style="gap:6px"><h2>My page</h2><p class="muted small" style="margin:0">A handle, a page others can follow, and what you choose to share on it: in the published app, not in this preview.</p></section>`;
+  if (SCL.me === undefined) { socLoad(); return `<section class="card" id="soc-card"><p class="muted dots">Opening your page</p></section>`; } const m = SCL.me;
+  return `<section class="card fcol" id="soc-card" style="gap:10px"><div class="row" style="align-items:center"><h2 class="sp">My page</h2>${m ? `<span class="chip ${m.vis === "private" ? "out" : "gold"}" id="soc-vis">${esc({ private: "Private", followers: "Followers only", public: "Everyone on Entrusted" }[m.vis])}</span>` : ""}</div>
+    ${m ? `<p style="margin:0"><b style="color:var(--ink)" id="soc-handle">@${esc(m.handle)}</b>${m.vis !== "private" ? ` · <span class="muted small">${SCL.n.followers || 0} ${SCL.n.followers === 1 ? "follower" : "followers"}${SCL.n.requests ? ` · <a class="vref" href="#people">${SCL.n.requests} asking to follow</a>` : ""}</span>` : ""}</p>
+      <p class="muted small" style="margin:0">${m.vis === "private" ? "Nobody can open your page. Everything you do here stays yours alone." : "Only what you choose to share is on your page. Your journal, your chats and what you read stay private."}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sec sp" href="#my-page">${svg("edit", 16)} Handle, page and privacy</a><a class="btn sec sp" href="#u-${esc(m.handle)}">${svg("people", 16)} See my page</a></div><a class="vref small" href="#people">People I follow, and what they shared</a>`
+      : `<p class="muted" style="margin:0">Entrusted is private by default. If you want, choose a handle and a page of your own: share a talk, a verse or a reflection there, with your followers or with everyone, and see how it was received.</p><a class="btn" href="#my-page" id="soc-start">${svg("plus", 16, 2.2)} Choose my handle</a><a class="vref small" href="#people">Find people to follow</a>`}</section>`;
+}
+function socFormStart() { const m = SCL.me || {}; SCL.ed = { handle: m.handle || "", name: m.name || persona().name || S.name || "", bio: m.bio || "", pic: m.pic || "", links: { ...(m.links || {}) }, vis: m.vis || "private", ask: !!m.ask, streaks: m.streaks || "", find: m.find !== false, replies: m.replies || "private", msg: "", hmsg: "", hok: !!m.handle, busy: 0 }; }
+function socFormKeep() { const e = SCL.ed; if (!e || !$("#soc-form")) return; const v = id => (document.getElementById(id) || {}).value; if (v("sf-handle") != null) e.handle = String(v("sf-handle")).trim().replace(/^@+/, "").toLowerCase(); if (v("sf-name") != null) e.name = v("sf-name"); if (v("sf-bio") != null) e.bio = v("sf-bio"); for (const [k] of SOC_LINKS) { const x = v("sf-l-" + k); if (x != null) e.links[k] = x; } }
+function viewMyPage() {
+  if (!socApi()) return `<p class="empty">Your page, your handle and what you share are kept in the published app, not in this preview.</p><a class="btn sec" href="#profile">Back to my Profile</a>`;
+  if (SCL.me === undefined) { socLoad(); return `<p class="muted dots">Opening your page</p>`; } if (!SCL.ed) socFormStart(); const e = SCL.ed, m = SCL.me;
+  const ch = (act, k, lab, on, extra) => `<button type="button" class="chip${on ? " gold" : ""}" data-act="${act}" data-k="${k}" aria-pressed="${on}"${extra || ""}>${lab}</button>`;
+  if (!SCL.stats && m) socStatsLoad();
+  const st = SCL.stats, mine = st ? st.posts.filter(p => p.page.startsWith("u:")) : [];
+  return `<form class="fcol" id="soc-form" style="gap:14px" onsubmit="return false">
+  <section class="card fcol" style="gap:10px"><p class="kick">My handle</p><p class="muted small" style="margin:0">How people find and link to you, like a handle on YouTube or Substack. Lowercase letters, numbers and the underscore.</p>
+    <div class="row" style="gap:8px;align-items:center"><span style="font-weight:600;color:var(--ink)">@</span><input id="sf-handle" class="fi sp" value="${esc(e.handle)}" maxlength="24" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="yourname" aria-label="Your handle"><button type="button" class="mini" data-act="sf-check">Check</button></div>
+    ${e.hmsg ? `<p class="small" id="sf-hmsg" role="status" style="margin:0;color:${e.hok ? "var(--ol800)" : "#8a2b1f"}">${esc(e.hmsg)}</p>` : ""}${m ? `<p class="small" style="margin:0;overflow-wrap:anywhere">Your link: <a class="vref wrapok" id="sf-link" href="#u-${esc(m.handle)}">${esc(socLink(m.handle))}</a> <button type="button" class="mini" data-act="soc-copy" data-u="${esc(socLink(m.handle))}">${svg("copy", 13)} Copy</button></p>` : ""}</section>
+  <section class="card fcol" style="gap:10px"><p class="kick">Who can open my page</p><div class="chips" id="sf-vis" role="radiogroup">${ch("sf-vis", "private", svg("lock", 13) + " Nobody · private", e.vis === "private")}${ch("sf-vis", "followers", svg("people", 13) + " Followers I accept", e.vis === "followers")}${ch("sf-vis", "public", svg("search", 13) + " Everyone on Entrusted", e.vis === "public")}</div>
+    <p class="muted small" style="margin:0">${e.vis === "private" ? "Private is how every account begins. Nothing of yours is shown to anyone." : e.vis === "followers" ? "People ask to follow you; only those you accept see your page and what you share." : "Any signed-in member of Entrusted can open your page and see what you share with everyone. A post can still be for your followers, or for you alone."}</p>
+    ${e.vis === "public" ? `<label class="row small" style="gap:8px;align-items:center"><input type="checkbox" id="sf-ask"${e.ask ? " checked" : ""} data-act="sf-ask"> Ask me before someone follows me</label>` : ""}
+    ${e.vis !== "private" ? `<label class="row small" style="gap:8px;align-items:center"><input type="checkbox" id="sf-find"${e.find ? " checked" : ""} data-act="sf-find"> Let people find my page by my name or handle</label>` : ""}</section>
+  <section class="card fcol" style="gap:10px"><p class="kick">What my page shows</p>
+    <div class="fcol" style="gap:4px"><label class="fl" for="sf-name">Name</label><input id="sf-name" class="fi" maxlength="60" value="${esc(e.name)}" autocomplete="off"></div>
+    <div class="fcol" style="gap:4px"><label class="fl" for="sf-bio">About me <span class="fopt">optional · two short paragraphs at most</span></label><textarea id="sf-bio" class="fi" rows="3" maxlength="500">${esc(e.bio)}</textarea></div>
+    <div class="fcol" style="gap:6px"><span class="fl">Picture <span class="fopt">optional</span><span class="muted small" style="display:block;font-weight:400">The picture on your Profile is yours alone. A picture you add here is shown on your page to whoever can open it.</span></span><div class="row" style="align-items:center;gap:10px">${e.pic ? `${socAv({ pic: e.pic }, true)}<button type="button" class="mini" data-act="sf-pic-x">Remove</button>` : ""}<button type="button" class="mini" data-act="sf-pic">${svg("image", 14)} ${e.pic ? "Choose another" : "Add a picture"}</button><input type="file" id="sf-file" accept="image/*" hidden></div></div>
+    <div class="fcol" style="gap:6px"><span class="fl">My streaks on my page</span><div class="chips" id="sf-streaks" role="radiogroup">${ch("sf-st", "", "Not shown", !e.streaks)}${ch("sf-st", "followers", "To my followers", e.streaks === "followers", e.vis === "private" ? " disabled" : "")}${ch("sf-st", "public", "To everyone", e.streaks === "public", e.vis !== "public" ? " disabled" : "")}</div><p class="muted small" style="margin:0">Off unless you turn it on. Shown as information, never as a score: there is no arrival, only return.</p></div>
+    <div class="fcol" style="gap:6px"><span class="fl">When someone replies to what I share</span><div class="chips" id="sf-rep" role="radiogroup">${SOC_REP.map(([k, l]) => ch("sf-rep", k, l, e.replies === k)).join("")}</div><p class="muted small" style="margin:0">Your usual choice. Each thing you share can have its own.</p></div></section>
+  <section class="card fcol" style="gap:10px"><p class="kick">My other pages</p><p class="muted small" style="margin:0">Your handles elsewhere, shown as links on your page.</p>${SOC_LINKS.map(([k, l]) => `<div class="fcol" style="gap:4px"><label class="fl" for="sf-l-${k}">${l}</label><input id="sf-l-${k}" class="fi" value="${esc(e.links[k] || "")}" placeholder="${k === "website" ? "https://" : k === "substack" ? "https://substack.com/@you" : k === "youtube" ? "https://youtube.com/@you" : "https://"}" autocomplete="off" autocapitalize="none"></div>`).join("")}</section>
+  <section class="card fcol" style="gap:10px">${e.msg ? `<p class="small" role="alert" style="color:#8a2b1f;margin:0">${esc(e.msg)}</p>` : ""}<div class="row" style="gap:8px"><a class="btn sec sp" href="#profile" data-act="sf-cancel">Cancel</a><button class="btn sp" type="button" data-act="sf-save"${e.busy ? " disabled" : ""}>Save my page</button></div>
+    <p class="muted small" style="margin:0">Never on your page, whatever you choose here: your journal, your conversations with the Companion, what you read, listen to or save, your likes, the events you attend. Each is shared only if you share it yourself, one at a time.</p></section>
+  ${m ? `<section class="card fcol" id="soc-stats" style="gap:8px"><p class="kick">How what I shared was received</p>${!st ? `<p class="muted dots">Counting</p>` : `<div class="st3"><div><b>${st.followers}</b><span>${st.followers === 1 ? "follower" : "followers"}</span><span class="k">${st.followers30} in 30 days</span></div><div><b>${mine.length}</b><span>shared</span><span class="k">on my page</span></div><div><b>${mine.reduce((a, p) => a + p.people, 0)}</b><span>opened by</span><span class="k">people, in all</span></div></div>
+      ${mine.slice(0, 30).map(p => `<a class="chrow" href="#post-${esc(p.id)}" style="text-decoration:none"><span class="sp" style="min-width:0"><span class="cht" style="white-space:normal">${esc(p.title || "A reflection")}</span><span class="chm" style="white-space:normal">${esc(socAudName(p.aud))} · ${esc(socWhen(p.at))} · ${p.people} opened · ${p.likes} ${p.likes === 1 ? "like" : "likes"} · ${p.replies} ${p.replies === 1 ? "reply" : "replies"}</span></span>${svg("chev", 18)}</a>`).join("") || `<p class="muted small" style="margin:0">Nothing shared yet. Open a talk, a verse, a page or one of your reflections and tap Share.</p>`}
+      ${st.pages.length ? `<p class="kick" style="margin-top:6px">Pages I manage</p>${st.pages.map(pg => { const ps = st.posts.filter(p => p.page === pg.key); return `<a class="chrow" href="#${pg.key.startsWith("c:") ? "center-" + esc(pg.key.slice(2)) : "who-" + esc(pg.key.slice(2))}" style="text-decoration:none"><span class="sp" style="min-width:0"><span class="cht">${esc(pg.label)}</span><span class="chm">${ps.length} recommended · opened by ${ps.reduce((a, p) => a + p.people, 0)} · ${ps.reduce((a, p) => a + p.likes, 0)} likes</span></span>${svg("chev", 18)}</a>`; }).join("")}` : ""}
+      <p class="muted small" style="margin:0">Only you see these. They say how many, never who: nobody is shown what another person opened or liked.</p>`}</section>` : ""}</form>`;
+}
+function socStatsLoad() { const P = socApi(); if (!P || SCL.sbusy) return; SCL.sbusy = 1; P.api("GET", "/api/social/stats").then(d => { SCL.stats = d; SCL.sbusy = 0; if (route() === "my-page") { socFormKeep(); socRe(); } }).catch(() => { SCL.sbusy = 0; SCL.stats = { followers: 0, followers30: 0, pages: [], posts: [] }; }); }
+
+/* ---- someone's page ---- */
+function socULoad(h, force) { const P = socApi(); if (!P) return; const st = SCL.u[h]; if (st && (st.busy || (!force && Date.now() - st.at < 30000))) return; SCL.u[h] = { ...(st || {}), busy: 1 };
+  P.api("GET", "/api/social/u?h=" + encodeURIComponent(h)).then(d => { SCL.u[h] = { d, at: Date.now() }; if (route() === "u-" + h) socRe(); }).catch(e => { SCL.u[h] = { gone: (e && e.message) || "There is no page by that name, or it is private.", at: Date.now() }; if (route() === "u-" + h) socRe(); }); }
+function viewUser(h) {
+  if (!socApi()) return `<p class="empty">Members’ pages open in the published app, not in this preview.</p>`; const st = SCL.u[h]; if (!st || (!st.d && !st.gone)) { socULoad(h); return `<p class="muted dots">Opening</p>`; } socULoad(h);
+  if (st.gone) return `<p class="empty">${esc(st.gone)}</p><a class="btn sec" href="#people">People</a>`;
+  const d = st.d, m = d.member, r = d.rel || {}, links = SOC_LINKS.filter(([k]) => (m.links || {})[k]);
+  const fbtn = r.self ? `<a class="btn sec" href="#my-page">${svg("edit", 16)} Edit my page</a>` : r.follows ? `<button class="btn sec" id="soc-follow" data-act="soc-follow" data-h="${esc(h)}" data-on="0" aria-pressed="true">${svg("check", 16, 2.2)} Following · tap to stop</button>` : r.asked ? `<button class="btn sec" id="soc-follow" data-act="soc-follow" data-h="${esc(h)}" data-on="0">Asked to follow · take it back</button>` : `<button class="btn" id="soc-follow" data-act="soc-follow" data-h="${esc(h)}" data-on="1">${svg("plus", 16, 2.2)} ${d.closed || m.ask ? "Ask to follow" : "Follow"}</button>`;
+  const head = `<section class="card fcol" id="u-head" style="gap:10px"><div class="row" style="gap:14px;align-items:center">${socAv(m, true)}<div class="sp" style="min-width:0"><h2 class="serif" style="font-size:24px;line-height:1.2;font-weight:500;color:var(--ink)">${esc(m.name)}</h2><p class="muted" style="margin:2px 0 0">@${esc(m.handle)}</p></div></div>
+    ${m.bio ? String(m.bio).split(/\n\n+/).map(t => `<p style="margin:0">${esc(t)}</p>`).join("") : ""}${links.length ? `<div class="chips" id="u-links">${links.map(([k, l]) => `<a class="chip soc" href="${esc(m.links[k])}" target="_blank" rel="noopener">${typeof socIcon === "function" && k !== "website" && k !== "substack" ? socIcon(k, "link") : svg("link", 13)} ${l}</a>`).join("")}</div>` : ""}
+    ${fbtn}${r.self ? `<p class="muted small" style="margin:0">This is your page as ${m.vis === "private" ? "only you see it: it is private" : m.vis === "followers" ? "your followers see it" : "members of Entrusted see it"}. <button type="button" class="mini" data-act="soc-copy" data-u="${esc(socLink(h))}">${svg("copy", 13)} Copy my link</button></p>` : `<p class="muted small" style="margin:0">A member’s own page. What is shared here is theirs: the Entrusted team has not reviewed it. <button type="button" class="mini" data-act="soc-report-u" data-h="${esc(h)}" style="margin-left:4px">Report</button></p>`}</section>`;
+  if (d.closed) return `${head}<p class="empty" id="u-closed">This page is for the followers its owner accepts.</p>`;
+  const s = m.st;
+  return `${head}${s ? `<section class="card fcol" id="u-streaks" style="gap:8px"><p class="kick">Returning</p><div class="st3"><div><b>${s.q}</b><span>days in a row</span><span class="k">Qur’an</span></div><div><b>${s.s}</b><span>days in a row</span><span class="k">Reading and study</span></div><div><b>${s.r}</b><span>days in a row</span><span class="k">Returning</span></div></div><p class="muted small" style="margin:0">Shared by choice${s.at ? ", as of " + esc(s.at) : ""}. Information, never a score.</p></section>` : ""}
+    <div class="fcol" id="u-posts" style="gap:12px">${(d.posts || []).map(p => socCard(p)).join("") || `<p class="empty">${r.self ? "Nothing shared yet. Open a talk, a verse, a page or one of your reflections and tap Share." : "Nothing shared here yet."}</p>`}</div>`;
+}
+
+/* ---- one post, with its replies ---- */
+function socPostLoad(id, force) { const P = socApi(); if (!P) return; const st = SCL.post[id]; if (st && (st.busy || (!force && Date.now() - st.at < 20000))) return; SCL.post[id] = { ...(st || {}), busy: 1 };
+  P.api("GET", "/api/social/post?id=" + encodeURIComponent(id)).then(d => { SCL.post[id] = { p: d.post, at: Date.now() }; if (route() === "post-" + id) socRe(); }).catch(e => { SCL.post[id] = { gone: (e && e.message) || "This isn’t shared anymore.", at: Date.now() }; if (route() === "post-" + id) socRe(); }); }
+function viewPost(id) {
+  if (!socApi()) return `<p class="empty">Shared posts open in the published app, not in this preview.</p>`; const st = SCL.post[id]; if (!st || (!st.p && !st.gone)) { socPostLoad(id); return `<p class="muted dots">Opening</p>`; }
+  if (st.gone) return `<p class="empty">${esc(st.gone)}</p><a class="btn sec" href="#people">People</a>`; const p = st.p, isU = p.page.startsWith("u:"), th = p.thread || [];
+  const reply = p.replies === "off" ? `<p class="muted small" id="soc-noreply" style="margin:0">Replies are closed on this.</p>` : `<div class="fcol" id="soc-replybox" style="gap:6px"><label class="fl" for="soc-reply">${p.replies === "open" ? "Reply" : p.mine ? "Replies come to you alone" : "Write to them"}</label>${p.mine && p.replies !== "open" ? "" : `<textarea id="soc-reply" class="fi" rows="2" maxlength="800" placeholder="${p.replies === "open" ? "Shown under this post, with your name if you have a page" : "Only they will read this"}"></textarea><button class="btn sec" data-act="soc-reply" data-id="${esc(id)}">${svg("send", 16)} ${p.replies === "open" ? "Reply" : "Send to them"}</button>`}</div>`;
+  return `<div class="fcol" style="gap:14px">${socCard(p, { full: 1 })}
+    ${p.can ? `<section class="soft fcol" id="soc-own" style="gap:8px"><p class="kick" style="color:var(--ol800)">${isU ? "Yours" : "You manage this page"}</p>${p.stats ? `<p class="small" style="margin:0">${socStats(p.stats)}</p>` : ""}
+      ${isU && p.mine ? `<div class="fcol" style="gap:6px"><span class="fl">Who can see it</span><div class="chips" id="po-aud">${SOC_AUD.map(([k, l]) => `<button class="chip${p.aud === k ? " gold" : ""}" data-act="po-aud" data-id="${esc(id)}" data-k="${k}" aria-pressed="${p.aud === k}">${l}</button>`).join("")}</div><span class="fl">Replies</span><div class="chips" id="po-rep">${SOC_REP.map(([k, l]) => `<button class="chip${p.replies === k ? " gold" : ""}" data-act="po-rep" data-id="${esc(id)}" data-k="${k}" aria-pressed="${p.replies === k}">${l}</button>`).join("")}</div></div>` : ""}
+      <button class="mini" data-act="po-del" data-id="${esc(id)}" style="align-self:flex-start">${svg("trash", 13)} ${SCL.del === id ? "Tap again to remove it" : isU ? "Remove it from my page" : "Stop recommending it"}</button>${SCL.isAdmin && !p.mine ? `<button class="mini" data-act="po-hide" data-id="${esc(id)}" data-on="${p.hidden ? 0 : 1}" style="align-self:flex-start">${p.hidden ? "Show it again" : "Hide it (Entrusted admin)"}</button>` : ""}</section>` : ""}
+    <section class="card fcol" id="soc-thread" style="gap:10px">${th.length ? `<p class="kick">${p.replies === "open" ? "Replies" : p.mine ? "Written to you" : "What you wrote"} · ${th.length}</p>${th.map(x => `<div class="socrep" data-rep="${esc(x.id)}"><div class="row" style="gap:8px;align-items:center">${socAv(x.by)}<span class="sp small"><b style="color:var(--ink)">${x.by.handle ? `<a href="#u-${esc(x.by.handle)}" style="color:inherit;text-decoration:none">${esc(x.by.name)}</a>` : esc(x.by.name)}</b> <span class="muted">· ${esc(socWhen(x.at))}${x.private ? " · private" : ""}</span></span>${x.mine || p.can ? `<button class="mini" data-act="soc-rep-del" data-id="${esc(x.id)}" data-post="${esc(id)}" aria-label="Remove this reply">${svg("x", 12, 2.2)}</button>` : ""}</div>${String(x.body).split(/\n\n+/).map(t => `<p style="margin:6px 0 0">${esc(t)}</p>`).join("")}</div>`).join("")}` : ""}${reply}</section>
+    ${p.mine ? "" : `<p class="note" style="text-align:left">Shared by ${isU ? "a member" : "a page’s managers"}, not by the Entrusted team. <button class="mini" data-act="soc-report" data-id="${esc(id)}">${svg("flag", 12)} Report this</button></p>`}</div>`;
+}
+
+/* ---- People: requests, what those I follow shared, who I follow, who follows me, finding someone ---- */
+function socPeopleLoad(force) { const P = socApi(); if (!P || SCL.pbusy) return; if (!force && SCL.people && Date.now() - SCL.pAt < 30000) return; SCL.pbusy = 1;
+  Promise.all([P.api("GET", "/api/social/people"), P.api("GET", "/api/social/feed")]).then(([a, b]) => { SCL.people = a; SCL.feed = b.posts || []; SCL.pAt = Date.now(); SCL.pbusy = 0; if (route() === "people") socRe(); }).catch(() => { SCL.pbusy = 0; SCL.people = SCL.people || { following: [], followers: [] }; SCL.feed = SCL.feed || []; SCL.pAt = Date.now(); if (route() === "people") socRe(); }); }
+var socPersonRow = (x, extra) => `<div class="row socprow" style="gap:10px;align-items:center">${x.handle ? `<a class="socby sp" href="#u-${esc(x.handle)}">${socAv(x)}<span><b>${esc(x.name)}</b><span class="muted small">@${esc(x.handle)}${x.bio ? " · " + esc(clip(x.bio, 70)) : ""}</span></span></a>` : `<span class="socby sp">${socAv(x)}<span><b>${esc(x.name)}</b><span class="muted small">has no page of their own</span></span></span>`}${extra || ""}</div>`;
+function viewPeople() {
+  if (!socApi()) return `<p class="empty">People, their pages and what they share are in the published app, not in this preview.</p><a class="btn sec" href="#profile">Back to my Profile</a>`;
+  if (SCL.me === undefined) socLoad(); if (!SCL.people) { socPeopleLoad(); return `<p class="muted dots">Opening</p>`; } socPeopleLoad();
+  const pe = SCL.people, req = pe.followers.filter(x => x.state === "pending"), fol = pe.followers.filter(x => x.state === "active"), ing = pe.following, feed = SCL.feed || [];
+  return `${socProfileCard()}
+  ${req.length ? `<section class="card fcol" id="pe-req" style="gap:10px"><p class="kick">Asking to follow me · ${req.length}</p>${req.map(x => socPersonRow(x, `<button class="mini on" data-act="pe-ok" data-id="${esc(x.id)}" data-ok="1">Accept</button><button class="mini" data-act="pe-ok" data-id="${esc(x.id)}" data-ok="0">Not now</button>`)).join("")}<p class="muted small" style="margin:0">Nobody is told when a request is not accepted.</p></section>` : ""}
+  <section class="card fcol" id="pe-find" style="gap:10px"><p class="kick">Find someone</p><form class="lsearch" id="pe-search" role="search"><input id="pe-q" class="search" type="search" placeholder="A name or @handle" value="${esc(SCL.q)}" autocomplete="off" autocapitalize="none" enterkeyhint="search" aria-label="Find a member by name or handle"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>
+    ${SCL.found ? (SCL.found.length ? SCL.found.map(x => socPersonRow(x)).join("") : `<p class="muted small" style="margin:0">Nobody by that name has a page others can find.</p>`) : ""}<a class="vref small" href="#following">Speakers, channels and publishers I follow</a></section>
+  <div class="fcol" id="pe-feed" style="gap:12px"><p class="kick" style="margin:0">From those I follow</p>${feed.map(p => socCard(p)).join("") || `<p class="empty">Nothing yet. When a person you follow shares something, or a center or speaker you follow recommends something, it shows here.</p>`}</div>
+  ${ing.length ? `<section class="card fcol" id="pe-ing" style="gap:10px"><p class="kick">People I follow · ${ing.length}</p>${ing.map(x => socPersonRow(x, x.state === "pending" ? `<span class="muted small">asked</span>` : "")).join("")}</section>` : ""}
+  ${fol.length ? `<section class="card fcol" id="pe-fol" style="gap:10px"><p class="kick">Following me · ${fol.length}</p>${fol.map(x => socPersonRow(x, `<button class="mini" data-act="pe-ok" data-id="${esc(x.id)}" data-ok="0" aria-label="Remove this follower">Remove</button>`)).join("")}<p class="muted small" style="margin:0">Only you see this list.</p></section>` : ""}`;
+}
+
+/* ---- what a center, a speaker or a channel recommends: on its own page, with its managers' own tools ---- */
+function socPageLoad(key, force) { const P = socApi(); if (!P) return; const st = SCL.pg[key]; if (st && (st.busy || (!force && Date.now() - st.at < 45000))) return; SCL.pg[key] = { ...(st || {}), busy: 1 };
+  P.api("GET", "/api/social/page?key=" + encodeURIComponent(key)).then(d => { SCL.pg[key] = { d, at: Date.now() }; if (/^(center-|who-|community$|center-recs)/.test(route())) socRe(); }).catch(() => { SCL.pg[key] = { d: { key, can: false, posts: [] }, at: Date.now() }; }); }
+var SOC_RK = [["who", "Speakers and channels to follow"], ["talk", "Talks"], ["prayer", "Prayers"], ["practice", "Practices"], ["event", "Events"], ["center", "Centers"], ["page", "Pages"], ["verse", "Verses"], ["book", "From the book"]];
+function socPageRecs(key, label) {
+  if (!socApi()) return ""; const st = SCL.pg[key]; if (!st || !st.d) { socPageLoad(key); return ""; } socPageLoad(key); const d = st.d, ps = d.posts || [];
+  if (!ps.length && !d.can) return "";
+  const row = p => { const m = /^who-(.+)$/.exec(p.ref), t = m && typeof folGet === "function" ? folGet(m[1]) : null;
+    return `<div class="socrec" data-post="${esc(p.id)}">${t && typeof folRow === "function" ? folRow(t) : socBody(p)}${p.text ? `<p class="muted small" style="margin:2px 0 0 4px">“${esc(clip(p.text, 200))}”</p>` : ""}${d.can ? `<div class="row" style="gap:8px;align-items:center;margin-top:4px"><label class="row small" style="gap:6px;align-items:center"><input type="checkbox" checked data-act="rec-off" data-id="${esc(p.id)}" data-key="${esc(key)}" aria-label="Recommended. Untick to stop recommending ${esc(p.title || "this")}"> Recommended</label>${p.stats ? socStats(p.stats) : ""}</div>` : ""}</div>`; };
+  return `<section class="card fcol csec" id="soc-recs" data-key="${esc(key)}" style="gap:10px"><p class="kick">Recommended by ${esc(label)}${ps.length ? " · " + ps.length : ""}</p>
+    ${ps.length ? SOC_RK.map(([k, lab]) => { const list = ps.filter(p => p.kind === k); return list.length ? `<p class="fl" style="margin:4px 0 0">${lab}</p>${list.map(row).join("")}` : ""; }).join("") : `<p class="muted small" style="margin:0">Nothing is recommended yet.</p>`}
+    ${d.can ? `<p class="muted small" id="soc-rechow" style="margin:0">To recommend something for those who follow ${esc(label)}: open a talk, a prayer, a practice, an event, a speaker or a channel as you normally would, and tap “Recommend” under its icons. Untick one here to stop recommending it. Nobody is notified.</p>` : `<p class="muted small" style="margin:0">Chosen by this page’s managers for those who follow it. A recommendation is theirs; it is not the Entrusted team’s, and it does not mean the speaker or author is affiliated with them.</p>`}</section>`;
+}
+
+/* ---- hooks into what was already there ---- */
+/* the Profile: a card for my page, right under my name */
+if (typeof mePicCard === "function") { var _mePicCardS = mePicCard; mePicCard = function (note) { return _mePicCardS(note) + (route() === "profile" ? socProfileCard() : ""); }; }
+/* under the icons of an entry: Recommend, for those who manage a page */
+var SOC_RECABLE = /^(lecture-(?!add|edit-|from-)|pl-|pg-|practice-(?!add|edit-)|event-(?!add|edit-)|who-|center-(?!edit|admin|times|recs|invite)|figure-|chamber-|story-|heart-yusuf|faith-character|virtue-|disease-)/;
+if (typeof markRow === "function") { var _markRowS = markRow; markRow = function (r) { const h = _markRowS(r); if (!socApi() || !SOC_RECABLE.test(r) || !S.loaded) return h; /* a speaker's or a center's page has no pin or save, and still can be recommended */ if (SCL.me === undefined) socLoad(); const can = SCL.pages.length > 0 || SCL.isAdmin;
+    return h + `<div class="row socrow" id="soc-row">${socRecLine(r)}<span class="sp"></span>${can ? `<button class="mini" id="soc-rec" data-act="soc-rec" data-r="${esc(r)}">${svg("heart", 13)} Recommend</button>` : ""}<button class="mini" id="soc-mine" data-act="soc-share" data-r="${esc(r)}">${svg("send", 13)} Share on my page</button></div>`; }; }
+/* the share sheet: Entrusted first, then the other places */
+if (typeof doShare === "function") { var _doShareS = doShare; doShare = async function (r) { SCL.lastR = r; await _doShareS(r); const d = $("#share-sheet"), box = d && d.querySelector("[role=dialog]"), kick = d && d.querySelector("#share-to"); if (!box || !kick || !socApi() || /^(invite|streaks|coach|reminders)$/.test(r)) return;
+    const el = document.createElement("div"); el.className = "fcol"; el.id = "share-ent"; el.style.gap = "8px"; el.innerHTML = `<p class="kick">On Entrusted</p><button class="btn" data-act="soc-share" data-r="${esc(r)}">${svg("send", 16)} Share on my page</button>${SCL.pages.length || SCL.isAdmin ? `<button class="btn sec" data-act="soc-rec" data-r="${esc(r)}">${svg("heart", 16)} Recommend to those who follow a page I manage</button>` : ""}`; box.insertBefore(el, kick); }; }
+/* a conversation's own share sheet: on my page, beside the public link */
+if (typeof paintShare === "function") { var _paintShareS = paintShare; paintShare = function (e, st) { _paintShareS(e, st); const box = $("#cs-body"); if (!box || !socApi() || e.kind === "crisis") return; const el = document.createElement("div"); el.className = "soft fcol"; el.id = "cs-ent"; el.style.cssText = "gap:6px;margin-bottom:10px";
+    el.innerHTML = `<p class="kick" style="color:var(--ol800)">On my Entrusted page</p><p class="small" style="margin:0">Share this reflection on your page, with your followers or with everyone on Entrusted. You choose which words, and who sees them.</p><button class="btn" data-act="soc-share-entry" data-id="${esc(e.id)}">${svg("send", 16)} Share on my page</button>`; box.insertBefore(el, box.firstChild); }; }
+/* a member's own talk: who can see it, when it is added ("I want the talk to have a similar experience as Substack where they can choose who it's visible to") */
+function socTalkAud(l) { if (!socApi() || !l || !l.mine || l.file) return ""; return `<section class="card fcol" id="l-aud" style="gap:8px"><p class="kick">Who can see this talk</p><p class="muted small" style="margin:0">It is yours alone until you share it. On your page it is yours to show to your followers or to everyone on Entrusted. Publishing it in Talks for everyone is a separate request, reviewed by the Entrusted team.</p><button class="btn sec" data-act="soc-share" data-r="lecture-${esc(l.id)}">${svg("send", 16)} Share it on my page</button></section>`; }
+
+function socExtraPage(r) {
+  if (r === "people") return ["People", "#profile", "Chat", viewPeople()];
+  if (r === "my-page") return ["My page", "#profile", "Chat", viewMyPage()];
+  if (/^u-[a-z0-9_]{3,24}$/.test(r)) return ["Entrusted", "#people", "Chat", viewUser(r.slice(2))];
+  if (/^post-p[a-f0-9]{16}$/.test(r)) return ["Shared", "#people", "Chat", viewPost(r.slice(5))];
+  return null;
+}
+function wireSocial(r) {
+  if (!socApi() || !S.loaded) return; if (SCL.me === undefined || socOn(r)) socLoad(); if (r !== "my-page") SCL.ed = null;
+  if (/^(lectures|lecture-|remember|practices|practice-|events|event-|who-)/.test(r) && !SCL.recs) socRecsLoad();
+  if (typeof pubFill === "function") pubFill();
+}
+document.addEventListener("submit", ev => { const f = ev.target.closest && ev.target.closest("form#pe-search"); if (!f) return; ev.preventDefault(); const P = socApi(), i = f.querySelector("input"); SCL.q = i.value.trim(); if (!P || SCL.q.replace(/^@/, "").length < 2) { SCL.found = null; socRe(); return; }
+  P.api("GET", "/api/social/find?q=" + encodeURIComponent(SCL.q)).then(d => { SCL.found = d.list || []; socRe(); }).catch(() => { SCL.found = []; socRe(); }); });
+document.addEventListener("change", async ev => { const t = ev.target; if (!t || !t.id) return;
+  if (t.id === "sf-file" && t.files && t.files[0] && SCL.ed) { socFormKeep(); try { SCL.ed.pic = await pubUpload(t.files[0]); } catch (e) { SCL.ed.msg = (e && e.message) || "The picture couldn’t be added."; } socRe(); }
+  else if (t.id === "sf-ask" && SCL.ed) { socFormKeep(); SCL.ed.ask = t.checked; } else if (t.id === "sf-find" && SCL.ed) { socFormKeep(); SCL.ed.find = t.checked; }
+  else if (t.dataset && t.dataset.act === "rec-off" && !t.checked) { const P = socApi(); try { await P.api("DELETE", "/api/social/posts/" + encodeURIComponent(t.dataset.id)); delete SCL.pg[t.dataset.key]; socRecsLoad(true); toast("No longer recommended."); } catch (e) { toast("That didn’t go through."); } socRe(); } });
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act, P = socApi(); if (!/^(soc-|sf-|po-|pe-)/.test(a)) return;
+  if (a === "soc-share" || a === "soc-rec") { ev.preventDefault(); const sh = $("#share-sheet"); if (sh) sh.remove(); const p = socPostOf(b.dataset.r); if (!p) { toast("This page can’t be shared."); return; } if (a === "soc-rec" && !SCL.pages.length) { toast("Recommending is for a page’s managers. Ask to manage your center’s page from that page."); return; } socShareOpen(p, a === "soc-rec" ? SCL.pages[0].key : "me"); }
+  else if (a === "soc-share-entry") { const e = S.entries.find(x => x.id === b.dataset.id); if (!e || typeof chatMessages !== "function") return; const cs = $("#cs-sheet"); if (cs) cs.remove(); socShareOpen({ kind: "chat", ref: "", title: e.title || "A reflection", sub: "", all: chatMessages(e).map(m => ({ role: m.role === "user" ? "user" : "assistant", content: String(m.content || "") })).filter(m => m.content.trim()) }, "me"); }
+  else if (a === "soc-as") { socShareKeep(); SCL.form.as = b.dataset.k; socShareDraw(); }
+  else if (a === "soc-aud") { socShareKeep(); SCL.form.aud = b.dataset.k; socShareDraw(); }
+  else if (a === "soc-rep") { socShareKeep(); SCL.form.replies = b.dataset.k; socShareDraw(); }
+  else if (a === "soc-whole") { socShareKeep(); SCL.form.whole = b.dataset.v === "1"; socShareDraw(); }
+  else if (a === "soc-go") socShareGo();
+  else if (a === "soc-setup") { const s = $("#soc-sheet"); if (s) s.remove(); }
+  else if (a === "soc-copy") { const ok = typeof copyText === "function" ? await copyText(b.dataset.u) : false; toast(ok ? "Link copied." : "Couldn’t copy here."); }
+  else if (a === "soc-like" && P) { const on = b.getAttribute("aria-pressed") !== "true"; b.disabled = true; try { await P.api("POST", "/api/social/like", { id: b.dataset.id, on }); for (const st of Object.values(SCL.u)) if (st.d && st.d.posts) for (const p of st.d.posts) if (p.id === b.dataset.id) p.liked = on; for (const p of SCL.feed || []) if (p.id === b.dataset.id) p.liked = on; const sp = SCL.post[b.dataset.id]; if (sp && sp.p) sp.p.liked = on; } catch (e) { toast("That didn’t go through."); } socRe(); }
+  else if (a === "soc-follow" && P) { b.disabled = true; try { const d = await P.api("POST", "/api/social/follow", { h: b.dataset.h, on: b.dataset.on === "1" }); toast(d.follows ? "Following." : d.asked ? "Asked. They will see your request." : "No longer following."); } catch (e) { toast("That didn’t go through."); } socULoad(b.dataset.h, true); SCL.people = null; SCL.feed = null; socRecsLoad(true); }
+  else if (a === "soc-reply" && P) { const t = $("#soc-reply"), text = t ? t.value.trim() : ""; if (!text) { toast("Write a few words first."); return; } b.disabled = true; try { await P.api("POST", "/api/social/reply", { id: b.dataset.id, text }); toast("Sent."); socPostLoad(b.dataset.id, true); } catch (e) { toast((e && e.message) || "That didn’t go through."); b.disabled = false; } }
+  else if (a === "soc-rep-del" && P) { try { await P.api("DELETE", "/api/social/reply/" + encodeURIComponent(b.dataset.id)); socPostLoad(b.dataset.post, true); } catch (e) { toast("That didn’t go through."); } }
+  else if ((a === "soc-report" || a === "soc-report-u") && P) { if (a === "soc-report") { try { await P.api("POST", "/api/social/report", { id: b.dataset.id }); } catch (e) {} } else if (typeof location !== "undefined") { location.hash = "#listing-rights"; return; } toast("Thank you. The Entrusted team will look at it."); }
+  else if ((a === "po-aud" || a === "po-rep") && P) { try { await P.api("POST", "/api/social/posts/" + encodeURIComponent(b.dataset.id), a === "po-aud" ? { aud: b.dataset.k } : { replies: b.dataset.k }); SCL.u = {}; SCL.stats = null; socPostLoad(b.dataset.id, true); } catch (e) { toast((e && e.message) || "That didn’t go through."); } }
+  else if (a === "po-del" && P) { if (SCL.del !== b.dataset.id) { SCL.del = b.dataset.id; socRe(); return; } SCL.del = ""; try { await P.api("DELETE", "/api/social/posts/" + encodeURIComponent(b.dataset.id)); delete SCL.post[b.dataset.id]; SCL.u = {}; SCL.pg = {}; SCL.stats = null; SCL.feed = null; socRecsLoad(true); toast("Removed."); if (typeof history !== "undefined") history.back(); } catch (e) { toast("That didn’t go through."); } }
+  else if (a === "po-hide" && P) { try { await P.api("POST", "/api/admin/social/hide", { id: b.dataset.id, on: b.dataset.on === "1" }); socPostLoad(b.dataset.id, true); } catch (e) { toast("That didn’t go through."); } }
+  else if (a === "pe-ok" && P) { b.disabled = true; try { await P.api("POST", "/api/social/requests", { id: b.dataset.id, ok: b.dataset.ok === "1" }); } catch (e) {} SCL.people = null; socLoad(true); socPeopleLoad(true); }
+  else if (a === "sf-vis" && SCL.ed) { socFormKeep(); const e = SCL.ed; e.vis = b.dataset.k; if (e.vis === "private") e.streaks = ""; if (e.vis === "followers") { e.ask = true; if (e.streaks === "public") e.streaks = "followers"; } socRe(); }
+  else if (a === "sf-st" && SCL.ed) { socFormKeep(); SCL.ed.streaks = b.dataset.k; socRe(); }
+  else if (a === "sf-rep" && SCL.ed) { socFormKeep(); SCL.ed.replies = b.dataset.k; socRe(); }
+  else if (a === "sf-pic") { const f = $("#sf-file"); if (f) f.click(); }
+  else if (a === "sf-pic-x" && SCL.ed) { socFormKeep(); SCL.ed.pic = ""; socRe(); }
+  else if (a === "sf-check" && P && SCL.ed) { socFormKeep(); const e = SCL.ed; try { const d = await P.api("GET", "/api/social/handle?h=" + encodeURIComponent(e.handle)); e.hok = !!d.ok; e.hmsg = d.ok ? "@" + d.handle + " is yours to take." : d.message; } catch (x) { e.hok = false; e.hmsg = "Couldn’t check just now."; } socRe(); }
+  else if (a === "sf-save" && P && SCL.ed) { socFormKeep(); const e = SCL.ed; e.busy = 1; e.msg = ""; socRe();
+    try { const d = await P.api("PUT", "/api/social/me", { handle: e.handle, name: e.name, bio: e.bio, pic: e.pic, links: e.links, vis: e.vis, ask: e.ask, streaks: e.streaks, find: e.find, replies: e.replies }); SCL.me = d.member; SCL.at = 0; SCL.u = {}; SCL.stAt = ""; socStreakPush(); SCL.ed = null; toast("Your page is saved."); location.hash = "#profile"; socLoad(true); }
+    catch (x) { e.busy = 0; e.msg = (x && x.message) || "That didn’t save. Try again."; socRe(); } }
+});
+
+/* ---- Substack readings (Astra's release EL-2026.12.27.6; Ramsey, Dec 27 2026: "I love the UI of Substack… include Substack as part of the URL
+   posts and part of the channel entry fields. I have Astra build out some Substack entries in the KB. Let's make sure they are added").
+   A reading opens on Substack; the app shows the sheet's own line on what it covers, the question to bring, the talk it is paired with
+   (a pairing by theme, the Entrusted team's, never the writer's), and its further reading. Nothing of the post itself is copied here,
+   and the Companion has not read it. ---- */
+// A Substack publication the sheet lists: a page here when it may be followed, otherwise a plain link out to Substack.
+function subChan(id) { const c = typeof FOL !== "undefined" && FOL ? FOL.chan.find(x => x.id === id) : null; if (!c || !c.url || (typeof rgGone === "function" && rgGone("w:" + id))) return ""; const t = typeof folGet === "function" ? folGet(id) : null;
+  return t && typeof folRow === "function" ? folRow(t) : `<a class="vref wrapok" data-subch="${esc(id)}" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.name.replace(/\s+[—-]\s+Substack$/, ""))} on Substack ↗</a>`; }
+function whoSubstack(t) { if (!t || t.kind === "channel" || typeof FOL === "undefined" || !FOL) return ""; const rows = FOL.chan.filter(c => c.plat === "Substack" && c.follow === false && (c.who || []).includes(t.id)).map(c => subChan(c.id)).filter(Boolean);
+  return rows.length ? `<section class="card fcol" id="who-substack" style="gap:6px"><p class="kick">On Substack</p>${rows.join("")}<p class="muted small" style="margin:0">It opens on Substack. Subscribing there is separate from following here.</p></section>` : ""; }
+function subBlock(l) {
+  if (!l || l.mine) return ""; const ss = l.ss, chans = (l.sch || []).map(subChan).filter(Boolean);
+  if (!ss && !chans.length) return "";
+  const pair = ss && ss.pair && typeof lecById === "function" ? lecById(ss.pair) : null, okPair = pair && (typeof srcShown !== "function" || srcShown(pair, {}));
+  return `${ss ? `<section class="card fcol" id="l-sub" style="gap:10px"><p class="kick">A reading on Substack${ss.form ? " · " + esc(ss.form) : ""}${ss.date ? " · " + esc(new Date(ss.date + "T12:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })) : ""}</p>
+      ${ss.access ? `<p class="small" id="l-sub-access" style="margin:0">${/free/i.test(ss.access) ? "Free to read on Substack when it was listed." : esc(ss.access) + ": part of it may be for the publication’s subscribers."} ${esc(ss.scope || "")}</p>` : ss.scope ? `<p class="small" style="margin:0">${esc(ss.scope)}</p>` : ""}
+      ${ss.ask ? `<div class="soft fcol" id="l-sub-ask" style="gap:8px"><p class="kick" style="color:var(--ol800)">A question to bring to your Companion</p><p class="serif" style="font-size:19px;line-height:1.4;color:var(--ink);margin:0">${esc(ss.ask)}</p><button class="btn sec" data-act="writeprompt" data-p="${esc(ss.ask + " ")}">${svg("chat", 16)} Reflect on this</button></div>` : ""}
+      ${okPair ? `<div class="fcol" id="l-sub-pair" style="gap:6px"><p class="fl" style="margin:0">Watch next</p>${typeof lecSmallRow === "function" ? lecSmallRow(pair, { lines: [pair.by.join(", "), "Paired by theme by the Entrusted team"] }) : ""}</div>` : ""}
+      ${(ss.more || []).length ? `<div class="fcol" id="l-sub-more" style="gap:2px"><p class="fl" style="margin:0">Further reading</p>${ss.more.map(u => `<a class="vref small wrapok" href="${esc(u)}" target="_blank" rel="noopener">${esc(typeof lecHost === "function" ? lecHost(u) : u)}${(() => { try { const t = decodeURIComponent(new URL(u).pathname.split("/").filter(Boolean).pop() || "").replace(/[-_]+/g, " "); return t ? " · " + esc(clip(t, 70)) : ""; } catch (e) { return ""; } })()} ↗</a>`).join("")}</div>` : ""}
+      <p class="muted small" style="margin:0">The writer’s view is theirs. The question and the pairing are the Entrusted team’s, and your Companion has not read the post.</p></section>` : ""}
+    ${chans.length ? `<section class="card fcol" id="l-subch" style="gap:8px"><p class="kick">Also on Substack</p>${chans.join("")}<p class="muted small" style="margin:0">A publication of this talk’s publisher or of someone credited on it. It opens on Substack; subscribing there is separate from following here.</p></section>` : ""}`;
+}
 
 /* ================= Writing while you listen (Ramsey, Dec 22 2026) =================
    "As you're listening, like I did when starting my journey, you can add notes, reflection and ask questions to the

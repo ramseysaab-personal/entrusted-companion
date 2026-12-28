@@ -377,7 +377,7 @@ function viewProfile() {
 
 /* ---------- events ---------- */
 function wire(r) {
-  wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r); if (typeof wireDiseases === "function") wireDiseases(r); if (typeof wireHeart === "function") wireHeart(r);
+  wireProfile(r); wireKB(r); wireQuran(r); wireWatch(r); if (typeof wireDiseases === "function") wireDiseases(r); if (typeof wireHeart === "function") wireHeart(r); if (typeof wireCong === "function") wireCong(r); if (typeof wireSocial === "function") wireSocial(r);
   if (typeof wireLectures === "function") wireLectures(r);
   if (typeof wireEvents === "function") wireEvents(r);
   if (typeof wirePractices === "function") wirePractices(r);

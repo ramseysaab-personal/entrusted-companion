@@ -93,7 +93,7 @@ function centerCard() {
   const c = S.profile.center, w = cWord();
   if (c && c.name && !COMM.form) {
     return `<section class="card fcol csec" id="center" style="gap:10px"><div class="row" style="align-items:center;gap:4px"><p class="kick sp">My primary ${esc(cFull())}</p>${markIcons("community-center", " sm")}</div>
-      ${c.id && typeof brandBanner === "function" ? brandBanner("c:" + c.id) : ""}<div class="row" style="gap:12px;align-items:center">${typeof cLogo === "function" ? cLogo(c) : ""}<div class="sp" style="min-width:0"><span class="serif" style="display:block;font-size:24px;line-height:1.2;color:var(--ink)">${esc(c.name)}</span>${c.address ? `<span class="muted small" style="display:block;margin-top:2px">${esc(c.address)}</span>` : ""}</div></div>
+      ${c.id && typeof brandBanner === "function" ? brandBanner("c:" + c.id) : ""}<div class="row" style="gap:12px;align-items:center">${typeof cLogo === "function" ? cLogo(c) : ""}<div class="sp" style="min-width:0"><span class="serif" style="display:block;font-size:24px;line-height:1.2;color:var(--ink)">${esc(typeof cgName === "function" ? cgName(c) : c.name)}</span>${c.address ? `<span class="muted small" style="display:block;margin-top:2px">${esc(c.address)}</span>` : ""}</div></div>
       ${c.id && typeof listingBadge === "function" ? listingBadge("c:" + c.id) : ""}
       <div class="chips">${placeChips(c)}<button class="chip out" data-act="comm-change">Change</button></div>
       ${typeof cxTop === "function" ? cxTop(c) : ""}

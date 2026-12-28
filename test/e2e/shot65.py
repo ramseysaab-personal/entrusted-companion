@@ -189,7 +189,7 @@ async def run(b, name, vp):
     bd1 = int(await J("document.querySelector('header.top .nbadge').textContent") or 0); await tap("#ntf-list .nrow[data-type=message] [data-act=ntf-more]", 700); await tap("#ntf-menu [data-act=ntf-off]", 900)
     check(name, "H turning the kind off takes that kind off the list and off the bell", await J("document.querySelectorAll('#ntf-list .nrow[data-type=message]').length") == 0 and int(await J("document.querySelector('header.top .nbadge').textContent") or 0) == bd1 - 1, [bd1, await J("document.querySelector('header.top .nbadge').textContent")])
     await tap("#ntf-set", 700); sw = await J("[...document.querySelectorAll('#ntf-types [role=switch]')].map(s=>s.dataset.t+':'+s.getAttribute('aria-checked'))")
-    check(name, "H the settings list every kind, with Questions and answers off", len(sw) == 9 and "message:false" in sw and "talk:true" in sw, sw); await shot("ntf_settings")
+    check(name, "H the settings list every kind, with Questions and answers off", len(sw) == 10 and "message:false" in sw and "talk:true" in sw and "people:true" in sw, sw); await shot("ntf_settings")
     await tap("#ntf-types [data-t=message]", 700); await tap("#ntf-types [data-act=sheet-close]", 600); check(name, "H turning it back on brings the notice back", await J("document.querySelectorAll('#ntf-list .nrow[data-type=message]').length") == 1)
     check(name, "H what the member did is kept on their profile", set(prof().get("ntf", {}).keys()) >= {"read", "del", "off"})
     # a practice the member intends today, and an event they are going to, are worked out on the device

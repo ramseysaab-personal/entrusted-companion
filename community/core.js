@@ -12,7 +12,7 @@ export const CATS = ["Lecture", "Classes", "Weekly Program", "Community Service"
 export const AGES = ["Kids 4-11", "Teens 12-18", "Young Adult 18-30", "Adults 18+", "Senior 60+"];
 export const GENDERS = ["M", "F", "Both"];
 export const AUDS = ["All", "Muslim", "Shia", "Sunni", "All Welcome", "Youth", "Women", "Men", "Families"];
-export const SOCIALS = ["youtube", "instagram", "facebook", "whatsapp", "linkedin", "x", "discord", "tiktok", "telegram", "website"];
+export const SOCIALS = ["youtube", "instagram", "facebook", "whatsapp", "linkedin", "x", "discord", "tiktok", "telegram", "website", "substack"]; /* Dec 27 2026: "Include Substack as part of the… channel entry fields" */
 export const tidy = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, n);
 export const line = (v, n) => tidy(v, n).replace(/\s+/g, " ");
 export function url(v) { const s = String(v == null ? "" : v).trim().slice(0, 500); if (!s) return ""; try { const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : "https://" + s); return /^https?:$/.test(u.protocol) && u.hostname.includes(".") ? u.href : ""; } catch (e) { return ""; } }
@@ -27,7 +27,75 @@ export function cleanPage(b) {
   /* Dec 26 2026: the other names it is found by ("the Medina activity center is also called the Mac"), its own events page (read only when
      an admin presses Refresh), and where to volunteer */
   const aliases = (Array.isArray(b.aliases) ? b.aliases : String(b.aliases || "").split(/[;,\n]/)).map(x => line(x, 60)).filter((x, i, a) => x && a.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i).slice(0, 12);
-  return { live: url(b.live), socials: so, imam: msg(b.imam), msg: msg(b.msg), tradition: TRADS.includes(b.tradition) ? b.tradition : "", logo: img(b.logo), leader: line(b.leader, 80), aliases, evurl: url(b.evurl), vol: url(b.vol) };
+  const out = { live: url(b.live), socials: so, imam: msg(b.imam), msg: msg(b.msg), tradition: TRADS.includes(b.tradition) ? b.tradition : "", logo: img(b.logo), leader: line(b.leader, 80), aliases, evurl: url(b.evurl), vol: url(b.vol) };
+  /* Dec 27 2026 (afternoon). Ramsey: "Allow to Edit the Main Name from the Center", an About, a contact, "Congregational Prayer Times need
+     to be more visible and managed related to each Center… They actually have two prayer halls", "hours of operation if relevant", the
+     view a center recommends to those it invites, and the WhatsApp numbers its announcements may be forwarded from (shown to its admins only). */
+  const name = line(b.name, 140), about = paras(b.about, 4, 700), phone = line(b.phone, 40), email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || "").trim()) ? String(b.email).trim().slice(0, 120) : "";
+  if (name) out.name = name; if (about) out.about = about; if (phone) out.phone = phone; if (email) out.email = email;
+  const cong = cleanCong(b.cong), hours = cleanHours(b.hours), invite = cleanInvite(b.invite), wa = cleanWa(b.wa);
+  if (cong) out.cong = cong; if (hours) out.hours = hours; if (invite) out.invite = invite; if (wa) out.wa = wa;
+  return out;
+}
+/* ---- congregational prayer: when a center prays together, in which hall. A time is the center's own short text ("6:55 AM", "13:45",
+   "5 min after sunset"): nothing is computed from it and nothing is sent because of it. Daily and Friday prayer are not events. ---- */
+export const PRAYERS5 = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
+const DAY = /^\d{4}-\d\d-\d\d$/;
+export function cleanCong(b) {
+  b = b || {}; const halls = (Array.isArray(b.halls) ? b.halls : []).map(x => line(x, 40)).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 4), n = Math.max(1, halls.length), daily = {};
+  for (const k of PRAYERS5) { const v = (b.daily || {})[k], a = (Array.isArray(v) ? v : [v]).slice(0, n).map(x => line(x, 24)); while (a.length < n) a.push(""); if (a.some(Boolean)) daily[k] = a; }
+  const jumuah = (Array.isArray(b.jumuah) ? b.jumuah : []).map(j => ({ hall: line((j || {}).hall, 40), at: line((j || {}).at, 24), iq: line((j || {}).iq, 24), note: line((j || {}).note, 80) })).filter(j => j.at || j.iq).slice(0, 8);
+  const note = line(b.note, 240);
+  return Object.keys(daily).length || jumuah.length || note ? { halls, daily, jumuah, note, at: DAY.test(b.at || "") ? b.at : "" } : null;
+}
+/* hours of operation: one short line a day, Monday first ("9 AM to 5 PM", "Closed", "By appointment") */
+export function cleanHours(b) {
+  b = b || {}; const days = (Array.isArray(b.days) ? b.days : []).slice(0, 7).map(x => line(x, 40)); while (days.length < 7) days.push("");
+  const note = line(b.note, 200); return days.some(Boolean) || note ? { days, note } : null;
+}
+/* what a center recommends to the people it invites (Ramsey: "Allow a Center to recommend viewing modes for their congregation that they
+   invite to join Entrusted… embedded in the QR code link… they will have the defaults set based on that, but will be able to change them").
+   src: which of the six sources are on (letters among g s h c o n; "" is all). faith and branch pre-tick the welcome's faith step; own asks
+   the Companion to answer from that tradition alone. A recommendation only: the member confirms every one of them in the welcome. */
+export function cleanInvite(b) {
+  b = b || {}; const src = [...new Set(String(b.src || "").split("").filter(c => "gshcon".includes(c)))].join("");
+  const faith = ["muslim", "christian", "jewish", "other", "seeking"].includes(b.faith) ? b.faith : "", branch = faith === "muslim" && ["sunni", "shia"].includes(b.branch) ? b.branch : "";
+  const o = { src: src.length === 6 ? "" : src, faith, branch, own: !!b.own && !!branch, note: line(b.note, 300) };
+  return o.src || o.faith || o.note ? o : null;
+}
+/* the WhatsApp numbers a center's announcements may be forwarded from, digits only with the country code (shown to its admins, never to members) */
+export function cleanWa(b) {
+  b = b || {}; const senders = (Array.isArray(b.senders) ? b.senders : String(b.senders || "").split(/[;,\n]/)).map(x => String(x || "").replace(/[^\d]/g, "")).filter((x, i, a) => x.length >= 8 && x.length <= 15 && a.indexOf(x) === i).slice(0, 6);
+  return senders.length ? { senders } : null;
+}
+/* ---- "Fill this page from our website" (Ramsey: "Create a scrape AI summary of the center to crawl the web and populate all the fields…
+   I want an admin to have an easy button to establish their profile"). What a center's own home page links to and states, read without a
+   model: its social links, its logo, a phone and an email. A link is kept only when it is an address of that platform; a share button
+   ("sharer.php", "intent/tweet") is not the center's page. ---- */
+const SOC_RX = { youtube: /^https?:\/\/(www\.|m\.)?(youtube\.com\/(@[\w.-]+|channel\/[\w-]+|c\/[\w.%-]+|user\/[\w.-]+)|youtu\.be\/)/i, instagram: /^https?:\/\/(www\.)?instagram\.com\/[\w.]+\/?(\?.*)?$/i,
+  facebook: /^https?:\/\/(www\.|m\.|web\.)?facebook\.com\/(?!sharer|share|dialog|plugins|tr\b)[\w.%-]+/i, whatsapp: /^https?:\/\/(chat\.whatsapp\.com\/\w+|(www\.)?whatsapp\.com\/channel\/\w+|wa\.me\/\d+|api\.whatsapp\.com\/send\?phone=\d+)/i,
+  linkedin: /^https?:\/\/(www\.)?linkedin\.com\/(company|in|school)\/[\w%-]+/i, x: /^https?:\/\/(www\.)?(x|twitter)\.com\/(?!intent|share|home)\w{1,30}\/?(\?.*)?$/i, discord: /^https?:\/\/(discord\.gg|discord\.com\/invite)\/\w+/i,
+  tiktok: /^https?:\/\/(www\.)?tiktok\.com\/@[\w.]+/i, telegram: /^https?:\/\/(t\.me|telegram\.me)\/\w+/i, substack: /^https?:\/\/([\w-]+\.substack\.com\/?$|substack\.com\/@[\w-]+)/i };
+export function fillFromHtml(html, base) {
+  const h = String(html || "").slice(0, 1500000), out = { socials: {}, logo: "", phone: "", email: "", live: "" }, abs = u => { try { const x = new URL(u.replace(/&amp;/g, "&"), base); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch (e) { return ""; } };
+  for (const m of h.matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"'#\s][^"'\s]*)["']/gi)) { const u = abs(m[1]); if (!u) continue;
+    for (const k of Object.keys(SOC_RX)) if (!out.socials[k] && SOC_RX[k].test(u)) out.socials[k] = u.slice(0, 300);
+    if (!out.live && /youtube\.com\/(@[\w.-]+|channel\/[\w-]+)\/live\b/i.test(u)) out.live = u.slice(0, 300); }
+  const meta = n => { const m = new RegExp(`<meta\\b[^>]*(?:property|name)\\s*=\\s*["']${n}["'][^>]*>`, "i").exec(h), c = m && /\bcontent\s*=\s*["']([^"']+)["']/i.exec(m[0]); return c ? c[1] : ""; };
+  const icon = (/<link\b[^>]*\brel\s*=\s*["'](?:apple-touch-icon|icon|shortcut icon)["'][^>]*>/i.exec(h) || [""])[0], ih = /\bhref\s*=\s*["']([^"']+)["']/i.exec(icon);
+  out.logo = abs(meta("og:image") || (ih ? ih[1] : "")).slice(0, 400);
+  const tel = /<a\b[^>]*\bhref\s*=\s*["']tel:([+\d][\d\s().-]{6,20})["']/i.exec(h); if (tel) out.phone = tel[1].replace(/\s+/g, " ").trim().slice(0, 40);
+  const mail = /<a\b[^>]*\bhref\s*=\s*["']mailto:([^"'?\s]+@[^"'?\s]+\.[a-z]{2,})/i.exec(h); if (mail) out.email = mail[1].slice(0, 120);
+  return out;
+}
+/* what the model answered about a center's own page, kept short and plain. Unknown keys are dropped; nothing here is saved by itself. */
+export function fillFromModel(text) {
+  let j = null; try { const m = /\{[\s\S]*\}/.exec(String(text || "")); j = m ? JSON.parse(m[0]) : null; } catch (e) { j = null; } if (!j || typeof j !== "object") return {};
+  const o = {}, about = paras(j.about, 2, 600), leader = line(j.leader, 80), aliases = (Array.isArray(j.aliases) ? j.aliases : []).map(x => line(x, 60)).filter(Boolean).slice(0, 8);
+  if (about) o.about = about; if (leader) o.leader = leader; if (aliases.length) o.aliases = aliases;
+  const cong = cleanCong(j.cong), hours = cleanHours(j.hours); if (cong) o.cong = cong; if (hours) o.hours = hours;
+  const ev = url(j.events), vol = url(j.volunteer); if (ev) o.evurl = ev; if (vol) o.vol = vol;
+  return o;
 }
 export const TRADS = ["sunni", "shia", "other"];
 /* Following a center (Dec 25 2026, late). A member may follow many; one may be their primary. What the center's admins may see of a follower

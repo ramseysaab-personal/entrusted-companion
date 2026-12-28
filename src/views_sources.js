@@ -31,7 +31,10 @@ var srcOf = x => (x ? x.fg || x.tr || "" : "");
 /* A: the switches this list has (the center finder has three: nothing on record, Sunni, Shia) */
 var srcNorm = (v, A) => { A = A || SRC_ALL; v = String(v || ""); if (!/^[gshcon]*$/.test(v)) return ""; const o = A.split("").filter(c => v.includes(c)).join(""); return o.length === A.length ? "" : o; };
 var srcUp = v => { v = String(v || ""); if (v === "sunni") v = "gs"; else if (v === "shia") v = "gh"; if (!/^[gsh]*$/.test(v)) return ""; const o = srcNorm(v, "gsh"); return o ? srcNorm(o + "con") : ""; };
-var srcKeep = (tr, s) => { s = srcNorm(s); return !s || s.includes(srcCode(tr)); };
+/* Dec 27 2026 (EL-2026.12.27.6): an entry that sets two schools side by side carries both letters ("sh") and needs both switches on */
+var srcKeep = (tr, s) => { s = srcNorm(s); if (!s) return true; if (typeof tr === "string" && tr.length > 1 && /^[gshcon]+$/.test(tr)) return tr.split("").every(c => s.includes(c)); return s.includes(srcCode(tr)); };
+/* the name a member reads for where an entry's sources come from: one of the six groups ("Entries need to be more clear if they are General Muslim, Sunni, Shia") */
+var srcGroupName = x => { const v = srcOf(x); if (!v) return ""; if (v.length > 1 && /^[gshcon]+$/.test(v)) return v.split("").map(c => (SRC_CHIPS.find(y => y[0] === c) || [])[1]).filter(Boolean).join(" and "); return (SRC_CHIPS.find(y => y[0] === srcCode(v)) || [])[1] || ""; };
 /* one switch tapped: the last one left on cannot be turned off (all of them come back) */
 var srcToggle = (s, c, A) => { A = A || SRC_ALL; const on = (srcNorm(s, A) || A).split(""), i = on.indexOf(c); if (i >= 0) on.splice(i, 1); else on.push(c); return srcNorm(on.join("") || A, A); };
 var srcWords = s => { s = srcNorm(s); const on = SRC_CHIPS.filter(c => s.includes(c[0])).map(c => c[1]); return !s ? "All sources" : on.length <= 2 ? on.join(" and ") : on.slice(0, -1).join(", ") + " and " + on[on.length - 1]; };
@@ -164,7 +167,7 @@ function viewFigure(id) {
     ${f.en ? `<p id="fig-en" style="color:var(--ink);font-weight:500;margin:0">In English: ${esc(f.en)}</p>` : ""}${f.alias.length ? `<p class="muted small">Also written: ${esc(f.alias.join(", "))}</p>` : ""}
     ${st && st.title ? `<p class="serif" style="font-size:20px;line-height:1.3;color:var(--ink)">${esc(st.title)}</p>` : ""}
     ${st && (st.tr === "sunni" || st.tr === "shia") ? `<p class="muted small">${esc(srcLabel(st.tr))}</p>` : ""}</article>
-  ${st && st.life ? `<section class="card fcol" id="fig-life"><p class="kick">Life and setting</p><p>${esc(st.life)}</p>${uniq(st.links.filter(l => !l.more)).length ? `<div class="fcol" id="fig-links" style="gap:2px">${uniq(st.links.filter(l => !l.more)).map(link).join("")}</div>` : ""}</section>` : ""}
+  ${f.life ? `<section class="card fcol" id="fig-life" style="gap:10px"><p class="kick">Life and setting</p>${String(f.life).split(/\n\s*\n/).map(p => `<p class="figp">${esc(p.trim()).replace(/\n/g, "<br>")}</p>`).join("")}${f.rvl ? `<p class="muted small" id="fig-life-rv">This account is the Entrusted team’s and is still being reviewed.</p>` : ""}${st && uniq(st.links.filter(l => !l.more)).length ? `<div class="fcol" id="fig-links" style="gap:2px">${uniq(st.links.filter(l => !l.more)).map(link).join("")}</div>` : ""}</section>` : ""}
   ${typeof heartOfFigure === "function" ? heartOfFigure(f) : ""}
   ${st && st.look ? `<section class="card fcol" id="fig-look"><p class="kick">What to look for</p><p>${esc(st.look)}</p></section>` : ""}
   ${f.pass ? `<section class="card fcol" id="fig-verse"><p class="kick">A passage to read beside this life · ${esc(f.pass)}</p><button class="btn sec" data-act="goverse" data-r="${esc(String(f.pass).split(/[-–]/)[0])}">Read ${esc(f.pass)}</button><p class="muted small">${f.kind === "quran" && !f.study ? "Where the Qur’an speaks of this life." : f.kind === "history" ? "A verse chosen as a lens for reflection. It is not said to name this person." : "A lens for reflection chosen by the Entrusted team."}</p></section>` : ""}
@@ -228,7 +231,7 @@ document.addEventListener("click", ev => { const b = ev.target.closest && ev.tar
 /* the Chat button and the comment icon on a person's page and on a compared report */
 var _ctxFor0 = ctxFor;
 ctxFor = function (r) {
-  if (r.startsWith("figure-") && FIG) { const f = figGet(r.slice(7)); if (f) return { kind: "figure", label: `${f.name} · ${FIG_KIND[f.kind][0]}`, text: [f.study ? f.study.look || f.study.life : "", f.pass ? "A passage to read beside this life: " + f.pass + "." : ""].filter(Boolean).join(" "), prompts: [((f.study && f.study.q) || f.q || "What I want to learn from this life: ") + " ", `A question about ${f.name}: `] }; }
+  if (r.startsWith("figure-") && FIG) { const f = figGet(r.slice(7)); if (f) return { kind: "figure", label: `${f.name} · ${FIG_KIND[f.kind][0]}`, text: [(f.study && f.study.look) || String(f.life || "").slice(0, 1400), f.pass ? "A passage to read beside this life: " + f.pass + "." : ""].filter(Boolean).join(" "), prompts: [((f.study && f.study.q) || f.q || "What I want to learn from this life: ") + " ", `A question about ${f.name}: `] }; }
   if (r.startsWith("hadith-") && HAD) { const h = hadGet(r.slice(7)); if (h) return { kind: "hadith", label: `Hadith compared · ${h.t}`, text: `Cited from ${h.loc}. ${h.o === "sunni" ? "A related Shia source: " + (h.sh || "none recorded") : "A related Sunni source: " + (h.su || "none recorded")}. ${h.how || ""} This is a study comparison under review; it does not claim the reports share a chain or a grade.`, prompts: ["What this teaching asks of me today: ", "A question about this report: "] }; }
   return _ctxFor0(r);
 };

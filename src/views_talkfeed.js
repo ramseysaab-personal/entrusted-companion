@@ -27,7 +27,7 @@
    listening, so they can return to it. A playlist is theirs alone and is never sent anywhere but their own profile. */
 var TF = { f: {}, open: {}, cat: null, catOf: null, pl: "", ren: "", sure: "", feeds: {}, ep: {}, epAll: {}, th: {}, thBusy: false };
 var TF_AUD = [["any", "Everything"], ["muslim", "Muslim"], ["christian", "Christian"], ["jewish", "Jewish"], ["all", "Universal"]];
-var TF_TYPES = { page: ["Pages", "scroll"], video: ["Video", "play"], short: ["Short", "play"], reel: ["Reel", "play"], playlist: ["Playlist", "ul"], podcast: ["Podcast", "mic"], post: ["Post", "chat"], site: ["Website", "link"], article: ["Article", "scroll"], ebook: ["Book", "book"], pdf: ["PDF", "file"], doc: ["Document", "file"], app: ["App", "grid"], link: ["Link", "link"], file: ["File", "file"], image: ["Picture", "image"] };
+var TF_TYPES = { substack: ["Substack", "scroll"], page: ["Pages", "scroll"], video: ["Video", "play"], short: ["Short", "play"], reel: ["Reel", "play"], playlist: ["Playlist", "ul"], podcast: ["Podcast", "mic"], post: ["Post", "chat"], site: ["Website", "link"], article: ["Article", "scroll"], ebook: ["Book", "book"], pdf: ["PDF", "file"], doc: ["Document", "file"], app: ["App", "grid"], link: ["Link", "link"], file: ["File", "file"], image: ["Picture", "image"] };
 /* an app's own page in a store (Ramsey, Dec 24 2026: "link related apps like the Lose it app… app links are also a file type to be able to add to a Talk") */
 var tfIsApp = u => { const h = u ? lecHost(u) : ""; return /^apps\.apple\.com$/.test(h) || (/^play\.google\.com$/.test(h) && /\/store\/apps/.test(String(u))) || /^apps\.microsoft\.com$/.test(h); };
 
@@ -41,6 +41,7 @@ function tfType(l) {
   const u = String(l.url || "").toLowerCase(), h = l.url ? lecHost(l.url) : "";
   if (l.kind === "feed" && l.feed) return l.feed.type === "ytpl" || l.feed.what === "playlist" ? "playlist" : "podcast";
   if (l.series) return l.series === "Podcast" ? "podcast" : "playlist"; /* Dec 25: a series the sheet lists as one link (its creator is not cleared for a feed): it opens on its own site */
+  if (!l.vid && l.url && (l.plat === "Substack" || /(^|\.)substack\.com$/.test(h))) return "substack";   /* Dec 27 2026: a Substack post or publication, the sheet's or a member's ("Include Substack as part of the URL posts") */
   if (!l.vid && l.url && (l.app || tfIsApp(l.url))) return "app";   /* an app's store page, a link its member marked as an app, or the sheet's Resource type "App" */
   if (l.vid) return l.short ? "short" : /podcast/i.test(l.format || "") ? "podcast" : "video";
   if (l.kind === "image" || l.kind === "file") return l.kind === "file" && l.file && /pdf/i.test(l.file.kind || "") ? "pdf" : l.kind;
@@ -79,9 +80,10 @@ var tfF = tab => TF.f[tab] || (TF.f[tab] = { ...tfF0(), src: typeof dvSrc === "f
 function tfApply(ls, tab) {
   const f = tfF(tab);
   return ls.filter(l => (!f.kind || tfType(l) === f.kind) && (!f.virtue || l.virtues.includes(f.virtue)) && (!f.disease || l.diseases.includes(f.disease)) && (!f.who || (typeof folHas === "function" && folHas(l, f.who))) && (typeof srcPass !== "function" || srcPass(l, f)) && (!f.center || (f.center === 2 ? (typeof cfFromFollowed === "function" && cfFromFollowed(l)) : (typeof lecFromCenter === "function" && lecFromCenter(l, myCenter()))))
-    && (!f.pub || (f.pub === "mine" ? !!l.mine : typeof dvFollowed === "function" && dvFollowed(l))));
+    && (!f.pub || (f.pub === "mine" ? !!l.mine : f.pub === "rec" ? typeof socRecd === "function" && socRecd("lecture-" + l.id) : typeof dvFollowed === "function" && dvFollowed(l))));
 }
-var TF_PUB = [["", "Any channel"], ["fol", "Speakers, channels and centers I follow"], ["mine", "My added talks"]];
+/* Dec 27 2026: "Change the filter tile Publisher: 'Speakers, channels and centers I follow' to Publisher: 'Created by those I follow'… Then add a filter next to it 'Recommended by those I follow'" (what the centers, speakers, channels and people a member follows recommend: views_social.js) */
+var TF_PUB = [["", "Any channel"], ["fol", "Created by those I follow"], ["rec", "Recommended by those I follow"], ["mine", "My added talks"]];
 var tfView = () => (S.profile && S.profile.lview) || "";
 var tfCount = (ls, key) => { const m = new Map(); for (const l of ls) for (const k of [].concat(key(l))) if (k) m.set(k, (m.get(k) || 0) + 1); return m; };
 
@@ -95,7 +97,7 @@ function tfBar(ls, tab) {
   if (open && ds.size && typeof DIS !== "undefined" && !DIS && typeof disLoad === "function") disLoad().then(() => { if (/^lectures/.test(route())) render(); });
   const dName = id => { const d = typeof disById === "function" && typeof DIS !== "undefined" && DIS ? disById(id) : null; return d ? d.en : id; };
   const vName = k => (VIRT.find(v => v.n === k) || {}).en || "Virtue " + k;
-  const chosen = [f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.pub ? [f.pub === "mine" ? "My added talks" : "Those I follow", "pub"] : null, f.src ? [srcWords(f.src), "src"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null, f.fig && typeof figGet === "function" && figGet(f.fig) ? ["About " + figGet(f.fig).name, "fig"] : null, f.center === 2 ? ["Centers I follow", "center"] : f.center && typeof myCenter === "function" && myCenter() ? ["From " + myCenter().name, "center"] : null].filter(Boolean);
+  const chosen = [f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.pub ? [f.pub === "mine" ? "My added talks" : f.pub === "rec" ? "Recommended by those I follow" : "Created by those I follow", "pub"] : null, f.src ? [srcWords(f.src), "src"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null, f.fig && typeof figGet === "function" && figGet(f.fig) ? ["About " + figGet(f.fig).name, "fig"] : null, f.center === 2 ? ["Centers I follow", "center"] : f.center && typeof myCenter === "function" && myCenter() ? ["From " + myCenter().name, "center"] : null].filter(Boolean);
   const shown = tfApply(ls, tab).length;
   return `<div class="row" id="l-bar" style="align-items:center;gap:8px"><button class="chip${n ? " gold" : ""}" id="l-fbtn" data-act="tf-open" aria-expanded="${open}" aria-controls="l-filter">${svg("filter", 14, 2)} Filter${n ? " · " + n : ""}</button>
     <span class="sp" style="display:flex;gap:6px;flex-wrap:wrap;min-width:0">${chosen.map(([lab, k]) => `<button class="chip out" data-act="tf-clear" data-k="${k}" aria-label="Remove the filter ${esc(lab)}">${esc(lab)} ${svg("x", 12, 2.2)}</button>`).join("")}</span>
@@ -267,6 +269,7 @@ function tfFormMore(f, x) {
       ${box("fvs", "lf-vs", "Virtues it forms", VIRT.map(v => [v.n, v.en]), f.vs || [])}
       ${box("fds", "lf-ds", "Diseases of the heart it speaks to", dis.map(d => [d.id, d.en]), f.ds || [])}
       <p class="muted small">A tag describes the talk. It does not describe you, and it diagnoses no one.</p></div>` : ""}
+    ${typeof socApi === "function" && socApi() && !f.pray ? `<div class="soft fcol" id="lf-aud" style="gap:6px"><p style="font-weight:600;display:flex;align-items:center;gap:6px">${svg("people", 16)} Who can see it</p><div class="chips" role="radiogroup">${SOC_AUD.map(([k, l, ic]) => `<button type="button" class="chip${(f.vis || "me") === k ? " gold" : ""}" data-act="tf-faud" data-k="${k}" aria-pressed="${(f.vis || "me") === k}">${svg(ic, 13)} ${l}</button>`).join("")}</div><p class="muted small" style="margin:0">${(f.aud || "me") === "me" ? "It is yours alone, in My Talks." : "After you add it, you choose your words and share it on your page."}</p></div>` : ""}
     <div class="soft fcol" id="lf-share" style="gap:6px"><p style="font-weight:600;display:flex;align-items:center;gap:6px">${svg("people", 16)} Publish it for everyone</p>
       <p class="muted small">If it helped you, it may help someone else: passing on what is good is itself a good deed. Ask, and the Entrusted team will review it. Nobody else sees it until it is approved, and it is published in Talks without your name.</p>
       ${asked ? `<p class="small">${x.ask === "approved" ? "It is published for everyone." : "It is with the Entrusted team for review."}</p>` : canShare ? `<button type="button" class="chip${f.share ? " gold" : ""}" id="lf-sharebtn" data-act="tf-fshare" role="switch" aria-checked="${!!f.share}" style="align-self:flex-start">${svg(f.share ? "check" : "plus", 13, 2.2)} ${f.share ? "Yes, ask to publish it for everyone" : "Ask to publish it for everyone"}</button>` : `<p class="muted small">A file or a picture you upload stays private to you. A video or a link can be published.</p>`}</div></div>`;
@@ -419,7 +422,8 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='tf-']"); if (!b) return; const a = b.dataset.act, tab = lecRoute(route()), f = tfF(tab);
   if (a === "tf-play") { TF.pl = b.dataset.pl || ""; return; } /* the link itself opens the talk */
   ev.preventDefault();
-  if (a === "tf-pub") { f.pub = b.dataset.k || ""; render(); }
+  if (a === "tf-pub") { f.pub = b.dataset.k || ""; if (f.pub === "rec" && typeof socRecsLoad === "function") socRecsLoad(); render(); }
+  else if (a === "tf-faud") { if (typeof tfFormKeep === "function") tfFormKeep(); if (LECS.form) LECS.form.vis = b.dataset.k || "me"; render(); }
   else if (a === "tf-mark") { /* Save on a card: bookmark it, then offer the folders, as Save does everywhere else. A second tap takes the bookmark off. */
     const r = b.dataset.r, ms = fMarksAll(); if (ms.some(x => x.r === r)) { await Store.putProfile({ marks: ms.filter(x => x.r !== r) }); toast("Bookmark removed."); return; }
     const mk = markFor(r); if (!mk) return; await Store.putProfile({ marks: ms.concat([{ ...mk, at: Date.now(), folder: null }]).slice(-500) }); toast("Saved for later. Choose a folder, or find it in My Talks."); if (typeof openFile === "function") openFile({ mark: r });

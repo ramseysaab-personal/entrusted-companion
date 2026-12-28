@@ -213,12 +213,13 @@ document.addEventListener("click", async ev => {
     catch (e) { toast("That didn’t go through. Are you still signed in as an admin?"); }
     render();
   } else if (a === "adm-move") {
-    ev.preventDefault(); const id = b.dataset.id, scope = b.dataset.scope, d = +b.dataset.d, card = b.closest("article"), box = card && card.parentElement; if (!box) return;
+    ev.preventDefault(); const id = b.dataset.id, scope = b.dataset.scope, d = +b.dataset.d, card = b.closest("article, [role=article]"), box = card && card.parentElement; if (!box) return;
     const idOf = el => (scope === "talk" ? el.dataset.lec : (el.querySelector(".admbar") || {}).dataset && el.querySelector(".admbar").dataset.adm) || "";
-    const seen = [...box.children].filter(el => el.matches("article")).map(idOf).filter(Boolean), at = seen.indexOf(id), far = Math.abs(d) > 1 /* Top or Bottom (Dec 26 2026): to the first or last place of the whole tab, not only of what is in view */, other = far ? id : seen[at + d]; if (at < 0 || !other) { toast(d < 0 ? "It is already first here." : "It is already last here."); return; }
+    const seen = [...box.children].filter(el => el.matches("article, [role=article]")).map(idOf).filter(Boolean), at = seen.indexOf(id), far = Math.abs(d) > 1 /* Top or Bottom (Dec 26 2026): to the first or last place of the whole tab, not only of what is in view */, other = far ? id : seen[at + d]; if (at < 0 || !other) { toast(d < 0 ? "It is already first here." : "It is already last here."); return; }
     /* the whole tab in its order as listed, with this one put before (or after) the neighbour in view */
     let full;
-    if (scope === "talk") { const l = lecById(id); if (!l) return; const prev = S.profile.lsort; if (prev) { toast("Choose As listed first: that is the order this changes."); return; } full = lecSorted(lecAll().filter(x => x.mod === l.mod && (!x.mine || x.ask === "approved"))).map(x => x.id); }
+    if (scope === "talk") { const l = lecById(id) || (typeof pageById === "function" ? pageById(id) : null); if (!l) return; const prev = S.profile.lsort; if (prev) { toast("Choose As listed first: that is the order this changes."); return; }
+      const ts = lecSorted(lecAll().filter(x => x.mod === l.mod && (!x.mine || x.ask === "approved"))); full = (typeof pageMerge === "function" ? pageMerge(ts, pageItems(l.mod, "", null), "") : ts).map(x => x.pid || x.id); } /* Dec 27 2026: the pages are entries of the tab too, and move with the talks */
     else { const it = prayItems().find(y => (y.mid || y.key) === id); if (!it) return; full = prayItems().filter(y => y.tab === it.tab && (!y.l || y.pub)).map(y => y.mid || y.key); }
     full = full.filter(x => x !== id); if (far) { if (d < 0) full.unshift(id); else full.push(id); } else { const j = full.indexOf(other); if (j < 0) return; full.splice(d < 0 ? j : j + 1, 0, id); }
     b.disabled = true;

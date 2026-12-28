@@ -13,6 +13,7 @@ import { mountLectures } from "./lectures/index.js";
 import { mountFollows } from "./follows/index.js";
 import { mountCommunity } from "./community/index.js";
 import { mountEngage } from "./engage/index.js";
+import { mountSocial } from "./social/index.js";
 import { safeGet as pageGet, htmlText as pageText } from "./lectures/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -1474,6 +1475,7 @@ try { await mountReminders(app, { q, requireUser, env, origin: publicOrigin }); 
 try { await mountFollows({ app, admin, q, requireUser }); } catch (e) { console.error("Follows did not start:", e.message); }
 try { await mountCommunity({ app, admin, q, requireUser, isAdmin, centerKey }); } catch (e) { console.error("Community did not start:", e.message); }
 try { await mountEngage({ app, admin, q, requireUser, isAdmin, centerKey, adminEmails: ADMIN_EMAILS, safeGet: pageGet, htmlText: pageText, local: !!DEV_AUTH && env.TALKS_FETCH_LOCAL === "1", ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, count: countUsage } }); } catch (e) { console.error("Engage did not start:", e.message); }
+try { await mountSocial({ app, admin, q, requireUser, isAdmin, centerKey }); } catch (e) { console.error("Social did not start:", e.message); }
 try { await mountLectures({ app, admin, q, requireUser, env, isAdmin, devAuth: DEV_AUTH, ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, limit: DAILY_AI_LIMIT, count: countUsage } }); } catch (e) { console.error("Lectures did not start:", e.message); }
 
 app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (/\.html$|platform\.js$|sw\.js$|version\.json$|manifest\.webmanifest$/.test(p)) res.set("Cache-Control", "no-cache"); } }));

@@ -55,12 +55,28 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
     /* how many follow it: for its own admins only (a member is never shown a count) */
     const fol = can ? (await q(`SELECT count(*)::int AS n, count(*) FILTER (WHERE is_primary)::int AS p FROM app_center_follows WHERE center_key = $1`, [key])).rows[0] : null;
     /* own: this member is one of the center's own admins. An Entrusted admin can edit any listing (can), but as Entrusted staff, never as the center. */
+    /* the WhatsApp numbers a center forwards from are for its admins' eyes only (Dec 27 2026) */
+    if (page && page.data && page.data.wa && !can) { page.data = { ...page.data }; delete page.data.wa; }
     res.json({ key, can, own: keys.includes(key), page: page ? page.data : null, updated_at: page ? page.updated_at : null, groups, ...(fol ? { followers: fol.n, primary: fol.p } : {}) });
+  }));
+  /* Dec 27 2026: what a center recommends to the people it invites (its QR code and its flyer carry only the center's ID; the
+     recommendation is read here when the invited person arrives), and its name as its admins wrote it. Nothing here is private. */
+  app.get("/api/community/invite", requireUser, wrap(async (req, res) => {
+    const key = keyOf(req.query); if (!key) return res.status(400).json({ error: "no_center" });
+    const d = ((await q(`SELECT data FROM app_center_pages WHERE center_key = $1`, [key])).rows[0] || {}).data || {};
+    res.json({ key, name: d.name || "", invite: d.invite || null, managed: !!(await q(`SELECT 1 FROM app_center_admins WHERE center_key = $1 LIMIT 1`, [key])).rows[0] });
+  }));
+  /* when centers pray together, for a list of them at once (the Friday prayer chat asks for the nearest few) */
+  app.get("/api/community/times", requireUser, wrap(async (req, res) => {
+    const ids = String(req.query.ids || "").split(",").filter(x => /^[\w.:-]{1,60}$/.test(x)).slice(0, 30); if (!ids.length) return res.json({ centers: {} });
+    const keys = ids.map(id => centerKey(id)), { rows } = await q(`SELECT center_key, data->'cong' AS cong, data->'hours' AS hours, data->>'name' AS name FROM app_center_pages WHERE center_key = ANY($1)`, [keys]);
+    const out = {}; for (const r of rows) { const i = keys.indexOf(r.center_key); if (i >= 0 && (r.cong || r.hours)) out[ids[i]] = { ...(r.cong ? { cong: r.cong } : {}), ...(r.hours ? { hours: r.hours } : {}), ...(r.name ? { name: r.name } : {}) }; }
+    res.json({ centers: out });
   }));
   /* what the centers say of themselves, for the finder: tradition, logo, who leads it. Only centers that stated one of them. */
   app.get("/api/community/meta", requireUser, wrap(async (req, res) => {
-    const { rows } = await q(`SELECT center_key, data->>'tradition' AS tr, data->>'logo' AS logo, data->>'leader' AS leader, data->'aliases' AS aliases FROM app_center_pages WHERE coalesce(data->>'tradition', '') <> '' OR coalesce(data->>'logo', '') <> '' OR coalesce(data->>'leader', '') <> '' OR jsonb_array_length(coalesce(data->'aliases', '[]'::jsonb)) > 0 LIMIT 5000`);
-    const out = {}; for (const r of rows) out[r.center_key] = { ...(r.tr ? { tr: r.tr } : {}), ...(r.logo ? { logo: r.logo } : {}), ...(r.leader ? { leader: r.leader } : {}), ...(Array.isArray(r.aliases) && r.aliases.length ? { aka: r.aliases } : {}) };
+    const { rows } = await q(`SELECT center_key, data->>'tradition' AS tr, data->>'logo' AS logo, data->>'leader' AS leader, data->'aliases' AS aliases, data->>'name' AS name, (data->'cong' IS NOT NULL) AS cong FROM app_center_pages WHERE coalesce(data->>'name', '') <> '' OR data->'cong' IS NOT NULL OR coalesce(data->>'tradition', '') <> '' OR coalesce(data->>'logo', '') <> '' OR coalesce(data->>'leader', '') <> '' OR jsonb_array_length(coalesce(data->'aliases', '[]'::jsonb)) > 0 LIMIT 5000`);
+    const out = {}; for (const r of rows) out[r.center_key] = { ...(r.tr ? { tr: r.tr } : {}), ...(r.logo ? { logo: r.logo } : {}), ...(r.leader ? { leader: r.leader } : {}), ...(Array.isArray(r.aliases) && r.aliases.length ? { aka: r.aliases } : {}), ...(r.name ? { name: r.name } : {}), ...(r.cong ? { cong: 1 } : {}) };
     res.json({ centers: out });
   }));
   /* ---- following centers. The member's whole list is sent each time (their profile holds it); rows not in it are removed. ---- */

@@ -801,3 +801,17 @@ Ramsey's message of Dec 27 2026, with Astra's releases EL-2026.12.27.1 and .2 of
 - To add a page later: add it to `pagesFor()` and give its route a `markFor`, `shareFor` and `ctxFor` in `views_heart.js`, and a line in `page(r)` in the template.
 
 Check: `python3 test/e2e/shot68.py` (the Talks server; see CLAUDE.md, Testing).
+
+## December 27 (afternoon): a member's own page, what a center recommends, prayer times, the invitation
+
+Ramsey's message of Dec 27 2026 (15:28), with Astra's community-architecture handoff as reference and the master sheet at release EL-2026.12.27.6. `CLAUDE.md` holds the rules; this is the map.
+
+- **The model.** One account per person. A *page* is what an account speaks as: `u:<user id>` (a member's own), `c:<center ID>`, `w:<speaker, organization or channel ID>`. A *post* is one thing a page shares; a center's or a speaker's post is its recommendation. `social/core.js` holds the rules (`cleanHandle`, `cleanMember`, `canActAs`, `cleanPost`, `canSee`, `canOpen`), `social/index.js` the six tables and the routes under `/api/social/`. The server checks who may speak as a page on every request.
+- **`src/views_social.js`** (state `SCL`): My page on the Profile and `#my-page`; another member's page `#u-<handle>`; a post `#post-<id>`; `#people`; the share sheet (`socShareOpen`), reached from "Share on my page" under an entry's icons, from any Share sheet and from a conversation's; "Recommend" for someone who manages a page; a page's recommendations (`socPageRecs`); the Substack block on a talk (`subBlock`).
+- **`src/views_cong.js`** (state `CG`): a center's congregational prayer table and hours (`congCard`, edited at `#center-times`), its own name and About, Fill from our website (`cgFillBox`; server route `POST /api/community/page/fill` in `engage/index.js`, rules `fillFromHtml` and `fillFromModel` in `community/core.js`), the invitation and its flyer (`#center-invite`, `cgFlyerHtml`), the page an invitation opens (`#join-<center ID>`), and the Friday prayer chat (`fridayChat`, no model call).
+- **Talks.** The pages are ordinary entries of Faith (`pageMerge` in `src/views_heart.js`; a `div[role=article][data-page]`, moved by the admins' bar under ids `PG-…`). The list view leads each row with its picture. The Publisher chips are Any channel, Created by those I follow, Recommended by those I follow, My added talks. Substack is a kind; `build_lectures.py` joins the sheet's **Substack Readings** onto its talks (`ss`).
+- **Lives of Faith.** `build_sources.py` gives every figure `life` (Figure Studies column D, paragraphs kept); the page shows it whole above the stories.
+- **Practices.** `std-jumuah` (the Friday Congregational Prayer) is second in `PRX_STD`; each practice names its source group.
+- To let another kind of page be shared or recommended: add its route to `SOC_RECABLE` and make sure it has a `markFor` or a `shareFor` (or a case in `socPostOf`); add its kind to `KINDS` in `social/core.js` if it is new.
+
+Check: `python3 test/e2e/shot69.py` (the Talks server; see CLAUDE.md, Testing) and `npm run test:social`.

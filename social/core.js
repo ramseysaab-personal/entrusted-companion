@@ -1,0 +1,98 @@
+/* Social: the rules, with nothing that touches the database (Dec 27 2026).
+   Ramsey: "Let's expand on our architecture of the users in the system… This is evolving into almost a social network site with an AI
+   companion to bring you closer to God… allow a user to create a user handle like YouTube or Substack… Allow a User to have a profile that
+   is visible to the followers of the user or publicly if they choose… Make it easy for them to take an existing chat or a talk and share
+   it publicly on their profile… allowing them to choose whether or not they allow others to chat and engage with it… they'll be able to
+   see the statistics against it… A center can also be a publisher… one page can have several managers; one person can manage several
+   pages… an 'Acting as' selector."
+
+   The design, in one paragraph. One account per person. A PAGE is something an account speaks as: the member's own page (u:<user id>),
+   a center's (c:<center ID>), or a speaker's, organization's or channel's (w:<ID>). Who may speak as a page is decided where it always
+   was: a center's admins (app_center_admins), an approved request to manage (app_profile_claims), and nobody else; an Entrusted admin
+   may act for any page as Entrusted staff. A POST is one thing a page shares: a talk, a prayer, a practice, an event, a person or a
+   channel, a verse, a page of the app, a reflection of the member's own, or a few words. A page's post about something that is not its
+   own is its RECOMMENDATION. Every post has an audience chosen by its author, and a rule for replies.
+
+   What never changes because of any of this:
+     - nothing is shared by itself. Reading, listening, praying, saving, liking and attending stay private; a post exists only because its
+       author pressed Share, saw exactly what would be shown, and chose who sees it;
+     - a journal entry or a conversation with the Companion is shared only as a copy made at that moment, of the part the member chose;
+       what they write afterwards is not in it, a picture is never in it, and removing the post removes the copy;
+     - numbers (views, likes, replies, followers) are shown to the author and to a page's managers, never to anyone else, and never as a
+       rank, a score or a measure of a person;
+     - a manager sees how a page's posts did, never who read, liked or opened anything;
+     - affiliation is not permission: being credited on a talk, speaking at a center or being followed gives no right over a page. */
+export const tidy = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/[ \t]+/g, " ").trim().slice(0, n);
+export const line = (v, n) => tidy(v, n).replace(/\s+/g, " ");
+export function paras(v, n, max) { return String(v == null ? "" : v).replace(/\r/g, "").split(/\n\s*\n+/).map(p => tidy(p.replace(/\n/g, " "), max)).filter(Boolean).slice(0, n).join("\n\n"); }
+export function url(v) { const s = String(v == null ? "" : v).trim().slice(0, 500); if (!s) return ""; try { const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : "https://" + s); return /^https?:$/.test(u.protocol) && u.hostname.includes(".") ? u.href : ""; } catch (e) { return ""; } }
+
+/* ---- a handle: how a member is found and linked to (@name), like YouTube's or Substack's ---- */
+export const RESERVED = ["admin", "administrator", "entrusted", "entrustedliving", "support", "help", "official", "team", "staff", "moderator", "system", "companion", "api", "www", "about", "me", "you", "null", "undefined", "everyone", "anonymous", "member", "allah", "god", "prophet", "muhammad", "quran"];
+export const cleanHandle = v => String(v == null ? "" : v).trim().replace(/^@+/, "").toLowerCase();
+export function handleProblem(h) {
+  if (!h) return "Choose a handle.";
+  if (h.length < 3) return "A handle has at least three letters."; if (h.length > 24) return "A handle has at most 24 letters.";
+  if (!/^[a-z0-9_]+$/.test(h)) return "Use letters, numbers and the underscore only.";
+  if (!/[a-z]/.test(h)) return "A handle needs at least one letter.";
+  if (RESERVED.includes(h) || /^(entrusted|admin)/.test(h)) return "That handle is kept for the app. Choose another.";
+  return "";
+}
+export const VIS = ["private", "followers", "public"];          /* who may open a member's page: nobody; the followers they accepted; everyone on Entrusted */
+export const AUD = ["me", "followers", "public"];                /* who may see one post */
+export const REPLIES = ["off", "private", "open"];               /* no replies; a reply goes to the author alone; replies are shown under the post */
+export const LINKS = ["website", "youtube", "substack", "instagram", "facebook", "x", "tiktok", "linkedin", "telegram"];
+const img = v => (/^[a-f0-9-]{36}$/.test(String(v || "")) ? String(v) : "");
+export function cleanMember(b) {
+  b = b || {}; const links = {}; for (const k of LINKS) { const u = url((b.links || {})[k]); if (u) links[k] = u; }
+  const vis = VIS.includes(b.vis) ? b.vis : "private", st = ["followers", "public"].includes(b.streaks) ? b.streaks : "";
+  return { name: line(b.name, 60), bio: paras(b.bio, 2, 400), pic: img(b.pic), links, vis,
+    /* a page for followers only is one whose followers were accepted one by one; an open page may still ask */
+    ask: vis === "followers" ? true : !!b.ask,
+    streaks: vis === "private" ? "" : st === "public" && vis !== "public" ? "followers" : st,   /* the member's own streaks on their page: off unless they turn it on, and never wider than the page itself */
+    find: vis !== "private" && b.find !== false,                                                 /* whether a search by name finds this page */
+    replies: REPLIES.includes(b.replies) ? b.replies : "private" };
+}
+/* the streak numbers a member chose to show: three small whole numbers and a day, sent by their own device */
+export function cleanStreaks(b) { b = b || {}; const n = v => Math.max(0, Math.min(99999, Math.floor(+v || 0))); return { q: n(b.q), s: n(b.s), r: n(b.r), beads: n(b.beads), at: /^\d{4}-\d\d-\d\d$/.test(b.at || "") ? b.at : "" }; }
+
+/* ---- pages and who may speak as one ---- */
+export const pageKind = k => (/^u:[\w.:|-]{1,80}$/.test(k || "") ? "u" : /^c:[\w.:-]{1,60}$/.test(k || "") ? "c" : /^w:[\w.:-]{1,60}$/.test(k || "") ? "w" : "");
+/* user: { id, admin }; mine: the page keys this account manages (its centers as c:…, its approved profiles as w:…) */
+export function canActAs(user, key, mine) { const k = pageKind(key); if (!user || !k) return false; if (k === "u") return key === "u:" + user.id; return !!user.admin || (mine || []).includes(key); }
+
+/* ---- a post ---- */
+export const KINDS = ["talk", "prayer", "practice", "event", "who", "center", "verse", "book", "page", "chat", "note"];
+/* where a post points inside the app: a route's hash, never an outside address (a member's own talk travels as lecture-from-<code>) */
+export const cleanRef = v => { const s = String(v == null ? "" : v).replace(/^#/, ""); return /^[\w.:~|%-]{1,1800}$/.test(s) ? s : ""; };
+export function cleanPost(b, kindOfPage) {
+  b = b || {}; const kind = KINDS.includes(b.kind) ? b.kind : "", ref = cleanRef(b.ref);
+  const snap = b.snap && typeof b.snap === "object" ? b.snap : {}, out = { kind, ref, title: line(b.title, 160), text: paras(b.text, 6, 1200), sub: line(b.sub, 200), label: line(b.label, 140) };
+  /* a copy of a conversation or a reflection, made when it was shared: the turns the member chose, as plain text. No picture, ever. */
+  if (kind === "chat") { const ms = (Array.isArray(snap.messages) ? snap.messages : []).slice(0, 40).map(m => ({ role: m && m.role === "user" ? "user" : "assistant", content: String((m && m.content) || "").replace(/\[\[[^\]]*\]\]/g, "").slice(0, 6000).trim() })).filter(m => m.content); if (ms.length) out.snap = { messages: ms }; }
+  if (kind === "verse") { const en = paras(snap.en, 3, 1500), ar = tidy(snap.ar, 2500); if (en || ar) out.snap = { en, ar, src: line(snap.src, 80) }; }
+  if (kind === "book") { const q = paras(snap.q, 2, 700); if (q) out.snap = { q }; }
+  /* a page speaks to everyone; a member chooses */
+  out.aud = kindOfPage === "u" ? (AUD.includes(b.aud) ? b.aud : "followers") : "public";
+  out.replies = kindOfPage === "u" ? (REPLIES.includes(b.replies) ? b.replies : "private") : "off";
+  out.notify = kindOfPage === "u" && b.notify !== false && out.aud !== "me";
+  return out;
+}
+export function postProblem(p) {
+  if (!p.kind) return "Choose what to share.";
+  if (p.kind === "note") return p.text ? "" : "Write a few words to share.";
+  if (p.kind === "chat") return p.snap ? "" : "There is nothing in this reflection to share yet.";
+  return p.ref ? "" : "This page can’t be shared.";
+}
+/* may this viewer see this post?  post: { aud, hidden }, author: { vis }, rel: { self, follows, admin } */
+export function canSee(post, author, rel) {
+  rel = rel || {}; if (rel.self) return true; if (post.hidden) return !!rel.admin; if (rel.admin) return true;
+  if (!author || post.aud === "me") return false;
+  if (post.aud === "public") return author.vis === "public" || (author.vis === "followers" && !!rel.follows);
+  return author.vis !== "private" && !!rel.follows;   /* followers */
+}
+/* may this viewer open this member's page at all? */
+export function canOpen(author, rel) { rel = rel || {}; if (rel.self || rel.admin) return true; if (!author) return false; return author.vis === "public" || (author.vis === "followers" && !!rel.follows); }
+export const cleanReply = v => paras(v, 3, 800);
+/* a recommendation is found again by what it points to: the same thing recommended twice by one page is one post */
+export const recKey = (page, kind, ref) => page + "|" + kind + "|" + ref;

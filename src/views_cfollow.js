@@ -23,7 +23,7 @@ var CF_KINDS = [["", "Every kind"], ["mosque", "Mosques and prayer spaces", ["Mo
 var cfKindOk = c => { const k = CF_KINDS.find(x => x[0] === (CF.kind || "")); return !k || !k[2] || k[2].includes(c.kind); };
 /* Plain icons of our own beside each name. The companies' own logos are theirs: put an official file at public/social/<key>.svg and the build uses it. */
 var SOC_FILES = /*SOC_FILES*/[];
-var SOC = [["whatsapp", "WhatsApp", "chat"], ["facebook", "Facebook", "people"], ["instagram", "Instagram", "image"], ["youtube", "YouTube", "tv"], ["x", "X", "edit"], ["tiktok", "TikTok", "pulse"], ["telegram", "Telegram", "mail"], ["linkedin", "LinkedIn", "link"], ["discord", "Discord", "mic"]];
+var SOC = [["substack", "Substack", "scroll"], ["whatsapp", "WhatsApp", "chat"], ["facebook", "Facebook", "people"], ["instagram", "Instagram", "image"], ["youtube", "YouTube", "tv"], ["x", "X", "edit"], ["tiktok", "TikTok", "pulse"], ["telegram", "Telegram", "mail"], ["linkedin", "LinkedIn", "link"], ["discord", "Discord", "mic"]];
 var socIcon = (k, ic) => (SOC_FILES.includes(k) ? `<img src="social/${k}.svg" alt="" width="14" height="14" style="display:block">` : svg(ic, 13));
 
 /* ---------- what the centers say of themselves ---------- */
@@ -67,8 +67,8 @@ function cfSync() {
   const P = window.APP_PLATFORM; if (!P || !P.api || !S.profile) return; const m = typeof myCenter === "function" ? myCenter() : null, p = cfPrim();
   const list = cfList().filter(f => !(m && m.id === f.id)).map(f => ({ center: { id: f.id, name: f.name, address: f.address || "" }, primary: false, notify: !!f.notify, named: !!f.named, email_ok: !!f.email && !!f.named }));
   if (m && m.id) list.push({ center: { id: m.id, name: m.name, address: m.address || "" }, primary: true, notify: !!p.notify, named: !!p.named, email_ok: !!p.email && !!p.named });
-  const sig = JSON.stringify(list); if (CF.sig === sig) return; CF.sig = sig;
-  P.api("PUT", "/api/community/follows", { list }).catch(() => { CF.sig = ""; });
+  const sig = JSON.stringify(list); if (CF.sig === sig) return CF.syncing || null; CF.sig = sig;
+  return (CF.syncing = P.api("PUT", "/api/community/follows", { list }).catch(() => { CF.sig = ""; }));
 }
 function cfButton(c, mine) {
   if (!c || !c.id) return ""; const f = cfGet(c.id);

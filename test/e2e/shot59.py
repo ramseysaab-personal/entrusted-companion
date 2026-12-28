@@ -135,7 +135,7 @@ async def run(b, name, vp):
     await go("#lecture-L010", 1800); o = await J("[...document.querySelectorAll('#l-credits [data-who]')].map(a=>a.dataset.who)"); check(name, "C a talk names everyone credited on it, each a way to their page", o == ["C002", "C001"], o)
     # since the evening of Dec 26 the Filter has no list of people: one speaker's talks are on that speaker's page, and "those I follow" is a Publisher choice
     await go("#lectures", 1500); await tap("#l-fbtn", 800); check(name, "C the Filter has no list of people; a speaker's talks are on their page", not await J("!!document.querySelector('#lf-who')"))
-    await tap("#lf-pub [data-k=fol]", 900); await tap("#lf-done", 900); ids = await J("[...document.querySelectorAll('#l-list [data-lec]')].map(a=>a.dataset.lec)"); faith = [l["id"] for l in LEC if l["mod"] == "faith" and l["id"] in listed]
+    await tap("#lf-pub [data-k=fol]", 900); await tap("#lf-done", 900); ids = await J("[...document.querySelectorAll('#l-list [data-lec]:not([data-page])')].map(a=>a.dataset.lec)"); faith = [l["id"] for l in LEC if l["mod"] == "faith" and l["id"] in listed]
     check(name, "C the Filter's “I follow” shows the talks of the speaker followed above", sorted(set(ids)) == sorted(faith) and len(faith) > 3, [len(set(ids)), len(faith)]); await tap("#l-bar [data-act=tf-clear][data-k=pub]", 800)
     # the notice: a member's talk, credited by an admin and approved, reaches those who follow, once, with every reason
     for t_ in ("C002", "C001"): api(other, "POST", "/api/follows", {"id": t_})
@@ -171,8 +171,8 @@ async def run(b, name, vp):
     # ---- D. For you, and live streams
     await reload("lectures"); tops = await J("[...document.querySelectorAll('#l-sort .chip')].map(c=>[c.innerText.trim(), Math.round(c.getBoundingClientRect().top), c.scrollWidth <= c.clientWidth + 1])")
     check(name, "D the order row: As listed, For you, Newest, Popular, Shortest, on one line, none cut", [x[0] for x in tops] == ["As listed", "For you", "Newest", "Popular", "Shortest"] and len({x[1] for x in tops}) == 1 and all(x[2] for x in tops), tops)
-    listed = await J("[...document.querySelectorAll('#l-list [data-lec]')].map(a=>a.dataset.lec).filter((x,i,a)=>a.indexOf(x)===i)")
-    await tap("#l-sort [data-k=rec]", 1200); rec = await J("[...document.querySelectorAll('#l-list [data-lec]')].map(a=>a.dataset.lec).filter((x,i,a)=>a.indexOf(x)===i)"); top = BYID.get(rec[0], {})
+    listed = await J("[...document.querySelectorAll('#l-list [data-lec]:not([data-page])')].map(a=>a.dataset.lec).filter((x,i,a)=>a.indexOf(x)===i)")
+    await tap("#l-sort [data-k=rec]", 1200); rec = await J("[...document.querySelectorAll('#l-list [data-lec]:not([data-page])')].map(a=>a.dataset.lec).filter((x,i,a)=>a.indexOf(x)===i)"); top = BYID.get(rec[0], {})
     check(name, "D For you reorders the same talks and hides none", sorted(rec) == sorted(listed) and rec != listed and "nothing is hidden" in (await J(Q("#l-recnote"))).lower() and prof().get("lsort") == "rec", [len(rec), len(listed)])
     check(name, "D what leads is tied to what the member studies or follows (the virtue opened last, or someone followed)", 25 in top.get("virtues", []) or rec[0] == L1["id"] or any(c[0] == "C002" for c in FOL["credits"].get(rec[0], [])), [rec[0], top.get("virtues")]); await shot("for_you"); await wide("Talks, For you")
     await tap("#l-sort [data-k='']", 900)

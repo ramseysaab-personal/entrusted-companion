@@ -47,7 +47,7 @@ export const rightsRef = n => "ER-" + String(n).padStart(5, "0");
 
 /* What a manager may set on a profile, laid over what was there. An Entrusted admin may also approve the knowledge base's suggested
    picture (kbLogo, kbBanner) and lock the profile; a manager's change never touches those three. */
-export const SOCIAL = ["whatsapp", "facebook", "instagram", "youtube", "x", "tiktok", "telegram", "linkedin"];
+export const SOCIAL = ["whatsapp", "facebook", "instagram", "youtube", "x", "tiktok", "telegram", "linkedin", "substack"];
 export function cleanBrand(b, prev, who) {
   b = b || {}; prev = prev || {}; const admin = !!(who && who.admin), out = {};
   const keep = (k, v) => { if (v !== "" && v !== false && v != null) out[k] = v; };
@@ -78,7 +78,7 @@ export const askProblem = a => (a.body.length < 3 ? "Write your question first."
 export function threadSide(t, user, manages) { if (!t || !user) return ""; if (t.user_id === user.id) return "member"; return manages || user.admin ? "host" : ""; }
 
 /* notices */
-export const NTYPES = ["talk", "event", "center", "practice", "occasion", "message", "coach", "review", "app"];
+export const NTYPES = ["talk", "event", "center", "practice", "occasion", "message", "coach", "review", "people", "app"];
 export function cleanNotice(n) { n = n || {}; const link = String(n.link || ""); return { type: NTYPES.includes(n.type) ? n.type : "app", title: line(n.title, 160), body: line(n.body, 300), link: /^(#[\w.:~-]{1,120}|\/admin\.html)$/.test(link) ? link : "", pic: line(n.pic, 200) }; }
 
 /* ---- events read from a center's own events page ----

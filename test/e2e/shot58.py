@@ -151,10 +151,10 @@ async def run(b, name, vp):
     ca, pa = await page_for(admin); aerr = []; pa.on("pageerror", lambda e: aerr.append(str(e)[:300])); await reload("lectures", pa)
     LIST = "[...document.querySelectorAll('#l-list article')].map(a=>a.dataset.lec)"
     bar = await pa.evaluate("(b=>b?[...b.querySelectorAll('.mini')].map(x=>x.innerText.trim()):null)(document.querySelector('#l-list article .admbar'))")
-    check(name, "F an admin sees Top, Up, Down, Bottom, Hide and Spotlight on every talk's card (Top and Bottom since Dec 26)", bar == ["Top", "Up", "Down", "Bottom", "Hide", "Spotlight"] and await pa.evaluate("document.querySelectorAll('#l-list .admbar').length===document.querySelectorAll('#l-list article').length"), bar)
+    check(name, "F an admin sees Top, Up, Down, Bottom, Hide and Spotlight on every talk's card (Top and Bottom since Dec 26)", bar == ["Top", "Up", "Down", "Bottom", "Hide", "Spotlight"] and await pa.evaluate("document.querySelectorAll('#l-list .admbar').length===document.querySelectorAll('#l-list article, #l-list [data-page]').length"), bar)
     l0 = await pa.evaluate(LIST); a0, a1, a2 = l0[0], l0[1], l0[2]
     await pa.click(f"#l-list article[data-lec={a0}] [data-act=adm-move][data-d='1']"); await pa.wait_for_timeout(1500); l1 = await pa.evaluate(LIST)
-    check(name, "F Down moves a talk one place, and the whole tab's order is kept", l1[:3] == [a1, a0, a2] and l1[3:] == l0[3:] and sql(f"SELECT (data->>'ord')::int FROM app_talk_meta WHERE id = '{a1}'") == "10" and sql(f"SELECT (data->>'ord')::int FROM app_talk_meta WHERE id = '{a0}'") == "20", [l0[:3], l1[:3]])
+    check(name, "F Down moves a talk one place, and the whole tab's order is kept", l1[:3] == [a1, a0, a2] and l1[3:] == l0[3:] and sql(f"SELECT (data->>'ord')::int FROM app_talk_meta WHERE id = '{a1}'") == "110" and sql(f"SELECT (data->>'ord')::int FROM app_talk_meta WHERE id = '{a0}'") == "120", [l0[:3], l1[:3]])
     await pa.click(f"#l-list article[data-lec={a2}] [data-act=adm-move][data-d='-1']"); await pa.wait_for_timeout(1500); l2 = await pa.evaluate(LIST)
     check(name, "F Up moves one up", l2[:3] == [a1, a2, a0], l2[:3])
     await pa.click(f"#l-list article[data-lec={a1}] [data-act=adm-move][data-d='-1']"); await pa.wait_for_timeout(700); check(name, "F the first cannot go higher, and says so", (await pa.evaluate(LIST))[:3] == [a1, a2, a0])

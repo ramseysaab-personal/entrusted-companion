@@ -42,7 +42,7 @@ async def run(b, name, vp):
     async def reload(h):
         n[0] += 1; await pg.goto(B + f"/?r61={n[0]}#{h}"); await pg.wait_for_timeout(4200)
     Q = lambda s: f"(e=>e?e.innerText.replace(/\\n+/g,' / '):'')(document.querySelector('{s}'))"
-    IDS = "[...document.querySelectorAll('#l-list [data-lec]')].map(a=>a.dataset.lec).filter(x=>/^L\\d+$/.test(x))"   # the sheet's talks (a member's published talk left by another suite is not counted)
+    IDS = "[...document.querySelectorAll('#l-list [data-lec]:not([data-page])')].map(a=>a.dataset.lec).filter(x=>/^L\\d+$/.test(x))"   # the sheet's talks (a member's published talk left by another suite is not counted)
     PIDS = "[...document.querySelectorAll('#pr-list [data-pr]')].map(a=>a.dataset.pr)"
     async def search(box, form, q): await pg.fill(box, q); await pg.press(box, "Enter"); await pg.wait_for_timeout(1300)
 
@@ -52,7 +52,7 @@ async def run(b, name, vp):
     await reload("lectures"); ids = await J(IDS)
     check(name, "A Faith lists every standard talk and none that calls for a choice or is found by name only", set(ids) == set(std), [len(ids), len(std), sorted(set(ids) ^ set(std))[:6]])
     note = await J(Q("#l-sens")); check(name, "A one line says how many more there are on topics that call for a choice", str(len(opt)) in note and "switch the other off" in note, note)
-    meta = await J("[...document.querySelectorAll('#l-list [data-lec]')].filter(a=>/Sunni Sources|Shia Sources/.test(a.querySelector('.tmeta').innerText)).length")
+    meta = await J("[...document.querySelectorAll('#l-list [data-lec]:not([data-page])')].filter(a=>/Sunni Sources|Shia Sources/.test(a.querySelector('.tmeta').innerText)).length")
     check(name, "A a talk's card carries no source label of the app's (the sheet's own sentences may name one); the Filter and a talk's own page do", meta == 0, meta)
     await tap("#l-fbtn"); chips = await J("[...document.querySelectorAll('#lf-src [data-act=src-set]')].map(b=>b.innerText.replace(/\\s+/g,' ').trim())")
     want = lambda g: len([l for l in faith if grp(l.get("tr")) == g and acc(l) != "explicit_only"])

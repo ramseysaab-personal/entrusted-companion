@@ -1,0 +1,68 @@
+/* Social: the rules (Dec 27 2026). No server, no database. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { cleanHandle, handleProblem, cleanMember, cleanStreaks, pageKind, canActAs, cleanPost, postProblem, canSee, canOpen, cleanRef } from "../../social/core.js";
+import { cleanPage, cleanCong, cleanHours, cleanInvite, cleanWa, fillFromHtml, fillFromModel } from "../../community/core.js";
+
+test("a handle is lowercase letters, numbers and the underscore, three to 24 long, and never one the app keeps", () => {
+  assert.equal(cleanHandle(" @Ramsey_Saab "), "ramsey_saab"); assert.equal(handleProblem("ramsey_saab"), "");
+  for (const bad of ["", "ab", "a".repeat(25), "ram sey", "ramsey!", "123", "admin", "entrusted", "entrustedliving", "administrator2"]) assert.notEqual(handleProblem(cleanHandle(bad)), "", bad);
+});
+test("a new page is private; a page for followers always asks; streaks are never wider than the page", () => {
+  assert.equal(cleanMember({}).vis, "private"); assert.equal(cleanMember({ vis: "everyone" }).vis, "private");
+  const f = cleanMember({ vis: "followers", ask: false, streaks: "public" }); assert.equal(f.ask, true); assert.equal(f.streaks, "followers");
+  assert.equal(cleanMember({ vis: "private", streaks: "public" }).streaks, ""); assert.equal(cleanMember({ vis: "public", streaks: "public" }).streaks, "public");
+  assert.equal(cleanMember({ vis: "public" }).streaks, "", "streaks are off unless turned on");
+  assert.equal(cleanMember({ vis: "public" }).replies, "private", "a reply goes to the author alone unless they open replies");
+  const m = cleanMember({ name: "  Ramsey   Saab ", bio: "a\n\nb\n\nc", links: { youtube: "youtube.com/@ramseysaab", x: "javascript:alert(1)", substack: "https://substack.com/@ramsey" }, pic: "../../etc" });
+  assert.equal(m.name, "Ramsey Saab"); assert.equal(m.bio, "a\n\nb"); assert.deepEqual(Object.keys(m.links).sort(), ["substack", "youtube"]); assert.equal(m.pic, "");
+  assert.deepEqual(cleanStreaks({ q: 12.7, s: -3, r: "x", beads: 1e9, at: "today" }), { q: 12, s: 0, r: 0, beads: 99999, at: "" });
+});
+test("who may speak as a page: oneself; a page one manages; an Entrusted admin; never by a key alone", () => {
+  assert.equal(pageKind("u:abc"), "u"); assert.equal(pageKind("c:EL-MI-1a2b"), "c"); assert.equal(pageKind("w:C001"), "w"); assert.equal(pageKind("x:1"), ""); assert.equal(pageKind("c:../x"), "");
+  const me = { id: "abc", admin: false };
+  assert.equal(canActAs(me, "u:abc", []), true); assert.equal(canActAs(me, "u:other", []), false, "nobody posts as another member");
+  assert.equal(canActAs(me, "c:EL-MI-1", []), false); assert.equal(canActAs(me, "c:EL-MI-1", ["c:EL-MI-1"]), true); assert.equal(canActAs(me, "c:EL-MI-2", ["c:EL-MI-1"]), false, "one center's admin is not another's");
+  assert.equal(canActAs({ id: "adm", admin: true }, "w:C001", []), true); assert.equal(canActAs({ id: "adm", admin: true }, "u:abc", []), false, "an admin does not post as a member");
+  assert.equal(canActAs(null, "u:abc", []), false);
+});
+test("a post: its kind, where it points, its audience and its replies", () => {
+  const p = cleanPost({ kind: "talk", ref: "#lecture-L055", title: " Honour ", text: "Worth a listen.", aud: "public", replies: "open" }, "u");
+  assert.equal(p.ref, "lecture-L055"); assert.equal(p.aud, "public"); assert.equal(p.replies, "open"); assert.equal(postProblem(p), "");
+  assert.equal(cleanPost({ kind: "talk", ref: "lecture-L055" }, "u").aud, "followers", "a member's post is for followers unless they say otherwise");
+  assert.equal(cleanPost({ kind: "talk", ref: "lecture-L055" }, "u").replies, "private");
+  const c = cleanPost({ kind: "talk", ref: "lecture-L055", aud: "me", replies: "open", label: "MCWS" }, "c"); assert.equal(c.aud, "public"); assert.equal(c.replies, "off"); assert.equal(c.notify, false, "a page's recommendation tells nobody");
+  assert.equal(cleanRef("https://evil.example/x"), ""); assert.equal(cleanRef("lecture-L055\"><script>"), ""); assert.notEqual(postProblem(cleanPost({ kind: "talk", ref: "http://x" }, "u")), "");
+  assert.notEqual(postProblem(cleanPost({ kind: "zzz", ref: "a" }, "u")), ""); assert.notEqual(postProblem(cleanPost({ kind: "note" }, "u")), "");
+});
+test("a shared reflection is a copy of text: no picture, no markers, and only the turns that were sent", () => {
+  const p = cleanPost({ kind: "chat", title: "On patience", snap: { messages: [{ role: "user", content: "I was short with my son today. [[virtue:14]]", pic: "data:image/png;base64,AAAA" }, { role: "system", content: "x" }, { role: "assistant", content: "" }], photos: ["a"] } }, "u");
+  assert.equal(p.snap.messages.length, 2); assert.equal(p.snap.messages[0].content, "I was short with my son today."); assert.deepEqual(Object.keys(p.snap.messages[0]).sort(), ["content", "role"]); assert.equal(p.snap.messages[1].role, "assistant"); assert.equal(p.snap.photos, undefined);
+  assert.notEqual(postProblem(cleanPost({ kind: "chat", snap: { messages: [] } }, "u")), "");
+});
+test("who sees a post: its author always; nobody else when it is for the author alone; followers only when they follow; a private page shows nothing", () => {
+  const pub = { vis: "public" }, fol = { vis: "followers" }, priv = { vis: "private" };
+  assert.equal(canSee({ aud: "me" }, pub, { self: true }), true); assert.equal(canSee({ aud: "me" }, pub, { follows: true }), false);
+  assert.equal(canSee({ aud: "public" }, pub, {}), true); assert.equal(canSee({ aud: "followers" }, pub, {}), false); assert.equal(canSee({ aud: "followers" }, pub, { follows: true }), true);
+  assert.equal(canSee({ aud: "public" }, fol, {}), false, "a page for followers shows nothing to others"); assert.equal(canSee({ aud: "public" }, fol, { follows: true }), true);
+  assert.equal(canSee({ aud: "public" }, priv, { follows: true }), false, "a page made private takes its posts with it");
+  assert.equal(canSee({ aud: "public", hidden: true }, pub, { follows: true }), false); assert.equal(canSee({ aud: "public", hidden: true }, pub, { admin: true }), true);
+  assert.equal(canOpen(priv, {}), false); assert.equal(canOpen(fol, {}), false); assert.equal(canOpen(fol, { follows: true }), true); assert.equal(canOpen(priv, { self: true }), true);
+});
+test("a center's congregational prayer, hours, invitation and WhatsApp numbers", () => {
+  const c = cleanCong({ halls: ["MCWS", "MAC", "MCWS", ""], daily: { fajr: ["6:55 AM", "6:55 AM", "x"], dhuhr: "2:00 PM", zuhr: ["x"] }, jumuah: [{ hall: "MCWS", at: "12:30 PM", iq: "1:45 PM" }, { hall: "MAC" }], at: "2026-12-27" });
+  assert.deepEqual(c.halls, ["MCWS", "MAC"]); assert.deepEqual(c.daily.fajr, ["6:55 AM", "6:55 AM"]); assert.deepEqual(c.daily.dhuhr, ["2:00 PM", ""]); assert.equal(c.daily.zuhr, undefined); assert.equal(c.jumuah.length, 1); assert.equal(c.at, "2026-12-27");
+  assert.equal(cleanCong({}), null); assert.equal(cleanHours({ days: ["", ""] }), null); assert.equal(cleanHours({ days: ["9 AM to 5 PM"] }).days.length, 7);
+  assert.deepEqual(cleanInvite({ src: "sgzz", faith: "muslim", branch: "sunni", own: 1 }), { src: "sg", faith: "muslim", branch: "sunni", own: true, note: "" });
+  assert.equal(cleanInvite({ src: "gshcon" }), null, "all six on is no recommendation"); assert.equal(cleanInvite({ faith: "christian", branch: "sunni", own: 1 }).own, false);
+  assert.deepEqual(cleanWa({ senders: "+1 (734) 325-4167, 123" }), { senders: ["17343254167"] });
+  const p = cleanPage({ name: "MCWS", about: "a\n\nb\n\nc\n\nd\n\ne", email: "not an email", phone: "734 555 1212", socials: { substack: "mcws.substack.com" } });
+  assert.equal(p.name, "MCWS"); assert.equal(p.about.split("\n\n").length, 4); assert.equal(p.email, undefined); assert.equal(p.socials.substack, "https://mcws.substack.com/");
+  assert.equal(cleanPage({}).cong, undefined);
+});
+test("reading a center's own site: its links, never a share button; what the model said is cleaned and nothing else is kept", () => {
+  const f = fillFromHtml('<a href="https://www.facebook.com/sharer.php?u=x">s</a><a href="https://twitter.com/intent/tweet?x">t</a><a href="https://facebook.com/mcws">f</a><a href="https://chat.whatsapp.com/ABC123">w</a><a href="https://mcws.substack.com/">s</a><meta property="og:image" content="/logo.png"><a href="tel:+1 734 555 1212">c</a><a href="mailto:info@mcws.org?subject=x">m</a><a href="javascript:alert(1)">j</a>', "https://mcws.org/");
+  assert.deepEqual(f.socials, { facebook: "https://facebook.com/mcws", whatsapp: "https://chat.whatsapp.com/ABC123", substack: "https://mcws.substack.com/" }); assert.equal(f.logo, "https://mcws.org/logo.png"); assert.equal(f.phone, "+1 734 555 1212"); assert.equal(f.email, "info@mcws.org");
+  const m = fillFromModel('Here you go: {"about":"A mosque in Canton.","leader":"Imam X","aliases":["MAC"],"cong":{"jumuah":[{"at":"12:30 PM"}]},"run":"rm -rf","events":"javascript:x"}');
+  assert.deepEqual(Object.keys(m).sort(), ["about", "aliases", "cong", "leader"]); assert.deepEqual(fillFromModel("no json here"), {}); assert.deepEqual(fillFromModel('{"about": 5'), {});
+});

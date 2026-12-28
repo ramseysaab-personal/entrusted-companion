@@ -35,7 +35,7 @@ semi = lambda s: [clean(x) for x in str(s or "").split(";") if x.strip()]
 MOD = {"Faith": "faith", "Great Thinkers": "thinkers", "Mind": "thinkers", "Health": "health", "Body": "health", "Other": "other"}   # Dec 24 2026: the tabs read Mind and Body; the sheet may say either
 KIND = {"YouTube video": "yt", "Website": "site", "Web article": "article", "E-book": "ebook", "PDF document": "pdf",
         # kinds the feed can name and filter by, for rows added later (Ramsey, Dec 23 2026: "a reel, a podcast, a document")
-        "YouTube playlist": "feed", "Podcast show": "feed", "Social video": "reel", "Social post": "post", "YouTube Short": "yt", "Podcast": "podcast", "Podcast episode": "podcast", "Reel": "reel", "Short video": "reel", "Document": "doc",
+        "YouTube playlist": "feed", "Podcast show": "feed", "Social video": "reel", "Social post": "post", "YouTube Short": "yt", "Podcast": "podcast", "Podcast episode": "podcast", "Audio podcast": "podcast", "Reel": "reel", "Short video": "reel", "Document": "doc",
         "App": "site", "Mobile app": "site", "Web app": "site",   # Ramsey, Dec 24 2026, 4 pm: "app links are also a file type… the Lose It app… a prayer app": it opens on its own page or store; the feed names it App
         "Book": "ebook",   # Astra, Dec 25 2026: a book on its publisher's page
         "Literary text": "article"}   # Astra, Dec 24 2026: a poem or a letter on its publisher's page; it opens there, like any article
@@ -76,7 +76,8 @@ if CF and CF[0]:
         # Dec 27 2026 (EL-2026.12.27.1): the 22 new recordings are "needs_review". Ramsey asked for them as entries now ("Create new entries
         # of talks and things from the KB Astra added"), as he did on Dec 23 for rows still under review: they are built, marked rv, and their
         # page says nobody on the team has watched them through yet. Nothing announces them (the follow rules: an import tells nobody).
-        if not _k or _rs not in ("approved", "needs_review"): continue
+        # Dec 27 2026, afternoon (EL-2026.12.27.6): the 68 Substack readings are "pending"; he asked for them ("Let's make sure they are added"), so they are built the same way, marked rv.
+        if not _k or _rs not in ("approved", "needs_review", "pending"): continue
         _tr = clean(_d.get("Source tradition")).lower(); _acc = clean(_d.get("Access mode")).lower() or "standard"
         assert _tr in ("shia", "sunni", "shared_quran", "muslim_shared", "editorial", "general", "other_tradition", "unclassified", "christian", "other_faith", "non_religious") and _acc in ("standard", "opt_in", "explicit_only"), (_k, _tr, _acc)
         FILT[_k] = {"tr": _tr, "figs": semi(_d.get("Figure IDs")), "topics": semi(_d.get("Topic tags")), "acc": _acc, "cnote": clean(_d.get("Content note")), "alias": [clean(a) for a in str(_d.get("Search aliases") or "").split(",") if a.strip()], "group": clean(_d.get("Study group")), "rv": _rs != "approved", "fg": clean(_d.get("Faith group")), "mod": clean(_d.get("Module")).lower()}
@@ -84,7 +85,8 @@ if CF and CF[0]:
 # file to accommodate that". Content Filters has a column "Faith group" (Claude added it that day, one of those six names per row). An
 # empty cell is read by this rule, which is also how the column was first filled: a school's sources are that school; what Muslims share,
 # and anything unmarked in Faith or among the prayers, is General Muslim; "general" outside Faith is Non-Religious. fg is one letter.
-FG = {"general muslim": "g", "sunni": "s", "shia": "h", "christian": "c", "other faiths": "o", "non-religious": "n"}
+FG = {"general muslim": "g", "sunni": "s", "shia": "h", "christian": "c", "other faiths": "o", "non-religious": "n",
+      "sunni + shia": "sh"}   # Astra, EL-2026.12.27.6: material that sets both schools side by side needs both switches on (srcKeep reads every letter)
 def faith_group(tr, faithish, cell=""):
     if cell: assert cell.lower() in FG, ("Faith group", cell); return FG[cell.lower()]
     if tr in ("sunni", "shia"): return "s" if tr == "sunni" else "h"
@@ -104,6 +106,16 @@ def filt_into(x, key):
     if f["acc"] != "standard": x["acc"] = f["acc"]
     if f["cnote"]: x["cnote"] = f["cnote"]
     if f["alias"]: x["alias"] = f["alias"]
+# ---- Substack readings (Astra's release EL-2026.12.27.6; Ramsey, Dec 27 2026: "include Substack as part of the URL posts and part of the
+# channel entry fields. I have Astra build out some Substack entries in the KB. Let's make sure they are added"). The tab Substack Readings
+# extends a row of Lectures to Learn by its Resource ID: the question to bring to the Companion, the talk to watch next (an ID of this same
+# list, a thematic pairing of the Entrusted team's, never the writer's), two further readings, and how much of the post is open to read.
+SR = T.get("Substack Readings") or [[]]; SUBR = {}
+if SR and SR[0]:
+    _h = [clean(x) for x in SR[0]]
+    for _r in SR[1:]:
+        _d = dict(zip(_h, [clean(c) for c in _r] + [""] * (len(_h) - len(_r))))
+        if re.match(r"L\d{3}$", _d.get("Resource ID", "")): SUBR[_d["Resource ID"]] = _d
 h, *rs = T["Lectures to Learn"]
 out, skipped = [], []
 for i, r in enumerate(rs):
@@ -115,7 +127,11 @@ for i, r in enumerate(rs):
         why = "" if re.match(r"^[A-Za-z0-9_-]{11}$", vid) else "no video id"
         # a row the sheet has not tested yet (both cells blank, Open method "YouTube player") is shown: YouTube's own
         # player says so and links out if it cannot play here. A row the sheet marks as not playable is left out.
-        emb = r["YouTube embed allowed"].strip().lower(); st = r["YouTube playback status"].strip().upper(); fresh = not emb and not st and clean(r.get("Open method", "")) == "YouTube player"
+        emb = r["YouTube embed allowed"].strip().lower(); st = r["YouTube playback status"].strip().upper()
+        # Dec 27 2026: the column became tick boxes in the sheet, so an untested row now exports "False" where it was blank. An unticked box
+        # with no playback result (blank or Untested) is not a refusal; a refusal has a playback status that says so.
+        if emb == "false" and st in ("", "UNTESTED"): emb = ""
+        fresh = not emb and not st and clean(r.get("Open method", "")) == "YouTube player"
         # Dec 25 2026 (Astra's release): "A source link can be available while a player is untested". A row marked Untested is shown in
         # YouTube's own player, which says so and links out when a video cannot play inside another page; its page also links to YouTube.
         untested = st == "UNTESTED" and emb != "false"; fresh = fresh or untested
@@ -171,8 +187,18 @@ for i, r in enumerate(rs):
     if kind != "yt":
         if feed: x["feed"] = feed
         f = web(clean(r["File URL"])); x.update({"url": url, "file": f if f != url else "", "fmt": clean(r["File format"]), "pages": num(r["Page count"]), "mins": num(r["Estimated reading minutes"]), "use": clean(r["Embedding / use status"])})
+    sr = SUBR.get(L)
+    if sr:
+        ss = {"ask": sr.get("Ask the Companion", ""), "pair": sr.get("Related YouTube ID", ""), "more": [u for u in (web(sr.get("Further reading 1", "")), web(sr.get("Further reading 2", ""))) if u],
+              "access": sr.get("Access", ""), "date": sr.get("Post date", "")[:10], "form": sr.get("Source form", ""), "scope": sr.get("Source scope", ""), "ch": sr.get("Channel ID", "")}
+        x["ss"] = {k: v for k, v in ss.items() if v}
+    sch = [c for c in semi(r.get("Substack channel IDs", "")) if re.match(r"SC\d{3}$", c)]
+    if sch: x["sch"] = sch   # the Substack publications of this talk's publisher or speakers (their own pages; a link, never a credit)
     if clean(r.get("Follow notification policy", "")).lower() == "off": x["nf"] = 0   # never announced to followers (Follow schema, Dec 24 2026)
     out.append(x)
+_ids = {x["id"] for x in out}
+for x in out:
+    if x.get("ss", {}).get("pair") and x["ss"]["pair"] not in _ids: print("  pairing dropped:", x["id"], "→", x["ss"]["pair"]); del x["ss"]["pair"]
 vids = [x["vid"] for x in out if x["vid"]]
 assert len({x["id"] for x in out}) == len(out) and len(set(vids)) == len(vids)
 # ---- Suggested now (Ramsey, Dec 23 2026, evening): "make me a new tab that makes it easy to shape the recommendations for specific
