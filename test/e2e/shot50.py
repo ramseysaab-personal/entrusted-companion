@@ -8,13 +8,14 @@ STUB = open("shot2.py").read().split('STUB = """')[1].split('"""')[0].replace('f
 OK = []; BAD = []
 def check(name, what, ok, detail=""):
     (OK if ok else BAD).append(f"{name} {what}"); print(("  ok   " if ok else "  FAIL ") + f"{name} {what}" + (f"  [{detail}]" if detail and not ok else ""))
+PV = os.environ.get("EC_PREVIEW", "http://127.0.0.1:8771")   # where the preview build is served (Dec 28: a second copy can be tested beside the first)
 async def run(b, name, vp, stub=STUB, tag=""):
     ctx = await b.new_context(viewport=vp, device_scale_factor=2 if vp["width"] < 500 else 1); pg = await ctx.new_page(); await pg.add_init_script(stub)
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300])); J = lambda js: pg.evaluate(js)
     async def go(h, w=900): await pg.evaluate(f"location.hash='{h}'"); await pg.wait_for_timeout(w)
     async def wide(where): check(name, f"no sideways scroll on {where}", not await J("document.documentElement.scrollWidth>innerWidth+1"))
     T = "(s=>s?s.innerText.replace(/\\n+/g,' / '):'')"; Q = lambda sel: T + f"(document.querySelector('{sel}'))"
-    await pg.goto("http://127.0.0.1:8771/index.html#virtue-1"); await pg.wait_for_timeout(4000)
+    await pg.goto(PV + "/index.html#virtue-1"); await pg.wait_for_timeout(4000)
     if tag == "bible":
         await go("#virtue-6", 1500); heads = await J("[...document.querySelectorAll('#deeper details summary')].map(s=>s.innerText.split('\\n')[0])")
         check(name, "a Christian reader also gets Torah, Psalms and Gospel and Christian voices", heads == ["Torah, Psalms and Gospel", "Harvard Classics and Western thinkers", "Christian voices", "Modern psychology", "Islamic psychology", "The Seven Truths"], str(heads))

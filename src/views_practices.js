@@ -186,5 +186,5 @@ function calSearchRows(q, one) {
   const evs = (typeof EVS !== "undefined" && EVS.list ? EVS.list : []).filter(e => evUpcoming(e) && has([e.name, e.speakers, e.center_name, e.group_name, (e.cats || []).join(" "), e.place && e.place.name, e.place && e.place.city].join(" ")));
   const prx = (CAL || PRX.pub ? prxAll() : []).filter(p => has([p.name, prxCat(p.cat)].join(" ")) && prxShown(p, { ask: ask(p.name) ? 1 : 0 }));
   const sec = (id, title, rows, more) => rows.length ? `<section id="${id}" class="fcol" style="gap:8px"><h2 class="kick" style="color:var(--muted)">${title} · ${rows.length}</h2>${rows.slice(0, n).join("")}${!one && rows.length > n ? `<button class="chip" style="align-self:flex-start" data-act="s-filter" data-f="events">Show all ${rows.length}</button>` : ""}</section>` : "";
-  return sec("s-events", "Events", evs.map(e => evRow(e)), "#events") + sec("s-occ", "Special occasions and holidays", occ.map(e => occRow(e)), "#occasions") + sec("s-prx", "Practices", prx.map(prxRow), "#practices");
+  return sec("s-events", "Events", evs.map(e => evRow(e, { row: 1 })), "#events") + sec("s-occ", "Special occasions and holidays", occ.map(e => occRow(e)), "#occasions") + sec("s-prx", "Practices", prx.map(prxRow), "#practices");
 }

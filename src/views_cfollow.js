@@ -93,7 +93,7 @@ function cfPrimAsk(c) { return c && c.id && !(S.profile && S.profile.cprim) ? `<
 /* the row of buttons on a center: follow, share, the QR code */
 function cfActs(c, mine) {
   if (!c || !c.id) return ""; const r = "center-" + c.id;
-  const small = `<button class="mini" id="c-share" data-act="share" data-r="${esc(r)}">${svg("share", 13)} Share this page</button><button class="mini" id="c-qr" data-act="cf-qr" data-id="${esc(c.id)}">${svg("grid", 13)} QR code</button>`;
+  const small = `${typeof gaCenterIcons === "function" ? "" : `<button class="mini" id="c-share" data-act="share" data-r="${esc(r)}">${svg("share", 13)} Share this page</button>`}<button class="mini" id="c-qr" data-act="cf-qr" data-id="${esc(c.id)}">${svg("grid", 13)} QR code</button>`;
   return `<div class="fcol" id="c-acts" style="gap:8px">${cfButton(c, mine)}<div class="row" style="gap:8px;flex-wrap:wrap">${small}</div></div>`;
 }
 /* for a center's own admins: how many follow it (never shown to members) */

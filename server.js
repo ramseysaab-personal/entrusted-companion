@@ -1106,6 +1106,21 @@ app.get("/api/charity", requireUser, async (req, res, next) => {
     res.json({ campaigns: rows.map(charityRow).filter(c => c.status !== "ended" || c.raised) });
   } catch (e) { next(e); }
 });
+/* Dec 28 2026: a cause a member reposted is opened by others by its number ("#lg-<id>"), whether or not the team chose it. One campaign,
+   from the team's own list when it is there, otherwise asked of LaunchGood and kept for six hours; a member may ask for sixty a day. */
+const lgOneSeen = new Map(), lgOneAsked = new Map();
+app.get("/api/charity/one", requireUser, async (req, res, next) => {
+  try {
+    await commReady; const id = Math.round(+req.query.id) || 0; if (id <= 0) return res.status(400).json({ error: "no_id" });
+    const own = (await q(`SELECT * FROM app_charity WHERE campaign_id = $1`, [id])).rows[0]; if (own) return res.json({ campaign: charityRow(own) });
+    const hit = lgOneSeen.get(id); if (hit && Date.now() - hit.at < 6 * 3600e3) return hit.c ? res.json({ campaign: hit.c }) : res.status(404).json({ error: "not_found" });
+    if (!LG.id || !LG.secret) return res.status(404).json({ error: "not_connected" });
+    const day = new Date().toISOString().slice(0, 10), k = req.user.id + "|" + day, n = lgOneAsked.get(k) || 0; if (n >= 60) return res.status(429).json({ error: "slow" }); lgOneAsked.set(k, n + 1);
+    if (lgOneSeen.size > 4000) lgOneSeen.clear(); if (lgOneAsked.size > 20000) lgOneAsked.clear();
+    let c = null; try { c = lgClean(lgOne(await lgGet(`/campaigns/${id}`))); if (!c.id || !c.name || !c.url) c = null; } catch (e) { LG.state = String(e.message).slice(0, 240); }
+    lgOneSeen.set(id, { at: Date.now(), c }); return c ? res.json({ campaign: c }) : res.status(404).json({ error: "not_found" });
+  } catch (e) { next(e); }
+});
 /* Ways to give, as a chat. Nothing here is written from memory: the places come from the app's own directory (sent by the
    app, with the links the directory holds) and the campaigns come from LaunchGood's search. The quick model only turns the
    person's words into search terms; without it, their own words are used. Giving happens on each organisation's page. */

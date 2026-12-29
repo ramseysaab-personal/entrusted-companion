@@ -25,6 +25,8 @@ function fdOf(ref, kind, title, sub) {
   if (kind === "who" && typeof folGet === "function" && typeof FOL !== "undefined" && FOL) { const t = folGet(ref.replace(/^who-/, "")); if (t) { title = title || t.name; by = t.kind === "channel" ? "A channel" + (t.plat ? " on " + t.plat : "") : t.kind === "org" ? "An organization" : "A speaker"; } }
   if (kind === "event" && typeof evById === "function") { const e = evById(ref.replace(/^event-/, "")); if (e) { title = title || e.name; by = typeof evMetaBits === "function" ? evMetaBits(e).slice(0, 2).join(" · ") : ""; pub = e.img || ""; } }
   if (kind === "practice" && typeof prxGet === "function") { const p = prxGet(ref.replace(/^practice-/, "")); if (p) { title = title || p.name; by = typeof prxCat === "function" ? prxCat(p.cat) : ""; sub = sub || p.desc || p.what || ""; } }
+  if (kind === "serve" && typeof svcGet === "function") { const s = svcGet(ref.replace(/^serve-/, "")); if (s) { title = title || s.name; by = [s.center, s.city].filter(Boolean).join(" · "); sub = sub || s.first || ""; } }
+  if (kind === "cause" && typeof lgFind === "function") { const c = lgFind(ref.replace(/^lg-/, "")); if (c) { title = title || c.name; by = c.org || "On LaunchGood"; sub = sub || c.tagline || ""; pic = c.image || ""; } else by = "On LaunchGood"; }
   return { ref, kind, type: kind, shape: "text", name: nm[0], icon: nm[1], title: title || "Open it in Entrusted", by, sub: sub || "", pic, pub };
 }
 /* the picture or the tile of a card */

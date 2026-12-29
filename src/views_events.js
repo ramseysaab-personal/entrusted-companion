@@ -19,7 +19,7 @@ var cxRef = c => ({ id: c.id || "", name: c.name || "", address: c.address || ""
 async function evLoad(force) {
   const P = window.APP_PLATFORM; if (!P || !P.api) { if (!EVS.list) EVS.list = []; return; }
   if (EVS.busy || (!force && EVS.list && Date.now() - EVS.at < 60000)) return; EVS.busy = 1;
-  try { const j = await P.api("GET", "/api/community/events"); EVS.list = j.events || []; EVS.cats = j.cats && j.cats.length ? j.cats : EVS.cats; EVS.spot = j.occ_spot || ""; EVS.adminOf = j.admin_of || []; EVS.isAdmin = !!j.isAdmin; EVS.at = Date.now(); } catch (e) { if (!EVS.list) EVS.list = []; }
+  try { const j = await P.api("GET", "/api/community/events"); EVS.list = j.events || []; evRecApply(EVS.list); EVS.cats = j.cats && j.cats.length ? j.cats : EVS.cats; EVS.spot = j.occ_spot || ""; EVS.adminOf = j.admin_of || []; EVS.isAdmin = !!j.isAdmin; EVS.at = Date.now(); } catch (e) { if (!EVS.list) EVS.list = []; }
   EVS.busy = 0; if (evOn() || route() === "chat" || route() === "search") render();
 }
 async function cxLoad(c, force) {
@@ -47,7 +47,16 @@ function evWhen(e, long) { const a = evLocal(e.start), b = evLocal(e.end); if (!
   const day = a.toLocaleDateString(undefined, long ? { weekday: "long", month: "long", day: "numeric", year: "numeric" } : { weekday: "short", month: "short", day: "numeric" });
   if (e.ongoing) return "Began " + day + " · " + (e.sched || (e.notime ? "ongoing" : evTime(a) + " · ongoing"));
   if (e.notime) return day + " · time not listed" + (e.sched ? " · " + e.sched : "");
-  return day + " · " + evTime(a) + (b ? " – " + (same ? "" : b.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " ") + evTime(b) : ""); }
+  return day + " · " + evTime(a) + (b ? " – " + (same ? "" : b.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " ") + evTime(b) : "") + (e.rec && typeof recShort === "function" ? " · " + recShort(e.rec) : ""); }
+/* Dec 28 2026: an event that repeats ("replicate the recurring capabilities that a Google Calendar has", with an end date). The server
+   keeps its first day and its rule (community/recur.js, the same file on both sides). Here its day and time become those of the next time
+   it is held, or of the last once it has ended, so every list, "upcoming" and the reminders read it as they read any other event. */
+function evRecApply(list) { if (typeof recList !== "function") return; for (const e of list || []) { if (!e.rec || e.first) continue;
+    const dur = e.end ? Math.max(0, recMinutes(e.start, e.end)) : 0, next = recList(e.start, e.rec, recNow(e.tz), 1, dur || 180)[0] || recLast(e.start, e.rec) || e.start;
+    e.first = e.start; e.firstEnd = e.end || ""; e.start = next; e.end = e.firstEnd ? recAddMin(next, dur) : ""; const t = recInstant(next, e.tz); if (t) e.at = t.toISOString(); } }
+var evFirst = e => e.first || e.start, evFirstEnd = e => (e.first ? e.firstEnd : e.end);
+/* the next few times a repeating event is held, from now on */
+function evNextTimes(e, n) { if (!e.rec || typeof recList !== "function") return []; const dur = evFirstEnd(e) ? Math.max(0, recMinutes(evFirst(e), evFirstEnd(e))) : 0; return recList(evFirst(e), e.rec, recNow(e.tz), n, dur || 180); }
 var evEnd = e => { const t = e.at ? +new Date(e.at) : 0, a = evLocal(e.start), b = evLocal(e.end); return t + (e.ongoing ? 300 * 864e5 : e.notime ? 24 * 3600e3 : a && b ? b - a : 3 * 3600e3); };
 var evUpcoming = e => evEnd(e) >= Date.now();
 var evPlace = e => (e.virtual ? "Online" : [e.place && e.place.name, e.place && e.place.city].filter(Boolean).join(", ") || e.center_name || "");
@@ -57,24 +66,31 @@ var evById = id => (EVS.list || []).find(e => e.id === id) || null;
 var EV_STATE = { private: "Only you see it", asked: "Asked to publish · waiting for review", published: "Published for everyone", declined: "Not published · kept for you" };
 /* add to a calendar: Google's own link, and a calendar file for an iPhone or any calendar app */
 var evStamp = s => String(s || "").replace(/[-:]/g, "") + "00";
-function evGcal(e) { const end = e.end || (() => { const a = evLocal(e.start); a.setHours(a.getHours() + 2); return isoDay(a) + "T" + String(a.getHours()).padStart(2, "0") + ":" + String(a.getMinutes()).padStart(2, "0"); })();
-  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(e.name) + "&dates=" + evStamp(e.start) + "/" + evStamp(end) + (e.tz ? "&ctz=" + encodeURIComponent(e.tz) : "") + "&details=" + encodeURIComponent([clip(e.desc || "", 600), shareLink("event-" + e.id)].filter(Boolean).join("\n\n")) + "&location=" + encodeURIComponent(e.virtual ? e.url || "Online" : [e.place.name, e.place.addr, e.place.city, e.place.region, e.place.zip].filter(Boolean).join(", ")); }
-function evIcs(e) { const esc2 = t => String(t || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1"), end = e.end || (() => { const a = evLocal(e.start); a.setHours(a.getHours() + 2); return isoDay(a) + "T" + String(a.getHours()).padStart(2, "0") + ":" + String(a.getMinutes()).padStart(2, "0"); })(), tz = e.tz ? ";TZID=" + e.tz : "";
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Entrusted Companion//Events//EN", "BEGIN:VEVENT", "UID:" + e.id + "@entrustedliving", "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d+/g, ""), "DTSTART" + tz + ":" + evStamp(e.start), "DTEND" + tz + ":" + evStamp(end), "SUMMARY:" + esc2(e.name),
+/* a repeating event goes to a calendar as its first day with its rule, so the calendar repeats it by itself */
+var evCalSpan = e => { const start = evFirst(e), end = evFirstEnd(e) || (() => { const a = evLocal(start); a.setHours(a.getHours() + 2); return isoDay(a) + "T" + String(a.getHours()).padStart(2, "0") + ":" + String(a.getMinutes()).padStart(2, "0"); })(); return { start, end, rule: e.rec && typeof recRule === "function" ? recRule(start, e.rec) : "" }; };
+function evGcal(e) { const { start, end, rule } = evCalSpan(e);
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(e.name) + "&dates=" + evStamp(start) + "/" + evStamp(end) + (rule ? "&recur=" + encodeURIComponent("RRULE:" + rule) : "") + (e.tz ? "&ctz=" + encodeURIComponent(e.tz) : "") + "&details=" + encodeURIComponent([clip(e.desc || "", 600), shareLink("event-" + e.id)].filter(Boolean).join("\n\n")) + "&location=" + encodeURIComponent(e.virtual ? e.url || "Online" : [e.place.name, e.place.addr, e.place.city, e.place.region, e.place.zip].filter(Boolean).join(", ")); }
+function evIcs(e) { const esc2 = t => String(t || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1"), { start, end, rule } = evCalSpan(e), tz = e.tz ? ";TZID=" + e.tz : "";
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Entrusted Companion//Events//EN", "BEGIN:VEVENT", "UID:" + e.id + "@entrustedliving", "DTSTAMP:" + new Date().toISOString().replace(/[-:]|\.\d+/g, ""), "DTSTART" + tz + ":" + evStamp(start), "DTEND" + tz + ":" + evStamp(end), ...(rule ? ["RRULE:" + rule] : []), "SUMMARY:" + esc2(e.name),
     "LOCATION:" + esc2(e.virtual ? e.url || "Online" : [e.place.name, e.place.addr, e.place.city, e.place.region, e.place.zip].filter(Boolean).join(", ")), "DESCRIPTION:" + esc2([clip(e.desc || "", 600), shareLink("event-" + e.id)].filter(Boolean).join("\n\n")), "END:VEVENT", "END:VCALENDAR"].join("\r\n"); }
 
 /* ---------- an event as a row or a picture card ---------- */
 function evTile(e) { const a = evLocal(e.start); return `<span class="tth epth evth">${e.img ? pubImg(e.img, "", "tthi") : ""}<span class="evd" aria-hidden="true"${e.img ? ' style="display:none"' : ""}><b>${a ? a.getDate() : ""}</b><span>${a ? a.toLocaleDateString(undefined, { month: "short" }) : ""}</span></span></span>`; }
 var evMetaBits = e => [evWhen(e), evPlace(e), (e.cats || []).slice(0, 2).join(", ")].filter(Boolean);
 function evRsvpMini(e) { return `<span class="evr" role="group" aria-label="Will you go?"><button class="mini${e.my === "going" ? " on" : ""}" data-act="ev-rsvp" data-id="${esc(e.id)}" data-s="going" aria-pressed="${e.my === "going"}">${e.my === "going" ? "✓ Going" : "Going"}</button><button class="mini${e.my === "no" ? " on" : ""}" data-act="ev-rsvp" data-id="${esc(e.id)}" data-s="no" aria-pressed="${e.my === "no"}">Not going</button></span>`; }
-function evRow(e, o) { o = o || {}; const b = evMetaBits(e), st = e.mine && e.state !== "published" ? EV_STATE[e.state] : e.hidden ? "Hidden by an admin" : "";
-  return `<article class="evrow" data-ev="${esc(e.id)}"><a class="chrow eprow tsm" href="#event-${esc(e.id)}" style="text-decoration:none">${evTile(e)}<span class="sp" style="min-width:0"><span class="cht">${esc(e.name)}</span><span class="chm">${esc(b[0] || "")}</span><span class="chm">${esc([b[1], e.center_name && b[1] !== e.center_name && !e.virtual ? "" : "", e.group_name].filter(Boolean).join(" · "))}</span>${st ? `<span class="chm" style="color:var(--gold)">${esc(st)}</span>` : ""}</span></a>${evUpcoming(e) && !o.plain ? evRsvpMini(e) : ""}</article>`; }
-function evCard(e) { const r = "event-" + e.id, mk = fMarksAll().find(x => x.r === r);
-  return `<article class="tcard evc" data-ev="${esc(e.id)}"><a class="tth" href="#${r}" aria-label="Open ${esc(e.name)}">${e.img ? pubImg(e.img, "", "tthi") : ""}<span class="ttile"${e.img ? ' style="display:none"' : ""}>${svg("days", 26, 1.6)}<span>${esc((e.cats || [])[0] || "Event")}</span></span></a>
-    <div class="fcol" style="gap:0"><a class="ttitle" href="#${r}">${esc(e.name)}</a><p class="tmeta">${esc(evMetaBits(e).join(" · "))}</p>
-    <div class="tact">${evUpcoming(e) ? evRsvpMini(e) : ""}<button class="mini${mk ? " on" : ""}" data-act="tf-mark" data-r="${r}" aria-pressed="${!!mk}">${svg("bookmark", 14, 2)} ${mk ? "Saved" : "Save"}</button></div></div></article>`; }
-var evView = () => (S.profile && S.profile.evview === "grid" ? "grid" : "list");
-function evListHtml(list, id, o) { return list.length ? (evView() === "grid" && !(o && o.rows) ? `<div class="tgrid" id="${id}" data-view="grid">${list.map(evCard).join("")}</div>` : `<div class="fcol" id="${id}" data-view="list" style="gap:8px">${list.map(e => evRow(e, o)).join("")}</div>`) : ""; }
+/* Dec 28 2026: "remove the list view… gallery only", no big box when an event has no picture, Going and Not going inside the card, and
+   the same row of icons as every other card (like, the Companion, repost, share, save). An event with a picture leads with it; one
+   without is its date tile and its words. The compact row is kept only for small lists (last viewed, saved, search). */
+function evRowOld(e, o) { o = o || {}; const b = evMetaBits(e), st = e.mine && e.state !== "published" ? EV_STATE[e.state] : e.hidden ? "Hidden by an admin" : "";
+  return `<article class="evrow" data-ev="${esc(e.id)}"><a class="chrow eprow tsm" href="#event-${esc(e.id)}" style="text-decoration:none">${evTile(e)}<span class="sp" style="min-width:0"><span class="cht">${esc(e.name)}</span><span class="chm">${esc(b[0] || "")}</span><span class="chm">${esc([b[1], e.group_name].filter(Boolean).join(" · "))}</span>${st ? `<span class="chm" style="color:var(--gold)">${esc(st)}</span>` : ""}</span></a>${evUpcoming(e) && !o.plain ? evRsvpMini(e) : ""}</article>`; }
+function evRow(e, o) { return o && (o.plain || o.row) ? evRowOld(e, o) : evCard(e, o); }
+function evCard(e, o) { o = o || {}; const r = "event-" + e.id, a = evLocal(e.start), b = evMetaBits(e), st = e.mine && e.state !== "published" ? EV_STATE[e.state] : e.hidden ? "Hidden by an admin" : "";
+  const x = typeof fdOf === "function" ? fdOf(r, "event", e.name, clip(e.desc || "", 160)) : null;
+  return `<article class="fd evc" data-ev="${esc(e.id)}" data-fd="${esc(r)}" data-shape="${e.img ? "wide" : "text"}">${e.img ? `<a class="tth evpic" href="#${esc(r)}" aria-label="Open ${esc(e.name)}">${pubImg(e.img, "", "tthi")}</a>` : ""}
+    <a class="fdside evside" href="#${esc(r)}"><span class="evd evdt" aria-hidden="true"><b>${a ? a.getDate() : ""}</b><span>${a ? a.toLocaleDateString(undefined, { month: "short" }) : ""}</span></span><span class="sp" style="min-width:0"><span class="fdk">${svg(e.rec ? "repost" : "days", 12, 2)} ${esc([(e.cats || [])[0] || "Event", e.virtual ? "Online" : ""].filter(Boolean).join(" · "))}</span><span class="fdt cht">${esc(e.name)}</span><span class="fdmeta">${esc(b[0] || "")}</span>${b[1] || e.group_name ? `<span class="fdmeta">${esc([b[1], e.group_name].filter(Boolean).join(" · "))}</span>` : ""}${st ? `<span class="fdmeta" style="color:var(--gold)">${esc(st)}</span>` : ""}</span></a>
+    ${evUpcoming(e) ? `<div class="evgo">${evRsvpMini(e)}</div>` : ""}${x && typeof fdActs === "function" ? fdActs(x, {}) : ""}</article>`; }
+var evView = () => "grid";
+function evListHtml(list, id, o) { return list.length ? `<div class="fdfeed evfeed" id="${id}" data-view="grid">${list.map(e => evCard(e, o)).join("")}</div>` : ""; }
 /* ---------- the filter ---------- */
 function evApply(list) { const f = EVS.f, h = fold(EVS.q || "").trim(), city = fold(f.city || "").trim();
   return list.filter(e => (!f.kind || (f.kind === "virtual") === !!e.virtual) && (!f.host || (f.host === "follow" ? (typeof cfKeys === "function" && cfKeys().has(e.center_key)) : (f.host === "mine") === evMineHost(e))) && (!f.aud || (e.aud || []).includes(f.aud)) && (!f.cat || (e.cats || []).includes(f.cat))
@@ -86,8 +102,7 @@ var evCatLabel = c => (c === "Community Service" ? "Community service and volunt
 function evFilterBar(all) {
   const f = EVS.f, n = ["kind", "host", "aud", "dist", "cat", "city"].filter(k => f[k]).length, on = ` style="color:var(--ol800);background:var(--ol100)"`, grp = (lab, key, opts) => `<div class="fcol" style="gap:6px"><span class="fl">${lab}</span><div class="chips">${opts.map(([k, l]) => `<button class="chip${(f[key] || "") === k ? " gold" : ""}" data-act="ev-f" data-key="${key}" data-k="${esc(k)}" aria-pressed="${(f[key] || "") === k}">${esc(l)}</button>`).join("")}</div></div>`;
   const cats = EVS.cats.filter(c => all.some(e => (e.cats || []).includes(c))), auds = EV_AUDS.filter(a => all.some(e => (e.aud || []).includes(a)));
-  return `<div class="row" id="ev-bar" style="align-items:center;gap:8px"><button class="chip${n ? " gold" : ""}" id="ev-fbtn" data-act="ev-fopen" aria-expanded="${!!EVS.open}">${svg("sort", 14)} Filter${n ? " · " + n : ""}</button><span class="sp"></span>
-    <span class="row" role="group" aria-label="How the events are shown" style="gap:4px;flex:none"><button class="ib sm" data-act="ev-view" data-v="grid" aria-pressed="${evView() === "grid"}" aria-label="Show pictures"${evView() === "grid" ? on : ""}>${svg("grid", 18)}</button><button class="ib sm" data-act="ev-view" data-v="list" aria-pressed="${evView() === "list"}" aria-label="Show a list"${evView() === "list" ? on : ""}>${svg("rows", 18)}</button></span></div>
+  return `<div class="row" id="ev-bar" style="align-items:center;gap:8px"><button class="chip${n ? " gold" : ""}" id="ev-fbtn" data-act="ev-fopen" aria-expanded="${!!EVS.open}">${svg("sort", 14)} Filter${n ? " · " + n : ""}</button></div>
   ${EVS.open ? `<section class="card tfp fcol" id="ev-filter" style="gap:12px" aria-label="Filter the events">
     ${grp("Type of event", "cat", [["", "Any"]].concat(EVS.cats.map(c => [c, evCatLabel(c)])))}
     ${grp("Kind", "kind", [["", "Any"], ["person", "In person"], ["virtual", "Virtual"]])}
@@ -105,7 +120,7 @@ function viewEvents() {
   const rec = up.filter(e => e.spot || evMineHost(e)).sort((a, b) => (!!b.spot - !!a.spot) || +new Date(a.at) - +new Date(b.at)).slice(0, 3), seenIds = ((S.profile && S.profile.evseen) || []), last = seenIds.map(x => evById(x.id)).find(Boolean);
   const shown = evApply(EVS.past ? past : up);
   return `${comSeg("events")}<p class="kick segsub" id="seg-sub">Events, classes, special occasions and holidays</p>${typeof cfNewCard === "function" ? cfNewCard() : ""}
-  ${rec.length ? `<section class="card fcol" id="ev-rec" style="gap:8px"><p class="kick">Recommended events</p><p class="muted small" style="margin:-2px 0 2px">${myCenter() ? "Coming up at " + esc(myCenter().name) + ", and what the Entrusted team put forward." : "What the Entrusted team put forward."}</p>${rec.map(e => evRow(e)).join("")}</section>` : ""}
+  ${rec.length ? `<section class="card fcol" id="ev-rec" style="gap:8px"><p class="kick">Recommended events</p><p class="muted small" style="margin:-2px 0 2px">${myCenter() ? "Coming up at " + esc(myCenter().name) + ", and what the Entrusted team put forward." : "What the Entrusted team put forward."}</p>${evListHtml(rec, "ev-reclist")}</section>` : ""}
   ${last ? `<section class="card fcol" id="ev-last" style="gap:8px"><p class="kick">Last viewed event</p>${evRow(last, { plain: 1 })}</section>` : ""}
   ${typeof occSummary === "function" ? occSummary() : ""}${typeof svcStrip === "function" ? svcStrip() : ""}
   <section class="card fcol" id="ev-all" style="gap:10px"><div class="row" style="align-items:center"><p class="kick sp">${EVS.past ? "Past" : "Upcoming"} events and community activities</p>${evAddLink()}</div>
@@ -126,7 +141,8 @@ function viewMyEvents() {
   return `${comSeg("events-my")}<p class="kick segsub" id="seg-sub">Events I am going to, saved or added</p>
   ${asked.length ? `<section class="card fcol" id="ev-review" style="gap:8px"><p class="kick" style="color:var(--gold)">Admin · waiting for review · ${asked.length}</p>${asked.map(e => `${evRow(e, { plain: 1 })}<div class="row" style="gap:8px"><button class="mini on" data-act="ev-adm" data-id="${esc(e.id)}" data-s="published">Approve and publish</button><button class="mini" data-act="ev-adm" data-id="${esc(e.id)}" data-s="declined">Not now</button></div>`).join("")}</section>` : ""}
   ${evAddLink()}
-  <section class="card fcol" id="evm-going" style="gap:8px"><p class="kick">Going or maybe · ${going.length}</p>${going.map(e => evRow(e)).join("") || `<p class="muted small">When you tap Going or Maybe on an event, it is kept here.</p>`}</section>
+  <section class="card fcol" id="evm-going" style="gap:8px"><p class="kick">Going or maybe · ${going.length}</p>${evListHtml(going, "evm-golist") || `<p class="muted small">When you tap Going or Maybe on an event, it is kept here.</p>`}</section>
+  ${typeof svcMine === "function" ? svcMine() : ""}
   <section class="card fcol" id="evm-mine" style="gap:8px"><p class="kick">Events I added · ${mine.length}</p>${mine.map(e => evRow(e, { plain: 1 })).join("") || `<p class="muted small">An event you add is yours alone until you ask to publish it.</p>`}</section>
   <section class="card fcol" id="evm-saved" style="gap:8px"><p class="kick">Saved events, occasions and causes · ${marks.length}</p>${marks.map(markRow).join("") || none}</section>
   ${seenE.length || seenO.length ? `<section class="card fcol" id="evm-seen" style="gap:8px"><p class="kick">Recently viewed</p>${seenE.map(e => evRow(e, { plain: 1 })).join("")}${seenO.map(o => occRow(o)).join("")}</section>` : ""}
@@ -136,14 +152,14 @@ function viewMyEvents() {
 function evRsvpBar(e) { const b = (s, l) => `<button class="btn ${e.my === s ? "" : "sec"} sp evb" data-act="ev-rsvp" data-id="${esc(e.id)}" data-s="${s}" aria-pressed="${e.my === s}">${e.my === s ? "✓ " : ""}${l}</button>`;
   return `<div class="fcol" id="ev-rsvp" style="gap:8px"><p class="kick" style="color:var(--ol800)">Will you go?</p><div class="row" style="gap:8px">${b("going", "Going")}${b("maybe", "Maybe")}${b("no", "Not going")}</div>
     <div class="row" style="gap:8px"><button class="btn sec sp evb" data-act="ev-cal" data-id="${esc(e.id)}">${svg("days", 16)} Add to calendar</button><button class="btn sec sp evb" data-act="share" data-r="event-${esc(e.id)}">${svg("share", 16)} Share</button></div>
-    <p class="muted small" id="ev-rsvp-note" style="margin:0">Going or Maybe tells the hosts you are coming: they see your name, so they can plan for you. Other members do not.</p></div>`; }
+    <p class="muted small" id="ev-rsvp-note" style="margin:0">Going or Maybe tells the hosts you are coming: they see your name, so they can plan for you. Other members do not.${e.rec ? " Your answer is for the whole series, not one date." : ""}</p></div>`; }
 function viewEvent(id) {
   if (!EVS.list) { evLoad(); return `<p class="muted dots">Opening</p>`; } const e = evById(id); if (!e) return `<p class="empty">This event isn’t here. It may have been removed, or it is not published.</p><a class="btn sec" href="#events">All events</a>`;
   if (typeof CAL !== "undefined" && !CAL && e.occ) calLoad();
   const p = e.place || {}, addr = [p.name, p.addr, p.city, [p.region, p.zip].filter(Boolean).join(" ")].filter(Boolean).join(", "), mi = evMiles(e), occ = e.occ && typeof occGet === "function" && CAL ? occGet(e.occ) : null, yt = ytId(e.promo);
   return `<div class="studyp fcol" style="gap:14px"><article class="card fcol" id="ev-head" style="gap:10px">${e.img ? `<div class="evhero">${pubImg(e.img, e.name)}</div>` : ""}
     <p class="kick">${esc([(e.cats || []).join(" · ") || "Event", e.virtual ? "Virtual" : "In person"].join(" · "))}</p><h2 style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(e.name)}</h2>
-    <p style="color:var(--ink);font-weight:600">${esc(evWhen(e, true))}</p>${e.tz ? `<p class="muted small" style="margin-top:-6px">${esc(e.tz.replace(/_/g, " "))} time</p>` : ""}
+    <p style="color:var(--ink);font-weight:600" id="ev-when-line">${esc(evWhen(e, true))}</p>${typeof evRecLine === "function" ? evRecLine(e) : ""}${e.tz ? `<p class="muted small" style="margin-top:-6px">${esc(e.tz.replace(/_/g, " "))} time</p>` : ""}
     ${e.virtual ? (e.url ? `<a class="btn sec" href="${esc(e.url)}" target="_blank" rel="noopener">${svg("tv", 16)} Open the online event ↗</a>` : `<p class="muted small">Online.</p>`) : addr ? `<p>${esc(addr)}${mi != null ? ` <span class="muted small">· ${mi < 10 ? mi.toFixed(1) : Math.round(mi)} miles</span>` : ""}</p><a class="chip" href="${esc(cMapLink(addr))}" target="_blank" rel="noopener" style="align-self:flex-start">${svg("pin", 13)} Directions</a>` : ""}
     ${e.by ? `<p class="small" id="ev-by" data-by="${esc(e.by)}" style="margin:0"><b style="color:var(--ink)">${e.by === "organizer" ? "Posted by the organizer" : e.by === "team" ? (e.src ? "Compiled by Entrusted from the organizer’s page" : "Compiled by Entrusted") : "Added by a community member"}</b>${e.by === "organizer" ? "" : " · Confirm event details with the host before you go."}</p>` : ""}
     ${e.center_name ? `<p class="small">${e.by && e.by !== "organizer" ? "At" : "Hosted by"} <b style="color:var(--ink)">${esc(e.center_name)}</b>${e.group_name ? " · " + (e.group_id ? `<a class="vref" href="#group-${esc(e.group_id)}">${esc(e.group_name)}</a>` : esc(e.group_name)) : ""}</p>` : ""}
@@ -172,6 +188,7 @@ function evFormStart(id) {
   const from = EVS.from || {}; EVS.from = null;
   EVS.form = e ? { id, data: JSON.parse(JSON.stringify({ ...e, place: e.place || {} })), host: e.center_key ? (e.center_key === myKey() ? "mine" : "keep") : "", group_id: e.group_id || "", ask: e.state === "asked" || e.state === "published" }
     : { id: "", data: { name: "", start: "", end: "", tz, virtual: false, url: "", desc: "", speakers: "", place: from.center ? { name: from.center.name, addr: from.center.address || "" } : {}, cats: [], age: [], aud: [], cost: "", reg: "", promo: "", occ: from.occ || "", img: "" }, host: from.center ? "from" : "", center: from.center || null, group_id: from.group_id || "", ask: false };
+  if (typeof evRecFormInit === "function") evRecFormInit(EVS.form, e);
 }
 function viewEventForm(id) {
   if (!EVS.list) { evLoad(); return `<p class="muted dots">Opening</p>`; } if (typeof CAL !== "undefined" && !CAL) calLoad();
@@ -186,6 +203,7 @@ function viewEventForm(id) {
     ${inp("evf-name", "Name", d.name, "Family night, a class, a fundraiser")}
     <div class="row" style="gap:8px;flex-wrap:wrap"><div class="fcol sp" style="gap:4px;min-width:150px"><label class="fl" for="evf-start">Begins</label><input id="evf-start" class="fi" type="datetime-local" value="${esc(d.start)}"></div><div class="fcol sp" style="gap:4px;min-width:150px"><label class="fl" for="evf-end">Ends (optional)</label><input id="evf-end" class="fi" type="datetime-local" value="${esc(d.end)}"></div></div>
     <p class="muted small" style="margin:-6px 0 0">${d.tz ? "In " + esc(d.tz.replace(/_/g, " ")) + " time." : "In your own time zone."}</p>
+    ${typeof evRecForm === "function" ? evRecForm(F) : ""}
     <div class="fcol" style="gap:6px"><span class="fl">Kind</span><div class="chips"><button type="button" class="chip${d.virtual ? "" : " gold"}" data-act="evf-kind" data-v="0" aria-pressed="${!d.virtual}">In person</button><button type="button" class="chip${d.virtual ? " gold" : ""}" data-act="evf-kind" data-v="1" aria-pressed="${!!d.virtual}">Virtual</button></div></div>
     ${d.virtual ? inp("evf-url", "The link to join", d.url, "https://") : `${c && F.host !== "from" && F.host !== "keep" ? `<label class="row" style="align-items:flex-start;gap:10px"><input type="checkbox" id="evf-mine"${F.host === "mine" ? " checked" : ""} style="margin-top:4px"><span class="sp"><span style="color:var(--ink);font-weight:500">It is at my ${esc(cWord())}: ${esc(c.name)}</span><span class="muted small" style="display:block">${canMine && x.own ? "You manage this center, so it is listed as posted by the organizer." : canMine ? "It is listed at this center as added by Entrusted. A venue is not an organizer: it is not shown as the center’s own announcement." : "It will be listed there, as added by a community member, once the Entrusted team has reviewed it."}</span></span></label>` : F.host === "from" && F.center ? `<p class="soft small">Hosted by ${esc(F.center.name)}.</p>` : ""}
       ${inp("evf-pname", "Place", (d.place || {}).name, "The hall, the park, the center’s name")}${inp("evf-addr", "Street address", (d.place || {}).addr, "")}
@@ -207,11 +225,12 @@ function viewEventForm(id) {
 function evFormRead() { const F = EVS.form; if (!F || !$("#ev-form")) return; const d = F.data, v = idn => { const el = document.getElementById(idn); return el ? el.value : undefined; }, setv = (o, k, idn) => { const x = v(idn); if (x !== undefined) o[k] = x; };
   setv(d, "name", "evf-name"); setv(d, "start", "evf-start"); setv(d, "end", "evf-end"); setv(d, "url", "evf-url"); setv(d, "desc", "evf-desc"); setv(d, "speakers", "evf-speakers"); setv(d, "cost", "evf-cost"); setv(d, "reg", "evf-reg"); setv(d, "promo", "evf-promo"); setv(d, "occ", "evf-occ");
   d.place = d.place || {}; setv(d.place, "name", "evf-pname"); setv(d.place, "addr", "evf-addr"); setv(d.place, "city", "evf-city"); setv(d.place, "region", "evf-region"); setv(d.place, "zip", "evf-zip");
-  const g = v("evf-group"); if (g !== undefined) F.group_id = g; const m = document.getElementById("evf-mine"); if (m) F.host = m.checked ? "mine" : ""; const a = document.getElementById("evf-ask"); if (a) F.ask = a.checked; }
+  if (typeof evRecFormRead === "function") evRecFormRead(F); const g = v("evf-group"); if (g !== undefined) F.group_id = g; const m = document.getElementById("evf-mine"); if (m) F.host = m.checked ? "mine" : ""; const a = document.getElementById("evf-ask"); if (a) F.ask = a.checked; }
 async function evFormSave() {
   const P = window.APP_PLATFORM; evFormRead(); const F = EVS.form, d = F.data; EVS.msg = "";
   if (!P || !P.api) { EVS.msg = "Events are kept in the published app, not in this preview."; render(); return; }
   if (!d.name.trim()) { EVS.msg = "Give the event a name."; render(); return; } if (!d.start) { EVS.msg = "Choose the day and time it begins."; render(); return; }
+  if (typeof evRecProblem === "function") { const rp = evRecProblem(F); if (rp) { EVS.msg = rp; render(); return; } }
   const c = F.host === "mine" ? myCenter() : F.host === "from" ? F.center : null, body = { data: { ...d }, group_id: F.group_id || "", ask: F.ask ? true : (F.id ? false : undefined) };
   if (c) { body.center = cxRef(c); body.data.center_name = c.name; if (!d.virtual) { body.data.place = { ...d.place }; if (!body.data.place.name) body.data.place.name = c.name; if (!body.data.place.addr && c.address) body.data.place.addr = c.address; const k = c.id && typeof centerById === "function" ? centerById(c.id) : null; if (k && k.lat != null) { body.data.place.lat = k.lat; body.data.place.lng = k.lng; if (!body.data.place.city) body.data.place.city = k.city || ""; if (!body.data.place.region) body.data.place.region = k.region || ""; } else if (c.lat != null) { body.data.place.lat = c.lat; body.data.place.lng = c.lng; } } }
   else if (F.host !== "keep") { body.center = null; if (!F.group_id) body.data.center_name = ""; }
@@ -235,6 +254,7 @@ function cxEvents(c, x) {
   const cats = EVS.cats.filter(k => all.some(e => (e.cats || []).includes(k))), list = (EVS.cxPast ? past : up).filter(e => !EVS.cxCat || (e.cats || []).includes(EVS.cxCat));
   return `<section class="card fcol csec" id="cx-events" style="gap:8px"><div class="row" style="align-items:center"><p class="kick sp">${EVS.cxPast ? "Past" : "Upcoming"} events</p>${x.can ? `<a class="ladd" id="cx-addev" href="#event-add" data-act="cx-addev">${svg("plus", 16, 2.2)} Add an event</a>` : ""}</div>
     <div class="chips"><button class="chip${EVS.cxPast ? "" : " gold"}" data-act="cx-past" data-v="0" aria-pressed="${!EVS.cxPast}">Upcoming · ${up.length}</button><button class="chip${EVS.cxPast ? " gold" : ""}" data-act="cx-past" data-v="1" aria-pressed="${!!EVS.cxPast}">Past · ${past.length}</button>${cats.map(k => `<button class="chip${EVS.cxCat === k ? " gold" : " out"}" data-act="cx-cat" data-k="${esc(k)}" aria-pressed="${EVS.cxCat === k}">${esc(k)}</button>`).join("")}</div>
+    ${x.can && c.id ? `<a class="btn sec" id="cx-evread" href="#events-refresh" data-act="cx-refresh" style="text-decoration:none">${svg("refresh", 16)} Review the events on our website and add them</a>` : ""}
     ${evListHtml(list, "cx-evlist", { rows: 1 }) || `<p class="muted small">${window.APP_PLATFORM ? (all.length ? "Nothing in this view." : "No events have been submitted through Entrusted for " + esc(c.name) + "." + (x.can ? "" : " Check the center’s official calendar for current events.")) : "Events are kept in the published app, not in this preview."}</p>`}
     <a class="vref small" href="#events" style="align-self:flex-start">All events in the community</a></section>`;
 }
@@ -265,7 +285,7 @@ function viewCenterEdit() {
     const m0 = typeof cMeta === "function" ? cMeta(c) : null, p0 = EVS.cform.p; if (m0) { p0.socials = { ...(m0.so || {}), ...(p0.socials || {}) }; if (!p0.socials.website && c.website) p0.socials.website = c.website; if (!p0.leader) p0.leader = m0.leader || ""; if (!(p0.aliases || []).length) p0.aliases = (m0.aka || []).slice(); if (!p0.live) p0.live = m0.live || ""; if (!p0.vol) p0.vol = m0.vol || ""; if (!p0.evurl) p0.evurl = m0.evurl || ""; if (!p0.phone && c.phone) p0.phone = c.phone; if (!p0.email && c.email) p0.email = c.email; } }
   const p = EVS.cform.p; p.imam = p.imam || {}; p.msg = p.msg || {}; p.socials = p.socials || {};
   const inp = (idn, lab, val, ph) => `<div class="fcol" style="gap:4px"><label class="fl" for="${idn}">${lab}</label><input id="${idn}" class="fi" value="${esc(val || "")}" placeholder="${esc(ph || "")}" autocomplete="off"></div>`;
-  return `<form class="fcol" id="cx-form" style="gap:14px" onsubmit="return false"><section class="card fcol" style="gap:12px"><p class="kick">The page of ${esc(c.name)}</p><p class="muted small" style="margin:0">What you write here is shown to every member who opens this ${esc(cWord())}.</p>
+  const html = `<form class="fcol" id="cx-form" style="gap:14px" onsubmit="return false"><section class="card fcol" style="gap:12px"><p class="kick">The page of ${esc(c.name)}</p><p class="muted small" style="margin:0">What you write here is shown to every member who opens this ${esc(cWord())}.</p>
     ${typeof cxFormExtra === "function" ? cxFormExtra(c, p) : ""}
     <div class="fcol" style="gap:4px"><label class="fl" for="cxf-trad">Tradition (members can filter the directory by it; leave it unstated if you prefer)</label><select id="cxf-trad" class="fi">${[["", "Not stated"], ["sunni", "Sunni"], ["shia", "Shia"], ["other", "Other"]].map(([k, l]) => `<option value="${k}"${(p.tradition || "") === k ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     ${inp("cxf-leader", "Imam or leader (a name members can search by)", p.leader, "Imam’s name")}
@@ -281,6 +301,8 @@ function viewCenterEdit() {
   <section class="card fcol" style="gap:10px"><p class="kick">Message from the ${esc(cWord())}, with a link</p>${inp("cxf-ms-title", "Heading", p.msg.title, "Ramadan schedule")}<div class="fcol" style="gap:4px"><label class="fl" for="cxf-ms-body">Message</label><textarea id="cxf-ms-body" class="fi" rows="3">${esc(p.msg.body || "")}</textarea></div>${inp("cxf-ms-link", "The link", p.msg.link, "https://")}${inp("cxf-ms-label", "What the button says", p.msg.label, "See the schedule")}</section>
   ${typeof cxFormCards === "function" ? cxFormCards(c, p) : ""}
   <section class="card fcol" style="gap:10px">${EVS.msg ? `<p class="small" role="alert" style="color:#8a2b1f;margin:0">${esc(EVS.msg)}</p>` : ""}<div class="row" style="gap:8px"><a class="btn sec sp" href="#community" data-act="cx-back">Cancel</a><button class="btn sp" type="button" data-act="cxf-save">Save the page</button></div></section></form>`;
+  /* Dec 28 2026: "put a small save icon in every one of the subsections": each saves the whole page and stays on the form */
+  return html.replace(/(<section class="card fcol"[^>]*>)<p class="kick">([^<]*)<\/p>/g, (m0, open, title) => `${open}<div class="row cgsh" style="align-items:center;gap:6px"><p class="kick sp">${title}</p><button type="button" class="ib sm cgsave" data-act="cxf-save" data-stay="1" aria-label="Save the page">${svg("save", 18)}</button></div>`);
 }
 function cxFormRead() { const F = EVS.cform; if (!F || !$("#cx-form")) return; const p = F.p, v = idn => (document.getElementById(idn) || {}).value || ""; p.live = v("cxf-live"); p.tradition = v("cxf-trad"); p.leader = v("cxf-leader"); p.aliases = v("cxf-aka").split(/[;,\n]/).map(s => s.trim()).filter(Boolean); p.evurl = v("cxf-evurl"); p.vol = v("cxf-vol"); for (const [k] of EV_SOCIAL) p.socials[k] = v("cxf-so-" + k);
   p.imam = { ...p.imam, title: v("cxf-im-title"), body: v("cxf-im-body"), by: v("cxf-im-by"), link: v("cxf-im-link") }; p.msg = { ...p.msg, title: v("cxf-ms-title"), body: v("cxf-ms-body"), link: v("cxf-ms-link"), label: v("cxf-ms-label") }; if (typeof cxFormExtraRead === "function") cxFormExtraRead(p); }
@@ -298,7 +320,7 @@ function viewGroup(id) {
     ${st.can ? `<div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#group-edit-${esc(id)}">${svg("edit", 13)} Edit</a><a class="mini" href="#event-add" data-act="grp-addev" data-id="${esc(id)}">${svg("plus", 13, 2.2)} Add an event</a><button class="mini" data-act="grp-del" data-id="${esc(id)}">${svg("trash", 13)} Remove</button></div>` : ""}</article>
   ${g.desc ? `<section class="card fcol" id="grp-desc"><p class="kick">About the group</p>${g.desc.split(/\n\n+/).map(t => `<p>${esc(t)}</p>`).join("")}</section>` : ""}
   ${ct.name || tel || ct.email ? `<section class="card fcol" id="grp-contact" style="gap:6px"><p class="kick">Who to ask</p>${ct.name ? `<p style="color:var(--ink);font-weight:600">${esc(ct.name)}</p>` : ""}<div class="chips">${tel ? `<a class="chip" href="tel:${esc(tel)}">Call ${esc(ct.phone)}</a>` : ""}${ct.email ? `<a class="chip" href="mailto:${esc(ct.email)}">Email</a>` : ""}</div></section>` : ""}
-  <section class="card fcol" id="grp-events" style="gap:8px"><p class="kick">Its upcoming events · ${up.length}</p>${up.map(e => evRow(e)).join("") || `<p class="muted small">None listed yet.</p>`}</section></div>`;
+  <section class="card fcol" id="grp-events" style="gap:8px"><p class="kick">Its upcoming events · ${up.length}</p>${evListHtml(up, "grp-evlist") || `<p class="muted small">None listed yet.</p>`}</section></div>`;
 }
 function viewGroupForm(id) {
   const st = id ? EVS.grp[id] : null; if (id && (!st || (!st.g && !st.gone))) { grpLoad(id); return `<p class="muted dots">Opening</p>`; }
@@ -320,7 +342,7 @@ function viewGroupForm(id) {
 function grpFormRead() { const F = EVS.gform; if (!F || !$("#grp-form")) return; const d = F.d, v = idn => (document.getElementById(idn) || {}).value || ""; Object.assign(d, { name: v("gf-name"), topics: v("gf-topics"), desc: v("gf-desc"), when: v("gf-when"), place: v("gf-place"), chat: v("gf-chat"), web: v("gf-web") }); d.contact = { name: v("gf-cname"), phone: v("gf-cphone"), email: v("gf-cemail") }; }
 /* community events that mark an occasion (shown on the occasion's page) */
 function evForOcc(id) { const up = (EVS.list || []).filter(e => e.occ === id && e.state === "published" && !e.hidden && evUpcoming(e)).sort((a, b) => +new Date(a.at) - +new Date(b.at)); if (!EVS.list) evLoad();
-  return `<section class="card fcol" id="occ-events" style="gap:8px"><div class="row" style="align-items:center"><p class="kick sp">Events in the community for it${up.length ? " · " + up.length : ""}</p><a class="ladd" href="#event-add" data-act="occ-addev" data-id="${esc(id)}">${svg("plus", 16, 2.2)} Add one</a></div>${up.slice(0, 5).map(e => evRow(e)).join("") || `<p class="muted small">None listed yet.</p>`}</section>`; }
+  return `<section class="card fcol" id="occ-events" style="gap:8px"><div class="row" style="align-items:center"><p class="kick sp">Events in the community for it${up.length ? " · " + up.length : ""}</p><a class="ladd" href="#event-add" data-act="occ-addev" data-id="${esc(id)}">${svg("plus", 16, 2.2)} Add one</a></div>${evListHtml(up.slice(0, 5), "occ-evlist") || `<p class="muted small">None listed yet.</p>`}</section>`; }
 
 /* ---------- clicks ---------- */
 document.addEventListener("click", async ev => {
@@ -355,7 +377,7 @@ document.addEventListener("click", async ev => {
   else if (a === "cxf-logo-x") { cxFormRead(); EVS.cform.p.logo = ""; render(); }
   else if (a === "gf-img-x") { grpFormRead(); EVS.gform.d.img = ""; render(); }
   else if (a === "evf-save") evFormSave();
-  else if (a === "cxf-save") { cxFormRead(); const c = EVS.editC || myCenter(); EVS.msg = ""; try { await P.api("PUT", "/api/community/page", { ...cxRef(c), page: EVS.cform.p }); EVS.cform = null; await cxLoad(c, true); if (typeof cfMetaLoad === "function") cfMetaLoad(true); toast("The page is saved."); location.hash = cxBackHash(c); } catch (er) { EVS.msg = (er && er.message) || "It couldn’t be saved."; render(); } }
+  else if (a === "cxf-save") { cxFormRead(); const c = EVS.editC || myCenter(), stay = !!b.dataset.stay; EVS.msg = ""; try { await P.api("PUT", "/api/community/page", { ...cxRef(c), page: EVS.cform.p }); EVS.cform = null; await cxLoad(c, true); if (typeof cfMetaLoad === "function") cfMetaLoad(true); toast(stay ? "Saved." : "The page is saved."); if (stay) render(); else location.hash = cxBackHash(c); } catch (er) { EVS.msg = (er && er.message) || "It couldn’t be saved."; render(); } }
   else if (a === "gf-age") { grpFormRead(); const d = EVS.gform.d, v = b.dataset.k; d.age = (d.age || []).includes(v) ? d.age.filter(x => x !== v) : (d.age || []).concat([v]); render(); }
   else if (a === "gf-gender") { grpFormRead(); EVS.gform.d.gender = b.dataset.k; render(); }
   else if (a === "gf-save") { grpFormRead(); const F = EVS.gform; EVS.msg = ""; if (!F.d.name.trim()) { EVS.msg = "Give the group a name."; render(); return; }

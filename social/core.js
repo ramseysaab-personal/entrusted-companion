@@ -72,7 +72,7 @@ export const MSG = ["all", "follow", "off"];        /* everyone on Entrusted; on
 export const DM_MAX = 2000;
 export function cleanDm(b) {
   b = b || {}; const body = tidy(String(b.text == null ? "" : b.text).replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n"), DM_MAX), r = b.ref && typeof b.ref === "object" ? b.ref : null, ref = r ? cleanRef(r.ref) : "";
-  return { body, ...(ref ? { ref, ref_kind: KINDS.concat(["post", "cause", "serve"]).includes(r.kind) ? r.kind : "page", ref_title: line(r.title, 160) } : {}) };
+  return { body, ...(ref ? { ref, ref_kind: KINDS.concat(["post"]).includes(r.kind) ? r.kind : "page", ref_title: line(r.title, 160) } : {}) };
 }
 /* May `from` write to `to`? `to` is the other member's page data (or null when they have none), `x` what is known between the two. */
 export function dmProblem(c, to, x) {
@@ -100,7 +100,7 @@ export const pageKind = k => (/^u:[\w.:|-]{1,80}$/.test(k || "") ? "u" : /^c:[\w
 export function canActAs(user, key, mine) { const k = pageKind(key); if (!user || !k) return false; if (k === "u") return key === "u:" + user.id; return !!user.admin || (mine || []).includes(key); }
 
 /* ---- a post ---- */
-export const KINDS = ["talk", "prayer", "practice", "event", "who", "center", "verse", "book", "page", "chat", "note"];
+export const KINDS = ["talk", "prayer", "practice", "event", "who", "center", "verse", "book", "page", "chat", "note", "cause", "serve"]; /* Dec 28 2026: a cause to give to and a way to serve can be reposted too */
 /* where a post points inside the app: a route's hash, never an outside address (a member's own talk travels as lecture-from-<code>) */
 export const cleanRef = v => { const s = String(v == null ? "" : v).replace(/^#/, ""); return /^[\w.:~|%-]{1,1800}$/.test(s) ? s : ""; };
 export function cleanPost(b, kindOfPage) {

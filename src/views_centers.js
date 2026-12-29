@@ -101,14 +101,16 @@ function lgFind(id) {
 function lgCard(x) {
   LG_MAP.set(+x.id, x); const pct = x.goal ? Math.min(100, x.pct == null ? Math.round(x.raised / x.goal * 100) : x.pct) : 0;
   return `<article class="lgc">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy">` : ""}<div class="fcol" style="gap:4px;padding:12px">
-    <div class="row" style="align-items:flex-start;gap:6px"><p class="sp" style="font-weight:600;color:var(--ink);min-width:0">${esc(x.name)}</p><span class="lgc-ic">${markIcons("lg-" + x.id, " xs")}</span></div>
+    <div class="row" style="align-items:flex-start;gap:6px"><p class="sp" style="font-weight:600;color:var(--ink);min-width:0">${typeof lgActs === "function" ? `<a href="#lg-${esc(x.id)}" style="color:inherit;text-decoration:none">${esc(x.name)}</a>` : esc(x.name)}</p>${typeof lgActs === "function" ? "" : `<span class="lgc-ic">${markIcons("lg-" + x.id, " xs")}</span>`}</div>
     ${x.org ? `<p class="muted small">${esc(x.org)}${x.country ? " · " + esc(x.country) : ""}${x.zakat ? " · Zakat-verified" : ""}</p>` : ""}
     ${x.tagline ? `<p class="small">${esc(x.tagline)}</p>` : ""}${x.note ? `<p class="small" style="color:var(--ol800)">${esc(x.note)}</p>` : ""}
     ${x.goal ? `<div class="lgbar" role="img" aria-label="${pct} percent funded"><span style="width:${pct}%"></span></div><p class="muted small">${esc(lgMoney(x.raised, x.currency))} raised of ${esc(lgMoney(x.goal, x.currency))}${x.daysLeft != null && x.daysLeft >= 0 ? ` · ${x.daysLeft} day${x.daysLeft === 1 ? "" : "s"} left` : ""}</p>` : ""}
-    ${x.url ? `<a class="btn sec" href="${esc(x.url)}" target="_blank" rel="noopener" style="margin-top:4px">Give on LaunchGood</a>` : ""}</div></article>`;
+    ${x.url ? `<a class="btn sec" href="${esc(x.url)}" target="_blank" rel="noopener" style="margin-top:4px">Give on LaunchGood</a>` : ""}${typeof lgActs === "function" ? lgActs(x) : ""}</div></article>`;
 }
 function viewCampaign(id) {
   const c = lgFind(id);
+  /* Dec 28 2026: a cause someone reposted is opened by its number, whether or not it is on the team's list */
+  if (!c && typeof LG1 !== "undefined" && window.APP_PLATFORM && !(LG1[+id] && !LG1[+id].busy)) { lgOneLoad(id); return `<p class="muted dots">Opening</p>`; }
   if (!c) return `${COMM.charity || !window.APP_PLATFORM ? `<p class="empty">This campaign isn’t in the app anymore.</p>` : `<p class="muted dots">Opening</p>`}<a class="btn sec" href="#community-give">Open Give to charity</a>`;
   return `${lgCard(c)}${c.saved ? `<p class="muted small">This is how the campaign looked when you saved it. Open it on LaunchGood for what it has raised so far.</p>` : ""}
     <p class="muted small">You give on LaunchGood. Entrusted never handles your payment.</p><a class="btn ghost" href="#community-give">More ways to give</a>`;

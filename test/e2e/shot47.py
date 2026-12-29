@@ -9,13 +9,14 @@ def check(name, what, ok, detail=""):
     (OK if ok else BAD).append(f"{name} {what}"); print(("  ok   " if ok else "  FAIL ") + f"{name} {what}" + (f"  [{detail}]" if detail and not ok else ""))
 LEC = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "public/data/lectures.json"), encoding="utf-8"))["list"]; LEC = [l for l in LEC if not l.get("acc")]   # Dec 25: only the talks every member is shown (one that calls for a choice or is found by name only is covered by shot61.py)
 SIX47 = ["✓ General Muslim", "✓ Sunni", "✓ Shia", "✓ Christian", "✓ Other Faiths", "✓ Non-Religious"]
+PV = os.environ.get("EC_PREVIEW", "http://127.0.0.1:8771")   # where the preview build is served (Dec 28: a second copy can be tested beside the first)
 async def run(b, name, vp):
     ctx = await b.new_context(viewport=vp, device_scale_factor=2 if vp["width"] < 500 else 1); pg = await ctx.new_page(); await pg.add_init_script(STUB)
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300])); J = lambda js: pg.evaluate(js)
     async def go(h, w=900): await pg.evaluate(f"location.hash='{h}'"); await pg.wait_for_timeout(w)
     async def wide(where): check(name, f"no sideways scroll on {where}", not await J("document.documentElement.scrollWidth>innerWidth+1"))
     T = "(s=>s?s.innerText.replace(/\\n+/g,' / '):'')"
-    await pg.goto("http://127.0.0.1:8771/index.html#chat"); await pg.wait_for_timeout(3500)
+    await pg.goto(PV + "/index.html#chat"); await pg.wait_for_timeout(3500)
     chips = await J("[...document.querySelectorAll('.composer .chips .chip')].map(c=>c.innerText.trim())"); check(name, "home chips", chips[-9:] == ["Gratitude reflection", "Self-awareness", "Ask the Qur’an", "Ask the book Entrusted", "Define a term", "Ask anything", "Community events", "Ways to give", "Ways to serve"], str(chips)); await wide("Home")
     await go("#community", 2500); t = await J(T + "(document.querySelector('#view'))"); check(name, "Community opens without a server, in four tabs (Dec 25)", await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim())") == ["Centers", "Events", "Charity", "My Events"] and "My primary center".lower() in t.lower(), t[:200]); await wide("Community")
     await pg.fill("#comm-q", "Muslim Community of Western"); await pg.wait_for_timeout(600); await pg.click("#comm-res [data-act=comm-kpick]"); await pg.wait_for_timeout(900)
@@ -174,9 +175,9 @@ async def run(b, name, vp):
     await go("#ap-forty-diseases", 1300); t = await J(T + "(document.querySelector('#view'))"); check(name, "Dec 24 4pm: the Appendix says collections, as the manuscript now does", "five families" not in t.lower())
     await go("#lectures-thinkers", 1000); o = await J("(e=>[e.innerText.trim().toUpperCase(), e.scrollWidth>e.clientWidth+1])(document.querySelector('#seg-sub'))"); check(name, "Dec 24 4pm: the Mind title is whole", o == ["ENLIGHTEN YOUR MIND: PSYCHOLOGY, PHILOSOPHY, POETRY, PRODUCTIVITY, AND MINDSET", False], o)
     c2 = await b.new_context(viewport=vp, device_scale_factor=2 if vp["width"] < 500 else 1); p2 = await c2.new_page(); await p2.add_init_script(STUB.replace(',pview:"grid"', "")); e2 = []; p2.on("pageerror", lambda e: e2.append(str(e)[:300]))
-    await p2.goto("http://127.0.0.1:8771/index.html#remember"); await p2.wait_for_timeout(3500)
+    await p2.goto(PV + "/index.html#remember"); await p2.wait_for_timeout(3500)
     o = await p2.evaluate("[document.querySelector('#pr-list').dataset.view, document.querySelectorAll('#pr-list a[data-pr]').length, document.querySelectorAll('#pr-list article').length]"); check(name, "Dec 24 4pm: Prayers opens as the list for a member who never chose", o[0] == "list" and o[1] > 5 and o[2] == 0, o)
-    await p2.screenshot(path=f"shots/p_prlist_{name}.png"); await p2.goto("http://127.0.0.1:8771/index.html?w=1#new"); await p2.wait_for_timeout(3500)
+    await p2.screenshot(path=f"shots/p_prlist_{name}.png"); await p2.goto(PV + "/index.html?w=1#new"); await p2.wait_for_timeout(3500)
     o = await p2.evaluate("['#w0-kick','#w0-title','#w0-body'].map(s=>(document.querySelector('#onb '+s)||{innerText:''}).innerText.trim())")
     check(name, "Dec 24 4pm: the welcome's words", o[0].upper() == "A GOD-CENTERED AI LIFE COMPANION" and o[1] == "Organize your life around God." and "Like a righteous friend" in o[2], o); await p2.screenshot(path=f"shots/p_welcome_{name}.png")
     check(name, "Dec 24 4pm: no page errors there", not e2, str(e2)); await c2.close()
@@ -188,7 +189,7 @@ async def run(b, name, vp):
     check(name, "Dec 25 late: a zip code lists the nearest centers without a server", o[0] == "#centers" and o[1].startswith("CLOSEST TO 48187") and o[2] == 20 and "Canton" in o[3], o); await wide("centers"); await pg.screenshot(path=f"shots/p_centers_{name}.png")
     await pg.click("[data-act=cs-tr][data-v=g]"); await pg.wait_for_timeout(400); await pg.click("[data-act=cs-tr][data-v=s]"); await pg.wait_for_timeout(700); check(name, "Dec 25 late: no tradition is on record until someone states it, and the page says so", await J("document.querySelectorAll('#cs-list [data-cid]').length") == 0 and "have a tradition on record" in await J(T + "(document.querySelector('#cs-trnote'))"))
     await pg.click("[data-act=cs-clear]"); await pg.wait_for_timeout(500); await pg.fill("#cs-q", "48187"); await pg.click("[data-act=cs-go]"); await pg.wait_for_timeout(900); await pg.click("#cs-list [data-cid]:nth-child(3)"); await pg.wait_for_timeout(1800)
-    check(name, "Dec 25 late: a center's page has Follow, Share this page and QR code", await J("[...document.querySelectorAll('#c-acts button')].map(b=>b.innerText.trim())") in (["Follow this center", "Share this page", "QR code"], ["Following · Follow settings", "Share this page", "QR code"]))
+    check(name, "Dec 25 late: a center's page has Follow and QR code, and (Dec 28) Share in its row of icons with pin, save, like and chat", await J("[...document.querySelectorAll('#c-acts button')].map(b=>b.innerText.trim())") in (["Follow this center", "QR code"], ["Following · Follow settings", "QR code"]) and [x for x in await J("[...document.querySelectorAll('#c-icons>*')].map(x=>x.id||x.dataset.act)") if x != "f-file"] == ["f-pinmark", "f-mark", "c-shareic", "c-like", "c-chat"])
     await pg.click("#c-qr"); await pg.wait_for_timeout(1800); check(name, "Dec 25 late: the QR code is drawn in the preview too", await J("!!document.querySelector('#cf-qrimg svg path')") and "#center-EL-" in await J("document.querySelector('#cf-qrlink').innerText")); await J("(d=>d&&d.remove())(document.querySelector('#cf-qrsheet'))")
     if await J("document.querySelector('#cf-btn').innerText.trim()") == "Follow":
         await pg.click("#cf-btn"); await pg.wait_for_timeout(700); await pg.click("#cf-save"); await pg.wait_for_timeout(900); check(name, "Dec 25 late: following works without a server", await J("document.querySelector('#cf-btn').innerText.trim()") == "Following")
@@ -242,7 +243,7 @@ async def run(b, name, vp):
     check(name, "Dec 26 evening: Shia only on the Profile opens Talks without talks from Sunni sources, with the choice as a chip", len(got) > 0 and not any(l.get("tr") == "sunni" for l in LEC if l["id"] in got) and await J(T("#l-bar .chip.out")) == ["General Muslim, Shia, Christian, Other Faiths and Non-Religious"], [len(got), await J(T("#l-bar .chip.out"))])
     await go("#figures", 1200); check(name, "Dec 26 evening: and the Companions wait under their own chip on Lives of Faith", "Companions of the Prophet" in await J(QQ("#fig-aside")))
     await go("#profile", 1200); await pg.click("#dview #dv-src [data-k=s]"); await pg.wait_for_timeout(700)
-    pn2 = await ctx.new_page(); await pn2.add_init_script(STUB); await pn2.goto("http://127.0.0.1:8771/index.html#new"); await pn2.wait_for_timeout(3500)
+    pn2 = await ctx.new_page(); await pn2.add_init_script(STUB); await pn2.goto(PV + "/index.html#new"); await pn2.wait_for_timeout(3500)
     await pn2.evaluate("document.querySelectorAll('#onb input[type=checkbox]').forEach(c=>{ if(!c.checked) c.click() })"); seen = []
     for i in range(8):
         h2 = await pn2.evaluate("(document.querySelector('#onb h2')||{innerText:''}).innerText"); seen.append(h2)
@@ -280,6 +281,21 @@ async def run(b, name, vp):
     for h in ("#my-page-edit", "#my-feedback", "#people", "#u-someone", "#post-p0123456789abcdef"):
         await go(h, 1000); check(name, f"Dec 27 pm: {h} says so too, and nothing breaks", "published app" in await J("document.querySelector('main').innerText"))
     await go("#lecture-L055", 1800); check(name, "Dec 27 night: no repost icon without a server", not await J("!!document.querySelector('#soc-row')") and not await J("!!document.querySelector('#mk-repost')"))
+    # ---- Dec 28 in the preview, with no server: messages say so; the event form's repeat box works on the device; "I'll serve" is kept on the
+    # profile and listed in My Events; a way to serve has its own page; the primary center's card has its row of icons
+    for h in ("#messages", "#dm-new", "#dm-support"):
+        await go(h, 1000); check(name, f"Dec 28: {h} opens without a server and nothing breaks", await J("document.querySelector('main').innerText.length") > 20)
+    await go("#events", 1800); check(name, "Dec 28: Events has no list switch, and says events are in the published app", not await J("!!document.querySelector('[data-act=ev-view]')") and "published app" in await J("document.querySelector('#ev-all').innerText"))
+    await go("#event-add", 1800); await pg.fill("#evf-start", "2031-01-08T19:00"); await pg.dispatch_event("#evf-start", "change"); await pg.wait_for_timeout(400)
+    check(name, "Dec 28: the event form asks how it repeats, naming the day", "Weekly on Wednesday" in await J("[...document.querySelectorAll('#evf-rec option')].map(o=>o.textContent).join('|')"))
+    await pg.select_option("#evf-rec", "mn"); await pg.wait_for_timeout(400); check(name, "Dec 28: and says it back in words with the next days", "Every month on the second Wednesday." in await J("document.querySelector('#evf-rsum').innerText") and "Feb 12" in await J("document.querySelector('#evf-rsum').innerText")); await wide("the event form's repeat box")
+    sv = next(x for x in SVC["list"] if x.get("give") != "Money")
+    await go("#serve-" + sv["id"], 2200); check(name, "Dec 28: a way to serve has its own page, with I'll serve and its icons", await J("!!document.querySelector('#serve-one .svc')") and await J("[...document.querySelectorAll('#serve-one [data-act=svc-go]')].map(b=>b.innerText.trim())") == ["I’ll serve", "Not now"] and await J("!!document.querySelector('#serve-one .fdacts')")); await wide("a way to serve")
+    await pg.click("#serve-one [data-act=svc-go][data-s=yes]"); await pg.wait_for_timeout(900)
+    check(name, "Dec 28: I'll serve is kept on the device", "✓" in await J("document.querySelector('#serve-one [data-s=yes]').innerText"))
+    await go("#events-my", 1800); check(name, "Dec 28: and My Events lists it under Serving", await J("[...document.querySelectorAll('#evm-serving .svc')].map(a=>a.dataset.svc)") == [sv["id"]]); await wide("My Events with what I serve")
+    await pg.click("#evm-serving [data-act=svc-go][data-s=yes]"); await pg.wait_for_timeout(900); check(name, "Dec 28: a second tap clears it", not await J("!!document.querySelector('#evm-serving')"))
+    await go("#charity", 1800); check(name, "Dec 28: Charity still runs its five sections", await J("document.querySelectorAll('#view > section').length") == 5); await wide("Charity")
     check(name, "no page errors", not errs, str(errs)); await ctx.close()
 async def main():
     os.makedirs("shots", exist_ok=True)

@@ -73,7 +73,7 @@ function socPostOf(r) {
     return null; }
   /* where it points: the page's own shareable address (a member's own talk travels as lecture-from-<code>) */
   const hash = sh && sh.url && sh.url.includes("#") ? sh.url.slice(sh.url.indexOf("#") + 1) : r;
-  const kind = /^lecture-/.test(r) ? (typeof lecById === "function" && lecById(r.slice(8)) && lecById(r.slice(8)).mod === "prayer" ? "prayer" : "talk") : /^(pl-|pg-|tasbih|word-)/.test(r) ? "prayer" : /^practice-/.test(r) ? "practice" : /^event-/.test(r) ? "event" : /^who-/.test(r) ? "who" : /^center-/.test(r) ? "center" : /^(verse-|quran-read)/.test(r) ? "verse" : /^(day-|book|listen)/.test(r) ? "book" : "page";
+  const kind = /^lecture-/.test(r) ? (typeof lecById === "function" && lecById(r.slice(8)) && lecById(r.slice(8)).mod === "prayer" ? "prayer" : "talk") : /^(pl-|pg-|tasbih|word-)/.test(r) ? "prayer" : /^practice-/.test(r) ? "practice" : /^event-/.test(r) ? "event" : /^who-/.test(r) ? "who" : /^center-/.test(r) ? "center" : /^lg-\d/.test(r) ? "cause" : /^serve-SV/.test(r) ? "serve" : /^(verse-|quran-read)/.test(r) ? "verse" : /^(day-|book|listen)/.test(r) ? "book" : "page";
   return { kind, ref: hash, title: (mk && mk.label) || (sh && (sh.label || sh.title)) || "", sub: sh ? clip(String(sh.text || "").split("\n")[0], 180) : "", ...(socIsMine(r) ? { own: true } : {}) };
 }
 /* something this member added themselves: their own talk or prayer, their own practice, an event they added */
@@ -81,6 +81,7 @@ function socIsMine(r) {
   let m = /^lecture-(.+)$/.exec(r); if (m) { const l = typeof lecById === "function" ? lecById(m[1]) : null; return !!(l && l.mine); }
   if ((m = /^practice-(.+)$/.exec(r))) return ((S.profile && S.profile.practices) || []).some(x => x.id === m[1]);
   if ((m = /^event-(.+)$/.exec(r))) { const e = typeof evById === "function" ? evById(m[1]) : null; return !!(e && e.mine); }
+  if ((m = /^serve-(SV\d+)$/.exec(r))) return (((S.profile && S.profile.serving) || {})[m[1]] || {}).s === "yes"; /* a way to serve I said I'll take up is mine to show */
   return false;
 }
 /* Dec 27 2026 (night). "Just use a simple repost button just like Substack… if they are an admin to a center, publisher/channel, or speaker,
@@ -231,7 +232,7 @@ function socPageRecs(key, label) {
 /* ---- hooks into what was already there ---- */
 /* Dec 27 2026 (night): "I don't like how you have the recommend and share on my page icons under the video. Move the recommend to the left of
    the pin. Just use a simple repost button just like Substack… Remove the 'Share on my page' icon… It's already there the share icon." */
-var SOC_RECABLE = /^(lecture-(?!add|edit-|from-)|pl-|pg-|practice-(?!add|edit-)|event-(?!add|edit-)|who-|center-(?!edit|admin|times|recs|invite)|figure-|chamber-|story-|heart-yusuf|faith-character|virtue-|disease-)/;
+var SOC_RECABLE = /^(lg-\d|serve-SV|lecture-(?!add|edit-|from-)|pl-|pg-|practice-(?!add|edit-)|event-(?!add|edit-)|who-|center-(?!edit|admin|times|recs|invite)|figure-|chamber-|story-|heart-yusuf|faith-character|virtue-|disease-)/;
 if (typeof markRow === "function") { var _markRowS = markRow; markRow = function (r) { const h = _markRowS(r); if (!socApi() || !SOC_RECABLE.test(r) || !S.loaded) return h; if (SCL.me === undefined) socLoad();
     const btn = `<button class="ib sm" id="mk-repost" data-act="soc-repost" data-r="${esc(r)}" aria-label="Repost: recommend this on my page${SCL.pages.length ? " or on a page I manage" : ""}">${svg("repost", 18)}</button>`, by = socRecLine(r);
     /* a speaker's or a center's page has no pin or save, and still can be reposted */
@@ -282,7 +283,7 @@ document.addEventListener("change", async ev => { const t = ev.target; if (!t ||
   else if (t.dataset && t.dataset.act === "rec-off" && !t.checked) { const P = socApi(); try { await P.api("DELETE", "/api/social/posts/" + encodeURIComponent(t.dataset.id)); delete SCL.pg[t.dataset.key]; socRecsLoad(true); toast("No longer recommended."); } catch (e) { toast("That didn’t go through."); } socRe(); } });
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act, P = socApi(); if (!/^(soc-|sf-|po-|pe-)/.test(a)) return;
-  if (a === "soc-repost" || a === "soc-share" || a === "soc-rec") { ev.preventDefault(); const sh = $("#share-sheet"); if (sh) sh.remove(); const r0 = b.dataset.r || "", K = ["talk", "prayer", "practice", "event", "who", "center", "verse", "book", "page"];
+  if (a === "soc-repost" || a === "soc-share" || a === "soc-rec") { ev.preventDefault(); const sh = $("#share-sheet"); if (sh) sh.remove(); const r0 = b.dataset.r || "", K = ["talk", "prayer", "practice", "event", "who", "center", "verse", "book", "page", "cause", "serve"];
     /* Dec 28 2026: a card can be reposted from where it is listed. Someone else's reflection or note is reposted as a link to theirs, never as a copy of their words. */
     const p = (!/^(post-|u-|lecture-from-)/.test(r0) && socPostOf(r0)) || (r0 && b.dataset.title ? { kind: /^(post-|u-)/.test(r0) ? "page" : K.includes(b.dataset.kind) ? b.dataset.kind : "page", ref: r0, title: b.dataset.title, sub: /^post-/.test(r0) ? "Shared by a member" : b.dataset.sub || "" } : null) || socPostOf(r0);
     if (!p) { toast("This page can’t be reposted."); return; } socShareOpen(p, b.dataset.as || "me"); }

@@ -109,7 +109,7 @@ async def run(b, name, vp):
     check(name, "E a member has no way to edit the times", not await J(has("#cg-edit")) and api(A, "PUT", "/api/community/page", {"id": C1["id"], "name": C1["name"], "page": {"name": "Mine now"}}, raw=True).get("_status") == 403 and api(A, "POST", "/api/community/page/fill", {"center": C1["id"], "url": SITE}, raw=True).get("_status") == 403)
     await wide("a center's page"); await shot("center")
     c2 = await swap(cadm); await reload("center-" + C1["id"], 5000); await tap("#cx-admin a[data-act=cx-edit]", 2200)
-    check(name, "E the form opens with the name, and the live stream leads the social links", await J("document.querySelector('#cxf-name').value") == C1["name"] and await J("(s=>s&&s.querySelector('input').id)([...document.querySelectorAll('#cx-form section')].find(s=>/^Social media/.test((s.querySelector(':scope > p.kick')||{}).textContent||'')))") == "cxf-live" and await J(has("#cxf-so-substack")))
+    check(name, "E the form opens with the name, and the live stream leads the social links", await J("document.querySelector('#cxf-name').value") == C1["name"] and await J("(s=>s&&s.querySelector('input').id)([...document.querySelectorAll('#cx-form section')].find(s=>/^Social media/.test((s.querySelector('p.kick')||{}).textContent||'')))") == "cxf-live" and await J(has("#cxf-so-substack")))
     check(name, "E the directory's own website is already in the form", (not C1["web"]) or await J("document.querySelector('#cxf-so-website').value") == C1["web"], C1["web"])
     await P["pg"].fill("#cg-fill-url", SITE); await tap("#cg-fill [data-act=cg-fill]", 5000)
     found = await J("[...document.querySelectorAll('#cg-found [data-fill]')].map(x=>x.dataset.fill)")
@@ -119,7 +119,7 @@ async def run(b, name, vp):
     check(name, "E what was ticked is put into the form to look over", "Canton" in await J("document.querySelector('#cxf-about').value") and await J("document.querySelector('#cxf-leader').value") == "Imam Yusuf Stand-in" and await J("document.querySelector('#cxf-so-substack').value") == "https://standincenter.substack.com/" and await J("document.querySelector('#cxf-phone').value") == "+1 734 555 0100")
     await P["pg"].fill("#cxf-name", "Canton Center of Light"); await P["pg"].fill("#cxf-wa", "+1 (734) 555-0100")
     await tap("#cg-inv-src [data-k=h]", 300); await tap("#cg-inv-src [data-k=c]", 300); await tap("#cg-inv-src [data-k=o]", 300); await tap("#cg-inv-src [data-k=n]", 300); await tap("#cg-inv-faith [data-k=sunni]", 300); await P["pg"].check("#cg-inv-own"); await P["pg"].fill("#cg-inv-note", "Welcome to our community.")
-    await wide("the center's form"); await tap("[data-act=cxf-save]", 3000)
+    await wide("the center's form"); await tap("[data-act=cxf-save]:not([data-stay])", 3000)
     pgd = api(cadm, "GET", f"/api/community/page?id={C1['id']}&name=x")["page"]
     check(name, "E saved: the name, the About, the leader, the links, the invitation, and the times kept", pgd.get("name") == "Canton Center of Light" and "Canton" in pgd.get("about", "") and pgd["socials"].get("substack") and pgd.get("invite") == {"src": "gs", "faith": "muslim", "branch": "sunni", "own": True, "note": "Welcome to our community."} and len(pgd["cong"]["jumuah"]) == 2 and not pgd.get("hours"), pgd.get("invite"))
     check(name, "E the WhatsApp numbers are for its admins alone", pgd.get("wa") == {"senders": ["17345550100"]} and "wa" not in (api(A, "GET", f"/api/community/page?id={C1['id']}&name=x")["page"]))
@@ -127,7 +127,7 @@ async def run(b, name, vp):
     check(name, "E the page reads with its own name, its About and a Substack chip", await J(Q("#c-name")) == "Canton Center of Light" and "Canton" in await J(Q("#cx-about")) and await J(has("#c-head .chip.soc[data-k=substack]")), await J(Q("#c-name")))
     await tap("#cg-card #cg-edit", 2000)
     check(name, "E the times form holds what was saved", await J("document.querySelector('#cgf-h1').value") == "MAC" and await J("document.querySelector('#cgf-fajr-0').value") == "6:55 AM" and await J("document.querySelector('#cgf-ja1').value") == "1:45 PM")
-    await P["pg"].fill("#cgf-dhuhr-0", "13:45"); await P["pg"].fill("#cgf-d0", "9 AM to 5 PM"); await wide("the times form"); await shot("times"); await tap("[data-act=cg-save]", 3000)
+    await P["pg"].fill("#cgf-dhuhr-0", "13:45"); await P["pg"].fill("#cgf-d0", "9 AM to 5 PM"); await wide("the times form"); await shot("times"); await tap("[data-act=cg-save]:not([data-stay])", 3000)
     check(name, "E a 24-hour time is shown on the member's clock, and the hours fold under the table", "1:45 PM" in await J(Q("#cg-card .cgt")) and await J(has("#cg-hours")) and "Monday" in await J("document.querySelector('#cg-hours').textContent"), await J(Q("#cg-card .cgt")))
 
     # ---- F. what a center recommends

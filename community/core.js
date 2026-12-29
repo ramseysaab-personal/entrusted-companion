@@ -138,15 +138,19 @@ export function cleanGroup(b) {
   return { name: line(b.name, 100), img: img(b.img), age: pick(b.age, AGES), gender: GENDERS.includes(b.gender) ? b.gender : "Both", topics: line(b.topics, 200), desc: paras(b.desc, 4, 700), when: line(b.when, 160),
     chat: url(b.chat), web: url(b.web), contact: { name: line(c.name, 80), phone: line(c.phone, 40), email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c.email || "").trim()) ? String(c.email).trim().slice(0, 120) : "" }, place: line(b.place, 200) };
 }
+import { cleanRec } from "./recur.js";
 const LOCAL = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/;
 export function cleanEvent(b, cats) {
   b = b || {}; const p = b.place || {}, num = v => (Number.isFinite(+v) && v !== "" && v != null ? +v : null);
   const start = LOCAL.test(b.start || "") ? b.start : "", end = LOCAL.test(b.end || "") && b.end >= start ? b.end : "";
+  const rec = start ? cleanRec(b.rec, start) : null;
   let tz = line(b.tz, 60); try { new Intl.DateTimeFormat("en", { timeZone: tz }); } catch (e) { tz = ""; }
   return { name: line(b.name, 140), img: img(b.img), start, end, tz, virtual: !!b.virtual, url: url(b.url), desc: paras(b.desc, 6, 800), speakers: line(b.speakers, 200),
     place: { name: line(p.name, 120), addr: line(p.addr, 200), city: line(p.city, 80), region: line(p.region, 60), zip: line(p.zip, 12), lat: num(p.lat), lng: num(p.lng) },
     cats: pick(b.cats, cats || CATS).slice(0, 4), age: pick(b.age, AGES), aud: pick(b.aud, AUDS).slice(0, 3), cost: line(b.cost, 60), reg: url(b.reg), promo: url(b.promo), occ: /^EV\d{4}$/.test(b.occ || "") ? b.occ : "",
-    center_name: line(b.center_name, 140), group_name: line(b.group_name, 100) };
+    center_name: line(b.center_name, 140), group_name: line(b.group_name, 100),
+    /* Dec 28 2026: how it repeats, if it does ("replicate the recurring capabilities that a Google Calendar has"): community/recur.js */
+    ...(rec ? { rec } : {}) };
 }
 export const eventProblem = d => (!d.name ? "Give the event a name." : !d.start ? "Choose the day and time it begins." : "");
 /* an event's wall-clock start in its own time zone, as an instant (for ordering and "upcoming"); no zone → read as UTC */

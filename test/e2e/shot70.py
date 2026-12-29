@@ -191,7 +191,7 @@ async def run(b, name, vp):
     check(name, "I Fill from our website also finds the weekly programs, the imam's message, the logo and an email hidden from robots", {"programs", "imam", "logoUrl", "email", "cong"} <= set(found) and "office@standin.example" in await J(Q("#cg-found")) and "Saturday School" in await J(Q("#cg-found")) and "quoted from your site" in await J(Q("#cg-found")), found)
     await tap("[data-act=cg-fill-use]", 1200)
     check(name, "I ticked, they are put into the form: the email, the imam's message, the logo to look at", await J("document.querySelector('#cxf-email').value") == "office@standin.example" and "Our doors are open to every neighbor" in await J("document.querySelector('#cxf-im-body').value") and await J(has("#cxf-logourl img")))
-    await wide("the center's form after the fill"); await tap("[data-act=cxf-save]", 3200)
+    await wide("the center's form after the fill"); await tap("[data-act=cxf-save]:not([data-stay])", 3200)
     pgd = api(cadm, "GET", f"/api/community/page?id={C1['id']}&name=x")["page"]
     check(name, "I saved: two programs, the message in the site's own words, the logo's address", [x["name"] for x in pgd.get("programs", [])] == ["Saturday School", "Quran Academy"] and "Our doors are open" in (pgd.get("imam") or {}).get("body", "") and pgd.get("logoUrl", "").endswith("/pic.jpg") and pgd.get("email") == "office@standin.example", [pgd.get("imam"), pgd.get("logoUrl"), pgd.get("email")])
     await reload("center-" + C1["id"], 5500)
@@ -200,7 +200,7 @@ async def run(b, name, vp):
     await wide("a center with programs"); await shot("programs")
     await tap("#cg-card #cg-edit", 2000)
     check(name, "I the times form holds the programs, to change or add", await J("document.querySelector('#cgf-pn0').value") == "Saturday School" and await J("document.querySelector('#cgf-pe1').value") == "7:00 PM" and await J(has("#cgf-programs [data-act=cg-pr]")))
-    await P["pg"].fill("#cgf-pt0", "Ages 5 to 14"); await tap("[data-act=cg-save]", 3000)
+    await P["pg"].fill("#cgf-pt0", "Ages 5 to 14"); await tap("[data-act=cg-save]:not([data-stay])", 3000)
     check(name, "I a note on a program is saved and shown", "Ages 5 to 14" in await J(Q("#cg-programs")))
     await c2.close(); P["pg"] = pg
     check(name, "no page errors", not errs, errs[:3])

@@ -16,7 +16,7 @@
 
 var PG = { h: "", tab: "added", q: "", kind: "", bio: null };
 var PG_TABS = [["added", "Added"], ["liked", "Liked"], ["reposts", "Reposts"], ["following", "Following"]];
-var PG_KIND = { talk: "Talks", prayer: "Prayers", practice: "Practices", event: "Events", who: "Channels and speakers", center: "Centers", verse: "Verses", book: "From the book", page: "Pages", chat: "Reflections", note: "Notes", post: "Posts", people: "Members", member: "Members" };
+var PG_KIND = { talk: "Talks", prayer: "Prayers", practice: "Practices", event: "Events", who: "Channels and speakers", center: "Centers", verse: "Verses", book: "From the book", page: "Pages", chat: "Reflections", note: "Notes", post: "Posts", people: "Members", member: "Members", cause: "Causes", serve: "Ways to serve" };
 
 /* ---- one picture: the Profile's own, put where the page can show it ---- */
 function socPicSync() {
@@ -34,9 +34,9 @@ function socPicSync() {
 function socKindOfRef(r) {
   r = String(r || ""); if (/^post-/.test(r)) return "post";
   if (/^lecture-/.test(r)) { const l = typeof lecById === "function" && typeof LEC !== "undefined" && LEC ? lecById(r.slice(8)) : null; return l && l.mod === "prayer" ? "prayer" : "talk"; }
-  return /^(pl-|pg-|tasbih|word-)/.test(r) ? "prayer" : /^practice-/.test(r) ? "practice" : /^event-/.test(r) ? "event" : /^who-/.test(r) ? "who" : /^center-/.test(r) ? "center" : /^(verse-|quran-read|surah-)/.test(r) ? "verse" : /^(day-|book|listen)/.test(r) ? "book" : "page";
+  return /^(pl-|pg-|tasbih|word-)/.test(r) ? "prayer" : /^practice-/.test(r) ? "practice" : /^event-/.test(r) ? "event" : /^who-/.test(r) ? "who" : /^center-/.test(r) ? "center" : /^lg-\d/.test(r) ? "cause" : /^serve-SV/.test(r) ? "serve" : /^(verse-|quran-read|surah-)/.test(r) ? "verse" : /^(day-|book|listen)/.test(r) ? "book" : "page";
 }
-var PG_ICON = { talk: "lecture", prayer: "heart", practice: "leaf", event: "days", who: "people", center: "people", verse: "quran", book: "book", page: "scroll", post: "chat", chat: "chat", note: "edit" };
+var PG_ICON = { talk: "lecture", prayer: "heart", practice: "leaf", event: "days", who: "people", center: "people", verse: "quran", book: "book", page: "scroll", post: "chat", chat: "chat", note: "edit", cause: "heart", serve: "people" };
 /* a row with a small picture: a talk's own picture, or a drawn tile for anything else */
 function pgThumbRow(ref, title, sub, kind) {
   const m = /^lecture-([\w-]+)$/.exec(ref || ""), l = m && typeof lecById === "function" && typeof LEC !== "undefined" && LEC ? lecById(m[1]) : null;
@@ -185,6 +185,7 @@ function viewUser(h, home) {
     for (const p of (S.profile && S.profile.practices) || []) add("practice-" + p.id, "A practice of mine");
     if (typeof prxIntent === "function") for (const id of Object.keys(prxIntent())) add("practice-" + id, "A practice I intend");
     if (typeof EVS !== "undefined" && EVS.list) for (const e of EVS.list) { if (e.mine && e.state === "published") add("event-" + e.id, "An event I added"); else if ((e.my === "going" || e.my === "maybe") && typeof evUpcoming === "function" && evUpcoming(e)) add("event-" + e.id, "An event I am going to"); }
+    for (const [id, v] of Object.entries((S.profile && S.profile.serving) || {})) if (v && v.s === "yes") add("serve-" + id, "A way I serve"); /* Dec 28 2026: what I said I'll serve can go on my page too */
     const rows = cand.map(([rr, why]) => ({ rr, why, p: socPostOf(rr) })).filter(x => x.p && !refs.has(x.p.ref) && (!PG.kind || x.p.kind === PG.kind)).slice(0, 40);
     if (rows.length) unshared = `<section class="card fcol" id="u-unshared" style="gap:0"><p class="kick">Mine, not on my page yet · ${rows.length}</p><p class="muted small" style="margin:2px 0 6px">Only you see these. Put one on your page and choose who can see it.</p>${rows.map(x => { const c = fdOf(x.rr, x.p.kind, x.p.title, x.p.sub); return `<div class="pgf" data-un="${esc(x.rr)}"><a class="pgfa" href="#${esc(x.rr)}"><span class="tth fdth ${c.shape}" style="width:48px;aspect-ratio:1">${fdThumb(c, 1)}</span><span class="sp" style="min-width:0"><span class="fdt" style="-webkit-line-clamp:1">${esc(c.title)}</span><span class="fdmeta">${esc(x.why)}</span></span></a><button class="pgfb2 go" data-act="soc-repost" data-r="${esc(x.rr)}" aria-label="Put ${esc(c.title)} on my page">${svg("plus", 13, 2.2)} Add</button></div>`; }).join("")}</section>`; }
   const s = m.st;

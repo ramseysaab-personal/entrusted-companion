@@ -386,6 +386,7 @@ function wire(r) {
   if (typeof wireBrand === "function") wireBrand(r);
   if (typeof wireNotify === "function") wireNotify(r);
   if (typeof wireDm === "function") wireDm(r);
+  if (typeof wireGather === "function") wireGather(r);
   if (typeof lastNote === "function") lastNote(r);
   if (typeof wireCommunity === "function") { if (/^community(-|$)/.test(r)) wireCommunity(); else commLoad(); }
   if (typeof wireCenters === "function") wireCenters(r);

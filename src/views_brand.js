@@ -130,12 +130,13 @@ function svcRank(list) {
   const score = s => { if (s.cid && s.cid === mine) return 0; if (s.cid && fol.has(s.cid)) return 1; const c = s.cid && typeof centerById === "function" ? centerById(s.cid) : null; if (s.reach === "Local" && here && c && c.lat != null) { const km = cKm(here, c); return km < 80 ? 2 + km / 1000 : 3 + Math.min(km, 9000) / 10000; } return (far[s.reach] || 3) + 0.5; };
   return list.map((s, i) => [score(s), i, s]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
 }
-function svcCard(s) {
+function svcCard(s) { /* Dec 28 2026: "I'll serve" and "Not now" on a way to serve, and the same row of icons as every card (views_gather.js) */
   const c = s.cid && typeof centerById === "function" ? centerById(s.cid) : null, where = [s.city, s.cc && s.cc !== "US" ? s.cc : ""].filter(Boolean).join(", "), mine = typeof myCenter === "function" && myCenter() && myCenter().id === s.cid, fol = typeof cfGet === "function" && s.cid && cfGet(s.cid);
-  return `<article class="svc" data-svc="${esc(s.id)}"><h3>${esc(s.name)}</h3><p class="small">${s.cid ? `<a class="vref wrapok" href="#center-${esc(s.cid)}">${esc(s.center)}</a>` : esc(s.center)}${where ? " · " + esc(where) : ""}${mine ? " · your primary center" : fol ? " · you follow it" : ""}${c && typeof cFar === "function" && cFar(c) ? " · " + esc(cFar(c)) : ""}</p>
+  return `<article class="svc" data-svc="${esc(s.id)}"><h3><a href="#serve-${esc(s.id)}" style="color:inherit;text-decoration:none">${esc(s.name)}</a></h3><p class="small">${s.cid ? `<a class="vref wrapok" href="#center-${esc(s.cid)}">${esc(s.center)}</a>` : esc(s.center)}${where ? " · " + esc(where) : ""}${mine ? " · your primary center" : fol ? " · you follow it" : ""}${c && typeof cFar === "function" && cFar(c) ? " · " + esc(cFar(c)) : ""}</p>
     <div class="chips">${[s.give, s.cause, s.reach !== "Local" ? s.reach : "", s.timing].filter(Boolean).map(t => `<span class="chip out" style="min-height:24px;padding:1px 9px;font-size:12px">${esc(t)}</span>`).join("")}</div>
     ${s.first ? `<p class="small">${esc(s.first)}</p>` : ""}${s.confirm ? `<p class="small muted">Before you go: ${esc(s.confirm)}</p>` : ""}
-    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="${esc(s.url)}" target="_blank" rel="noopener" data-act="svc-open">${svg("link", 13)} ${esc(s.label)}</a>${s.cid ? `<a class="mini" href="#center-${esc(s.cid)}">Open its page</a>` : ""}${s.cat ? `<a class="mini" href="#events" data-act="svc-events" data-cat="${esc(s.cat)}">${svg("days", 13)} Service events</a>` : ""}</div></article>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="${esc(s.url)}" target="_blank" rel="noopener" data-act="svc-open">${svg("link", 13)} ${esc(s.label)}</a>${s.cid ? `<a class="mini" href="#center-${esc(s.cid)}">Open its page</a>` : ""}${s.cat ? `<a class="mini" href="#events" data-act="svc-events" data-cat="${esc(s.cat)}">${svg("days", 13)} Service events</a>` : ""}</div>
+    ${s.give !== "Money" && typeof svcGo === "function" ? `<div class="evgo">${svcGo(s)}</div>` : ""}${typeof svcActs === "function" ? svcActs(s) : ""}</article>`;
 }
 var svcList = () => ((SV.d && SV.d.list) || []);
 function viewServe() {

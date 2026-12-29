@@ -170,7 +170,7 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   app.get("/api/community/events", requireUser, wrap(async (req, res) => {
     const u = who(req), keys = (await mineOf(u.id)).map(r => r.center_key);
     const { rows } = await q(`SELECT e.*, r.status AS my FROM app_events e LEFT JOIN app_event_rsvp r ON r.event_id = e.id AND r.user_id = $1
-      WHERE (e.starts_at IS NULL OR e.starts_at > now() - interval '400 days') ORDER BY e.starts_at NULLS LAST LIMIT 2000`, [u.id]);
+      WHERE (e.starts_at IS NULL OR e.starts_at > now() - interval '400 days' OR e.data ? 'rec') ORDER BY e.starts_at NULLS LAST LIMIT 2000`, [u.id]);
     const shown = rows.filter(r => seen(r, u, keys)), mineIds = shown.filter(r => canEvent(r, u, keys)).map(r => r.id), counts = {};
     if (mineIds.length) for (const c of (await q(`SELECT event_id, count(*) FILTER (WHERE status = 'going')::int AS going, count(*) FILTER (WHERE status = 'maybe')::int AS maybe FROM app_event_rsvp WHERE event_id = ANY($1) GROUP BY event_id`, [mineIds])).rows) counts[c.event_id] = c;
     res.json({ events: shown.map(r => evOut(r, u, keys, counts[r.id])), cats: await cats(), occ_spot: await get("occ_spot"), admin_of: keys, isAdmin: u.admin });
