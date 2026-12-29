@@ -95,7 +95,7 @@ export function pageOf(d, order, offset, ep, canAskViews) {
   const list = order ? all.map((e, i) => [e, i]).sort((a, b) => ORDERS[order](a[0], b[0]) || a[1] - b[1]).map(x => x[0]) : all; /* equal ones keep the creator's order */
   const last = Math.max(0, (Math.ceil(list.length / PAGE) - 1) * PAGE), off = Math.min(last, Math.max(0, Math.floor((+offset || 0) / PAGE) * PAGE));
   const newest = all.reduce((m, e) => (e.at && (!m || e.at > m.at) ? e : m), null), cur = ep ? all.find(e => e.id === ep) || null : null;
-  return { title: d.title || "", by: d.by || "", img: d.img || "", pv: d.pv || "", at: d.at || 0, total: all.length, more: !!d.more, from: d.from || "feed", stale: !!d.stale,
+  return { title: d.title || "", by: d.by || "", img: d.img || "", pv: d.pv || "", at: d.at || 0, total: all.length, more: !!d.more, from: d.from || "feed", stale: !!d.stale, ...(d.nolist ? { nolist: true } : {}),
     order, orders, offset: off, size: PAGE, eps: list.slice(off, off + PAGE), newest: newest ? { title: newest.title, at: newest.at } : null, cur };
 }
 /* "PT1H2M3S" → seconds */
@@ -163,8 +163,17 @@ export async function mountFeeds({ app, q, requireUser, env, local, safeGet, web
   async function fetchFeed(f) {
     if (f.type === "ytpl") {
       if (E.ytKey) { try { const a = await ytAll(f.id); if (a.eps.length) return a; } catch (e) {} }
-      const d = parseYtAtom(await text(`${E.ytFeed}?playlist_id=${encodeURIComponent(f.id)}`)); if (!d.eps.length && !d.title) throw new Error("empty");
-      return { ...d, more: d.eps.length >= 15, from: "feed" }; /* YouTube's feed lists fifteen; a longer playlist still plays whole in its player */
+      try { const d = parseYtAtom(await text(`${E.ytFeed}?playlist_id=${encodeURIComponent(f.id)}`)); if (!d.eps.length && !d.title) throw new Error("empty");
+        return { ...d, more: d.eps.length >= 15, from: "feed" }; /* YouTube's feed lists fifteen; a longer playlist still plays whole in its player */ }
+      catch (e) {
+        /* Dec 28 2026 (night). Found live: YouTube's own feed for a playlist answered "503 … not available yet" (in a browser too), so the
+           playlist had no name and no picture ("The Playlist Thumbnails don't exist"). YouTube's oEmbed card still answers for a playlist:
+           its name, its owner and the picture of its first video. With it the talk has its picture and its name, and the whole playlist
+           still plays in YouTube's player; only the list of videos to tap waits for the feed (or for YOUTUBE_API_KEY). */
+        const o = await json(`${E.oembed}?format=json&url=${encodeURIComponent("https://www.youtube.com/playlist?list=" + f.id)}`), pv = (String(o.thumbnail_url || "").match(/\/vi(?:_webp)?\/([A-Za-z0-9_-]{11})\//) || [])[1] || "";
+        if (!o.title && !pv) throw e;
+        return { title: str(o.title, 200), by: str(o.author_name, 80), img: "", pv, eps: [], more: true, from: "card", nolist: true };
+      }
     }
     if (f.type === "rss") {
       /* a long-running show's feed can be many megabytes (hundreds of episodes with their notes): read up to 16 MB of it */
@@ -177,11 +186,19 @@ export async function mountFeeds({ app, q, requireUser, env, local, safeGet, web
   /* the feed, from what was kept if that is recent enough; what was kept is still given when the publisher cannot be reached */
   async function getFeed(f, fresh, uid) {
     const key = f.type === "ytpl" ? "ytpl:" + f.id : "rss:" + sha(f.url), had = await get(key), age = had ? Date.now() - had.at : Infinity;
-    if (had && (age < (fresh ? 120e3 : KEEP) || !mayFetch(uid))) return { ...had.data, at: had.at };
+    /* what was kept is recent enough: three hours for a list, twenty minutes when only the card answered (the list may be back), two minutes after Refresh */
+    const keep = fresh ? 120e3 : had && had.data.nolist ? 20 * 60e3 : KEEP;
+    if (had && (age < keep || !mayFetch(uid))) return { ...had.data, at: had.at };
+    /* a publisher that just failed is not asked again for a minute, whoever asks (Dec 28 2026: a page that kept asking used up a member's hour) */
+    const bad = failed.get(key); if (bad && Date.now() - bad < 60e3) { if (had) return { ...had.data, at: had.at, stale: true }; throw new Error("unreachable"); }
     if (!had && !mayFetch(uid)) throw new Error("slow_down");
-    try { const d = await fetchFeed(f); await put(key, d); return { ...d, at: Date.now() }; }
-    catch (e) { if (had) return { ...had.data, at: had.at, stale: true }; throw e; }
+    try { const d = await fetchFeed(f); failed.delete(key);
+      /* the card alone must not write over a list that was kept: the list is still what its owner made */
+      if (d.nolist && had && !had.data.nolist && had.data.eps && had.data.eps.length) return { ...had.data, at: had.at, stale: true };
+      await put(key, d); return { ...d, at: Date.now() }; }
+    catch (e) { failed.set(key, Date.now()); if (failed.size > 2000) failed.clear(); if (had) return { ...had.data, at: had.at, stale: true }; throw e; }
   }
+  const failed = new Map();
   const feedKey = f => (f.type === "ytpl" ? "ytpl:" + f.id : "rss:" + sha(f.url));
 
   app.get("/api/lectures/feed", requireUser, async (req, res) => {

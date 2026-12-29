@@ -261,11 +261,16 @@ function cxEvents(c, x) {
 /* talks and prayers the sheet (or their publisher) ties to this center */
 var cxIds = c => [c.id, cKey(c)].filter(Boolean);
 var lecFromCenter = (l, c) => !!c && ((l.centers || []).some(id => cxIds(c).includes(id)) || (l.live && l.live.center && cxIds(c).includes(l.live.center)));
-function cxRelated(c) {
+function cxRelated(c, x) {
   if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") { lecLoad(); return ""; }
+  /* Dec 28 2026 (night): "the Talk and Prayers subsection page should not have add a talk, prayer unless you are the admin. Do not show this
+     section on the primary center's main page unless you are designated as an admin." For everyone else the block shows only when there is
+     something to list. */
+  const can = !!(x && x.can);
   const talks = lecAll().filter(l => !l.off && !l.mine && lecFromCenter(l, c)), prs = typeof prayItems === "function" ? prayItems().filter(p => !p.off && ((p.centers || []).some(id => cxIds(c).includes(id)) || (p.l && lecFromCenter(p.l, c)))) : [], ts = talks.filter(l => !(typeof lecIsPrayer === "function" && lecIsPrayer(l)));
+  if (!can && !ts.length && !prs.length) return "";
   return `<section class="card fcol csec" id="cx-related" style="gap:8px"><p class="kick">Talks and prayers from ${esc(c.name)}</p>${ts.length || prs.length ? `${ts.slice(0, 6).map(l => lecSmallRow(l)).join("")}${prs.slice(0, 4).map(p => prSmallRow(p)).join("")}${ts.length ? `<a class="vref small" href="#lectures" data-act="cx-talks" style="align-self:flex-start">See its talks in Talks</a>` : ""}` : `<p class="muted small">Nothing in Talks or Prayers is tied to it yet. When a talk, a live stream or a prayer comes from this ${esc(cWord())}, it is listed here, and you can filter Talks and Prayers to it.</p>`}
-    ${c.id ? `<div class="row" id="cx-addtalk" style="gap:8px;flex-wrap:wrap"><button class="mini" data-act="cx-addtalk" data-id="${esc(c.id)}" data-name="${esc(c.name)}">${svg("plus", 13, 2.2)} Add a talk</button><button class="mini" data-act="cx-addtalk" data-pray="1" data-id="${esc(c.id)}" data-name="${esc(c.name)}">${svg("plus", 13, 2.2)} Add a prayer</button></div>` : ""}</section>`;
+    ${c.id && can ? `<div class="row" id="cx-addtalk" style="gap:8px;flex-wrap:wrap"><button class="mini" data-act="cx-addtalk" data-id="${esc(c.id)}" data-name="${esc(c.name)}">${svg("plus", 13, 2.2)} Add a talk</button><button class="mini" data-act="cx-addtalk" data-pray="1" data-id="${esc(c.id)}" data-name="${esc(c.name)}">${svg("plus", 13, 2.2)} Add a prayer</button></div>` : ""}</section>`;
 }
 function cxBody(c, mine) {
   const x = cxOf(c); if (!x) { cxLoad(c); return ""; } if (!EVS.list) evLoad(); const p = x.page || {};
@@ -273,7 +278,7 @@ function cxBody(c, mine) {
   ${cxMsg(p.imam, "cx-imam", "Message from the Imam or the board")}
   <section class="card fcol csec" id="cx-groups" style="gap:8px"><div class="row" style="align-items:center"><p class="kick sp">Groups and clubs</p>${x.can ? `<a class="ladd" href="#group-add" data-act="cx-addgrp">${svg("plus", 16, 2.2)} Add a group</a>` : ""}</div>${x.groups.length ? x.groups.map(grpRow).join("") : `<p class="muted small">${window.APP_PLATFORM ? "No groups are listed for " + esc(c.name) + " yet." + (x.can ? "" : " Its admins can add them here.") : "Groups are kept in the published app, not in this preview."}</p>`}</section>
   ${cxMsg(p.msg, "cx-msg", "Message from the " + cWord())}
-  ${cxEvents(c, x)}${typeof brandCenterExtra === "function" ? brandCenterExtra(c, x, mine) : ""}${cxRelated(c)}`;
+  ${cxEvents(c, x)}${typeof brandCenterExtra === "function" ? brandCenterExtra(c, x, mine) : ""}${cxRelated(c, x)}`;
 }
 /* ---------- edit a center's page ---------- */
 function viewCenterEdit() {

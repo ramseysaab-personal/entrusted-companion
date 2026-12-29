@@ -32,7 +32,17 @@ header.top img{width:38px;height:38px;flex:none}
 header.top .hlogo{display:inline-flex;flex:none;border-radius:50%;line-height:0}header.top .hlogo:focus-visible{outline:2px solid var(--ol600);outline-offset:2px}
 header.top .ib.back{border-color:transparent;background:transparent;width:30px;margin-left:-4px}
 header.top .ib.av.pic{padding:0;overflow:hidden}header.top .ib.av.pic img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-.nbadge{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#B4532A;color:#fff;font:600 10.5px/17px "DM Sans",system-ui,sans-serif;font-style:normal;text-align:center;border:0}.nbadge[hidden]{display:none}
+.nbadge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#D92D20;color:#fff;font:700 11px/19px "DM Sans",system-ui,sans-serif;font-style:normal;text-align:center;border:0;box-shadow:0 0 0 2px var(--bg,#F4F2EA)}.nbadge[hidden]{display:none}
+/* Dec 28 2026 (night): "I want the Tabs to Be Red With a Small number with the New Message, and Notification… as visible as Facebook or Instagram" */
+.segn{display:inline-block;min-width:19px;height:19px;padding:0 5px;margin-left:6px;box-sizing:border-box;border-radius:10px;background:#D92D20;color:#fff;font:700 11px/19px "DM Sans",system-ui,sans-serif;text-align:center;vertical-align:1px}.seg a.hasn{color:#B42318}.seg a.hasn[aria-current]{color:#B42318}
+.redn{color:#D92D20;font-weight:700}.ublank{display:flex;align-items:center;justify-content:center;color:var(--muted)}.btn .segn,.mini .segn{vertical-align:0}
+/* the banner that drops in when something new arrives while the app is open */
+#alertbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-140%);width:min(460px,calc(100vw - 16px));z-index:120;transition:transform .28s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#alertbar.on{transform:translate(-50%,0);pointer-events:auto}
+#alertbar .abx{display:flex;align-items:center;gap:10px;background:var(--surf,#fff);border:1px solid var(--line);border-left:4px solid #D92D20;border-radius:16px;padding:10px 8px 10px 12px;box-shadow:0 10px 30px rgba(18,24,21,.22)}
+#alertbar a.abm{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-decoration:none;color:inherit}#alertbar .abt{display:block;font-weight:600;color:var(--ink);font-size:14.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#alertbar .abb{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#alertbar .abi{flex:none;width:36px;height:36px;border-radius:50%;background:#FDECEA;color:#B42318;display:flex;align-items:center;justify-content:center}
+@media (prefers-reduced-motion:reduce){#alertbar{transition:none}}
 .nrow{display:flex;align-items:center;gap:4px;border-radius:14px}.nrow.unread{background:var(--ol50)}.nrow .nmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 6px 10px 10px;text-decoration:none;color:var(--body)}
 .npic{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--ol100);display:flex;align-items:center;justify-content:center;color:var(--ol800)}.npic img{width:100%;height:100%;object-fit:cover;display:block}.npic .bimg{object-fit:contain;background:#fff}
 .ntext{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.ntext .nt{color:var(--ink);font-weight:600;font-size:15px;line-height:1.3}.nrow:not(.unread) .ntext .nt{font-weight:500}.ntext .nb{font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.ntext .nwhen{font-size:12px;color:var(--muted)}
@@ -462,6 +472,13 @@ details.qs.lec summary .tth,.lecpg .tth{flex:none}.cgprog{display:grid;gap:0;bor
 .fd.fdrow{flex-direction:row;align-items:center;gap:8px}.fdfeed>.fd.fdrow+.fd.fdrow{padding-top:10px}.fdfeed.list{gap:10px}.fdl{display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-decoration:none;color:inherit}.fdrow .tth.fdth{width:56px;aspect-ratio:1}.fdrow .tth.fdth.wide{width:80px;aspect-ratio:16/9}.fdrow .tth.fdth.tall{width:40px;aspect-ratio:9/16}
 .fdq{display:block;border-left:3px solid var(--ol100);padding:2px 0 2px 12px;text-decoration:none;color:var(--body);font-size:15px;line-height:1.45}.fdq .fdk{display:flex}
 .tcard .fdside .ttitle{font-size:16px}.tcard .fdacts{margin-top:2px}@media (min-width:700px){.tgrid .fdi{width:30px;height:30px}.tgrid .fdi svg{width:16px;height:16px}}
+/* Dec 28 2026 (night). Ramsey: "I really don't like the way the gallery view looks on the talks because… the entries all bump up into each
+   other… Place each entry inside its own rounded box with a white background. Make sure the action buttons are inside the entries box so
+   it's clear what you're liking, reposting, etc." Every card of every feed is its own box; the line between two cards is gone. */
+.fdfeed{gap:12px}.fdfeed>.fd,.fdfeed>.fd+.fd{background:var(--surf);border:1px solid var(--line);border-top:1px solid var(--line);border-radius:18px;padding:14px 14px 8px}
+.fdfeed>.fd.fdrow,.fdfeed>.fd.fdrow+.fd.fdrow{padding:10px 12px;border-radius:14px}.fdfeed.list{gap:8px}
+.tgrid{gap:14px}.tgrid>.tcard,.tgrid>.tser{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:12px 12px 6px}.tgrid>.tcard>.fdacts{margin-top:auto;padding-top:2px}.tgrid>.tcard>.admbar{margin-bottom:6px}
+@media (min-width:700px){.tgrid{gap:16px}}
 .pgf{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);min-width:0}.pgf:first-of-type{border-top:0}.pgf .pgfa{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-decoration:none;color:inherit}.pgf .socav,.pgf .clogo,.pgf .ldi{flex:none}.pgfb2{flex:none;min-height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}.pgfb2.go{background:var(--ol600);border-color:var(--ol600);color:var(--onacc)}
 .prwrap{display:flex;align-items:center;gap:2px;min-width:0}.prwrap>a,.prwrap>.chrow,.prwrap>details{flex:1;min-width:0}.prxhidden{opacity:.55}
 .enicons .ib.sm{width:32px;height:32px}

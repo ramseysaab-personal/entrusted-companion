@@ -79,7 +79,7 @@ async def run(b, name, vp):
     check(name, "B Amina has one notice for the conversation, not one for each message", len(nt) == 1 and nt[0]["link"] == "#dm-" + tid and "Bilal Karim" in nt[0]["title"] and "Friday class" in nt[0]["body"], nt)
     check(name, "B a stranger cannot read it, and its number says nothing", st(Cm, "GET", "/api/dm/thread?id=" + tid)[0] == 404 and re.fullmatch(r"[a-f0-9]{16}", tid) is not None)
     await swap(A); await reload("notifications", 5500)
-    check(name, "B Notifications has two tabs, and Messages counts the unread", await J("[...document.querySelectorAll('nav.seg a')].map(a=>a.innerText.trim())") == ["Notifications", "Messages · 1"] and (await J(Q("#seg-sub"))).lower() == "what is new for you in entrusted", await J("[...document.querySelectorAll('nav.seg a')].map(a=>a.innerText.trim())"))
+    check(name, "B Notifications has two tabs, and Messages counts the unread", await J("[...document.querySelectorAll('nav.seg a')].map(a=>a.firstChild.textContent.trim())") == ["Notifications", "Messages"] and await J("(e=>e?e.textContent:'')(document.querySelector('#seg-messages .segn'))") == "1" and (await J(Q("#seg-sub"))).lower() == "what is new for you in entrusted", await J("[...document.querySelectorAll('nav.seg a')].map(a=>a.innerText.trim())"))
     check(name, "B the notice is listed, of the kind Messages, and opens the conversation", await J("(a=>!!a&&a.getAttribute('href'))(document.querySelector('#ntf-list [data-type=dm] a.nmain'))") == "#dm-" + tid and "Messages" in await J(Q("#ntf-list [data-type=dm] .nwhen")))
     check(name, "B the bell is lit on Notifications and on Messages", await J("document.querySelector('header.top a.bell').getAttribute('aria-current')") == "page")
     await tap("nav.seg a[href='#messages']", 2000)
@@ -319,7 +319,7 @@ async def run(b, name, vp):
     check(name, "K the icons fit, on one row of their own", await J("(b=>{const r=[...b.children].map(x=>x.getBoundingClientRect());return r.every(x=>Math.abs(x.top-r[0].top)<3)&&r[r.length-1].right<=b.parentElement.getBoundingClientRect().right+1})(document.querySelector('#en-icons'))"))
     check(name, "K repost is under each reply too", await J("document.querySelectorAll('.mbar [data-act=soc-share-entry]').length") >= 1)
     await wide("a conversation's page"); await shot("k_entry"); await tap("#en-repost", 1500)
-    check(name, "K repost shares a copy I choose", "Share a reflection" in await J(Q("#soc-sheet h2")) and "How do I begin again?" in await J(Q("#soc-preview")) and "Begin with one kind word" not in await J(Q("#soc-preview")))
+    check(name, "K repost shares a copy I choose", "Share a reflection" in await J(Q("#soc-sheet h2")) and "How do I begin again?" in await J(Q("#soc-preview")) and "Begin with one kind word" in await J(Q("#soc-preview")) and not await J(has("[data-act=soc-whole]")), await J(Q("#soc-preview")))   # Dec 28 (night): the whole conversation, no My words only
     await tap("#soc-aud [data-k=public]", 400); await tap("#soc-go", 3000)
     pb = [p for p in api(Bm, "GET", "/api/social/u?h=" + hB)["posts"] if p["kind"] == "chat"]
     check(name, "K it is on my page under Added, and the conversation links to how it is doing", len(pb) == 1 and await J("(a=>!!a&&a.getAttribute('href'))(document.querySelector('#en-shared'))") == "#post-" + pb[0]["id"], pb)

@@ -42,10 +42,12 @@ test("a Word document's words are read from inside its zip", () => {
   assert.equal(docxText(zip("other.xml", xml, 8)), ""); assert.equal(docxText(Buffer.from("not a zip")), "");
 });
 
-/* Dec 26 2026 (night): the app reads a YouTube page's captions only where the owner has switched it on */
+/* Dec 26 2026 (night): the app read a YouTube page's captions only where the owner had switched it on.
+   Dec 28 2026 (night), his word: "put the API calls and feature back for the demo". On unless YT_CAPTIONS is "0". */
 import { ytCaptionsOn, ytTranscript } from "../../lectures/index.js";
-test("captions are not read unless YT_CAPTIONS is 1", async () => {
-  assert.equal(ytCaptionsOn({}), false); assert.equal(ytCaptionsOn(undefined), false); assert.equal(ytCaptionsOn({ YT_CAPTIONS: "0" }), false); assert.equal(ytCaptionsOn({ YT_CAPTIONS: "true" }), false); assert.equal(ytCaptionsOn({ YT_CAPTIONS: "1" }), true);
+test("captions are read unless YT_CAPTIONS is 0", async () => {
+  assert.equal(ytCaptionsOn({}), true); assert.equal(ytCaptionsOn(undefined), true); assert.equal(ytCaptionsOn({ YT_CAPTIONS: "1" }), true); assert.equal(ytCaptionsOn({ YT_CAPTIONS: "true" }), true);
+  assert.equal(ytCaptionsOn({ YT_CAPTIONS: "0" }), false);
   /* off: nothing is fetched at all (the address below would throw if it were tried) */
-  assert.equal(await ytTranscript("capABCDEFGH", { YT_WATCH_URL: "http://127.0.0.1:9/never" }, true), "");
+  assert.equal(await ytTranscript("capABCDEFGH", { YT_CAPTIONS: "0", YT_WATCH_URL: "http://127.0.0.1:9/never" }, true), "");
 });

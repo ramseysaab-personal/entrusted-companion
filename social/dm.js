@@ -36,10 +36,29 @@ export async function mountDm({ app, q, requireUser, isAdmin, wrap, nameOf, byHa
     const [x, y] = pair(u.id, m.id), t = (await q(`SELECT * FROM app_dm_threads WHERE kind = 'dm' AND a = $1 AND b = $2`, [x, y])).rows[0]; return { t, to: m };
   };
 
+  /* Dec 28 2026 (night): what is new, in two small numbers, asked every half minute while the app is open ("I want the message and notification
+     alerts to be as visible as Facebook or Instagram… in app notifications. Go ahead and build that in"). Nothing is read by asking: `nid` is
+     the newest notice written for this member, `dm` how many conversations hold something they have not opened. The app shows its banner and
+     its red numbers from these and then reads the lists themselves. */
+  app.get("/api/pulse", requireUser, wrap(async (req, res) => {
+    const u = who(req);
+    const n = (await q(`SELECT coalesce(max(id), 0)::text AS id FROM app_notices WHERE user_id = $1 AND created_at > now() - interval '60 days'`, [u.id]).catch(() => ({ rows: [{ id: "0" }] }))).rows[0];
+    const d = (await q(`SELECT count(*)::int AS n, coalesce(extract(epoch FROM max(last_at)), 0)::bigint AS at FROM app_dm_threads WHERE last_text <> '' AND (
+        (a = $1 AND last_from <> $1 AND (a_seen IS NULL OR last_at > a_seen)) OR (kind = 'dm' AND b = $1 AND last_from <> $1 AND (b_seen IS NULL OR last_at > b_seen))
+        OR ($2 AND kind = 'support' AND a <> $1 AND last_from = a AND (b_seen IS NULL OR last_at > b_seen)))`, [u.id, u.admin])).rows[0];
+    res.json({ nid: n.id, dm: d.n, dmAt: String(d.at) });
+  }));
+  /* an Entrusted admin opens the team's conversation with one member, to write to them first (support) */
+  app.post("/api/dm/support-for", requireUser, wrap(async (req, res) => {
+    const u = who(req); if (!u.admin) return res.status(403).json({ error: "not_admin" }); const id = String((req.body || {}).id || "").slice(0, 80);
+    if (!id || id === u.id || !(await q(`SELECT 1 FROM app_users WHERE id = $1`, [id])).rows[0]) return res.status(404).json({ error: "not_found", message: "There is no member by that name." });
+    const t = (await q(`INSERT INTO app_dm_threads (id, kind, a, b, last_from) VALUES ($1, 'support', $2, '', '') ON CONFLICT (kind, a, b) DO UPDATE SET kind = 'support' RETURNING id`, [crypto.randomBytes(8).toString("hex"), id])).rows[0];
+    res.json({ ok: true, id: t.id });
+  }));
   /* my conversations, newest first; an Entrusted admin also sees what members wrote to the team */
   app.get("/api/dm/threads", requireUser, wrap(async (req, res) => {
     const u = who(req), rows = (await q(`SELECT * FROM app_dm_threads WHERE a = $1 OR b = $1 ${u.admin ? "OR kind = 'support'" : ""} ORDER BY last_at DESC LIMIT 200`, [u.id])).rows, list = [];
-    for (const t of rows) { const side = sideOf(t, u); if (side) list.push(await outThread(t, u, side)); }
+    for (const t of rows) { if (!t.last_text && !t.last_from) continue; /* opened by the team, nothing written yet */ const side = sideOf(t, u); if (side) list.push(await outThread(t, u, side)); }
     res.json({ list, unread: list.reduce((a, x) => a + (x.unread ? 1 : 0), 0) });
   }));
   /* one conversation, oldest first; opening it marks it read */

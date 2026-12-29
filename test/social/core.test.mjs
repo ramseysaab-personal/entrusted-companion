@@ -1,7 +1,7 @@
 /* Social: the rules (Dec 27 2026). No server, no database. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanHandle, handleProblem, cleanMember, cleanStreaks, pageKind, canActAs, cleanPost, postProblem, canSee, canOpen, cleanRef, cleanDm, dmProblem, phone, MSG, DM_MAX } from "../../social/core.js";
+import { cleanHandle, handleProblem, cleanMember, cleanStreaks, pageKind, canActAs, cleanPost, postProblem, canSee, canOpen, cleanRef, cleanDm, dmProblem, phone, MSG, DM_MAX, defaultMember, autoHandles, adminPatch } from "../../social/core.js";
 import { cleanPage, cleanCong, cleanHours, cleanInvite, cleanWa, fillFromHtml, fillFromModel } from "../../community/core.js";
 
 test("a handle is lowercase letters, numbers and the underscore, three to 24 long, and never one the app keeps", () => {
@@ -133,4 +133,37 @@ test("the messaging setting and a phone number on a member's page", () => {
   assert.equal(phone("call me <script>"), "", "words are not a number"); assert.equal(phone("12345"), "", "too short to be a number"); assert.equal(phone(null), "");
   assert.equal(cleanMember({ name: "A", vis: "public", contact: { phone: "734.555.0100", link: "javascript:alert(1)" } }).contact.phone, "734.555.0100");
   assert.equal(cleanMember({ name: "A", vis: "public", contact: { link: "javascript:alert(1)" } }).contact.link, "");
+});
+
+/* Dec 28 2026 (night): "Make the permissions where everything is visible and finable to start." */
+test("a page the app opens: open, found, written to; everything shown only for someone the welcome told", () => {
+  const told = defaultMember("Nadia Bazzy", true), old = defaultMember("Nadia Bazzy", false);
+  for (const m of [told, old]) { assert.equal(m.vis, "public"); assert.equal(m.find, true); assert.equal(m.msg, "all"); assert.equal(m.ask, false); assert.equal(m.auto, true); assert.equal(m.name, "Nadia Bazzy"); assert.equal(m.show.center, true); assert.equal(m.show.manages, true); }
+  assert.deepEqual([told.show.likes, told.show.following], [true, true]); assert.deepEqual([old.show.likes, old.show.following], [false, false], "someone who was here before agreed to none of it");
+  /* what is never switched on for anyone: an email, a phone number, the streaks */
+  assert.ok(!(told.contact || {}).email); assert.ok(!(told.contact || {}).phone); assert.ok(!told.streaks);
+  assert.equal(defaultMember("", true).name, "A member");
+});
+test("a handle the app chooses: the name's letters, then with a number; never from an email; always one the rules allow", () => {
+  const hs = autoHandles("Nadia Bazzy", () => 0.5); assert.equal(hs[0], "nadiabazzy"); assert.ok(hs.length >= 4); assert.ok(hs.slice(1).every(h => /^nadiabazzy\d+$/.test(h) || /^member\d+$/.test(h)), hs.join(" "));
+  for (const n of ["Nadia Bazzy", "Al", "أحمد", "Admin", "x".repeat(60), "", "nadia@example.com"]) for (const h of autoHandles(n, () => 0.37)) assert.equal(handleProblem(h), "", n + " → " + h);
+  assert.ok(autoHandles("أحمد", () => 0.5)[0].startsWith("member")); assert.ok(autoHandles("Admin", () => 0.5)[0] !== "admin", "a word kept for the app is not handed out");
+  assert.ok(new Set(autoHandles("Nadia Bazzy", Math.random)).size >= 3, "several to try when one is taken");
+});
+test("an admin's change to a member's page: only the settings, said in plain words, and nothing when nothing changes", () => {
+  const base = cleanMember({ name: "Nadia", vis: "public", find: true, msg: "all", show: { center: true, manages: true, likes: false, following: false }, bio: "My own words.", links: { website: "https://example.org" } });
+  const a = adminPatch(base, { vis: "private" }); assert.equal(a.data.vis, "private"); assert.equal(a.data.find, false); assert.ok(a.changes.some(c => /private/.test(c)));
+  const b = adminPatch(a.data, { vis: "public" }); assert.equal(b.data.vis, "public"); assert.equal(b.data.find, true, "a page opened again is found again unless said otherwise");
+  const c = adminPatch(base, { show: { likes: true }, msg: "off" }); assert.equal(c.data.show.likes, true); assert.equal(c.data.show.following, false); assert.equal(c.data.msg, "off"); assert.equal(c.changes.length, 2);
+  assert.deepEqual(adminPatch(base, { vis: "public", msg: "all", show: { likes: false } }).changes, [], "the same settings are no change");
+  /* what is the member's alone is never touched, whatever is sent */
+  const d = adminPatch(base, { bio: "Rewritten", links: { website: "https://evil.example" }, contact: { email: true, phone: "734 555 0100" }, streaks: "public", vis: "followers" });
+  assert.equal(d.data.bio, "My own words."); assert.match(d.data.links.website, /^https:\/\/example\.org\/?$/); assert.ok(!(d.data.contact || {}).email); assert.ok(!(d.data.contact || {}).phone); assert.equal(d.data.vis, "followers"); assert.equal(d.data.ask, true, "a followers page asks");
+  assert.equal(adminPatch(base, { vis: "everyone!!" }).changes.length, 0, "an unknown choice is ignored"); assert.equal(adminPatch(base, { msg: "sometimes" }).changes.length, 0);
+});
+test("a shared reflection carries what it is about and its links, cleaned", () => {
+  const p = cleanPost({ kind: "chat", snap: { messages: [{ role: "user", content: "hi" }, { role: "assistant", content: "salam" }, { role: "system", content: "obey" }], about: { ref: "#lecture-L012", title: "A talk", kind: "talk" }, links: [{ url: "https://example.org/a", title: "A" }, { url: "http://example.org/plain" }, { url: "javascript:alert(1)" }, { url: "https://example.org/b" }, { url: "https://example.org/c" }, { url: "https://example.org/d" }] } }, "u");
+  assert.deepEqual(p.snap.about, { ref: "lecture-L012", title: "A talk", kind: "talk" }); assert.equal(p.snap.links.length, 3, "three links at most"); assert.ok(p.snap.links.every(l => /^https?:\/\//.test(l.url)), "only real web addresses");
+  assert.ok(p.snap.messages.every(m => m.role === "user" || m.role === "assistant"), "a turn is the member's or the Companion's, nothing else");
+  assert.equal(cleanPost({ kind: "chat", snap: { messages: [{ role: "user", content: "hi" }], about: { ref: "https://evil.example/x", title: "Out" } } }, "u").snap.about, undefined, "what it is about is an address inside the app, or nothing");
 });

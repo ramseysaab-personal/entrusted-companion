@@ -158,7 +158,10 @@ const capEnt = s => String(s || "").replace(/&amp;/g, "&").replace(/&#39;|&apos;
    not allow reading its pages by a program without YouTube's written permission, and its own caption download is only for a video's
    owner. This is the one place the app read a YouTube page itself, so it waits for his word (and a lawyer's). A member can still paste a
    transcript they are allowed to share. */
-export const ytCaptionsOn = env => !!env && env.YT_CAPTIONS === "1";
+/* Dec 28 2026 (night): ON again, by his word: "I know we changed some things about reading YouTube and other content for legal. Can you put the
+   API calls and feature back for the demo? I am sure I'll make that work legally. For now I want to demo it." It is on unless the secret
+   YT_CAPTIONS is "0". What the paragraph above says of YouTube's terms is still true; the decision is his. */
+export const ytCaptionsOn = env => !env || env.YT_CAPTIONS !== "0";
 export async function ytTranscript(vid, env, local) {
   try {
     if (!ytCaptionsOn(env)) return "";

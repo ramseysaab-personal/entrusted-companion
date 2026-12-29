@@ -42,6 +42,7 @@ ${EVV === 2 ? `<p>EVENT: Youth Pantry Shift ; ${evDay(12, "17:00")} ; Kitchen ; 
 <script>var x = "EVENT: From a script ; 2031-01-01T10:00 ; Nowhere ; Nobody ;";</script></body></html>`;
 let grown = false;
 const VIDS = ["dQw4w9WgXcQ", "9bZkp7q19f0", "kJQP7kiw5Fk", "RgKAFK5djSk"];
+let feedAsks = 0;
 const ytFeed = id => `<?xml version="1.0" encoding="UTF-8"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom"><id>yt:playlist:${id}</id><yt:playlistId>${id}</yt:playlistId><title>Why Me? A Ramadan Series &amp; More</title><author><name>Stand-in Institute</name></author><published>2026-02-18T00:00:00+00:00</published>${VIDS.slice(0, grown ? 4 : 3).map((v, i) => `<entry><id>yt:video:${v}</id><yt:videoId>${v}</yt:videoId><title>Episode ${i + 1}: Why do I suffer?</title><author><name>Stand-in Institute</name></author><published>2026-02-${String(18 + i).padStart(2, "0")}T05:00:00+00:00</published><media:group><media:title>Episode ${i + 1}</media:title><media:thumbnail url="https://i.ytimg.com/vi/${v}/hqdefault.jpg" width="480" height="360"/><media:community><media:starRating count="10" average="5.00" min="1" max="5"/><media:statistics views="${[500, 9000, 120, 77][i]}"/></media:community></media:group></entry>`).join("")}</feed>`;
 /* Dec 23 2026 (evening): a long playlist and a long podcast, for ten at a time and the orders.
    GET /ytfeed?playlist_id=PLBIG…   fifteen videos (YouTube's feed lists no more): video n is "big000000NN", published on Jan NN 2026, with (NN*37)%1000+5 views
@@ -90,7 +91,9 @@ http.createServer((req, res) => {
     if (req.method === "GET" && req.url.startsWith("/yttimedtext")) { res.setHeader("content-type", "text/xml; charset=utf-8");
       return res.end(`<?xml version="1.0" encoding="utf-8" ?><transcript>${Array.from({ length: 30 }, (_, i) => `<text start="${i * 4}" dur="4">Line ${i + 1}: gratitude in hardship is not denial, it is seeing what God&amp;#39;s mercy left in your hands today.</text>`).join("")}</transcript>`); }
     if (req.method === "GET" && req.url.startsWith("/pic.jpg")) { res.setHeader("content-type", "image/jpeg"); return res.end(JPG); }
-    if (req.method === "GET" && req.url.startsWith("/ytfeed")) { const id = (req.url.match(/playlist_id=([A-Za-z0-9_-]+)/) || [])[1] || ""; if (!id || /^notfound/i.test(id)) { res.statusCode = 404; return res.end("not found"); } res.setHeader("content-type", "text/xml; charset=utf-8"); return res.end(/^PLBIG/.test(id) ? bigFeed(id) : ytFeed(id)); }
+    if (req.method === "GET" && req.url.startsWith("/ytfeed")) { const id = (req.url.match(/playlist_id=([A-Za-z0-9_-]+)/) || [])[1] || ""; feedAsks++; if (!id || /^notfound/i.test(id)) { res.statusCode = 404; return res.end("not found"); }
+      /* Dec 28 2026 (night): as YouTube answered live that day: the feed of a playlist is "not available yet" (503) */
+      if (/^PLDOWN|^PLGONE/.test(id)) { res.statusCode = 503; return res.end("503. That’s an error. The service you requested is not available yet."); } res.setHeader("content-type", "text/xml; charset=utf-8"); return res.end(/^PLBIG/.test(id) ? bigFeed(id) : ytFeed(id)); }
     if (req.method === "GET" && req.url.startsWith("/ytapi/videos")) { const ids = (decodeURIComponent(req.url).match(/[?&]id=([^&]+)/) || [])[1] || ""; apiCalls.videos++; return res.end(JSON.stringify({ items: ids.split(",").filter(Boolean).map((v, i) => ({ id: v, statistics: { viewCount: String(1000 + (parseInt(v.slice(1, 4), 10) || 0) * 3) }, contentDetails: { duration: "PT" + (5 + (i % 7)) + "M30S" } })) })); }
     if (req.url === "/_api") return res.end(JSON.stringify(apiCalls));
     res.setHeader("content-type", "application/json");
@@ -102,6 +105,10 @@ http.createServer((req, res) => {
     if (req.method === "GET" && req.url.startsWith("/tiktok")) { const u = decodeURIComponent(req.url); if (/nopic/.test(u)) { res.statusCode = 404; return res.end("{}"); } return res.end(JSON.stringify({ title: "Call upon your Lord when you are hurt #faith", author_name: "A Stand-in Teacher", thumbnail_url: "http://127.0.0.1:8794/pic.jpg", thumbnail_width: 720, thumbnail_height: 1280 })); }
     if (req.method === "GET" && req.url.startsWith("/spotify")) return res.end(JSON.stringify({ title: "A Show on Spotify", thumbnail_url: "https://cdn.example.com/spotify.jpg" }));
     if (req.method === "POST" && req.url === "/emails") { let j = {}; try { j = JSON.parse(b); } catch (e) {} box.push({ auth: req.headers.authorization || "", ...j }); return res.end(JSON.stringify({ id: "m" + box.length })); }
+    if (req.method === "GET" && req.url === "/_feedasks") return res.end(JSON.stringify({ n: feedAsks }));
+    /* YouTube's card for a playlist: its name, its owner, the picture of its first video (PLGONE… has no card either) */
+    if (req.method === "GET" && req.url.startsWith("/oembed") && /playlist\?list=/.test(decodeURIComponent(req.url))) { const id = (decodeURIComponent(req.url).match(/list=([A-Za-z0-9_-]+)/) || [])[1] || ""; if (!id || /^PLGONE|^notfound/i.test(id)) { res.statusCode = 404; return res.end("Not Found"); }
+      return res.end(JSON.stringify({ title: "The card’s name for " + id, author_name: "Card Owner", thumbnail_url: "https://i.ytimg.com/vi/crd00000001/hqdefault.jpg", html: "<iframe></iframe>" })); }
     if (req.method === "GET" && req.url.startsWith("/oembed")) { const v = (decodeURIComponent(req.url).match(/v=([A-Za-z0-9_-]{11})/) || [])[1]; if (!v || v === "notfound000") { res.statusCode = 404; return res.end("{}"); } return res.end(JSON.stringify({ title: "The stand-in’s title for " + v, author_name: "Stand-in Channel" })); }
     if (req.url === "/_ai") return res.end(JSON.stringify(asked));
     if (req.url === "/_rooms") return res.end(JSON.stringify(rooms)); /* the max_tokens of each question, in order */

@@ -133,11 +133,16 @@ async def run(b, name, vp):
     # ---- F. what a center recommends
     await go("lecture-L055", 2200)
     check(name, "F a center's admin has the repost icon first among a talk's icons (Dec 27, night), and no button under them", await J("document.querySelector('.markrow').firstElementChild.id") == "mk-repost" and not await J(has("#soc-rec")) and not await J(has("#soc-mine")))
-    await tap("#mk-repost", 1500); check(name, "F the sheet ticks the page they manage, says it is a recommendation, and that their own name is not shown", await J("[...document.querySelectorAll('#soc-to input:checked')].map(x=>x.dataset.k)") == ["c:" + C1["id"]] and "recommends it to others" in await J(Q("#soc-means")) and "Your own name is not shown" in await J(Q("#soc-sheet")), await J(Q("#soc-to")))
+    # Dec 28 (night): every member has a page of their own, so the sheet opens on My page and offers the page they manage beside it
+    async def as_center():
+        for k, want in (("c:" + C1["id"], "true"), ("me", "false")):   # one box at a time: the sheet is drawn again after each
+            await J("(x=>{if(x&&x.checked!==" + want + ")x.click()})(document.querySelector('#soc-to input[data-k=" + json.dumps(k) + "]'))"); await P["pg"].wait_for_timeout(400)
+    await tap("#mk-repost", 1500); check(name, "F the sheet offers My page and the page they manage, and says it is a recommendation", await J("[...document.querySelectorAll('#soc-to input')].map(x=>x.dataset.k)") == ["me", "c:" + C1["id"]] and await J("[...document.querySelectorAll('#soc-to input:checked')].map(x=>x.dataset.k)") == ["me"] and "recommends it to others" in await J(Q("#soc-means")), await J(Q("#soc-to")))
+    await as_center(); check(name, "F with the center's page ticked alone, it says their own name is not shown", await J("[...document.querySelectorAll('#soc-to input:checked')].map(x=>x.dataset.k)") == ["c:" + C1["id"]] and "Your own name is not shown" in await J(Q("#soc-sheet")), await J(Q("#soc-sheet")))
     await P["pg"].fill("#soc-text", "For our Thursday circle."); await tap("#soc-go", 2200)
-    await go("who-C002", 2000); await tap("#mk-repost", 1500); await tap("#soc-go", 2200)
+    await go("who-C002", 2000); await tap("#mk-repost", 1500); await as_center(); await tap("#soc-go", 2200)
     for r in ("practice-std-jumuah", "pl-closing", "figure-P25"):
-        await go(r, 1800); await tap("#mk-repost", 1300); check(name, f"F Repost opens for {r}, naming what it is", len(await J(Q("#soc-what"))) > 8 and await J(has("#soc-go")) and await J("[...document.querySelectorAll('#soc-to input:checked')].map(x=>x.dataset.k)") == ["c:" + C1["id"]], await J(Q("#soc-what"))); await J("document.querySelector('#soc-sheet').remove()")
+        await go(r, 1800); await tap("#mk-repost", 1300); check(name, f"F Repost opens for {r}, naming what it is", len(await J(Q("#soc-what"))) > 8 and await J(has("#soc-go")) and await J(has("#soc-to input[data-k=" + json.dumps("c:" + C1["id"]) + "]")), await J(Q("#soc-what"))); await J("document.querySelector('#soc-sheet').remove()")
     await go("center-" + C1["id"], 3500)
     check(name, "F the center's page lists what it recommends: a speaker to follow and a talk, with its own numbers", await J("document.querySelectorAll('#soc-recs .socrec').length") == 2 and await J(has("#soc-recs a[href='#who-C002']")) and await J(has("#soc-recs a[href='#lecture-L055']")) and "For our Thursday circle" in await J(Q("#soc-recs")) and await J(has("#soc-recs .socst")), (await J(Q("#soc-recs")))[:240])
     await c2.close(); P["pg"] = pg
@@ -172,11 +177,11 @@ async def run(b, name, vp):
 
     # ---- H. a member's own page
     await reload("my-page")
-    check(name, "H My Page is the Profile's first tab, private until chosen otherwise", "Entrusted is private by default" in await J(Q("#soc-card")) and await J(has("#soc-start")) and await J("[...document.querySelectorAll('nav.seg a')].map(a=>a.innerText.trim())") == ["My Page", "Streaks", "Reminders", "Me"], (await J(Q("#soc-card")))[:120])
-    await tap("#soc-start", 1800); await P["pg"].fill("#sf-handle", "Admin"); await tap("[data-act=sf-check]", 1200)
+    check(name, "H My Page is the Profile's first tab, and the page is already open (Dec 28, night: the app opens it)", await J(has("#u-head")) and not await J(has("#soc-start")) and await J("[...document.querySelector('nav.seg').querySelectorAll('a')].map(a=>a.innerText.trim())") == ["My Page", "Streaks", "Reminders", "Me"], (await J(Q("#u-self")))[:120])
+    await tap("#u-settings", 1800); await P["pg"].fill("#sf-handle", "Admin"); await tap("[data-act=sf-check]", 1200)
     check(name, "H a handle the app keeps is refused", "kept for the app" in await J(Q("#sf-hmsg")), await J(Q("#sf-hmsg")))
     await P["pg"].fill("#sf-handle", "@" + hA.upper()); await tap("[data-act=sf-check]", 1200); check(name, "H a free handle is offered in lowercase", "@" + hA in await J(Q("#sf-hmsg")), await J(Q("#sf-hmsg")))
-    check(name, "H a page begins private, with streaks off", await J("document.querySelector('#sf-vis [aria-pressed=true]').dataset.k") == "private" and await J("document.querySelector('#sf-streaks [aria-pressed=true]').dataset.k") == "")
+    check(name, "H a page begins open to members, with streaks off", await J("document.querySelector('#sf-vis [aria-pressed=true]').dataset.k") == "public" and await J("document.querySelector('#sf-streaks [aria-pressed=true]').dataset.k") == "")
     await tap("#sf-vis [data-k=public]", 700); await tap("#sf-streaks [data-k=public]", 500); await P["pg"].fill("#sf-bio", "A mother of three, learning to return."); await P["pg"].fill("#sf-l-substack", "substack.com/@amina"); await P["pg"].fill("#sf-l-youtube", "https://youtube.com/@amina")
     await wide("My page's form"); await shot("mypage"); await tap("[data-act=sf-save]", 3000)
     me = api(A, "GET", "/api/social/me")["member"]
@@ -186,7 +191,7 @@ async def run(b, name, vp):
     check(name, "H a handle someone has is refused", api(Bm, "PUT", "/api/social/me", {"handle": hA}, raw=True).get("_status") == 409)
     # share a talk with everyone
     await go("lecture-L055", 2200); await tap("#mk-repost", 1500)
-    check(name, "H Repost: who can see it, chosen each time; nobody comments under it", await J("[...document.querySelectorAll('#soc-aud button')].map(b=>b.innerText.trim())") == ["Only me", "My followers", "Everyone on Entrusted"] and await J("document.querySelector('#soc-aud [aria-pressed=true]').dataset.k") == "followers" and not await J(has("#soc-rep")) and "writes to you in a message" in await J(Q("#soc-msgnote")), await J("[...document.querySelectorAll('#soc-aud button')].map(b=>b.innerText.trim())"))
+    check(name, "H Repost: who can see it, chosen each time; nobody comments under it", await J("[...document.querySelectorAll('#soc-aud button')].map(b=>b.innerText.trim())") == ["Only me", "My followers", "Everyone on Entrusted"] and await J("document.querySelector('#soc-aud [aria-pressed=true]').dataset.k") == "public" and not await J(has("#soc-rep")) and "writes to you in a message" in await J(Q("#soc-msgnote")), await J("[...document.querySelectorAll('#soc-aud button')].map(b=>b.innerText.trim())"))
     await tap("#soc-aud [data-k=public]", 500); await P["pg"].fill("#soc-text", "This one stayed with me."); await wide("the share sheet"); await shot("sharesheet"); await tap("#soc-go", 2500)
     posts = api(A, "GET", "/api/social/u?h=" + hA)["posts"]; pid = posts[0]["id"]
     check(name, "H it is on my page, for everyone, with my words", len(posts) == 1 and posts[0]["aud"] == "public" and posts[0]["kind"] == "talk" and posts[0]["ref"] == "lecture-L055" and posts[0]["text"] == "This one stayed with me.", posts[:1])
@@ -198,9 +203,9 @@ async def run(b, name, vp):
     await reload("entry-" + eid, 4500); await tap("[data-act=c-share]", 2000)
     check(name, "H a conversation's share sheet offers my page", await J(has("#cs-ent [data-act=soc-share-entry]")))
     await tap("#cs-ent [data-act=soc-share-entry]", 1500); prev = await J(Q("#soc-preview"))
-    check(name, "H it shows exactly what will be shared: my words only, unless I choose the whole of it", "short with my son" in prev and "Begin with one kind word" not in prev and "copy made now" in await J(Q("#soc-sheet")) and not await J(has("#soc-to input[data-k^='c:']")), prev[:200])
-    await tap("#soc-go", 2500); chat = [p for p in api(A, "GET", "/api/social/u?h=" + hA)["posts"] if p["kind"] == "chat"][0]
-    check(name, "H the post holds only my turns, for my followers, and no picture", [m["role"] for m in chat["snap"]["messages"]] == ["user", "user"] and chat["aud"] == "followers" and "photos" not in json.dumps(chat), chat["snap"])
+    check(name, "H it shows exactly what will be shared: the whole conversation (Dec 28, night), as a copy made now", "short with my son" in prev and "Begin with one kind word" in prev and not await J(has("[data-act=soc-whole]")) and "copy made now" in await J(Q("#soc-sheet")) and not await J(has("#soc-to input[data-k^='c:']")), prev[:200])
+    await tap("#soc-aud [data-k=followers]", 500); await tap("#soc-go", 2500); chat = [p for p in api(A, "GET", "/api/social/u?h=" + hA)["posts"] if p["kind"] == "chat"][0]
+    check(name, "H the post holds both voices, for my followers as chosen, and no picture", {m["role"] for m in chat["snap"]["messages"]} == {"user", "assistant"} and chat["aud"] == "followers" and "photos" not in json.dumps(chat), chat["snap"])
     # another member
     c2 = await swap(Bm); await reload("u-" + hA, 5000)
     check(name, "H another member opens the page: the name, the handle, the links, the streaks she chose to show", "@" + hA in await J(Q("#u-head")) and "A mother of three" in await J(Q("#u-head")) and await J("document.querySelectorAll('#u-links a').length") == 2 and await J(has("#u-streaks")), (await J(Q("#u-head")))[:160])

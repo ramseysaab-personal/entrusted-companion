@@ -26,6 +26,7 @@ async def run(b, name, vp):
     base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "qfHide": 1, "qidAsk": {"no": 1}, "center": place(C1)}
     for u in (user, two, admin): api(u, "PUT", "/api/docs/profile/me", {"data": base})
     sql(CLEAN2); api(admin, "GET", "/api/admin/talks/meta")
+    for u in (user, two, admin): api(u, "POST", "/api/social/open", {"name": "Ramsey", "told": True})   # Dec 28 (night): a page is opened for every member; these were told, so no notice comes
     async def page_for(u, extra=""):
         c = await b.new_context(viewport=vp, device_scale_factor=2 if phone else 1, has_touch=phone, timezone_id="America/Detroit"); p = await c.new_page()
         async def outside(r):
@@ -133,9 +134,12 @@ async def run(b, name, vp):
     await tap("#c-acts [data-act=cf-open]", 800); check(name, "F the sheet is headed “Follow …”", (await J(Q("#cf-sheet h2, #cf-sheet .kick"))).startswith("Follow"), await J(Q("#cf-sheet h2, #cf-sheet .kick"))); await tap("#cf-save", 1800)
     t = await J(Q("#c-acts [data-act=cf-open]")); check(name, "F after following it says “Following · Follow settings”", t.strip() == "Following · Follow settings", t)
     await go("community", 2500); t = await J(Q("#c-acts [data-act=cf-open]")); check(name, "F the primary center says “Following · Follow settings” too, not “Primary · settings”", t.strip() == "Following · Follow settings", t); await shot("primary_follow")
-    await go("center-" + ZAMAN["id"], 2200); check(name, "F a center's page ends with Add a talk and Add a prayer", await J(txt("#cx-addtalk [data-act=cx-addtalk]")) == ["Add a talk from here", "Add a prayer from here"] or len(await J(txt("#cx-addtalk [data-act=cx-addtalk]"))) == 2, await J(txt("#cx-addtalk [data-act=cx-addtalk]")))
+    await go("center-" + ZAMAN["id"], 2200); check(name, "F a member sees no Add a talk on a center's page (Dec 28, night: that is for its admins)", not await J("!!document.querySelector('#cx-addtalk')"))
+    keep = P[0]; c9, p9 = await page_for(admin); p9.on("pageerror", lambda e: errs.append(str(e)[:300])); P[0] = p9; await reload("center-" + ZAMAN["id"]); await P[0].wait_for_timeout(1500)   # an admin's own window; the member's stays as it was
+    check(name, "F for an admin a center's page ends with Add a talk and Add a prayer", len(await J(txt("#cx-addtalk [data-act=cx-addtalk]"))) == 2, await J(txt("#cx-addtalk [data-act=cx-addtalk]")))
     await tap("#cx-addtalk [data-act=cx-addtalk]", 1800); lab = await J("(c=>c?[c.checked,c.closest('label').innerText.trim()]:[])(document.querySelector('#lf-mosq, #l-form input[type=checkbox][id*=mosq]'))")
     check(name, "F Add a talk opens the form with “It comes from <that center>” ticked", await J("location.hash") == "#lecture-add" and len(lab) == 2 and lab[0] is True and ZAMAN["name"] in lab[1], lab)
+    P[0] = keep; await c9.close()
     await go("center-" + IIA["id"], 2800); so = await J("[...document.querySelectorAll('#c-head a.chip[href], #center a.chip[href], #view a.soc[href]')].map(a=>a.getAttribute('href'))"); want = PROF["centers"][IIA["id"]]["so"]
     check(name, "F the Islamic Institute of America shows its WhatsApp, Facebook, Instagram and YouTube", all(u in so for u in want.values()) and len(want) == 4, [so, want]); await shot("iia")
 
@@ -199,7 +203,7 @@ async def run(b, name, vp):
         seen.append(await J(Q("#onb h2")));
         if "see first" in seen[-1]: break
         await nxt()
-    check(name, "I the welcome's fifth step asks what you see first", seen[-1] == "What you see first" and await J("document.querySelectorAll('#onb .dotsrow span').length") == 7, seen); await shot("welcome_view")
+    check(name, "I the welcome's fifth step asks what you see first", seen[-1] == "What you see first" and await J("document.querySelectorAll('#onb .dotsrow span').length") == 8, seen); await shot("welcome_view")
     check(name, "I nothing is chosen for the member: all sources, everyone", await J("[document.querySelectorAll('#onb #dv-src [aria-pressed=true]').length,document.querySelector('#onb #dv-only [aria-pressed=true]').innerText]") == [6, "Everyone"])
     await tap("#onb #dv-src [data-k=s]", 900); await nxt(); check(name, "I the sixth is the primary center", "primary" in (await J(Q("#onb h2"))).lower(), await J(Q("#onb h2")))
     await P[0].wait_for_timeout(1500); await J("document.querySelector('#onb #w-center button[data-act]').click()"); await P[0].wait_for_timeout(1800)
@@ -209,6 +213,7 @@ async def run(b, name, vp):
     check(name, "I the welcome's steps fit the screen", not await J("(d=>d.scrollWidth>d.clientWidth+1)(document.querySelector('#onb > div'))"))
     await tap("#w-people [data-act=dv-fol]", 2200); check(name, "I one tap follows a speaker or a channel", len(api(new, "GET", "/api/follows")["follows"]) == 1, api(new, "GET", "/api/follows")["follows"])
     await P[0].fill("#dv-q", "rothman"); await tap("[data-act=dv-find]", 1000); check(name, "I anyone can be searched for there", "Abdallah Rothman" in await J(txt("#w-people [data-dvp] b")), await J(txt("#w-people [data-dvp] b")))
+    await nxt(); check(name, "I the eighth and last step says the page begins open (Dec 28, night)", await J("!!document.querySelector('#onb #w-page')") and (await J(Q("#onb h2"))) == "Your page on Entrusted", await J(Q("#onb h2")))
     await tap("#onb [data-act=w-done]", 2000); check(name, "I Finish closes the welcome and keeps the choice", not await J("!!document.querySelector('#onb')") and prof(new).get("dview", {}).get("src") == "ghcon", prof(new).get("dview"))
     await go("lectures", 2500); got = await J(cards); check(name, "I that member's Talks open without talks from Sunni sources", len(got) > 0 and all(GROUP.get(byid[i].get("tr")) != "sunni" for i in got if i in byid) and await J(txt("#l-bar .chip.out")) == ["General Muslim, Shia, Christian, Other Faiths and Non-Religious"], [len(got), await J(txt("#l-bar .chip.out"))])
     await go("figures", 1800); check(name, "I and under Shia only the Companions wait under their own chip", "Companions of the Prophet" in await J(Q("#fig-aside")), await J(Q("#fig-aside")))

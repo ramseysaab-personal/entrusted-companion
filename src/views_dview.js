@@ -20,7 +20,11 @@ var dvOnly = () => !!dv().only;
 function dvFollowIds() { return typeof folMine === "function" ? folMine().filter(f => f.state !== "unfollowed").map(f => f.id) : []; }
 var dvAny = () => dvFollowIds().length > 0 || (typeof cfAny === "function" && cfAny());
 /* is this talk (or prayer recording) from a speaker, a channel or a center the member follows? The primary center counts. */
-function dvFollowed(l) { if (!l) return false; const ids = dvFollowIds(); return (ids.length > 0 && typeof folCredits === "function" && folCredits(l).some(c => ids.includes(c[0]))) || (typeof cfFromFollowed === "function" && cfFromFollowed(l)); }
+function dvFollowed(l) { if (!l) return false;
+  /* Dec 28 2026 (night): who a talk is credited to and who I follow are both read when a list first asks. Before, a list opened straight
+     on "those I follow" came up empty until some other page had loaded them. */
+  if (typeof FOL !== "undefined" && !FOL && typeof folLoad === "function") folLoad(); if (window.APP_PLATFORM && APP_PLATFORM.api && typeof folMineLoad === "function") folMineLoad();
+  const ids = dvFollowIds(); return (ids.length > 0 && typeof folCredits === "function" && folCredits(l).some(c => ids.includes(c[0]))) || (typeof cfFromFollowed === "function" && cfFromFollowed(l)); }
 /* a center under the source choice: one on record as the other school is left out; one with nothing on record stays */
 var dvCenterKeep = c => { const s = srcNorm(dvSrc(), "gsh"); return !s || !c || s.includes(srcCode(c.tr)); }; /* a center answers only to the three Muslim switches */
 function dvEventKeep(e) { const s = dvSrc(); if (!s || !e) return true;

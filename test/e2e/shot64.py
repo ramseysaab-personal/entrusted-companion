@@ -179,7 +179,7 @@ async def run(b, name, vp):
     await go("#centers", 1500); await tap("[data-act=cs-tr][data-v=g]", 500); await tap("[data-act=cs-tr][data-v=h]", 900); check(name, "G the Sunni filter now lists the center the admin recorded", await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(a=>a.dataset.cid)") == [C1["id"]])
     await go("#profile", 2000); k = await J("[...document.querySelectorAll('#view h2, #view .kick')].map(e=>e.innerText.trim().toUpperCase())")
     check(name, "G the Profile has no streaks card; the clock sits right under Location and prayer", not await J("!!document.querySelector('#my-streaks')") and "MY STREAKS AND PRAYER BEADS" not in k and k.index("CLOCK") == k.index("LOCATION AND PRAYER") + 1, k)
-    check(name, "G Share Entrusted is the last card, after A Word of Care", k.index("SHARE ENTRUSTED") > k.index("A WORD OF CARE") and k.index("SHARE ENTRUSTED") == len(k) - 1, k[-4:])
+    check(name, "G Share Entrusted comes after A Word of Care, and Your data is the last card (Dec 28, night)", k.index("SHARE ENTRUSTED") > k.index("A WORD OF CARE") and k.index("SHARE ENTRUSTED") == len(k) - 2 and k[-1] == "YOUR DATA", k[-4:])
     await shot("profile")
     for h in ("streaks", "coach", "reminders"):
         await go("#" + h, 2000); t = await J("document.querySelector('#view').innerText"); check(name, f"G #{h} ends with feedback and a share button", "Was this helpful?" in t and await J("!!document.querySelector('#view [data-act=share]')"), t[-120:])

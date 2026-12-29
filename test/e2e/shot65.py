@@ -43,6 +43,7 @@ async def run(b, name, vp):
     base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "qfHide": 1, "qidAsk": {"no": 1}, "center": place(C1)}
     for u in (user, cadm, admin, other): api(u, "PUT", "/api/docs/profile/me", {"data": base})
     sql(CLEAN); mock("/_evpage", {"v": 1})
+    for u in (user, cadm, admin, other): api(u, "POST", "/api/social/open", {"name": "Ramsey", "told": True})   # Dec 28 (night): a page is opened for every member; these were told, so no notice comes
     async def page_for(u):
         c = await b.new_context(viewport=vp, device_scale_factor=2 if phone else 1, has_touch=phone, timezone_id="America/Detroit"); p = await c.new_page()
         async def outside(r):  # a picture from another site is answered here; nothing else leaves the machine

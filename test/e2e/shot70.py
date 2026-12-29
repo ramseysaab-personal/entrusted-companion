@@ -43,7 +43,7 @@ async def run(b, name, vp):
     await reload("my-page", 5000)
     check(name, "A the Profile's tabs: My Page first, Me last, no Coach", (await J("[...document.querySelector('nav.seg').querySelectorAll('a')].map(a=>a.innerText.trim())")) == ["My Page", "Streaks", "Reminders", "Me"])
     check(name, "A the header's picture opens My Page, and is lit there", await J("document.querySelector('header.top a.av').getAttribute('href')") == "#my-page" and await J("document.querySelector('header.top a.av').getAttribute('aria-current')") == "page")
-    check(name, "A with no page yet: how the community will see you, private until chosen", "how the community will see you" in await J(Q("#soc-card")) and await J(has("#soc-start[href='#my-page-edit']")))
+    check(name, "A My Page opens as the page itself, opened by the app (Dec 28, night): no card asking for a handle", await J(has("#u-head")) and await J(has("#u-settings[href='#my-page-edit']")) and not await J(has("#soc-start")), await J(Q("#soc-card")))
     await go("profile", 1500)
     check(name, "A Me holds the profile, and says the picture is the page's too", await J(has("#me-pic")) and "the picture on My Page" in await J(Q("#me-picnote")) and not await J(has("#soc-card")) and await J("document.querySelector('nav.seg a[aria-current=page]').innerText.trim()") == "Me")
     await go("streaks", 2500)
@@ -164,6 +164,7 @@ async def run(b, name, vp):
     check(name, "G Search → Members finds a page by name", await J(has(f"#s-members a[href='#u-{hA}']")))
     await P["pg"].fill("#s-q", "@" + hB); await P["pg"].press("#s-q", "Enter"); await P["pg"].wait_for_timeout(3500); check(name, "G by handle", await J(has(f"#s-members a[href='#u-{hB}']")))
     await P["pg"].fill("#s-q", Bm.upper()); await P["pg"].press("#s-q", "Enter"); await P["pg"].wait_for_timeout(3500); check(name, "G by a whole email, whatever its case", await J(has(f"#s-members a[href='#u-{hB}']")) and await J("document.querySelectorAll('#s-members .socprow').length") == 1)
+    api(Cm, "POST", "/api/social/open", {"name": "C"}); api(Cm, "PUT", "/api/social/me", {**api(Cm, "GET", "/api/social/me")["member"], "vis": "private"})   # Dec 28 (night): a page is open until its owner closes it
     check(name, "G part of an email finds nobody, and a private page is never found", api(A, "GET", "/api/social/find?q=" + Bm.split("@")[0] + "@example")["list"] == [] and api(A, "GET", "/api/social/find?q=" + Cm)["list"] == [])
     await wide("Search for members")
 

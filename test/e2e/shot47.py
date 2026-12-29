@@ -194,7 +194,7 @@ async def run(b, name, vp):
     if await J("document.querySelector('#cf-btn').innerText.trim()") == "Follow":
         await pg.click("#cf-btn"); await pg.wait_for_timeout(700); await pg.click("#cf-save"); await pg.wait_for_timeout(900); check(name, "Dec 25 late: following works without a server", await J("document.querySelector('#cf-btn').innerText.trim()") == "Following")
     await go("#folders", 1200); o = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim())"); check(name, "Dec 25 late: Folders has three tabs", o == ["My Life", "Bookmarks", "My Folders"], o); await pg.screenshot(path=f"shots/p_folders3_{name}.png")
-    await go("#profile", 1500); k = await J("[...document.querySelectorAll('#view h2, #view .kick')].map(e=>e.innerText.trim().toUpperCase())"); check(name, "Dec 25 late: the Profile: no streaks card, the clock under the location, Share Entrusted last", "MY STREAKS AND PRAYER BEADS" not in k and k.index("CLOCK") == k.index("LOCATION AND PRAYER") + 1 and k[-1] == "SHARE ENTRUSTED", k)
+    await go("#profile", 1500); k = await J("[...document.querySelectorAll('#view h2, #view .kick')].map(e=>e.innerText.trim().toUpperCase())"); check(name, "Dec 25 late: the Profile: no streaks card, the clock under the location, Share Entrusted last", "MY STREAKS AND PRAYER BEADS" not in k and k.index("CLOCK") == k.index("LOCATION AND PRAYER") + 1 and k[-2:] == ["SHARE ENTRUSTED", "YOUR DATA"], k)   # Dec 28 (night): Your data is last, Share just above it
     for h in ("streaks", "coach", "reminders"):
         await go("#" + h, 1500); check(name, f"Dec 25 late: #{h} ends with feedback and a share button", "Was this helpful?" in await J(V) and await J("!!document.querySelector('#view [data-act=share]')"))
     # ---- Dec 26, in the preview: the header, Notifications, Centers, Charity in sections, ways to serve, initials, the member's picture
@@ -296,6 +296,14 @@ async def run(b, name, vp):
     await go("#events-my", 1800); check(name, "Dec 28: and My Events lists it under Serving", await J("[...document.querySelectorAll('#evm-serving .svc')].map(a=>a.dataset.svc)") == [sv["id"]]); await wide("My Events with what I serve")
     await pg.click("#evm-serving [data-act=svc-go][data-s=yes]"); await pg.wait_for_timeout(900); check(name, "Dec 28: a second tap clears it", not await J("!!document.querySelector('#evm-serving')"))
     await go("#charity", 1800); check(name, "Dec 28: Charity still runs its five sections", await J("document.querySelectorAll('#view > section').length") == 5); await wide("Charity")
+    # ---- Dec 28 (night) in the preview, with no server: the boxes, the thumbs-up, the two tabs, Me's last card, and the pages that need a server say so
+    await go("#lectures", 2500); st1 = await J("(c=>{const s=getComputedStyle(c);return [s.backgroundColor,parseFloat(s.borderTopLeftRadius),s.borderTopWidth]})(document.querySelector('#l-list.tgrid > .tcard'))")
+    check(name, "Dec 28 night: each talk's card is its own white box with round corners", st1[0] == "rgb(255, 255, 255)" and st1[1] >= 14 and st1[2] == "1px", st1)
+    check(name, "Dec 28 night: its icons are inside the box, and the like is a thumbs-up", await J("(c=>{const a=c.querySelector('.fdacts'),r=c.getBoundingClientRect(),q=a.getBoundingClientRect();return q.top>=r.top&&q.bottom<=r.bottom+1})(document.querySelector('#l-list.tgrid > .tcard'))") and (await J("(p=>p?p.getAttribute('d'):'')(document.querySelector('#l-list .tcard .fdacts [data-act=like] svg path'))")).startswith("M7.5 10.5")); await wide("Talks in boxes")
+    await go("#notifications", 1500); check(name, "Dec 28 night: Notifications keeps its two tabs without a server", await J("[...document.querySelectorAll('#ntf-seg a')].map(a=>a.id)") == ["seg-notifications", "seg-messages"] and not await J("!!document.querySelector('#alertbar.on')"))
+    await go("#profile", 1500); check(name, "Dec 28 night: Me ends with Your data (its Privacy settings button needs the server, so the preview has none)", await J("(e=>!!e&&!e.nextElementSibling||(!!e&&!e.nextElementSibling.matches('section')))(document.querySelector('#me-data'))") and not await J("!!document.querySelector('#me-privacy')") and not await J("!!document.querySelector('#adm-members-link')"))
+    for h in ("#my-page", "#my-page-edit", "#admin-members"):
+        await go(h, 1200); check(name, f"Dec 28 night: {h} says it lives in the published app, and nothing breaks", "published app" in await J("document.querySelector('main').innerText"), (await J("document.querySelector('main').innerText"))[:160])
     check(name, "no page errors", not errs, str(errs)); await ctx.close()
 async def main():
     os.makedirs("shots", exist_ok=True)

@@ -309,6 +309,10 @@ async function tfFeedLoad(l, fresh) {
      the publisher again unless it was asked in the last two minutes; nothing = whatever was kept (the Companion's reading) */
   /* "page" = another ten, or another order: asked of the server, which answers from what it kept (Dec 23 2026, evening: ten at a time) */
   const k = tfFeedKey(f), st = TF.feeds[k] || (TF.feeds[k] = { eps: {}, off: 0, ord: tfFord(l) }); if (st.busy) return st.busy; if (fresh !== "page" && st.d && Date.now() - st.got < (fresh === "open" ? 2 * 60e3 : fresh ? 0 : 20 * 60e3)) return;
+  /* Dec 28 2026 (night): a feed that just failed is not asked again for a minute unless Refresh is pressed. Before, a talk whose feed could not
+     be read asked again on every draw, without end: the page never settled, its player could not start, and the member's hour of addresses
+     was used up ("you cannot hear it… That is a lot of new addresses in an hour"). */
+  if (fresh !== true && st.err && st.failAt && Date.now() - st.failAt < 60e3) return;
   const want = tfEpId(l), askEp = want && !st.eps[want] ? want : "";
   const show = () => { if (route() === "lecture-" + l.id) render(); };
   st.busy = (async () => {
@@ -320,7 +324,7 @@ async function tfFeedLoad(l, fresh) {
       const x = l.mine ? lecMine().find(y => y.id === l.id) : null;
       if (x) { const p = {}; if (d.pv && x.pv !== d.pv) p.pv = d.pv; if (!d.pv && d.img && x.img !== d.img) p.img = d.img; if ((+d.total || 0) !== (+x.fn || 0)) p.fn = +d.total || 0; if (!!d.more !== !!x.fmore) p.fmore = !!d.more; if (x.tauto && d.title) { p.title = String(d.title).slice(0, 140); p.tauto = false; } if (!x.by && d.by) p.by = String(d.by).slice(0, 80);
         if (Object.keys(p).length) await Store.saveProfile({ mylecs: lecMine().map(y => y.id === l.id ? { ...y, ...p } : y) }); }
-    } catch (e) { st.err = (e && e.message) || "Its publisher couldn’t be reached just now."; }
+    } catch (e) { st.err = (e && e.message) || "Its publisher couldn’t be reached just now."; st.failAt = Date.now(); }
     st.busy = null; show();
   })();
   if (fresh === true || fresh === "page" || !st.d) show(); return st.busy;
@@ -369,7 +373,8 @@ function tfEpisodes(l) {
   if (!tfFeedListed(f)) return "";
   if (!live) return `<section class="card fcol" id="l-eps" style="gap:6px"><p class="kick">${word}</p><p class="muted">The list is read from ${yt ? "YouTube" : "the podcast’s own feed"} in the live app, where you are signed in.${yt ? " Here, the player above plays the whole playlist." : ""}</p></section>`;
   const head = n => `<div class="row" style="align-items:center"><p class="kick sp">${word}${n}</p><button class="mini" id="l-frefresh" data-act="tf-frefresh" data-id="${esc(l.id)}"${st.busy ? " disabled" : ""} style="display:inline-flex;align-items:center;gap:5px">${svg("refresh", 14, 2)} ${st.busy ? "Reading…" : "Refresh"}</button></div>`;
-  if (!d) return `<section class="card fcol" id="l-eps" style="gap:8px">${head("")}${st.err ? `<p class="muted">${esc(st.err)}</p>` : `<p class="muted dots">Reading its feed</p>`}</section>`;
+  if (!d) return `<section class="card fcol" id="l-eps" style="gap:8px">${head("")}${st.err ? `<p class="muted" id="l-eperr">${esc(st.err)}${yt ? " The player above still plays the whole playlist." : ""}</p>` : `<p class="muted dots">Reading its feed</p>`}</section>`;
+  if (d.nolist) return `<section class="card fcol" id="l-eps" style="gap:8px">${head("")}<p class="muted" id="l-epnolist">YouTube is not giving this playlist’s list of videos just now, so they can’t be listed one by one here. The player above plays the whole playlist, in its owner’s order. Refresh tries the list again.</p></section>`;
   const cur = tfCurEp(l, d.eps), chosen = tfEpId(l), shown = d.eps, size = d.size || 10, off = d.offset || 0, total = d.total || shown.length, orders = d.orders || [""], nf = n => Number(n).toLocaleString();
   const row = e => { const meta = [tfWhen(e.at), e.secs ? lecDur(e.secs) : "", d.order === "pop" && e.views ? tfViews(e.views) : ""].filter(Boolean).join(" · "), isOn = chosen && cur && cur.id === e.id, inner = `${yt ? `<span class="tth epth"><img class="tthi" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="https://i.ytimg.com/vi/${esc(e.vid)}/mqdefault.jpg"></span>` : `<span class="chplay" aria-hidden="true">${svg(e.audio ? "play" : "link", 14, 2)}</span>`}<span class="sp" style="min-width:0"><span class="cht">${esc(e.title)}</span>${meta || isOn ? `<span class="chm">${isOn ? "Open now" + (meta ? " · " : "") : ""}${esc(meta)}</span>` : ""}</span>`;
     return e.vid || e.audio ? `<button class="chrow eprow${isOn ? " on" : ""}" data-act="tf-fplay" data-id="${esc(l.id)}" data-ep="${esc(e.id)}" aria-label="Play ${esc(e.title)}"${isOn ? ' aria-current="true"' : ""}>${inner}</button>` : `<a class="chrow eprow" href="${esc(e.link)}" target="_blank" rel="noopener" style="text-decoration:none" aria-label="Open ${esc(e.title)} on its own page">${inner}</a>`; };
@@ -400,7 +405,16 @@ function podClose() { const a = $("#pod-a"); if (a) { try { a.pause(); } catch (
 function tfWire(r) { const sh = $("#tf-sheet"); if (sh && TF.at && TF.at !== r) sh.remove(); /* a sheet does not follow the member to another screen */
   if (/^(lectures|lecture-|playlists$|day-|virtue-)/.test(r)) tfThumbsLoad();
   if (/^lecture-(?!add$|edit-|from-)/.test(r) && LEC) { const l = lecById(r.slice(8)); if (l && l.feed) tfFeedLoad(l, "open"); } /* a playlist's or a podcast's episodes are read again each time its talk is opened */
-  if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) TF.pl = ""; if (!r.startsWith("lectures-list-")) { TF.ren = ""; TF.sure = ""; } }
+  if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) TF.pl = ""; if (!r.startsWith("lectures-list-")) { TF.ren = ""; TF.sure = ""; }
+  if (/^(lectures|my-page$|u-|folders)/.test(r)) tfPicFill(); }
+/* Dec 28 2026 (night): "The Playlist Thumbnails don't exist. Is it possible to fix that?" A playlist a member added whose picture was never
+   learned (its feed could not be read on the day it was added) is asked for once in a visit, two at a time, when a list that shows it opens.
+   The answer keeps its picture and its name on the member's own talk, as opening the talk does. */
+function tfPicFill() {
+  if (typeof LEC === "undefined" || !LEC || !window.APP_PLATFORM || !APP_PLATFORM.api || typeof lecMine !== "function") return; TF.picTried = TF.picTried || {};
+  const need = lecMine().filter(x => x.feed && x.feed.type === "ytpl" && !x.pv && !x.img && !TF.picTried[x.id]).slice(0, 2); if (!need.length) return;
+  for (const x of need) { TF.picTried[x.id] = 1; const l = lecById(x.id); if (!l) continue; Promise.resolve(tfFeedLoad(l)).then(() => { const now = lecMine().find(y => y.id === x.id); if (now && now.pv && /^(lectures|my-page$|u-|folders)/.test(route())) render(); }).catch(() => {}); }
+}
 
 /* a picture YouTube does not have (or a device that is offline) leaves the drawn tile underneath */
 document.addEventListener("error", ev => { const t = ev.target; if (t && t.classList && t.classList.contains("tthi")) t.remove(); }, true);

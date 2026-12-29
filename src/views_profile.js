@@ -200,9 +200,9 @@ async function ppDraft() {
 }
 
 /* ---------- Welcome (first sign-in, and once for existing members) ---------- */
-/* the letter, then seven steps: name, what brings you, faith, location, the default view, the primary center and others to follow,
-   speakers and channels to follow. (Dec 26 2026, evening: the last three; the center was the fifth and last step before.) */
-const WSTEPS = 8;
+/* the letter, then eight steps: name, what brings you, faith, location, the default view, the primary center and others to follow,
+   speakers and channels to follow, your page. (Dec 26 2026, evening: the fifth to the seventh; Dec 28 2026, night: the eighth.) */
+const WSTEPS = 9;
 function welcomeNeeded() { const p = persona(); return !(p.done || p.skipped); }
 function onboard() {
   if (!welcomeNeeded() || $("#onb")) return;
@@ -211,7 +211,7 @@ function onboard() {
 }
 function renderWelcome() {
   const d = $("#onb"); if (!d) return; const st = S.ws || 0; const p = S.pd;
-  const dots = st ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 1}">${[1, 2, 3, 4, 5, 6, 7].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
+  const dots = st ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 1}">${[1, 2, 3, 4, 5, 6, 7, 8].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
   const nav = (next = "Continue", skip) => `<div class="row" style="margin-top:4px">${st ? `<button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button>` : ""}<button class="btn sp" data-act="w-next">${next}</button></div>${skip ? `<button class="btn ghost" data-act="w-next">${skip}</button>` : ""}`;
   let h = "";
   if (st === 0) h = welcomeLetter();
@@ -231,7 +231,17 @@ function renderWelcome() {
     <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-next">${c && c.name ? "Continue" : "Continue and choose later"}</button></div>`; }
   /* Step 7: speakers and channels to follow */
   if (st === 7) h = `${dots}<h2 class="serif wt">Speakers and channels to follow</h2><p class="muted">Follow the teachers and channels you already listen to. Their talks come first for you, and you are told here when something new of theirs is added. You can skip this and follow anyone later from a talk.</p>${typeof dvPeople === "function" ? dvPeople() : ""}
-    <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-done">Finish</button></div>`;
+    <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-next">Continue</button></div>`;
+  /* Step 8 (Ramsey, Dec 28 2026, night): "During onboarding, just let the user know they can be visible and their posts can be shared with
+     everything turned on. And they can turn them off with a link." Said once, plainly, before the page exists; the link finishes the welcome
+     and opens the settings. In the preview there is no page, so the step only says what the published app does. */
+  if (st === 8) { const live = !!(window.APP_PLATFORM && APP_PLATFORM.api), nm = esc((p && p.name) || S.name || "you");
+    h = `${dots}<h2 class="serif wt">Your page on Entrusted</h2><p class="muted">Entrusted is also a community. ${live ? "When you finish, a page is opened for you so other members can find you." : "In the published app a page is opened for you so other members can find you."} It begins with everything switched on:</p>
+    <div class="soft fcol" id="w-page" style="gap:8px">${[["search", "Members can find you by name and open your page", "your name" + (typeof mePic === "function" && mePic() ? " and your picture" : "") + ", a handle chosen for you, and your primary center"], ["chat", "Any member can write to you", "you can mute or block anyone"], ["tup", "What you like and repost is listed on your page", "and who you follow: centers, speakers, channels and members"], ["repost", "What you choose to share can be shared on by others", "a talk you add, a note, a reflection you share"]].map(([ic, t, sub]) => `<div class="row" style="gap:10px;align-items:flex-start"><span style="color:var(--ol600);flex:none;margin-top:2px">${svg(ic, 18)}</span><span class="sp"><b style="color:var(--ink)">${t}</b><br><span class="muted small">${sub}</span></span></div>`).join("")}</div>
+    <p class="small" id="w-page-never" style="margin:0"><b style="color:var(--ink)">Never on your page:</b> your journal, your conversations with the Companion, what you read or listen to, and your email. A reflection is shared only if you share that one yourself.</p>
+    <p class="muted small" style="margin:0">You can switch any of this off, or make your page private, at any time: My Page → Privacy and page settings.</p>
+    <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-done">Finish</button></div>
+    ${live ? `<button class="btn ghost" id="w-page-off" data-act="w-done" data-go="my-page-edit">Change what my page shows now</button>` : ""}`; }
   d.classList.toggle("s0", !st); d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Welcome to Entrusted Companion">${h}</div>`;
   const box = d.firstElementChild; box.scrollTop = S.wsAt === st ? S.wsTop || 0 : 0; S.wsAt = st; /* a tap inside a step (Follow, a chip) keeps the place */
   box.addEventListener("scroll", () => { S.wsTop = box.scrollTop; }, { passive: true });
@@ -319,7 +329,9 @@ document.addEventListener("click", async ev => {
     case "w-back": S.ws = Math.max(0, (S.ws || 0) - 1); renderWelcome(); break;
     case "w-center-clear": await Store.putProfile({ center: null }); if (typeof COMM !== "undefined") { COMM.q = ""; COMM.res = null; } renderWelcome(); break;
     case "w-skip": if (!ackOK()) return; await savePersona({ skipped: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; render(); break;
-    case "w-done": await savePersona({ done: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; S.welcomed = true; if (SHAREABLE.test(location.hash.slice(1))) { clearSharedReturn(); render(); } else if (location.hash !== "#chat" && location.hash) location.hash = "#chat"; else render(); window.scrollTo(0, 0); break;
+    case "w-done": { const go = b.dataset.go || ""; await savePersona({ done: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; S.welcomed = true;
+      if (typeof socEnsure === "function") socEnsure(true); /* the welcome's last step has just said what the page shows */
+      if (go) { if (typeof SCL !== "undefined") SCL.ed = null; location.hash = "#" + go; } else if (SHAREABLE.test(location.hash.slice(1))) { clearSharedReturn(); render(); } else if (location.hash !== "#chat" && location.hash) location.hash = "#chat"; else render(); window.scrollTo(0, 0); break; }
     case "nudge-off": await savePersona({ ...persona(), nudgeOff: Date.now() }); render(); break;
     case "a2hs-off": S.a2hsOff = true; try { localStorage.setItem(A2HS_KEY, "1"); } catch (e) {} render(); break;
     case "a2hs-install": if (a2hsPrompt) { const pr = a2hsPrompt; a2hsPrompt = null; try { pr.prompt(); const c = await pr.userChoice; if (c && c.outcome === "accepted") { S.a2hsOff = true; try { localStorage.setItem(A2HS_KEY, "1"); } catch (e) {} } } catch (e) {} render(); } break;

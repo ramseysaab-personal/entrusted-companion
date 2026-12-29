@@ -13,14 +13,14 @@
 var FOL = null, FOL_BUSY = null, FOLS = { mine: null, news: [], unread: 0, credits: {}, at: 0, open: "" };
 function folLoad() {
   if (FOL) return Promise.resolve(FOL); if (FOL_BUSY) return FOL_BUSY;
-  return (FOL_BUSY = fetch("data/follow.json").then(r => r.json()).then(d => { FOL = d; FOL_BUSY = null; if (S.loaded && /^(who-|following$|lectures|lecture-|search|remember$|prayers-)/.test(route())) render(); return d; }).catch(() => { FOL_BUSY = null; FOL = { who: [], chan: [], credits: {} }; return FOL; }));
+  return (FOL_BUSY = fetch("data/follow.json").then(r => r.json()).then(d => { FOL = d; FOL_BUSY = null; if (S.loaded && /^(who-|following$|lectures|lecture-|search|remember$|prayers-|practices$)/.test(route())) render(); return d; }).catch(() => { FOL_BUSY = null; FOL = { who: [], chan: [], credits: {} }; return FOL; }));
 }
 function folMineLoad(force) {
   const P = window.APP_PLATFORM; if (!P || !P.api) return Promise.resolve(); if (!force && Date.now() - FOLS.at < 60e3) return Promise.resolve(); FOLS.at = Date.now();
   return P.api("GET", "/api/follows").then(d => { if (!d) return; const was = JSON.stringify([FOLS.mine, FOLS.unread, FOLS.credits]); FOLS.mine = d.follows || []; FOLS.news = d.news || []; FOLS.unread = d.unread || 0; FOLS.credits = d.credits || {};
     /* names that came with members' published talks: each has a page from then on */
     if (JSON.stringify(d.names || []) !== JSON.stringify(FOLS.names || [])) { FOLS.names = d.names || []; if (FOL) FOL._all = null; }
-    if (was !== JSON.stringify([FOLS.mine, FOLS.unread, FOLS.credits]) && /^(who-|following$|lectures|lecture-|remember$|prayers-)/.test(route())) render(); }).catch(() => {});
+    if (was !== JSON.stringify([FOLS.mine, FOLS.unread, FOLS.credits]) && /^(who-|following$|lectures|lecture-|remember$|prayers-|practices$)/.test(route())) render(); }).catch(() => {});
 }
 /* case, accents, punctuation and the Arabic letter variants set aside, for matching only (the same as follows/core.js) */
 var folNorm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, "").toLowerCase().replace(/[ʿʾ’'`´]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ـ/g, "").replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();

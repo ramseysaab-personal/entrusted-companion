@@ -4,7 +4,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import { mountDm } from "./dm.js";
-import { line, cleanHandle, handleProblem, cleanMember, cleanShow, wholeEmail, cleanStreaks, pageKind, canActAs, cleanPost, postProblem, canSee, canOpen, cleanReply, cleanRef, AUD, REPLIES, KINDS } from "./core.js";
+import { line, cleanHandle, handleProblem, cleanMember, cleanShow, defaultMember, autoHandles, adminPatch, wholeEmail, cleanStreaks, pageKind, canActAs, cleanPost, postProblem, canSee, canOpen, cleanReply, cleanRef, AUD, REPLIES, KINDS } from "./core.js";
 
 export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerKey }) {
   await q(`CREATE TABLE IF NOT EXISTS app_members (user_id text PRIMARY KEY REFERENCES app_users(id) ON DELETE CASCADE, handle text NOT NULL UNIQUE, data jsonb NOT NULL DEFAULT '{}'::jsonb, streaks jsonb, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`);
@@ -82,7 +82,19 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
     const u = who(req), m = await member(u.id), pages = await minePages(u.id);
     const f = (await q(`SELECT count(*) FILTER (WHERE state = 'active')::int AS n, count(*) FILTER (WHERE state = 'pending')::int AS p FROM app_member_follows WHERE target = $1`, [u.id])).rows[0];
     const g = (await q(`SELECT count(*)::int AS n FROM app_member_follows WHERE follower = $1 AND state = 'active'`, [u.id])).rows[0];
-    res.json({ member: m ? { handle: m.handle, name: m.name, bio: m.bio, pic: m.pic, links: m.links || {}, vis: m.vis, ask: !!m.ask, streaks: m.streaks || "", find: m.find !== false, replies: m.replies || "private", show: cleanShow(m.show), contact: { email: !!(m.contact && m.contact.email), link: (m.contact && m.contact.link) || "", phone: (m.contact && m.contact.phone) || "" }, msg: m.msg || "all" } : null, pages, isAdmin: u.admin, email: req.user.email || "", followers: f.n, requests: f.p, following: g.n });
+    res.json({ member: m ? { handle: m.handle, name: m.name, bio: m.bio, pic: m.pic, links: m.links || {}, vis: m.vis, ask: !!m.ask, streaks: m.streaks || "", find: m.find !== false, replies: m.replies || "private", show: cleanShow(m.show), contact: { email: !!(m.contact && m.contact.email), link: (m.contact && m.contact.link) || "", phone: (m.contact && m.contact.phone) || "" }, msg: m.msg || "all", ...(m.auto ? { auto: true } : {}) } : null, pages, isAdmin: u.admin, email: req.user.email || "", followers: f.n, requests: f.p, following: g.n });
+  }));
+  /* Dec 28 2026 (night): a page is made for a member who has none ("Make the permissions where everything is visible and findable to start").
+     The app asks once the welcome is over. A row that exists is left exactly as it is. `told` says the welcome has just told this member what
+     is on; anyone else is told by a notice, with the link that turns it off. */
+  const openPage = async (user, name, full) => { const had = await member(user.id); if (had) return { member: had, made: false };
+    const d = defaultMember(name || user.name || "", full);
+    for (const h of autoHandles(name || user.name || "")) { const r = await q(`INSERT INTO app_members (user_id, handle, data) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING user_id`, [user.id, h, JSON.stringify(d)]); if (r.rows[0]) return { member: await member(user.id), made: true }; if (await member(user.id)) return { member: await member(user.id), made: false }; }
+    return { member: null, made: false }; };
+  app.post("/api/social/open", requireUser, wrap(async (req, res) => {
+    const b = req.body || {}, told = b.told === true, x = await openPage(req.user, line(b.name, 60), told); if (!x.member) return res.status(503).json({ error: "no_handle", message: "Your page could not be opened just now." });
+    if (x.made && !told) await notify([req.user.id], { type: "app", title: `Your page is open to members of Entrusted: @${x.member.handle}`, body: "Members can find you by name, follow you and write to you, and see what you add and repost. What you liked and who you follow stay hidden until you switch them on. Change any of it under Privacy and page settings.", link: "#my-page-edit" });
+    const m = x.member; res.json({ ok: true, made: x.made, member: { handle: m.handle, name: m.name, bio: m.bio, pic: m.pic, links: m.links || {}, vis: m.vis, ask: !!m.ask, streaks: m.streaks || "", find: m.find !== false, replies: m.replies || "private", show: cleanShow(m.show), contact: { email: !!(m.contact && m.contact.email), link: (m.contact && m.contact.link) || "", phone: (m.contact && m.contact.phone) || "" }, msg: m.msg || "all", ...(m.auto ? { auto: true } : {}) } });
   }));
   app.get("/api/social/handle", requireUser, wrap(async (req, res) => {
     const h = cleanHandle(req.query.h), prob = handleProblem(h); if (prob) return res.json({ ok: false, message: prob });
@@ -92,6 +104,7 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
     const u = who(req), b = req.body || {}, h = cleanHandle(b.handle), prob = handleProblem(h); if (prob) return res.status(400).json({ error: "bad_handle", message: prob });
     const t = (await q(`SELECT user_id FROM app_members WHERE handle = $1`, [h])).rows[0]; if (t && t.user_id !== u.id) return res.status(409).json({ error: "taken", message: "Someone already has that handle." });
     const d = cleanMember(b); if (!d.name) d.name = line(req.user.name, 60);
+    const before = await member(u.id); if (before && before.auto && before.handle === h) d.auto = true;   /* still the handle the app gave: the page keeps saying so until they choose their own */
     /* a picture is shown on the page only if it is one this member put there */
     if (d.pic && !(await q(`SELECT 1 FROM app_pub_images WHERE id = $1 AND owner_id = $2`, [d.pic, u.id]).catch(() => ({ rows: [] }))).rows[0]) d.pic = "";
     const was = await member(u.id);
@@ -137,7 +150,9 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
       extra.liked = a.rows.map(x => ({ ref: x.ref, label: x.label, at: x.updated_at })).concat(lp).sort((x, y) => new Date(y.at) - new Date(x.at)); }
     if (see("following")) { const [mm, cc, ww] = await Promise.all([q(`SELECT m.handle, m.data FROM app_member_follows f JOIN app_members m ON m.user_id = f.target WHERE f.follower = $1 AND f.state = 'active' AND m.data->>'vis' <> 'private' ORDER BY f.created_at DESC LIMIT 300`, [m.id]),
         q(`SELECT center_key, center_name, is_primary FROM app_center_follows WHERE user_id = $1 ORDER BY is_primary DESC, center_name LIMIT 300`, [m.id]).catch(() => ({ rows: [] })), q(`SELECT target_id FROM app_follows WHERE user_id = $1 AND state <> 'unfollowed' LIMIT 500`, [m.id]).catch(() => ({ rows: [] }))]);
-      extra.following = { people: mm.rows.map(x => ({ handle: x.handle, name: x.data.name || "@" + x.handle, pic: x.data.pic || "", bio: line(x.data.bio, 120) })), centers: cc.rows.filter(x => /^kb:/.test(x.center_key) && (sh.center || r.self || !x.is_primary)).map(x => ({ id: x.center_key.slice(3), name: x.center_name || "", primary: !!x.is_primary })), who: ww.rows.map(x => x.target_id) }; }
+      /* whether the one looking follows each of them, so the button beside a name is Follow or Following for them (Dec 28 2026, night) */
+      const mineF = new Map((await q(`SELECT m.handle, f.state FROM app_member_follows f JOIN app_members m ON m.user_id = f.target WHERE f.follower = $1`, [u.id])).rows.map(x => [x.handle, x.state]));
+      extra.following = { people: mm.rows.map(x => ({ handle: x.handle, name: x.data.name || "@" + x.handle, pic: x.data.pic || "", bio: line(x.data.bio, 120), ask: !!x.data.ask, ...(mineF.get(x.handle) === "active" ? { follows: true } : mineF.get(x.handle) === "pending" ? { state: "pending" } : {}) })), centers: cc.rows.filter(x => /^kb:/.test(x.center_key) && (sh.center || r.self || !x.is_primary)).map(x => ({ id: x.center_key.slice(3), name: x.center_name || "", primary: !!x.is_primary })), who: ww.rows.map(x => x.target_id) }; }
     res.json({ member: { handle: m.handle, name: m.name || "@" + m.handle, bio: m.bio || "", pic: m.pic || "", links: m.links || {}, vis: m.vis, ask: !!m.ask, show: sh, ...(showSt && m.st ? { st: m.st } : {}) }, rel: { self: !!r.self, follows: !!r.follows && !r.self, asked: !!r.asked, state: mine, msg: r.self ? false : m.msg !== "off" }, posts, ...extra });
   }));
   app.post("/api/social/follow", requireUser, wrap(async (req, res) => {
@@ -303,6 +318,45 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
           entries.push({ ref: l.ref, page: refs.get(l.ref), title: l.label || "", rating: l.rating, at: l.updated_at, by: await by(l.user_id, l.anon), note: ns.map(n => n.note).join(" · "), category: (ns[0] && ns[0].category) || "" }); } } }
     const f = (await q(`SELECT count(*) FILTER (WHERE state = 'active')::int AS n, count(*) FILTER (WHERE state = 'active' AND created_at > now() - interval '30 days')::int AS n30 FROM app_member_follows WHERE target = $1`, [u.id])).rows[0];
     res.json({ followers: f.n, followers30: f.n30, pages, posts, entries });
+  }));
+  /* ---- Dec 28 2026 (night): every member, for the Entrusted admins ("As a Master Admin of Entrusted, I need to be able to find every Member
+     user and change their permissions and settings for support purposes. I am trying to test with Nadia and I cannot find her").
+     Found by name, handle or any part of an email, whether or not they have a page and whatever it shows. An admin may change who can open a
+     page, whether it is found, who may write and what it shows, and may open a page for a member who has none. Never their journal, their
+     conversations, their messages or their posts. Every change is written down (app_admin_log) and the member is told what changed. ---- */
+  await q(`CREATE TABLE IF NOT EXISTS app_admin_log (id bigserial PRIMARY KEY, admin_id text NOT NULL, target_id text NOT NULL, what text NOT NULL, detail jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamptz NOT NULL DEFAULT now())`);
+  const adminRow = (r, extra) => ({ id: r.id, name: r.name || "", email: r.email || "", joined: r.created_at, seen: r.last_seen, isAdmin: isAdmin(r), disabled: !!r.disabled,
+    page: r.handle ? { handle: r.handle, name: (r.data || {}).name || "", vis: (r.data || {}).vis || "private", find: (r.data || {}).find !== false, ask: !!(r.data || {}).ask, msg: (r.data || {}).msg || "all", show: cleanShow((r.data || {}).show), auto: !!(r.data || {}).auto, pic: (r.data || {}).pic || "" } : null, ...(extra || {}) });
+  admin.get("/members", wrap(async (req, res) => {
+    const s = String(req.query.q || "").trim().replace(/^@/, "").toLowerCase().slice(0, 80), like = "%" + s.replace(/[%_\\]/g, "\\$&") + "%", off = Math.max(0, Math.min(100000, Math.floor(+req.query.offset || 0)));
+    const where = s ? `WHERE lower(coalesce(u.name, '')) LIKE $1 OR lower(coalesce(u.email, '')) LIKE $1 OR m.handle LIKE $1 OR lower(coalesce(m.data->>'name', '')) LIKE $1` : `WHERE $1 <> ''`;
+    const { rows } = await q(`SELECT u.id, u.name, u.email, u.role, u.disabled, u.created_at, u.last_seen, m.handle, m.data,
+        (SELECT count(*)::int FROM app_member_follows f WHERE f.target = u.id AND f.state = 'active') AS followers
+      FROM app_users u LEFT JOIN app_members m ON m.user_id = u.id ${where} ORDER BY u.last_seen DESC NULLS LAST, u.created_at DESC LIMIT 31 OFFSET ${off}`, [s ? like : "all"]);
+    const total = (await q(`SELECT count(*)::int AS n, count(m.user_id)::int AS pages, count(*) FILTER (WHERE m.data->>'vis' = 'public')::int AS open FROM app_users u LEFT JOIN app_members m ON m.user_id = u.id`)).rows[0];
+    res.json({ list: rows.slice(0, 30).map(r => adminRow(r, { followers: r.followers })), more: rows.length > 30, offset: off, total: total.n, pages: total.pages, open: total.open });
+  }));
+  admin.get("/members/:id", wrap(async (req, res) => {
+    const r = (await q(`SELECT u.id, u.name, u.email, u.role, u.disabled, u.created_at, u.last_seen, m.handle, m.data FROM app_users u LEFT JOIN app_members m ON m.user_id = u.id WHERE u.id = $1`, [String(req.params.id)])).rows[0]; if (!r) return res.status(404).json({ error: "not_found" });
+    const [cen, cl, log, posts] = await Promise.all([q(`SELECT center_key, center_name FROM app_center_admins WHERE user_id = $1 ORDER BY center_name`, [r.id]).catch(() => ({ rows: [] })), q(`SELECT key, label FROM app_profile_claims WHERE user_id = $1 AND state = 'approved'`, [r.id]).catch(() => ({ rows: [] })),
+      q(`SELECT l.what, l.detail, l.created_at, a.name AS by FROM app_admin_log l LEFT JOIN app_users a ON a.id = l.admin_id WHERE l.target_id = $1 ORDER BY l.created_at DESC LIMIT 20`, [r.id]), q(`SELECT count(*)::int AS n FROM app_posts WHERE user_id = $1`, [r.id])]);
+    res.json({ member: adminRow(r, { centers: cen.rows.map(x => x.center_name || x.center_key), manages: cl.rows.map(x => x.label || x.key), posts: posts.rows[0].n, log: log.rows.map(x => ({ what: x.what, changes: (x.detail || {}).changes || [], at: x.created_at, by: x.by || "An admin" })) }) });
+  }));
+  admin.post("/members/:id/page", wrap(async (req, res) => {
+    const id = String(req.params.id), b = req.body || {}, usr = (await q(`SELECT id, name, email FROM app_users WHERE id = $1`, [id])).rows[0]; if (!usr) return res.status(404).json({ error: "not_found" });
+    let m = await member(id), made = false; const changes = [];
+    if (!m) { const x = await openPage(usr, "", false); if (!x.member) return res.status(503).json({ error: "no_handle" }); m = x.member; made = x.made; if (made) changes.push(`a page was opened for them: @${m.handle}`); }
+    const { id: _i, handle: _h, st: _s, ...data } = m, p = adminPatch(data, b); changes.push(...p.changes); let handle = m.handle;
+    if (typeof b.handle === "string" && cleanHandle(b.handle) && cleanHandle(b.handle) !== m.handle) { const h = cleanHandle(b.handle), prob = handleProblem(h); if (prob) return res.status(400).json({ error: "bad_handle", message: prob });
+      if ((await q(`SELECT 1 FROM app_members WHERE handle = $1 AND user_id <> $2`, [h, id])).rows[0]) return res.status(409).json({ error: "taken", message: "Someone already has that handle." }); handle = h; delete p.data.auto; changes.push(`the handle: @${h}`); }
+    if (!changes.length) return res.json({ ok: true, changes: [] });
+    await q(`UPDATE app_members SET handle = $2, data = $3, updated_at = now() WHERE user_id = $1`, [id, handle, JSON.stringify(p.data)]);
+    if (p.data.vis === "public" && !p.data.ask) await q(`UPDATE app_member_follows SET state = 'active' WHERE target = $1 AND state = 'pending'`, [id]);
+    if (!p.data.streaks) await q(`UPDATE app_members SET streaks = NULL WHERE user_id = $1`, [id]);
+    await q(`INSERT INTO app_admin_log (admin_id, target_id, what, detail) VALUES ($1, $2, 'page', $3)`, [req.user.id, id, JSON.stringify({ changes })]);
+    /* the member is told, in the app, what was changed and where to change it back: a setting of theirs never moves silently */
+    if (id !== req.user.id) await notify([id], { type: "app", title: "The Entrusted team changed your page settings", body: line(changes.join("; ") + ". You can change any of it under Privacy and page settings.", 280), link: "#my-page-edit" });
+    res.json({ ok: true, changes, handle });
   }));
   /* an Entrusted admin hides a post (it is kept, and can be shown again) */
   admin.post("/social/hide", wrap(async (req, res) => { const b = req.body || {}; await q(`UPDATE app_posts SET hidden = $2 WHERE id = $1`, [String(b.id || ""), b.on !== false]); res.json({ ok: true }); }));

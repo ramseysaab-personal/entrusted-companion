@@ -88,6 +88,44 @@ export function dmProblem(c, to, x) {
   return "";
 }
 export const SHOWS = { center: true, manages: true, likes: false, following: false };
+/* Dec 28 2026 (night). Ramsey: "I know you locked it down by default. Make the permissions where everything is visible and findable to start.
+   During onboarding, just let the user know they can be visible and their posts can be shared with everything turned on. And they can turn
+   them off with a link." A page is now made for a member without their choosing a handle first: open to every member, found by name, written
+   to by anyone. `full` is a member the welcome has just told (what they liked and who they follow are on too). Someone who was a member before
+   that night and never made a page gets the page, but what they liked and who they followed while those were private stay off until they
+   switch them on. A row that exists is never changed by this: what a member chose stays chosen. An email, a phone number and streaks are
+   never on by default: they are added, not switched. */
+export function defaultMember(name, full) {
+  /* an account with no name gets a plain one, never anything taken from its email */
+  return { name: line(name, 60) || "A member", bio: "", pic: "", links: {}, vis: "public", ask: false, streaks: "", find: true, replies: "private",
+    show: { center: true, manages: true, likes: !!full, following: !!full }, contact: { email: false, link: "", phone: "" }, msg: "all", auto: true };
+}
+/* handles to try for a name: the name's own letters, then the same with a number. Never from an email address. */
+export function autoHandles(name, rnd) {
+  rnd = rnd || (() => Math.random());
+  let base = String(name == null ? "" : name).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 18);
+  if (base.length < 3 || !/[a-z]/.test(base) || handleProblem(base)) base = "member";
+  const out = base === "member" ? [] : [base];
+  for (let i = 0; i < 12; i++) out.push((base + String(Math.floor(rnd() * (i < 6 ? 900 : 90000)) + (i < 6 ? 100 : 10000))).slice(0, 24));
+  return out.filter(h => !handleProblem(h));
+}
+/* what an Entrusted admin may change on a member's page, for support ("I need to be able to find every Member user and change their
+   permissions and settings for support purposes"): who can open it, whether it is found, who may write, what it shows, and its name. Never
+   its words, its posts, its picture or its contact details. Returns the new data and, in plain words, what changed. */
+const VIS_WORD = { private: "nobody (private)", followers: "followers they accept", public: "everyone on Entrusted" }, MSG_WORD = { all: "any member", follow: "only people they follow", off: "nobody" };
+const SHOW_WORD = { center: "their primary center", manages: "the pages they manage", likes: "what they liked", following: "who they follow" };
+export function adminPatch(data, b) {
+  const d = { ...defaultMember("", false), ...(data || {}) }, was = { ...d, show: cleanShow(d.show) }, out = { ...d, show: { ...was.show } }, changes = []; b = b || {};
+  if (VIS.includes(b.vis) && b.vis !== was.vis) { out.vis = b.vis; changes.push(`who can open the page: ${VIS_WORD[b.vis]}`); if (was.vis === "private" && typeof b.find !== "boolean") out.find = true; /* a page that opens is found, unless said otherwise */ }
+  if (typeof b.find === "boolean" && b.find !== (was.find !== false)) { out.find = b.find; changes.push(b.find ? "found by name in Search" : "not found by name in Search"); }
+  if (typeof b.ask === "boolean" && b.ask !== !!was.ask) { out.ask = b.ask; changes.push(b.ask ? "a follow asks first" : "anyone may follow"); }
+  if (MSG.includes(b.msg) && b.msg !== (was.msg || "all")) { out.msg = b.msg; changes.push(`who may write: ${MSG_WORD[b.msg]}`); }
+  if (b.show && typeof b.show === "object") for (const k of Object.keys(SHOWS)) if (typeof b.show[k] === "boolean" && b.show[k] !== was.show[k]) { out.show[k] = b.show[k]; changes.push(`${SHOW_WORD[k]}: ${b.show[k] ? "shown" : "hidden"}`); }
+  if (typeof b.name === "string" && line(b.name, 60) && line(b.name, 60) !== was.name) { out.name = line(b.name, 60); changes.push("the name on the page"); }
+  /* the same rules a member's own save keeps */
+  if (out.vis === "followers") out.ask = true; if (out.vis === "private") { out.streaks = ""; out.find = false; } else if (out.streaks === "public" && out.vis !== "public") out.streaks = "followers";
+  return { data: out, changes };
+}
 export function cleanShow(v) { v = v && typeof v === "object" ? v : {}; const o = {}; for (const k of Object.keys(SHOWS)) o[k] = typeof v[k] === "boolean" ? v[k] : SHOWS[k]; return o; }
 /* an email typed whole into a search: the only way a search by email finds anyone (never a part of one) */
 export const wholeEmail = v => { const s = String(v == null ? "" : v).trim().toLowerCase(); return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(s) && s.length <= 160 ? s : ""; };
@@ -108,7 +146,12 @@ export function cleanPost(b, kindOfPage) {
   const snap = b.snap && typeof b.snap === "object" ? b.snap : {}, out = { kind, ref, title: line(b.title, 160), text: paras(b.text, 6, 1200), sub: line(b.sub, 200), label: line(b.label, 140) };
   if ((b.own === true || kind === "chat" || kind === "note") && kindOfPage === "u") out.own = true;   /* something the member added themselves (their own talk, prayer, practice or event): it is listed under Added, the rest under Reposts */
   /* a copy of a conversation or a reflection, made when it was shared: the turns the member chose, as plain text. No picture, ever. */
-  if (kind === "chat") { const ms = (Array.isArray(snap.messages) ? snap.messages : []).slice(0, 40).map(m => ({ role: m && m.role === "user" ? "user" : "assistant", content: String((m && m.content) || "").replace(/\[\[[^\]]*\]\]/g, "").slice(0, 6000).trim() })).filter(m => m.content); if (ms.length) out.snap = { messages: ms }; }
+  if (kind === "chat") { const ms = (Array.isArray(snap.messages) ? snap.messages : []).slice(0, 40).map(m => ({ role: m && m.role === "user" ? "user" : "assistant", content: String((m && m.content) || "").replace(/\[\[[^\]]*\]\]/g, "").slice(0, 6000).trim() })).filter(m => m.content); if (ms.length) out.snap = { messages: ms };
+    /* Dec 28 2026 (night): "assume a user will share the entire conversation including the base Talks, Pages, and links the chat is associated
+       with." What the conversation was started from is kept as an address in the app and its name; a link the member put in the entry as its
+       address and its name. Never a copy of either, and never a picture. */
+    const ab = snap.about && typeof snap.about === "object" ? snap.about : null, ar = ab ? cleanRef(ab.ref) : ""; if (out.snap && ar) out.snap.about = { ref: ar, title: line(ab.title, 160), kind: KINDS.includes(ab.kind) ? ab.kind : "page" };
+    const ls = (Array.isArray(snap.links) ? snap.links : []).map(x => ({ url: url(x && x.url), title: line(x && x.title, 140) })).filter(x => x.url).slice(0, 3); if (out.snap && ls.length) out.snap.links = ls; }
   if (kind === "verse") { const en = paras(snap.en, 3, 1500), ar = tidy(snap.ar, 2500); if (en || ar) out.snap = { en, ar, src: line(snap.src, 80) }; }
   if (kind === "book") { const q = paras(snap.q, 2, 700); if (q) out.snap = { q }; }
   /* a page speaks to everyone; a member chooses */
