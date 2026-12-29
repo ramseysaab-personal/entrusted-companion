@@ -135,7 +135,7 @@ async def run(b, name, vp):
     hostc = await J("[...document.querySelectorAll('[data-act=ev-f][data-key=host]')].map(b=>b.innerText.trim())"); check(name, "D Hosted by offers Centers I follow", "Centers I follow" in hostc, hostc)
     await tap("[data-act=ev-f][data-key=host][data-k=follow]", 900); l = await J(EVIDS("#ev-list")); check(name, "D and it lists only their events", l == [ev["id"]], l)
     await go("#lectures", 2500); await tap("#l-bar [data-act=tf-open]", 900); c = await J("[...document.querySelectorAll('#lf-pub button')].map(b=>b.innerText.trim())"); check(name, "D the Talks filter's Publisher has the speakers, channels and centers I follow (since the evening of Dec 26)", c == ["Any channel", "Created by those I follow", "Recommended by those I follow", "From members", "My added talks"], c)
-    await go("#remember", 2000); c = await J("[...document.querySelectorAll('#pr-center button')].map(b=>b.innerText.trim())"); check(name, "D Prayers has my center, all centers, members I follow and my intended (Dec 28)", c == ["From " + C1["name"], "All centers", "From members I follow", "My intended"], c)
+    await go("#remember", 2000); await tap("#pr-filter-btn", 700); c = await J("[...document.querySelectorAll('#pr-center button')].map(b=>b.innerText.trim())"); check(name, "D Prayers has my center, all centers and members I follow in its filter, and My intended beside it (Dec 29)", c == ["From " + C1["name"], "All centers", "From members I follow"] and "My intended" in await J("document.querySelector('#pr-mine6').innerText"), c)
     await go("#event-" + ev["id"], 2000); check(name, "D an event's page says the hosts will see a name", "they see your name" in await J(Q("#ev-rsvp-note")))
     await tap("#ev-rsvp [data-s=going]", 1500); check(name, "D Going says so again in the popup", "The hosts see your name" in await J(Q("#ev-named"))); await J("(d=>d&&d.remove())(document.querySelector('#ev-sheet'))")
     await go("#events", 1500); check(name, "D once opened, the event is no longer new", not await J("!!document.querySelector('#cf-new')"))
@@ -178,10 +178,11 @@ async def run(b, name, vp):
     await reload("who-" + WHO); check(name, "G a member is shown no count on a speaker's page", not await J("!!document.querySelector('#who-fcount')"))
     await go("#centers", 1500); await tap("[data-act=cs-tr][data-v=g]", 500); await tap("[data-act=cs-tr][data-v=h]", 900); check(name, "G the Sunni filter now lists the center the admin recorded", await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(a=>a.dataset.cid)") == [C1["id"]])
     await go("#profile", 2000); k = await J("[...document.querySelectorAll('#view h2, #view .kick')].map(e=>e.innerText.trim().toUpperCase())")
-    check(name, "G the Profile has no streaks card; the clock sits right under Location and prayer", not await J("!!document.querySelector('#my-streaks')") and "MY STREAKS AND PRAYER BEADS" not in k and k.index("CLOCK") == k.index("LOCATION AND PRAYER") + 1, k)
-    check(name, "G Share Entrusted comes after A Word of Care, and Your data is the last card (Dec 28, night)", k.index("SHARE ENTRUSTED") > k.index("A WORD OF CARE") and k.index("SHARE ENTRUSTED") == len(k) - 2 and k[-1] == "YOUR DATA", k[-4:])
+    check(name, "G the Profile has no streaks card; the clock sits right under Location and prayer", not await J("!!document.querySelector('#my-streaks')") and "MY STREAKS AND PRAYER BEADS" not in k and "A WORD OF CARE" in k and "CLOCK" not in k, k)
+    await go("#settings", 2000); k = await J("[...document.querySelectorAll('#view h2, #view .kick')].map(e=>e.innerText.trim().toUpperCase())")
+    check(name, "G on Settings (Dec 29) the clock sits right under Location and prayer, Share Entrusted is just above Your data, and Your data is last", k.index("CLOCK") == k.index("LOCATION AND PRAYER") + 1 and k.index("SHARE ENTRUSTED") < k.index("YOUR DATA") and "YOUR DATA" in k[-3:], k[-5:])
     await shot("profile")
-    for h in ("streaks", "coach", "reminders"):
+    for h in ("streaks", "coach"):   # Dec 29: Reminders became Settings, which carries Share Entrusted itself
         await go("#" + h, 2000); t = await J("document.querySelector('#view').innerText"); check(name, f"G #{h} ends with feedback and a share button", "Was this helpful?" in t and await J("!!document.querySelector('#view [data-act=share]')"), t[-120:])
     await go("#streaks", 1500); check(name, "G the streaks are still on their own tab", await J("document.querySelectorAll('#view .sbox, #view [id^=st-]').length") > 0 or "days in a row" in await J("document.querySelector('#view').innerText"))
     await go("#folders", 1500); s1 = await J(seg); t1 = await J("document.querySelector('#view').innerText")

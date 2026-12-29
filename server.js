@@ -14,6 +14,7 @@ import { mountFollows } from "./follows/index.js";
 import { mountCommunity } from "./community/index.js";
 import { mountEngage } from "./engage/index.js";
 import { mountSocial } from "./social/index.js";
+import { accountProblem, accountCan } from "./social/core.js";
 import { safeGet as pageGet, htmlText as pageText } from "./lectures/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -706,6 +707,33 @@ admin.post("/users/:id/role", async (req, res, next) => {
 });
 admin.delete("/users/:id/data", async (req, res, next) => {
   try { await q("DELETE FROM app_docs WHERE user_id = $1", [req.params.id]); await q("DELETE FROM app_shares WHERE user_id = $1", [req.params.id]); await q("DELETE FROM app_photos WHERE user_id = $1", [req.params.id]); res.json({ ok: true }); } catch (e) { next(e); }
+});
+/* Dec 29 2026: the same three powers from the Members page inside the app, with the rules of social/core.js (accountProblem), each one
+   written to app_admin_log. Deleting removes the account and everything kept under it; it cannot be undone. */
+async function deleteAccount(id) {
+  if (clerk && !id.startsWith("dev_")) { try { await clerk.client.users.deleteUser(id); } catch (e) { console.warn("Clerk delete failed", e.message); } }
+  await q("DELETE FROM app_users WHERE id = $1", [id]);
+  for (const sql of ["DELETE FROM app_dm_threads WHERE a = $1 OR b = $1", "DELETE FROM app_member_blocks WHERE user_id = $1 OR other = $1", "DELETE FROM app_likes WHERE user_id = $1", "DELETE FROM app_follow_deliveries WHERE user_id = $1",
+    "DELETE FROM app_remind WHERE user_id = $1", "DELETE FROM app_push WHERE user_id = $1", "DELETE FROM app_lectures WHERE user_id = $1", "DELETE FROM app_talk_files WHERE user_id = $1", "DELETE FROM app_book_list WHERE user_id = $1"]) await q(sql, [id]).catch(() => {});
+  userCache.delete(id);
+}
+admin.get("/members/:id/account", async (req, res, next) => {
+  try { const t = (await q("SELECT id, email, role, disabled FROM app_users WHERE id = $1", [req.params.id])).rows[0]; if (!t) return res.status(404).json({ error: "not_found" });
+    res.json({ admin: isAdmin(t), disabled: !!t.disabled, can: accountCan(req.user, t, ADMIN_EMAILS) }); } catch (e) { next(e); }
+});
+admin.post("/members/:id/account", async (req, res, next) => {
+  try {
+    const b = req.body || {}, act = String(b.action || ""), id = String(req.params.id), t = (await q("SELECT id, email, name, role, disabled FROM app_users WHERE id = $1", [id])).rows[0];
+    const prob = accountProblem(act, req.user, t, ADMIN_EMAILS, b.confirm); if (prob) return res.status(t ? 400 : 404).json({ error: "refused", message: prob });
+    const log = what => q("INSERT INTO app_admin_log (admin_id, target_id, what, detail) VALUES ($1, $2, 'account', $3)", [req.user.id, id, JSON.stringify({ changes: [what], email: t.email || "" })]).catch(() => {});
+    const tell = n => (app.locals.notify ? app.locals.notify([id], n).catch(() => {}) : null);
+    if (act === "admin" || act === "member") { await q("UPDATE app_users SET role = $2 WHERE id = $1", [id, act]); userCache.delete(id); await log(act === "admin" ? "made an Entrusted admin" : "no longer an Entrusted admin");
+      await tell(act === "admin" ? { type: "app", title: "You are now an Entrusted admin", body: "You can review what members ask to publish and open the Members page, from My Page and Me.", link: "#profile" } : { type: "app", title: "You are no longer an Entrusted admin", body: "Your own account and everything in it are unchanged.", link: "#profile" }); }
+    else if (act === "pause" || act === "resume") { await q("UPDATE app_users SET disabled = $2 WHERE id = $1", [id, act === "pause"]); userCache.delete(id); await log(act === "pause" ? "the account was paused" : "the account was opened again"); if (act === "resume") await tell({ type: "app", title: "Your account is open again", body: "", link: "#chat" }); }
+    else { await log("the account was deleted"); await deleteAccount(id); return res.json({ ok: true, deleted: true }); }
+    const now = (await q("SELECT id, email, role, disabled FROM app_users WHERE id = $1", [id])).rows[0];
+    res.json({ ok: true, admin: isAdmin(now), disabled: !!now.disabled, can: accountCan(req.user, now, ADMIN_EMAILS) });
+  } catch (e) { next(e); }
 });
 admin.delete("/users/:id", async (req, res, next) => {
   try {

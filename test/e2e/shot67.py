@@ -93,7 +93,7 @@ async def run(b, name, vp):
     await wide("a speaker's page"); await shot("who")
 
     # ---- E. the page, the form, the queue
-    await go("profile", 1800); await tap("#about-sources", 1300); page = await J(Q("#src-page"))
+    await go("settings", 1800); await tap("#about-sources", 1300); page = await J(Q("#src-page"))
     check(name, "E Profile → About the App opens Sources, affiliations and rights", await J("location.hash") == "#sources-and-listings" and "does not mean that the featured person or organization participates in, sponsors, approves, or endorses Entrusted" in page and "YouTube Terms of Service" in page and "You do not need to claim a listing" in page, page[:200])
     check(name, "E it links YouTube's terms and Google's privacy policy", await J("[...document.querySelectorAll('#src-page a[target=_blank]')].map(a=>a.getAttribute('href'))") == ["https://www.youtube.com/t/terms", "https://policies.google.com/privacy", "/rights.html"], await J("[...document.querySelectorAll('#src-page a[target=_blank]')].map(a=>a.getAttribute('href'))"))
     await wide("the sources page"); await shot("sources")

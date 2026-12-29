@@ -306,7 +306,7 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
     const fb = {}; if (ids.length) {
       for (const l of (await q(`SELECT post_id, user_id, anon, created_at FROM app_post_likes WHERE post_id = ANY($1) ORDER BY created_at DESC LIMIT 2000`, [ids])).rows) (fb[l.post_id] = fb[l.post_id] || []).push({ type: "like", at: l.created_at, by: await by(l.user_id, l.anon) });
       for (const x of (await q(`SELECT post_id, user_id, body, private, created_at FROM app_post_replies WHERE post_id = ANY($1) AND NOT hidden ORDER BY created_at DESC LIMIT 2000`, [ids])).rows) (fb[x.post_id] = fb[x.post_id] || []).push({ type: "reply", at: x.created_at, text: x.body, private: !!x.private, by: await by(x.user_id, false) }); }
-    const posts = rows.map(r => ({ id: r.id, page: r.page, kind: r.kind, ref: r.ref, title: r.data.title || "", aud: r.aud, at: r.created_at, ...(c[r.id] || { people: 0, views: 0, likes: 0, replies: 0 }), feedback: (fb[r.id] || []).sort((a, b) => new Date(b.at) - new Date(a.at)) }));
+    const posts = rows.map(r => ({ id: r.id, page: r.page, kind: r.kind, ref: r.ref, title: r.data.title || "", text: String(r.data.text || "").replace(/\s+/g, " ").trim().slice(0, 200), own: !!r.data.own, aud: r.aud, at: r.created_at, ...(c[r.id] || { people: 0, views: 0, likes: 0, replies: 0 }), feedback: (fb[r.id] || []).sort((a, b) => new Date(b.at) - new Date(a.at)) }));
     /* what members said of the entries a managed page is credited on */
     const entries = []; if (pages.length) { const mine = new Set(pages.map(p => p.key)), cr = catalog(), refs = new Map();
       for (const [id, list] of Object.entries(cr)) for (const x of list) if (mine.has("w:" + x[0])) refs.set("lecture-" + id, "w:" + x[0]);

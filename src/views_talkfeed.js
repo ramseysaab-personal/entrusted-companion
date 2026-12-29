@@ -75,11 +75,12 @@ function tfAudNote(base, forMe, tab) {
    Sources, Sunni (includes shared), Shia (includes shared); A virtue it forms; A disease of the heart it speaks to."
    A tab opens on the member's default view (profile.dview: the source, and whether only those they follow). who, fig and center are
    still set from a person's, a figure's and a center's own page ("their talks"), and show as a chip that one tap removes. */
-var tfF0 = () => ({ sub: "", kind: "", virtue: 0, disease: "", who: "", src: "", fig: "", center: 0, pub: "" });
+var tfF0 = () => ({ sub: "", kind: "", virtue: 0, disease: "", who: "", src: "", fig: "", center: 0, pub: "", int: "", seen: "" }); /* Dec 29 2026: int = only what I raised my hand for; seen = "y" viewed, "n" not viewed */
 var tfF = tab => TF.f[tab] || (TF.f[tab] = { ...tfF0(), src: typeof dvSrc === "function" ? dvSrc() : "", pub: typeof dvOnly === "function" && dvOnly() ? "fol" : "" });
 function tfApply(ls, tab) {
   const f = tfF(tab);
   return ls.filter(l => (!f.kind || tfType(l) === f.kind) && (!f.virtue || l.virtues.includes(f.virtue)) && (!f.disease || l.diseases.includes(f.disease)) && (!f.who || (typeof folHas === "function" && folHas(l, f.who))) && (typeof srcPass !== "function" || srcPass(l, f)) && (!f.center || (f.center === 2 ? (typeof cfFromFollowed === "function" && cfFromFollowed(l)) : (typeof lecFromCenter === "function" && lecFromCenter(l, myCenter()))))
+    && (!f.int || (typeof tfIntended === "function" && tfIntended(l.id))) && (!f.seen || (typeof seenOf === "function" && seenOf("lecture-" + l.id)) === (f.seen === "y"))
     && (!f.pub || f.pub === "mem" || (f.pub === "mine" ? !!l.mine : f.pub === "rec" ? typeof socRecd === "function" && socRecd("lecture-" + l.id) : typeof dvFollowed === "function" && dvFollowed(l))));
 }
 /* Dec 27 2026: "Change the filter tile Publisher: 'Speakers, channels and centers I follow' to Publisher: 'Created by those I follow'… Then add a filter next to it 'Recommended by those I follow'" (what the centers, speakers, channels and people a member follows recommend: views_social.js) */
@@ -92,12 +93,12 @@ var tfCount = (ls, key) => { const m = new Map(); for (const l of ls) for (const
 /* the Filter button and the pictures-or-list switch; the choices open under them */
 function tfBar(ls, tab) {
   const f = tfF(tab), open = !!TF.open[tab], view = tfView();
-  const n = (f.kind ? 1 : 0) + (f.virtue ? 1 : 0) + (f.disease ? 1 : 0) + (f.who ? 1 : 0) + (f.src ? 1 : 0) + (f.fig ? 1 : 0) + (f.center ? 1 : 0) + (f.pub ? 1 : 0);
+  const n = (f.kind ? 1 : 0) + (f.virtue ? 1 : 0) + (f.disease ? 1 : 0) + (f.who ? 1 : 0) + (f.src ? 1 : 0) + (f.fig ? 1 : 0) + (f.center ? 1 : 0) + (f.pub ? 1 : 0) + (f.int ? 1 : 0) + (f.seen ? 1 : 0);
   const kinds = tfCount(ls, tfType), vs = tfCount(ls, l => l.virtues), ds = tfCount(ls, l => l.diseases);
   if (open && ds.size && typeof DIS !== "undefined" && !DIS && typeof disLoad === "function") disLoad().then(() => { if (/^lectures/.test(route())) render(); });
   const dName = id => { const d = typeof disById === "function" && typeof DIS !== "undefined" && DIS ? disById(id) : null; return d ? d.en : id; };
   const vName = k => (VIRT.find(v => v.n === k) || {}).en || "Virtue " + k;
-  const chosen = [f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.pub ? [f.pub === "mine" ? "My added talks" : f.pub === "mem" ? "From members" : f.pub === "rec" ? "Recommended by those I follow" : "Created by those I follow", "pub"] : null, f.src ? [srcWords(f.src), "src"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null, f.fig && typeof figGet === "function" && figGet(f.fig) ? ["About " + figGet(f.fig).name, "fig"] : null, f.center === 2 ? ["Centers I follow", "center"] : f.center && typeof myCenter === "function" && myCenter() ? ["From " + myCenter().name, "center"] : null].filter(Boolean);
+  const chosen = [f.kind ? [(TF_TYPES[f.kind] || [f.kind])[0], "kind"] : null, f.pub ? [f.pub === "mine" ? "My added talks" : f.pub === "mem" ? "From members" : f.pub === "rec" ? "Recommended by those I follow" : "Created by those I follow", "pub"] : null, f.src ? [srcWords(f.src), "src"] : null, f.virtue ? [vName(f.virtue), "virtue"] : null, f.disease ? [dName(f.disease), "disease"] : null, f.who && typeof folGet === "function" && folGet(f.who) ? [folGet(f.who).name, "who"] : null, f.fig && typeof figGet === "function" && figGet(f.fig) ? ["About " + figGet(f.fig).name, "fig"] : null, f.center === 2 ? ["Centers I follow", "center"] : f.center && typeof myCenter === "function" && myCenter() ? ["From " + myCenter().name, "center"] : null, f.int ? ["My intended", "int"] : null, f.seen ? [f.seen === "y" ? "Viewed" : "Not viewed", "seen"] : null].filter(Boolean);
   const shown = tfApply(ls, tab).length;
   return `<div class="row" id="l-bar" style="align-items:center;gap:8px"><button class="chip${n ? " gold" : ""}" id="l-fbtn" data-act="tf-open" aria-expanded="${open}" aria-controls="l-filter">${svg("filter", 14, 2)} Filter${n ? " · " + n : ""}</button>
     <span class="sp" style="display:flex;gap:6px;flex-wrap:wrap;min-width:0">${chosen.map(([lab, k]) => `<button class="chip out" data-act="tf-clear" data-k="${k}" aria-label="Remove the filter ${esc(lab)}">${esc(lab)} ${svg("x", 12, 2.2)}</button>`).join("")}</span>
@@ -105,6 +106,7 @@ function tfBar(ls, tab) {
   ${open ? `<section class="card tfp" id="l-filter" aria-label="Filter the talks">
     ${kinds.size > 1 || f.kind ? `<div class="fcol" style="gap:6px"><span class="fl">Kind</span><div class="chips" id="lf-kinds"><button class="chip${f.kind ? "" : " gold"}" data-act="tf-kind" data-k="">Any</button>${typeof pageCount === "function" && pageCount(tab, f) ? `<button class="chip${f.kind === "page" ? " gold" : ""}" data-act="tf-kind" data-k="page" aria-pressed="${f.kind === "page"}">${svg("scroll", 13)} Pages <span class="muted" style="font-weight:400">${pageCount(tab, f)}</span></button>` : ""}${[...kinds].map(([k, c]) => `<button class="chip${f.kind === k ? " gold" : ""}" data-act="tf-kind" data-k="${k}" aria-pressed="${f.kind === k}">${svg((TF_TYPES[k] || TF_TYPES.link)[1], 13)} ${(TF_TYPES[k] || [k])[0]} <span class="muted" style="font-weight:400">${c}</span></button>`).join("")}</div></div>` : ""}
     <div class="fcol" style="gap:6px"><span class="fl">Publisher</span><div class="chips" id="lf-pub">${TF_PUB.map(([k, lab]) => `<button class="chip${(f.pub || "") === k ? " gold" : ""}" data-act="tf-pub" data-k="${k}" aria-pressed="${(f.pub || "") === k}">${lab}</button>`).join("")}</div></div>
+    <div class="fcol" style="gap:6px"><span class="fl">My intended and viewed</span><div class="chips" id="lf-mine"><button class="chip${f.int ? " gold" : ""}" data-act="tf-int" aria-pressed="${!!f.int}">${svg("hand", 13)} My intended</button><button class="chip${f.seen === "y" ? " gold" : ""}" data-act="tf-seen" data-k="y" aria-pressed="${f.seen === "y"}">${svg("check", 13, 2.4)} Viewed</button><button class="chip${f.seen === "n" ? " gold" : ""}" data-act="tf-seen" data-k="n" aria-pressed="${f.seen === "n"}">Not viewed</button></div><span class="muted small">Raise your hand on a talk you mean to hear, and it is kept under My intended. A talk counts as viewed once you have opened it.</span></div>
     ${typeof srcFilterBlock === "function" ? srcFilterBlock(ls, f) : ""}
     ${vs.size ? `<div class="fcol" style="gap:6px"><label class="fl" for="lf-virtue">A virtue it forms</label><select id="lf-virtue" class="fi" data-tf="virtue"><option value="">Any virtue</option>${[...vs].sort((x, y) => x[0] - y[0]).map(([k, c]) => `<option value="${k}"${f.virtue === k ? " selected" : ""}>${esc(vName(k))} (${c})</option>`).join("")}</select></div>` : ""}
     ${ds.size ? `<div class="fcol" style="gap:6px"><label class="fl" for="lf-disease">A disease of the heart it speaks to</label><select id="lf-disease" class="fi" data-tf="disease"><option value="">Any</option>${[...ds].sort((x, y) => (x[0] < y[0] ? -1 : 1)).map(([k, c]) => `<option value="${k}"${f.disease === k ? " selected" : ""}>${esc(dName(k))} (${c})</option>`).join("")}</select><span class="muted small">A link for study. A talk does not diagnose anyone, and neither does this app.</span></div>` : ""}
@@ -467,6 +469,8 @@ document.addEventListener("click", async ev => {
     await tfFeedLoad(l, "page"); }
   else if (a === "tf-podx") podClose();
   else if (a === "tf-kind") { f.kind = b.dataset.k || ""; render(); }
+  else if (a === "tf-int") { f.int = f.int ? "" : "y"; render(); }
+  else if (a === "tf-seen") { f.seen = f.seen === b.dataset.k ? "" : b.dataset.k; render(); }
   else if (a === "tf-open") { TF.open[tab] = !TF.open[tab]; render(); }
   else if (a === "tf-center") { f.center = +b.dataset.v === 2 ? 2 : +b.dataset.v ? 1 : 0; render(); }
   else if (a === "tf-clear") { const k = b.dataset.k; if (k === "all") { TF.f[tab] = tfF0(); } else if (k === "virtue") f.virtue = 0; else if (k === "center") f.center = 0; else f[k] = ""; render(); }

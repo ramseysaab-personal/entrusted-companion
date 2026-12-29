@@ -75,13 +75,13 @@ async def run(b, name, vp):
     await J("document.querySelector('#d-understand').open = true"); check(name, "A opened, nothing of the introduction is lost", "Every virtue has a shadow." in await J(Q("#d-before")) and "five collections" in await J(Q("#d-before")))
     await go("#virtues", 1500); check(name, "A Virtues: Collection 1 to 5", await J("[...document.querySelectorAll('#view section.card > .kick')].map(k=>k.innerText.trim().toUpperCase()).filter(t=>/^COLLECTION/.test(t))") == [f"COLLECTION {i}" for i in range(1, 6)])
     await go("#ap-forty-virtues", 1500); t = await J(V); check(name, "A the one-page picture's page says Collection too", "COLLECTION ONE" in t.upper() and "FAMILY ONE" not in t.upper())
-    await go("#remember", 1800); o = await J("[document.querySelector('#pr-list').dataset.view, document.querySelectorAll('#pr-list a[data-pr]').length, document.querySelectorAll('#pr-list article').length, document.querySelectorAll('#pr-bar [data-act=pr-view]').length]")
+    await go("#remember", 1800); o = await J("[document.querySelector('#pr-list').dataset.view, document.querySelectorAll('#pr-list article[data-pr][data-shape=text]').length, document.querySelectorAll('#pr-list article[data-shape=wide]').length, document.querySelectorAll('#pr-bar [data-act=pr-view]').length]")
     check(name, "A Prayers opens as the list of small rows (Dec 24, 4 pm), with the switch", o[0] == "list" and o[1] > 5 and o[2] == 0 and o[3] == 2 and not prof().get("pview"), o); await shot("prayers_list"); await wide("Prayers as a list")
-    await tap("#pr-bar [data-act=pr-view][data-k=grid]", 900); check(name, "A pictures are one tap away, and remembered", await J("document.querySelectorAll('#pr-list article').length") > 5 and prof().get("pview") == "grid")
-    await reload("remember"); check(name, "A and still pictures after the app is opened again", await J("document.querySelectorAll('#pr-list article').length") > 5)
+    await tap("#pr-bar [data-act=pr-view][data-k=grid]", 900); check(name, "A pictures are one tap away, and remembered", await J("document.querySelectorAll('#pr-list article[data-shape=wide]').length") > 5 and prof().get("pview") == "grid")
+    await reload("remember"); check(name, "A and still pictures after the app is opened again", await J("document.querySelectorAll('#pr-list article[data-shape=wide]').length") > 5)
     await tap("#pr-bar [data-act=pr-view][data-k=list]", 900); check(name, "A and back to the list", await J("document.querySelector('#pr-list').dataset.view") == "list" and prof().get("pview") == "list")
     # ---- B. the Companion: my instructions, my tradition only, the team's guidance, a link in an entry
-    await go("#profile", 1500); await pg.fill("#ci-text", "Call me Ramsey. Keep it short and practical."); await tap("#ci-card [data-act=ci-save]", 1200)
+    await go("#settings", 1500); await pg.fill("#ci-text", "Call me Ramsey. Keep it short and practical."); await tap("#ci-card [data-act=ci-save]", 1200)
     check(name, "B Profile: Instructions for your Companion are saved", prof()["persona"].get("instr") == "Call me Ramsey. Keep it short and practical." and "Who am I" in await J(Q("#ci-card")), prof()["persona"])
     await go("#about", 1500); has = await J("!!document.querySelector('#pd-own')")
     if not has:

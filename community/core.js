@@ -173,10 +173,31 @@ export function nextState(prev, { user, mine, center_key, ask }) {
 export function seen(ev, user, mine) { return !!ev && ((ev.state === "published" && !ev.hidden) || canEvent(ev, user, mine)); }
 
 /* a practice a member asks to publish (Dec 25 2026): the member's own words, kept short; the rhythm is theirs and is not published */
-export const PCATS = ["prayer", "dhikr", "dua", "quran", "fast", "give", "visit", "study", "body", "life", "other"];
+export const PCATS = ["prayer", "dhikr", "dua", "quran", "fast", "give", "visit", "study", "body", "mind", "life", "work", "community", "hobby", "other"]; /* Dec 29 2026: mind, work, community and hobby, for the Health and Life tabs of Practices */
 export function cleanPractice(b) {
   b = b || {}; const q = String(b.q || "").trim();
   return { name: line(b.name, 120), desc: paras(b.desc, 4, 600), aim: paras(b.aim, 2, 400), cat: PCATS.includes(b.cat) ? b.cat : "other", what: paras(b.what, 3, 500), src: paras(b.src, 2, 500), q: /^\d{1,3}:\d{1,3}([-–]\d{1,3})?(;\s*\d{1,3}:\d{1,3}([-–]\d{1,3})?){0,3}$/.test(q) ? q : "", url: url(b.url), occ: /^EV\d{4}$/.test(b.occ || "") ? b.occ : "",
     /* Dec 26 2026: the center a member says they do it with ("I do this with my center"), so a center's practices can be listed */
     ...(Array.isArray(b.centers) && b.centers.length ? { centers: b.centers.map(x => String(x || "")).filter(x => /^[A-Za-z0-9:_-]{3,60}$/.test(x)).slice(0, 3), cname: line(b.cname, 120) } : {}) };
 }
+
+/* ---- Dec 29 2026: a way to serve a member adds, and who may publish it or an event ----
+   Ramsey: "people can add their own ways to serve. When adding a new entry for a way to serve, treat it exactly like an event, categorized,
+   and related to the Center… Allow anyone to post a way to serve or even events. The same way we have talks, do not publish them on the main
+   site unless the Entrusted Admin or the Admin of the center allows it… we should also have a program or campaign type entry like building
+   an extension to a mosque, or offering a soup kitchen."
+   A way to serve has no date (the Dec 26 rule): a campaign may say until when it runs, and that is all. Nothing here promises a place is
+   open or a shift exists; "Before you go" is the poster's own line. */
+export const GIVES = ["Time", "Skills", "Goods", "Money", "Organize"];
+export const CAUSES = ["Food", "Community", "Hospitality", "Essentials", "Education", "Outreach", "Environment", "Job skills", "Health", "Advocacy", "Relief", "Building and repair", "Other"];
+export const SERVE_KINDS = ["standing", "campaign"]; /* a standing way to serve, or a program or campaign with an end in view */
+export const SERVE_TIMING = ["By arrangement", "Ongoing", "Seasonal", "Inquiry"];
+export function cleanServe(b) {
+  b = b || {}; const kind = SERVE_KINDS.includes(b.kind) ? b.kind : "standing", until = /^\d{4}-\d\d-\d\d$/.test(b.until || "") && kind === "campaign" ? b.until : "";
+  return { name: line(b.name, 140), kind, give: GIVES.includes(b.give) ? b.give : "Time", cause: CAUSES.includes(b.cause) ? b.cause : "Community", timing: kind === "campaign" ? "Campaign" : SERVE_TIMING.includes(b.timing) ? b.timing : "By arrangement", until,
+    first: paras(b.first, 3, 500), confirm: line(b.confirm, 300), url: url(b.url), label: line(b.label, 40), img: img(b.img), city: line(b.city, 80), region: line(b.region, 60), center_name: line(b.center_name, 140), cid: /^[A-Za-z0-9:_.-]{3,60}$/.test(String(b.cid || "")) ? String(b.cid) : "" };
+}
+export const serveProblem = d => (!d.name ? "Give it a name." : !d.first ? "Say what someone would do first." : "");
+/* who may publish or decline what a member asked to publish: an Entrusted admin, or an admin of the center it names. Never its own poster. */
+export const canReview = (row, user, mine) => !!user && !!row && (!!user.admin || (!!row.center_key && (mine || []).includes(row.center_key)));
+export const reviewState = s => (s === "published" || s === "declined" ? s : "");

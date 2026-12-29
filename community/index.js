@@ -10,7 +10,8 @@
                          in app_photos, private to their owner. The form says so before a picture is chosen.
    A center is known by the same key the master list of places uses (centerKey in server.js). */
 import crypto from "node:crypto";
-import { CATS, cleanPage, cleanGroup, cleanEvent, eventProblem, instant, canCenter, canEvent, nextState, seen, line, cleanPractice, cleanFollows, followerOut, csvCell } from "./core.js";
+import { mountServe } from "./serve.js";
+import { CATS, cleanPage, cleanGroup, cleanEvent, eventProblem, instant, canCenter, canEvent, canReview, nextState, seen, line, cleanPractice, cleanFollows, followerOut, csvCell } from "./core.js";
 
 export async function mountCommunity({ app, admin, q, requireUser, isAdmin, centerKey }) {
   await q(`CREATE TABLE IF NOT EXISTS app_center_admins (center_key text NOT NULL, center_name text NOT NULL DEFAULT '', user_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, added_by text, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (center_key, user_id))`);
@@ -39,7 +40,7 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   const cats = async () => { try { const a = JSON.parse(await get("event_cats") || "[]"); return Array.isArray(a) && a.length ? a.map(x => line(x, 40)).filter(Boolean).slice(0, 30) : CATS; } catch (e) { return CATS; } };
   const wrap = fn => async (req, res, next) => { try { await fn(req, res); } catch (e) { next(e); } };
   const groupOut = r => ({ id: r.id, center_key: r.center_key, center_name: r.center_name, hidden: r.hidden, ...r.data });
-  const evOut = (r, u, keys, c) => { const can = canEvent(r, u, keys); return { id: r.id, mine: r.owner_id === u.id, can, state: r.state, hidden: r.hidden, spot: r.spot, center_key: r.center_key, group_id: r.group_id, at: r.starts_at, my: r.my || "", made: r.created_at, ...(can ? { going: c ? c.going : 0, maybe: c ? c.maybe : 0 } : {}), ...r.data }; };
+  const evOut = (r, u, keys, c) => { const can = canEvent(r, u, keys); return { id: r.id, mine: r.owner_id === u.id, can, review: canReview(r, u, keys) && r.owner_id !== u.id, state: r.state, hidden: r.hidden, spot: r.spot, center_key: r.center_key, group_id: r.group_id, at: r.starts_at, my: r.my || "", made: r.created_at, ...(can ? { going: c ? c.going : 0, maybe: c ? c.maybe : 0 } : {}), ...r.data }; };
 
   /* ---- who I am to the centers ---- */
   app.get("/api/community/mine", requireUser, wrap(async (req, res) => {
@@ -171,7 +172,7 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
     const u = who(req), keys = (await mineOf(u.id)).map(r => r.center_key);
     const { rows } = await q(`SELECT e.*, r.status AS my FROM app_events e LEFT JOIN app_event_rsvp r ON r.event_id = e.id AND r.user_id = $1
       WHERE (e.starts_at IS NULL OR e.starts_at > now() - interval '400 days' OR e.data ? 'rec') ORDER BY e.starts_at NULLS LAST LIMIT 2000`, [u.id]);
-    const shown = rows.filter(r => seen(r, u, keys)), mineIds = shown.filter(r => canEvent(r, u, keys)).map(r => r.id), counts = {};
+    const shown = rows.filter(r => seen(r, u, keys) && (r.state !== "private" || r.owner_id === u.id || u.admin || !r.center_key || (r.data && r.data.by === "organizer"))), mineIds = shown.filter(r => canEvent(r, u, keys)).map(r => r.id), counts = {};
     if (mineIds.length) for (const c of (await q(`SELECT event_id, count(*) FILTER (WHERE status = 'going')::int AS going, count(*) FILTER (WHERE status = 'maybe')::int AS maybe FROM app_event_rsvp WHERE event_id = ANY($1) GROUP BY event_id`, [mineIds])).rows) counts[c.event_id] = c;
     res.json({ events: shown.map(r => evOut(r, u, keys, counts[r.id])), cats: await cats(), occ_spot: await get("occ_spot"), admin_of: keys, isAdmin: u.admin });
   }));
@@ -184,7 +185,7 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
     if (b.group_id !== undefined) { gid = ""; if (b.group_id) { const g = (await q(`SELECT id, center_key, center_name, data FROM app_groups WHERE id = $1`, [String(b.group_id)])).rows[0]; if (g) { gid = g.id; key = g.center_key; data.group_name = g.data.name || ""; if (!data.center_name) data.center_name = g.center_name; } } }
     if (!gid) data.group_name = "";
     /* a member may say an event is at a center; only that center's admins (or an Entrusted admin) make it the center's own, published at once */
-    const state = nextState(prev ? prev.state : "", { user: u, mine: keys, center_key: key, ask: b.ask });
+    const was = prev ? prev.state : "", state = nextState(was, { user: u, mine: keys, center_key: key, ask: b.ask });
     /* who posted it, decided here and never by the page (Dec 26 2026, night): the center's own admin for their center is the organizer;
        an Entrusted admin posts as Entrusted, even for a center; anyone else is a community member. A venue is not an organizer. */
     data.by = prev && prev.data && prev.data.by ? prev.data.by : key && keys.includes(key) ? "organizer" : u.admin ? "team" : "member";
@@ -195,7 +196,8 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
       prev = { id: "e" + crypto.randomBytes(7).toString("hex") };
       await q(`INSERT INTO app_events (id, owner_id, center_key, group_id, data, starts_at, state) VALUES ($1, $2, $3, $4, $5, $6, $7)`, [prev.id, u.id, key, gid, JSON.stringify(data), at, state]);
     }
-    if (state === "asked" && app.locals.notifyAdmins) await app.locals.notifyAdmins({ type: "review", title: "An event waits for review", body: line(data.name, 120), link: "#event-" + prev.id });
+    /* Dec 29 2026: the admins of the center it names may publish it too, so they are told with the Entrusted team; told once, when it begins to wait */
+    if (state === "asked" && was !== "asked") { const n = { type: "review", title: "An event waits for review", body: line(data.name, 120), link: "#event-" + prev.id }; if (app.locals.tellReviewers) await app.locals.tellReviewers(key, n, u.id); else if (app.locals.notifyAdmins) await app.locals.notifyAdmins(n); }
     res.json({ id: prev.id, state });
   };
   app.post("/api/community/events", requireUser, wrap((req, res) => saveEvent(req, res, null)));
@@ -216,6 +218,8 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
     const u = who(req), r = (await q(`SELECT * FROM app_events WHERE id = $1`, [req.params.id])).rows[0]; if (!r || !seen(r, u, (await mineOf(u.id)).map(x => x.center_key))) return res.json({ ok: false });
     await q(`INSERT INTO app_event_views (event_id, user_id) VALUES ($1, $2) ON CONFLICT (event_id, user_id, day) DO UPDATE SET n = app_event_views.n + 1`, [r.id, u.id]); res.json({ ok: true });
   }));
+
+  await mountServe({ app, q, requireUser, who, mineOf, keyOf, wrap });
 
   /* ---- practices members ask to publish (the Practices tab of Prayers). A member's own practice lives on their profile; a copy comes here
      only when they ask, and other members receive it only after an Entrusted admin approves it, without the member's name. ---- */

@@ -93,7 +93,7 @@ function pinSmall(m) {
 
 /* + Add a prayer, the search box, the category chips */
 var prAddLink = () => `<div class="row" id="pr-addrow" style="justify-content:flex-end;margin:-4px 0"><a class="ladd" id="pr-add" href="#prayer-add" data-act="lec-addhere" data-mod="">${svg("plus", 14, 2.2)} Add a prayer</a></div>`;
-var prBox = (ph) => `<form class="lsearch" id="pr-search" role="search"><input id="pr-q" class="search" type="search" placeholder="${ph}" value="${esc(PR.q || "")}" autocomplete="off" enterkeyhint="search" aria-label="Search the prayers"><button class="btn" type="submit" style="flex:none;width:auto;padding:0 18px">${svg("search", 16)} Search</button></form>`;
+var prBox = (ph) => `<form class="lsearch" id="pr-search" role="search"><input id="pr-q" class="search" type="search" placeholder="${ph}" value="${esc(PR.q || "")}" autocomplete="off" enterkeyhint="search" aria-label="Search the prayers"><button class="btn sico" type="submit" aria-label="Search">${svg("search", 20, 2.2)}</button></form>`;
 /* pictures or a plain list, as in Talks (Ramsey, Dec 24 2026: "toggle back and forth between thumbnail view and list view"): profile.pview */
 var prView = () => ((S.profile && S.profile.pview) === "grid" ? "" : "list"); /* Dec 24, 4 pm: "Set the list view in the prayers as the default view." profile.pview is "grid" for pictures */
 function prViewBar() {

@@ -213,7 +213,7 @@ function charityPage() {
   <section class="card fcol csec" id="give-find" style="gap:10px"><p class="kick">Find charities and causes</p>
     <button class="btn" data-act="comm-give">${svg("search", 16)} Find charities and causes to give to</button>
     <p class="muted small" style="margin:0">This opens a chat with the question already written. Change anything you like before you send it. ${near ? "" : `<a class="vref wrapok" href="#place">Add your location</a> so it can start near you. `}It lists your center, others near you, and campaigns on LaunchGood. Name a cause and it will look for that.</p>
-    ${money.length ? `<div class="fcol" style="gap:8px"><p style="font-weight:600;color:var(--ink);margin:0">Giving pages at centers near you</p>${money.map(svcCard).join("")}</div>` : ""}</section>
+    ${typeof giveNearBlock === "function" ? giveNearBlock(money) : money.length ? `<div class="fcol" style="gap:8px"><p style="font-weight:600;color:var(--ink);margin:0">Giving pages at centers</p>${money.map(svcCard).join("")}</div>` : ""}</section>
   <section class="card fcol csec" id="give-lg" style="gap:8px"><p class="kick">Causes we are supporting</p><p class="muted small" id="give-indep" style="margin:-4px 0 0">Selected by Entrusted. Inclusion does not imply a partnership with the organizer.</p>
     ${!window.APP_PLATFORM ? `<p class="muted small" style="margin:0">Campaigns from LaunchGood show in the published app.</p>` : !list ? `<p class="muted dots">Opening</p>` : !list.length ? `<p class="muted small" style="margin:0">No campaigns have been chosen yet.</p>` : `<div class="fcol" style="gap:10px">${list.map(x => lgCard(x)).join("")}</div>`}
     <p class="muted small" style="margin:0">You give on the organisation’s own page or on LaunchGood. Entrusted never handles your payment.</p></section>
@@ -222,7 +222,7 @@ function charityPage() {
     <button class="btn" data-act="comm-serve">${svg("heart", 16)} Find ways to serve near me</button>
     <p class="muted small" style="margin:0">This opens a chat with the question already written. It answers from the ways to serve listed in Entrusted: your centers first, then what is near you.</p>
     ${top.map(svcCard).join("")}
-    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sec sp" href="#serve" id="serve-all">See all ${svcList().filter(s => s.give !== "Money").length || ""} ways to serve</a><a class="btn sec sp" href="#events" data-act="svc-events" data-cat="Community Service">Service events</a></div></section>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sec sp" href="#serve" id="serve-all">See more ways to serve</a><a class="ib" id="serve-find" href="#serve" data-act="svm-find" aria-label="Search the ways to serve">${svg("search", 18, 2.2)}</a><a class="btn sec sp" href="#events" data-act="svc-events" data-cat="Community Service">Service events</a></div></section>`;
 }
 
 /* ---------- a question to a center or a profile ---------- */

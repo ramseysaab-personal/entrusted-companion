@@ -406,7 +406,7 @@ document.addEventListener("click", ev => {
 });
 /* The Qur'an search (Study Guide and Read/Listen): it searches when Search is pressed, or Enter, not while typing
    (Ramsey, Dec 21 2026: "I don't want it to auto search"). Emptying the box brings the whole list back. */
-var qBox = (id, val) => `<form class="qsearch" data-q="${id}" role="search"><input id="${id}" class="search" type="search" placeholder="Surah, 3:159, or a word" value="${esc(val || "")}" autocomplete="off" enterkeyhint="search" aria-label="Find a surah by name or number, a verse by its address, or verses by a word"><button class="btn" type="submit" data-act="q-go">${svg("search", 16)} Search</button></form>`;
+var qBox = (id, val) => `<form class="qsearch" data-q="${id}" role="search"><input id="${id}" class="search" type="search" placeholder="Surah, 3:159, or a word" value="${esc(val || "")}" autocomplete="off" enterkeyhint="search" aria-label="Find a surah by name or number, a verse by its address, or verses by a word"><button class="btn sico" type="submit" data-act="q-go" aria-label="Search">${svg("search", 20, 2.2)}</button></form>`;
 document.addEventListener("submit", ev => {
   const f = ev.target.closest && ev.target.closest("form.qsearch"); if (!f) return; ev.preventDefault();
   const i = f.querySelector("input"); if (i.id === "q-filter") S.qf = i.value.trim(); else S.qf2 = i.value.trim(); i.blur(); render();

@@ -241,7 +241,7 @@ async def run(b, name, vp):
     check(name, "G every way to serve on the page has them", await J("[...document.querySelectorAll('#sv-list .svc')].every(s=>s.querySelectorAll('[data-act=svc-go]').length===2&&!!s.querySelector('.fdacts'))"))
     await J(f"document.querySelector({json.dumps(cs)}).scrollIntoView({{block:'center'}})"); await P["pg"].wait_for_timeout(300); await shot("g_serve"); await wide("Ways to serve")
     await tap(cs + " [data-act=svc-go][data-s=yes]", 1300)
-    check(name, "G I'll serve is kept on my profile and said back", (prof(A).get("serving", {}).get(SV1["id"]) or {}).get("s") == "yes" and "✓ I’ll serve" in await J(Q(cs + " [data-s=yes]")) and "host" in await J(Q("#toast")), str(prof(A).get("serving")))
+    check(name, "G I'll serve is kept on my profile and said back", (prof(A).get("serving", {}).get(SV1["id"]) or {}).get("s") == "yes" and await J("(b=>b.getAttribute('aria-pressed')==='true' && b.classList.contains('hand'))(document.querySelector(" + json.dumps(cs + " [data-s=yes]") + "))") and "nothing is sent to the organization" in await J(Q("#sv-sheet")), str(prof(A).get("serving"))); await J("document.querySelectorAll('.sheet').forEach(x=>x.remove())")
     await tap(cs + " .fdacts [data-act=like]", 1200); check(name, "G a like on it is kept", prof(A).get("pageFb", {}).get("serve-" + SV1["id"]) == "up" and not await J(has(".sheet")))
     await tap(cs + " h3 a", 2200)
     check(name, "G its name opens its own page", await J("location.hash") == "#serve-" + SV1["id"] and await J(has("#serve-one .svc")) and SV1["name"] in await J(Q("#serve-one h3")) and "nothing about you" in await J(Q("#serve-one")))

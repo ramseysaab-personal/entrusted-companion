@@ -17,7 +17,7 @@ var FSTD = {
   gratitude: { sec: 1, name: "My Gratitude Lists", icon: "leaf" },
   aware: { sec: 1, name: "Self-Awareness", icon: "spark" },
   tasks: { sec: 1, name: "My Tasks", icon: "check" },
-  intent: { sec: 1, name: "My Intentions", icon: "flag" },
+  intent: { sec: 1, name: "My Actions", icon: "flag" },
   media: { sec: 1, name: "My Media and Images", icon: "image" },
   community: { sec: 1, dom: 1, name: "My Community and Events", icon: "people" },
   giving: { sec: 1, dom: 1, name: "My Giving and Charity", icon: "heart" },
@@ -220,7 +220,7 @@ function viewFolder(key) {
   if (key === "intent") {
     const all = S.intentions.slice().sort((a, b) => b.created - a.created), now = all.filter(i => i.status === "open" && i.due <= today()), next = all.filter(i => i.status === "open" && i.due > today()), done = all.filter(i => i.status === "done").sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
     const sec = (t, xs) => xs.length ? `<section class="card"><p class="kick">${t} · ${xs.length}</p>${xs.map(fIntRow).join("")}</section>` : "";
-    return `${head("The faithful responses you chose. No scores. If a day did not allow it, return to it.")}${sec("Today", now)}${sec("Coming", next)}${sec("Done", done.slice(0, 200))}${all.length ? "" : `<p class="empty">None yet. When you reflect with your Companion and choose a faithful response, it is kept here.</p>`}`;
+    return `${head("The faithful responses you chose in your reflections: your actions. No scores. If a day did not allow it, return to it.")}<a class="btn sec" id="f-int-all" href="#practices-actions">${svg("flag", 16)} Open them in Practices, with the reflection each came from</a>${sec("Today", now)}${sec("Coming", next)}${sec("Done", done.slice(0, 200))}${all.length ? "" : `<p class="empty">None yet. When you reflect with your Companion and choose a faithful response, it is kept here.</p>`}`;
   }
   if (key === "media") {
     const ps = fPhotos(); let out = "", cur = "";
@@ -396,7 +396,7 @@ document.addEventListener("click", async ev => {
   else if (a === "fn-title" && e) { const v = ($("#fn-name").value || "").replace(/\s+/g, " ").trim().slice(0, 80); if (!v) { toast("Type a name."); return; } close("fn-sheet"); e.title = v; e.titled = true; await Store.putEntry(e); }
   else if (a === "f-step") { const k = b.dataset.k, x = await fTodayJournal(k); S.jstep = { id: x.id, k }; S.edit = null; location.hash = "#entry-" + x.id; setTimeout(() => { render(); const t = document.querySelector("#j-text"); if (t) { t.focus(); t.scrollIntoView({ block: "center" }); } }, 80); }
   else if (a === "f-task-add") { ev.preventDefault(); const i = $("#ft-new"), v = (i && i.value || "").replace(/\s+/g, " ").trim(); if (!v) { toast("Type the task first."); return; } const x = await fTodayJournal("tasks"); x.tasks = (x.tasks || []).concat([{ text: v.slice(0, 200), done: false, src: "folder" }]); x.j = x.j || {}; x.j.tasks = x.j.tasks || { t: Date.now() }; await Store.putEntry(x); toast("Added to your tasks."); const n = $("#ft-new"); if (n) { n.value = ""; n.focus(); } }
-  else if (a === "f-int-open") { const i = S.intentions.find(x => x.id === b.dataset.id); if (i) { i.status = "open"; i.doneAt = null; i.due = today(); await Store.putIntention(i); toast("Back on today’s intentions."); render(); } }
+  else if (a === "f-int-open") { const i = S.intentions.find(x => x.id === b.dataset.id); if (i) { i.status = "open"; i.doneAt = null; i.due = today(); await Store.putIntention(i); toast("Back on today’s actions."); render(); } }
   else if (a === "f-draft-clear") { const w = $("#w-text"); if (w) S.draft = w.value; S.draftFolder = ""; render(); }
 });
 

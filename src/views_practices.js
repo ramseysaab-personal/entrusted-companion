@@ -88,7 +88,7 @@ function viewPractices() {
   ${prxOccCard()}
   ${mineI.length ? `<section class="card fcol" id="prx-mine" style="gap:8px"><p class="kick">My intended practices · ${mineI.length}</p>${mineI.slice(0, 5).map(prxRow).join("")}${mineI.length > 5 ? `<a class="vref small" href="#prayers-my">See all ${mineI.length} in My Prayers</a>` : ""}</section>` : ""}
   <div class="row" id="prx-addrow" style="justify-content:flex-end;margin:-4px 0"><a class="ladd" id="prx-add" href="#practice-add">${svg("plus", 14, 2.2)} Add a practice</a></div>
-  <form class="lsearch" id="prx-search" role="search"><input id="prx-q" class="search" type="search" placeholder="A practice or a need" value="${esc(PRX.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search the practices"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>
+  <form class="lsearch" id="prx-search" role="search"><input id="prx-q" class="search" type="search" placeholder="A practice or a need" value="${esc(PRX.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search the practices"><button class="btn sico" type="submit" aria-label="Search">${svg("search", 20, 2.2)}</button></form>
   <div class="chips" id="prx-cats" role="group" aria-label="Kinds of practice"><button class="chip${PRX.cat ? "" : " gold"}" data-act="prx-cat" data-k="" aria-pressed="${!PRX.cat}">All</button>${cats.map(c => `<button class="chip${PRX.cat === c[0] ? " gold" : ""}" data-act="prx-cat" data-k="${c[0]}" aria-pressed="${PRX.cat === c[0]}">${c[1]}</button>`).join("")}</div>
   ${srcSwitches(PRX.src, "prx-src", "prx-src", "Where a practice’s sources come from")}
   ${typeof fromChips === "function" ? fromChips("prx-from", "prx-from", PRX.from, myC) : ""}

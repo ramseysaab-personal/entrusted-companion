@@ -161,7 +161,7 @@ function viewSearch() {
   const sq = S.sq, f = S.sf || "all";
   const head = `<form id="s-form" class="row" role="search" style="gap:8px;align-items:stretch"><label for="s-q" style="position:absolute;left:-9999px">Search</label>
     <input id="s-q" class="search sp" type="search" enterkeyhint="search" placeholder="Search by words or by meaning" value="${esc(S.q || "")}" autocomplete="off" style="min-width:0">
-    <button class="btn" type="submit" style="width:auto;flex:none;padding:0 16px">${svg("search", 16)} Search</button></form>
+    <button class="btn sico" type="submit" aria-label="Search">${svg("search", 20, 2.2)}</button></form>
   <div class="chips" role="group" aria-label="Where to search">${SRCH_F.map(([k, l]) => `<button class="chip" data-act="s-filter" data-f="${k}" aria-pressed="${f === k}"${f === k ? ' style="background:var(--ol800);color:#fff"' : ""}>${l}</button>`).join("")}</div>`;
   if (!sq && f === "centers") return `${head}${centersStart()}`;
   if (!sq) return `${head}${savedSection()}<p class="muted">Type a word, a phrase, or what you remember of a verse, then press Search. It looks through the whole Qur’an, the book <i>Entrusted</i>, the reading guide, the Forty Entrusted Virtues, the Forty Diseases of the Heart, the Seven Truths, the talks, the appendix, the directory of religious centers, and everything you’ve written and talked through. Your own writing is searched on your device.</p>

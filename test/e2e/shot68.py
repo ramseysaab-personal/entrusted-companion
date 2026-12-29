@@ -47,11 +47,11 @@ async def run(b, name, vp):
     check(name, "A the last switch cannot go off: all six come back", await J(sw("#lf-src")) == [[x, "true"] for x in SIX], await J(sw("#lf-src")))
     await go("lectures-thinkers", 1500); await tap("#l-fbtn", 700); await tap("#lf-src [data-k=n]", 700)
     check(name, "A Non-Religious off empties Mind", await J(ncards) == 0 and listed6("thinkers", "gshco") == 0, await J(ncards)); await tap("#lf-src [data-k=n]", 500)
-    await go("remember", 2000); check(name, "A Prayers has the six", [x[0] for x in await J(sw("#pr-src"))] == SIX, await J(sw("#pr-src")))
-    await go("practices", 2200); check(name, "A Practices has the six", [x[0] for x in await J(sw("#prx-src"))] == SIX)
+    await go("remember", 2000); await tap("#pr-filter-btn", 700); check(name, "A Prayers has the six", [x[0] for x in await J(sw("#pr-src"))] == SIX, await J(sw("#pr-src")))
+    await go("practices", 2200); await tap("#prx-filter-btn", 700); check(name, "A Practices has the six", [x[0] for x in await J(sw("#prx-src"))] == SIX)
     await go("occasions", 2000); check(name, "A occasions has the six", [x[0] for x in await J(sw("#occ-tr"))] == SIX); await wide("occasions")
     await go("centers", 2500); check(name, "A the center finder keeps its three", [x[0] for x in await J(sw("#cs-tr"))][:3] == ["None on record", "Sunni", "Shia"] and "Christian" not in str(await J(sw("#cs-tr"))), await J(sw("#cs-tr")))
-    await go("profile", 2000); check(name, "A the default view has the six, and says the Companion follows them", [x[0] for x in await J(sw("#dv-src"))] == SIX and "Companion" in await J(Q("#dview"))); await wide("the Profile")
+    await go("settings", 2000); check(name, "A the default view has the six, and says the Companion follows them", [x[0] for x in await J(sw("#dv-src"))] == SIX and "Companion" in await J(Q("#dview"))); await wide("the Profile")
     await tap("#dv-src [data-k=h]", 1200); d = api(user, "GET", "/api/docs/profile/me").get("data", {}).get("dview", {})
     check(name, "A a choice is kept with its mark", d.get("src") == "gscon" and d.get("sv") == 2, d)
     await go("lectures", 1800); check(name, "A Talks opens on it", await J(ncards) == listed6("faith", "gscon"), [await J(ncards), listed6("faith", "gscon")])
@@ -155,7 +155,7 @@ async def run(b, name, vp):
     await tap("#q-stories", 1500); check(name, "K it opens Prophets and Key Figures", await J("location.hash") == "#figures-quran")
     await go("occasions", 2000); check(name, "K the page is Special Occasions and Holidays", "Special Occasions" in await J(Q("header h1")) and "Special occasions and holidays" in await J("document.querySelector('#occ-top .kick').textContent") and await J(has("#occ-soon")), await J(Q("header h1")))
     check(name, "K the header stays on one line", await J("(h=>h.scrollHeight<=h.clientHeight+2)(document.querySelector('header h1'))"))
-    await go("practices", 2500); t = await J(Q("#prx-occ-next")); check(name, "K Practices says how occasions and practices belong together", "Practices follow the seasons" .upper() in t.upper() and "special occasions and holidays, and the practices each one carries" in t and await J(has("#prx-occ-why")), t[:200]); await wide("Practices"); await shot("practices")
+    await go("practices", 2500); await J("(document.querySelector('#prx-occ-fold') || {}).open = true"); t = await J(Q("#prx-occ-fold")); check(name, "K Practices says how occasions and practices belong together", "Practices follow the seasons" .upper() in t.upper() and "special occasions and holidays, and the practices each one carries" in t and await J(has("#prx-occ-why")), t[:200]); await wide("Practices"); await shot("practices")
     for r, w in (("events", "Events, classes"), ("charity", "Give to centers"), ("events-my", "Events I am going to"), ("community", "Religious, community")):
         await go(r, 1500); check(name, f"K {r} has its subtitle", w.lower() in (await J(Q("#seg-sub"))).lower(), await J(Q("#seg-sub"))); await wide(r)
     # ---- L. the Companion follows the switches

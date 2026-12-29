@@ -70,7 +70,7 @@ async function dailyStory() {
   const tasks = []; for (const e of S.entries || []) (e.tasks || []).forEach(t => { if (!t.done && t.text) tasks.push(t.text); });
   if (tasks.length) items.push({ k: "tasks", t: "Open tasks", lines: tasks.slice(0, 6), more: Math.max(0, tasks.length - 6), go: "chat" });
   const ints = (S.intentions || []).filter(i => i.status === "open" && i.due <= today()).sort((a, b) => a.created - b.created).map(i => i.text).filter(Boolean);
-  if (ints.length) items.push({ k: "intentions", t: "Today’s intentions", lines: ints.slice(0, 6), more: Math.max(0, ints.length - 6), go: "chat" });
+  if (ints.length) items.push({ k: "intentions", t: "Today’s actions", lines: ints.slice(0, 6), more: Math.max(0, ints.length - 6), go: "chat" });
   const vl = p.vlast && VIRT.find(v => v.n === +p.vlast.n), v = vl || VIRT[0];
   if (v) items.push({ k: "virtue", t: vl ? "A virtue to continue" : "A virtue to begin with", lines: [`${v.en} (${v.ar})`, v.def], go: "virtue-" + v.n });
   /* a verse the Companion brought to the member's last reflection; failing that, the first verse of that virtue */
@@ -114,18 +114,18 @@ function viewReminders() {
   const r = rmGet(), st = RMD.st, live = !!window.APP_PLATFORM, loc = S.profile.loc, hasLoc = loc && loc.lat != null, dev = rmDevice();
   if (live) rmLoad();
   /* gathered again each time the page is opened (and no more often than every twenty seconds, so a redraw does not start it over) */
-  if (!RMD.building && Date.now() - (RMD.builtAt || 0) > 20000) { RMD.building = true; RMD.builtAt = Date.now(); dailyStory().then(x => { const was = JSON.stringify((RMD.story || {}).items || null); RMD.story = x; RMD.building = false; if ((route() === "reminders" || route() === "coach") && JSON.stringify(x.items) !== was) render(); }).catch(() => { RMD.building = false; }); }
+  if (!RMD.building && Date.now() - (RMD.builtAt || 0) > 20000) { RMD.building = true; RMD.builtAt = Date.now(); dailyStory().then(x => { const was = JSON.stringify((RMD.story || {}).items || null); RMD.story = x; RMD.building = false; if (/^(reminders|settings|coach)$/.test(route()) && JSON.stringify(x.items) !== was) render(); }).catch(() => { RMD.building = false; }); }
   const pd = hasLoc && window.adhan ? prayerDay(loc, 0) : null;
   const flash = RMD.msg ? `<div class="soft" id="rm-msg"><p>${esc(RMD.msg)}</p></div>` : "";
   const mailNote = !live ? "Email works in the published app, not in this preview." : !st ? "" : st.email ? (st.to ? `Sent to ${st.to}.` : "Sent to the email you signed in with.") : "Email is not set up on this copy of the app yet. Your choice is kept, and it begins when it is.";
   const pushNote = !live ? "Notifications work in the published app, not in this preview." : dev === "home" ? "On an iPhone or iPad: add Entrusted to your Home Screen, open it from there, then turn this on." : dev === "no" ? "This browser cannot show notifications." : st && !st.push ? "Notifications are not set up on this copy of the app yet." : st && st.devices ? "This device is ready for notifications." : "Your device will ask you to allow notifications.";
   return `${typeof profSeg === "function" ? profSeg("reminders") : ""}${flash}<section class="card fcol" id="rm-daily" style="gap:4px"><p class="kick">The daily summary · one message a day</p>
-    <p class="muted small" style="margin-bottom:4px">One message a day, at your time, to bring you back to what you were studying and carrying: your Entrusted Coaching, open tasks, today’s intentions, the virtue to continue, a verse from your last reflection, where your attention has been, and your community.</p>
+    <p class="muted small" style="margin-bottom:4px">One message a day, at your time, to bring you back to what you were studying and carrying: your Entrusted Coaching, open tasks, today’s actions, the virtue to continue, a verse from your last reflection, where your attention has been, and your community.</p>
     ${sw("rm-daily", "1", "Send me a daily summary", r.daily.on, r.daily.on ? "On" : "Off")}
     ${r.daily.on ? `<label class="row" style="padding:12px 0;border-top:1px solid var(--line);align-items:center;gap:12px"><span class="sp" style="color:var(--ink);font-weight:500">At what time?<span class="muted small" style="display:block;font-weight:400">Your local time${r.tz ? " · " + esc(r.tz.replace(/_/g, " ")) : ""}</span></span><input type="time" id="rm-time" value="${esc(r.daily.time)}" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);width:auto"></label>
     ${sw("rm-email", "1", "By email", r.daily.email, mailNote)}
     ${sw("rm-push", "1", "As a notification on this device", r.daily.push, pushNote)}
-    ${sw("rm-detail", "1", "Show the wording of my tasks, intentions and practices in the email", r.daily.detail, "Off: the email only says how many are waiting, and leaves out what your reflections were about. A notification never shows their wording.")}
+    ${sw("rm-detail", "1", "Show the wording of my tasks, actions and practices in the email", r.daily.detail, "Off: the email only says how many are waiting, and leaves out what your reflections were about. A notification never shows their wording.")}
     ${live ? `<button class="btn sec" id="rm-test" data-act="rm-test" style="margin-top:8px"${RMD.busy === "test" ? " disabled" : ""}>${RMD.busy === "test" ? "Sending…" : "Send me one now"}</button>` : ""}` : ""}</section>
   <section class="card fcol" id="rm-also" style="gap:4px"><p class="kick" id="rm-parts">Also in the daily summary</p>
     <p class="muted small" style="margin-bottom:4px">${r.daily.on ? "Each travels in your one daily message." : "Each travels in the daily summary: turn the summary on above to receive them."}</p>
@@ -133,7 +133,7 @@ function viewReminders() {
     ${sw("rm-part", "events", "My events", r.parts.events, "Events you said Going or Maybe to, in the two days before them")}
     ${sw("rm-part", "practices", "My intended practices", r.parts.practices, "The practices you intend, on the days they come. A fast is never prompted.")}
     ${sw("rm-part", "occasions", "Special occasions and holidays", r.parts.occasions, "An occasion on its day and the day before, under the calendar you chose. Off unless you turn it on.")}</section>
-  <a class="card pcard" id="rm-tocoach" href="#coach"><span class="sp"><span class="kick">What it carries</span><span class="pl">Entrusted Coaching and today’s insights and activities</span><span class="muted small">See what today’s message would say, on the Coach tab.</span></span>${svg("chev", 18)}</a>
+  <a class="card pcard" id="rm-tocoach" href="#coach"><span class="sp"><span class="kick">What it carries</span><span class="pl">Entrusted Coaching and today’s insights and activities</span><span class="muted small">See what today’s message would say, on the Streaks tab.</span></span>${svg("chev", 18)}</a>
   ${typeof showPrayer === "function" && !showPrayer() ? "" : `<section class="card fcol" id="rm-prayers" style="gap:4px"><p class="kick">The daily prayers</p>
     <p class="muted small" style="margin-bottom:4px">A notification when a prayer begins${hasLoc ? " in " + esc(placeName(loc) || "your location") : ""}, for the prayers you choose. Times follow your settings in Location and prayer.</p>
     ${hasLoc ? `${sw("rm-prayers", "1", "Remind me at prayer times", r.prayers.on, r.prayers.on ? pushNote : "Off")}

@@ -69,7 +69,7 @@ async def run(b, name, vp):
     check(name, "A a recording's card carries YouTube's own picture of it, and the picture opens the talk", c["src"] == f"https://i.ytimg.com/vi/{L['vid']}/hqdefault.jpg" and c["nat"] > 0 and c["href"] == "#lecture-L001", c)
     check(name, "A the card says what kind of thing it is and how long", c["badge"] == "Video" and c["dur"] == "26 min" and 1.7 < c["ratio"] < 1.85, c)
     check(name, "A the title, who and what, and one line on when to choose it", c["title"] == L["title"] and L["by"][0] in c["meta"] and L["sub"] in c["meta"] and c["sum"] == L["when"], c)
-    check(name, "A the card's one row of icons: like, chat, repost, share; pin, playlist, save and the X (Dec 28)", c["acts"] == ["like", "chat-ctx", "soc-repost", "fd-share", "f-pinmark", "tf-save", "tf-mark", "lec-remove"], c["acts"])
+    check(name, "A the card's one row of icons: like, chat, repost, share; pin, playlist, save and the X (Dec 28)", c["acts"] == ["like", "chat-ctx", "soc-repost", "fd-share", "f-pinmark", "tf-save", "tf-mark", "tk-x"], c["acts"])
     await J("document.querySelector('#l-list .tcard:not([data-page])[data-lec=L002] img.tthi').dispatchEvent(new Event('error'))"); await pg.wait_for_timeout(200)
     check(name, "A a picture that will not load leaves the drawn tile, not a broken image", await J("(a=>!a.querySelector('img') && a.querySelector('.ttile').innerText.trim()==='Video')(document.querySelector('#l-list .tcard:not([data-page])[data-lec=L002]'))"))
     cols = await J("new Set([...document.querySelectorAll('#l-list .tcard:not([data-page])')].slice(0,6).map(a=>Math.round(a.getBoundingClientRect().left))).size")
@@ -87,13 +87,13 @@ async def run(b, name, vp):
 
     NF = sum(l["mod"] == "faith" for l in LEC); NT = sum(l["mod"] == "thinkers" for l in LEC); NH = sum(l["mod"] == "health" for l in LEC)
     # ---- B. the subcategories are inside the Filter (they sat above the list until 11 am on Dec 23)
-    await go("#lectures", 800); order = await J("[...document.querySelectorAll('#view > *')].map(e=>e.id).filter(x=>/^l-(search|subs|bar|sort|list)$/.test(x))")
-    check(name, "B only the Filter button and the switch sit between the search box and Order", order == ["l-search", "l-bar", "l-sort", "l-list"] and await J("document.querySelector('#l-fbtn').innerText.trim()") == "Filter", order)
+    await go("#lectures", 800); order = await J("[...document.querySelectorAll('#view > *')].map(e=>e.id).filter(x=>/^l-(bar2|subs|bar|sort|list)$/.test(x))")
+    check(name, "B only the Filter button and the switch sit between the search box and Order", order == ["l-bar2", "l-bar", "l-sort", "l-list"] and await J("document.querySelector('#l-fbtn').innerText.trim()") == "Filter", order)
     # since the evening of Dec 26 the Filter holds only Kind, Publisher, Sources, a virtue and a disease; a subcategory is found through the search box
     GRP = {"sunni": "sunni", "shia": "shia", "shared_quran": "shared", "muslim_shared": "shared"}
     for h, mod in MOD.items():
         await go("#" + h, 700); await tap("#l-fbtn", 600); got = await J("[...document.querySelectorAll('#l-filter .fl')].map(e=>e.innerText.trim())")
-        check(name, f"B #{h}: the Filter holds Kind, Publisher, Sources, a virtue and a disease, and no subcategories", [g for g in got if g != "Kind"] == ["Publisher", "Sources", "A virtue it forms", "A disease of the heart it speaks to"] and not await J("!!document.querySelector('#l-subs, #lf-aud, #lf-keep')"), got); await tap("#l-fbtn", 400)
+        check(name, f"B #{h}: the Filter holds Kind, Publisher, Sources, a virtue and a disease, and no subcategories", [g for g in got if g != "Kind"] == ["Publisher", "My intended and viewed", "Sources", "A virtue it forms", "A disease of the heart it speaks to"] and not await J("!!document.querySelector('#l-subs, #lf-aud, #lf-keep')"), got); await tap("#l-fbtn", 400)
     await go("#lectures", 800); sub = "Forgiveness and return"; want = [l["id"] for l in LEC if l["mod"] == "faith" and l["sub"] == sub]
     await pg.fill("#l-q", sub); await pg.press("#l-q", "Enter"); await pg.wait_for_timeout(1000); got = await J(cards)
     check(name, "B a subcategory typed in the search box finds its talks", set(want) <= set(got) and len(want) >= 5, [len(got), len(want)]); await pg.fill("#l-q", ""); await pg.press("#l-q", "Enter"); await pg.wait_for_timeout(800)

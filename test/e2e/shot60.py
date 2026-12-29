@@ -95,14 +95,14 @@ async def run(b, name, vp):
 
     # ---- C. a prayer's page: the same row at the top, in the order the Prayers list showed
     await reload("remember"); await pg.wait_for_timeout(600)
-    pr = await J("[...document.querySelectorAll('#pr-list a[data-pr]')].map(a=>a.getAttribute('href'))")
-    o = await J("[!!document.querySelector('.sec-x'), !!document.querySelector('#duas-list[data-hidden]'), document.querySelectorAll('#duas-list #pr-list a[data-pr]').length, !!document.querySelector('#carry-list'), !!document.querySelector('#learn, [id^=learn]')]")
+    pr = await J("[...document.querySelectorAll('#pr-list article[data-pr] a.ttitle')].map(a=>a.getAttribute('href'))")
+    o = await J("[!!document.querySelector('.sec-x'), !!document.querySelector('#duas-list[data-hidden]'), document.querySelectorAll('#duas-list #pr-list article[data-pr]').length, !!document.querySelector('#pr-sub a[href=\"#prayers-remember\"]'), !!document.querySelector('#pr-sub a[href=\"#prayers-how\"]')]")
     check(name, "C the Prayers sections have no X, and one that was put away is shown again", o[0] is False and o[1] is False and o[2] > 5 and o[3], o); await wide("Prayers")
     await go(pr[2], 1400); o = await J("(n=>[n.dataset.from,[...n.querySelectorAll('a')].map(a=>a.getAttribute('href')), !!(n.compareDocumentPosition(document.querySelector('.markrow'))&4)])(document.querySelector('#pnav'))")
     check(name, "C a prayer has before and after at the very top, in the list's order", o == ["list", [pr[1], pr[3]], True], [o, pr[:4]]); await shot("prayer_top"); await wide("a prayer")
     row = await J(ROW); check(name, "C and the same icons, with like, dislike and comment", [x.split(":")[0] for x in row] == ["soc-repost", "f-pinmark", "f-mark", "share", "like", "like", "chat-ctx"], row)
     await tap("#pnav a.nx", 1300); check(name, "C Next opens the next prayer", await J("location.hash") == pr[3])
-    await go("#prayers-med", 1300); med = await J("[...document.querySelectorAll('#pr-list a[data-pr]')].map(a=>a.getAttribute('href'))")
+    await go("#prayers-med", 1300); med = await J("[...document.querySelectorAll('#pr-glist article[data-pr] a.ttitle')].map(a=>a.getAttribute('href'))")
     await go(med[0], 1300); o = await J("[...document.querySelectorAll('#pnav a')].map(a=>a.getAttribute('href'))"); check(name, "C a guided sitting moves through the guided sittings", o == [med[1]], [o, med[:2]])
 
     # ---- D. Follow on a talk
@@ -131,16 +131,18 @@ async def run(b, name, vp):
 
     # ---- F. the Profile in four tabs; the clock
     await reload("profile"); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+'|'+a.getAttribute('href')+'|'+(a.getAttribute('aria-current')||''))")
-    check(name, "F the Profile has four tabs: My Page, Streaks, Reminders, Me (Dec 27 night)", tabs == ["My Page|#my-page|", "Streaks|#streaks|", "Reminders|#reminders|", "Me|#profile|page"], tabs); await shot("profile"); await wide("Profile")
+    check(name, "F the Profile has four tabs: My Page, Me, Streaks, Settings (Dec 29)", tabs == ["My Page|#my-page|", "Me|#profile|page", "Streaks|#streaks|", "Settings|#settings|"], tabs); await shot("profile"); await wide("Profile")
     order = await J("['.pcard','#home-days,#prof-days,[id*=days]','#who-card','#ci-card','#clock-card'].map(s=>{const e=document.querySelector('#view '+s.split(',').join(',#view '));return e?Math.round(e.getBoundingClientRect().top+scrollY):-1})")
-    check(name, "F the order: About you, Who am I, the clock (under Location since Dec 25 late), then instructions; no streaks card on the Profile", order[0] > 0 and order[1] == -1 and order[0] < order[2] < order[4] < order[3], order)
+    check(name, "F Me: About you, then Who am I; no streaks card, clock or instructions on it (Dec 29: those are Settings')", order[0] > 0 and order[1] == -1 and order[0] < order[2] and order[3] == -1 and order[4] == -1, order)
+    await go("#settings", 1500); order = await J("['#set-loc','#clock-card','#ci-card'].map(s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().top+scrollY):-1})")
+    check(name, "F Settings: the clock under the location, then, further down, the instructions", 0 < order[0] < order[1] < order[2], order)
     check(name, "F no Reminders card on the Profile tab any more (it is a tab)", not await J("!!document.querySelector('#remind-card')"))
     await J("document.querySelector('#clock-card').scrollIntoView({block:'center'})"); await tap("#clock-card [data-act=clock-set][data-v='24']", 1200)
     check(name, "F the clock choice is kept", prof().get("clock") == "24" and await J("document.querySelector('#clock-card [data-v=\"24\"]').getAttribute('aria-checked')") == "true"); await shot("clock")
     await go("#remember", 1500); t24 = await J(Q("#pt-card")); check(name, "F with 24 hours, prayer times are written 18:31-style", bool(re.search(r"\b([01]\d|2[0-3]):[0-5]\d\b", t24)) and not re.search(r"\b(AM|PM)\b", t24), t24[:200])
-    await go("#profile", 1200); await tap("#clock-card [data-act=clock-set][data-v='12']", 1200); await go("#remember", 1500); t12 = await J(Q("#pt-card"))
+    await go("#settings", 1200); await tap("#clock-card [data-act=clock-set][data-v='12']", 1200); await go("#remember", 1500); t12 = await J(Q("#pt-card"))
     check(name, "F with 12 hours, they are written with AM and PM", bool(re.search(r"\b\d{1,2}:[0-5]\d\s?(AM|PM)\b", t12)), t12[:200])
-    for h, want in (("streaks", "Streaks"), ("coach", "Streaks"), ("reminders", "Reminders")):
+    for h, want in (("streaks", "Streaks"), ("coach", "Streaks"), ("reminders", "Settings"), ("settings", "Settings")):   # Dec 29: Reminders became Settings; the old address opens it
         await go("#" + h, 1500); o = await J("[(a=>a&&a.innerText.trim())(document.querySelector('#view nav.seg a[aria-current=page]')), document.querySelector('header.top h1, #top h1').innerText.trim()]")
         check(name, f"F #{h} is a tab of the Profile, titled by its own name", o == [want, want], o); await wide(h)
     await go("#coach", 1500); o = await J("[!!document.querySelector('#rm-recs'), !!document.querySelector('#rm-story'), !!document.querySelector('#rm-daily')]")

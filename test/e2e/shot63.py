@@ -55,16 +55,17 @@ async def run(b, name, vp):
     # ---- A. the Prayers tabs
     await reload("remember"); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+(a.getAttribute('aria-current')?'*':''))")
     check(name, "A Prayers has three tabs: Prayers, Practices, My Prayers", tabs == ["Prayers*", "Practices", "My Prayers"], tabs)
-    o = await J("[document.querySelectorAll('#pr-glist [data-pr]').length, !!(document.querySelector('#guided-list').compareDocumentPosition(document.querySelector('#learn'))&4), !!(document.querySelector('#duas-list').compareDocumentPosition(document.querySelector('#guided-list'))&4)]")
-    check(name, "A the guided remembrance and meditations sit in Prayers, after the listening list and just above How to pray", o[0] >= 6 and o[1] and o[2], o); await wide("Prayers")
+    subs = await J("[...document.querySelectorAll('#pr-sub a')].map(a=>a.innerText.trim()+':'+a.getAttribute('href'))"); o = [await J("!!document.querySelector('#duas-list')")]
+    await go("#prayers-med", 1200); o.append(await J("document.querySelectorAll('#pr-glist [data-pr]').length")); await go("#prayers-how", 1200); o.append(await J("!!document.querySelector('#learn')")); await go("#remember", 900)
+    check(name, "A the guided remembrance and meditations sit in Prayers, in its Meditate sub-tab, after Supplicate and Remember and before How to (Dec 29)", subs == ["Supplicate:#remember", "Remember:#prayers-remember", "Meditate:#prayers-med", "How to:#prayers-how"] and o[0] and o[1] >= 6 and o[2], [subs, o]); await wide("Prayers")
     await go("#prayers-med", 1200); check(name, "A the old Meditations address opens Prayers", await J("(a=>a&&a.innerText.trim())(document.querySelector('#view nav.seg a[aria-current=page]'))") == "Prayers" and await J("!!document.querySelector('#guided-list')"))
 
     # ---- B. the Practices tab
     std = [r for r in RULES if r["vis"] == "standard"]; opt = [r for r in RULES if r["vis"] == "opt_in"]; exp = [r for r in RULES if r["vis"] == "explicit_only"]
     await go("#practices", 2500); o = await J("[(a=>a&&a.innerText.trim())(document.querySelector('#view nav.seg a[aria-current=page]')), " + Q("#prx-list .kick") + ", " + PX("#prx-list") + ".slice(0,3), " + Q("#prx-sens") + "]")
     check(name, "B Practices lists the four everyday practices (the Friday prayer second, Dec 27) and every standard rule of the sheet, twenty at a time", o[0] == "Practices" and o[1].lower() == f"{4 + len(std)} practices" and o[2] == ["std-salah", "std-jumuah", "std-quran"] and await J("document.querySelectorAll('#prx-list [data-prx]').length") == 20, o[:3])
-    check(name, "B those that call for a choice are counted in one line, and none found by name only is listed", str(len(opt)) in o[3] and "promises no reward" in await J(Q("#prx-list")), o[3]); await shot("practices"); await wide("Practices")
-    await tap("#prx-src [data-act=prx-src][data-k=s]"); G = {"sunni": "sunni", "shia": "shia", "shared_quran": "shared", "muslim_shared": "shared"}; keep = lambda s, o: [r for r in RULES if G.get(r["tr"]) != o and (r["vis"] == "standard" or (r["vis"] == "opt_in" and G.get(r["tr"]) == s))]
+    check(name, "B those that call for a choice are counted in one line, and none found by name only is listed", str(len(opt)) in o[3] and "promises no reward" in await J(Q("#view")), o[3]); await shot("practices"); await wide("Practices")
+    await tap("#prx-filter-btn"); await tap("#prx-src [data-act=prx-src][data-k=s]"); G = {"sunni": "sunni", "shia": "shia", "shared_quran": "shared", "muslim_shared": "shared"}; keep = lambda s, o: [r for r in RULES if G.get(r["tr"]) != o and (r["vis"] == "standard" or (r["vis"] == "opt_in" and G.get(r["tr"]) == s))]
     extra = int((await J(Q("#prx-list .kick"))).split()[0]) - len(keep("shia", "sunni"))   # the three everyday practices and any a member published: they carry no school's mark
     check(name, "B Shia lists the Shia and the shared practices, the Shia ones by choice included, never one from Sunni sources or by name only", 3 <= extra <= 8 and "Sunni Sources" not in await J(Q("#prx-list")), [await J(Q("#prx-list .kick")), len(keep("shia", "sunni"))])
     await tap("#prx-src [data-act=prx-src][data-k=s]"); await tap("#prx-src [data-act=prx-src][data-k=h]"); check(name, "B Sunni likewise", int((await J(Q("#prx-list .kick"))).split()[0]) - len(keep("sunni", "shia")) == extra and "Shia Sources" not in await J(Q("#prx-list")), [await J(Q("#prx-list .kick")), len(keep("sunni", "shia"))]); await tap("#prx-src [data-act=prx-src][data-k=h]")
@@ -103,7 +104,7 @@ async def run(b, name, vp):
     if ok: await p2.click("#prx-review [data-act=prx-adm][data-s=published]"); await p2.wait_for_timeout(1800)
     await c2.close(); pub = api(other, "GET", "/api/practices")["practices"]
     check(name, "D an Entrusted admin approves it from My Prayers; every member can then find it, without the member's name", ok and [p["name"] for p in pub] == ["Work out three days a week"] and "by" not in pub[0] and "email" not in json.dumps(pub[0]), pub)
-    c2, p2 = await page_for(other); await p2.goto(B + "/?r63=oth#practices"); await p2.wait_for_timeout(4500); await p2.fill("#prx-q", "Work out"); await p2.press("#prx-q", "Enter"); await p2.wait_for_timeout(900)
+    c2, p2 = await page_for(other); await p2.goto(B + "/?r63=oth#practices-health"); await p2.wait_for_timeout(4500); await p2.fill("#prx-q", "Work out"); await p2.press("#prx-q", "Enter"); await p2.wait_for_timeout(900)
     t2 = await p2.evaluate("(e=>e?e.innerText:'')(document.querySelector('#prx-list'))"); await c2.close(); check(name, "D another member sees it in Practices, marked as from a member", "Work out three days a week" in t2 and "From a member" in t2, t2[:200])
     await reload("practice-" + PID); check(name, "D its owner is told it is published", "Published for everyone" in await J(Q("#prx-head")) and (prof().get("practices") or [{}])[0].get("ask") == "published")
 

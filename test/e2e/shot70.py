@@ -41,7 +41,7 @@ async def run(b, name, vp):
 
     # ---- A. the Profile's tabs, Me, and Streaks with the coaching inside
     await reload("my-page", 5000)
-    check(name, "A the Profile's tabs: My Page first, Me last, no Coach", (await J("[...document.querySelector('nav.seg').querySelectorAll('a')].map(a=>a.innerText.trim())")) == ["My Page", "Streaks", "Reminders", "Me"])
+    check(name, "A the Profile's tabs: My Page first, Me last, no Coach", (await J("[...document.querySelector('nav.seg').querySelectorAll('a')].map(a=>a.innerText.trim())")) == ["My Page", "Me", "Streaks", "Settings"])
     check(name, "A the header's picture opens My Page, and is lit there", await J("document.querySelector('header.top a.av').getAttribute('href')") == "#my-page" and await J("document.querySelector('header.top a.av').getAttribute('aria-current')") == "page")
     check(name, "A My Page opens as the page itself, opened by the app (Dec 28, night): no card asking for a handle", await J(has("#u-head")) and await J(has("#u-settings[href='#my-page-edit']")) and not await J(has("#soc-start")), await J(Q("#soc-card")))
     await go("profile", 1500)
@@ -62,7 +62,7 @@ async def run(b, name, vp):
     await tap("#u-bio-pen", 600); await P["pg"].fill("#u-bio-in", "A mother of three, learning to return."); await tap("[data-act=pg-bio-save]", 1800)
     check(name, "B the bio is changed from the page itself", api(A, "GET", "/api/social/me")["member"]["bio"] == "A mother of three, learning to return." and "learning to return" in await J(Q("#u-bio")) and not await J(has("#u-bio-ed")))
     check(name, "B four tabs, a search above them, and Create", (await J("[...document.querySelectorAll('#u-tabs a')].map(a=>a.innerText.trim())")) == ["Added", "Liked", "Reposts", "Following"] and await J("document.querySelector('#u-search').compareDocumentPosition(document.querySelector('#u-tabs'))&4") == 4 and await J("document.querySelector('#u-create').compareDocumentPosition(document.querySelector('#u-tabs'))&4") == 4)
-    await tap("#u-create", 600); check(name, "B Create lists a talk, a prayer, a practice, an event and a note", (await J("[...document.querySelectorAll('#u-createlist a.chrow')].map(a=>a.getAttribute('href'))")) == ["#lecture-add", "#prayer-add", "#practice-add", "#event-add"] and await J(has("#u-createlist [data-act=pg-note]"))); await tap("#u-createlist [data-act=sheet-close]", 400)
+    await tap("#u-create", 600); check(name, "B Create lists a talk, a prayer, a practice, an event and a note", (await J("[...document.querySelectorAll('#u-createlist a.chrow')].map(a=>a.getAttribute('href'))")) == ["#lecture-add", "#prayer-add", "#practice-add", "#event-add", "#serve-add"] and await J(has("#u-createlist [data-act=pg-note]"))); await tap("#u-createlist [data-act=sheet-close]", 400)
     check(name, "B the numbers are hers alone, with a way to the feedback", await J(has("#soc-stats[href='#my-feedback'] #u-fb")) and "only you see these" in await J(Q("#soc-stats")))
     await wide("My Page, the owner"); await shot("mypage")
     await tap("#u-self a[href='#my-page-edit']", 1800)   # Dec 28: no Edit my page button; the settings are a link in the line under the header
@@ -145,7 +145,7 @@ async def run(b, name, vp):
     sql(f"INSERT INTO app_post_replies (post_id, user_id, body, private) SELECT '{pid1}', id, 'This helped me today.', true FROM app_users WHERE email = '{Bm}'")
     await reload("my-feedback", 5500)
     card = f"#fb-posts article[data-post='{pid1}']"
-    check(name, "F the post's numbers and who liked it: a name that opens their page, and one without a name", "2 likes" in (await J(Q(card + " .pgfbn"))).replace("  ", " ") and await J(has(card + f" .pgfbl a[href='#u-{hB}']")) and "Bilal Karim liked it" in await J(Q(card)) and "A member, without a name liked it" in await J(Q(card)), await J(Q(card)))
+    check(name, "F the post's numbers and who liked it: a name that opens their page, and one without a name", "2 likes" in (await J(Q(card + " .pgfbn"))).replace(" / ", " ").replace("  ", " ") and await J(has(card + f" .pgfbl a[href='#u-{hB}']")) and "Bilal Karim liked it" in await J(Q(card)) and "A member, without a name liked it" in await J(Q(card)), await J(Q(card)))
     check(name, "F and what was written to her, with who wrote it", "This helped me today." in await J(Q(card)) and "to you alone" in await J(Q(card)))
     check(name, "F it is hers alone, and says who opened is never listed", "never listed" in await J(Q("#fb-top")) and api(Bm, "GET", "/api/social/feedback")["posts"] == [])
     async with P["pg"].expect_download() as dl: await P["pg"].click("#fb-export")
@@ -171,10 +171,10 @@ async def run(b, name, vp):
     # ---- H. Recommended by those I follow, in Prayers and Practices
     api(cadm, "POST", "/api/social/posts", {"as": "c:" + C1["id"], "kind": "prayer", "ref": "pl-closing", "title": "The Entrusted Closing Prayer", "label": C1["name"]}); api(cadm, "POST", "/api/social/posts", {"as": "c:" + C1["id"], "kind": "practice", "ref": "practice-std-quran", "title": "A portion of the Qur’an", "label": C1["name"]})
     # Dec 28: the chips tell a center's recommendation ("All centers") from a member's ("From members I follow")
-    await reload("remember", 6000); await tap("#pr-center [data-v='4']", 1800)
+    await reload("remember", 6000); await tap("#pr-filter-btn", 700); await tap("#pr-center [data-v='4']", 1800)
     got = await J("[...document.querySelectorAll('#pr-list [data-pr]')].map(a=>a.dataset.pr)")
     check(name, "H Prayers: All centers keeps what her center recommends", "All centers" in await J(Q("#pr-center [data-v='4']")) and got == ["pl-closing"], got)
-    await tap("#pr-center [data-v='4']", 600); await go("practices", 2500); await tap("#prx-from [data-v='4']", 1500)
+    await tap("#pr-center [data-v='4']", 600); await go("practices", 2500); await tap("#prx-filter-btn", 700); await tap("#prx-from [data-v='4']", 1500)
     got = await J("[...document.querySelectorAll('#prx-list a.prxrow')].map(a=>a.dataset.prx)")
     check(name, "H Practices: the same chip keeps what her center recommends, not her own repost", got == ["std-quran"], got)
     await tap("#prx-from [data-v='4']", 600)

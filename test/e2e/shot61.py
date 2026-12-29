@@ -74,7 +74,7 @@ async def run(b, name, vp):
     await go("#lecture-" + X["id"], 1800); nt = await J(Q("#src-note")); check(name, "A its page opens with its source and its notice, and says it is never suggested", "never suggested" in nt and ("shia sources" in nt.lower() or "sunni sources" in nt.lower() or X.get("tr") not in ("sunni", "shia")), nt); await shot("explicit")
     await go("#lectures", 1200); await search("#l-q", "#l-search", ""); await tap("#l-fbtn"); await tap("#lf-src [data-act=src-set][data-k=g]"); await tap("#lf-done", 900)
     ids = await J(IDS); want = [l["id"] for l in faith if (l.get("fg") in ("s", "h") and acc(l) in ("standard", "opt_in")) or (l.get("fg") in ("c", "o", "n") and acc(l) == "standard")]; check(name, "A with General off, each school's by-choice talks are listed under their own source", set(ids) == set(want), [len(ids), len(want)])
-    await go("#profile", 1500); check(name, "A the Profile no longer has a box for by-choice topics, and nothing is kept for it", not await J("!!document.querySelector('#dv-sens')") and not prof().get("sens"))
+    await go("#settings", 1500); check(name, "A the Profile no longer has a box for by-choice topics, and nothing is kept for it", not await J("!!document.querySelector('#dv-sens')") and not prof().get("sens"))
     await go("#lectures", 1500); await tap("#l-bar [data-act=tf-clear][data-k=src]", 900); check(name, "A all sources again: back to the standard list", set(await J(IDS)) == set(std))
     # about a person
     fcount = {}
@@ -93,19 +93,19 @@ async def run(b, name, vp):
         check(name, "A a series the sheet lists as one link is named a playlist or a podcast and opens on its own site", t in ("playlist", "podcast"), t); await search("#l-q", "#l-search", "")
 
     # ---- B. Prayers: the source chips, the label, by-choice and by-name entries, a new duʿāʾ's page
-    pe = [p for p in PRAY.values() if p["id"].startswith("pl-") and p.get("cat") != "guided"]; pshia = [p["id"] for p in pe if p.get("tr") == "shia" and acc(p) != "explicit_only"]; pstd = [p["id"] for p in pe if acc(p) == "standard"]
+    pe = [p for p in PRAY.values() if p["id"].startswith("pl-") and p.get("cat") not in ("guided", "dhikr")]; pshia = [p["id"] for p in pe if p.get("tr") == "shia" and acc(p) != "explicit_only"]; pstd = [p["id"] for p in pe if acc(p) == "standard"]
     pexp = [p for p in pe if acc(p) == "explicit_only" and p["id"][3:] in {d["id"] for d in KB["duas"]}]
-    await reload("remember"); chips = await J("[...document.querySelectorAll('#pr-src [data-act=src-pray]')].map(b=>b.innerText.trim())")
+    await reload("remember"); await tap("#pr-filter-btn", 600); chips = await J("[...document.querySelectorAll('#pr-src [data-act=src-pray]')].map(b=>b.innerText.trim())")
     check(name, "B Prayers has source chips: Any source, Sunni, Shia; no Shared chip", chips == ["✓ General Muslim", "✓ Sunni", "✓ Shia", "✓ Christian", "✓ Other Faiths", "✓ Non-Religious"], chips)
     pkeep = lambda s, o: [p["id"] for p in pe if grp(p.get("tr")) != o and (acc(p) == "standard" or (acc(p) == "opt_in" and grp(p.get("tr")) == s))]; pshia = pkeep("shia", "sunni")
     ids = await J(PIDS); check(name, "B the list holds the standard entries and none by choice or by name only", set(ids) >= set(pstd) and not (set(ids) & {p["id"] for p in pe if acc(p) != "standard"}), [len(ids), len(pstd), sorted(set(pstd) - set(ids))[:5]])
-    lab = await J("(a=>a?a.innerText:'')(document.querySelector('#pr-list [data-pr=\"pl-D008\"]'))"); check(name, "B Duʿāʾ Kumayl says Shia Sources on its row: not only a supplication", "Shia Sources" in lab and "Supplication" in lab, lab)
+    lab = await J("(a=>a?a.innerText:'')(document.querySelector('#pr-list [data-pr=\"pl-D008\"]'))"); check(name, "B Duʿāʾ Kumayl says Shia Sources on its row: not only a supplication", "Shia Sources" in lab and "supplication" in lab.lower(), lab)
     await tap("#pr-src [data-act=src-pray][data-k=s]", 1200); ids = await J(PIDS)
     check(name, "B Shia lists the Shia duʿāʾ, with the by-choice ones, and what both share; never one from Sunni sources or found by name only", set(ids) & set(p["id"] for p in pe) == set(pshia), [len(ids), len(pshia), sorted((set(ids) & set(p["id"] for p in pe)) ^ set(pshia))[:6]])
     await shot("prayers_shia"); await wide("Prayers")
-    await reload("remember"); check(name, "B the chip is for the visit: after a reload Prayers opens as the default view says (any source here)", await J("document.querySelectorAll('#pr-src [aria-pressed=true]').length") == 6)
-    api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "dview": {"src": "shia", "only": 0}}}); await reload("remember"); check(name, "B with Shia only as the default view, Prayers opens on Shia", await J("(b=>b&&b.getAttribute('aria-pressed'))(document.querySelector('#pr-src [data-k=h]'))") == "true" and set(await J(PIDS)) & set(p["id"] for p in pe) == set(pshia))
-    api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "dview": {}}}); await reload("remember")
+    await reload("remember"); await tap("#pr-filter-btn", 600); check(name, "B the chip is for the visit: after a reload Prayers opens as the default view says (any source here)", await J("document.querySelectorAll('#pr-src [aria-pressed=true]').length") == 6)
+    api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "dview": {"src": "shia", "only": 0}}}); await reload("remember"); await tap("#pr-filter-btn", 600); check(name, "B with Shia only as the default view, Prayers opens on Shia", await J("(b=>b&&b.getAttribute('aria-pressed'))(document.querySelector('#pr-src [data-k=h]'))") == "true" and set(await J(PIDS)) & set(p["id"] for p in pe) == set(pshia))
+    api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "dview": {}}}); await reload("remember"); await tap("#pr-filter-btn", 600)
     await tap("#pr-src [data-act=src-pray][data-k=h]", 1200); ids = await J(PIDS); psun = pkeep("sunni", "shia")
     check(name, "B Sunni lists the Sunni-sourced supplications and what both share, none from Shia sources", set(ids) & set(p["id"] for p in pe) == set(psun) and len(psun) >= 4, [len(ids), len(psun)])
     await tap("#pr-src [data-act=src-pray][data-k=h]", 1200)

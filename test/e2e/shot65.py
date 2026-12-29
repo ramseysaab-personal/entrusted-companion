@@ -116,7 +116,7 @@ async def run(b, name, vp):
     check(name, "C your primary center and the centers you follow, each with its own donation page", [x[0] for x in rws] == [C1["id"], ZAMAN["id"]] and rws[1][1] == ZAMAN["donate"], rws)
     money = [s for s in SVC["list"] if s.get("give") == "Money"]; nserve = len(SVC["list"]) - len(money)
     check(name, "C the sheet's giving links sit with finding causes, not with serving", await J("document.querySelectorAll('#give-find [data-svc]').length") == len(money) and await J("[...document.querySelectorAll('#serve-sec [data-svc]')].length") == 3)
-    check(name, "C Serve in person counts the ways to serve", str(nserve) in await J(Q("#serve-all")), await J(Q("#serve-all")))
+    check(name, "C Serve in person says See more ways to serve, with a search icon beside it (Dec 29)", "See more ways to serve" in await J(Q("#serve-all")) and await J("(a=>!!a && !a.textContent.trim() && !!a.querySelector('svg'))(document.querySelector('#serve-find'))") and nserve > 0, await J(Q("#serve-all")))
     await wide("Charity"); await shot("charity")
     await tap("#serve-sec [data-act=comm-serve]", 1200); qn = await J("document.querySelector('#w-text').value")
     check(name, "C Find ways to serve writes the question, naming the member's center", qn.startswith("Find ways I can serve my community in person") and C1["name"] in qn, qn)

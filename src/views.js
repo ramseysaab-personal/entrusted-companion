@@ -27,14 +27,8 @@ ${installTip()}
 ${typeof homeRecs === "function" ? homeRecs() : ""}
 ${pins.length ? `<section class="home-list" aria-label="Pinned"><p class="kick" style="margin:2px 0 6px;display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${pins.map(entryRow).join("")}</section>` : ""}
 ${homeTasks()}
-${ints.length ? `<section class="card" aria-label="Today’s intentions"><p class="kick">Today’s intentions</p>
-  ${ints.map(i => swipeWrap("int", i.id, null, `<div class="int"><span class="sp" style="font-size:15px"><b style="color:var(--ink)">${esc(i.kind)}.</b> ${esc(i.text)}</span>
-  <button class="mini" data-act="int-done" data-id="${i.id}" aria-label="Done: ${esc(i.text)}">${svg("check", 16, 2.2)}</button>
-  <button class="mini" data-act="int-later" data-id="${i.id}">Not yet</button></div>`, "intention")).join("")}
-  <p class="note" style="text-align:left;margin-top:6px">No scores. If today didn’t allow it, return to it tomorrow. Swipe left on one to delete it.</p></section>` : ""}
-<div class="home-list fcol" style="gap:14px"><div class="row" style="margin-top:4px"><h2 class="sp">Your reflections, chats, and intentions</h2></div>
-${ents.length ? ents.map(entryRow).join("") : pins.length ? "" : `<p class="empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}
-</div>
+${homeActions(ints)}
+${homeList(ents, pins)}
 <div class="row" id="home-share">${shareButton("invite", "Share Entrusted with someone")}</div>`;
 }
 function entryRow(e) {
@@ -161,7 +155,7 @@ ${steps.length ? `<section style="display:flex;flex-direction:column;gap:8px"><h
   ${steps.map((s, i) => `<button class="step" role="checkbox" aria-checked="${s.picked}" data-act="pick" ${dat} data-i="${i}" ${added ? "disabled" : ""}>
     <span class="ck">${s.picked ? svg("check", 15, 2.6) : ""}</span>
     <span><span class="kick" style="display:block">${esc(s.kind)}</span><span style="display:block;margin-top:2px">${esc(s.text)}</span></span></button>`).join("")}
-  ${added ? `<p class="note">${old ? "Added to your intentions." : "Added to tomorrow’s intentions. They’ll be waiting on your Chat screen."}</p>` : `<button class="btn" data-act="addsteps" ${dat} ${picked ? "" : "disabled"}>${picked ? `Add ${picked} to tomorrow’s intentions` : "Choose one or more"}</button>`}
+  ${added ? `<p class="note">${old ? "Added to your actions." : "Added to tomorrow’s actions. They’ll be waiting on your Chat screen, and under Practices, in Actions."} <a class="vref" href="#practices-actions">See my actions</a></p>` : `<button class="btn" data-act="addsteps" ${dat} ${picked ? "" : "disabled"}>${picked ? `Add ${picked} to tomorrow’s actions` : "Choose one or more"}</button>`}
 </section>` : ""}
 <p class="serif" style="text-align:center;font-style:italic;font-size:19px;color:var(--ink)">${esc(r.release || "In His name. Carry the trust. Release the rest.")}</p>
 ${old ? "" : msgBar(e, reflMsg(e))}`;
@@ -389,6 +383,7 @@ function wire(r) {
   if (typeof wireDm === "function") wireDm(r);
   if (typeof wireGather === "function") wireGather(r);
   if (typeof wireAlerts === "function") wireAlerts(r);
+  if (typeof wireDevote === "function") wireDevote(r); if (typeof wireServing === "function") wireServing(r); if (typeof wireTidy === "function") wireTidy(r);
   if (typeof lastNote === "function") lastNote(r);
   if (typeof wireCommunity === "function") { if (/^community(-|$)/.test(r)) wireCommunity(); else commLoad(); }
   if (typeof wireCenters === "function") wireCenters(r);
@@ -449,7 +444,7 @@ document.addEventListener("click", async ev => {
     case "answer": if (e) { e.thread = e.thread || []; e.thread.push({ role: "user", content: "Please answer my question.", t: Date.now(), syn: true }); chat(e, null); } break;
     case "later": if (e) { e.dismissed = true; await Store.putEntry(e); location.hash = "#chat"; } break;
     case "pick": { const g = e && (b.dataset.o != null ? (e.refls || [])[+b.dataset.o] : e); if (g && g.steps && g.steps[+b.dataset.i]) { const s = g.steps[+b.dataset.i]; s.picked = !s.picked; await Store.putEntry(e); } break; }
-    case "addsteps": { const g = e && (b.dataset.o != null ? (e.refls || [])[+b.dataset.o] : e); if (!g || !g.steps) break; const due = tomorrow(); for (const s of g.steps.filter(s => s.picked)) await Store.putIntention({ id: uid(), created: Date.now(), entryId: e.id, kind: s.kind, text: s.text, due, status: "open" }); g.added = true; await Store.putEntry(e); toast("Added to tomorrow’s intentions."); break; }
+    case "addsteps": { const g = e && (b.dataset.o != null ? (e.refls || [])[+b.dataset.o] : e); if (!g || !g.steps) break; const due = tomorrow(); for (const s of g.steps.filter(s => s.picked)) await Store.putIntention({ id: uid(), created: Date.now(), entryId: e.id, kind: s.kind, text: s.text, due, status: "open" }); g.added = true; await Store.putEntry(e); toast("Added to tomorrow’s actions."); break; }
     case "send": { const t = $("#r-text"); const v = (t && t.value || "").trim(); if (!v || !e) return; t.value = ""; chat(e, v); break; }
     case "stop": if (chatCtl) chatCtl.abort(); break;
     case "delete-entry": if (S.confirmDel !== id) { S.confirmDel = id; render(); setTimeout(() => { if (S.confirmDel === id) { S.confirmDel = null; render(); } }, 4000); } else { S.confirmDel = null; await deleteConversation(id); } break;

@@ -88,7 +88,7 @@ function socPostOf(r) {
     return null; }
   /* where it points: the page's own shareable address (a member's own talk travels as lecture-from-<code>) */
   const hash = sh && sh.url && sh.url.includes("#") ? sh.url.slice(sh.url.indexOf("#") + 1) : r;
-  const kind = /^lecture-/.test(r) ? (typeof lecById === "function" && lecById(r.slice(8)) && lecById(r.slice(8)).mod === "prayer" ? "prayer" : "talk") : /^(pl-|pg-|tasbih|word-)/.test(r) ? "prayer" : /^practice-/.test(r) ? "practice" : /^event-/.test(r) ? "event" : /^who-/.test(r) ? "who" : /^center-/.test(r) ? "center" : /^lg-\d/.test(r) ? "cause" : /^serve-SV/.test(r) ? "serve" : /^(verse-|quran-read)/.test(r) ? "verse" : /^(day-|book|listen)/.test(r) ? "book" : "page";
+  const kind = /^lecture-/.test(r) ? (typeof lecById === "function" && lecById(r.slice(8)) && lecById(r.slice(8)).mod === "prayer" ? "prayer" : "talk") : /^(pl-|pg-|tasbih|word-)/.test(r) ? "prayer" : /^practice-/.test(r) ? "practice" : /^event-/.test(r) ? "event" : /^who-/.test(r) ? "who" : /^center-/.test(r) ? "center" : /^lg-\d/.test(r) ? "cause" : /^serve-(SV\d|w[0-9a-f]{14}$)/.test(r) ? "serve" : /^(verse-|quran-read)/.test(r) ? "verse" : /^(day-|book|listen)/.test(r) ? "book" : "page";
   return { kind, ref: hash, title: (mk && mk.label) || (sh && (sh.label || sh.title)) || "", sub: sh ? clip(String(sh.text || "").split("\n")[0], 180) : "", ...(socIsMine(r) ? { own: true } : {}) };
 }
 /* something this member added themselves: their own talk or prayer, their own practice, an event they added */
@@ -96,7 +96,7 @@ function socIsMine(r) {
   let m = /^lecture-(.+)$/.exec(r); if (m) { const l = typeof lecById === "function" ? lecById(m[1]) : null; return !!(l && l.mine); }
   if ((m = /^practice-(.+)$/.exec(r))) return ((S.profile && S.profile.practices) || []).some(x => x.id === m[1]);
   if ((m = /^event-(.+)$/.exec(r))) { const e = typeof evById === "function" ? evById(m[1]) : null; return !!(e && e.mine); }
-  if ((m = /^serve-(SV\d+)$/.exec(r))) return (((S.profile && S.profile.serving) || {})[m[1]] || {}).s === "yes"; /* a way to serve I said I'll take up is mine to show */
+  if ((m = /^serve-(SV\d+|w[0-9a-f]{14})$/.exec(r))) return (((S.profile && S.profile.serving) || {})[m[1]] || {}).s === "yes" || !!(typeof svcGet === "function" && (svcGet(m[1]) || {}).mine); /* a way to serve I said I'll take up is mine to show */
   return false;
 }
 /* what a conversation was started from, as an address in the app and its name: the talk it was written beside, the virtue, the verse, the day */
@@ -233,7 +233,7 @@ function viewPeople() {
   const pe = SCL.people, req = pe.followers.filter(x => x.state === "pending"), fol = pe.followers.filter(x => x.state === "active"), ing = pe.following, feed = SCL.feed || [];
   return `${socProfileCard()}${typeof admMembersLink === "function" ? admMembersLink("btn") : ""}
   ${req.length ? `<section class="card fcol" id="pe-req" style="gap:10px"><p class="kick">Asking to follow me · ${req.length}</p>${req.map(x => socPersonRow(x, `<button class="mini on" data-act="pe-ok" data-id="${esc(x.id)}" data-ok="1">Accept</button><button class="mini" data-act="pe-ok" data-id="${esc(x.id)}" data-ok="0">Not now</button>`)).join("")}<p class="muted small" style="margin:0">Nobody is told when a request is not accepted.</p></section>` : ""}
-  <section class="card fcol" id="pe-find" style="gap:10px"><p class="kick">Find someone</p><form class="lsearch" id="pe-search" role="search"><input id="pe-q" class="search" type="search" placeholder="A name or @handle" value="${esc(SCL.q)}" autocomplete="off" autocapitalize="none" enterkeyhint="search" aria-label="Find a member by name or handle"><button class="btn" type="submit">${svg("search", 16)} Search</button></form>
+  <section class="card fcol" id="pe-find" style="gap:10px"><p class="kick">Find someone</p><form class="lsearch" id="pe-search" role="search"><input id="pe-q" class="search" type="search" placeholder="A name or @handle" value="${esc(SCL.q)}" autocomplete="off" autocapitalize="none" enterkeyhint="search" aria-label="Find a member by name or handle"><button class="btn sico" type="submit" aria-label="Search">${svg("search", 20, 2.2)}</button></form>
     ${SCL.found ? (SCL.found.length ? SCL.found.map(x => socPersonRow(x)).join("") : `<p class="muted small" style="margin:0">Nobody by that name has a page others can find.</p>`) : ""}<a class="vref small" href="#following">Speakers, channels and publishers I follow</a></section>
   <div class="fcol" id="pe-feed" style="gap:12px"><div class="row" style="align-items:center"><p class="kick sp" style="margin:0">From those I follow</p>${typeof fdViewBar === "function" ? fdViewBar("people", "pe-view") : ""}</div>${feed.length ? `<div class="fdfeed${fdView("people") === "list" ? " list" : ""}" id="pe-cards">${feed.map(p => fdPostCard(p, { author: 1, list: fdView("people") === "list", self: false })).join("")}</div>` : "" || `<p class="empty">Nothing yet. When a person you follow shares something, or a center or speaker you follow recommends something, it shows here.</p>`}</div>
   ${ing.length ? `<section class="card fcol" id="pe-ing" style="gap:10px"><p class="kick">Members I follow · ${ing.length}</p>${ing.map(x => socPersonRow(x, x.state === "pending" ? `<span class="muted small">asked</span>` : "")).join("")}</section>` : ""}
@@ -257,7 +257,7 @@ function socPageRecs(key, label) {
 /* ---- hooks into what was already there ---- */
 /* Dec 27 2026 (night): "I don't like how you have the recommend and share on my page icons under the video. Move the recommend to the left of
    the pin. Just use a simple repost button just like Substack… Remove the 'Share on my page' icon… It's already there the share icon." */
-var SOC_RECABLE = /^(lg-\d|serve-SV|lecture-(?!add|edit-|from-)|pl-|pg-|practice-(?!add|edit-)|event-(?!add|edit-)|who-|center-(?!edit|admin|times|recs|invite)|figure-|chamber-|story-|heart-yusuf|faith-character|virtue-|disease-)/;
+var SOC_RECABLE = /^(lg-\d|serve-SV|serve-w[0-9a-f]{14}$|lecture-(?!add|edit-|from-)|pl-|pg-|practice-(?!add|edit-)|event-(?!add|edit-)|who-|center-(?!edit|admin|times|recs|invite)|figure-|chamber-|story-|heart-yusuf|faith-character|virtue-|disease-)/;
 if (typeof markRow === "function") { var _markRowS = markRow; markRow = function (r) { const h = _markRowS(r); if (!socApi() || !SOC_RECABLE.test(r) || !S.loaded) return h; if (SCL.me === undefined) socLoad();
     const btn = `<button class="ib sm" id="mk-repost" data-act="soc-repost" data-r="${esc(r)}" aria-label="Repost: recommend this on my page${SCL.pages.length ? " or on a page I manage" : ""}">${svg("repost", 18)}</button>`, by = socRecLine(r);
     /* a speaker's or a center's page has no pin or save, and still can be reposted */

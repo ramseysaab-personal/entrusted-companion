@@ -178,3 +178,21 @@ export function canOpen(author, rel) { rel = rel || {}; if (rel.self || rel.admi
 export const cleanReply = v => paras(v, 3, 800);
 /* a recommendation is found again by what it points to: the same thing recommended twice by one page is one post */
 export const recKey = (page, kind, ref) => page + "|" + kind + "|" + ref;
+
+/* ---- Dec 29 2026: what an Entrusted admin may do to an account from the Members page ("Making someone an admin, or deleting or suspending
+   an account, from the Members page"). Rules, for Ramsey to confirm: nobody changes their own account here; an owner of the app (an address
+   in ADMIN_EMAILS) is never changed from the app; making or removing an admin, and deleting an account, are for an owner when the app has
+   owners set; a deletion needs the member's email typed out. Pausing and resuming: any Entrusted admin. ---- */
+export const ACCOUNT_ACTS = ["admin", "member", "pause", "resume", "delete"];
+export function accountProblem(act, actor, target, owners, confirm) {
+  owners = (owners || []).map(e => String(e).toLowerCase()); const own = e => !!e && owners.includes(String(e).toLowerCase());
+  if (!ACCOUNT_ACTS.includes(act)) return "That is not something this page can do.";
+  if (!target) return "This member is not here anymore.";
+  if (!actor || actor.id === target.id) return "This is your own account. Another admin has to change it.";
+  if (own(target.email)) return "This account is one of the app’s owners, set in the app’s own settings. It cannot be changed from here.";
+  if ((act === "admin" || act === "member" || act === "delete") && owners.length && !own(actor.email)) return "Only an owner of the app can do this.";
+  if (act === "delete") { const want = String(target.email || "DELETE").trim().toLowerCase(); if (String(confirm || "").trim().toLowerCase() !== want) return target.email ? "Type the member’s email exactly to delete the account." : "Type DELETE to delete the account."; }
+  return "";
+}
+export const accountCan = (actor, target, owners) => { owners = (owners || []).map(e => String(e).toLowerCase()); const own = e => !!e && owners.includes(String(e).toLowerCase()), self = !!actor && !!target && actor.id === target.id, fixed = !!target && own(target.email), top = !owners.length || own(actor && actor.email);
+  return { self, owner: fixed, pause: !self && !fixed, role: !self && !fixed && top, del: !self && !fixed && top }; };

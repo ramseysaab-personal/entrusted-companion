@@ -124,21 +124,21 @@ function lgActs(x) { if (typeof fdActs !== "function" || typeof fdOf !== "functi
 
 /* ================= 5. hooks: addresses, saving, sharing, the Companion ================= */
 function gaExtraPage(r) {
-  const m = /^serve-(SV\d{1,5})$/.exec(r); if (m) return ["Ways to serve", "#charity", "Chat", viewServeOne(m[1])];
+  const m = /^serve-(SV\d{1,5}|w[0-9a-f]{14})$/.exec(r); if (m) return ["Ways to serve", "#charity", "Chat", viewServeOne(m[1])];
   return null;
 }
-if (typeof SHAREABLE !== "undefined") SHAREABLE = new RegExp(SHAREABLE.source + "|^lg-\\d{1,12}$|^serve-SV\\d{1,5}$");
-if (typeof markFor === "function") { var _markForG = markFor; markFor = function (r) { const m = /^serve-(SV\d{1,5})$/.exec(r || ""); if (m) { const s = svcGet(m[1]) || (fMarksAll().find(x => x.r === r) ? { name: fMarksAll().find(x => x.r === r).label, center: "" } : null); return s ? { r, kind: "giving", label: [s.name, s.center].filter(Boolean).join(" · ") } : null; } return _markForG(r); }; }
-if (typeof shareFor === "function") { var _shareForG = shareFor; shareFor = function (r) { let m = /^serve-(SV\d{1,5})$/.exec(r || "");
+if (typeof SHAREABLE !== "undefined") SHAREABLE = new RegExp(SHAREABLE.source + "|^lg-\\d{1,12}$|^serve-(?:SV\\d{1,5}|w[0-9a-f]{14})$");
+if (typeof markFor === "function") { var _markForG = markFor; markFor = function (r) { const m = /^serve-(SV\d{1,5}|w[0-9a-f]{14})$/.exec(r || ""); if (m) { const s = svcGet(m[1]) || (fMarksAll().find(x => x.r === r) ? { name: fMarksAll().find(x => x.r === r).label, center: "" } : null); return s ? { r, kind: "giving", label: [s.name, s.center].filter(Boolean).join(" · ") } : null; } return _markForG(r); }; }
+if (typeof shareFor === "function") { var _shareForG = shareFor; shareFor = function (r) { let m = /^serve-(SV\d{1,5}|w[0-9a-f]{14})$/.exec(r || "");
   if (m) { const s = svcGet(m[1]); return s ? { title: s.name, text: `${s.name}${s.center ? " · " + s.center : ""}${s.city ? ", " + s.city : ""}. ${clip(s.first || "", 200)}\n\nA way to serve, listed in the Entrusted Companion App. You sign up with the organization itself.`, url: shareLink(r), label: `A way to serve: ${s.name}` } : null; }
   if ((m = /^lg-(\d{1,12})$/.exec(r || ""))) { const c = typeof lgFind === "function" ? lgFind(m[1]) : null; return c ? { title: c.name, text: `${c.name}${c.org ? " · " + c.org : ""}. ${clip(c.tagline || "", 200)}\n\nA cause on LaunchGood, shared from the Entrusted Companion App. You give on LaunchGood; Entrusted never handles a payment.`, url: shareLink(r), label: `A cause: ${c.name}` } : null; }
   return _shareForG(r); }; }
 if (typeof ctxFor === "function") { var _ctxForG = ctxFor; ctxFor = function (r) { let m = /^center-([\w.:-]+)$/.exec(r || "");
   if (m && !/^(edit|admin|times|recs|invite)$/.test(m[1]) && typeof centerById === "function" && typeof CENTERS !== "undefined" && CENTERS) { const c = centerById(m[1]); if (c) { const p = typeof cgPage === "function" ? cgPage(c) : {}; return { kind: "center", label: `Center · ${c.name}`, text: [[c.address, c.city, c.region].filter(Boolean).join(", "), clip((p && p.about) || "", 500)].filter(Boolean).join(". "), prompts: [`What I hope to give and to find at ${c.name}: `, `A question I want to bring to ${c.name}: `] }; } }
-  if ((m = /^serve-(SV\d{1,5})$/.exec(r || ""))) { const s = svcGet(m[1]); if (s) return { kind: "serve", label: `A way to serve · ${s.name}`, text: [s.center, s.give + " · " + s.cause, s.first, s.confirm ? "Before going: " + s.confirm : ""].filter(Boolean).join(". "), prompts: ["Why I want to serve here, and what I can offer: ", "What holds me back from showing up: "] }; }
+  if ((m = /^serve-(SV\d{1,5}|w[0-9a-f]{14})$/.exec(r || ""))) { const s = svcGet(m[1]); if (s) return { kind: "serve", label: `A way to serve · ${s.name}`, text: [s.center, s.give + " · " + s.cause, s.first, s.confirm ? "Before going: " + s.confirm : ""].filter(Boolean).join(". "), prompts: ["Why I want to serve here, and what I can offer: ", "What holds me back from showing up: "] }; }
   if ((m = /^lg-(\d{1,12})$/.exec(r || ""))) { const c = typeof lgFind === "function" ? lgFind(m[1]) : null; if (c) return { kind: "cause", label: `A cause · ${c.name}`, text: [c.org, clip(c.tagline || "", 300)].filter(Boolean).join(". "), prompts: ["Why this cause moves me, and what I can give: ", "A question about giving that I am carrying: "] }; }
   return _ctxForG(r); }; }
 function wireGather(r) {
   const m = /^lg-(\d{1,12})$/.exec(r); if (m && typeof lgFind === "function" && !lgFind(m[1])) lgOneLoad(m[1]);
-  if (/^serve-SV/.test(r) || r === "events-my") { if (typeof SV !== "undefined" && !SV.d && typeof svcLoad === "function") svcLoad(); }
+  if (/^serve-(SV|w[0-9a-f])/.test(r) || r === "events-my") { if (typeof SV !== "undefined" && !SV.d && typeof svcLoad === "function") svcLoad(); }
 }

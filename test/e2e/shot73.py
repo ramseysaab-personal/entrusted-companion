@@ -125,10 +125,11 @@ async def run(b, name, vp):
     check(name, "B the settings: what my page shows comes first, then privacy, who can open it, the handle", await J("location.hash") == "#my-page-edit" and order[:4] == ["sf-shows", "sf-privacy", "sf-who", "sf-hcard"], order)
     check(name, "B the settings say the page begins open, and no longer that an account begins private", "begins open to members" in await J(Q("#sf-lead")) and "every account begins" not in await J(Q("#soc-form")))
     await shot("settings", True)
-    await go("profile", 1800)
+    await go("settings", 1800)   # Dec 29: Your data and Share moved to Settings
     ids = await J("[...document.querySelectorAll('#view > section, main > section')].map(s=>s.id||s.className)")
     last = await J("(s=>{const all=[...document.querySelectorAll('section')].filter(x=>!x.closest('.sheet')&&!x.closest('nav'));return [all[all.length-2].id||'', all[all.length-1].id||'']})()")
-    check(name, "B Me: Your data is the last section and Share is just above it", last[1] == "me-data" and last[0] in ("invite", "invite-card", "me-invite", "home-share", "share-card") or (last[1] == "me-data" and "Share" in await J("(s=>s.previousElementSibling?s.previousElementSibling.innerText:'')(document.querySelector('#me-data'))")), (last, await J("(s=>s.previousElementSibling?s.previousElementSibling.innerText.slice(0,60):'')(document.querySelector('#me-data'))")))
+    sib = await J("(s=>{const a=[...s.parentElement.children].filter(x=>x.tagName==='SECTION');const k=a.indexOf(s);return [k===a.length-1, a[k-1]?a[k-1].innerText.slice(0,40):'']})(document.querySelector('#me-data'))")
+    check(name, "B Settings: Your data is the last section and Share Entrusted is the section just above it", last[1] == "me-data" and sib[0] and "Share Entrusted" in sib[1], (last, sib))
     check(name, "B Your data has a Privacy settings button, Manage account and Sign out", await J("document.querySelector('#me-privacy').getAttribute('href')") == "#my-page-edit" and await J(has("#me-data [data-act=account]")) and await J(has("#me-data [data-act=signout]")) and not await J(has("#adm-members-link")))
     await shot("me", True); await wide("Me")
 
@@ -257,7 +258,7 @@ async def run(b, name, vp):
 
     # ---- I. the members page, for the Entrusted admins
     await swap(A); await reload("admin-members", 5000); check(name, "I a member who types the address is told it is for the Entrusted team", await J(has("#adm-no")) and not await J(has("#adm-list")), await J("location.hash+' | '+(document.querySelector('main')||document.body).innerText.slice(0,200)"))
-    await swap(admin); await reload("profile", 5500); check(name, "I an admin has the way in under Your data on Me", await J("(a=>!!a&&a.getAttribute('href')==='#admin-members')(document.querySelector('#me-data #adm-members-link'))"))
+    await swap(admin); await reload("settings", 5500); check(name, "I an admin has the way in under Your data on Me", await J("(a=>!!a&&a.getAttribute('href')==='#admin-members')(document.querySelector('#me-data #adm-members-link'))"))
     await go("admin-members", 3000); tot = await J(Q("#adm-tot"))
     check(name, "I the page lists every member, most recently here first, and says how many", await J("document.querySelectorAll('#adm-list .admrow').length") >= 6 and "members" in tot and "with a page" in tot, tot); await shot("members", True); await wide("the members page")
     await P["pg"].fill("#adm-q", f"newly{name}73"); await tap("#adm-search button", 2500)
