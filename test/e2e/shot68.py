@@ -153,10 +153,10 @@ async def run(b, name, vp):
     # ---- K. the Qur'an tab, occasions, practices, subtitles
     await go("quran", 2000); check(name, "K Prophetic stories sits just above the intro, and opens the list", await J("document.querySelector('#q-stories').nextElementSibling.id") == "q-intro" and await J(has("#q-stories svg"))); await wide("the Qur'an tab"); await shot("quran")
     await tap("#q-stories", 1500); check(name, "K it opens Prophets and Key Figures", await J("location.hash") == "#figures-quran")
-    await go("occasions", 2000); check(name, "K the page is Special Occasions and Holidays", "Special Occasions" in await J(Q("header h1")) and "Special occasions and holidays" in await J("document.querySelector('#occ-top .kick').textContent") and await J(has("#occ-soon")), await J(Q("header h1")))
+    await go("occasions", 2000); check(name, "K the page is Special Occasions and Holidays (a sub-tab of Events since the night of Dec 29)", "special occasions and holidays" in (await J("document.querySelector('#sub-title').textContent")).lower() and await J("(a => a && a.dataset.sub)(document.querySelector('#ev-sub a[aria-current=page]'))") == "events-occasions" and await J(has("#occ-soon")), await J(Q("#sub-title")))
     check(name, "K the header stays on one line", await J("(h=>h.scrollHeight<=h.clientHeight+2)(document.querySelector('header h1'))"))
     await go("practices", 2500); await J("(document.querySelector('#prx-occ-fold') || {}).open = true"); t = await J(Q("#prx-occ-fold")); check(name, "K Practices says how occasions and practices belong together", "Practices follow the seasons" .upper() in t.upper() and "special occasions and holidays, and the practices each one carries" in t and await J(has("#prx-occ-why")), t[:200]); await wide("Practices"); await shot("practices")
-    for r, w in (("events", "Events, classes"), ("charity", "Give to centers"), ("events-my", "Events I am going to"), ("community", "Religious, community")):
+    for r, w in (("events", "Events, volunteering"), ("charity", "Give to your centers"), ("events-my", "Events I am going to"), ("community", "Religious, community")):
         await go(r, 1500); check(name, f"K {r} has its subtitle", w.lower() in (await J(Q("#seg-sub"))).lower(), await J(Q("#seg-sub"))); await wide(r)
     # ---- L. the Companion follows the switches
     import urllib.request as _u

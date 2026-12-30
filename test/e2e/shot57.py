@@ -167,7 +167,7 @@ async def run(b, name, vp):
     m = re.search(r"(http://127\.0\.0\.1:8791/#lecture-from-([A-Za-z0-9_-]+))", body)
     check(name, "D a talk I added is shared as a link to the app, not to YouTube", bool(m) and "youtube.com" not in body and "Open it in the Entrusted Companion App" in body, body)
     code = m.group(2) if m else ""; inside = json.loads(unb64(code)) if code else {}
-    check(name, "D the link carries the talk's own address and name, and nothing else", inside == {"u": PLURL.replace("youtube.com", "youtube.com"), "n": "Why Me? A Ramadan Series & More"} or (set(inside) == {"u", "n"} and PL in inside.get("u", "") and inside["n"] == "Why Me? A Ramadan Series & More"), inside)
+    check(name, "D the link carries the talk's own address and name, its picture's YouTube id (since the night of Dec 29), and nothing else", set(inside) <= {"u", "n", "p"} and PL in inside.get("u", "") and inside["n"] == "Why Me? A Ramadan Series & More" and re.fullmatch(r"[\w-]{11}", inside.get("p", "x" * 11)), inside)
     check(name, "D the sheet has one heading, Share to, over the places; nothing green that is only a title", (await J(Q("#share-to"))).upper() == "SHARE TO" and not await J("!!document.querySelector('#share-sheet .btn#share-native')") and await J("[...document.querySelectorAll('#share-sites [data-site]')].map(a=>a.dataset.site).join()") == "WhatsApp,Facebook,X,LinkedIn,Telegram", await J(Q("#share-to")))
     fb = await J("document.querySelector('#share-sites [data-site=Facebook]').getAttribute('href')")
     check(name, "D each site is handed the app's link", "lecture-from-" in urllib.request.unquote(fb) and "youtube" not in urllib.request.unquote(fb), fb)
@@ -242,10 +242,10 @@ async def run(b, name, vp):
     check(name, "F what is in a folder is not here", th["title"] not in await J(V) and "Is AI a real risk?" not in await J(V) and "Come back to this" in await J(V))
     check(name, "F the page says so, with its full name", "have not put in a folder yet" in await J(V) and "Saved for Later (not in folder)" in await J(V)); await wide("Saved for Later"); await shot("saved", True)
     await go("#folder-f-fa1", 1000); v = await J(V)
-    rows = await J("[...document.querySelectorAll('#view .fl-m')].map(d=>({t:(d.querySelector('.t')||{}).innerText,acts:[...d.querySelectorAll('button.ib')].map(b=>b.dataset.act)}))")
+    rows = await J("[...document.querySelectorAll('#view article.flc')].map(d=>({t:(d.querySelector('.t')||{}).innerText,acts:[...d.querySelectorAll('.fdacts [data-act]')].map(b=>b.dataset.act)}))")
     chat = next((r for r in rows if r["t"] == "Is AI a real risk?"), None)
-    check(name, "F inside a folder a chat has a folder button and an X", bool(chat) and chat["acts"] == ["f-file", "f-unfile"], rows)
-    check(name, "F and so has each bookmark", all(r["acts"] == ["f-file", "f-unmark"] for r in rows if r["t"] != "Is AI a real risk?") and len(rows) == 4, rows)
+    check(name, "F inside a folder a chat has a folder button and an X", bool(chat) and "f-file" in chat["acts"] and chat["acts"][-1] == "f-unfile", rows)
+    check(name, "F and so has each bookmark", all(r["acts"] == ["f-pinmark", "f-file", "f-unmark"] for r in rows if r["t"] != "Is AI a real risk?") and len(rows) == 4, rows)
     check(name, "F its bookmarks are set out by kind too", await J("[...document.querySelectorAll('.fl-g')].map(g=>g.dataset.g)") == ["Talks for the Mind", "Talks I added", "Prayers and remembrance"], await J("[...document.querySelectorAll('.fl-g')].map(g=>g.dataset.g)"))
     await shot("folder", True)
     await tap("#view [data-act=f-unfile][data-id=fe1]", 900); e = [d for d in api(user, "GET", "/api/docs/entries")["docs"] if d["id"] == "fe1"][0]["data"]

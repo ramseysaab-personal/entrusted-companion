@@ -11,9 +11,9 @@ var EVS = { list: null, busy: 0, at: 0, cats: ["Lecture", "Classes", "Weekly Pro
 var CXS = {}, PUB = { urls: new Map() };
 var EV_AGES = ["Kids 4-11", "Teens 12-18", "Young Adult 18-30", "Adults 18+", "Senior 60+"], EV_AUDS = ["All", "Muslim", "Shia", "Sunni", "All Welcome", "Youth", "Women", "Men", "Families"], EV_GENDER = { M: "Brothers", F: "Sisters", Both: "Everyone" };
 var EV_SOCIAL = [["youtube", "YouTube"], ["substack", "Substack"], ["instagram", "Instagram"], ["facebook", "Facebook"], ["whatsapp", "WhatsApp"], ["linkedin", "LinkedIn"], ["x", "X"], ["discord", "Discord"], ["tiktok", "TikTok"], ["telegram", "Telegram"], ["website", "Website"]];
-var comCur = r => (/^community(-|$)/.test(r) ? "community" : r);
+var comCur = r => (/^community(-|$)/.test(r) ? "community" : /^(events-(volunteer|occasions)|serve|occasions)$/.test(r) ? "events" : r);
 var comSeg = r => seg([["community", "Centers"], ["events", "Events"], ["charity", "Charity"], ["events-my", "My Events"]], comCur(r), "s4");
-var evOn = () => /^(community|events|charity|event-|occasion|group-|center-|centers$)/.test(route());
+var evOn = () => /^(community|events|charity|event-|occasion|group-|center-|centers$|serve$|serve-)/.test(route());
 var cxParams = c => "id=" + encodeURIComponent(c.id || "") + "&name=" + encodeURIComponent(c.name || "") + "&address=" + encodeURIComponent(c.address || "");
 var cxRef = c => ({ id: c.id || "", name: c.name || "", address: c.address || "" });
 async function evLoad(force) {
@@ -102,7 +102,7 @@ var evCatLabel = c => (c === "Community Service" ? "Community service and volunt
 function evFilterBar(all) {
   const f = EVS.f, n = ["kind", "host", "aud", "dist", "cat", "city"].filter(k => f[k]).length, on = ` style="color:var(--ol800);background:var(--ol100)"`, grp = (lab, key, opts) => `<div class="fcol" style="gap:6px"><span class="fl">${lab}</span><div class="chips">${opts.map(([k, l]) => `<button class="chip${(f[key] || "") === k ? " gold" : ""}" data-act="ev-f" data-key="${key}" data-k="${esc(k)}" aria-pressed="${(f[key] || "") === k}">${esc(l)}</button>`).join("")}</div></div>`;
   const cats = EVS.cats.filter(c => all.some(e => (e.cats || []).includes(c))), auds = EV_AUDS.filter(a => all.some(e => (e.aud || []).includes(a)));
-  return `<div class="row" id="ev-bar" style="align-items:center;gap:8px"><button class="chip${n ? " gold" : ""}" id="ev-fbtn" data-act="ev-fopen" aria-expanded="${!!EVS.open}">${svg("sort", 14)} Filter${n ? " · " + n : ""}</button></div>
+  return `<div class="row" id="ev-fbar" style="align-items:center;gap:8px"><button class="chip${n ? " gold" : ""}" id="ev-fbtn" data-act="ev-fopen" aria-expanded="${!!EVS.open}">${svg("sort", 14)} Filter${n ? " · " + n : ""}</button></div>
   ${EVS.open ? `<section class="card tfp fcol" id="ev-filter" style="gap:12px" aria-label="Filter the events">
     ${grp("Type of event", "cat", [["", "Any"]].concat(EVS.cats.map(c => [c, evCatLabel(c)])))}
     ${grp("Kind", "kind", [["", "Any"], ["person", "In person"], ["virtual", "Virtual"]])}
@@ -115,21 +115,59 @@ function evFilterBar(all) {
 }
 /* ---------- the Events tab ---------- */
 function evAddLink() { return `<a class="ladd" id="ev-add" href="#event-add">${svg("plus", 16, 2.2)} Add your event</a>`; }
-function viewEvents() {
+/* Dec 29 2026 (night): "Let's break out the subtabs of the Events module. Keep the pins and recommended events and Today's holiday on top.
+   Just above the sub-tabs, include the Plus, Search box, Search button theme. Then the sub-tabs: Events (Events, Activities, Programs),
+   Volunteer (ways to serve), Occasions (SPECIAL OCCASIONS AND HOLIDAYS)". #serve and #occasions open the second and third. */
+var EV_SUB = [["events", "Events"], ["events-volunteer", "Volunteer"], ["events-occasions", "Occasions"]];
+var EV_SUBT = {
+  events: ["Events, activities and programs", "What is coming up at mosques, centers and in the community. Say Going on one and it is kept in My Events."],
+  "events-volunteer": ["Volunteer: ways to serve", "Standing ways to give your time, your skill or your hands, from organizations, centers and members. Raise your hand on one you will take up."],
+  "events-occasions": ["Special occasions and holidays", "The year’s seasons, nights, holidays, births, passings and turning points: what happened, why it matters, and how people keep it. Listed by their next date."] };
+var evSubOf = r => (r === "serve" ? "events-volunteer" : r === "occasions" ? "events-occasions" : EV_SUBT[r] ? r : "events");
+/* what a member pinned among events, ways to serve and occasions, at the head of the tab */
+function evPinned() {
+  if (!S.loaded || typeof fMarksAll !== "function") return ""; const ms = fMarksAll().filter(m => m.pinned && /^(event-|serve-|occasion-)/.test(String(m.r || ""))).sort((a, b) => (b.pinnedAt || 0) - (a.pinnedAt || 0)); if (!ms.length) return "";
+  return `<section class="card" id="ev-pinned" aria-label="Pinned"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("tack", 13)} Pinned</p>${ms.map(m => `<a class="med" href="#${esc(m.r)}" style="text-decoration:none"><span class="sp" style="font-weight:600;color:var(--ink)">${esc(m.label)}</span>${svg("chev", 18)}</a>`).join("")}</section>`;
+}
+/* today, what is under way and the next one, in one small card; the whole list is the Occasions sub-tab */
+function occTodayCard() {
+  if (typeof CAL === "undefined" || typeof calLoad !== "function") return ""; if (!CAL) { calLoad(); return `<section class="card" id="occ-sum"><p class="muted dots">Opening the calendar</p></section>`; }
+  const today = isoDay(), all = occList({}), dated = all.filter(o => o.x && !occRecurs(o.e)), now = dated.filter(o => o.x[2] <= today && o.x[2] !== o.x[3]), next = dated.filter(o => o.x[2] >= today || o.x[2] === o.x[3]).filter(o => !now.includes(o)).slice(0, 5);
+  const spot = EVS && EVS.spot ? occGet(EVS.spot) : null;
+  /* one line, so the bar and the sub-tabs under it are on the first screen; it opens to today, what is under way and what is next */
+  const lead = spot && occShown(spot, {}) ? spot.t : now.length ? now[0].e.t : next.length ? next[0].e.t : "", when = spot && occShown(spot, {}) ? "in the spotlight" : now.length ? "now" : next.length ? (d => (d <= 0 ? "today" : d === 1 ? "tomorrow" : "in " + d + " days"))(Math.round((Date.parse(next[0].x[2]) - Date.parse(today)) / 864e5)) : "";
+  return `<details class="card qs" id="occ-sum"${EVS.occOpen ? " open" : ""}><summary><span class="sp" style="min-width:0"><span class="kick" style="display:block">Today · special occasions and holidays</span><span id="occ-line" style="display:block;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${svg("days", 14)} ${esc(calFmt(today, { weekday: "short", month: "short", day: "numeric" }))}${lead ? " · " + esc(lead) + (when ? " · " + when : "") : ""}</span></span><span class="dchev" aria-hidden="true">${svg("chev", 16)}</span></summary><div class="fcol" style="gap:10px;margin-top:10px">${calToday()}
+    ${spot && occShown(spot, {}) ? `<div id="occ-spot"><p class="kick" style="color:var(--gold)">In the spotlight</p>${occRow(spot)}</div>` : ""}
+    ${now.length ? `<div id="occ-now" class="fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">Under way</p>${now.slice(0, 3).map(o => occRow(o.e, o.x)).join("")}</div>` : ""}
+    ${next.length ? `<div id="occ-next" class="fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">The next ${next.length}</p>${next.map(o => occRow(o.e, o.x)).join("")}</div>` : ""}
+    <a class="vref wrapok" id="occ-all" href="#events-occasions" style="align-self:flex-start">See all ${all.length} occasions and holidays</a>${typeof calAuthLine === "function" ? calAuthLine() : ""}</div></details>`;
+}
+function viewEvents(r0) {
+  const r = evSubOf(r0 || "events");
   if (!EVS.list) { evLoad(); } const P = window.APP_PLATFORM, all = (EVS.list || []).filter(e => (e.state === "published" && !e.hidden || e.can) && (e.can || typeof dvEventKeep !== "function" || dvEventKeep(e))), up = all.filter(evUpcoming).sort((a, b) => +new Date(a.at) - +new Date(b.at)), past = all.filter(e => !evUpcoming(e)).sort((a, b) => +new Date(b.at) - +new Date(a.at));
   const rec = up.filter(e => e.spot || evMineHost(e)).sort((a, b) => (!!b.spot - !!a.spot) || +new Date(a.at) - +new Date(b.at)).slice(0, 3), seenIds = ((S.profile && S.profile.evseen) || []), last = seenIds.map(x => evById(x.id)).find(Boolean);
   const shown = evApply(EVS.past ? past : up);
-  return `${comSeg("events")}<p class="kick segsub" id="seg-sub">Events, classes, special occasions and holidays</p>${typeof cfNewCard === "function" ? cfNewCard() : ""}
+  const bar = r === "events-volunteer" ? plusBar({ id: "ev-bar", form: "sv-search", input: "sv-q", val: typeof SVM !== "undefined" ? SVM.q : "", ph: "A cause, a center, a city", label: "Search the ways to serve", plus: plusLink("sv-add", "#serve-add", "Add a way to serve", ` data-act="svm-new"`) })
+    : r === "events-occasions" ? plusBar({ id: "ev-bar", form: "occ-search", input: "occ-q", val: typeof OCC !== "undefined" ? OCC.q : "", ph: "A name, a month, a person", label: "Find an occasion", plus: plusLink("occ-add", "#event-add", "Add an event for an occasion") })
+    : plusBar({ id: "ev-bar", form: "ev-search", input: "ev-q", val: EVS.q, ph: "Name, place or speaker", label: "Search events", plus: plusLink("ev-add", "#event-add", "Add your event") });
+  const head = `${comSeg("events")}<p class="kick segsub" id="seg-sub">Events, volunteering, special occasions and holidays</p>${typeof cfNewCard === "function" ? cfNewCard() : ""}
+  ${evPinned()}
   ${rec.length ? `<section class="card fcol" id="ev-rec" style="gap:8px"><p class="kick">Recommended events</p><p class="muted small" style="margin:-2px 0 2px">${myCenter() ? "Coming up at " + esc(myCenter().name) + ", and what the Entrusted team put forward." : "What the Entrusted team put forward."}</p>${evListHtml(rec, "ev-reclist")}</section>` : ""}
+  ${occTodayCard()}
+  ${bar}
+  ${subSeg(EV_SUB, r, "ev-sub")}
+  ${subHead(EV_SUBT[r][0], esc(EV_SUBT[r][1]))}`;
+  if (r === "events-volunteer") return head + (typeof viewServe === "function" ? viewServe({ bare: 1 }) : "");
+  if (r === "events-occasions") return head + (typeof viewOccasions === "function" ? viewOccasions({ bare: 1 }) : "");
+  return `${head}
   ${last ? `<section class="card fcol" id="ev-last" style="gap:8px"><p class="kick">Last viewed event</p>${evRow(last, { plain: 1 })}</section>` : ""}
-  ${typeof occSummary === "function" ? occSummary() : ""}${typeof svcStrip === "function" ? svcStrip() : ""}
   <section class="card fcol" id="ev-all" style="gap:10px"><div class="row" style="align-items:center"><p class="kick sp">${EVS.past ? "Past" : "Upcoming"} events and community activities</p></div>
-    <div class="ubar" id="ev-bar"><a class="uplus" id="ev-add" href="#event-add" aria-label="Add your event">${svg("plus", 24, 2.2)}</a><form class="lsearch" id="ev-search" role="search"><input id="ev-q" class="search" type="search" placeholder="A name, a place, a speaker" value="${esc(EVS.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search events"><button class="btn sico" type="submit" aria-label="Search">${svg("search", 20, 2.2)}</button></form></div>
     ${evFilterBar(EVS.past ? past : up)}
     <div class="chips" id="ev-when"><button class="chip${EVS.past ? "" : " gold"}" data-act="ev-past" data-v="0" aria-pressed="${!EVS.past}">Upcoming · ${up.length}</button><button class="chip${EVS.past ? " gold" : ""}" data-act="ev-past" data-v="1" aria-pressed="${!!EVS.past}">Past · ${past.length}</button></div>
     ${!P ? `<p class="muted small" id="ev-none">Events are kept in the published app, not in this preview.</p>` : !EVS.list ? `<p class="muted dots">Opening</p>` : evListHtml(shown, "ev-list") || (EVS.f.host === "follow" && !EVS.q && typeof dvEmpty === "function" ? dvEmpty("events", "ev-f", ` data-key="host" data-k=""`) : "") || `<p class="muted small" id="ev-none">${(EVS.past ? past : up).length ? "Nothing matches that." : EVS.past ? "No past events yet." : "No events have been added yet. Yours can be the first."}</p>`}
     <p class="muted small">Events are added by mosques, centers and members. An event a member adds is reviewed by the Entrusted team, or by the admins of the center it names, before everyone sees it. Check with the host before you go.</p></section>`;
 }
+document.addEventListener("toggle", ev => { const d = ev.target; if (d && d.id === "occ-sum" && typeof EVS !== "undefined") EVS.occOpen = d.open; }, true);
 /* ---------- My Events ---------- */
 function viewMyEvents() {
   if (!EVS.list) evLoad(); if (typeof CAL !== "undefined" && !CAL) calLoad();

@@ -54,7 +54,7 @@ async def run(b, name, vp):
 
     # ---- A. the Prayers tabs
     await reload("remember"); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+(a.getAttribute('aria-current')?'*':''))")
-    check(name, "A Prayers has three tabs: Prayers, Practices, My Prayers", tabs == ["Prayers*", "Practices", "My Prayers"], tabs)
+    check(name, "A Prayers has three tabs: Prayers, Practices, My Worship (named so on the night of Dec 29)", tabs == ["Prayers*", "Practices", "My Worship"], tabs)
     subs = await J("[...document.querySelectorAll('#pr-sub a')].map(a=>a.innerText.trim()+':'+a.getAttribute('href'))"); o = [await J("!!document.querySelector('#duas-list')")]
     await go("#prayers-med", 1200); o.append(await J("document.querySelectorAll('#pr-glist [data-pr]').length")); await go("#prayers-how", 1200); o.append(await J("!!document.querySelector('#learn')")); await go("#remember", 900)
     check(name, "A the guided remembrance and meditations sit in Prayers, in its Meditate sub-tab, after Supplicate and Remember and before How to (Dec 29)", subs == ["Supplicate:#remember", "Remember:#prayers-remember", "Meditate:#prayers-med", "How to:#prayers-how"] and o[0] and o[1] >= 6 and o[2], [subs, o]); await wide("Prayers")
@@ -82,14 +82,14 @@ async def run(b, name, vp):
     R1 = next(r for r in RULES if r["id"] == "CAL001"); await go("#practice-CAL001", 2000); t = await J("document.querySelector('#view').innerText"); d1 = nxt(R1)
     check(name, "C a practice's page: what it is, where it is taught, its prayer, and when it next comes under the member's calendar", R1["t"] in t and R1["copy"][:50] in t and "where it is taught" in t.lower() and (not d1 or await J("!!document.querySelector('#prx-next')")) and await J("!!document.querySelector('#prx-prayer')"), t[:300])
     row = await J("[...document.querySelectorAll('#view .markrow > *')].map(e=>e.dataset.act)"); check(name, "C it can be pinned, saved, shared, liked and discussed", [x for x in row if x != "soc-repost"] == ["f-pinmark", "f-mark", "share", "like", "like", "chat-ctx"], row); await shot("practice"); await wide("a practice")
-    await tap("#prx-intend", 1500); check(name, "C I intend this is kept on the profile, and the button says so", "CAL001" in (prof().get("pintent") or {}) and (await J("document.querySelector('#prx-intend').getAttribute('aria-pressed')")) == "true" and "✓ I intend this" in await J(Q("#prx-intend")))
+    await tap("#prx-intend", 1500); check(name, "C I intend this is kept on the profile, and the button says so", "CAL001" in (prof().get("pintent") or {}) and (await J("document.querySelector('#prx-intend').getAttribute('aria-pressed')")) == "true" and "Intended" in await J(Q("#prx-intend")) and await J("!!document.querySelector('#prx-intend svg')"))
     F1 = fasts[0]; await go("#practice-" + F1["id"], 1800); t = await J(Q("#prx-fast")); check(name, "C a fasting practice says whose decision a fast is", "does not decide" in t, t)
     await tap("#prx-intend", 1500); check(name, "C intending a fast is kept, and the page says the app never reminds or prompts for it", F1["id"] in (prof().get("pintent") or {}) and "never reminds or prompts for a fast" in await J(Q("#prx-head")))
     await go("#practice-std-salah", 1500); await tap("#prx-intend", 1500); t = await J("document.querySelector('#view').innerText")
     check(name, "C the five daily prayers: from the Qur’an, with links to the times, why we pray, and a notification for each prayer", "2:238" in t and await J("[...document.querySelectorAll('#prx-links a')].map(a=>a.getAttribute('href'))") == ["#prayer", "#learn-why", "#reminders"])
-    await go("#prayers-my", 1800); got = await J(PX("#myp-practices")); check(name, "C My Prayers holds My intended practices", set(got) == {"std-salah", "CAL001", F1["id"]}, got); await shot("my_prayers"); await wide("My Prayers")
+    await go("#prayers-my-practices", 1800); got = await J(PX("#myp-practices")); check(name, "C My Worship holds My intended practices, on its Practices sub-tab", set(got) == {"std-salah", "CAL001", F1["id"]}, got); await shot("my_prayers"); await wide("My Prayers")
     await go("#practices", 1500); check(name, "C and the Practices tab opens with them", set(await J(PX("#prx-mine"))) == {"std-salah", "CAL001", F1["id"]})
-    await go("#folders", 1500); check(name, "C Folders has My Intended Practices, which opens My Prayers", await J("(a=>a?a.getAttribute('href'):'')([...document.querySelectorAll('#view a')].find(a=>/My Intended Practices/.test(a.innerText)))") == "#prayers-my")
+    await go("#folders", 1500); check(name, "C Folders has My Intended Worship, Prayers & Practices, which opens My Worship", await J("(a=>a?a.getAttribute('href'):'')([...document.querySelectorAll('#view a')].find(a=>/My Intended Worship, Prayers & Practices/.test(a.innerText)))") == "#prayers-my")
 
     # ---- D. a member's own practice
     await go("#practices", 1200); await tap("#prx-add", 1500); await pg.fill("#pf-name", "Work out three days a week"); await tap("#prx-form [data-act=pf-cat][data-k=body]", 400); await pg.fill("#pf-what", "Thirty minutes of strength or a run."); await pg.fill("#pf-aim", "To care for the body I was entrusted with.")

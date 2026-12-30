@@ -89,8 +89,7 @@ viewProfile = function () {
   ${whoCard()}
   ${profileCards("purpose")}
   ${setCenterCard()}
-  ${window.APP_PLATFORM ? `<a class="card pcard" id="me-page" href="#my-page"><span class="sp"><span class="kick">My page</span><span class="pl">How the community sees me</span><span class="muted small">What I added, liked and reposted, and who I follow</span></span>${svg("chev", 18)}</a>` : ""}
-  <a class="card pcard" id="me-settings" href="#settings"><span class="sp"><span class="kick">Settings</span><span class="pl">Location, privacy, reminders and my data</span><span class="muted small">How the app works for me, and signing out</span></span>${svg("chev", 18)}</a>
+  ${/* Dec 29 2026 (night): "Now that you have the settings tab you can remove the bottom part showing account settings. Remove in My Page and Me": the two cards that led to My Page and to Settings are gone; the tabs above do that */ ""}
   <section class="soft" id="me-care"><p class="kick" style="color:var(--ol800)">A Word of Care</p><p style="margin-top:6px">${esc(CARE.text)}</p></section>
   <p class="note">Entrusted Companion is an early test version built on the Qur’an and the book <i>Entrusted</i>. It is for reflection and study, not a scholar, therapist or doctor, and it can make mistakes. <a href="#terms">Terms, privacy and care</a></p>`;
 };

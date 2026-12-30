@@ -112,8 +112,7 @@ async def run(b, name, vp):
     check(name, "B the name and the handle each open the settings", await J("(a=>!!a&&a.getAttribute('href')==='#my-page-edit')(document.querySelector('#u-name a'))") and await J("(a=>!!a&&a.getAttribute('href')==='#my-page-edit')(document.querySelector('#u-handle a'))"))
     check(name, "B + Update page settings is a button on the page, and the page says the handle was chosen for me", "Update page settings" in await J(Q("#u-settings")) and await J("document.querySelector('#u-settings').getAttribute('href')") == "#my-page-edit" and "was chosen for you" in await J(Q("#u-self")), await J(Q("#u-self")))
     check(name, "B with no picture there is a blank person with a pencil, and it is a button", await J(has("button#u-av .ublank svg")) and await J(has("button#u-av .mepen")) and await J(has("#me-picfile")) and "Add my picture" in await J("document.querySelector('#u-av').getAttribute('aria-label')"))
-    acc = await J(Q("#u-account")); check(name, "B the foot of my page has Privacy, Manage account and Sign out", "Signed in as " + A in acc and await J(has("#u-account [data-act=account]")) and await J(has("#u-account [data-act=signout]")) and await J(has("#u-account #u-privacy")), acc)
-    check(name, "B the account block is the last thing on the page", await J("(l=>l[l.length-1].id)(document.querySelectorAll('main > *, #view > *'))") == "u-account" or await J("(e=>!e.nextElementSibling)(document.querySelector('#u-account'))"))
+    check(name, "B My Page has no account block at its foot (since the night of Dec 29: Settings holds it)", not await J(has("#u-account")) and "Sign out" not in await J(Q("#view")), (await J(Q("#view")))[-200:])
     await shot("mypage", True); await wide("My Page")
     # a picture: the button offers Change and Remove once there is one
     api(A, "PUT", "/api/docs/profile/me", {"data": {**prof(A), "pic": jpeg()}}); await reload("my-page", 5000)

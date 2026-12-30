@@ -237,9 +237,9 @@ async def run(b, name, vp):
     check(name, "H every Book day in the sheet is a day of the book", all(re.match(r"^((Day )?(\d|10))?$", r.get("Book day", "")) for r in SHEET.values()))
     NM = "[...document.querySelectorAll('#view .fls')].map(s=>[...s.querySelectorAll('.t, .fn, a')].map(a=>a.innerText.split('\\n')[0].trim()).filter(Boolean))"
     await go("#folders-marks", 1000); names = await J(NM); await go("#folders", 1000); names = await J(NM) + names; flat = " | ".join(x for g in names for x in g)   # Dec 25 (late): two tabs of Folders
-    check(name, "H Folders has My Playlists in My Life, before the streaks and My Pins", "My Giving and Charity" in flat and flat.index("My Giving and Charity") < flat.index("My Playlists") < flat.index("My Streaks and Prayer Beads") < flat.index("My Pins"), flat[:400])
+    check(name, "H Folders no longer lists My Playlists (the night of Dec 29); the streaks and My Pins close My Life", "My Saved Charity Searches" in flat and "My Playlists" not in flat and flat.index("My Saved Charity Searches") < flat.index("My Streaks and Prayer Beads") < flat.index("My Pins"), flat[:400])
     check(name, "H and the talks folder reads Talks, Podcasts, Links, Other Content", "Talks, Podcasts, Links, Other Content" in flat and "Talks, Lectures, Podcasts" not in flat)
-    await tap("#view a[href='#playlists']", 900); check(name, "H My Playlists opens a page of its own", await J("location.hash") == "#playlists" and await J("document.querySelector('#top h1').innerText.trim()") == "My Playlists")
+    await go("#playlists", 900); check(name, "H My Playlists still opens a page of its own, by its address", await J("location.hash") == "#playlists" and await J("document.querySelector('#top h1').innerText.trim()") == "My Playlists")
     await pg.fill("#myl-lists .tf-plname", "Ramadan prep"); await tap("#myl-lists .tf-newpl button[type=submit]", 900); pl = [x for x in prof().get("lists", []) if x["name"] == "Ramadan prep"]
     check(name, "H a playlist can be named there before any talk is in it", len(pl) == 1 and pl[0]["items"] == [] and "Ramadan prep" in await J(Q("#myl-lists")), pl)
     await go("#lectures-my", 900); check(name, "H My Talks has the same New playlist box", await J("!!document.querySelector('#myl-lists .tf-newpl')") and "Ramadan prep" in await J(Q("#myl-lists")))

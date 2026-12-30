@@ -101,7 +101,7 @@ async def run(b, name, vp):
     await tap("[data-act=save]", 6000); e = [d for d in api(user, "GET", "/api/docs/entries")["docs"]][0]["data"]
     check(name, "B the entry keeps the link, with the name the server read", len(e.get("links", [])) == 1 and e["links"][0]["vid"] == "aYY6b7UObCo" and e["links"][0].get("looked") and e["links"][0]["title"], e.get("links"))
     o = await J("[document.querySelectorAll('#el-list .el-item').length, !!document.querySelector('#el-list .tth img, #el-list .tth'), [...document.querySelectorAll('#el-list .tact button')].map(b=>b.innerText.trim()), document.querySelector('#el-list a.chrow').getAttribute('href')]")
-    check(name, "B under the entry: its picture, a way to open it here, Add to My Talks and Add to My Prayers", o[0] == 1 and o[1] and o[2] == ["Add to My Talks", "Add to My Prayers"] and o[3].startswith("#lecture-from-"), o); await shot("entry_link")
+    check(name, "B under the entry: its picture, a way to open it here, Add to My Talks and Add to My Worship", o[0] == 1 and o[1] and o[2] == ["Add to My Talks", "Add to My Worship"] and o[3].startswith("#lecture-from-"), o); await shot("entry_link")
     await pg.get_by_text("Yes, reflect with me").click()
     await pg.wait_for_timeout(6000)
     qs = asked()[n0:]; allq = " ".join(qs)
@@ -206,11 +206,12 @@ async def run(b, name, vp):
     check(name, "E My Talks: Speakers and channels I’m following, under Talks I added, naming the speaker and not the reciter", o[0].startswith("SPEAKERS AND CHANNELS I’M FOLLOWING") and o[1] == ["C002"] and o[2] and o[3] == 1, o)
     await J("document.querySelector('#fol-my').scrollIntoView({block:'center'})"); await shot("my_talks_following"); await wide("My Talks")
     await go("#prayers-my", 1500); o = await J("[document.querySelector('#fol-my .kick').innerText.trim().toUpperCase(), [...document.querySelectorAll('#fol-my [data-who]')].map(a=>a.dataset.who+'|'+a.querySelector('.chm').innerText), " + ORD("#myp-mine", "#fol-my") + "]")
-    check(name, "E My Prayers: the same heading under Prayers I added, listing the reciter alone, marked Reciter", o[0].startswith("SPEAKERS AND CHANNELS I’M FOLLOWING") and len(o[1]) == 1 and o[1][0].startswith("C035|") and "Reciter" in o[1][0] and o[2], o)
+    check(name, "E My Worship: the reciters and channels I follow under Prayers I added, listing the reciter alone, marked Reciter", o[0].startswith("RECITERS AND CHANNELS I FOLLOW") and len(o[1]) == 1 and o[1][0].startswith("C035|") and "Reciter" in o[1][0] and o[2], o)
     await J("document.querySelector('#fol-my').scrollIntoView({block:'center'})"); await shot("my_prayers_following"); await wide("My Prayers")
     check(name, "E no count of followers anywhere in the list", not re.search(r"\d+ followers?", await J(Q("#fol-my"))))
-    await tap("#fol-my [data-act=fol-find]", 1200); check(name, "E Find a reciter opens Search on Speakers and channels", await J("location.hash") == "#search" and await J("(c=>c&&/gold|on/.test(c.className)||c&&c.getAttribute('aria-pressed')==='true')(document.querySelector('[data-act=s-filter][data-f=people]'))"))
-    await tap("[data-act=s-filter][data-f=all]", 500)
+    await pg.fill("#pr-q", "omar hisham"); await pg.press("#pr-q", "Enter"); await pg.wait_for_timeout(1800)
+    check(name, "E a reciter is found from the My Worship search box itself, with no Find button (the night of Dec 29)", not await J("!!document.querySelector('#view [data-act=fol-find]')") and "C035" in await J("[...document.querySelectorAll('#mw-people .wsrow')].map(r=>r.dataset.id)"), await J("[...document.querySelectorAll('#mw-people .wsrow')].map(r=>r.dataset.id)"))
+    await J("document.querySelector('[data-act=pr-clear]').click()"); await pg.wait_for_timeout(600)
     # a prayer a member added from a reciter's channel, and an app as a talk
     api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "mylecs": mine() + [
         {"id": "uE59p", "at": 1, "ask": "", "title": "Surah Yusuf for the test", "url": "https://www.youtube.com/watch?v=AbCdEfGhIjK", "vid": "AbCdEfGhIjK", "by": "Omar Hisham Al Arabi", "mod": "prayer", "modSet": True, "pcat": "surah", "aud": "muslim", "why": ""},

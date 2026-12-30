@@ -262,7 +262,9 @@ async def run(b, name, vp):
     await tap(cs + " [data-act=svc-go][data-s=no]", 1200); check(name, "G Not now takes its place", (prof(A).get("serving", {}).get(SV1["id"]) or {}).get("s") == "no" and await J(f"document.querySelector({json.dumps(cs + ' [data-s=no]')}).getAttribute('aria-pressed')") == "true")
     await tap(cs + " [data-act=svc-go][data-s=no]", 1200); check(name, "G a second tap clears it", SV1["id"] not in (prof(A).get("serving") or {}))
     if MONEY:
-        await go("charity", 3500); check(name, "G a giving page is not a way to serve: no I'll serve on it", not await J(has(f"#give-find [data-svc='{MONEY['id']}'] [data-act=svc-go]")) and await J(has(f"#give-find [data-svc='{MONEY['id']}']")))
+        await go("events-volunteer", 3500); await J("document.querySelector(\"#sv-give [data-act=svc-f][data-v=Money]\").click()"); await P["pg"].wait_for_timeout(1200)
+        check(name, "G a giving page is not a way to serve: no I'll serve on it (listed under Money in Volunteer since the night of Dec 29)", not await J(has(f"#sv-list [data-svc='{MONEY['id']}'] [data-act=svc-go]")) and await J(has(f"#sv-list [data-svc='{MONEY['id']}']")))
+        await J("document.querySelector(\"#sv-give [data-act=svc-f][data-v='']\").click()"); await P["pg"].wait_for_timeout(600)
 
     # ---- H. causes
     await go("charity", 4000)

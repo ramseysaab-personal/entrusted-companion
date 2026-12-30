@@ -197,14 +197,15 @@ function serveCards(e, m) {
 }
 
 /* ---------- the Charity tab, in sections (Dec 26 2026) ---------- */
+var LG_SITE = "https://www.launchgood.com/", LG_APP_IOS = "https://apps.apple.com/us/app/launchgood/id1113616843";
 function charityPage() {
   const c = S.profile.center, list = COMM.charity, near = typeof cNear === "function" ? cNear() : ""; if (!SV.d) svcLoad(); if (typeof cKB === "function" && cKB() && typeof CENTERS !== "undefined" && !CENTERS) loadCenters();
   const fol = (typeof cfList === "function" ? cfList() : []).filter(f => !(c && c.id === f.id)).map(f => { const d = typeof centerById === "function" ? centerById(f.id) : null; return { id: f.id, name: f.name, donate: d ? d.donate : "", website: d ? d.website : "" }; });
   const row = (x, mine) => `<div class="row give-row" data-cid="${esc(x.id || "")}" style="align-items:center;gap:10px">${x.id ? brandLogo("c:" + x.id, x.name, false, " sm") : `<span class="blogo sm">${esc(brandIni(x.name))}</span>`}<div class="sp" style="min-width:0"><a class="cht" ${x.id ? `href="#center-${esc(x.id)}"` : ""} style="text-decoration:none;color:var(--ink);font-weight:600;display:block">${esc(x.name)}</a><span class="muted small">${mine ? "Your primary center" : "You follow it"}${x.donate ? " · " + esc(cHost(x.donate)) : ""}</span></div>
       ${x.donate ? `<a class="btn" ${mine ? 'id="give-mine" ' : ""}style="width:auto;flex:none;padding:0 16px;min-height:40px" href="${esc(x.donate)}" target="_blank" rel="noopener" aria-label="Donate to ${esc(x.name)}: opens its own donation page in a new tab">${svg("heart", 15)} Donate</a>` : x.website ? `<a class="mini" ${mine ? 'id="give-mine" ' : ""}href="${esc(x.website)}" target="_blank" rel="noopener">Its website</a>` : `<span class="muted small">No giving page listed</span>`}</div>`;
   const money = svcList().filter(s => s.give === "Money"), top = svcRank(svcList().filter(s => s.give !== "Money")).slice(0, 3);
-  return `<section class="card fcol csec" id="give" style="gap:6px"><div class="row" style="align-items:center;gap:4px"><p class="kick sp">Give and serve</p>${markIcons("community-give", " sm")}</div>
-    <p style="margin:0">What we have been given is a trust, and part of carrying it is giving from it. The Qur’an ties faith to giving again and again (2:177, 2:261). Give from what you have, and serve with your own hands.</p></section>
+  return `<section class="card fcol csec" id="give" style="gap:6px"><div class="row" style="align-items:center;gap:4px"><p class="kick sp">Give</p>${markIcons("community-give", " sm")}</div>
+    <p style="margin:0">What we have been given is a trust, and part of carrying it is giving from it. The Qur’an ties faith to giving again and again (2:177, 2:261). Give from what you have. To serve with your own hands, open <a class="vref wrapok" id="give-to-serve" href="#events-volunteer">Events, then Volunteer</a>.</p></section>
   <section class="card fcol csec" id="give-centers" style="gap:12px"><p class="kick">Give to your centers</p>
     ${c && c.name ? row({ id: c.id, name: c.name, donate: c.donate, website: c.website }, true) : `<p class="small" style="margin:0">Choose your primary center on the <a class="vref wrapok" href="#community">Centers</a> tab, and its donation page is linked here when one is listed.</p>`}
     ${fol.map(x => row(x, false)).join("")}
@@ -213,16 +214,11 @@ function charityPage() {
   <section class="card fcol csec" id="give-find" style="gap:10px"><p class="kick">Find charities and causes</p>
     <button class="btn" data-act="comm-give">${svg("search", 16)} Find charities and causes to give to</button>
     <p class="muted small" style="margin:0">This opens a chat with the question already written. Change anything you like before you send it. ${near ? "" : `<a class="vref wrapok" href="#place">Add your location</a> so it can start near you. `}It lists your center, others near you, and campaigns on LaunchGood. Name a cause and it will look for that.</p>
-    ${typeof giveNearBlock === "function" ? giveNearBlock(money) : money.length ? `<div class="fcol" style="gap:8px"><p style="font-weight:600;color:var(--ink);margin:0">Giving pages at centers</p>${money.map(svcCard).join("")}</div>` : ""}</section>
+    ${/* Dec 29 2026 (night): "Remove the 'Programs, campaigns and giving pages near you' listings, but keep the subsection FIND CHARITIES AND CAUSES with the AI chat search… Add a link to LaunchGood's app to find charities to donate to." A program or a campaign a center or a member adds is still listed under Events → Volunteer. */ ""}
+    <div class="fcol" id="give-lgapp" style="gap:8px"><p style="font-weight:600;color:var(--ink);margin:0">Find more on LaunchGood</p><a class="btn sec" id="give-lg-site" href="${LG_SITE}" target="_blank" rel="noopener">${svg("search", 16)} Find charities on LaunchGood</a><a class="btn sec" id="give-lg-app" href="${LG_APP_IOS}" target="_blank" rel="noopener">${svg("download", 16)} LaunchGood app for iPhone</a><p class="muted small" style="margin:0">Both open LaunchGood itself, in a new tab or in its app. You search and give there, with them: Entrusted is not part of LaunchGood and never handles your payment.</p></div></section>
   <section class="card fcol csec" id="give-lg" style="gap:8px"><p class="kick">Causes we are supporting</p><p class="muted small" id="give-indep" style="margin:-4px 0 0">Selected by Entrusted. Inclusion does not imply a partnership with the organizer.</p>
     ${!window.APP_PLATFORM ? `<p class="muted small" style="margin:0">Campaigns from LaunchGood show in the published app.</p>` : !list ? `<p class="muted dots">Opening</p>` : !list.length ? `<p class="muted small" style="margin:0">No campaigns have been chosen yet.</p>` : `<div class="fcol" style="gap:10px">${list.map(x => lgCard(x)).join("")}</div>`}
-    <p class="muted small" style="margin:0">You give on the organisation’s own page or on LaunchGood. Entrusted never handles your payment.</p></section>
-  <section class="card fcol csec" id="serve-sec" style="gap:10px"><p class="kick">Serve in person</p>
-    <p style="margin:0">Money is one way to give. Showing up is another: a shift at a pantry, a meal served, a skill offered.</p>
-    <button class="btn" data-act="comm-serve">${svg("heart", 16)} Find ways to serve near me</button>
-    <p class="muted small" style="margin:0">This opens a chat with the question already written. It answers from the ways to serve listed in Entrusted: your centers first, then what is near you.</p>
-    ${top.map(svcCard).join("")}
-    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sec sp" href="#serve" id="serve-all">See more ways to serve</a><a class="ib" id="serve-find" href="#serve" data-act="svm-find" aria-label="Search the ways to serve">${svg("search", 18, 2.2)}</a><a class="btn sec sp" href="#events" data-act="svc-events" data-cat="Community Service">Service events</a></div></section>`;
+    <p class="muted small" style="margin:0">You give on the organisation’s own page or on LaunchGood. Entrusted never handles your payment.</p></section>`;
 }
 
 /* ---------- a question to a center or a profile ---------- */

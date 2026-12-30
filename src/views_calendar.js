@@ -76,13 +76,14 @@ function occSummary() {
     ${next.length ? `<div id="occ-next" class="fcol" style="gap:8px"><p class="kick" style="color:var(--ol800)">The next ${next.length}</p>${next.map(o => occRow(o.e, o.x)).join("")}</div>` : ""}
     <a class="btn sec" id="occ-all" href="#occasions">See all ${all.length} occasions</a>${calAuthLine()}</section>`;
 }
-function viewOccasions() {
+function viewOccasions(o) {
+  const bare = !!(o && o.bare); /* inside Events → Occasions the title, today and the search box are above the sub-tabs */
   if (!CAL) { calLoad(); return `<p class="muted dots">Opening the calendar</p>`; }
   const h = fold(OCC.q || "").trim(), f = { src: OCC.tr }, all = occList(f), types = [...new Set(CAL.events.map(e => e.type))];
   const hits = all.filter(o => srcKeep(srcOf(o.e), OCC.tr) && (!OCC.type || o.e.type === OCC.type) && (!h || fold([o.e.t, o.e.hij, o.e.what, o.e.topics.join(" "), (o.e.figs || []).map(id => (typeof figGet === "function" && figGet(id) || {}).name || "").join(" ")].join(" ")).includes(h)));
   const hid = srcAdmin() ? 0 : CAL.events.filter(e => e.acc === "opt_in" && srcKeep(srcOf(e), f.src) && !occShown(e, f) && !(figMuted().length && e.figs.some(id => figMuted().includes(id)))).length;
-  return `<section class="card fcol" id="occ-top" style="gap:8px"><p class="kick">Special occasions and holidays</p><p class="muted">The year’s seasons, nights, holidays, births, passings and turning points: what happened, why it matters, and how people keep it. Listed by their next date.</p>${calToday()}
-    <form class="lsearch" id="occ-search" role="search"><input id="occ-q" class="search" type="search" placeholder="A name, a month, a person" value="${esc(OCC.q)}" autocomplete="off" enterkeyhint="search" aria-label="Find an occasion"><button class="btn sico" type="submit" aria-label="Search">${svg("search", 20, 2.2)}</button></form>
+  return `<section class="card fcol" id="occ-top" style="gap:8px">${bare ? `<p class="kick">Sources and kind</p>` : `<p class="kick">Special occasions and holidays</p><p class="muted">The year’s seasons, nights, holidays, births, passings and turning points: what happened, why it matters, and how people keep it. Listed by their next date.</p>${calToday()}
+    <form class="lsearch" id="occ-search" role="search"><input id="occ-q" class="search" type="search" placeholder="A name, a month, a person" value="${esc(OCC.q)}" autocomplete="off" enterkeyhint="search" aria-label="Find an occasion"><button class="btn sico" type="submit" aria-label="Search">${svg("search", 20, 2.2)}</button></form>`}
     ${srcSwitches(OCC.tr, "occ-tr", "occ-tr", "Sources")}${!CAL.events.some(e => "con".includes(srcCode(srcOf(e)))) ? `<p class="muted small" id="occ-soon" style="margin:0">So far these are the occasions of the Hijri year. Christian, other faiths’ and non-religious holidays will be listed under their own switch as they are added.</p>` : ""}
     <label class="fl" for="occ-type" style="margin-top:2px">Kind</label><select id="occ-type" class="fi"><option value="">Every kind</option>${types.map(t => `<option value="${t}"${OCC.type === t ? " selected" : ""}>${esc(OCC_TYPE[t] || t)}</option>`).join("")}</select></section>
   <section class="card fcol" id="occ-list" style="gap:8px"><p class="kick">${hits.length} ${hits.length === 1 ? "occasion" : "occasions"}</p>${hits.slice(0, OCC.n).map(o => occRow(o.e, o.x)).join("") || `<p class="muted small">Nothing matches that.</p>`}

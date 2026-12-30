@@ -234,7 +234,7 @@ function pagesFor(tab) {
 var pageId = p => "PG-" + (p.series ? "figures-" + p.series : p.id.replace(/^l-page-/, ""));
 function pageItems(tab, q, f) {
   if (tab === "faith") { if (typeof FIG !== "undefined" && !FIG && typeof figLoad === "function") figLoad(); if (!HRT) heartLoad(); }
-  if (f && ((f.kind && f.kind !== "page") || f.pub || f.virtue || f.disease || f.who || f.fig || f.center)) return []; /* a filter asks for talks of one sort */
+  if (f && ((f.kind && f.kind !== "page") || f.pub || f.virtue || f.disease || f.who || f.fig || f.center || f.int || f.seen)) return []; /* a filter asks for talks of one sort; a page is never intended or marked viewed (Dec 29 2026, night: "when I filter by My Intended, it still returns all the pages") */
   const s = f && typeof f.src === "string" ? f.src : typeof dvSrc === "function" ? dvSrc() : "", sn = srcNorm(s), h = typeof lecWords === "function" ? lecWords(q) : [], adm = typeof prIsAdmin === "function" && prIsAdmin();
   return pagesFor(tab).map((p, i) => { const pid = pageId(p), m = (typeof prMeta === "function" && prMeta(pid)) || {}; return { ...p, page: 1, pid, mod: tab, ord: m.ord || i + 1, off: !!m.hide, spot: !!m.spot }; })
     .filter(p => (!p.off || adm) && (!sn || p.src.split("").some(c => sn.includes(c))) && (!h.length || h.every(w => fold("pages lives of faith lesson series " + p.t + " " + p.tile + " " + p.meta + " " + p.sum).includes(w))));

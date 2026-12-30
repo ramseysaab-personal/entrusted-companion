@@ -19,10 +19,10 @@ var FSTD = {
   tasks: { sec: 1, name: "My Tasks", icon: "check" },
   intent: { sec: 1, name: "My Actions", icon: "flag" },
   media: { sec: 1, name: "My Media and Images", icon: "image" },
-  community: { sec: 1, dom: 1, name: "My Community and Events", icon: "people" },
-  giving: { sec: 1, dom: 1, name: "My Giving and Charity", icon: "heart" },
-  playlists: { sec: 1, name: "My Playlists", icon: "ul", href: "playlists" }, /* opens the playlists page (Dec 23 2026) */
-  practices: { sec: 1, name: "My Intended Practices", icon: "leaf", href: "prayers-my" }, /* opens My Prayers, which holds them (Dec 25 2026) */
+  community: { sec: 1, dom: 1, name: "My Saved Events Searches", icon: "people" },
+  giving: { sec: 1, dom: 1, name: "My Saved Charity Searches", icon: "heart" },
+  /* My Playlists left My Life on Dec 29 2026 (night): "It’s connected to the Talk entry right now, so let’s remove it for now". The page #playlists and My Talks keep them. */
+  practices: { sec: 1, name: "My Intended Worship, Prayers & Practices", icon: "hand", href: "prayers-my" }, /* opens My Worship, which holds them (Dec 25 2026; renamed Dec 29 2026, night) */
   fcenters: { sec: 1, name: "My Followed Religious and Community Centers", icon: "people", href: "centers-mine" }, /* Dec 26 2026: the finder, on the centers I follow */
   fwho: { sec: 1, name: "My Followed Speakers, Channels, Publishers", icon: "mic", href: "following" },
   feedback: { sec: 1, name: "My Feedback and Analytics", icon: "pulse", href: "my-feedback" }, /* Dec 28 2026: "Place that in the Folder module, My Talks Module and link that in the feedback notifications" */
@@ -198,7 +198,7 @@ function viewFolder(key) {
   /* a long folder name is cut short in the header on a phone, so it is written out in full here */
   const full = fName(key).length > 20 ? `<p class="serif" style="font-size:22px;line-height:1.2;color:var(--ink)">${esc(fName(key))}</p>` : "";
   const head = t => `${full}<p class="muted" style="font-size:15px">${t}</p>`;
-  if (key === "journal") return `${head("Your journal entries. Each begins with your day; gratitude, self-awareness, character and tasks follow.")}<button class="btn" data-act="journal-new">${svg("edit", 16)} New journal entry</button>${fList(key, "No journal entries yet. Start one and it will be kept here.")}`;
+  if (key === "journal") return `${head("Your journal entries. Each begins with your day; gratitude, self-awareness, character and tasks follow. Start one with the plus.")}${fList(key, "No journal entries yet. Start one and it will be kept here.")}`;
   if (key === "gratitude" || key === "aware") {
     const g = key === "gratitude", xs = fSteps(g ? ["gratitude"] : ["aware", "character"]);
     return `${head(g ? "What you have been grateful to God for, newest first." : "What you noticed in yourself, and the character you set out to live, as a timeline.")}
@@ -232,7 +232,7 @@ function viewFolder(key) {
   if (key === "pins") return `${head("Everything you pinned, in one place: chats, study pages, verses, visuals, places and campaigns. Tap the pin on anything to keep it here.")}${fList(key, "Nothing pinned yet. Tap the pin on any chat or page and it will be kept here.", "Pinned pages")}`;
   if (key === "archived") return `${head("Chats you put away. They are kept, and left out of your Chat list.")}${fList(key, "No archived chats. Open a chat, tap the three dots, then Archive.")}`;
   if (FSTD[key]) return `${head({ quran: "What you wrote or asked while reading the Qur’an, the pages you bookmarked and the verses you saved.", book: "What you wrote or asked from the book <i>Entrusted</i>, its reading days and its terms, and the pages you bookmarked.", virtues: "What you wrote or asked on a virtue or on the sound heart, and the virtues you bookmarked.", diseases: "What you wrote or asked on a disease of the heart, and the lessons you bookmarked.", prayer: "What you wrote or asked about prayer, and the prayer pages you bookmarked.",
-    community: "What you asked about events and activities near you, and the places and parts of Community you saved.", giving: "The campaigns and places to give that you saved, and what you asked about giving." }[key])}${fList(key, key === "community" ? "Nothing here yet. Ask about events near you from <a class=\"vref\" href=\"#community\">Community</a>, or tap the bookmark on a place." : key === "giving" ? "Nothing here yet. Tap the bookmark on a campaign in <a class=\"vref\" href=\"#community-give\">Give to charity</a> and it will be kept here." : "Nothing here yet. Tap the Chat button on a page to reflect on it, or <b>Save for later</b> to bookmark it.")}`;
+    community: "The searches you ran for events and activities near you, and the events, places and occasions you saved. The plus starts a new search.", giving: "The searches you ran for charities and causes, and the campaigns and places to give that you saved. The plus starts a new search." }[key])}${fList(key, key === "community" ? "Nothing here yet. Tap the plus to search for events near you, or the bookmark on an event or a place." : key === "giving" ? "Nothing here yet. Tap the plus to search for charities and causes, or the bookmark on a campaign in <a class=\"vref\" href=\"#charity\">Charity</a>." : "Nothing here yet. Tap the Chat button on a page to reflect on it, or <b>Save for later</b> to bookmark it.")}`;
   const f = fGet(String(key).slice(2)); if (!f) return `<p class="empty">This folder isn’t here anymore.</p>`;
   return `<div class="row" style="align-items:center;gap:8px"><span class="muted sp" style="font-size:15px">${f.pinned ? "Pinned folder. " : ""}A chat or a bookmark sits in one folder at a time. Tap the folder on one to move it, or the X to take it out.</span><button class="mini" data-act="f-menu" data-f="${f.id}">${svg("dots", 14)} Edit</button></div>${fList(key, "This folder is empty. Open any chat and tap the folder button to file it here.")}`;
 }

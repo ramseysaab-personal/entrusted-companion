@@ -169,7 +169,7 @@ async def run(b, name, vp):
     await wide("Settings"); await shot("settings")
     await go("reminders", 1800); check(name, "D the old Reminders address opens Settings", await J(has("#set-reminders")) and await J("document.querySelector('nav.seg a[aria-current], nav.seg a.on').firstChild.textContent.trim()") == "Settings")
     await go("profile", 2000)
-    check(name, "D Me holds who I am and no app settings", await J(has("#me-pic")) and not await J(has("#me-data")) and not await J(has("#ci-card")) and not await J(has("#dview")) and await J(has("#me-settings")), await J("[...document.querySelectorAll('#view section[id], #view a[id]')].map(e=>e.id).join(',')"))
+    check(name, "D Me holds who I am and no app settings", await J(has("#me-pic")) and not await J(has("#me-data")) and not await J(has("#ci-card")) and not await J(has("#dview")) and not await J(has("#me-settings")) and not await J(has("#me-page")), await J("[...document.querySelectorAll('#view section[id], #view a[id]')].map(e=>e.id).join(',')"))
     check(name, "D Me's title says so", "WHO YOU ARE" in (await J(Q("#seg-sub"))).upper())
     await go("streaks", 2000); check(name, "D the coaching is under Streaks", await J(has("#rm-recs")))
 
@@ -300,8 +300,8 @@ async def run(b, name, vp):
 
     # ---- J. Ways to serve: the strip in Events, the page, adding one, review, I'll serve
     await go("events", 2600)
-    check(name, "J Events shows a few ways to serve with See more ways to serve and a search icon", "See more ways to serve" in await J(Q("#ev-serve-more")) and await J("(()=>{const a=document.querySelector('#ev-serve-find');return !!a && !!a.querySelector('svg') && !a.textContent.trim()})()") and not await J(has("#ev-serve input")), (await J(Q("#ev-serve")))[:160])
-    await tap("#ev-serve-find", 1800); check(name, "J the icon opens the ways to serve with the search ready", await J("location.hash") == "#serve" and await J("document.activeElement && document.activeElement.id") == "sv-q")
+    check(name, "J Events has Volunteer as a sub-tab (since the night of Dec 29), and no strip", await J(has("#ev-sub a[data-sub='events-volunteer']")) and not await J(has("#ev-serve")), (await J(Q("#ev-sub")))[:160])
+    await tap("#ev-sub a[data-sub='events-volunteer']", 1800); check(name, "J it opens the ways to serve with their own search", await J("location.hash") == "#events-volunteer" and await J(has("#ev-bar #sv-q")))
     await P["pg"].fill("#sv-q", "pantry"); await P["pg"].press("#sv-q", "Enter"); await P["pg"].wait_for_timeout(1300)
     check(name, "J a word finds the ways that hold it", 0 < await J(cnt("#sv-list article.svc, #serve article.svc")) < 59 and "pantry" in (await J(Q("#view"))).lower(), await J(cnt("#serve article.svc")))
     await P["pg"].fill("#sv-q", ""); await P["pg"].press("#sv-q", "Enter"); await P["pg"].wait_for_timeout(900)
@@ -348,9 +348,8 @@ async def run(b, name, vp):
 
     # ---- L. Charity: near me first, the rest folded; the event form's dates
     await go("charity", 2800)
-    near, far = await J(Q("#give-near")), await J("(d=>d?d.textContent:'')(document.querySelector('#give-far'))")
-    check(name, "L giving pages near me list Zaman and nothing an ocean away", "Zaman" in near.split("Farther away")[0] and "London" not in near.split("Farther away")[0], near[:300])
-    check(name, "L the far ones are folded under their own line, which says they give online", "London" in far and await J("document.querySelector('#give-far').open") is False and "Farther away" in far, far[:120])
+    check(name, "L the giving pages near me left Charity (the night of Dec 29); nothing an ocean away is listed", not await J(has("#give-near")) and not await J(has("#give-far")) and "London" not in await J(Q("#view")), (await J(Q("#view")))[:300])
+    check(name, "L Find charities and causes stays, with LaunchGood's own links", await J(has("#give-find [data-act=comm-give]")) and await J(has("#give-lg-site")))
     await go("serve-add", 1800); await jtap("#sv-form [data-act=svf-one][data-key=kind][data-k=campaign]", 800)
     check(name, "L a program or campaign can be added, with an end date and money as what it asks for", await J(has("#svf-until")) and await J(has("#sv-form [data-act=svf-one][data-key=give][data-k=Money]")) and await J(has("#sv-form [data-act=svf-one][data-key=cause][data-k='Building and repair']")))
     await go("event-add", 2200)

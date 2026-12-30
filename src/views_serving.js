@@ -56,18 +56,21 @@ var svHit = (s, h) => !h || fold([s.name, s.center, s.city, s.region, s.cause, s
 var svWaiting = () => svmAll().filter(s => s.state === "asked" && s.review);
 function svReviewBlock(id) { const w = svWaiting(); return w.length ? `<section class="card fcol" id="${id || "sv-review"}" style="gap:10px"><p class="kick" style="color:var(--gold)">Waiting for your review · ${w.length} ${w.length === 1 ? "way" : "ways"} to serve</p><p class="muted small" style="margin:-4px 0 0">${SVM.isAdmin ? "As an Entrusted admin you can publish any of these." : "A member added these for a center you manage. Publish one and everyone sees it, without the member’s name."}</p>${w.map(svcCard).join("")}</section>` : ""; }
 /* the page: Plus, the box, the search icon; the two rows of chips; the list */
-viewServe = function () {
+viewServe = function (o) {
+  const bare = !!(o && o.bare); /* inside Events → Volunteer the bar and the title above are the tab's own */
   if (!SV.d) { svcLoad(); return `<p class="muted dots">Opening</p>`; } if (typeof loadCenters === "function" && typeof CENTERS !== "undefined" && !CENTERS) loadCenters(); svmLoad();
-  const h = fold(SVM.q || "").trim(), all = svcList().filter(s => s.give !== "Money"), gives = [...new Set(all.map(s => s.give))], causes = [...new Set(all.map(s => s.cause))].sort();
-  const list = svcRank(all.filter(s => (!SV.give || s.give === SV.give) && (!SV.cause || s.cause === SV.cause) && svHit(s, h))), shown = list.slice(0, SV.n);
+  /* a giving page or a campaign asks for money, not for hands: it is listed when Money is chosen or a search names it (the Charity tab no longer lists them, Dec 29 night) */
+  const h = fold(SVM.q || "").trim(), every = svcList(), all = every.filter(s => s.give !== "Money"), gives = [...new Set(every.map(s => s.give))], causes = [...new Set(all.map(s => s.cause))].sort();
+  const list = svcRank((SV.give === "Money" || h ? every : all).filter(s => (!SV.give || s.give === SV.give) && (!SV.cause || s.cause === SV.cause) && svHit(s, h))), shown = list.slice(0, SV.n);
   const mine = svmAll().filter(s => s.mine && !svmShown(s));
   const chips = (key, cur, opts, any) => `<div class="chips" id="sv-${key}" role="radiogroup">${[["", any]].concat(opts.map(o => [o, o])).map(([k, l]) => `<button class="chip${cur === k ? " gold" : ""}" role="radio" aria-checked="${cur === k}" data-act="svc-f" data-key="${key}" data-v="${esc(k)}">${esc(l)}</button>`).join("")}</div>`;
-  return `<p class="kick segsub" id="seg-sub">Ways to give your time, your skill or your hands</p>
-    ${plusBar({ id: "sv-bar", form: "sv-search", input: "sv-q", val: SVM.q, ph: "A cause, a center, a city", label: "Search the ways to serve", plus: plusLink("sv-add", "#serve-add", "Add a way to serve", ` data-act="svm-new"`) })}
+  return `${bare ? "" : `<p class="kick segsub" id="seg-sub">Ways to give your time, your skill or your hands</p>
+    ${plusBar({ id: "sv-bar", form: "sv-search", input: "sv-q", val: SVM.q, ph: "A cause, a center, a city", label: "Search the ways to serve", plus: plusLink("sv-add", "#serve-add", "Add a way to serve", ` data-act="svm-new"`) })}`}
+    <section class="card fcol" id="sv-chat" style="gap:8px"><button class="btn" data-act="comm-serve">${svg("hand", 16)} Find ways to serve near me</button><p class="muted small" style="margin:0">This opens a chat with the question already written. It answers from the ways to serve listed in Entrusted: your centers first, then what is near you.</p></section>
     ${svReviewBlock()}
     ${mine.length ? `<section class="card fcol" id="sv-mine" style="gap:10px"><p class="kick">Ways to serve I added · not published · ${mine.length}</p>${mine.map(svcCard).join("")}</section>` : ""}
     <section class="card fcol" id="serve" style="gap:10px"><p class="kick">Ways to serve · ${list.length}${h ? ` for “${esc(SVM.q)}”` : ""}</p>
-    <p style="margin:0">Giving is more than money. These are ways to give your time, your skill or your hands, offered by organizations, centers and members.</p>
+    ${bare ? "" : `<p style="margin:0">Giving is more than money. These are ways to give your time, your skill or your hands, offered by organizations, centers and members.</p>`}
     <div class="fcol" style="gap:6px"><span class="fl">What you give</span>${chips("give", SV.give, gives, "Anything")}</div><div class="fcol" style="gap:6px"><span class="fl">The cause</span>${chips("cause", SV.cause, causes, "Any cause")}</div>
     <div class="fcol" id="sv-list" style="gap:10px">${shown.map(svcCard).join("") || `<p class="muted" id="sv-none">Nothing matches that.${h ? " Know one? Add it with the plus above." : ""}</p>`}</div>
     ${list.length > shown.length ? `<button class="btn sec" id="sv-more" data-act="svc-more">Show more</button>` : ""}

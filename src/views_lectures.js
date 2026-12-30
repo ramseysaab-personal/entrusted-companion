@@ -381,7 +381,7 @@ function viewLectureForm(id, asPrayer) {
     : `<div class="fcol" style="gap:6px"><span class="fl">Where it belongs ${opt}</span><div class="chips" id="lf-mods" role="group" aria-label="Where it belongs">${LEC_MODS.map(([k, lab]) => `<button type="button" class="chip${f.mod === k ? " gold" : ""}" aria-pressed="${f.mod === k}" data-act="lf-mod" data-k="${k}">${lab}</button>`).join("")}</div><span class="muted small">${f.mod ? "Tap it again to leave the choice to your Companion." : "Leave it and your Companion places it."}</span></div>`}
     ${typeof tfFormMore === "function" ? tfFormMore(f, x) : ""}
     <p class="note" id="lf-err" role="alert" style="text-align:left;color:var(--gold)" hidden></p>
-    <button class="btn" type="submit">${x ? "Save changes" : pray ? "Add it to My Prayers" : "Add it to My Talks"}</button>
+    <button class="btn" type="submit">${x ? "Save changes" : pray ? "Add it to My Worship" : "Add it to My Talks"}</button>
     ${x ? `<button class="btn sec" type="button" data-act="lec-del" data-id="${esc(x.id)}">${svg("trash", 16)} Delete this talk</button>` : ""}
     <p class="muted small">After it is added, your Companion relates it to the Entrusted virtues, the diseases of the heart and the four chambers. For a page, a Google Doc anyone with the link can view, a PDF or a Word document, it reads the opening (about 2,000 words). It cannot watch a video or hear a podcast, and a picture is never sent to it: for those it reads from the name, the episodes’ titles and your note, and says so.</p></form>`;
 }
@@ -528,7 +528,7 @@ document.addEventListener("submit", async ev => {
   if (rec.file && rec.ask) rec.ask = "";
   await Store.putProfile({ mylecs: old ? ml.map(y => y.id === id ? rec : y) : ml.concat([rec]) });
   const offer = !!fm.share && !rec.file && !(old && (old.ask === "pending" || old.ask === "approved"));
-  LECS.form = null; LECS.addMod = ""; toast(old ? "Saved." : rec.mod === "prayer" ? "Added to My Prayers." : "Added to My Talks.");
+  LECS.form = null; LECS.addMod = ""; toast(old ? "Saved." : rec.mod === "prayer" ? "Added to My Worship." : "Added to My Talks.");
   location.hash = "#lecture-" + rec.id;
   /* its own title, channel, picture and episodes first (so what is offered to everyone is named), then the Companion's reading */
   await lecLook(rec.id);

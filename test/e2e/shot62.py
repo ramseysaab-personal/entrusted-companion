@@ -153,7 +153,7 @@ async def run(b, name, vp):
 
     # ---- H. Islamic occasions
     ev = {e["id"]: e for e in CAL["events"]}; cov = CAL["auth"]["FCNA"]["from"] <= today <= CAL["auth"]["FCNA"]["to"]; d = CAL["days"]["FCNA"].get(today); mon = lambda a, y, m: next(x["name"] for x in CAL["months"] if x["a"] == a and x["y"] == y and x["m"] == m)
-    await reload("events"); t = await J(Q("#cal-today")); check(name, "H Today is given in both calendars, with the authority and its status", (f"{d[2]} {mon('FCNA', d[0], d[1])} {d[0]}" in t and "FCNA" in t) if d else "no date for today" in t, t)
+    await reload("events"); await tap("#occ-sum summary", 700); t = await J(Q("#cal-today")); check(name, "H Today is given in both calendars (inside today's line, which opens, since the night of Dec 29), with the authority and its status", (f"{d[2]} {mon('FCNA', d[0], d[1])} {d[0]}" in t and "FCNA" in t) if d else "no date for today" in t, t)
     nxt = await J("[...document.querySelectorAll('#occ-next [data-occ]')].map(a=>a.dataset.occ)"); nd = [next(x[2] for x in CAL["dates"] if x[0] == i and x[1] == "FCNA" and x[3] >= today) for i in nxt]
     check(name, "H the next five occasions, in date order, none that calls for a choice, none of the weekly or monthly rhythms", (len(nxt) == 5 and nd == sorted(nd) and all(ev[i]["acc"] == "standard" and ev[i]["type"] not in ("weekly", "cycle") for i in nxt)) if cov else nxt == [], [nxt, nd])
     await tap("#occ-all", 1500); std = [e for e in CAL["events"] if e["acc"] == "standard"]; kick = (await J(Q("#occ-list .kick"))).lower()

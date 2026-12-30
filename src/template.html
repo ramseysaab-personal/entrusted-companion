@@ -586,7 +586,7 @@ a.uplus{color:var(--onacc)}
 .subsub{margin:0 2px;letter-spacing:.9px;line-height:1.45}
 .subnote{margin:-6px 2px 0;font-size:14.5px;line-height:1.5;color:var(--muted)}
 /* the raised hand, made plain: a pill inside the entry's own box */
-.hand{display:inline-flex;align-items:center;gap:5px;flex:none;height:34px;padding:0 11px 0 8px;border-radius:17px;border:1.5px solid var(--ol600);background:var(--surf);color:var(--ol800);font-family:inherit;font-weight:600;font-size:13.5px;line-height:1;cursor:pointer;white-space:nowrap}
+.hand{display:inline-flex;align-items:center;gap:5px;flex:none;height:34px;padding:0 11px 0 8px;border-radius:17px;border:1.5px solid transparent;background:transparent;color:var(--ol800);font-family:inherit;font-weight:600;font-size:13.5px;line-height:1;cursor:pointer;white-space:nowrap}
 .hand svg{flex:none}
 .hand.on{background:var(--ol600);border-color:var(--ol600);color:var(--onacc)}
 .hand.ico{width:34px;padding:0;justify-content:center}
@@ -637,6 +637,11 @@ a.chip{text-decoration:none}
 .dchev{display:inline-flex;transition:transform .15s;color:var(--muted)}details[open]>summary .dchev{transform:rotate(90deg)}
 /* the envelope with a plus */
 .uplus.mail svg{width:26px;height:26px}
+/* Dec 29 2026 (night): a chat or a bookmark inside a folder is its own box, with its icons inside; a reciter or a channel found by a search */
+.flc .res{border-top:0;padding:2px 0 6px}.flc .swp>a.res{background:var(--surf)}.flc .swp,.flc .swp-del{border-radius:0}.flc button.res{border-top:0}.flc .fdacts .mini{margin:2px 8px 6px}
+.flc .fdi[disabled]{opacity:.35}
+.wslist .pgf .blogo{flex:none}.wslist .pgf .mini{flex:none}
+#mw-sub a,#ev-sub a{font-size:14px}
 </style>
 
 <!--__DATA__-->
@@ -1079,12 +1084,11 @@ function page(r) {
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
   if (r === "folders" || r === "folders-marks" || r === "folders-mine") return ["Folders", "#chat", "", viewFolders(r)];
   if (r === "community" || r === "charity" || /^community-(center|news|find|give)$/.test(r)) return ["Community", "#chat", "", viewCommunity()];
-  if (r === "events" && typeof viewEvents === "function") return ["Community", "#chat", "", viewEvents()];
+  if (/^(events|events-volunteer|events-occasions|serve|occasions)$/.test(r) && typeof viewEvents === "function") return ["Community", "#chat", "", viewEvents(r)]; /* Dec 29 2026 (night): Events has three sub-tabs; #serve and #occasions open the second and the third */
   if (r === "events-my" && typeof viewMyEvents === "function") return ["Community", "#chat", "", viewMyEvents()];
   if (r === "event-add" && typeof viewEventForm === "function") return ["Add an event", "#events", "", viewEventForm("")];
   if (r.startsWith("event-edit-") && typeof viewEventForm === "function") return ["Edit the event", "#event-" + r.slice(11), "", viewEventForm(r.slice(11))];
   if (r.startsWith("event-") && typeof viewEvent === "function") return ["Event", "#events", "", viewEvent(r.slice(6))];
-  if (r === "occasions" && typeof viewOccasions === "function") return ["Special Occasions and Holidays", "#events", "", viewOccasions()];
   if (r.startsWith("occasion-") && typeof viewOccasion === "function") return ["Special Occasions and Holidays", "#occasions", "", viewOccasion(r.slice(9))];
   if (r === "group-add" && typeof viewGroupForm === "function") return ["Add a group", "#community", "", viewGroupForm("")];
   if (r.startsWith("group-edit-") && typeof viewGroupForm === "function") return ["Edit the group", "#group-" + r.slice(11), "", viewGroupForm(r.slice(11))];
@@ -1094,7 +1098,6 @@ function page(r) {
   if (r === "centers" && typeof viewCenters === "function") return ["Centers", "#community", "", viewCenters()];
   if (r === "centers-mine" && typeof viewCentersMine === "function") return ["Centers", "#folders", "", viewCentersMine()];
   if (r === "notifications" && typeof viewNotifications === "function") return ["Notifications", "", "", viewNotifications()];
-  if (r === "serve" && typeof viewServe === "function") return ["Ways to serve", "#charity", "", viewServe()];
   if (r === "messages" && typeof viewMessages === "function") return ["Questions", "#notifications", "", viewMessages()];
   if (r.startsWith("message-") && typeof viewMessage === "function") return ["Question", "#messages", "", viewMessage(r.slice(8))];
   if (r === "brand-review" && typeof viewBrandReview === "function") return ["Pictures to review", "#profile", "", viewBrandReview()];

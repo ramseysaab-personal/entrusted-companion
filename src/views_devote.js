@@ -220,6 +220,7 @@ viewPractices = function (rr) {
     ${hits.length ? `<div class="dvfeed list" id="prx-feed">${hits.slice(0, PRX.n).map(p => prxRow(p)).join("")}</div>` : empty}${hits.length > PRX.n ? `<button class="btn sec" data-act="prx-more">Show 20 more</button>` : ""}
     ${nHid ? `<p class="muted small" id="prx-hidnote" style="margin:0 2px">${PRX.hid ? `These ${nHid} are off your list.` : `${nHid} taken off your list.`} <button class="mini" data-act="prx-hidshow">${PRX.hid ? "Back to my list" : "Show them"}</button></p>` : ""}
     ${sens ? `<p class="muted small" id="prx-sens" style="margin:0 2px">${sens} more on topics such as Karbala and mourning: listed once you keep one school above and switch the other off, or by name in the search box.</p>` : ""}</section>
+  ${h && typeof wsWhoRows === "function" ? wsWhoRows(PRX.q, "prx-people") : "" /* Dec 29 2026 (night): the same box finds who recites and who publishes */}
   ${tab === "faith" && typeof calAuthLine === "function" && CAL ? calAuthLine() : ""}`;
 };
 /* the coming occasion, at the top of Faith, folded to one line so the practices come sooner ("Sub-tabs, Filters, Entries"); it opens to the whole card */

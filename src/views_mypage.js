@@ -219,6 +219,7 @@ function pgFolSet(h, st) { for (const k of Object.keys(SCL.u)) { const d = SCL.u
 /* signing out and the account, at the foot of the owner's own page ("Add the sign out and manage account button at the bottom of the My Page
    module. Keep it also on the Me module") */
 function pgAccount() {
+  return ""; /* Dec 29 2026 (night): the account block left My Page; signing out, the account and the privacy settings are on the Settings tab */
   const P = window.APP_PLATFORM; if (!P) return ""; const me = (P.me && P.me()) || {};
   return `<section class="card fcol" id="u-account" style="gap:8px"><p class="kick">My account</p>${me.email ? `<p class="muted small" style="margin:0">Signed in as ${esc(me.email)}</p>` : ""}
     <a class="btn sec" href="#my-page-edit" id="u-privacy">${svg("lock", 16)} Privacy and page settings</a>${typeof admMembersLink === "function" ? admMembersLink("btn") : ""}<button class="btn sec" data-act="account">Manage account</button><button class="btn sec" data-act="signout">Sign out</button></section>`;
