@@ -418,7 +418,13 @@ a.daysrow.gold{background:color-mix(in srgb,var(--gold) 12%,var(--surf));border:
 .st3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.st3>div,.st3>a{background:var(--ol50);border-radius:14px;padding:10px 8px;text-align:center;text-decoration:none;color:inherit}
 .st3 b{display:block;font-family:"EB Garamond",Georgia,serif;font-size:30px;line-height:1.1;font-weight:500;color:var(--ink)}.st3 span{display:block;font-size:12px;color:var(--muted);line-height:1.3}
 .st3 .k{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--gold);margin-top:4px}
-.stdots{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}.stdots i{display:block;aspect-ratio:1;border-radius:4px;background:var(--line);max-width:22px}.stdots i.on{background:var(--ol600)}.stdots i.now{outline:2px solid var(--gold);outline-offset:1px}
+.stdots{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}.stdots i{display:block;aspect-ratio:1;border-radius:4px;background:var(--line);max-width:22px}.stdots i.on{background:var(--ol600)}.stdots i.now{outline:2px solid var(--gold);outline-offset:1px}.stdots i.held{background:transparent;box-shadow:inset 0 0 0 2px var(--ol300,#b9c59a)}
+.stktiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stktiles>div{background:var(--ol100);border-radius:14px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}.stktiles b{font-family:var(--serif,inherit);font-size:22px;color:var(--ink);font-weight:500;line-height:1.1}.stktiles span{font-size:12px;color:var(--mut);line-height:1.25}
+.stkd>summary{cursor:pointer;font-weight:600;color:var(--ol800);padding:6px 0;list-style:none}.stkd>summary::-webkit-details-marker{display:none}.stkd>summary:after{content:" ›";font-weight:400}.stkd[open]>summary:after{content:" ⌄"}
+.stkhow{display:flex;flex-direction:column;gap:12px;padding-top:6px}.stkrow{display:flex;gap:12px;align-items:flex-start}.stkrow b{color:var(--ink);font-size:16px}.stkrow p{margin:2px 0 0;font-size:14.5px;line-height:1.45}.stkrow .stknote{color:var(--ol800);font-weight:600;font-size:13.5px}
+.stkic{flex:none;width:38px;height:38px;border-radius:11px;background:var(--ol100);color:var(--ol800);display:grid;place-items:center}.stkic.frz{background:#e3ecf7;color:#2f5f9e}.stkic.rep{background:#fbf0cf;color:#9a6b00}.stkic.pau{background:#efe9dc;color:#6b5a2e}
+.stkdates{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stkdates .fi{width:100%;min-width:0}@media(max-width:420px){.stkdates{grid-template-columns:1fr}}
+.mecrows{display:flex;flex-direction:column}.mecrows>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.mecrows>div:first-child{border-top:0}.mecrows span{color:var(--mut);font-size:14.5px}.mecrows b{color:var(--ink);font-weight:600;text-align:right;overflow-wrap:anywhere}
 .stat{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.stat span:first-child{flex:1;color:var(--body)}.stat b{color:var(--ink);font-weight:600;text-align:right}
 /* ---- Dec 22 2026: talks (first called lectures), the Prayers sections that can be put away, writing while listening, the richer disease lessons ---- */
 .seg.ap5{gap:2px;padding:3px}.seg.ap5 a{padding:10px 3px;font-size:13px;min-width:0;flex:1 1 auto;white-space:nowrap;letter-spacing:-.01em}
@@ -575,6 +581,31 @@ details.qs.lec summary .n{color:var(--ol800)}details.qs.lec[open] summary .n{bac
 /* a search button is its icon ("The icon is enough. Everyone knows what that is") */
 .btn.sico,.lsearch .btn.sico,.qsearch .btn.sico{flex:none;width:48px;min-width:48px;min-height:46px;padding:0;border-radius:24px;justify-content:center}
 .ubar .uplus{width:46px;height:46px}
+/* Dec 30 2026 (night): a way to clear any search: an X inside the box, and one line under the bar while a search is in force */
+form.hasclr{position:relative}
+.sclr{position:absolute;transform:translateY(-50%);width:28px;height:28px;border-radius:14px;border:0;background:var(--ol50);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:2}
+.sclr[hidden]{display:none}
+form.hasclr input[type=search]{padding-right:40px}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.sclrline{display:flex;align-items:center;gap:8px;margin:-4px 0 0;font-size:13px;color:var(--muted);min-width:0}
+.sclrline .sp{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sclrline .mini{flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surf);color:var(--ol800);border-radius:14px;height:28px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+/* Home (Dec 30 2026, night): a tighter entry box with the sparkle, three highlight rows, then the bar and the sub-tabs */
+.composer.tight{gap:8px;padding:13px 13px 13px}.composer.tight .hmq{font-size:16px;font-weight:600;color:var(--ink)}
+.composer.tight .fakein{align-items:flex-start;gap:9px;padding:10px 10px 10px 11px;font-size:13.5px;line-height:1.38}
+.fakein .spk{flex:none;color:var(--gold);display:inline-flex;margin-top:1px}.composer.tight .fakein .go{align-self:center}
+.hmrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--surf);border:1px solid var(--line);text-decoration:none;color:var(--body);min-width:0}
+.hmrow:hover,.hmrow:focus-visible{border-color:var(--ol600)}
+.hmtile{flex:none;width:44px;height:44px;border-radius:12px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hmtile img{width:100%;height:100%;object-fit:cover}
+.hmdate{display:flex;flex-direction:column;align-items:center;line-height:1}.hmdate b{font-size:17px;color:var(--ink)}.hmdate span{font-size:10px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.hmk{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;font-weight:600;color:var(--ink);line-height:1.3;margin-top:1px}
+.hmsub{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.hmrow>svg{flex:none;color:var(--muted)}
+.hmbody .hmsec[hidden]{display:none}.hmc .hmwhen{font-size:12px;color:var(--muted)}
+@media (min-width:1000px){.wide-split .hmlist{display:flex}}
+.grpc .grpacts{margin-top:2px;display:flex}.grpc .grpacts .hand{flex:1;justify-content:center;height:40px;border-radius:20px;border-color:var(--ol600);padding:0 14px;font-size:14px;white-space:normal;text-align:center}.grpbig .hand{flex:1 1 200px;justify-content:center;height:42px;border-radius:21px;border-color:var(--ol600);padding:0 14px;font-size:14.5px}.grpbig .pgfb2{flex:none;height:42px;border-radius:21px;padding:0 18px}.grpc .grpfol{flex:none}.grpc .ttile{padding:4px}.grpc .grpfol .pgfb2{white-space:nowrap}
 a.uplus{color:var(--onacc)}
 /* the two tabs of Notifications keep their own colour; only the number is red */
 .seg a.hasn,.seg a.hasn[aria-current]{color:var(--muted)}.seg a.hasn[aria-current]{color:var(--ol800)}
@@ -967,7 +998,7 @@ async function searchBook(q, n = 8) {
 const TABS = [["Entrusted", "virtues", "book"], ["Talks", "lectures", "lecture"], ["Chat", "chat", "chat"], ["Prayers", "remember", "bulb"], ["Qur’an", "quran", "quran"]];
 function tabsHTML(active) {
   return `<a class="side-brand" href="#chat" aria-label="Entrusted Companion"><img src="${LOGO}" alt=""><span>Entrusted</span></a>` + TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
-    const onHome = label === "Chat" && route() === "chat"; const cx = label === "Chat" && !onHome && typeof ctxFor === "function" ? ctxFor(route()) : null;
+    const onHome = label === "Chat" && (typeof isHomeRoute === "function" ? isHomeRoute(route()) : route() === "chat"); const cx = label === "Chat" && !onHome && typeof ctxFor === "function" ? ctxFor(route()) : null;
     return label === "Chat" ? `<a href="${onHome || cx ? "#write" : "#chat"}" class="center${cx ? " ctx" : ""}"${cur}${cx ? ' data-act="chat-ctx"' : ""} aria-label="${onHome ? "New entry" : cx ? "Reflect on this with your Companion" : "Chat with your Companion"}"><span class="sq">${svg("chat", 24, 2)}</span>Chat</a>` : `<a href="#${hash}"${cur}><span class="pill">${svg(icon, 22)}</span>${label}</a>`; }).join("");
 }
 /* The header stays on one line at every width (Dec 26 2026). A title that does not fit beside the icons is set smaller, a pixel at a
@@ -983,6 +1014,7 @@ window.addEventListener("load", () => { try { fitTitle(); } catch (e) {} });
 function topHTML(title, back) {
   const initials = (S.name || "Me").slice(0, 2);
   const prev = trail[trail.length - 1]; if (prev && prev !== route()) back = "#" + prev; /* go back to where you came from */
+  if (typeof isHomeRoute === "function" && isHomeRoute(route())) back = ""; /* Home's four sub-tabs are Home: no arrow (Dec 30 2026) */
   /* Dec 26 2026 ("I like how Facebook's mobile friendly UI is at the top"): the round logo is Home and stays at the left of every page, the
      back arrow follows it when there is somewhere to go back to; then Community, Folders, Search, the bell, and the member's own picture. */
   const left = `<a class="hlogo" href="#chat" aria-label="Home"><img src="${LOGO}" alt="Entrusted"></a>` + (back ? `<a class="ib back" href="${back}" aria-label="Back">${svg("back", 22)}</a>` : "");
@@ -1011,7 +1043,7 @@ function render() {
   if (typeof carryPaint === "function" && S.med != null && document.getElementById("carry-sheet")) carryPaint();
   if (typeof myReflections === "function") html += myReflections(r);
   if (S.loaded && typeof pageFoot === "function") html += pageFoot(r);
-  const split = isWide() && (r === "chat" || r.startsWith("entry-"));
+  const split = isWide() && (r === "chat" || r.startsWith("entry-") || (typeof isHomeRoute === "function" && isHomeRoute(r)));
   if (split) html = `<div class="split"><aside class="convs" aria-label="Your conversations">${convList(r)}</aside><div class="convmain">${html}</div></div>`;
   view.classList.toggle("wide-split", split); view.classList.toggle("wide-read", /^(day-|virtue-\d|disease-D|listen|study-|surah-|lecture-(?!add|edit))/.test(r));
   view.innerHTML = html; wire(r); if (typeof syncPlayer === "function") syncPlayer();
@@ -1072,7 +1104,7 @@ function page(r) {
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
   if (r === "quran-my") return ["The Qur’an", "", "Qur’an", viewMyQuran()];
   /* Dec 27 2026 (night): "Combine Streaks and Coach as one module": the coaching sits inside Streaks, and the old address opens it */
-  if (r === "streaks" || r === "coach") return ["Streaks", "#chat", "", (typeof profSeg === "function" ? profSeg("streaks") : "") + viewStreaks()];
+  if (r === "streaks" || r === "coach") return ["My Coach", "#chat", "", (typeof profSeg === "function" ? profSeg("streaks") : "") + viewStreaks()];
   if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
   if (r.startsWith("surah-")) { const n = +r.slice(6); return [QURAN && sName(n) ? sName(n)[2] : "The Qur’an", "#quran-read", "Qur’an", viewSurah(n)]; }
   if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Journey", "#book", "Entrusted", d ? viewDay(d) : ""]; }
@@ -1083,12 +1115,12 @@ function page(r) {
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Entrusted", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
   if (r === "remember") return ["Prayers", "", "Prayers", typeof viewPrayers === "function" ? viewPrayers(r) : viewRemember()];
   if (r === "tasbih") return ["Tasbīḥ", "#remember", "Prayers", viewTasbih()];
-  if (r === "learn-J" || r === "learn-H") return ["How to pray", "#remember", "Prayers", viewLearnPath(r.slice(6))];
+  if (r === "learn-J" || r === "learn-H") return ["How to pray", "#prayers-how", "Prayers", viewLearnPath(r.slice(6))];
   if (r === "pray-J" || r === "pray-H") return ["Pray along", "#learn-" + r.slice(5), "Prayers", viewPrayAlong(r.slice(5))];
-  if (r === "learn-talk") return ["Talk to God", "#remember", "Prayers", viewLearnTalk()];
-  if (r === "learn-why") return ["Why we pray", "#remember", "Prayers", viewLearnWhy()];
+  if (r === "learn-talk") return ["Talk to God", "#prayers-how", "Prayers", viewLearnTalk()];
+  if (r === "learn-why") return ["Why we pray", "#prayers-how", "Prayers", viewLearnWhy()];
   if (r === "learn-niyyah") return ["Intention", "#learn-" + defPath(), "How to pray", viewLearnNiyyah()];
-  if (r === "learn-words") return ["Words of prayer", "#remember", "Prayers", viewLearnWords()];
+  if (r === "learn-words") return ["Words of prayer", "#prayers-how", "Prayers", viewLearnWords()];
   if (r === "truths") return ["Entrusted", "", "Entrusted", viewTruths()];
   if (r === "truths-listen") return ["Seven Truths", "#truths", "Entrusted", viewTruthsListen()];
   if (r === "reminders") return ["Reminders", "#chat", "", viewReminders()];

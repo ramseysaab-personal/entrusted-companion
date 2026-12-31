@@ -202,7 +202,7 @@ document.addEventListener("input", ev => { const t = ev.target; if (t && t.id ==
 document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='hl-'],[data-act='rec-fold'],[data-act='rec-show']"); if (!b) return; ev.preventDefault(); const a = b.dataset.act;
   if (a === "hl-f") { HL.f = b.dataset.k || ""; HL.n = 30; render(); } else if (a === "hl-sort") { HL.old = HL.old ? 0 : 1; render(); } else if (a === "hl-more") { HL.n += 30; render(); } else if (a === "hl-clear") { HL.q = ""; HL.f = ""; render(); }
-  else if (a === "rec-fold") Store.putProfile({ recHide: today() }).then(() => toast("Closed for today. It opens again tomorrow, and it is always under Streaks.")).catch(() => {});
+  else if (a === "rec-fold") Store.putProfile({ recHide: today() }).then(() => toast("Closed for today. It opens again tomorrow, and it is always under My Coach.")).catch(() => {});
   else if (a === "rec-show") Store.putProfile({ recHide: "" }).catch(() => {});
 });
 

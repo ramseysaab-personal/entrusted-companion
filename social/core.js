@@ -140,10 +140,11 @@ export const VOL_SKILLS = ["Marketing", "Event planning", "Fundraising", "Graphi
 export const cleanList = (v, max, len) => { const out = []; for (const x of Array.isArray(v) ? v : String(v == null ? "" : v).split(/\n/)) { const t = line(x, len || 60); if (t && !out.some(y => y.toLowerCase() === t.toLowerCase())) out.push(t); if (out.length >= (max || 40)) break; } return out; };
 export function cleanVol(b) {
   b = b || {};
-  return { phone: phone(b.phone), gender: ["female", "male"].includes(b.gender) ? b.gender : "", programs: cleanList(b.programs, 20), progOther: line(b.progOther, 160), skills: cleanList(b.skills, 30), skillOther: line(b.skillOther, 160),
+  /* Dec 30 2026 (night): a contact email of the member's own, kept with the phone number and the gender: for the member alone, never sent to anyone else */
+  return { phone: phone(b.phone), gender: ["female", "male"].includes(b.gender) ? b.gender : "", email: wholeEmail(b.email), programs: cleanList(b.programs, 20), progOther: line(b.progOther, 160), skills: cleanList(b.skills, 30), skillOther: line(b.skillOther, 160),
     exp: paras(b.exp, 3, 600), before: b.before === true ? true : b.before === false ? false : null, why: paras(b.why, 3, 600), open: b.open !== false };
 }
-/* what of it a page shows to others: never the phone number or the gender */
+/* what of it a page shows to others: never the phone number, the gender or the email */
 export function volPublic(v) { if (!v || typeof v !== "object") return null; const o = { programs: v.programs || [], progOther: v.progOther || "", skills: v.skills || [], skillOther: v.skillOther || "", exp: v.exp || "", before: v.before == null ? null : !!v.before, why: v.why || "", open: v.open !== false }; return o.programs.length || o.progOther || o.skills.length || o.skillOther || o.exp || o.why ? o : null; }
 /* what comes onto a page by itself: what a member adds, and what they are going to or serving. On unless they switch it off. */
 export function cleanFeed(b) { b = b && typeof b === "object" ? b : {}; return { posted: b.posted !== false, going: b.going !== false }; }

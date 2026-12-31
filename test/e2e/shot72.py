@@ -84,7 +84,7 @@ async def run(b, name, vp):
     check(name, "B one without a picture is its date and its words, not a big box", box[1] is False and box[2] is True and box[0] < 250 and "16" in box[3] and "JAN" in box[3].upper(), str(box))
     check(name, "B the card says what, when and where", "Family night and potluck" in await J(Q(card(E_PLAIN) + " .fdt")) and "Jan 16" in await J(Q(card(E_PLAIN))) and "6:00 PM" in await J(Q(card(E_PLAIN))) and C1["name"] in await J(Q(card(E_PLAIN))) and "FAMILY FUN" in (await J(Q(card(E_PLAIN) + " .fdk"))).upper())
     go2 = await J(f"[...document.querySelectorAll({json.dumps(card(E_PLAIN) + ' .evgo [data-act=ev-rsvp]')})].map(x=>x.dataset.s+':'+x.innerText.trim())")
-    check(name, "B Going and Not going are inside the card", go2 == ["going:Going", "no:Not going"], str(go2))
+    check(name, "B Going, Maybe and Not going are inside the card", go2 == ["going:Going", "maybe:Maybe", "no:Not going"], str(go2))
     a = await J(acts(card(E_PLAIN) + " .fdacts>*")); check(name, "B the card's icons: like, the Companion, repost, share, then save", [x for x in a if x] == ["like", "chat-ctx", "soc-repost", "fd-share", "f-mark"], str(a))
     if not phone:
         cols = await J("(l=>[...new Set(l.map(e=>Math.round(e.getBoundingClientRect().left)))].length)([...document.querySelectorAll('#ev-list article.evc')])"); check(name, "B on a wide screen the cards sit two across", cols == 2, str(cols))

@@ -50,7 +50,7 @@ function volMeCard() {
   if (SCL.me === undefined) { socLoad(); return `<section class="card" id="me-vol"><p class="muted dots">Opening</p></section>`; }
   const v = volMine(), has = volHas(v);
   return `<section class="card fcol" id="me-vol" style="gap:10px"><div class="row" style="align-items:center;gap:8px"><p class="kick sp">My skills, programs and service</p><a class="ib sm" id="me-vol-pen" href="#my-skills" aria-label="Edit my skills, programs and interest in volunteering">${svg("edit", 16)}</a></div>
-    ${has ? volSummary(v) + `${v.phone || v.gender ? `<p class="muted small" style="margin:0">${[v.phone ? "Phone " + esc(v.phone) : "", v.gender ? (v.gender === "female" ? "Female" : "Male") : ""].filter(Boolean).join(" · ")} · kept for you, never on your page</p>` : ""}` : `<p class="muted" style="margin:0">Say what you are good at and which programs you care about. Ways to serve and groups that fit are then put first for you.</p>`}
+    ${has ? volSummary(v) : `<p class="muted" style="margin:0">Say what you are good at and which programs you care about. Ways to serve and groups that fit are then put first for you.</p>`}
     <a class="btn sec" id="me-vol-edit" href="#my-skills">${svg(has ? "edit" : "plus", 16)} ${has ? "Edit my skills and programs" : "Add my skills and programs"}</a></section>`;
 }
 /* a page: condensed, under the primary center and the message button; the owner has a pencil */
@@ -86,13 +86,12 @@ function viewMySkills() {
       <div class="fcol" style="gap:6px"><span class="fl">Are you open to volunteering?</span><div class="chips" id="vol-open" role="radiogroup">${ch("vol-open", "1", "Yes, I am open to it", e.open)}${ch("vol-open", "0", "Not just now", !e.open)}</div></div>
       <div class="fcol" style="gap:6px"><span class="fl">Have you volunteered before?</span><div class="chips" id="vol-before" role="radiogroup">${ch("vol-before", "1", "Yes", e.before === true)}${ch("vol-before", "0", "No", e.before === false)}</div></div>
       <div class="fcol" style="gap:4px"><label class="fl" for="vol-why">Why do you want to volunteer? <span class="fopt">optional</span></label><textarea id="vol-why" class="fi" rows="3" maxlength="600">${esc(e.why)}</textarea></div></section>
-    <section class="card fcol" id="vol-private" style="gap:10px"><p class="kick">Kept for you · never on your page</p>
-      <div class="fcol" style="gap:4px"><label class="fl" for="vol-phone">Phone number <span class="fopt">optional</span></label><input id="vol-phone" class="fi" type="tel" inputmode="tel" maxlength="30" value="${esc(e.phone)}" autocomplete="tel"></div>
-      <div class="fcol" style="gap:6px"><span class="fl">Gender <span class="fopt">optional · some groups are for sisters or for brothers</span></span><div class="chips" id="vol-gender" role="radiogroup">${ch("vol-gender", "female", "Female", e.gender === "female")}${ch("vol-gender", "male", "Male", e.gender === "male")}${ch("vol-gender", "", "Rather not say", !e.gender)}</div></div>
-      <p class="muted small" style="margin:0">Neither is shown on your page or sent to anyone. A center’s own volunteer form is still the center’s: when you sign up there, you give it what it asks for yourself.</p></section>
+    <p class="muted small" id="vol-me-note" style="margin:0 4px">Your phone number, gender and email are kept under <a class="vref" href="#profile">Me</a>, for you alone. A center’s own volunteer form is still the center’s: when you sign up there, you give it what it asks for yourself.</p>
     <section class="card fcol" style="gap:10px">${e.msg ? `<p class="small" role="alert" style="color:#8a2b1f;margin:0">${esc(e.msg)}</p>` : ""}<div class="row" style="gap:8px"><button class="btn sec sp" type="button" data-act="vol-cancel">Cancel</button><button class="btn sp" type="button" id="vol-save" data-act="vol-save"${e.busy ? " disabled" : ""}>Save</button></div>
       <p class="muted small" style="margin:0">Shown on your page as a short summary: your programs, skills, experience and whether you are open to volunteering. Switch that off any time under <a class="vref" href="#my-page-edit">Privacy and page settings</a>.</p></section>${adm}</form>`;
 }
+/* back to where the member came from inside the app (never out of it: a page opened straight at #my-skills has nowhere behind it; found Dec 30 2026, night) */
+function volBack() { location.hash = typeof trail !== "undefined" && trail.length && trail[trail.length - 1] !== "my-skills" ? "#" + trail[trail.length - 1] : "#profile"; }
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='vol-']"); if (!b) return; const a = b.dataset.act, e = VOL.ed, P = typeof socApi === "function" ? socApi() : null;
   if (!/^vol-(prog|skill|open|before|gender|cancel|save|adm-open|adm-x|adm-save)$/.test(a)) return; ev.preventDefault(); volEdKeep();
@@ -102,10 +101,10 @@ document.addEventListener("click", async ev => {
   else if (a === "vol-open" && e) { e.open = b.dataset.k === "1"; render(); }
   else if (a === "vol-before" && e) { const v = b.dataset.k === "1"; e.before = e.before === v ? null : v; render(); }
   else if (a === "vol-gender" && e) { e.gender = b.dataset.k || ""; render(); }
-  else if (a === "vol-cancel") { VOL.ed = null; history.length > 1 ? history.back() : (location.hash = "#profile"); }
+  else if (a === "vol-cancel") { VOL.ed = null; volBack(); }
   else if (a === "vol-save" && e && P) { e.busy = 1; e.msg = ""; render();
-    try { const d = await P.api("PUT", "/api/social/vol", { vol: { phone: e.phone, gender: e.gender, programs: e.programs, progOther: e.progOther, skills: e.skills, skillOther: e.skillOther, exp: e.exp, before: e.before, why: e.why, open: e.open } });
-      if (SCL.me) SCL.me.vol = d.vol; SCL.u = {}; VOL.ed = null; toast("Saved."); history.length > 1 ? history.back() : (location.hash = "#profile"); }
+    try { const d = await P.api("PUT", "/api/social/vol", { vol: { phone: (volMine() || {}).phone || "", gender: (volMine() || {}).gender || "", email: (volMine() || {}).email || "", programs: e.programs, progOther: e.progOther, skills: e.skills, skillOther: e.skillOther, exp: e.exp, before: e.before, why: e.why, open: e.open } });
+      if (SCL.me) SCL.me.vol = d.vol; SCL.u = {}; VOL.ed = null; toast("Saved."); volBack(); }
     catch (x) { e.busy = 0; e.msg = (x && x.message) || "That didn’t save. Try again."; render(); } }
   else if (a === "vol-adm-open") { const L = volLists(); VOL.adm = { programs: L.programs.join("\n"), skills: L.skills.join("\n"), msg: "" }; render(); }
   else if (a === "vol-adm-x") { VOL.adm = null; render(); }

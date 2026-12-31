@@ -181,7 +181,7 @@ async def run(b, name, vp):
     await pa.click("#pr-list article[data-pr='pl-s18'] [data-act=adm-hide]"); await pa.wait_for_timeout(1200); await pa.click("#pr-list article[data-pr='pl-D008'] [data-act=adm-spot]"); await pa.wait_for_timeout(1200)
     await reload("remember"); pm = await J(CARDS); k = await J(KIDS)
     sp = await J("(e=>e?[...e.querySelectorAll('.chrow')].map(a=>a.dataset.pr):null)(document.querySelector('#pr-spot'))")
-    check(name, "F a member sees the prayers in the new order, without the hidden one, and the spotlight above Suggested now", pm[:3] == ["pl-D008", "pl-opening", "pl-D002"] and "pl-s18" not in pm and len(pm) == len(WANT) - len(DH) - 1 and sp == ["pl-D008"] and k.index("pr-sub") < k.index("pr-spot") < k.index("duas-list"), [pm[:3], sp, k[:10]])
+    check(name, "F a member sees the prayers in the new order, without the hidden one, and the spotlight leads what is put forward above the bar (Dec 30, night)", pm[:3] == ["pl-D008", "pl-opening", "pl-D002"] and "pl-s18" not in pm and len(pm) == len(WANT) - len(DH) - 1 and sp == ["pl-D008"] and await J("(()=>{const L=document.querySelector('#pr-lead'),s=document.querySelector('#pr-lead #pr-spot'),b=document.querySelector('#pr-bar2'),g=document.querySelector('#pr-lead #pr-suggest, #pr-lead .sugcard');return !!(L&&s&&b&&L.firstElementChild===s&&(L.compareDocumentPosition(b)&4)&&(!g||(s.compareDocumentPosition(g)&4)))})()"), [pm[:3], sp, k[:10]])
     await shot("prspot")
     await pa.evaluate("location.hash='#prayers-med'"); await pa.wait_for_timeout(1200)
     check(name, "F a member's published prayer has the bar too", await pa.evaluate("!!document.querySelector('#pr-glist article[data-pr=\"lecture-" + str(pid) + "\"] .admbar')"))

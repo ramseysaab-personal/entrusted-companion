@@ -125,7 +125,7 @@ async def run(b, name, vp):
     await tap("[data-act=save]", 3500); r = await J("location.hash"); cs = await J("[...document.querySelectorAll('#view [data-svc]')].map(a=>a.dataset.svc)")
     check(name, "C its answer is ways to serve from the knowledge base, a followed center's first", r.startswith("#entry-") and len(cs) >= 3 and cs[0] in [s["id"] for s in zs], [r, cs[:3]])
     check(name, "C and it links the Events tab for community service", await J("!!document.querySelector('#view a[data-act=svc-events][data-cat=\"Community Service\"]')"))
-    await go("chat"); chips = await J("[...document.querySelectorAll('.composer .chip')].map(c=>c.innerText.trim())"); check(name, "C Ways to serve sits beside Ways to give", chips[-2:] == ["Ways to give", "Ways to serve"], chips[-3:])
+    await go("write"); chips = await J("[...document.querySelectorAll('#view .chips .chip')].map(c=>c.innerText.trim())"); check(name, "C Ways to serve sits beside Ways to give (on the New entry screen: the chips left Home on Dec 30)", chips[-2:] == ["Ways to give", "Ways to serve"], chips[-3:]); await go("chat")
 
     # ---- D. every way to serve ----
     await go("serve", 1500); t = await J(Q("#sv-count")); check(name, "D the page counts the ways to serve", str(nserve) in t, t)

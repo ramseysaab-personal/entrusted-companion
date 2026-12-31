@@ -142,7 +142,7 @@ async def run(b, name, vp):
     await wide("Messages")
 
     # ---- C. every search button is an icon, and a plus leads the bar
-    bars = {"lectures": "#l-add", "remember": "#pr-add", "practices": "#prx-add", "events": "#ev-add", "serve": "#sv-add", "my-page": "#u-create", "chat": "#hl-add" if phone else ""}
+    bars = {"lectures": "#l-add", "remember": "#pr-add", "practices": "#prx-add", "events": "#ev-add", "serve": "#sv-add", "my-page": "#u-create", "chat": "#home-add"}
     for r in ["lectures", "lectures-my", "remember", "prayers-my", "practices", "search", "occasions", "events", "centers", "messages", "notifications", "my-page", "people", "serve", "figures", "dm-new", "chat"]:
         await go(r, 1700)
         bad = await J("[...document.querySelectorAll('#view form button, #view .ubar button, aside.convs form button')].filter(b=>/^\\s*search\\s*$/i.test(b.textContent)).map(b=>b.id||b.className).join(',')")
@@ -154,7 +154,7 @@ async def run(b, name, vp):
 
     # ---- D. My Page, Me, Streaks, Settings
     await go("settings", 2200)
-    check(name, "D the tabs read My Page, Me, Streaks, Settings", await J("[...document.querySelectorAll('nav.seg a')].map(a=>a.firstChild.textContent.trim()).join('|')") == "My Page|Me|Streaks|Settings", await J(Q("nav.seg")))
+    check(name, "D the tabs read My Page, Me, My Coach, Settings", await J("[...document.querySelectorAll('nav.seg a')].map(a=>a.firstChild.textContent.trim()).join('|')") == "My Page|Me|My Coach|Settings", await J(Q("nav.seg")))
     order = await J("(()=>{const ids=['set-h-place','set-loc','set-h-privacy','set-privacy','set-h-remind','set-reminders','set-h-quran','set-h-view','dview','set-h-comp','ci-card','set-remembers','set-h-about','set-h-data','me-data'];return ids.map(i=>{const e=document.getElementById(i);return e?Math.round(e.getBoundingClientRect().top+scrollY):-1})})()")
     order = [x for i, x in enumerate(order) if i != 6 or x >= 0]   # Quran.com has a part only where the app is connected to it
     check(name, "D Settings lists location, clock, privacy, reminders, the default view, the Companion, About, Share, Your data, in that order", all(x >= 0 for x in order) and order == sorted(order), order)
@@ -184,12 +184,14 @@ async def run(b, name, vp):
     await go("chat", 1500); await jtap("#home-recs [data-act=rec-show]", 1300); check(name, "E Open brings it back the same day", not await J(has("#home-recs[data-folded]")) and not prof(A).get("recHide"))
     api(A, "PUT", "/api/docs/profile/me", {"data": {**prof(A), "recHide": "2026-01-01"}}); await reload("chat", 4500)
     check(name, "E closed on an earlier day, it is open again today", await J(has("#home-recs")) and not await J(has("#home-recs[data-folded]")))
-    box, q, f = ("#hl-search", "#hl-q", "#hl-f") if phone else ("#cv-search", "#cv-q", "#cv-f"); rows = "#home-list .entry, #home-list a[href^='#entry-']" if phone else "aside.convs a.cv"
+    # Dec 30 (night): on a phone the reflections are Home's Chats sub-tab, searched from Home's own bar
+    if phone: await go("home-chats", 1500)
+    box, q, f = ("#home-search", "#home-q", "#hl-f") if phone else ("#cv-search", "#cv-q", "#cv-f"); rows = "#home-list a[href^='#entry-']" if phone else "aside.convs a.cv"
     check(name, "E the reflections have a search box and kind chips", await J(has(box)) and await J(cnt(f + " [data-act=hl-f]")) >= 3, await J(Q(f)))
     await P["pg"].fill(q, "zanjabil"); await P["pg"].press(q, "Enter"); await P["pg"].wait_for_timeout(1200)
     got = await J("[...document.querySelectorAll(" + json.dumps(rows) + ")].map(a=>a.getAttribute('href')||'').filter(Boolean).join(',')")
     check(name, "E a word inside an entry finds that entry alone", "entry-e743" in got and "entry-e740" not in got, got)
-    await jtap("[data-act=hl-clear]", 1000); await jtap(f + " [data-k=asked]", 1100)
+    await jtap("[data-act=sclear-line]" if phone else "[data-act=hl-clear]", 1000); await jtap(f + " [data-k=asked]", 1100)
     got = await J("[...document.querySelectorAll(" + json.dumps(rows) + ")].map(a=>a.getAttribute('href')||'').filter(Boolean).join(',')")
     check(name, "E Questions lists the questions and no journal entry", "entry-e741" in got and "entry-e740" not in got and "entry-e742" not in got, got)
     await jtap(f + " [data-k='']", 900); a0 = await J("[...document.querySelectorAll(" + json.dumps(rows) + ")].map(a=>a.getAttribute('href')||'').filter(Boolean)[0]")

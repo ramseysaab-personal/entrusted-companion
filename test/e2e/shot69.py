@@ -177,7 +177,7 @@ async def run(b, name, vp):
 
     # ---- H. a member's own page
     await reload("my-page")
-    check(name, "H My Page is the Profile's first tab, and the page is already open (Dec 28, night: the app opens it)", await J(has("#u-head")) and not await J(has("#soc-start")) and await J("[...document.querySelector('nav.seg').querySelectorAll('a')].map(a=>a.innerText.trim())") == ["My Page", "Me", "Streaks", "Settings"], (await J(Q("#u-self")))[:120])
+    check(name, "H My Page is the Profile's first tab, and the page is already open (Dec 28, night: the app opens it)", await J(has("#u-head")) and not await J(has("#soc-start")) and await J("[...document.querySelector('nav.seg').querySelectorAll('a')].map(a=>a.innerText.trim())") == ["My Page", "Me", "My Coach", "Settings"], (await J(Q("#u-self")))[:120])
     await tap("#u-settings", 1800); await P["pg"].fill("#sf-handle", "Admin"); await tap("[data-act=sf-check]", 1200)
     check(name, "H a handle the app keeps is refused", "kept for the app" in await J(Q("#sf-hmsg")), await J(Q("#sf-hmsg")))
     await P["pg"].fill("#sf-handle", "@" + hA.upper()); await tap("[data-act=sf-check]", 1200); check(name, "H a free handle is offered in lowercase", "@" + hA in await J(Q("#sf-hmsg")), await J(Q("#sf-hmsg")))

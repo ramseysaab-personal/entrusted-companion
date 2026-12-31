@@ -181,7 +181,7 @@ async def run(b, name, vp):
     await go("#search", 1000); chips = await J("[...document.querySelectorAll('[data-act=s-filter]')].map(c=>c.innerText)"); check(name, "6 Search's chip is Talks", "Talks" in chips, chips)
     await pg.fill("#view input[type=search]", "mediterranean"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(2500); await pg.click("[data-act=s-filter][data-f=lectures]"); await pg.wait_for_timeout(900); t = await J(V)
     check(name, "6 Search finds pages as well as recordings, under Talks, and names each one's tab and kind", "What Is the Mediterranean Diet?" in t and "BODY · WEB PAGE · AMERICAN HEART ASSOCIATION · 5 MIN READ" in t.upper() and "Doctor reviews the Mediterranean Diet" in t and not re.search(r"\blectures?\b", t, re.I), t[:400])
-    await go("#chat", 1500); t = await J(Q("#rec-pickup")); check(name, "6 Entrusted Coaching's pick-up calls it a talk", "TALK" in t.upper() and "LECTURE" not in t.upper(), t[:200])
+    await go("#coach", 2500); t = await J(Q("#rec-pickup")); check(name, "6 Entrusted Coaching's pick-up calls it a talk", "TALK" in t.upper() and "LECTURE" not in t.upper(), t[:200])
 
     # ---- 13. the Sound Heart
     await go("#sound-heart", 2500); t = await J(V)

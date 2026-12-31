@@ -437,7 +437,13 @@ a.daysrow.gold{background:color-mix(in srgb,var(--gold) 12%,var(--surf));border:
 .st3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.st3>div,.st3>a{background:var(--ol50);border-radius:14px;padding:10px 8px;text-align:center;text-decoration:none;color:inherit}
 .st3 b{display:block;font-family:"EB Garamond",Georgia,serif;font-size:30px;line-height:1.1;font-weight:500;color:var(--ink)}.st3 span{display:block;font-size:12px;color:var(--muted);line-height:1.3}
 .st3 .k{font-size:11px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--gold);margin-top:4px}
-.stdots{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}.stdots i{display:block;aspect-ratio:1;border-radius:4px;background:var(--line);max-width:22px}.stdots i.on{background:var(--ol600)}.stdots i.now{outline:2px solid var(--gold);outline-offset:1px}
+.stdots{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}.stdots i{display:block;aspect-ratio:1;border-radius:4px;background:var(--line);max-width:22px}.stdots i.on{background:var(--ol600)}.stdots i.now{outline:2px solid var(--gold);outline-offset:1px}.stdots i.held{background:transparent;box-shadow:inset 0 0 0 2px var(--ol300,#b9c59a)}
+.stktiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stktiles>div{background:var(--ol100);border-radius:14px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:2px}.stktiles b{font-family:var(--serif,inherit);font-size:22px;color:var(--ink);font-weight:500;line-height:1.1}.stktiles span{font-size:12px;color:var(--mut);line-height:1.25}
+.stkd>summary{cursor:pointer;font-weight:600;color:var(--ol800);padding:6px 0;list-style:none}.stkd>summary::-webkit-details-marker{display:none}.stkd>summary:after{content:" ›";font-weight:400}.stkd[open]>summary:after{content:" ⌄"}
+.stkhow{display:flex;flex-direction:column;gap:12px;padding-top:6px}.stkrow{display:flex;gap:12px;align-items:flex-start}.stkrow b{color:var(--ink);font-size:16px}.stkrow p{margin:2px 0 0;font-size:14.5px;line-height:1.45}.stkrow .stknote{color:var(--ol800);font-weight:600;font-size:13.5px}
+.stkic{flex:none;width:38px;height:38px;border-radius:11px;background:var(--ol100);color:var(--ol800);display:grid;place-items:center}.stkic.frz{background:#e3ecf7;color:#2f5f9e}.stkic.rep{background:#fbf0cf;color:#9a6b00}.stkic.pau{background:#efe9dc;color:#6b5a2e}
+.stkdates{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stkdates .fi{width:100%;min-width:0}@media(max-width:420px){.stkdates{grid-template-columns:1fr}}
+.mecrows{display:flex;flex-direction:column}.mecrows>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.mecrows>div:first-child{border-top:0}.mecrows span{color:var(--mut);font-size:14.5px}.mecrows b{color:var(--ink);font-weight:600;text-align:right;overflow-wrap:anywhere}
 .stat{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}.stat span:first-child{flex:1;color:var(--body)}.stat b{color:var(--ink);font-weight:600;text-align:right}
 /* ---- Dec 22 2026: talks (first called lectures), the Prayers sections that can be put away, writing while listening, the richer disease lessons ---- */
 .seg.ap5{gap:2px;padding:3px}.seg.ap5 a{padding:10px 3px;font-size:13px;min-width:0;flex:1 1 auto;white-space:nowrap;letter-spacing:-.01em}
@@ -594,6 +600,31 @@ details.qs.lec summary .n{color:var(--ol800)}details.qs.lec[open] summary .n{bac
 /* a search button is its icon ("The icon is enough. Everyone knows what that is") */
 .btn.sico,.lsearch .btn.sico,.qsearch .btn.sico{flex:none;width:48px;min-width:48px;min-height:46px;padding:0;border-radius:24px;justify-content:center}
 .ubar .uplus{width:46px;height:46px}
+/* Dec 30 2026 (night): a way to clear any search: an X inside the box, and one line under the bar while a search is in force */
+form.hasclr{position:relative}
+.sclr{position:absolute;transform:translateY(-50%);width:28px;height:28px;border-radius:14px;border:0;background:var(--ol50);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:2}
+.sclr[hidden]{display:none}
+form.hasclr input[type=search]{padding-right:40px}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.sclrline{display:flex;align-items:center;gap:8px;margin:-4px 0 0;font-size:13px;color:var(--muted);min-width:0}
+.sclrline .sp{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sclrline .mini{flex:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surf);color:var(--ol800);border-radius:14px;height:28px;padding:0 10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+/* Home (Dec 30 2026, night): a tighter entry box with the sparkle, three highlight rows, then the bar and the sub-tabs */
+.composer.tight{gap:8px;padding:13px 13px 13px}.composer.tight .hmq{font-size:16px;font-weight:600;color:var(--ink)}
+.composer.tight .fakein{align-items:flex-start;gap:9px;padding:10px 10px 10px 11px;font-size:13.5px;line-height:1.38}
+.fakein .spk{flex:none;color:var(--gold);display:inline-flex;margin-top:1px}.composer.tight .fakein .go{align-self:center}
+.hmrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--surf);border:1px solid var(--line);text-decoration:none;color:var(--body);min-width:0}
+.hmrow:hover,.hmrow:focus-visible{border-color:var(--ol600)}
+.hmtile{flex:none;width:44px;height:44px;border-radius:12px;background:var(--ol50);color:var(--ol800);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hmtile img{width:100%;height:100%;object-fit:cover}
+.hmdate{display:flex;flex-direction:column;align-items:center;line-height:1}.hmdate b{font-size:17px;color:var(--ink)}.hmdate span{font-size:10px;font-weight:600;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.hmk{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hmt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;font-weight:600;color:var(--ink);line-height:1.3;margin-top:1px}
+.hmsub{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.hmrow>svg{flex:none;color:var(--muted)}
+.hmbody .hmsec[hidden]{display:none}.hmc .hmwhen{font-size:12px;color:var(--muted)}
+@media (min-width:1000px){.wide-split .hmlist{display:flex}}
+.grpc .grpacts{margin-top:2px;display:flex}.grpc .grpacts .hand{flex:1;justify-content:center;height:40px;border-radius:20px;border-color:var(--ol600);padding:0 14px;font-size:14px;white-space:normal;text-align:center}.grpbig .hand{flex:1 1 200px;justify-content:center;height:42px;border-radius:21px;border-color:var(--ol600);padding:0 14px;font-size:14.5px}.grpbig .pgfb2{flex:none;height:42px;border-radius:21px;padding:0 18px}.grpc .grpfol{flex:none}.grpc .ttile{padding:4px}.grpc .grpfol .pgfb2{white-space:nowrap}
 a.uplus{color:var(--onacc)}
 /* the two tabs of Notifications keep their own colour; only the number is red */
 .seg a.hasn,.seg a.hasn[aria-current]{color:var(--muted)}.seg a.hasn[aria-current]{color:var(--ol800)}
@@ -692,7 +723,7 @@ a.evmyc,a.occline{display:flex;align-items:center;gap:12px;text-decoration:none;
 
 </script>
 
-<script>window.BUILD_ID="fcc4bd3f51bc";</script>
+<script>window.BUILD_ID="9279cf6acd99";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=58d24a812d"></script>
 <script>
@@ -1288,7 +1319,7 @@ async function searchBook(q, n = 8) {
 const TABS = [["Entrusted", "virtues", "book"], ["Talks", "lectures", "lecture"], ["Chat", "chat", "chat"], ["Prayers", "remember", "bulb"], ["Qur’an", "quran", "quran"]];
 function tabsHTML(active) {
   return `<a class="side-brand" href="#chat" aria-label="Entrusted Companion"><img src="${LOGO}" alt=""><span>Entrusted</span></a>` + TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
-    const onHome = label === "Chat" && route() === "chat"; const cx = label === "Chat" && !onHome && typeof ctxFor === "function" ? ctxFor(route()) : null;
+    const onHome = label === "Chat" && (typeof isHomeRoute === "function" ? isHomeRoute(route()) : route() === "chat"); const cx = label === "Chat" && !onHome && typeof ctxFor === "function" ? ctxFor(route()) : null;
     return label === "Chat" ? `<a href="${onHome || cx ? "#write" : "#chat"}" class="center${cx ? " ctx" : ""}"${cur}${cx ? ' data-act="chat-ctx"' : ""} aria-label="${onHome ? "New entry" : cx ? "Reflect on this with your Companion" : "Chat with your Companion"}"><span class="sq">${svg("chat", 24, 2)}</span>Chat</a>` : `<a href="#${hash}"${cur}><span class="pill">${svg(icon, 22)}</span>${label}</a>`; }).join("");
 }
 /* The header stays on one line at every width (Dec 26 2026). A title that does not fit beside the icons is set smaller, a pixel at a
@@ -1304,6 +1335,7 @@ window.addEventListener("load", () => { try { fitTitle(); } catch (e) {} });
 function topHTML(title, back) {
   const initials = (S.name || "Me").slice(0, 2);
   const prev = trail[trail.length - 1]; if (prev && prev !== route()) back = "#" + prev; /* go back to where you came from */
+  if (typeof isHomeRoute === "function" && isHomeRoute(route())) back = ""; /* Home's four sub-tabs are Home: no arrow (Dec 30 2026) */
   /* Dec 26 2026 ("I like how Facebook's mobile friendly UI is at the top"): the round logo is Home and stays at the left of every page, the
      back arrow follows it when there is somewhere to go back to; then Community, Folders, Search, the bell, and the member's own picture. */
   const left = `<a class="hlogo" href="#chat" aria-label="Home"><img src="${LOGO}" alt="Entrusted"></a>` + (back ? `<a class="ib back" href="${back}" aria-label="Back">${svg("back", 22)}</a>` : "");
@@ -1332,7 +1364,7 @@ function render() {
   if (typeof carryPaint === "function" && S.med != null && document.getElementById("carry-sheet")) carryPaint();
   if (typeof myReflections === "function") html += myReflections(r);
   if (S.loaded && typeof pageFoot === "function") html += pageFoot(r);
-  const split = isWide() && (r === "chat" || r.startsWith("entry-"));
+  const split = isWide() && (r === "chat" || r.startsWith("entry-") || (typeof isHomeRoute === "function" && isHomeRoute(r)));
   if (split) html = `<div class="split"><aside class="convs" aria-label="Your conversations">${convList(r)}</aside><div class="convmain">${html}</div></div>`;
   view.classList.toggle("wide-split", split); view.classList.toggle("wide-read", /^(day-|virtue-\d|disease-D|listen|study-|surah-|lecture-(?!add|edit))/.test(r));
   view.innerHTML = html; wire(r); if (typeof syncPlayer === "function") syncPlayer();
@@ -1393,7 +1425,7 @@ function page(r) {
   if (r === "quran-read") return ["The Qur’an", "", "Qur’an", viewQuranRead()];
   if (r === "quran-my") return ["The Qur’an", "", "Qur’an", viewMyQuran()];
   /* Dec 27 2026 (night): "Combine Streaks and Coach as one module": the coaching sits inside Streaks, and the old address opens it */
-  if (r === "streaks" || r === "coach") return ["Streaks", "#chat", "", (typeof profSeg === "function" ? profSeg("streaks") : "") + viewStreaks()];
+  if (r === "streaks" || r === "coach") return ["My Coach", "#chat", "", (typeof profSeg === "function" ? profSeg("streaks") : "") + viewStreaks()];
   if (r.startsWith("study-")) return ["Qur’an Study", "#quran", "Qur’an", viewStudy(+r.slice(6))];
   if (r.startsWith("surah-")) { const n = +r.slice(6); return [QURAN && sName(n) ? sName(n)[2] : "The Qur’an", "#quran-read", "Qur’an", viewSurah(n)]; }
   if (r.startsWith("day-")) { const d = DAYS.find(x => String(x.day) === r.slice(4)); return [d ? `Day ${d.day}` : "Journey", "#book", "Entrusted", d ? viewDay(d) : ""]; }
@@ -1404,12 +1436,12 @@ function page(r) {
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Entrusted", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
   if (r === "remember") return ["Prayers", "", "Prayers", typeof viewPrayers === "function" ? viewPrayers(r) : viewRemember()];
   if (r === "tasbih") return ["Tasbīḥ", "#remember", "Prayers", viewTasbih()];
-  if (r === "learn-J" || r === "learn-H") return ["How to pray", "#remember", "Prayers", viewLearnPath(r.slice(6))];
+  if (r === "learn-J" || r === "learn-H") return ["How to pray", "#prayers-how", "Prayers", viewLearnPath(r.slice(6))];
   if (r === "pray-J" || r === "pray-H") return ["Pray along", "#learn-" + r.slice(5), "Prayers", viewPrayAlong(r.slice(5))];
-  if (r === "learn-talk") return ["Talk to God", "#remember", "Prayers", viewLearnTalk()];
-  if (r === "learn-why") return ["Why we pray", "#remember", "Prayers", viewLearnWhy()];
+  if (r === "learn-talk") return ["Talk to God", "#prayers-how", "Prayers", viewLearnTalk()];
+  if (r === "learn-why") return ["Why we pray", "#prayers-how", "Prayers", viewLearnWhy()];
   if (r === "learn-niyyah") return ["Intention", "#learn-" + defPath(), "How to pray", viewLearnNiyyah()];
-  if (r === "learn-words") return ["Words of prayer", "#remember", "Prayers", viewLearnWords()];
+  if (r === "learn-words") return ["Words of prayer", "#prayers-how", "Prayers", viewLearnWords()];
   if (r === "truths") return ["Entrusted", "", "Entrusted", viewTruths()];
   if (r === "truths-listen") return ["Seven Truths", "#truths", "Entrusted", viewTruthsListen()];
   if (r === "reminders") return ["Reminders", "#chat", "", viewReminders()];
@@ -3893,10 +3925,10 @@ document.addEventListener("click", async ev => {
    Two practice paths: J = Twelver Shia, Jaʿfari (following Ayatollah al-Sistani). H = Sunni, Hanafi.
    The shared pages (talking to God, why we pray, intention, words) connect the ritual to the Qur’an and to Part Three of Entrusted. */
 
-var PR = null, prLoading = null;
+var PRD = null, prLoading = null;
 function loadPrayer() {
-  if (PR || prLoading) return prLoading;
-  prLoading = fetch("data/prayer.json").then(r => r.json()).then(j => { PR = j; render(); return j; }).catch(() => { PR = { modules: [], media: {}, sources: {} }; });
+  if (PRD || prLoading) return prLoading;
+  prLoading = fetch("data/prayer.json").then(r => r.json()).then(j => { PRD = j; render(); return j; }).catch(() => { PRD = { modules: [], media: {}, sources: {} }; });
   return prLoading;
 }
 var PATHS = { J: { name: "Shia · Jaʿfari", long: "Twelver Shia (Jaʿfari), following Ayatollah al-Sistani" }, H: { name: "Sunni · Hanafi", long: "Sunni, Hanafi school" } };
@@ -3972,19 +4004,19 @@ function learnSection() {
 
 /* ---------- rendering the master content ---------- */
 function srcLinks(ids) {
-  if (!PR || !ids || !ids.length) return "";
+  if (!PRD || !ids || !ids.length) return "";
   const seen = new Set(); const out = [];
   for (const id of ids) {
     if (seen.has(id)) continue; seen.add(id);
     if (/^\d+$/.test(id)) { out.push(`<a href="#surah-${id}">Qur’an ${id}</a>`); continue; }
     if (id === "Q201") { out.push(`<button class="vref" data-act="verse" data-r="2:201">Qur’an 2:201</button>`); continue; }
-    const s = PR.sources[id]; if (!s || /youtube\.com/.test(s.u)) continue;
+    const s = PRD.sources[id]; if (!s || /youtube\.com/.test(s.u)) continue;
     out.push(`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t.replace(/ - (Islamic Laws|Sunnah\.com|Summary of the Rules of Worship)$/, ""))}</a>`);
   }
   return out.length ? `<p class="note" style="text-align:left;margin-top:6px">Sources: ${out.join(" · ")}</p>` : "";
 }
 function resLink(c) {
-  const u = c.b; const m = PR && Object.values(PR.media).find(x => x.u === u);
+  const u = c.b; const m = PRD && Object.values(PRD.media).find(x => x.u === u);
   if (/quran\.com\/(\d+)/.test(u)) { const n = u.match(/quran\.com\/(\d+)/)[1]; return `<button class="btn sec" data-act="qplay" data-s="${n}" data-a="1" style="width:auto">${svg("play", 16)} ${esc(c.h.replace(/^Listen\s+·\s+/, "Listen to "))}</button>`; }
   const yt = /youtube\.com|youtu\.be/.test(u);
   return `<a class="btn ${yt ? "" : "sec"}" href="${esc(u)}" target="_blank" rel="noopener" style="width:auto;text-align:left;justify-content:flex-start">${svg(yt ? "play" : "link", 16)} <span>${esc(c.h.replace(/\s+·\s+/, " · "))}${m && m.t ? `<span class="small" style="display:block;font-weight:400;opacity:.85">${esc(m.t)}</span>` : ""}</span></a>`;
@@ -4012,7 +4044,7 @@ function cardHTML(c, P, mod) {
   return pic ? `<div class="row" style="gap:10px;align-items:flex-start">${pic}<div class="sp">${body}</div></div>` : body;
 }
 function callsHTML(P) {
-  const rows = PR.calls.filter(c => c.p === P).sort((a, b) => a.o - b.o);
+  const rows = PRD.calls.filter(c => c.p === P).sort((a, b) => a.o - b.o);
   return `<div class="fcol" style="gap:0"><div class="row small muted" style="padding:4px 0;font-weight:600"><span class="sp">Say</span><span style="width:52px;text-align:center">Adhān</span><span style="width:56px;text-align:center">Iqāmah</span></div>
     ${rows.map(c => `<div class="row" style="padding:7px 0;border-top:1px solid var(--line);align-items:center"><span class="sp"><span class="serif" style="font-size:17px;color:var(--ink)">${esc(c.say)}</span><span class="small muted" style="display:block">${esc(c.mean)}</span></span><span style="width:52px;text-align:center;font-weight:600">${c.adhan ? c.adhan + "×" : "–"}</span><span style="width:56px;text-align:center;font-weight:600">${c.iqamah ? c.iqamah + "×" : "–"}</span></div>`).join("")}</div>`;
 }
@@ -4047,8 +4079,8 @@ var GUIDE = [
 ];
 function viewLearnPath(P) {
   loadPrayer();
-  if (!PR) return `<div class="card"><p class="dots muted">Opening the guide</p></div>`;
-  const mods = PR.modules.filter(m => m.p === P); const byId = id => mods.find(m => m.id === P + id);
+  if (!PRD) return `<div class="card"><p class="dots muted">Opening the guide</p></div>`;
+  const mods = PRD.modules.filter(m => m.p === P); const byId = id => mods.find(m => m.id === P + id);
   const other = P === "J" ? "H" : "J"; const mine = myPath();
   const pick = !mine ? `<div class="soft fcol" style="gap:6px"><p class="small"><b style="color:var(--ink)">Which tradition do you follow?</b> Your Companion will answer prayer questions by it.</p><div class="chips">${SCHOOLS.map(([k, l]) => `<button class="chip out" data-act="set-school" data-v="${k}">${esc(l)}</button>`).join("")}</div></div>` : "";
   return glossLinks(`<article class="card fcol" style="gap:8px"><p class="kick">Learn the 5 daily prayers</p>
@@ -4065,7 +4097,7 @@ function viewLearnPath(P) {
     <div class="chips">${dayLink(7)}${chLink(26)}<a class="chip" href="#learn-why">${svg("bulb", 13)} Why we pray</a></div></section>`;
 }
 function niyyahList(P) {
-  return (PR.prayers || []).filter(x => x.p === P).map(x => `<div class="soft" style="padding:9px 12px"><p style="font-weight:600;color:var(--ink)">${esc(x.name)} <span class="chip" style="min-height:22px;padding:1px 9px;font-size:12px;margin-left:4px">${x.rounds} rounds</span></p><p class="small" style="margin-top:2px"><i>${esc(x.niyyah)}</i></p></div>`).join("");
+  return (PRD.prayers || []).filter(x => x.p === P).map(x => `<div class="soft" style="padding:9px 12px"><p style="font-weight:600;color:var(--ink)">${esc(x.name)} <span class="chip" style="min-height:22px;padding:1px 9px;font-size:12px;margin-left:4px">${x.rounds} rounds</span></p><p class="small" style="margin-top:2px"><i>${esc(x.niyyah)}</i></p></div>`).join("");
 }
 /* Step 5 of the guide: intention, in the place a beginner needs it */
 function niyyahHTML(P) {
@@ -4079,7 +4111,7 @@ function niyyahHTML(P) {
 
 /* ---------- pray along: one step at a time ---------- */
 function prayAlongSteps(P) {
-  const mods = PR.modules.filter(m => m.p === P);
+  const mods = PRD.modules.filter(m => m.p === P);
   const g = id => (mods.find(m => m.id === P + id) || { cards: [] }).cards;
   const before = g("08").find(c => /Before you begin/.test(c.h));
   const steps = [{ kind: "intro", h: "Before you begin", b: before ? before.b : "", pose: P === "H" ? "fold" : "stand" }];
@@ -4094,7 +4126,7 @@ function prayAlongSteps(P) {
 }
 function viewPrayAlong(P) {
   loadPrayer();
-  if (!PR) return `<div class="card"><p class="dots muted">Opening</p></div>`;
+  if (!PRD) return `<div class="card"><p class="dots muted">Opening</p></div>`;
   const steps = prayAlongSteps(P); const i = Math.max(0, Math.min(steps.length - 1, (S.pa && S.pa.P === P ? S.pa.i : 0))); const s = steps[i];
   const pct = Math.round(i / (steps.length - 1) * 100);
   const nav = `<div class="row" style="gap:10px">${i > 0 ? `<button class="btn sec sp" data-act="pa-go" data-i="${i - 1}">← Back</button>` : `<a class="btn sec sp" href="#learn-${P}">The guide</a>`}${i < steps.length - 1 ? `<button class="btn sp" data-act="pa-go" data-i="${i + 1}">${i === 0 ? "Begin" : "Next"} →</button>` : `<a class="btn sp" href="#learn-${P}">Done</a>`}</div>`;
@@ -4130,7 +4162,7 @@ function viewLearnTalk() {
     <div class="soft"><p><b style="color:var(--ink)">Sunni · Hanafi.</b> Keep requests inside the prayer in Arabic, from the Qur’an and Sunnah. Make personal requests in English after the closing greeting.</p></div>
     <div class="soft"><p><b style="color:var(--ink)">Sunni · Shāfiʿī.</b> Someone unable to say a transmitted prayer in Arabic may say its translation; improvised requests in another language are excluded.</p></div>
     <div class="soft"><p><b style="color:var(--ink)">Shia · Sistani.</b> Permitted, with a recommended precaution to prefer Arabic. Qunūt, with palms raised before the bow of the second round, is a natural place. (Islamic Laws, ruling 1121)</p></div>
-    ${PR ? srcLinks(["HD", "HF", "JQ", "J"]) : ""}
+    ${PRD ? srcLinks(["HD", "HF", "JQ", "J"]) : ""}
     <div class="row">${pathOrder().map(Q => `<a class="btn sec sp" href="#learn-${Q}">${Q === "H" ? "Sunni" : "Shia"} guide · step 8</a>`).join("")}</div></section>`);
 }
 var CALIBRATE = [
@@ -4162,7 +4194,7 @@ function viewLearnNiyyah() {
     <p>Niyyah means intention. Before you begin, know in your heart which prayer you are about to pray and that you are offering it for God. No spoken script is required; the sentences below only show what to hold in your heart.</p>
     <p>Intention is the heart of Entrusted Living: the same act can be done to be seen, or done for God. Prayer trains the heart to ask, before anything else, whom it is for.</p></article>
   <section class="card fcol" style="gap:10px"><nav class="seg" aria-label="Tradition">${pathOrder().map(Q => `<a href="#" data-act="niy-path" data-p="${Q}"${(S.niyP || P) === Q ? ' aria-current="page"' : ""}>${PATHS[Q].name}</a>`).join("")}</nav>
-    ${PR ? niyyahList(S.niyP || P) : `<p class="dots muted">Loading</p>`}
+    ${PRD ? niyyahList(S.niyP || P) : `<p class="dots muted">Loading</p>`}
     ${(S.niyP || P) === "J" ? `<p class="small muted">“To draw near to Allah” is qurbatan ilallāh: the prayer is offered to come closer to God.</p>` : `<p class="small muted">After ʿIsha, Hanafis also pray three rounds of Witr, a separate required prayer. Ask a teacher to show you its extra takbīr and qunūt.</p>`}</section>
   <section class="card fcol" style="gap:8px"><p class="kick">Carry it into your day</p>
     <p>Before a meeting, a hard conversation or a meal, ask the same question: whom is this for? What would please God?</p>
@@ -4251,17 +4283,17 @@ function schoolLabel(k) { return (SCHOOLS.find(x => x[0] === k) || [, ""])[1]; }
 
 /* ---------- the Companion's prayer-guide tool ---------- */
 async function searchPrayerGuide(q, path) {
-  await loadPrayer(); if (!PR) return [];
+  await loadPrayer(); if (!PRD) return [];
   const P = path === "J" || path === "H" ? path : myPath();
   const words = String(q || "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2);
   const scored = [];
-  for (const m of PR.modules) { if (P && m.p !== P) continue;
+  for (const m of PRD.modules) { if (P && m.p !== P) continue;
     for (const c of m.cards) { if (c.type === "Resource" || c.type === "Rehearsal") continue;
       const hay = (m.title + " " + c.h + " " + c.b).toLowerCase(); let s = 0; for (const w of words) if (hay.includes(w)) s += 1;
       if (s) scored.push([s, m, c]); } }
   scored.sort((a, b) => b[0] - a[0]);
   return scored.slice(0, 6).map(([, m, c]) => ({ tradition: PATHS[m.p].long, module: m.title, point: c.h, text: c.b,
-    sources: (c.src.length ? c.src : m.src).map(id => PR.sources[id]).filter(Boolean).map(s => `${s.t} <${s.u}>`).slice(0, 3), status: "First edition, under review" }));
+    sources: (c.src.length ? c.src : m.src).map(id => PRD.sources[id]).filter(Boolean).map(s => `${s.t} <${s.u}>`).slice(0, 3), status: "First edition, under review" }));
 }
 
 document.addEventListener("click", async ev => {
@@ -7634,7 +7666,7 @@ function viewReminders() {
     ${sw("rm-part", "events", "My events", r.parts.events, "Events you said Going or Maybe to, in the two days before them")}
     ${sw("rm-part", "practices", "My intended practices", r.parts.practices, "The practices you intend, on the days they come. A fast is never prompted.")}
     ${sw("rm-part", "occasions", "Special occasions and holidays", r.parts.occasions, "An occasion on its day and the day before, under the calendar you chose. Off unless you turn it on.")}</section>
-  <a class="card pcard" id="rm-tocoach" href="#coach"><span class="sp"><span class="kick">What it carries</span><span class="pl">Entrusted Coaching and today’s insights and activities</span><span class="muted small">See what today’s message would say, on the Streaks tab.</span></span>${svg("chev", 18)}</a>
+  <a class="card pcard" id="rm-tocoach" href="#coach"><span class="sp"><span class="kick">What it carries</span><span class="pl">Entrusted Coaching, and what today holds</span><span class="muted small">See the coaching it leads with, on My Coach.</span></span>${svg("chev", 18)}</a>
   ${typeof showPrayer === "function" && !showPrayer() ? "" : `<section class="card fcol" id="rm-prayers" style="gap:4px"><p class="kick">The daily prayers</p>
     <p class="muted small" style="margin-bottom:4px">A notification when a prayer begins${hasLoc ? " in " + esc(placeName(loc) || "your location") : ""}, for the prayers you choose. Times follow your settings in Location and prayer.</p>
     ${hasLoc ? `${sw("rm-prayers", "1", "Remind me at prayer times", r.prayers.on, r.prayers.on ? pushNote : "Off")}
@@ -7647,7 +7679,7 @@ document.addEventListener("click", async ev => {
   try {
     if (a === "rm-daily") await rmSave(x => { x.daily.on = !r.daily.on; });
     else if (a === "rm-email") await rmSave(x => { x.daily.email = !r.daily.email; });
-    else if (a === "rm-part") { await rmSave(x => { x.parts[b.dataset.v] = !r.parts[b.dataset.v]; }); RMD.builtAt = 0; /* the Coach tab gathers the summary again */ }
+    else if (a === "rm-part") { await rmSave(x => { x.parts[b.dataset.v] = !r.parts[b.dataset.v]; }); RMD.builtAt = 0; if (RMD.prevOpen) render(); /* an open preview in Settings gathers the summary again */ }
     else if (a === "rm-detail") await rmSave(x => { x.daily.detail = !r.daily.detail; });
     else if (a === "rm-sound") await rmSave(x => { x.prayers.sound = !r.prayers.sound; });
     else if (a === "rm-which") await rmSave(x => { x.prayers.which[b.dataset.v] = !r.prayers.which[b.dataset.v]; });
@@ -10187,7 +10219,7 @@ function evIcs(e) { const esc2 = t => String(t || "").replace(/\\/g, "\\\\").rep
 /* ---------- an event as a row or a picture card ---------- */
 function evTile(e) { const a = evLocal(e.start); return `<span class="tth epth evth">${e.img ? pubImg(e.img, "", "tthi") : ""}<span class="evd" aria-hidden="true"${e.img ? ' style="display:none"' : ""}><b>${a ? a.getDate() : ""}</b><span>${a ? a.toLocaleDateString(undefined, { month: "short" }) : ""}</span></span></span>`; }
 var evMetaBits = e => [evWhen(e), evPlace(e), (e.cats || []).slice(0, 2).join(", ")].filter(Boolean);
-function evRsvpMini(e) { return `<span class="evr" role="group" aria-label="Will you go?"><button class="mini${e.my === "going" ? " on" : ""}" data-act="ev-rsvp" data-id="${esc(e.id)}" data-s="going" aria-pressed="${e.my === "going"}">${e.my === "going" ? "✓ Going" : "Going"}</button><button class="mini${e.my === "no" ? " on" : ""}" data-act="ev-rsvp" data-id="${esc(e.id)}" data-s="no" aria-pressed="${e.my === "no"}">Not going</button></span>`; }
+function evRsvpMini(e) { return `<span class="evr" role="group" aria-label="Will you go?"><button class="mini${e.my === "going" ? " on" : ""}" data-act="ev-rsvp" data-id="${esc(e.id)}" data-s="going" aria-pressed="${e.my === "going"}">${e.my === "going" ? "✓ Going" : "Going"}</button><button class="mini${e.my === "maybe" ? " on" : ""}" data-act="ev-rsvp" data-id="${esc(e.id)}" data-s="maybe" aria-pressed="${e.my === "maybe"}">${e.my === "maybe" ? "✓ Maybe" : "Maybe"}</button><button class="mini${e.my === "no" ? " on" : ""}" data-act="ev-rsvp" data-id="${esc(e.id)}" data-s="no" aria-pressed="${e.my === "no"}">Not going</button></span>`; } /* Dec 30 2026 (night): "add a Maybe option for events. In the list." */
 /* Dec 28 2026: "remove the list view… gallery only", no big box when an event has no picture, Going and Not going inside the card, and
    the same row of icons as every other card (like, the Companion, repost, share, save). An event with a picture leads with it; one
    without is its date tile and its words. The compact row is kept only for small lists (last viewed, saved, search). */
@@ -13749,6 +13781,8 @@ prResults = function (q) {
   const hits = prFind(prayItems().filter(it => (!it.off || prIsAdmin()) && (!it.l || it.pub || it.mine) && prListed(it, { src: PR.src, ask: typeof srcAsked === "function" && srcAsked(it, q) })), q);
   return `<section class="fbsec" id="pr-found"><p class="kick">${hits.length ? hits.length + (hits.length === 1 ? " prayer" : " prayers") : "Nothing"} for “${esc(q)}”</p>${hits.length ? `<div class="dvfeed list" id="pr-foundlist">${hits.slice(0, 40).map(it => dvPrayCard(it, { list: 1 })).join("")}</div>` : `<p class="muted small" style="margin:0 2px">Try the name of a surah or a supplication, a word of remembrance, or what you are facing: fear, gratitude, forgiveness, sleep.</p>`}<button class="mini" data-act="pr-clear" style="align-self:flex-start">Clear the search</button></section>`;
 };
+/* what a page puts forward, above its bar; nothing at all when there is nothing */
+var leadBox = (id, html) => String(html || "").trim() ? `<div id="${id}" class="fcol leadbox" style="gap:12px">${html}</div>` : "";
 viewPrayers = function (r) {
   if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad();
   if (typeof lecPubLoad === "function") lecPubLoad();
@@ -13757,8 +13791,11 @@ viewPrayers = function (r) {
   if (typeof navBegin === "function") navBegin("prayers"); setTimeout(() => { if (typeof navEnd === "function") navEnd(); }, 0);
   const all = prShown("remember"), mine = all.filter(i => cats.includes(i.cat)), list = prView() === "list", c = typeof myCenter === "function" ? myCenter() : null;
   const bar = plusBar({ id: "pr-bar2", form: "pr-search", input: "pr-q", val: PR.q, ph: "A surah, a duʿāʾ, a dhikr, a need", label: "Search the prayers", plus: plusLink("pr-add", "#prayer-add", "Add a prayer", ` data-act="lec-addhere" data-mod=""`) });
+  /* Dec 30 (night): what is put forward (a suggestion, a spotlight, pins, the counter) sits ABOVE the bar, so that the page runs bar, sub-tabs, their line, chips and filters, the list */
+  const lead = PR.q ? "" : sub === "remember" ? `${prSpotCard(all.filter(i => i.spot && !i.off && cats.includes(i.cat)).slice(0, 3).map(it => prSmallRow(it)))}${sugPrayerCard()}${typeof pinnedTop === "function" ? pinnedTop("remember") : ""}` : sub === "prayers-remember" ? (typeof tasbihCard === "function" && !PR.center && !PR.seen ? tasbihCard() : "") : "";
   const head = `${PR_SEG("remember")}
   ${prBeadsIn(prayerCard())}
+  ${leadBox("pr-lead", lead)}
   ${bar}
   ${subSeg(PR_SUB, sub, "pr-sub")}
   ${subHead(PR_SUBT[sub][0], esc(PR_SUBT[sub][1]))}`;
@@ -13772,9 +13809,7 @@ viewPrayers = function (r) {
   const none = [2, 4, 5].includes(PR.center) && typeof dvEmpty === "function" ? dvEmpty("prayers", "pr-center", ` data-v="${PR.center}"`) : PR.center === 6 ? `<p class="empty" id="pr-nointent">Nothing intended here yet. Raise your hand on a prayer and it is kept under My intended.</p>` : PR.center === 3 ? `<p class="empty" id="pr-nomem">No member you follow has shared one of these yet.</p>` : PR.seen ? `<p class="empty" id="pr-noseen">${PR.seen === "y" ? "Nothing here has been opened yet." : "You have opened everything here."}</p>` : `<p class="empty">Nothing of that kind is listed here yet.</p>`;
   const tools = `<div class="row" id="pr-bar" style="align-items:center;gap:8px">${cats.length > 1 ? `<div class="chips sp" id="pr-cats" role="group" aria-label="Kinds of prayer" style="min-width:0"><button class="chip${!PR.cat ? " gold" : ""}" data-act="pr-cat" data-k="" aria-pressed="${!PR.cat}">All</button>${cats.filter(k => mine.some(i => i.cat === k)).map(k => `<button class="chip${PR.cat === k ? " gold" : ""}" data-act="pr-cat" data-k="${k}" aria-pressed="${PR.cat === k}">${esc(prCatName(k))}</button>`).join("")}</div>` : `<span class="sp"></span>`}<span class="row" role="group" aria-label="How the prayers are shown" style="gap:4px;flex:none"><button class="ib sm" data-act="pr-view" data-k="grid" aria-pressed="${!list}" aria-label="Show pictures"${!list ? ` style="color:var(--ol800);background:var(--ol100)"` : ""}>${svg("grid", 18)}</button><button class="ib sm" data-act="pr-view" data-k="list" aria-pressed="${list}" aria-label="Show a plain list"${list ? ` style="color:var(--ol800);background:var(--ol100)"` : ""}>${svg("rows", 18)}</button></span></div>`;
   if (sub === "remember") {
-    const spot = prSpotCard(all.filter(i => i.spot && !i.off && cats.includes(i.cat)).slice(0, 3).map(it => prSmallRow(it)));
     return `${head}
-    ${spot}${sugPrayerCard()}${typeof pinnedTop === "function" ? pinnedTop("remember") : ""}
     ${tools}${fromRow}
     <section class="fbsec" id="duas-list">${shown.length ? prFeed(shown, "pr-list", list) : none}</section>${foot}`;
   }
@@ -13782,7 +13817,6 @@ viewPrayers = function (r) {
     const words = shown.filter(i => i.word), recs = shown.filter(i => !i.word);
     const fatimah = PR.center || PR.seen ? "" : `<article class="fd tcard prc" id="carry-tasbih-card" data-shape="text"><a class="fdside" id="carry-tasbih" href="#tasbih" style="text-decoration:none"><span class="sp" style="min-width:0;display:block"><span class="fdk">${svg("beads", 12, 2)} The counter${seenTag("tasbih")}</span><span class="ttitle fdt">Tasbīḥ of Fāṭimah · <span class="serif" style="font-weight:500">33 · 33 · 34</span></span><span class="tsum fdsum">Subḥān Allāh, al-ḥamdu lillāh and Allāhu akbar: one hundred prayer beads, after prayer or any time.</span></span><span class="tth fdth text"><span class="ttile">${svg("beads", 22, 1.6)}</span></span></a></article>`;
     return `${head}
-    ${typeof tasbihCard === "function" && !PR.center && !PR.seen ? tasbihCard() : ""}
     ${fromRow}
     <section class="fbsec" id="carry-list">${words.length || fatimah ? `<div class="dvfeed list" id="pr-wlist" data-view="list">${fatimah}${words.map(it => dvPrayCard(it, { list: 1 })).join("")}</div>` : ""}${recs.length ? `<p class="kick" style="margin-top:6px">Recordings</p>${prFeed(recs, "pr-rlist", list)}` : ""}${!words.length && !recs.length && !fatimah ? none : ""}</section>${foot}`;
   }
@@ -13846,10 +13880,9 @@ viewPractices = function (rr) {
   const nAct = actDue().length, subs = PRX_SUB.map(([h, l]) => [h, h === "practices-actions" && nAct ? `${l} <span class="muted" style="font-weight:500">· ${nAct}</span>` : l]);
   const bar = plusBar({ id: "prx-bar", form: tab === "actions" ? "act-search" : "prx-search", input: tab === "actions" ? "act-q" : "prx-q", val: tab === "actions" ? ACT.q : PRX.q, ph: tab === "actions" ? "Search my actions" : "A practice or a need", label: tab === "actions" ? "Search my actions" : "Search the practices",
     plus: tab === "actions" ? `<button class="uplus" id="act-add" data-act="act-add" aria-haspopup="dialog" aria-label="Add an action of my own">${svg("plus", 24, 2.2)}</button>` : plusLink("prx-add", "#practice-add", "Add a practice", ` data-act="pxadd" data-tab="${tab}"`) });
-  const head = `${PR_SEG("practices")}
-  ${bar}
+  const top = PR_SEG("practices"), mid = `${bar}
   ${subSeg(subs, r, "prx-sub")}
-  ${subHead(PRX_SUBT[tab][0], esc(PRX_SUBT[tab][1]))}`;
+  ${subHead(PRX_SUBT[tab][0], esc(PRX_SUBT[tab][1]))}`, head = top + mid;
   if (tab === "actions") return head + viewActions();
   const h = fold(PRX.q || "").trim(), f = { src: PRX.src, ask: 0 };
   const every = prxAll().filter(p => prxShown(p, h && typeof srcAsked === "function" && srcAsked({ title: p.name, alias: [] }, PRX.q) ? { ...f, ask: 1 } : f)), all = every.filter(p => prxTabOf(p) === tab), cats = PRX_CATS.filter(c => PRX_TABOF[c[0]] === tab), myC = typeof myCenter === "function" ? myCenter() : null;
@@ -13863,9 +13896,11 @@ viewPractices = function (rr) {
   const mineI = all.filter(p => prxIntended(p.id)), sens = tab !== "faith" || srcAdmin() || !CAL ? 0 : CAL.rules.filter(x => x.vis === "opt_in" && srcKeep(srcOf(x), f.src) && !prxShown(prxFromRule(x), f)).length;
   const empty = [2, 4].includes(PRX.from) && !h && typeof dvEmpty === "function" ? dvEmpty("practices", "prx-from", ` data-v="${PRX.from}"`) : PRX.from === 6 ? `<p class="empty" id="prx-nointent">Nothing intended here yet. Raise your hand on a practice and it is kept here and with your prayers.</p>` : PRX.from === 3 ? `<p class="empty" id="prx-norec">No member you follow has shared a practice here yet.</p>` : PRX.from === 5 ? `<p class="empty" id="prx-norec">No speaker or channel you follow has recommended a practice here yet.</p>` : PRX.from ? `<p class="empty">No practice has been added from there yet. A center’s members add one with the plus and “I do this with my center”.</p>` : PRX.seen ? `<p class="empty" id="prx-noseen">${PRX.seen === "y" ? "Nothing here has been opened yet." : "You have opened everything here."}</p>`
     : `<p class="empty" id="prx-none">${h ? "Nothing here matches that." : tab === "faith" ? "Nothing of that kind is listed yet. Add your own with the plus." : PRX.cat ? "Nothing of that kind yet. Add your own with the plus." : `No ${tab === "health" ? "health" : "life"} practice is listed yet. Yours can be the first: tap the plus, name it, and it is kept under My intended.`}</p>`;
-  return `${head}
-  ${tab === "faith" && !h ? prxOccFold() : ""}
-  ${mineI.length && !h && PRX.from !== 6 ? `<section class="fbsec" id="prx-mine"><p class="kick">My intended here · ${mineI.length}</p><div class="dvfeed list" id="prx-minelist">${mineI.slice(0, 3).map(p => prxRow(p)).join("")}</div>${mineI.length > 3 ? `<button class="mini" data-act="prx-from" data-v="6" style="align-self:flex-start">See all ${mineI.length} I intend</button>` : ""}</section>` : ""}
+  /* Dec 30 (night): the season's card and what I intend here sit ABOVE the bar; under the bar the page runs sub-tabs, their line, chips and filters, the list */
+  return `${top}
+  ${leadBox("prx-lead", `${tab === "faith" && !h ? prxOccFold() : ""}
+  ${mineI.length && !h && PRX.from !== 6 ? `<section class="fbsec" id="prx-mine"><p class="kick">My intended here · ${mineI.length}</p><div class="dvfeed list" id="prx-minelist">${mineI.slice(0, 3).map(p => prxRow(p)).join("")}</div>${mineI.length > 3 ? `<button class="mini" data-act="prx-from" data-v="6" style="align-self:flex-start">See all ${mineI.length} I intend</button>` : ""}</section>` : ""}`)}
+  ${mid}
   <div class="chips" id="prx-cats" role="group" aria-label="Kinds of practice"><button class="chip${PRX.cat ? "" : " gold"}" data-act="prx-cat" data-k="" aria-pressed="${!PRX.cat}">All</button>${cats.map(c => `<button class="chip${PRX.cat === c[0] ? " gold" : ""}" data-act="prx-cat" data-k="${c[0]}" aria-pressed="${PRX.cat === c[0]}">${c[1]}</button>`).join("")}</div>
   ${foldFilter({ id: "prx-filter", act: "prx-fopen", open: PRX.fopen, n: (tab === "faith" && srcNorm(PRX.src) ? 1 : 0) + ([1, 2, 3, 4, 5].includes(PRX.from) ? 1 : 0) + (PRX.seen ? 1 : 0) + (tab === "faith" && PRX.sort ? 1 : 0),
     quick: `<button class="chip${PRX.from === 6 ? " gold" : " out"}" id="prx-mine6" data-act="prx-from" data-v="6" aria-pressed="${PRX.from === 6}">${svg("hand", 13)} My intended</button><a class="chip out" id="prx-toact" href="#practices-actions">${svg("flag", 13)} Faithful actions${nAct ? " · " + nAct : ""}</a>`,
@@ -14470,7 +14505,7 @@ document.addEventListener("input", ev => { const t = ev.target; if (t && t.id ==
 document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='hl-'],[data-act='rec-fold'],[data-act='rec-show']"); if (!b) return; ev.preventDefault(); const a = b.dataset.act;
   if (a === "hl-f") { HL.f = b.dataset.k || ""; HL.n = 30; render(); } else if (a === "hl-sort") { HL.old = HL.old ? 0 : 1; render(); } else if (a === "hl-more") { HL.n += 30; render(); } else if (a === "hl-clear") { HL.q = ""; HL.f = ""; render(); }
-  else if (a === "rec-fold") Store.putProfile({ recHide: today() }).then(() => toast("Closed for today. It opens again tomorrow, and it is always under Streaks.")).catch(() => {});
+  else if (a === "rec-fold") Store.putProfile({ recHide: today() }).then(() => toast("Closed for today. It opens again tomorrow, and it is always under My Coach.")).catch(() => {});
   else if (a === "rec-show") Store.putProfile({ recHide: "" }).catch(() => {});
 });
 
@@ -14940,7 +14975,7 @@ function volMeCard() {
   if (SCL.me === undefined) { socLoad(); return `<section class="card" id="me-vol"><p class="muted dots">Opening</p></section>`; }
   const v = volMine(), has = volHas(v);
   return `<section class="card fcol" id="me-vol" style="gap:10px"><div class="row" style="align-items:center;gap:8px"><p class="kick sp">My skills, programs and service</p><a class="ib sm" id="me-vol-pen" href="#my-skills" aria-label="Edit my skills, programs and interest in volunteering">${svg("edit", 16)}</a></div>
-    ${has ? volSummary(v) + `${v.phone || v.gender ? `<p class="muted small" style="margin:0">${[v.phone ? "Phone " + esc(v.phone) : "", v.gender ? (v.gender === "female" ? "Female" : "Male") : ""].filter(Boolean).join(" · ")} · kept for you, never on your page</p>` : ""}` : `<p class="muted" style="margin:0">Say what you are good at and which programs you care about. Ways to serve and groups that fit are then put first for you.</p>`}
+    ${has ? volSummary(v) : `<p class="muted" style="margin:0">Say what you are good at and which programs you care about. Ways to serve and groups that fit are then put first for you.</p>`}
     <a class="btn sec" id="me-vol-edit" href="#my-skills">${svg(has ? "edit" : "plus", 16)} ${has ? "Edit my skills and programs" : "Add my skills and programs"}</a></section>`;
 }
 /* a page: condensed, under the primary center and the message button; the owner has a pencil */
@@ -14976,13 +15011,12 @@ function viewMySkills() {
       <div class="fcol" style="gap:6px"><span class="fl">Are you open to volunteering?</span><div class="chips" id="vol-open" role="radiogroup">${ch("vol-open", "1", "Yes, I am open to it", e.open)}${ch("vol-open", "0", "Not just now", !e.open)}</div></div>
       <div class="fcol" style="gap:6px"><span class="fl">Have you volunteered before?</span><div class="chips" id="vol-before" role="radiogroup">${ch("vol-before", "1", "Yes", e.before === true)}${ch("vol-before", "0", "No", e.before === false)}</div></div>
       <div class="fcol" style="gap:4px"><label class="fl" for="vol-why">Why do you want to volunteer? <span class="fopt">optional</span></label><textarea id="vol-why" class="fi" rows="3" maxlength="600">${esc(e.why)}</textarea></div></section>
-    <section class="card fcol" id="vol-private" style="gap:10px"><p class="kick">Kept for you · never on your page</p>
-      <div class="fcol" style="gap:4px"><label class="fl" for="vol-phone">Phone number <span class="fopt">optional</span></label><input id="vol-phone" class="fi" type="tel" inputmode="tel" maxlength="30" value="${esc(e.phone)}" autocomplete="tel"></div>
-      <div class="fcol" style="gap:6px"><span class="fl">Gender <span class="fopt">optional · some groups are for sisters or for brothers</span></span><div class="chips" id="vol-gender" role="radiogroup">${ch("vol-gender", "female", "Female", e.gender === "female")}${ch("vol-gender", "male", "Male", e.gender === "male")}${ch("vol-gender", "", "Rather not say", !e.gender)}</div></div>
-      <p class="muted small" style="margin:0">Neither is shown on your page or sent to anyone. A center’s own volunteer form is still the center’s: when you sign up there, you give it what it asks for yourself.</p></section>
+    <p class="muted small" id="vol-me-note" style="margin:0 4px">Your phone number, gender and email are kept under <a class="vref" href="#profile">Me</a>, for you alone. A center’s own volunteer form is still the center’s: when you sign up there, you give it what it asks for yourself.</p>
     <section class="card fcol" style="gap:10px">${e.msg ? `<p class="small" role="alert" style="color:#8a2b1f;margin:0">${esc(e.msg)}</p>` : ""}<div class="row" style="gap:8px"><button class="btn sec sp" type="button" data-act="vol-cancel">Cancel</button><button class="btn sp" type="button" id="vol-save" data-act="vol-save"${e.busy ? " disabled" : ""}>Save</button></div>
       <p class="muted small" style="margin:0">Shown on your page as a short summary: your programs, skills, experience and whether you are open to volunteering. Switch that off any time under <a class="vref" href="#my-page-edit">Privacy and page settings</a>.</p></section>${adm}</form>`;
 }
+/* back to where the member came from inside the app (never out of it: a page opened straight at #my-skills has nowhere behind it; found Dec 30 2026, night) */
+function volBack() { location.hash = typeof trail !== "undefined" && trail.length && trail[trail.length - 1] !== "my-skills" ? "#" + trail[trail.length - 1] : "#profile"; }
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='vol-']"); if (!b) return; const a = b.dataset.act, e = VOL.ed, P = typeof socApi === "function" ? socApi() : null;
   if (!/^vol-(prog|skill|open|before|gender|cancel|save|adm-open|adm-x|adm-save)$/.test(a)) return; ev.preventDefault(); volEdKeep();
@@ -14992,10 +15026,10 @@ document.addEventListener("click", async ev => {
   else if (a === "vol-open" && e) { e.open = b.dataset.k === "1"; render(); }
   else if (a === "vol-before" && e) { const v = b.dataset.k === "1"; e.before = e.before === v ? null : v; render(); }
   else if (a === "vol-gender" && e) { e.gender = b.dataset.k || ""; render(); }
-  else if (a === "vol-cancel") { VOL.ed = null; history.length > 1 ? history.back() : (location.hash = "#profile"); }
+  else if (a === "vol-cancel") { VOL.ed = null; volBack(); }
   else if (a === "vol-save" && e && P) { e.busy = 1; e.msg = ""; render();
-    try { const d = await P.api("PUT", "/api/social/vol", { vol: { phone: e.phone, gender: e.gender, programs: e.programs, progOther: e.progOther, skills: e.skills, skillOther: e.skillOther, exp: e.exp, before: e.before, why: e.why, open: e.open } });
-      if (SCL.me) SCL.me.vol = d.vol; SCL.u = {}; VOL.ed = null; toast("Saved."); history.length > 1 ? history.back() : (location.hash = "#profile"); }
+    try { const d = await P.api("PUT", "/api/social/vol", { vol: { phone: (volMine() || {}).phone || "", gender: (volMine() || {}).gender || "", email: (volMine() || {}).email || "", programs: e.programs, progOther: e.progOther, skills: e.skills, skillOther: e.skillOther, exp: e.exp, before: e.before, why: e.why, open: e.open } });
+      if (SCL.me) SCL.me.vol = d.vol; SCL.u = {}; VOL.ed = null; toast("Saved."); volBack(); }
     catch (x) { e.busy = 0; e.msg = (x && x.message) || "That didn’t save. Try again."; render(); } }
   else if (a === "vol-adm-open") { const L = volLists(); VOL.adm = { programs: L.programs.join("\n"), skills: L.skills.join("\n"), msg: "" }; render(); }
   else if (a === "vol-adm-x") { VOL.adm = null; render(); }
@@ -15052,23 +15086,25 @@ var grpCid = g => (/^kb:/.test(g.center_key || "") ? g.center_key.slice(3) : "")
 function grpSet(id, my) { const g = (GRP.list || []).find(x => x.id === id); if (g) g.my = my; if (typeof EVS !== "undefined" && EVS.grp[id]) EVS.grp[id].my = my; if (typeof SCL !== "undefined") SCL.u = {}; }
 /* the hand: raise it to ask to be part of the group; filled once raised */
 function grpHandBtn(g, ico) {
-  const my = grpMy(g.id), on = !!my.hand, word = my.hand === "in" ? "Part of this group" : my.hand === "asked" ? "Hand raised" : "Raise my hand";
+  const my = grpMy(g.id), on = !!my.hand, word = my.hand === "in" ? "Part of this group" : my.hand === "asked" ? "Hand raised" : "Raise my hand to participate";
   return `<button class="hand${on ? " on" : ""}${ico ? " ico" : ""}" data-act="grp-hand" data-id="${esc(g.id)}" data-name="${esc(g.name || "this group")}" data-on="${on ? "0" : "1"}" aria-pressed="${on}" aria-label="${on ? (my.hand === "in" ? "You are part of " : "You raised your hand for ") + esc(g.name || "this group") + ". Tap to take it back" : "Raise my hand to join or help with " + esc(g.name || "this group")}">${svg("hand", 18, on ? 2.1 : 1.8)}${ico ? "" : `<span>${word}</span>`}</button>`;
 }
 function grpFollowBtn(g) { const on = !!grpMy(g.id).follow; return `<button class="pgfb2${on ? "" : " go"}" data-act="grp-follow" data-id="${esc(g.id)}" data-name="${esc(g.name || "this group")}" data-on="${on ? "0" : "1"}" aria-pressed="${on}">${on ? "Following" : "Follow"}</button>`; }
 var grpMeta = g => [(g.age || []).join(", "), EV_GENDER[g.gender] && EV_GENDER[g.gender] !== "Everyone" ? EV_GENDER[g.gender] : ""].filter(Boolean).join(" · ") || "Everyone";
-/* a group in a list of a center's groups: the row opens it, the hand is beside it */
-grpRow = function (g) {
-  return `<div class="row grprow" data-grprow="${esc(g.id)}" style="gap:8px;align-items:center"><a class="chrow eprow tsm sp" href="#group-${esc(g.id)}" data-grp="${esc(g.id)}" style="text-decoration:none;min-width:0"><span class="tth epth">${g.img ? pubImg(g.img, "", "tthi") : `<span class="ttile">${svg("people", 22, 1.6)}</span>`}</span><span class="sp" style="min-width:0"><span class="cht">${esc(g.name)}${g.hidden ? " · hidden" : ""}</span><span class="chm">${esc(grpMeta(g))}</span><span class="chm">${esc(g.program ? clip(String(g.program).replace(/\s+/g, " "), 80) : g.when || g.topics || "")}</span></span></a>${window.APP_PLATFORM && !g.hidden ? grpHandBtn(g, 1) : ""}</div>`;
-};
+/* Dec 30 2026 (night): "all the related groups should list entries the same way they are listed as events. I want you to have the hand
+   raise be clear that you want to raise your hand to participate. I want you to have the follow… on the listing page as well, so that you
+   can raise your hand to participate or follow the group with a single click on the listing on the main center page."
+   A group in a center's list is the same boxed card as everywhere else, with the worded hand and Follow inside it. */
+grpRow = function (g) { return grpCard(g, { here: 1 }); };
 /* a group as a card of its own (Ways to serve, Following): what it is, who it is for, the hand and Follow inside the box */
-function grpCard(g) {
-  const cid = grpCid(g), why = typeof volWhy === "function" ? volWhy({ name: g.name, desc: g.desc, topics: g.topics, program: g.program }) : "";
-  return `<article class="svc grpc" data-grpc="${esc(g.id)}"><div class="row" style="gap:12px;align-items:flex-start"><a class="tth epth" href="#group-${esc(g.id)}" style="flex:none">${g.img ? pubImg(g.img, "", "tthi") : `<span class="ttile">${svg("people", 22, 1.6)}</span>`}</a><div class="sp fcol" style="gap:3px;min-width:0"><p class="fdk" style="margin:0">A group or program</p><h3><a href="#group-${esc(g.id)}" style="color:inherit;text-decoration:none">${esc(g.name)}</a></h3>
-    <p class="small">${cid ? `<a class="vref wrapok" href="#center-${esc(cid)}">${esc(g.center_name || "Its center")}</a>` : esc(g.center_name || "")}${g.when ? " · " + esc(g.when) : ""}</p></div></div>
+function grpCard(g, o) {
+  o = o || {}; const cid = grpCid(g), why = typeof volWhy === "function" ? volWhy({ name: g.name, desc: g.desc, topics: g.topics, program: g.program }) : "", live = window.APP_PLATFORM && !g.hidden;
+  /* Dec 30 2026 (night): Follow sits at the top right of the listing, one tap; the hand is its own wide button under it, named for what it asks */
+  return `<article class="svc grpc grprow" data-grpc="${esc(g.id)}" data-grprow="${esc(g.id)}"><div class="row" style="gap:12px;align-items:flex-start"><a class="tth epth cth" href="#group-${esc(g.id)}" style="flex:none" aria-hidden="true" tabindex="-1">${g.img ? pubImg(g.img, "", "tthi") : `<span class="ttile">${svg("people", 22, 1.6)}</span>`}</a><div class="sp fcol" style="gap:3px;min-width:0"><p class="fdk" style="margin:0">A group or program</p><h3><a href="#group-${esc(g.id)}" data-grp="${esc(g.id)}" style="color:inherit;text-decoration:none">${esc(g.name)}${g.hidden ? " · hidden" : ""}</a></h3>
+    <p class="small">${o.here ? esc(g.when || "") : `${cid ? `<a class="vref wrapok" href="#center-${esc(cid)}">${esc(g.center_name || "Its center")}</a>` : esc(g.center_name || "")}${g.when ? " · " + esc(g.when) : ""}`}</p></div>${live ? `<span class="grpfol">${grpFollowBtn(g)}</span>` : ""}</div>
     <div class="chips">${[grpMeta(g)].concat(g.topics ? [clip(g.topics, 40)] : []).map(t => `<span class="chip out" style="min-height:24px;padding:1px 9px;font-size:12px">${esc(t)}</span>`).join("")}</div>
     ${g.program ? `<p class="small"><b style="color:var(--ink)">Program.</b> ${esc(clip(String(g.program).replace(/\s+/g, " "), 200))}</p>` : g.desc ? `<p class="small">${esc(clip(String(g.desc).replace(/\s+/g, " "), 200))}</p>` : ""}${why}
-    <div class="row grpacts" style="gap:8px;align-items:center;flex-wrap:wrap">${grpHandBtn(g)}<span class="sp"></span>${grpFollowBtn(g)}</div></article>`;
+    ${live ? `<div class="grpacts">${grpHandBtn(g)}</div>` : ""}</article>`;
 }
 function grpHandSheet(id, name) {
   sheet("grp-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">Raise your hand for ${esc(name)}?</h2>${closeX("grp-sheet")}</div>
@@ -15104,7 +15140,7 @@ viewGroup = function (id) {
   return `<div class="studyp fcol" style="gap:14px"><article class="card fcol" id="grp-head" style="gap:10px">${g.img ? `<div class="evhero">${pubImg(g.img, g.name)}</div>` : ""}<p class="kick">A group at ${cid ? `<a class="vref" href="#center-${esc(cid)}">${esc(g.center_name || "the center")}</a>` : esc(g.center_name || "the center")}</p><h2 style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(g.name)}</h2>
     <div class="chips">${(g.age || []).map(a => `<span class="chip">${esc(a)}</span>`).join("")}<span class="chip">${esc(EV_GENDER[g.gender] || "Everyone")}</span></div>${why}
     ${g.topics ? `<p><b style="color:var(--ink)">Topics.</b> ${esc(g.topics)}</p>` : ""}${g.when ? `<p><b style="color:var(--ink)">Meets.</b> ${esc(g.when)}</p>` : ""}${g.place ? `<p><b style="color:var(--ink)">Where.</b> ${esc(g.place)}</p>` : ""}
-    <div class="row" id="grp-acts" style="gap:8px;align-items:center;flex-wrap:wrap">${grpHandBtn({ ...g, id })}<span class="sp"></span>${grpFollowBtn({ ...g, id })}</div>
+    <div class="row grpbig" id="grp-acts" style="gap:8px;align-items:center;flex-wrap:wrap">${grpHandBtn({ ...g, id })}${grpFollowBtn({ ...g, id })}</div>
     <p class="muted small" id="grp-handnote" style="margin:0">${my.hand === "in" ? "You are part of this group." : my.hand === "asked" ? "You raised your hand. The admins of its center see your name and will answer you here." : "Raise your hand to ask to be part of this group, or to help with it. The admins of its center then see your name."}</p>
     ${g.chat ? `<a class="btn" id="grp-chat" href="${esc(g.chat)}" target="_blank" rel="noopener">${svg("chat", 16)} Join the group chat${/whatsapp/i.test(g.chat) ? " on WhatsApp" : /facebook|fb\./i.test(g.chat) ? " on Facebook" : ""} ↗</a>` : ""}${g.web ? `<a class="btn sec" href="${esc(g.web)}" target="_blank" rel="noopener">Open ${esc(cHost(g.web))} ↗</a>` : ""}
     ${st.can ? `<div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#group-edit-${esc(id)}">${svg("edit", 13)} Edit</a><button class="mini" data-act="grp-del" data-id="${esc(id)}">${svg("trash", 13)} Remove</button></div>` : ""}</article>
@@ -15313,6 +15349,496 @@ evCard = function (e, o) { const h = _evCardC(e, o); return e.program ? h.replac
 var _viewEventC = viewEvent;
 viewEvent = function (id) { const h = _viewEventC(id), e = evById(id); if (!e || !e.program) return h; let done = 0;
   return h.replace(/<\/h2>/, m => (done++ ? m : m + `<p class="small" id="ev-program" style="margin:0"><b style="color:var(--ink)">Program.</b> ${esc(e.program)}${e.group_id && e.group_name ? ` · <a class="vref" href="#group-${esc(e.group_id)}">${esc(e.group_name)}</a>` : ""}</p>`)); };
+
+/* ---- My Coach (Dec 30 2026, night) ----
+   His words: "On the Streak Module, let's Relabel that to 'My Coach'. On the streaks submodule, let's remove this 'Today's Insights and
+   Activities' subsection because it's repetitive with the coach. Add a way to pause streaks in the My Coach Module and Settings if you're
+   going out of town. I attached the Bible chat screenshots. Let's copy their streaks logic and put it into our system. Allow a user to
+   freeze their streaks easily. Or schedule a streak miss start and end date so they can keep them along."
+   The model he showed: a day you miss uses a freeze by itself, so the days in a row carry on (the frozen day is not added); up to five
+   freezes at a time and two new ones each month; with none left the streak breaks; up to seven missed days can still be repaired, once a month.
+   Here, added by his word: a pause, begun now or set for dates ahead. Days inside a pause are not counted and do not break anything.
+   Kept on the member's own profile (profile.stk); nothing here is sent to anyone, and nothing is scored: the frame of Dec 19 stands
+   ("information, not a verdict"; no warning about losing a streak; a break is met with "there is no arrival, only return").
+   Also here: the Me page's private details ("On the Me module, add the Gender, Phone number, Email. Move out of the My Skills module.
+   Pull the email from the account settings as a starting point."). */
+PROF_SEG = [["my-page", "My Page"], ["profile", "Me"], ["streaks", "My Coach"], ["settings", "Settings"]];
+if (typeof SEG_SUB !== "undefined") Object.assign(SEG_SUB, { streaks: "Coaching, days in a row, and how your streaks are kept", coach: "Coaching, days in a row, and how your streaks are kept" });
+
+var STK_MAX = 5, STK_MONTH = 2, STK_REPAIR = 7, STK_PAUSE = 120;
+var STKS = { form: null, memo: null };
+var stk = () => (S.profile && S.profile.stk) || {};
+var stkDay = d => stDate(d).toLocaleDateString(undefined, { month: "short", day: "numeric", ...(stDate(d).getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
+var stkPauses = () => (stk().pauses || []).filter(p => p && /^\d{4}-\d\d-\d\d$/.test(p.a || "") && (!p.b || /^\d{4}-\d\d-\d\d$/.test(p.b)));
+/* a pause that holds today (one with no end runs until it is ended) */
+var stkPausedNow = () => { const t = today(); return stkPauses().find(p => p.a <= t && (!p.b || p.b >= t)) || null; };
+/* the days that are held: inside a pause, frozen, or repaired. A held day is not counted and does not break a run. */
+function stkCover() {
+  const k = stk(), t = today(), key = t + "|" + JSON.stringify(k);
+  if (STKS.memo && STKS.memo.key === key) return STKS.memo.set;
+  const out = new Set(Object.keys(k.frz || {}).concat(Object.keys(k.rep || {})));
+  for (const p of stkPauses()) { const b = p.b || t; for (let d = p.a, i = 0; d <= b && i < STK_PAUSE; d = stShift(d, 1), i++) out.add(d); }
+  STKS.memo = { key, set: out }; return out;
+}
+var stkSave = patch => { STKS.memo = null; ST.memo = null; Store.saveProfile({ stk: { ...stk(), ...patch } }); };
+var stkPrune = o => { const lim = stShift(today(), -400), out = {}; for (const d in (o || {})) if (d >= lim) out[d] = 1; return out; };
+
+/* days in a row, with held days stepped over */
+stCalc = function (set) {
+  const cov = stkCover(), t = today(); let cur = 0, held = 0, d = t;
+  for (let i = 0; i < 1500; i++) { if (set.has(d)) cur++; else if (cov.has(d)) held++; else if (i > 0) break; d = stShift(d, -1); }
+  if (!cur) held = 0;
+  const all = [...set].sort(); let best = 0, run = 0, prev = null;
+  for (const x of all) { let joined = false; if (prev) { let y = stShift(prev, 1), n = 0; while (y < x && cov.has(y) && n < 400) { y = stShift(y, 1); n++; } joined = y === x; } run = joined ? run + 1 : 1; if (run > best) best = run; prev = x; }
+  return { cur, best, total: all.length, last: all[all.length - 1] || null, today: set.has(t), set, held };
+};
+/* the beads of the streak: the kept days of the run, stepping over the held ones */
+var _bdStatCo = bdStat;
+bdStat = function () { const r = _bdStatCo(); let run = 0, x = today(), n = 0; for (let i = 0; i < 1500 && n < r.cur; i++) { if (r.d[x] > 0) { run += r.d[x]; n++; } x = stShift(x, -1); } return { ...r, run }; };
+var stkBeadSet = () => { const b = (S.profile.beads || {}).d || {}; return new Set(Object.keys(b).filter(k => b[k] > 0)); };
+
+/* once a day: the month's two new freezes, and a freeze for each day since the last look on which the app was not opened at all */
+function stkTick() {
+  if (!S.loaded || typeof Store === "undefined") return; const k = stk(), t = today(), ym = t.slice(0, 7), y = stShift(t, -1);
+  let have = k.have == null ? STK_MONTH : Math.max(0, Math.min(STK_MAX, +k.have || 0)), month = k.month || "", upto = k.upto || "", ch = false; const frz = { ...(k.frz || {}) };
+  if (!month) { month = ym; ch = true; }
+  else if (month !== ym) { const [y1, m1] = month.split("-").map(Number), [y2, m2] = ym.split("-").map(Number), n = Math.max(0, (y2 - y1) * 12 + (m2 - m1)); have = Math.min(STK_MAX, have + STK_MONTH * n); month = ym; ch = true; }
+  if (!upto) { upto = y; ch = true; }
+  else if (upto < y) {
+    const app = stSet("app"), cov = stkCover(); let d = stShift(upto, 1); const lim = stShift(t, -45); if (d < lim) d = lim;
+    for (let i = 0; d <= y && i < 60; d = stShift(d, 1), i++) {
+      if (app.has(d) || cov.has(d) || frz[d]) continue;
+      const p = stShift(d, -1); if ((app.has(p) || cov.has(p) || frz[p]) && have > 0) { frz[d] = 1; have--; }
+    }
+    upto = y; ch = true;
+  }
+  if (ch) stkSave({ have, month, upto, frz: stkPrune(frz), rep: stkPrune(k.rep) });
+}
+var _stVisitCo = stVisit;
+stVisit = function () { try { stkTick(); } catch (e) {} return _stVisitCo.apply(this, arguments); };
+
+/* what a repair would bring back: for each streak, the missed days just before today (seven at most) and the run they ended */
+function stkGaps() {
+  const cov = stkCover(), t = today(), out = [];
+  const sets = ST_G.map(([g, name]) => [g, name, stSet(g)]).concat([["beads", "Counting beads", stkBeadSet()]]);
+  for (const [g, name, set] of sets) {
+    const days = []; let d = stShift(t, -1);
+    while (!set.has(d) && !cov.has(d) && days.length <= STK_REPAIR) { days.push(d); d = stShift(d, -1); }
+    if (!days.length || days.length > STK_REPAIR) continue;
+    let run = 0; for (let i = 0; i < 1500; i++) { if (set.has(d)) run++; else if (!cov.has(d)) break; d = stShift(d, -1); }
+    if (run >= 2) out.push({ g, name, days, run });
+  }
+  return out;
+}
+var stkRepairUsed = () => stk().repMonth === today().slice(0, 7);
+function stkRepair() {
+  const gaps = stkGaps(); if (!gaps.length || stkRepairUsed()) return false;
+  const rep = { ...(stk().rep || {}) }; for (const g of gaps) for (const d of g.days) rep[d] = 1;
+  stkSave({ rep: stkPrune(rep), repMonth: today().slice(0, 7) }); return true;
+}
+/* pauses */
+function stkPauseNow() { if (stkPausedNow()) return; stkSave({ pauses: stkPauses().concat([{ a: today(), b: "" }]).slice(-12) }); }
+function stkResume() {
+  const t = today(), y = stShift(t, -1);
+  stkSave({ pauses: stkPauses().map(p => (p.a <= t && (!p.b || p.b >= t) ? { a: p.a, b: y } : p)).filter(p => !p.b || p.b >= p.a) });
+}
+function stkPauseAdd(a, b) {
+  const t = today(), ok = v => /^\d{4}-\d\d-\d\d$/.test(v || "");
+  if (!ok(a) || !ok(b)) return "Choose the day it begins and the day it ends.";
+  if (a < t) return "A pause begins today or later. For days already missed, a freeze or a repair is what brings them back.";
+  if (b < a) return "The last day comes on or after the first.";
+  if (Math.round((stDate(b) - stDate(a)) / 864e5) + 1 > STK_PAUSE) return `A pause can run up to ${STK_PAUSE} days.`;
+  stkSave({ pauses: stkPauses().filter(p => !(p.a === a && p.b === b)).concat([{ a, b }]).sort((x, z) => (x.a < z.a ? -1 : 1)).slice(-12) }); return "";
+}
+var stkPauseDrop = i => stkSave({ pauses: stkPauses().filter((p, n) => n !== i) });
+
+/* the card: on My Coach in full, in Settings in short */
+var STK_HOW = () => `<div class="stkhow" id="stk-how">
+  <div class="stkrow"><span class="stkic">${svg("check", 18)}</span><div><b>Kept days</b><p>A day counts when you keep it: the Qur’an, reading and study, returning here, or counting beads, each as its own card below says. Days in a row make a streak.</p></div></div>
+  <div class="stkrow"><span class="stkic frz">${svg("snow", 18)}</span><div><b>Freezes</b><p>On a day you do not open the app, a freeze is used by itself, so your days in a row carry on. The frozen day is not added to them.</p><p class="stknote">Up to ${STK_MAX} at a time, and ${STK_MONTH} new ones every month.</p></div></div>
+  <div class="stkrow"><span class="stkic rep">${svg("refresh", 18)}</span><div><b>Repairs</b><p>With no freeze left, the days in a row begin again. Up to ${STK_REPAIR} missed days can still be repaired, and the streak comes back in full.</p><p class="stknote">One repair each month.</p></div></div>
+  <div class="stkrow"><span class="stkic pau">${svg("pause", 18)}</span><div><b>Pauses</b><p>Going away, unwell, or resting? Pause now, or set the first and last day ahead of time. Days inside a pause are not counted and break nothing. A day you do keep while paused still counts.</p></div></div>
+  <p class="muted small" style="margin:0">These are a kindness, not a score. If a streak ends, begin again: there is no arrival, only return.</p></div>`;
+function stkCard(o) {
+  o = o || {}; if (!S.loaded) return "";
+  const k = stk(), have = k.have == null ? STK_MONTH : k.have, t = today(), now = stkPausedNow(), ahead = stkPauses().map((p, i) => ({ ...p, i })).filter(p => p.a > t), gaps = stkGaps(), used = stkRepairUsed();
+  const recent = Object.keys(k.frz || {}).filter(d => d >= stShift(t, -30)).sort(), f = STKS.form;
+  const pause = now ? `<div class="soft fcol" id="stk-paused" style="gap:6px"><p style="margin:0;color:var(--ink);font-weight:600">${svg("pause", 14)} Your streaks are paused</p><p class="small" style="margin:0">Since ${esc(stkDay(now.a))}${now.b ? `, through ${esc(stkDay(now.b))}` : ", until you end it"}. Nothing counts against you while it holds.</p><button class="btn sec" id="stk-resume" data-act="stk-resume">End the pause${now.b ? " early" : ""}</button></div>`
+    : `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sec sp" id="stk-pause" data-act="stk-pause">${svg("pause", 16)} Pause now</button><button class="btn sec sp" id="stk-plan" data-act="stk-plan" aria-expanded="${!!f}">${svg("days", 16)} Set dates</button></div>`;
+  const form = f ? `<form class="soft fcol" id="stk-form" style="gap:8px"><div class="stkdates"><label class="fcol" style="gap:3px"><span class="fl">First day</span><input class="fi" type="date" id="stk-a" min="${t}" value="${esc(f.a || "")}"></label><label class="fcol" style="gap:3px"><span class="fl">Last day</span><input class="fi" type="date" id="stk-b" min="${t}" value="${esc(f.b || "")}"></label></div>
+      ${f.msg ? `<p class="small" id="stk-err" role="alert" style="color:#8a2b1f;margin:0">${esc(f.msg)}</p>` : ""}<div class="row" style="gap:8px"><button class="btn sec sp" type="button" data-act="stk-plan">Cancel</button><button class="btn sp" type="submit" id="stk-add">Save the pause</button></div></form>` : "";
+  const planned = ahead.length ? `<div class="fcol" id="stk-ahead" style="gap:4px">${ahead.map(p => `<div class="int"><span class="sp">${svg("days", 13)} Paused ${esc(stkDay(p.a))} to ${esc(stkDay(p.b || p.a))}</span><button class="mini" data-act="stk-drop" data-i="${p.i}" aria-label="Remove this pause">Remove</button></div>`).join("")}</div>` : "";
+  const repair = gaps.length ? (used ? `<p class="muted small" id="stk-repused" style="margin:0">This month’s repair has been used. A new one comes with the new month.</p>`
+    : `<div class="soft fcol" id="stk-repair" style="gap:6px"><p style="margin:0;color:var(--ink);font-weight:600">A repair can bring these back</p><p class="small" style="margin:0">${gaps.map(g => `${esc(g.name)}: ${stN(g.run)} in a row, ${g.days.length === 1 ? "missed " + esc(stkDay(g.days[0])) : `missed ${esc(stkDay(g.days[g.days.length - 1]))} to ${esc(stkDay(g.days[0]))}`}`).join(" · ")}.</p><button class="btn" id="stk-rep" data-act="stk-rep">${svg("refresh", 16)} Repair my streaks</button><p class="muted small" style="margin:0">One repair each month. Or simply begin again: there is no arrival, only return.</p></div>`) : "";
+  const tiles = `<div class="stktiles"><div id="stk-have"><b>${have}</b><span>of ${STK_MAX} freezes</span></div><div id="stk-rephave"><b>${used ? 0 : 1}</b><span>repair this month</span></div><div id="stk-state"><b>${now ? "Paused" : "On"}</b><span>${now ? "nothing is counted" : "days are counted"}</span></div></div>`;
+  if (o.short) return `<section class="card fcol" id="stk-set" style="gap:10px"><h2>Pause my streaks</h2><p class="muted" style="margin:0">Going out of town? Pause the days in a row, now or for dates ahead. Nothing is counted and nothing breaks while a pause holds.</p>${pause}${form}${planned}
+    <p class="muted small" style="margin:0">${have} of ${STK_MAX} freezes on hand. <a class="vref" href="#streaks">How streaks, freezes and repairs work</a></p></section>`;
+  return `<section class="card fcol" id="stk-card" style="gap:10px"><p class="kick">Pauses, freezes and repairs</p>${tiles}
+    ${recent.length ? `<p class="small" id="stk-recent" style="margin:0">A freeze kept your days in a row on ${recent.slice(-4).map(d => esc(stkDay(d))).join(", ")}.</p>` : ""}
+    ${pause}${form}${planned}${repair}
+    <details class="stkd" id="stk-details"${STKS.how ? " open" : ""}><summary>How streaks work</summary>${STK_HOW()}</details></section>`;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act^='stk-']"); if (!b) return; const a = b.dataset.act; ev.preventDefault();
+  if (a === "stk-pause") { stkPauseNow(); toast("Paused. End it whenever you are back."); }
+  else if (a === "stk-resume") { stkResume(); toast("The pause has ended."); }
+  else if (a === "stk-plan") STKS.form = STKS.form ? null : { a: "", b: "", msg: "" };
+  else if (a === "stk-drop") stkPauseDrop(+b.dataset.i);
+  else if (a === "stk-rep") { if (stkRepair()) toast("Repaired. Alhamdulillah."); }
+  else return;
+  render();
+});
+document.addEventListener("submit", ev => {
+  const f = ev.target; if (!f || f.id !== "stk-form") return; ev.preventDefault();
+  const a = (document.getElementById("stk-a") || {}).value || "", b = (document.getElementById("stk-b") || {}).value || "", msg = stkPauseAdd(a, b);
+  if (msg) STKS.form = { a, b, msg }; else { STKS.form = null; toast("The pause is set."); } render();
+});
+document.addEventListener("toggle", ev => { if (ev.target && ev.target.id === "stk-details") STKS.how = ev.target.open; }, true);
+if (typeof IC !== "undefined") {
+  if (!IC.snow) IC.snow = '<path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5l-15.6 11M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2"/>';
+  if (!IC.pause) IC.pause = '<rect x="6.5" y="5" width="3.6" height="14" rx="1"/><rect x="13.9" y="5" width="3.6" height="14" rx="1"/>';
+}
+
+/* My Coach: the coaching without "Today's Insights and Activities"; the card after the tiles; held days marked in the four weeks */
+coachBlocks = function () {
+  return `<section class="card fcol recs" id="rm-recs" style="gap:8px"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("heart", 14)} Entrusted Coaching</p>${pickUpBlock()}${recBlock(entrustedRecs(), 8)}
+    <p class="muted small">Drawn from your last entries and what you opened, on your device. A reflection for you to weigh, not a verdict on your heart.</p></section>`;
+};
+var _viewStreaksCo = viewStreaks;
+viewStreaks = function () {
+  let h = _viewStreaksCo(); const cov = stkCover(), t = today();
+  /* each block of twenty-eight squares runs from 27 days ago to today */
+  h = h.replace(/<div class="stdots"[^>]*>([\s\S]*?)<\/div>/g, (m, inner) => { let i = 0; return m.replace(inner, inner.replace(/<i class="([^"]*)"/g, (x, c) => { const d = stShift(t, -(27 - i)); i++; return !/\bon\b/.test(c) && cov.has(d) ? `<i class="${(c + " held").trim()}"` : x; })); });
+  if (cov.size) h = h.replace(/The last four weeks\. Today is outlined\./g, "The last four weeks. Today is outlined; a held day (paused, frozen or repaired) is ringed.");
+  const at = h.indexOf("</section>"); if (at < 0) return h + stkCard();
+  return h.slice(0, at + 10) + stkCard() + h.slice(at + 10);
+};
+/* Settings: the pause, in short, after the reminders */
+if (typeof viewSettings === "function") {
+  /* What the daily message would carry is no longer a block on My Coach (it repeated the coaching). So that a member can still see what
+   would be sent before turning the summary on, the reminders part of Settings keeps it folded under "What it carries": one line, opened by choice. */
+function rmPreviewIn(h) {
+  if (typeof RMD === "undefined" || typeof storyCard !== "function") return h; const open = !!RMD.prevOpen;
+  if (open && !RMD.building && Date.now() - (RMD.builtAt || 0) > 20000) { RMD.building = true; RMD.builtAt = Date.now(); dailyStory().then(x => { const was = JSON.stringify((RMD.story || {}).items || null); RMD.story = x; RMD.building = false; if (/^(settings|reminders)$/.test(route()) && JSON.stringify(x.items) !== was) render(); }).catch(() => { RMD.building = false; }); }
+  const box = `<details class="card" id="rm-preview"${open ? " open" : ""}><summary style="cursor:pointer;font-weight:600;color:var(--ink)">Preview today’s message</summary><p class="muted small" style="margin:8px 0 4px">What your daily message would carry right now, after the coaching. It is gathered on your device from what is already here.</p><div class="fcol" id="rm-story" style="gap:4px">${open ? storyCard(RMD.story) : ""}</div></details>`;
+  return h.replace(/(<a class="card pcard" id="rm-tocoach"[\s\S]*?<\/a>)/, "$1" + box.replace(/\$/g, "$$$$"));
+}
+document.addEventListener("toggle", ev => { const d = ev.target; if (!d || d.id !== "rm-preview" || typeof RMD === "undefined") return; if (d.open !== !!RMD.prevOpen) { RMD.prevOpen = d.open; if (d.open) render(); } }, true);
+var _viewSettingsCo = viewSettings;
+  viewSettings = function () {
+    const h = rmPreviewIn(_viewSettingsCo()), box = `${typeof setHead === "function" ? setHead("set-h-streaks", "Streaks") : ""}${stkCard({ short: 1 })}`;
+    const at = h.search(/<p class="sethead" id="set-h-(quran|view|comp)"/); return at < 0 ? h + box : h.slice(0, at) + box + h.slice(at);
+  };
+}
+
+/* ---- Me: gender, phone number, email (private) ---- */
+var MEC = { ed: null };
+function meContactCard() {
+  if (typeof socApi !== "function" || !socApi()) return `<section class="card fcol" id="me-contact" style="gap:8px"><p class="kick">About me · for me alone</p><p class="muted small" style="margin:0">Your gender, phone number and email are kept in the published app, not in this preview.</p></section>`;
+  if (SCL.me === undefined) { socLoad(); return `<section class="card" id="me-contact"><p class="muted dots">Opening</p></section>`; }
+  const v = (typeof volMine === "function" && volMine()) || {}, e = MEC.ed, email = v.email || SCL.email || "";
+  const g = v.gender === "female" ? "Female" : v.gender === "male" ? "Male" : "";
+  if (!e) return `<section class="card fcol" id="me-contact" style="gap:8px"><div class="row" style="align-items:center;gap:8px"><p class="kick sp">About me · for me alone</p><button class="ib sm" id="me-contact-pen" data-act="mec-edit" aria-label="Edit my gender, phone number and email">${svg("edit", 16)}</button></div>
+    <div class="mecrows"><div><span>Gender</span><b id="mec-v-gender">${g || `<i class="muted">Not said</i>`}</b></div><div><span>Phone number</span><b id="mec-v-phone">${v.phone ? esc(v.phone) : `<i class="muted">Not added</i>`}</b></div><div><span>Email</span><b id="mec-v-email">${email ? esc(email) : `<i class="muted">Not added</i>`}</b></div></div>
+    <p class="muted small" style="margin:0">Kept for you. None of it is on your page or sent to anyone${!v.email && SCL.email ? "; the email is the one you sign in with" : ""}. What your page shows is under <a class="vref" href="#my-page-edit">Privacy and page settings</a>.</p></section>`;
+  const ch = (k, l, on) => `<button type="button" class="chip${on ? " gold" : ""}" data-act="mec-gender" data-k="${k}" role="radio" aria-checked="${on}">${l}</button>`;
+  return `<form class="card fcol" id="me-contact" novalidate style="gap:10px"><p class="kick">About me · for me alone</p>
+    <div class="fcol" style="gap:6px"><span class="fl">Gender <span class="fopt">optional · some groups are for sisters or for brothers</span></span><div class="chips" id="mec-gender" role="radiogroup">${ch("female", "Female", e.gender === "female")}${ch("male", "Male", e.gender === "male")}${ch("", "Rather not say", !e.gender)}</div></div>
+    <div class="fcol" style="gap:4px"><label class="fl" for="mec-phone">Phone number <span class="fopt">optional</span></label><input id="mec-phone" class="fi" type="tel" inputmode="tel" maxlength="30" value="${esc(e.phone)}" autocomplete="tel"></div>
+    <div class="fcol" style="gap:4px"><label class="fl" for="mec-email">Email <span class="fopt">optional</span></label><input id="mec-email" class="fi" type="email" inputmode="email" maxlength="160" value="${esc(e.email)}" autocomplete="email"></div>
+    ${e.msg ? `<p class="small" id="mec-err" role="alert" style="color:#8a2b1f;margin:0">${esc(e.msg)}</p>` : ""}
+    <div class="row" style="gap:8px"><button class="btn sec sp" type="button" data-act="mec-cancel">Cancel</button><button class="btn sp" type="submit" id="mec-save"${e.busy ? " disabled" : ""}>Save</button></div>
+    <p class="muted small" style="margin:0">None of it is shown on your page or sent to anyone.</p></form>`;
+}
+var mecKeep = () => { const e = MEC.ed; if (!e) return; for (const [k, id] of [["phone", "mec-phone"], ["email", "mec-email"]]) { const x = document.getElementById(id); if (x) e[k] = x.value; } };
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act^='mec-']"); if (!b) return; const a = b.dataset.act; ev.preventDefault(); mecKeep();
+  if (a === "mec-edit") { const v = (typeof volMine === "function" && volMine()) || {}; MEC.ed = { gender: v.gender || "", phone: v.phone || "", email: v.email || SCL.email || "", msg: "" }; }
+  else if (a === "mec-cancel") MEC.ed = null;
+  else if (a === "mec-gender" && MEC.ed) MEC.ed.gender = b.dataset.k || "";
+  render();
+});
+document.addEventListener("submit", async ev => {
+  const f = ev.target; if (!f || f.id !== "me-contact") return; ev.preventDefault(); mecKeep(); const e = MEC.ed, P = typeof socApi === "function" ? socApi() : null; if (!e || !P || e.busy) return;
+  const em = (e.email || "").trim(); if (em && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) { e.msg = "That email does not look complete."; render(); return; }
+  e.busy = 1; e.msg = ""; render();
+  try { const d = await P.api("PUT", "/api/social/vol", { vol: { ...((typeof volMine === "function" && volMine()) || {}), gender: e.gender, phone: e.phone, email: em } }); if (SCL.me) SCL.me.vol = d.vol; MEC.ed = null; toast("Saved."); }
+  catch (x) { e.busy = 0; e.msg = (x && x.message) || "That didn’t save. Try again."; }
+  render();
+});
+var _viewProfileCo = viewProfile;
+viewProfile = function () {
+  const h = _viewProfileCo(), at = h.indexOf('<section class="card fcol" id="who-card"');
+  return at < 0 ? h.replace('<section class="soft" id="me-care"', meContactCard() + '<section class="soft" id="me-care"') : h.slice(0, at) + meContactCard() + h.slice(at);
+};
+window.addEventListener("hashchange", () => { MEC.ed = null; STKS.form = null; });
+
+/* ---- Clearing a search, everywhere (Dec 30 2026, night) ----
+   "The searches through the app don't allow you to clear the search. Once you search and navigate the subtabs or whatever, it sticks.
+   There needs to be a clear search link that comes up. It's not intuitive that you have to clear the box, and then click search button
+   again… Check them all and include a slick way to clear the search results."
+   Every search box gets a small X inside it while it holds anything, and, while a search is in force, one line under its bar that names
+   the search and clears it. Both empty the box and run the box's own search again, so each page clears the way it always could. */
+function sclrPaint() {
+  document.querySelectorAll("#view form input[type=search]").forEach(i => {
+    const f = i.form; if (!f) return;
+    let b = f.querySelector(":scope > .sclr");
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "sclr"; b.dataset.act = "sclear"; b.setAttribute("aria-label", "Clear the search"); b.innerHTML = svg("x", 15, 2.2); f.appendChild(b); f.classList.add("hasclr"); }
+    b.hidden = !i.value;
+    b.style.right = Math.max(6, f.clientWidth - (i.offsetLeft + i.offsetWidth) + 6) + "px"; b.style.top = (i.offsetTop + i.offsetHeight / 2) + "px";
+    /* the line: only for a search that is in force (the value the page drew the box with) */
+    const q = (i.getAttribute("value") || "").trim(), host = f.closest(".ubar") || f, nx = host.nextElementSibling;
+    if (nx && nx.classList && nx.classList.contains("sclrline")) nx.remove();
+    if (q && f.id !== "cfind-form") host.insertAdjacentHTML("afterend", `<p class="sclrline" data-for="${esc(i.id || "")}"><span class="sp">Showing what matches “${esc(q.length > 40 ? q.slice(0, 40) + "…" : q)}”</span><button type="button" class="mini" data-act="sclear-line">${svg("x", 12, 2.2)} Clear search</button></p>`);
+  });
+}
+function sclrRun(f) {
+  const i = f && f.querySelector("input[type=search]"); if (!i) return;
+  const act = document.activeElement; if (act && act !== i && act.type === "search") act.blur(); /* another box holding the same search must not be put back as it was */
+  i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true }));
+  /* a few older boxes search from their button or the Enter key, not from a submit */
+  if (f.id === "cfind-form") { CF.q = ""; CF.n = 20; render(); return; }
+  if (f.getAttribute("onsubmit")) { const go = f.querySelector("button[data-act]:not(.sclr)"); if (go) { go.click(); return; } }
+  if (typeof f.requestSubmit === "function") f.requestSubmit(); else f.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act=sclear],[data-act=sclear-line]"); if (!b) return; ev.preventDefault(); ev.stopPropagation();
+  if (b.dataset.act === "sclear") return sclrRun(b.closest("form"));
+  const line = b.closest(".sclrline"), host = line && line.previousElementSibling; sclrRun(host && (host.matches("form") ? host : host.querySelector("form")));
+});
+document.addEventListener("input", ev => { const i = ev.target; if (!i || i.type !== "search" || !i.form) return; const b = i.form.querySelector(":scope > .sclr"); if (b) b.hidden = !i.value; });
+if (typeof wire === "function") { var _wireClr = wire; wire = function (r) { const out = _wireClr.apply(this, arguments); try { sclrPaint(); } catch (e) {} return out; }; }
+window.addEventListener("resize", () => { try { sclrPaint(); } catch (e) {} });
+
+/* ================= Home, with sub-tabs (Dec 30 2026, night) =================
+   Ramsey: "Let's update the home page so that it [has] the sub-tabs just like the rest of the pages. This will not have the sub-modules
+   on the top. It will look exactly as it is on the top… I like the AI Logo star in the chat box entry… Let's make this area tighter too…
+   Remove the chips now under the 'What's on your mind and heart today?', Expand the text inside the box… Highlight one thing from the
+   Entrusted Coach as a listing entry as a recommendation > Add a Pick up where you left off small thumbnail listing entry > Highlight
+   one Special Occasion active or upcoming. Drill into > Then add the search box with the plus +, text box search, and search button.
+   Then the sub-tabs… 1. Today - Plan your day… 2. Chats… 3. Intended - Practices, Prayers, Activities… Continue - Continue Learning…
+   Directly under the search box, the subtab divider line, the subtitle of the subtab, filter chips/sorts, and then listing. Make sure
+   the listing are in their own white rounded boxes with all the actions related."
+   The order on the page is his: the greeting and the days in a row, the entry box, three highlights (the coach, pick up, an occasion),
+   the bar, the sub-tabs, the sub-tab's line, chips, the listings. Nothing here counts or scores: Intended lists what a hand was raised
+   for, never what was kept, and Continue is a way back in, never a list of what is unfinished. */
+var HOME_SUB = [["chat", "Today"], ["home-chats", "Chats"], ["home-intended", "Intended"], ["home-continue", "Continue"]];
+var HOME_SUBT = {
+  today: ["Today · plan your day", "Your coach, the practices you planned for today, your tasks and your faithful actions."],
+  chats: ["Chats · your reflections and chats", "Everything you wrote, asked and reflected on with your Companion."],
+  intended: ["Intended · practices, prayers, activities", "What you raised your hand for. An intention is yours to hold and to let go: nothing counts what was kept."],
+  cont: ["Continue · continue learning", "The last ten things you opened to learn, chat or reflect. A way back in, never a list of what is unfinished."]
+};
+var HOME_PH = { today: "Search today’s page", chats: "Search my reflections and chats", intended: "Search what I intend", cont: "Search what I opened" };
+var HM = { qs: {}, f: {}, n: 30, polls: 0, sig: "" };
+var isHomeRoute = r => /^(chat|home-(chats|intended|continue))$/.test(r || "");
+var hmTab = r => (r === "home-chats" ? "chats" : r === "home-intended" ? "intended" : r === "home-continue" ? "cont" : "today");
+var hmQ = t => (t === "chats" ? HL.q : HM.qs[t]) || "";
+var hmHas = (q, t) => { const ws = fold(q || "").split(/\s+/).filter(Boolean), h = fold(t || ""); return ws.every(w => h.includes(w)); };
+var hmAgo = t => { const d = Math.floor((stDate(today()) - stDate(stYmd(t))) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"; };
+/* what the lists rest on comes from several files: draw again when one of them has arrived */
+function hmSig() { return [typeof CAL !== "undefined" && !!CAL, typeof LEC !== "undefined" && !!LEC, typeof EVS !== "undefined" && !!EVS.list, typeof PRX !== "undefined" && !!PRX.pub, typeof SV !== "undefined" && !!SV.d, typeof SVM !== "undefined" && !!SVM.list, typeof GRP !== "undefined" && !!GRP.list, typeof DIS !== "undefined" && !!DIS].map(x => (x ? 1 : 0)).join(""); }
+function hmWatch() {
+  HM.sig = hmSig(); if (HM.timer || HM.polls > 14) return;
+  HM.timer = setTimeout(() => { HM.timer = 0; HM.polls++; if (!isHomeRoute(route())) return; if (hmSig() !== HM.sig) render(); else hmWatch(); }, 500);
+}
+window.addEventListener("hashchange", () => { HM.polls = 0; });
+
+/* ---------- the three highlights, above the bar ---------- */
+function hmRow(id, href, attrs, tile, kick, title, sub) {
+  return `<a class="hmrow" id="${id}" href="${esc(href)}"${attrs || ""}><span class="hmtile" aria-hidden="true">${tile}</span><span class="sp" style="min-width:0"><span class="hmk">${kick}</span><span class="hmt">${esc(title)}</span>${sub ? `<span class="hmsub">${esc(sub)}</span>` : ""}</span>${svg("chev", 18)}</a>`;
+}
+function hmOccRow() {
+  if (typeof CAL === "undefined" || typeof calLoad !== "function" || typeof occList !== "function") return ""; if (!CAL) { calLoad(); return ""; }
+  const t = isoDay(); if (!calCovered(t)) return "";
+  /* the member's own sources decide what is listed. Home is a front screen and leads with neither school: an occasion kept by Sunni or by Shia sources alone is put forward here only for a member who narrowed their sources to that school, or when an Entrusted admin put it in the spotlight */
+  const mine = typeof dvSrc === "function" ? dvSrc() : "", f = { src: mine }, ok = e => { const c = typeof srcCode === "function" ? srcCode(typeof srcOf === "function" ? srcOf(e) : e.tr) : "g"; return (c !== "s" && c !== "h") || (typeof srcNarrow === "function" && srcNarrow(c, mine)); };
+  const dated = occList(f).filter(o => o.x && !occRecurs(o.e) && o.x[3] >= t), spot = typeof EVS !== "undefined" && EVS && EVS.spot ? occGet(EVS.spot) : null;
+  const so = spot && occShown(spot, f) ? dated.find(o => o.e.id === spot.id) : null, now = dated.find(o => o.x[2] <= t && ok(o.e)), up = dated.find(o => o.x[2] > t && ok(o.e)), o = so || now || up; if (!o) return "";
+  const on = o.x[2] <= t, days = Math.round((Date.parse(o.x[2]) - Date.parse(t)) / 864e5);
+  const when = on ? (o.x[2] === o.x[3] ? "today" : "now") : days === 1 ? "tomorrow" : "in " + days + " days";
+  const d = isoDate(o.x[2]);
+  return hmRow("hm-occ", "#occasion-" + o.e.id, ` data-occ="${esc(o.e.id)}"`, `<span class="hmdate"><b>${d.getDate()}</b><span>${d.toLocaleDateString(undefined, { month: "short" })}</span></span>`, "Special occasion · " + esc(when), o.e.t, [on && o.x[2] !== o.x[3] ? "Through " + calFmt(o.x[3], { weekday: "short", month: "short", day: "numeric" }) : calFmt(o.x[2], { weekday: "short", month: "short", day: "numeric" }), o.x[5]].filter(Boolean).join(" · "));
+}
+function hmHighlights() {
+  if (!S.loaded || (typeof welcomeNeeded === "function" && welcomeNeeded())) return "";
+  if (typeof DIS !== "undefined" && !DIS && typeof disLoad === "function") disLoad();
+  if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad();
+  const r = entrustedRecs(), rows = [];
+  rows.push(hmRow("hm-coach", r.care ? "#terms" : "#coach", "", svg("heart", 20), "Entrusted Coach · for today", r.idea, ""));
+  const p = r.care ? null : pickUp()[0];
+  if (p) { const m = /^lecture-(.+)$/.exec(p.r || ""), l = m && typeof lecById === "function" ? lecById(m[1]) : null, pic = l && typeof tfPic === "function" ? tfPic(l) : "";
+    rows.push(hmRow("hm-pickup", p.href, p.attrs || "", pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : svg(p.icon, 20), "Pick up where you left off", p.title, p.kind + " · you were last here " + hmAgo(p.at))); }
+  const o = hmOccRow(); if (o) rows.push(o);
+  return `<div class="fcol" id="home-high" style="gap:8px">${rows.join("")}</div>`;
+}
+
+/* ---------- the plus: everything a member can add ---------- */
+function hmPlusSheet() {
+  const row = (attrs, ic, l, sub, tag) => `<${tag || "a"} class="chrow hmadd" ${attrs} style="text-decoration:none;text-align:left;background:none;border:0;width:100%;cursor:pointer;font:inherit;color:inherit"><span class="ldi" style="flex:none">${svg(ic, 18)}</span><span class="sp"><span class="cht" style="white-space:normal">${l}</span><span class="chm" style="white-space:normal">${sub}</span></span>${svg("chev", 18)}</${tag || "a"}>`;
+  sheet("home-plus", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">Add</h2>${closeX("home-plus")}</div>
+    ${row('href="#write" id="hp-chat"', "chat", "Add a chat, journal, question about anything", "A reflection, question, thought, or life situation you need help with")}
+    ${row('data-act="tasks-new" id="hp-task"', "check", "Add new task or to do", "Plan your to-do list", "button")}
+    ${row('data-act="f-step" data-k="gratitude" id="hp-grat"', "heart", "Add a gratitude reflection", "Write about the things you’re grateful for", "button")}
+    ${row('data-act="f-step" data-k="aware" id="hp-aware"', "leaf", "Add a self-awareness reflection", "Notice what is true in you right now, without judging it", "button")}
+    ${row('href="#lecture-add" id="hp-talk"', "lecture", "Add a talk", "A video, a podcast, a Substack post, a link or a file")}
+    ${row('href="#prayer-add" id="hp-prayer"', "bulb", "Add a prayer", "A recitation, a supplication, a remembrance")}
+    ${row('href="#practice-add" id="hp-practice"', "leaf", "Add a practice", "Something you keep, with your center or alone")}
+    ${row('href="#event-add" id="hp-event"', "days", "Add an event", "A class, a gathering, a program")}
+    ${row('href="#serve-add" id="hp-serve"', "hand", "Add a way to serve", "A standing way to give time or skill, a program or a campaign")}`);
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest && ev.target.closest("[data-act=home-add],#home-plus .hmadd,[data-act=hm-f],[data-act=hm-more]"); if (!t) return;
+  if (t.dataset.act === "home-add") { ev.preventDefault(); hmPlusSheet(); return; }
+  if (t.dataset.act === "hm-f") { ev.preventDefault(); HM.f[t.dataset.t] = t.dataset.k || ""; HM.n = 30; render(); return; }
+  if (t.dataset.act === "hm-more") { ev.preventDefault(); HM.n += 30; render(); return; }
+  setTimeout(() => { const s = document.getElementById("home-plus"); if (s) s.remove(); }, 0); /* a row of the sheet: its own action runs, and the sheet goes */
+}, true);
+document.addEventListener("submit", ev => {
+  const f = ev.target; if (!f || f.id !== "home-search") return; ev.preventDefault();
+  const t = hmTab(route()), v = ((document.getElementById("home-q") || {}).value || "").trim(); if (t === "chats") HL.q = v; else HM.qs[t] = v; HM.n = 30; HL.n = 30; render();
+});
+
+/* ---------- pieces of the tabs ---------- */
+var hmSec = (id, title, n, body, key) => `<section class="fbsec hmsec" id="${id}"${key ? ` data-hs="${key}"` : ""}><p class="kick">${title}${n ? " · " + n : ""}</p>${body}</section>`;
+var hmHint = t => `<p class="muted small" style="margin:0 2px">${t}</p>`;
+function hmChips(tab, list) {
+  const cur = HM.f[tab] || "";
+  return `<div class="chips" id="home-f" role="radiogroup" aria-label="What to show">${list.map(([k, l, n]) => `<button class="chip${cur === k ? " gold" : " out"}" role="radio" aria-checked="${cur === k}" data-act="hm-f" data-t="${tab}" data-k="${k}">${esc(l)}${n ? ` <span style="opacity:.7">${n}</span>` : ""}</button>`).join("")}</div>`;
+}
+/* the coaching card, with a practice beside its talk ("Recommend Talks, practices, etc") and its way on to My Coach */
+var _homeRecsHm = homeRecs;
+homeRecs = function () {
+  let h = _homeRecsHm(); if (!h) return h;
+  /* on Home the way back in is one of the three highlights above the bar: the card does not say it twice (My Coach keeps it) */
+  if (isHomeRoute(route())) h = h.replace(/<div class="fcol" id="rec-pickup"[\s\S]*?<\/div>\s*(?=<p class="rk2")/, "");
+  h = h.replace(/<a class="vref small sp" href="#coach">[^<]*<\/a>/, `<a class="vref small sp" id="home-recs-more" href="#coach">Open My Coach</a>`);
+  const p = hmPracticePick();
+  if (p && !/data-folded/.test(h.slice(0, 200))) h = h.replace(/<div class="row" style="align-items:center;margin-top:2px"><a class="vref small sp" id="home-recs-more"/, recRow({ k: "practice", icon: "leaf", title: "A practice to keep: " + p.name, sub: clip(p.aim || p.desc || p.what || "", 110) || "Practices", href: "#practice-" + p.id }) + `<div class="row" style="align-items:center;margin-top:2px"><a class="vref small sp" id="home-recs-more"`);
+  return h;
+};
+/* one practice to put forward: what is due today under the calendar and not yet intended, otherwise the first everyday one not yet intended */
+function hmPracticePick() {
+  if (typeof prxAll !== "function") return null; const it = prxIntent(), hid = (S.profile && S.profile.prxhide) || {};
+  let all; try { all = prxAll().filter(p => !it[p.id] && !hid[p.id] && !p.mine && !p.fast && (typeof prxShown !== "function" || prxShown(p, { src: typeof PRX !== "undefined" ? PRX.src : "" }))); } catch (e) { return null; }
+  /* Home is a front screen: it leads with neither school. A Sunni-sourced or Shia-sourced practice is offered here only to a member who narrowed their own sources to that school */
+  const mine = typeof dvSrc === "function" ? dvSrc() : "", ok = p => { const c = typeof srcCode === "function" ? srcCode(typeof srcOf === "function" ? srcOf(p) : p.tr) : "g"; return (c !== "s" && c !== "h") || (typeof srcNarrow === "function" && srcNarrow(c, mine)); };
+  return all.find(p => p.rule && ok(p) && prxDue(p)) || all.find(p => p.std) || null;
+}
+function hmPrxToday() {
+  if (typeof prxAll !== "function") return []; if (typeof PRX !== "undefined" && !PRX.pub && typeof prxLoad === "function" && window.APP_PLATFORM) prxLoad();
+  const it = prxIntent(); let out = []; try { out = prxAll().filter(p => it[p.id] && prxDue(p)); } catch (e) {} return out;
+}
+function hmToday(q) {
+  const f = HM.f.today || "", ints = due(), prx = hmPrxToday(), coach = homeRecs(), tasks = homeTasks(), acts = homeActions(ints);
+  const show = k => !f || f === k;
+  return `${hmChips("today", [["", "All"], ["coach", "Coach"], ["prx", "Practices", prx.length], ["tasks", "Tasks"], ["acts", "Actions", ints.length]])}
+  ${show("coach") && coach ? `<div class="hmsec" data-hs="coach">${coach}</div>` : ""}
+  ${show("prx") ? hmSec("home-prx", "Practices planned for today", prx.length, prx.length ? `<div class="dvfeed list" id="home-prxlist">${prx.map(p => prxRow(p)).join("")}</div>` : hmHint(`A practice you raised your hand for shows here on the days it is kept. <a class="vref" href="#practices">Look through the practices</a>.`), "prx") : ""}
+  ${show("tasks") ? `<div class="hmsec" id="home-tasks" data-hs="tasks">${tasks || `<section class="card fcol" id="home-notasks" style="gap:6px"><div class="row" style="align-items:center"><p class="kick sp">My tasks</p><button class="mini" data-act="tasks-new">${svg("plus", 13)} New task</button></div><p class="muted small">Nothing to do is written down yet. Add a task with the plus above.</p></section>`}</div>` : ""}
+  ${show("acts") ? `<div class="hmsec" data-hs="acts">${acts || `<section class="card fcol" id="home-noacts" style="gap:6px"><div class="row" style="align-items:center"><p class="kick sp">Today’s faithful actions</p><a class="ladd" href="#practices-actions">All my actions</a></div><p class="muted small">A faithful action is what you choose at the end of a reflection. None is waiting today.</p></section>`}</div>` : ""}
+  <p class="empty" id="home-none" hidden>Nothing on today’s page matches that.</p>`;
+}
+/* Today's search looks through the page as it is drawn */
+function hmFilterDom() {
+  if (hmTab(route()) !== "today" || !isHomeRoute(route())) return; const q = hmQ("today"); if (!q) return; let any = 0;
+  document.querySelectorAll("#view .hmsec[data-hs]").forEach(sec => {
+    const k = sec.dataset.hs, rows = k === "coach" ? [sec] : k === "prx" ? [...sec.querySelectorAll("[data-prxw]")] : [...sec.querySelectorAll(".swp")]; let n = 0;
+    rows.forEach(el => { const ok = hmHas(q, el.textContent); if (el !== sec) el.hidden = !ok; if (ok) n++; });
+    sec.hidden = !n; any += n;
+  });
+  const none = document.getElementById("home-none"); if (none) none.hidden = !!any;
+}
+var _wireHm = wire; wire = function (r) { const out = _wireHm.apply(this, arguments); try { hmFilterDom(); } catch (e) {} return out; };
+
+function hmChats(q) {
+  const all = S.entries.filter(e => !e.archived && !e.hidden), h = fold(HL.q || "").trim(), f = HL.f;
+  const is = (e, k) => (k === "reflected" ? !!e.reflected : k === "saved" ? !!e.saved : hlKind(e) === k), keep = e => (!f || is(e, f)) && (!h || fold(hlText(e)).includes(h));
+  const pool = all.filter(keep).sort((a, b) => (h || f || HL.old ? 0 : (!!b.pinned - !!a.pinned)) || (HL.old ? a.created - b.created : b.created - a.created)), shown = pool.slice(0, HL.n);
+  return `<div class="row" id="hl-tools" style="gap:8px;align-items:center"><div class="chips sp" id="hl-f" role="radiogroup" aria-label="Kind of entry" style="min-width:0">${HL_F.filter(([k]) => !k || all.some(e => is(e, k))).map(([k, l]) => `<button class="chip${f === k ? " gold" : " out"}" role="radio" aria-checked="${f === k}" data-act="hl-f" data-k="${k}">${l}</button>`).join("")}</div><button class="chip out" id="hl-sort" data-act="hl-sort" aria-label="Order: ${HL.old ? "oldest first" : "newest first"}. Tap to change" style="flex:none">${svg(HL.old ? "up" : "down", 13, 2.2)} ${HL.old ? "Oldest" : "Newest"}</button></div>
+  ${h || f ? `<p class="muted small" id="hl-found" style="margin:0">${pool.length} ${pool.length === 1 ? "entry" : "entries"}${f ? " · " + esc((HL_F.find(x => x[0] === f) || [])[1] || "") : ""}${f ? ` <button class="mini" data-act="hl-clear">Show all</button>` : ""}</p>` : ""}
+  ${shown.length ? `<div class="fdfeed list hmlist" id="home-list">${shown.map(e => flEntryCard(e, "home")).join("")}</div>` : h || f ? `<p class="empty" id="hl-none">Nothing matches that.</p>` : `<p class="empty" id="hl-empty">Your journal is empty. Write about today: what happened, what you’re grateful for, or what’s weighing on you. When you save, your Companion will read it and ask whether you’d like to reflect together.</p>`}
+  ${pool.length > shown.length ? `<button class="btn sec" id="hl-more" data-act="hl-more">Show more</button>` : ""}`;
+}
+
+function hmIntended(q) {
+  const P = window.APP_PLATFORM;
+  if (typeof PRX !== "undefined" && !PRX.pub && typeof prxLoad === "function" && P) prxLoad();
+  if (typeof EVS !== "undefined" && !EVS.list && typeof evLoad === "function") evLoad();
+  if (typeof SV !== "undefined" && !SV.d && typeof svcLoad === "function") svcLoad(); if (typeof SVM !== "undefined" && !SVM.list && typeof svmLoad === "function") svmLoad();
+  const f = HM.f.intended || "", has = t => !q || hmHas(q, t), safe = fn => { try { return fn(); } catch (e) { return []; } };
+  const pit = prxIntent(), prx = safe(() => prxAll().filter(p => pit[p.id] && has([p.name, p.desc, p.aim, p.what, prxCat(p.cat)].join(" "))));
+  const items = safe(() => prayItems()), byKey = k => items.find(y => y.key === k || prRefOf(y) === k), pry = Object.keys(prIntent()).map(byKey).filter(Boolean).filter(it => has(it.text || it.title));
+  const tks = safe(() => Object.entries(tfIntents()).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).map(([id]) => lecById(id)).filter(l => l && has(lecText(l))));
+  const evs = safe(() => (EVS.list || []).filter(e => (e.my === "going" || e.my === "maybe") && evUpcoming(e) && has([e.name, e.desc, e.cname, e.where].join(" "))).sort((a, b) => +new Date(a.at) - +new Date(b.at)));
+  const svs = safe(() => Object.entries((S.profile && S.profile.serving) || {}).filter(([, v]) => v && v.s === "yes").sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).map(([id]) => svcGet(id)).filter(s => s && has([s.name, s.first, s.center, s.cause].join(" "))));
+  const grs = safe(() => (P ? grpAll() : []).filter(g => grpMy(g.id).hand && has([g.name, g.program, g.desc, g.center_name].join(" "))));
+  const show = k => !f || f === k, total = prx.length + pry.length + tks.length + evs.length + svs.length + grs.length;
+  return `${hmChips("intended", [["", "All", total], ["prx", "Practices", prx.length], ["pry", "Prayers", pry.length], ["tks", "Talks", tks.length], ["evs", "Events", evs.length], ["svs", "Ways to serve", svs.length + grs.length]])}
+  ${show("prx") ? hmSec("hi-practices", "Practices I intend", prx.length, prx.length ? `<div class="dvfeed list" id="hi-prxlist">${prx.map(p => prxRow(p)).join("")}</div>` : hmHint(q ? "No practice I intend matches that." : `Raise your hand on a practice and it is kept here. <a class="vref" href="#practices">Look through the practices</a>.`)) : ""}
+  ${show("pry") ? hmSec("hi-prayers", "Prayers I intend", pry.length, pry.length ? `<div class="dvfeed list" id="hi-prylist">${pry.map(it => dvPrayCard(it, { list: 1 })).join("")}</div>` : hmHint(q ? "No prayer I intend matches that." : `Raise your hand on a prayer, a surah or a word of remembrance. <a class="vref" href="#remember">Look through the prayers</a>.`)) : ""}
+  ${show("tks") && (tks.length || f === "tks") ? hmSec("hi-talks", "Talks I raised my hand for", tks.length, tks.length ? `<div class="fcol" id="hi-tklist" style="gap:8px">${tks.slice(0, 40).map(l => lecRow(l)).join("")}</div>` : hmHint(`Raise your hand on a talk you mean to hear. <a class="vref" href="#lectures">Look through the talks</a>.`)) : ""}
+  ${show("evs") ? hmSec("hi-events", "Events I am going to, or maybe", evs.length, evs.length ? evListHtml(evs, "hi-evlist") : hmHint(q ? "No event of mine matches that." : `Tap Going or Maybe on an event and it is kept here. <a class="vref" href="#events">Look through the events</a>.`)) : ""}
+  ${show("svs") ? hmSec("hi-serving", "Ways to serve I raised my hand for", svs.length + grs.length, svs.length + grs.length ? `<div class="fcol svfeed" id="hi-svlist" style="gap:10px">${svs.map(svcCard).join("")}${grs.map(g => grpCard(g)).join("")}</div>` : hmHint(q ? "No way to serve of mine matches that." : `Raise your hand on a way to serve or a group. <a class="vref" href="#serve">Look through the ways to serve</a>.`)) : ""}`;
+}
+
+/* the last things opened to learn, chat or reflect: talks, prayers, practices, pages, the book, the Qur'an, conversations */
+var HM_GROUPS = [["", "All"], ["talk", "Talks"], ["worship", "Prayers and practices"], ["quran", "Qur’an"], ["book", "Entrusted"], ["chat", "Chats"]];
+function hmGroupOf(r) { return /^lecture-/.test(r) ? "talk" : /^(pl-|pg-|word-|practice-|tasbih|learn-|pray-)/.test(r) ? "worship" : /^(surah-|study-)/.test(r) ? "quran" : /^entry-/.test(r) ? "chat" : "book"; }
+function hmRecent() {
+  const p = S.profile || {}, by = {}, put = (r, at, x) => { if (!r || !at) return; if (!by[r] || by[r].at < at) by[r] = { r, at, ...(x || {}) }; };
+  Object.entries(p.seen || {}).forEach(([r, at]) => put(r, +at));
+  (p.lasts || []).forEach(x => put(x.r, +x.at));
+  if (p.lplace && p.lplace.id) put("lecture-" + p.lplace.id, +p.lplace.at || 0);
+  if (p.bplace && p.bplace.day != null) put("day-" + p.bplace.day, +p.bplace.at || 0);
+  const qp = typeof qPlaceOf === "function" ? qPlaceOf() : p.qplace; if (qp && qp.s) put("surah-" + qp.s, typeof qp.at === "number" ? qp.at : Date.parse(qp.at || "") || 0, { title: `${typeof vName === "function" ? vName(qp.s) : "Surah " + qp.s} ${qp.s}:${qp.a || 1}`, attrs: ` data-act="goverse" data-r="${qp.s}:${qp.a || 1}"` });
+  (S.entries || []).filter(e => !e.archived && !e.hidden && e.kind !== "crisis").forEach(e => put("entry-" + e.id, fUpd(e), { e }));
+  return Object.values(by).sort((a, b) => b.at - a.at);
+}
+function hmContCard(x, items) {
+  const head = `<p class="fdhead hmwhen" style="margin:0">Opened ${esc(hmAgo(x.at))}</p>`;
+  if (x.e) return flEntryCard(x.e, "home");
+  let m;
+  if ((m = /^practice-(.+)$/.exec(x.r)) && typeof prxGet === "function") { let p = null; try { p = prxGet(m[1]); } catch (e) {} if (p) return prxRow(p); }
+  if (/^(pl-|pg-|word-)/.test(x.r)) { const it = items.find(y => y.key === x.r || prRefOf(y) === x.r); if (it) return dvPrayCard(it, { list: 1 }); }
+  if ((m = /^lecture-(.+)$/.exec(x.r))) { const l = typeof lecById === "function" && typeof LEC !== "undefined" && LEC ? lecById(m[1]) : null; if (!l) return ""; if (l.mod === "prayer") { const it = items.find(y => prRefOf(y) === x.r); if (it) return dvPrayCard(it, { list: 1 }); } return lecRow(l); }
+  const mk = typeof markFor === "function" ? markFor(x.r) : null, title = x.title || (mk && mk.label) || (x.r === "truths-listen" ? "The Seven Truths and Declaration · the recording" : ""); if (!title) return "";
+  const kind = /^surah-/.test(x.r) ? "Qur’an" : /^study-/.test(x.r) ? "Qur’an study" : /^day-/.test(x.r) ? "The book" : /^virtue-/.test(x.r) ? "Virtue" : /^(disease-|sound-heart)/.test(x.r) ? "Diseases of the Heart" : /^truth/.test(x.r) ? "Seven Truths" : /^(tasbih|learn-|pray-)/.test(x.r) ? "Prayer" : "Page";
+  const icon = { "Qur’an": "quran", "Qur’an study": "quran", "The book": "book", Virtue: "leaf", "Diseases of the Heart": "pulse", "Seven Truths": "scroll", Prayer: "bulb", Page: "scroll" }[kind];
+  return `<article class="fd hmc" data-fd="${esc(x.r)}">${head}<a class="fdside" href="#${esc(x.r)}"${x.attrs || ""}><span class="sp" style="min-width:0"><span class="fdk">${svg(icon, 12, 2)} ${esc(kind)}</span><span class="fdt">${esc(title)}</span></span><span class="tth fdth text"><span class="ttile">${svg(icon, 22, 1.6)}</span></span></a>${typeof fdActs === "function" ? fdActs({ ref: x.r, kind: "page", type: "page", shape: "text", title, name: kind, icon }, {}) : ""}</article>`;
+}
+function hmContinue(q) {
+  if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad();
+  const f = HM.f.cont || "", items = (() => { try { return prayItems(); } catch (e) { return []; } })();
+  const all = hmRecent().map(x => ({ x, g: hmGroupOf(x.r), h: hmContCard(x, items) })).filter(y => y.h);
+  const pool = all.filter(y => (!f || y.g === f) && (!q || hmHas(q, y.h.replace(/<[^>]+>/g, " ")))), shown = pool.slice(0, 10);
+  return `${hmChips("cont", HM_GROUPS.filter(([k]) => !k || all.some(y => y.g === k)))}
+  ${shown.length ? `<div class="fdfeed list hmlist" id="home-cont">${shown.map(y => y.h).join("")}</div>` : `<p class="empty" id="home-cont-none">${q || f ? "Nothing you opened lately matches that." : "What you open to learn, chat or reflect is kept here, the last ten, so you can pick it up again."}</p>`}`;
+}
+
+/* ---------- Home ---------- */
+viewHome = function () {
+  const r = route(), tab = hmTab(isHomeRoute(r) ? r : "chat"), q = hmQ(tab);
+  const body = tab === "chats" ? hmChats(q) : tab === "intended" ? hmIntended(q) : tab === "cont" ? hmContinue(q) : hmToday(q);
+  hmWatch();
+  return `${S.local ? `<p class="note">${esc(S.localMsg)}</p>` : ""}
+${S.welcomed ? homeWelcome() : `<p class="serif" id="home-greet" style="font-size:24px;line-height:1.2;color:var(--ink)">${esc(greeting())}</p>`}
+${typeof homeDays === "function" ? homeDays() : ""}
+${personalizeNudge()}
+${installTip()}
+<div class="card composer tight" id="home-compose">
+  <span class="hmq">What’s on your mind and heart today?</span>
+  <a href="#write" class="fakein" id="home-ask" aria-label="Start a new entry"><span class="spk" aria-hidden="true">${svg("spark", 20)}</span><span class="sp">Tell me about your day, a gratitude, a challenge, what’s ahead. Ask anything about your life, religion, the Qur’an, the book <i>Entrusted</i>, ways to serve, or what’s going on in the community. Bring your life to Entrusted and chat about anything.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
+</div>
+${hmHighlights()}
+${plusBar({ id: "home-bar", form: "home-search", input: "home-q", val: q, ph: HOME_PH[tab], label: HOME_PH[tab], plus: `<button class="uplus" id="home-add" data-act="home-add" aria-haspopup="dialog" aria-label="Add a chat, a task, a reflection, a talk, a prayer, a practice, an event or a way to serve">${svg("plus", 24, 2.2)}</button>` })}
+${subSeg(HOME_SUB, isHomeRoute(r) ? r : "chat", "home-sub")}
+${subHead(HOME_SUBT[tab][0], esc(HOME_SUBT[tab][1]))}
+<div class="fcol hmbody" id="home-body" data-tab="${tab}" style="gap:12px">${body}</div>
+<div class="row" id="home-share">${shareButton("invite", "Share Entrusted with someone")}</div>`;
+};
+var _gaExtraPageHm = gaExtraPage;
+gaExtraPage = function (r) { if (/^home-(chats|intended|continue)$/.test(r)) return ["Companion", "", "Chat", viewHome()]; return _gaExtraPageHm(r); };
 
 /* ================= Writing while you listen (Ramsey, Dec 22 2026) =================
    "As you're listening, like I did when starting my journey, you can add notes, reflection and ask questions to the

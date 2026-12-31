@@ -3,10 +3,10 @@
    Two practice paths: J = Twelver Shia, Jaʿfari (following Ayatollah al-Sistani). H = Sunni, Hanafi.
    The shared pages (talking to God, why we pray, intention, words) connect the ritual to the Qur’an and to Part Three of Entrusted. */
 
-var PR = null, prLoading = null;
+var PRD = null, prLoading = null;
 function loadPrayer() {
-  if (PR || prLoading) return prLoading;
-  prLoading = fetch("data/prayer.json").then(r => r.json()).then(j => { PR = j; render(); return j; }).catch(() => { PR = { modules: [], media: {}, sources: {} }; });
+  if (PRD || prLoading) return prLoading;
+  prLoading = fetch("data/prayer.json").then(r => r.json()).then(j => { PRD = j; render(); return j; }).catch(() => { PRD = { modules: [], media: {}, sources: {} }; });
   return prLoading;
 }
 var PATHS = { J: { name: "Shia · Jaʿfari", long: "Twelver Shia (Jaʿfari), following Ayatollah al-Sistani" }, H: { name: "Sunni · Hanafi", long: "Sunni, Hanafi school" } };
@@ -82,19 +82,19 @@ function learnSection() {
 
 /* ---------- rendering the master content ---------- */
 function srcLinks(ids) {
-  if (!PR || !ids || !ids.length) return "";
+  if (!PRD || !ids || !ids.length) return "";
   const seen = new Set(); const out = [];
   for (const id of ids) {
     if (seen.has(id)) continue; seen.add(id);
     if (/^\d+$/.test(id)) { out.push(`<a href="#surah-${id}">Qur’an ${id}</a>`); continue; }
     if (id === "Q201") { out.push(`<button class="vref" data-act="verse" data-r="2:201">Qur’an 2:201</button>`); continue; }
-    const s = PR.sources[id]; if (!s || /youtube\.com/.test(s.u)) continue;
+    const s = PRD.sources[id]; if (!s || /youtube\.com/.test(s.u)) continue;
     out.push(`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t.replace(/ - (Islamic Laws|Sunnah\.com|Summary of the Rules of Worship)$/, ""))}</a>`);
   }
   return out.length ? `<p class="note" style="text-align:left;margin-top:6px">Sources: ${out.join(" · ")}</p>` : "";
 }
 function resLink(c) {
-  const u = c.b; const m = PR && Object.values(PR.media).find(x => x.u === u);
+  const u = c.b; const m = PRD && Object.values(PRD.media).find(x => x.u === u);
   if (/quran\.com\/(\d+)/.test(u)) { const n = u.match(/quran\.com\/(\d+)/)[1]; return `<button class="btn sec" data-act="qplay" data-s="${n}" data-a="1" style="width:auto">${svg("play", 16)} ${esc(c.h.replace(/^Listen\s+·\s+/, "Listen to "))}</button>`; }
   const yt = /youtube\.com|youtu\.be/.test(u);
   return `<a class="btn ${yt ? "" : "sec"}" href="${esc(u)}" target="_blank" rel="noopener" style="width:auto;text-align:left;justify-content:flex-start">${svg(yt ? "play" : "link", 16)} <span>${esc(c.h.replace(/\s+·\s+/, " · "))}${m && m.t ? `<span class="small" style="display:block;font-weight:400;opacity:.85">${esc(m.t)}</span>` : ""}</span></a>`;
@@ -122,7 +122,7 @@ function cardHTML(c, P, mod) {
   return pic ? `<div class="row" style="gap:10px;align-items:flex-start">${pic}<div class="sp">${body}</div></div>` : body;
 }
 function callsHTML(P) {
-  const rows = PR.calls.filter(c => c.p === P).sort((a, b) => a.o - b.o);
+  const rows = PRD.calls.filter(c => c.p === P).sort((a, b) => a.o - b.o);
   return `<div class="fcol" style="gap:0"><div class="row small muted" style="padding:4px 0;font-weight:600"><span class="sp">Say</span><span style="width:52px;text-align:center">Adhān</span><span style="width:56px;text-align:center">Iqāmah</span></div>
     ${rows.map(c => `<div class="row" style="padding:7px 0;border-top:1px solid var(--line);align-items:center"><span class="sp"><span class="serif" style="font-size:17px;color:var(--ink)">${esc(c.say)}</span><span class="small muted" style="display:block">${esc(c.mean)}</span></span><span style="width:52px;text-align:center;font-weight:600">${c.adhan ? c.adhan + "×" : "–"}</span><span style="width:56px;text-align:center;font-weight:600">${c.iqamah ? c.iqamah + "×" : "–"}</span></div>`).join("")}</div>`;
 }
@@ -157,8 +157,8 @@ var GUIDE = [
 ];
 function viewLearnPath(P) {
   loadPrayer();
-  if (!PR) return `<div class="card"><p class="dots muted">Opening the guide</p></div>`;
-  const mods = PR.modules.filter(m => m.p === P); const byId = id => mods.find(m => m.id === P + id);
+  if (!PRD) return `<div class="card"><p class="dots muted">Opening the guide</p></div>`;
+  const mods = PRD.modules.filter(m => m.p === P); const byId = id => mods.find(m => m.id === P + id);
   const other = P === "J" ? "H" : "J"; const mine = myPath();
   const pick = !mine ? `<div class="soft fcol" style="gap:6px"><p class="small"><b style="color:var(--ink)">Which tradition do you follow?</b> Your Companion will answer prayer questions by it.</p><div class="chips">${SCHOOLS.map(([k, l]) => `<button class="chip out" data-act="set-school" data-v="${k}">${esc(l)}</button>`).join("")}</div></div>` : "";
   return glossLinks(`<article class="card fcol" style="gap:8px"><p class="kick">Learn the 5 daily prayers</p>
@@ -175,7 +175,7 @@ function viewLearnPath(P) {
     <div class="chips">${dayLink(7)}${chLink(26)}<a class="chip" href="#learn-why">${svg("bulb", 13)} Why we pray</a></div></section>`;
 }
 function niyyahList(P) {
-  return (PR.prayers || []).filter(x => x.p === P).map(x => `<div class="soft" style="padding:9px 12px"><p style="font-weight:600;color:var(--ink)">${esc(x.name)} <span class="chip" style="min-height:22px;padding:1px 9px;font-size:12px;margin-left:4px">${x.rounds} rounds</span></p><p class="small" style="margin-top:2px"><i>${esc(x.niyyah)}</i></p></div>`).join("");
+  return (PRD.prayers || []).filter(x => x.p === P).map(x => `<div class="soft" style="padding:9px 12px"><p style="font-weight:600;color:var(--ink)">${esc(x.name)} <span class="chip" style="min-height:22px;padding:1px 9px;font-size:12px;margin-left:4px">${x.rounds} rounds</span></p><p class="small" style="margin-top:2px"><i>${esc(x.niyyah)}</i></p></div>`).join("");
 }
 /* Step 5 of the guide: intention, in the place a beginner needs it */
 function niyyahHTML(P) {
@@ -189,7 +189,7 @@ function niyyahHTML(P) {
 
 /* ---------- pray along: one step at a time ---------- */
 function prayAlongSteps(P) {
-  const mods = PR.modules.filter(m => m.p === P);
+  const mods = PRD.modules.filter(m => m.p === P);
   const g = id => (mods.find(m => m.id === P + id) || { cards: [] }).cards;
   const before = g("08").find(c => /Before you begin/.test(c.h));
   const steps = [{ kind: "intro", h: "Before you begin", b: before ? before.b : "", pose: P === "H" ? "fold" : "stand" }];
@@ -204,7 +204,7 @@ function prayAlongSteps(P) {
 }
 function viewPrayAlong(P) {
   loadPrayer();
-  if (!PR) return `<div class="card"><p class="dots muted">Opening</p></div>`;
+  if (!PRD) return `<div class="card"><p class="dots muted">Opening</p></div>`;
   const steps = prayAlongSteps(P); const i = Math.max(0, Math.min(steps.length - 1, (S.pa && S.pa.P === P ? S.pa.i : 0))); const s = steps[i];
   const pct = Math.round(i / (steps.length - 1) * 100);
   const nav = `<div class="row" style="gap:10px">${i > 0 ? `<button class="btn sec sp" data-act="pa-go" data-i="${i - 1}">← Back</button>` : `<a class="btn sec sp" href="#learn-${P}">The guide</a>`}${i < steps.length - 1 ? `<button class="btn sp" data-act="pa-go" data-i="${i + 1}">${i === 0 ? "Begin" : "Next"} →</button>` : `<a class="btn sp" href="#learn-${P}">Done</a>`}</div>`;
@@ -240,7 +240,7 @@ function viewLearnTalk() {
     <div class="soft"><p><b style="color:var(--ink)">Sunni · Hanafi.</b> Keep requests inside the prayer in Arabic, from the Qur’an and Sunnah. Make personal requests in English after the closing greeting.</p></div>
     <div class="soft"><p><b style="color:var(--ink)">Sunni · Shāfiʿī.</b> Someone unable to say a transmitted prayer in Arabic may say its translation; improvised requests in another language are excluded.</p></div>
     <div class="soft"><p><b style="color:var(--ink)">Shia · Sistani.</b> Permitted, with a recommended precaution to prefer Arabic. Qunūt, with palms raised before the bow of the second round, is a natural place. (Islamic Laws, ruling 1121)</p></div>
-    ${PR ? srcLinks(["HD", "HF", "JQ", "J"]) : ""}
+    ${PRD ? srcLinks(["HD", "HF", "JQ", "J"]) : ""}
     <div class="row">${pathOrder().map(Q => `<a class="btn sec sp" href="#learn-${Q}">${Q === "H" ? "Sunni" : "Shia"} guide · step 8</a>`).join("")}</div></section>`);
 }
 var CALIBRATE = [
@@ -272,7 +272,7 @@ function viewLearnNiyyah() {
     <p>Niyyah means intention. Before you begin, know in your heart which prayer you are about to pray and that you are offering it for God. No spoken script is required; the sentences below only show what to hold in your heart.</p>
     <p>Intention is the heart of Entrusted Living: the same act can be done to be seen, or done for God. Prayer trains the heart to ask, before anything else, whom it is for.</p></article>
   <section class="card fcol" style="gap:10px"><nav class="seg" aria-label="Tradition">${pathOrder().map(Q => `<a href="#" data-act="niy-path" data-p="${Q}"${(S.niyP || P) === Q ? ' aria-current="page"' : ""}>${PATHS[Q].name}</a>`).join("")}</nav>
-    ${PR ? niyyahList(S.niyP || P) : `<p class="dots muted">Loading</p>`}
+    ${PRD ? niyyahList(S.niyP || P) : `<p class="dots muted">Loading</p>`}
     ${(S.niyP || P) === "J" ? `<p class="small muted">“To draw near to Allah” is qurbatan ilallāh: the prayer is offered to come closer to God.</p>` : `<p class="small muted">After ʿIsha, Hanafis also pray three rounds of Witr, a separate required prayer. Ask a teacher to show you its extra takbīr and qunūt.</p>`}</section>
   <section class="card fcol" style="gap:8px"><p class="kick">Carry it into your day</p>
     <p>Before a meeting, a hard conversation or a meal, ask the same question: whom is this for? What would please God?</p>
@@ -361,17 +361,17 @@ function schoolLabel(k) { return (SCHOOLS.find(x => x[0] === k) || [, ""])[1]; }
 
 /* ---------- the Companion's prayer-guide tool ---------- */
 async function searchPrayerGuide(q, path) {
-  await loadPrayer(); if (!PR) return [];
+  await loadPrayer(); if (!PRD) return [];
   const P = path === "J" || path === "H" ? path : myPath();
   const words = String(q || "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 2);
   const scored = [];
-  for (const m of PR.modules) { if (P && m.p !== P) continue;
+  for (const m of PRD.modules) { if (P && m.p !== P) continue;
     for (const c of m.cards) { if (c.type === "Resource" || c.type === "Rehearsal") continue;
       const hay = (m.title + " " + c.h + " " + c.b).toLowerCase(); let s = 0; for (const w of words) if (hay.includes(w)) s += 1;
       if (s) scored.push([s, m, c]); } }
   scored.sort((a, b) => b[0] - a[0]);
   return scored.slice(0, 6).map(([, m, c]) => ({ tradition: PATHS[m.p].long, module: m.title, point: c.h, text: c.b,
-    sources: (c.src.length ? c.src : m.src).map(id => PR.sources[id]).filter(Boolean).map(s => `${s.t} <${s.u}>`).slice(0, 3), status: "First edition, under review" }));
+    sources: (c.src.length ? c.src : m.src).map(id => PRD.sources[id]).filter(Boolean).map(s => `${s.t} <${s.u}>`).slice(0, 3), status: "First edition, under review" }));
 }
 
 document.addEventListener("click", async ev => {

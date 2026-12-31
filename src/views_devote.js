@@ -94,6 +94,8 @@ prResults = function (q) {
   const hits = prFind(prayItems().filter(it => (!it.off || prIsAdmin()) && (!it.l || it.pub || it.mine) && prListed(it, { src: PR.src, ask: typeof srcAsked === "function" && srcAsked(it, q) })), q);
   return `<section class="fbsec" id="pr-found"><p class="kick">${hits.length ? hits.length + (hits.length === 1 ? " prayer" : " prayers") : "Nothing"} for “${esc(q)}”</p>${hits.length ? `<div class="dvfeed list" id="pr-foundlist">${hits.slice(0, 40).map(it => dvPrayCard(it, { list: 1 })).join("")}</div>` : `<p class="muted small" style="margin:0 2px">Try the name of a surah or a supplication, a word of remembrance, or what you are facing: fear, gratitude, forgiveness, sleep.</p>`}<button class="mini" data-act="pr-clear" style="align-self:flex-start">Clear the search</button></section>`;
 };
+/* what a page puts forward, above its bar; nothing at all when there is nothing */
+var leadBox = (id, html) => String(html || "").trim() ? `<div id="${id}" class="fcol leadbox" style="gap:12px">${html}</div>` : "";
 viewPrayers = function (r) {
   if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad();
   if (typeof lecPubLoad === "function") lecPubLoad();
@@ -102,8 +104,11 @@ viewPrayers = function (r) {
   if (typeof navBegin === "function") navBegin("prayers"); setTimeout(() => { if (typeof navEnd === "function") navEnd(); }, 0);
   const all = prShown("remember"), mine = all.filter(i => cats.includes(i.cat)), list = prView() === "list", c = typeof myCenter === "function" ? myCenter() : null;
   const bar = plusBar({ id: "pr-bar2", form: "pr-search", input: "pr-q", val: PR.q, ph: "A surah, a duʿāʾ, a dhikr, a need", label: "Search the prayers", plus: plusLink("pr-add", "#prayer-add", "Add a prayer", ` data-act="lec-addhere" data-mod=""`) });
+  /* Dec 30 (night): what is put forward (a suggestion, a spotlight, pins, the counter) sits ABOVE the bar, so that the page runs bar, sub-tabs, their line, chips and filters, the list */
+  const lead = PR.q ? "" : sub === "remember" ? `${prSpotCard(all.filter(i => i.spot && !i.off && cats.includes(i.cat)).slice(0, 3).map(it => prSmallRow(it)))}${sugPrayerCard()}${typeof pinnedTop === "function" ? pinnedTop("remember") : ""}` : sub === "prayers-remember" ? (typeof tasbihCard === "function" && !PR.center && !PR.seen ? tasbihCard() : "") : "";
   const head = `${PR_SEG("remember")}
   ${prBeadsIn(prayerCard())}
+  ${leadBox("pr-lead", lead)}
   ${bar}
   ${subSeg(PR_SUB, sub, "pr-sub")}
   ${subHead(PR_SUBT[sub][0], esc(PR_SUBT[sub][1]))}`;
@@ -117,9 +122,7 @@ viewPrayers = function (r) {
   const none = [2, 4, 5].includes(PR.center) && typeof dvEmpty === "function" ? dvEmpty("prayers", "pr-center", ` data-v="${PR.center}"`) : PR.center === 6 ? `<p class="empty" id="pr-nointent">Nothing intended here yet. Raise your hand on a prayer and it is kept under My intended.</p>` : PR.center === 3 ? `<p class="empty" id="pr-nomem">No member you follow has shared one of these yet.</p>` : PR.seen ? `<p class="empty" id="pr-noseen">${PR.seen === "y" ? "Nothing here has been opened yet." : "You have opened everything here."}</p>` : `<p class="empty">Nothing of that kind is listed here yet.</p>`;
   const tools = `<div class="row" id="pr-bar" style="align-items:center;gap:8px">${cats.length > 1 ? `<div class="chips sp" id="pr-cats" role="group" aria-label="Kinds of prayer" style="min-width:0"><button class="chip${!PR.cat ? " gold" : ""}" data-act="pr-cat" data-k="" aria-pressed="${!PR.cat}">All</button>${cats.filter(k => mine.some(i => i.cat === k)).map(k => `<button class="chip${PR.cat === k ? " gold" : ""}" data-act="pr-cat" data-k="${k}" aria-pressed="${PR.cat === k}">${esc(prCatName(k))}</button>`).join("")}</div>` : `<span class="sp"></span>`}<span class="row" role="group" aria-label="How the prayers are shown" style="gap:4px;flex:none"><button class="ib sm" data-act="pr-view" data-k="grid" aria-pressed="${!list}" aria-label="Show pictures"${!list ? ` style="color:var(--ol800);background:var(--ol100)"` : ""}>${svg("grid", 18)}</button><button class="ib sm" data-act="pr-view" data-k="list" aria-pressed="${list}" aria-label="Show a plain list"${list ? ` style="color:var(--ol800);background:var(--ol100)"` : ""}>${svg("rows", 18)}</button></span></div>`;
   if (sub === "remember") {
-    const spot = prSpotCard(all.filter(i => i.spot && !i.off && cats.includes(i.cat)).slice(0, 3).map(it => prSmallRow(it)));
     return `${head}
-    ${spot}${sugPrayerCard()}${typeof pinnedTop === "function" ? pinnedTop("remember") : ""}
     ${tools}${fromRow}
     <section class="fbsec" id="duas-list">${shown.length ? prFeed(shown, "pr-list", list) : none}</section>${foot}`;
   }
@@ -127,7 +130,6 @@ viewPrayers = function (r) {
     const words = shown.filter(i => i.word), recs = shown.filter(i => !i.word);
     const fatimah = PR.center || PR.seen ? "" : `<article class="fd tcard prc" id="carry-tasbih-card" data-shape="text"><a class="fdside" id="carry-tasbih" href="#tasbih" style="text-decoration:none"><span class="sp" style="min-width:0;display:block"><span class="fdk">${svg("beads", 12, 2)} The counter${seenTag("tasbih")}</span><span class="ttitle fdt">Tasbīḥ of Fāṭimah · <span class="serif" style="font-weight:500">33 · 33 · 34</span></span><span class="tsum fdsum">Subḥān Allāh, al-ḥamdu lillāh and Allāhu akbar: one hundred prayer beads, after prayer or any time.</span></span><span class="tth fdth text"><span class="ttile">${svg("beads", 22, 1.6)}</span></span></a></article>`;
     return `${head}
-    ${typeof tasbihCard === "function" && !PR.center && !PR.seen ? tasbihCard() : ""}
     ${fromRow}
     <section class="fbsec" id="carry-list">${words.length || fatimah ? `<div class="dvfeed list" id="pr-wlist" data-view="list">${fatimah}${words.map(it => dvPrayCard(it, { list: 1 })).join("")}</div>` : ""}${recs.length ? `<p class="kick" style="margin-top:6px">Recordings</p>${prFeed(recs, "pr-rlist", list)}` : ""}${!words.length && !recs.length && !fatimah ? none : ""}</section>${foot}`;
   }
@@ -191,10 +193,9 @@ viewPractices = function (rr) {
   const nAct = actDue().length, subs = PRX_SUB.map(([h, l]) => [h, h === "practices-actions" && nAct ? `${l} <span class="muted" style="font-weight:500">· ${nAct}</span>` : l]);
   const bar = plusBar({ id: "prx-bar", form: tab === "actions" ? "act-search" : "prx-search", input: tab === "actions" ? "act-q" : "prx-q", val: tab === "actions" ? ACT.q : PRX.q, ph: tab === "actions" ? "Search my actions" : "A practice or a need", label: tab === "actions" ? "Search my actions" : "Search the practices",
     plus: tab === "actions" ? `<button class="uplus" id="act-add" data-act="act-add" aria-haspopup="dialog" aria-label="Add an action of my own">${svg("plus", 24, 2.2)}</button>` : plusLink("prx-add", "#practice-add", "Add a practice", ` data-act="pxadd" data-tab="${tab}"`) });
-  const head = `${PR_SEG("practices")}
-  ${bar}
+  const top = PR_SEG("practices"), mid = `${bar}
   ${subSeg(subs, r, "prx-sub")}
-  ${subHead(PRX_SUBT[tab][0], esc(PRX_SUBT[tab][1]))}`;
+  ${subHead(PRX_SUBT[tab][0], esc(PRX_SUBT[tab][1]))}`, head = top + mid;
   if (tab === "actions") return head + viewActions();
   const h = fold(PRX.q || "").trim(), f = { src: PRX.src, ask: 0 };
   const every = prxAll().filter(p => prxShown(p, h && typeof srcAsked === "function" && srcAsked({ title: p.name, alias: [] }, PRX.q) ? { ...f, ask: 1 } : f)), all = every.filter(p => prxTabOf(p) === tab), cats = PRX_CATS.filter(c => PRX_TABOF[c[0]] === tab), myC = typeof myCenter === "function" ? myCenter() : null;
@@ -208,9 +209,11 @@ viewPractices = function (rr) {
   const mineI = all.filter(p => prxIntended(p.id)), sens = tab !== "faith" || srcAdmin() || !CAL ? 0 : CAL.rules.filter(x => x.vis === "opt_in" && srcKeep(srcOf(x), f.src) && !prxShown(prxFromRule(x), f)).length;
   const empty = [2, 4].includes(PRX.from) && !h && typeof dvEmpty === "function" ? dvEmpty("practices", "prx-from", ` data-v="${PRX.from}"`) : PRX.from === 6 ? `<p class="empty" id="prx-nointent">Nothing intended here yet. Raise your hand on a practice and it is kept here and with your prayers.</p>` : PRX.from === 3 ? `<p class="empty" id="prx-norec">No member you follow has shared a practice here yet.</p>` : PRX.from === 5 ? `<p class="empty" id="prx-norec">No speaker or channel you follow has recommended a practice here yet.</p>` : PRX.from ? `<p class="empty">No practice has been added from there yet. A center’s members add one with the plus and “I do this with my center”.</p>` : PRX.seen ? `<p class="empty" id="prx-noseen">${PRX.seen === "y" ? "Nothing here has been opened yet." : "You have opened everything here."}</p>`
     : `<p class="empty" id="prx-none">${h ? "Nothing here matches that." : tab === "faith" ? "Nothing of that kind is listed yet. Add your own with the plus." : PRX.cat ? "Nothing of that kind yet. Add your own with the plus." : `No ${tab === "health" ? "health" : "life"} practice is listed yet. Yours can be the first: tap the plus, name it, and it is kept under My intended.`}</p>`;
-  return `${head}
-  ${tab === "faith" && !h ? prxOccFold() : ""}
-  ${mineI.length && !h && PRX.from !== 6 ? `<section class="fbsec" id="prx-mine"><p class="kick">My intended here · ${mineI.length}</p><div class="dvfeed list" id="prx-minelist">${mineI.slice(0, 3).map(p => prxRow(p)).join("")}</div>${mineI.length > 3 ? `<button class="mini" data-act="prx-from" data-v="6" style="align-self:flex-start">See all ${mineI.length} I intend</button>` : ""}</section>` : ""}
+  /* Dec 30 (night): the season's card and what I intend here sit ABOVE the bar; under the bar the page runs sub-tabs, their line, chips and filters, the list */
+  return `${top}
+  ${leadBox("prx-lead", `${tab === "faith" && !h ? prxOccFold() : ""}
+  ${mineI.length && !h && PRX.from !== 6 ? `<section class="fbsec" id="prx-mine"><p class="kick">My intended here · ${mineI.length}</p><div class="dvfeed list" id="prx-minelist">${mineI.slice(0, 3).map(p => prxRow(p)).join("")}</div>${mineI.length > 3 ? `<button class="mini" data-act="prx-from" data-v="6" style="align-self:flex-start">See all ${mineI.length} I intend</button>` : ""}</section>` : ""}`)}
+  ${mid}
   <div class="chips" id="prx-cats" role="group" aria-label="Kinds of practice"><button class="chip${PRX.cat ? "" : " gold"}" data-act="prx-cat" data-k="" aria-pressed="${!PRX.cat}">All</button>${cats.map(c => `<button class="chip${PRX.cat === c[0] ? " gold" : ""}" data-act="prx-cat" data-k="${c[0]}" aria-pressed="${PRX.cat === c[0]}">${c[1]}</button>`).join("")}</div>
   ${foldFilter({ id: "prx-filter", act: "prx-fopen", open: PRX.fopen, n: (tab === "faith" && srcNorm(PRX.src) ? 1 : 0) + ([1, 2, 3, 4, 5].includes(PRX.from) ? 1 : 0) + (PRX.seen ? 1 : 0) + (tab === "faith" && PRX.sort ? 1 : 0),
     quick: `<button class="chip${PRX.from === 6 ? " gold" : " out"}" id="prx-mine6" data-act="prx-from" data-v="6" aria-pressed="${PRX.from === 6}">${svg("hand", 13)} My intended</button><a class="chip out" id="prx-toact" href="#practices-actions">${svg("flag", 13)} Faithful actions${nAct ? " · " + nAct : ""}</a>`,

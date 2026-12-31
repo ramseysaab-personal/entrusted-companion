@@ -217,7 +217,7 @@ async def run(b, name, vp):
     await tap("#u-kinds [data-k=people]", 600)
     check(name, "G the Members chip leaves only members", await J("[...document.querySelectorAll('#u-list [data-fsec]')].map(x=>x.dataset.fsec)") == ["people"])
     await wide("My Page, Following"); await shot("g_following")
-    for r_, t_ in (("streaks", "days in a row, coaching and insights"), ("settings", "location, privacy, reminders and your data"), ("profile", "who you are: your name, your faith, your purpose")):
+    for r_, t_ in (("streaks", "coaching, days in a row, and how your streaks are kept"), ("settings", "location, privacy, reminders and your data"), ("profile", "who you are: your name, your faith, your purpose")):
         await go(r_, 1500); check(name, f"G {r_} has its line under the tabs", (await J(Q("#seg-sub"))).lower() == t_, await J(Q("#seg-sub")))
 
     # ---- H. a member's page for a visitor: follow in one tap, like, save, repost from the page

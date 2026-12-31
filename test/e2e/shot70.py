@@ -41,16 +41,16 @@ async def run(b, name, vp):
 
     # ---- A. the Profile's tabs, Me, and Streaks with the coaching inside
     await reload("my-page", 5000)
-    check(name, "A the Profile's tabs: My Page first, Me last, no Coach", (await J("[...document.querySelector('nav.seg').querySelectorAll('a')].map(a=>a.innerText.trim())")) == ["My Page", "Me", "Streaks", "Settings"])
+    check(name, "A the Profile's tabs: My Page, Me, My Coach, Settings", (await J("[...document.querySelector('nav.seg').querySelectorAll('a')].map(a=>a.innerText.trim())")) == ["My Page", "Me", "My Coach", "Settings"])
     check(name, "A the header's picture opens My Page, and is lit there", await J("document.querySelector('header.top a.av').getAttribute('href')") == "#my-page" and await J("document.querySelector('header.top a.av').getAttribute('aria-current')") == "page")
     check(name, "A My Page opens as the page itself, opened by the app (Dec 28, night): no card asking for a handle", await J(has("#u-head")) and await J(has("#u-settings[href='#my-page-edit']")) and not await J(has("#soc-start")), await J(Q("#soc-card")))
     await go("profile", 1500)
     check(name, "A Me holds the profile, and says the picture is the page's too", await J(has("#me-pic")) and "the picture on My Page" in await J(Q("#me-picnote")) and not await J(has("#soc-card")) and await J("document.querySelector('nav.seg a[aria-current=page]').innerText.trim()") == "Me")
     await go("streaks", 2500)
     order = await J("[...document.querySelectorAll('main > section')].slice(0,4).map(s=>s.id||(s.querySelector('.kick')||{}).textContent)")
-    check(name, "A Streaks in his order: days in a row, the coaching, today's insights, then how to read it", order == ["Days in a row, and prayer beads", "rm-recs", "rm-story", "st-how"] and "Streak Analysis: How to read this" in await J(Q("#st-how")), order)
+    check(name, "A My Coach in order: days in a row, pauses and freezes, the coaching, then how to read it (Today's Insights left on Dec 30)", order == ["Days in a row, and prayer beads", "stk-card", "rm-recs", "st-how"] and not await J(has("#rm-story")) and "Streak Analysis: How to read this" in await J(Q("#st-how")), order)
     await wide("Streaks with the coaching"); await shot("streaks")
-    await go("coach", 1800); check(name, "A the old Coach address opens the same page", await J(has("#st-how")) and await J(has("#rm-recs")) and await J("document.querySelector('nav.seg a[aria-current=page]').innerText.trim()") == "Streaks")
+    await go("coach", 1800); check(name, "A the old Coach address opens the same page", await J(has("#st-how")) and await J(has("#rm-recs")) and await J("document.querySelector('nav.seg a[aria-current=page]').innerText.trim()") == "My Coach")
 
     # ---- B. My Page for its owner
     api(A, "PUT", "/api/social/me", {"handle": hA, "name": "Amina Yusuf", "vis": "public", "bio": "A mother of three."}); api(Bm, "PUT", "/api/social/me", {"handle": hB, "name": "Bilal Karim", "vis": "public"})

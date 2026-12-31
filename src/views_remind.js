@@ -133,7 +133,7 @@ function viewReminders() {
     ${sw("rm-part", "events", "My events", r.parts.events, "Events you said Going or Maybe to, in the two days before them")}
     ${sw("rm-part", "practices", "My intended practices", r.parts.practices, "The practices you intend, on the days they come. A fast is never prompted.")}
     ${sw("rm-part", "occasions", "Special occasions and holidays", r.parts.occasions, "An occasion on its day and the day before, under the calendar you chose. Off unless you turn it on.")}</section>
-  <a class="card pcard" id="rm-tocoach" href="#coach"><span class="sp"><span class="kick">What it carries</span><span class="pl">Entrusted Coaching and today’s insights and activities</span><span class="muted small">See what today’s message would say, on the Streaks tab.</span></span>${svg("chev", 18)}</a>
+  <a class="card pcard" id="rm-tocoach" href="#coach"><span class="sp"><span class="kick">What it carries</span><span class="pl">Entrusted Coaching, and what today holds</span><span class="muted small">See the coaching it leads with, on My Coach.</span></span>${svg("chev", 18)}</a>
   ${typeof showPrayer === "function" && !showPrayer() ? "" : `<section class="card fcol" id="rm-prayers" style="gap:4px"><p class="kick">The daily prayers</p>
     <p class="muted small" style="margin-bottom:4px">A notification when a prayer begins${hasLoc ? " in " + esc(placeName(loc) || "your location") : ""}, for the prayers you choose. Times follow your settings in Location and prayer.</p>
     ${hasLoc ? `${sw("rm-prayers", "1", "Remind me at prayer times", r.prayers.on, r.prayers.on ? pushNote : "Off")}
@@ -146,7 +146,7 @@ document.addEventListener("click", async ev => {
   try {
     if (a === "rm-daily") await rmSave(x => { x.daily.on = !r.daily.on; });
     else if (a === "rm-email") await rmSave(x => { x.daily.email = !r.daily.email; });
-    else if (a === "rm-part") { await rmSave(x => { x.parts[b.dataset.v] = !r.parts[b.dataset.v]; }); RMD.builtAt = 0; /* the Coach tab gathers the summary again */ }
+    else if (a === "rm-part") { await rmSave(x => { x.parts[b.dataset.v] = !r.parts[b.dataset.v]; }); RMD.builtAt = 0; if (RMD.prevOpen) render(); /* an open preview in Settings gathers the summary again */ }
     else if (a === "rm-detail") await rmSave(x => { x.daily.detail = !r.daily.detail; });
     else if (a === "rm-sound") await rmSave(x => { x.prayers.sound = !r.prayers.sound; });
     else if (a === "rm-which") await rmSave(x => { x.prayers.which[b.dataset.v] = !r.prayers.which[b.dataset.v]; });

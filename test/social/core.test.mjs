@@ -193,3 +193,12 @@ test("a center's prayers held when the prayer comes in, and the page each sectio
   const p = cleanPage({ urls: { cong: "iiofa.org/weekly-program", hours: "javascript:alert(1)", other: "https://x.org" } }); assert.deepEqual(p.urls, { cong: "https://iiofa.org/weekly-program" }); assert.equal(cleanPage({}).urls, undefined);
   assert.deepEqual(fillFromModel('{"cong": {"dyn": ["fajr", "dhuhr", "maghrib"]}}').cong.dyn, ["fajr", "dhuhr", "maghrib"]);
 });
+
+/* Dec 30 2026 (night): the Me page keeps a contact email with the phone number and the gender: kept, and never part of what a visitor is sent */
+test("the private contact email is cleaned, kept and never public", () => {
+  const v = cleanVol({ email: "  Amina.Home@Example.ORG ", phone: "(734) 555-0100", gender: "female", skills: ["Photography"] });
+  assert.equal(v.email, "amina.home@example.org");
+  assert.equal(cleanVol({ email: "not an address" }).email, ""); assert.equal(cleanVol({ email: "a@b" }).email, ""); assert.equal(cleanVol({}).email, "");
+  const p = volPublic(v); assert.equal(p.email, undefined); assert.equal(p.phone, undefined); assert.equal(p.gender, undefined); assert.equal(JSON.stringify(p).includes("example.org"), false);
+  assert.equal(volPublic(cleanVol({ email: "x@example.org", phone: "555", gender: "male" })), null);
+});

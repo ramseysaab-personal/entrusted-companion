@@ -23,23 +23,25 @@ var grpCid = g => (/^kb:/.test(g.center_key || "") ? g.center_key.slice(3) : "")
 function grpSet(id, my) { const g = (GRP.list || []).find(x => x.id === id); if (g) g.my = my; if (typeof EVS !== "undefined" && EVS.grp[id]) EVS.grp[id].my = my; if (typeof SCL !== "undefined") SCL.u = {}; }
 /* the hand: raise it to ask to be part of the group; filled once raised */
 function grpHandBtn(g, ico) {
-  const my = grpMy(g.id), on = !!my.hand, word = my.hand === "in" ? "Part of this group" : my.hand === "asked" ? "Hand raised" : "Raise my hand";
+  const my = grpMy(g.id), on = !!my.hand, word = my.hand === "in" ? "Part of this group" : my.hand === "asked" ? "Hand raised" : "Raise my hand to participate";
   return `<button class="hand${on ? " on" : ""}${ico ? " ico" : ""}" data-act="grp-hand" data-id="${esc(g.id)}" data-name="${esc(g.name || "this group")}" data-on="${on ? "0" : "1"}" aria-pressed="${on}" aria-label="${on ? (my.hand === "in" ? "You are part of " : "You raised your hand for ") + esc(g.name || "this group") + ". Tap to take it back" : "Raise my hand to join or help with " + esc(g.name || "this group")}">${svg("hand", 18, on ? 2.1 : 1.8)}${ico ? "" : `<span>${word}</span>`}</button>`;
 }
 function grpFollowBtn(g) { const on = !!grpMy(g.id).follow; return `<button class="pgfb2${on ? "" : " go"}" data-act="grp-follow" data-id="${esc(g.id)}" data-name="${esc(g.name || "this group")}" data-on="${on ? "0" : "1"}" aria-pressed="${on}">${on ? "Following" : "Follow"}</button>`; }
 var grpMeta = g => [(g.age || []).join(", "), EV_GENDER[g.gender] && EV_GENDER[g.gender] !== "Everyone" ? EV_GENDER[g.gender] : ""].filter(Boolean).join(" · ") || "Everyone";
-/* a group in a list of a center's groups: the row opens it, the hand is beside it */
-grpRow = function (g) {
-  return `<div class="row grprow" data-grprow="${esc(g.id)}" style="gap:8px;align-items:center"><a class="chrow eprow tsm sp" href="#group-${esc(g.id)}" data-grp="${esc(g.id)}" style="text-decoration:none;min-width:0"><span class="tth epth">${g.img ? pubImg(g.img, "", "tthi") : `<span class="ttile">${svg("people", 22, 1.6)}</span>`}</span><span class="sp" style="min-width:0"><span class="cht">${esc(g.name)}${g.hidden ? " · hidden" : ""}</span><span class="chm">${esc(grpMeta(g))}</span><span class="chm">${esc(g.program ? clip(String(g.program).replace(/\s+/g, " "), 80) : g.when || g.topics || "")}</span></span></a>${window.APP_PLATFORM && !g.hidden ? grpHandBtn(g, 1) : ""}</div>`;
-};
+/* Dec 30 2026 (night): "all the related groups should list entries the same way they are listed as events. I want you to have the hand
+   raise be clear that you want to raise your hand to participate. I want you to have the follow… on the listing page as well, so that you
+   can raise your hand to participate or follow the group with a single click on the listing on the main center page."
+   A group in a center's list is the same boxed card as everywhere else, with the worded hand and Follow inside it. */
+grpRow = function (g) { return grpCard(g, { here: 1 }); };
 /* a group as a card of its own (Ways to serve, Following): what it is, who it is for, the hand and Follow inside the box */
-function grpCard(g) {
-  const cid = grpCid(g), why = typeof volWhy === "function" ? volWhy({ name: g.name, desc: g.desc, topics: g.topics, program: g.program }) : "";
-  return `<article class="svc grpc" data-grpc="${esc(g.id)}"><div class="row" style="gap:12px;align-items:flex-start"><a class="tth epth" href="#group-${esc(g.id)}" style="flex:none">${g.img ? pubImg(g.img, "", "tthi") : `<span class="ttile">${svg("people", 22, 1.6)}</span>`}</a><div class="sp fcol" style="gap:3px;min-width:0"><p class="fdk" style="margin:0">A group or program</p><h3><a href="#group-${esc(g.id)}" style="color:inherit;text-decoration:none">${esc(g.name)}</a></h3>
-    <p class="small">${cid ? `<a class="vref wrapok" href="#center-${esc(cid)}">${esc(g.center_name || "Its center")}</a>` : esc(g.center_name || "")}${g.when ? " · " + esc(g.when) : ""}</p></div></div>
+function grpCard(g, o) {
+  o = o || {}; const cid = grpCid(g), why = typeof volWhy === "function" ? volWhy({ name: g.name, desc: g.desc, topics: g.topics, program: g.program }) : "", live = window.APP_PLATFORM && !g.hidden;
+  /* Dec 30 2026 (night): Follow sits at the top right of the listing, one tap; the hand is its own wide button under it, named for what it asks */
+  return `<article class="svc grpc grprow" data-grpc="${esc(g.id)}" data-grprow="${esc(g.id)}"><div class="row" style="gap:12px;align-items:flex-start"><a class="tth epth cth" href="#group-${esc(g.id)}" style="flex:none" aria-hidden="true" tabindex="-1">${g.img ? pubImg(g.img, "", "tthi") : `<span class="ttile">${svg("people", 22, 1.6)}</span>`}</a><div class="sp fcol" style="gap:3px;min-width:0"><p class="fdk" style="margin:0">A group or program</p><h3><a href="#group-${esc(g.id)}" data-grp="${esc(g.id)}" style="color:inherit;text-decoration:none">${esc(g.name)}${g.hidden ? " · hidden" : ""}</a></h3>
+    <p class="small">${o.here ? esc(g.when || "") : `${cid ? `<a class="vref wrapok" href="#center-${esc(cid)}">${esc(g.center_name || "Its center")}</a>` : esc(g.center_name || "")}${g.when ? " · " + esc(g.when) : ""}`}</p></div>${live ? `<span class="grpfol">${grpFollowBtn(g)}</span>` : ""}</div>
     <div class="chips">${[grpMeta(g)].concat(g.topics ? [clip(g.topics, 40)] : []).map(t => `<span class="chip out" style="min-height:24px;padding:1px 9px;font-size:12px">${esc(t)}</span>`).join("")}</div>
     ${g.program ? `<p class="small"><b style="color:var(--ink)">Program.</b> ${esc(clip(String(g.program).replace(/\s+/g, " "), 200))}</p>` : g.desc ? `<p class="small">${esc(clip(String(g.desc).replace(/\s+/g, " "), 200))}</p>` : ""}${why}
-    <div class="row grpacts" style="gap:8px;align-items:center;flex-wrap:wrap">${grpHandBtn(g)}<span class="sp"></span>${grpFollowBtn(g)}</div></article>`;
+    ${live ? `<div class="grpacts">${grpHandBtn(g)}</div>` : ""}</article>`;
 }
 function grpHandSheet(id, name) {
   sheet("grp-sheet", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">Raise your hand for ${esc(name)}?</h2>${closeX("grp-sheet")}</div>
@@ -75,7 +77,7 @@ viewGroup = function (id) {
   return `<div class="studyp fcol" style="gap:14px"><article class="card fcol" id="grp-head" style="gap:10px">${g.img ? `<div class="evhero">${pubImg(g.img, g.name)}</div>` : ""}<p class="kick">A group at ${cid ? `<a class="vref" href="#center-${esc(cid)}">${esc(g.center_name || "the center")}</a>` : esc(g.center_name || "the center")}</p><h2 style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(g.name)}</h2>
     <div class="chips">${(g.age || []).map(a => `<span class="chip">${esc(a)}</span>`).join("")}<span class="chip">${esc(EV_GENDER[g.gender] || "Everyone")}</span></div>${why}
     ${g.topics ? `<p><b style="color:var(--ink)">Topics.</b> ${esc(g.topics)}</p>` : ""}${g.when ? `<p><b style="color:var(--ink)">Meets.</b> ${esc(g.when)}</p>` : ""}${g.place ? `<p><b style="color:var(--ink)">Where.</b> ${esc(g.place)}</p>` : ""}
-    <div class="row" id="grp-acts" style="gap:8px;align-items:center;flex-wrap:wrap">${grpHandBtn({ ...g, id })}<span class="sp"></span>${grpFollowBtn({ ...g, id })}</div>
+    <div class="row grpbig" id="grp-acts" style="gap:8px;align-items:center;flex-wrap:wrap">${grpHandBtn({ ...g, id })}${grpFollowBtn({ ...g, id })}</div>
     <p class="muted small" id="grp-handnote" style="margin:0">${my.hand === "in" ? "You are part of this group." : my.hand === "asked" ? "You raised your hand. The admins of its center see your name and will answer you here." : "Raise your hand to ask to be part of this group, or to help with it. The admins of its center then see your name."}</p>
     ${g.chat ? `<a class="btn" id="grp-chat" href="${esc(g.chat)}" target="_blank" rel="noopener">${svg("chat", 16)} Join the group chat${/whatsapp/i.test(g.chat) ? " on WhatsApp" : /facebook|fb\./i.test(g.chat) ? " on Facebook" : ""} ↗</a>` : ""}${g.web ? `<a class="btn sec" href="${esc(g.web)}" target="_blank" rel="noopener">Open ${esc(cHost(g.web))} ↗</a>` : ""}
     ${st.can ? `<div class="row" style="gap:8px;flex-wrap:wrap"><a class="mini" href="#group-edit-${esc(id)}">${svg("edit", 13)} Edit</a><button class="mini" data-act="grp-del" data-id="${esc(id)}">${svg("trash", 13)} Remove</button></div>` : ""}</article>

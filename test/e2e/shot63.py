@@ -112,9 +112,14 @@ async def run(b, name, vp):
     await go("#reminders", 2500); o = await J("[...document.querySelectorAll('#rm-also [data-act=rm-part]')].map(b=>[b.dataset.v, b.getAttribute('aria-checked')||b.getAttribute('aria-pressed')||String(!!b.checked)])")
     check(name, "E Reminders has switches for new talks from those I follow, my events, my intended practices and Islamic occasions; occasions start off", [x[0] for x in o] == ["follow", "events", "practices", "occasions"] and [x[1] for x in o] == ["true", "true", "true", "false"], o); await shot("reminders"); await wide("Reminders")
     await tap("#rm-also [data-act=rm-part][data-v=occasions]", 1500); check(name, "E a switch is kept on the profile", (prof().get("remind") or {}).get("parts", {}).get("occasions") is True)
-    await go("#coach", 4000); t = (await J(Q("#rm-story"))); 
+    # Dec 30 (night): the summary's preview is folded under "What it carries" in Settings; it left My Coach
+    async def story():
+        await go("#reminders", 1500)
+        if not await J("document.querySelector('#rm-preview').open"): await J("document.querySelector('#rm-preview summary').click()")
+        await pg.wait_for_timeout(4000); return await J(Q("#rm-story"))
+    t = await story()
     check(name, "E today's summary names the practices intended for today, never the fast", "PRACTICES YOU INTEND TODAY" in t.upper() and "The five daily prayers" in t and "Work out three days a week" in t and F1["t"] not in t, t[:500]); await shot("coach")
-    await go("#reminders", 1500); await tap("#rm-also [data-act=rm-part][data-v=practices]", 1500); await go("#coach", 4000); check(name, "E switched off, they are left out of the summary", "PRACTICES YOU INTEND TODAY" not in (await J(Q("#rm-story"))).upper())
+    await go("#reminders", 1500); await tap("#rm-also [data-act=rm-part][data-v=practices]", 1500); check(name, "E switched off, they are left out of the summary", "PRACTICES YOU INTEND TODAY" not in (await story()).upper())
     await go("#reminders", 1200); await tap("#rm-also [data-act=rm-part][data-v=practices]", 1200)
     await go("#practice-" + PID, 1500); await tap("#prx-head [data-act=prx-del]", 500); await tap("#prx-head [data-act=prx-del]", 2200)
     check(name, "D removed with two taps: gone from the profile, the intentions and the published list", not prof().get("practices") and PID not in (prof().get("pintent") or {}) and not api(other, "GET", "/api/practices")["practices"])

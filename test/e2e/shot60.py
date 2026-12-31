@@ -131,7 +131,7 @@ async def run(b, name, vp):
 
     # ---- F. the Profile in four tabs; the clock
     await reload("profile"); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+'|'+a.getAttribute('href')+'|'+(a.getAttribute('aria-current')||''))")
-    check(name, "F the Profile has four tabs: My Page, Me, Streaks, Settings (Dec 29)", tabs == ["My Page|#my-page|", "Me|#profile|page", "Streaks|#streaks|", "Settings|#settings|"], tabs); await shot("profile"); await wide("Profile")
+    check(name, "F the Profile has four tabs: My Page, Me, My Coach, Settings (Dec 30, night)", tabs == ["My Page|#my-page|", "Me|#profile|page", "My Coach|#streaks|", "Settings|#settings|"], tabs); await shot("profile"); await wide("Profile")
     order = await J("['.pcard','#home-days,#prof-days,[id*=days]','#who-card','#ci-card','#clock-card'].map(s=>{const e=document.querySelector('#view '+s.split(',').join(',#view '));return e?Math.round(e.getBoundingClientRect().top+scrollY):-1})")
     check(name, "F Me: About you, then Who am I; no streaks card, clock or instructions on it (Dec 29: those are Settings')", order[0] > 0 and order[1] == -1 and order[0] < order[2] and order[3] == -1 and order[4] == -1, order)
     await go("#settings", 1500); order = await J("['#set-loc','#clock-card','#ci-card'].map(s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().top+scrollY):-1})")
@@ -142,11 +142,11 @@ async def run(b, name, vp):
     await go("#remember", 1500); t24 = await J(Q("#pt-card")); check(name, "F with 24 hours, prayer times are written 18:31-style", bool(re.search(r"\b([01]\d|2[0-3]):[0-5]\d\b", t24)) and not re.search(r"\b(AM|PM)\b", t24), t24[:200])
     await go("#settings", 1200); await tap("#clock-card [data-act=clock-set][data-v='12']", 1200); await go("#remember", 1500); t12 = await J(Q("#pt-card"))
     check(name, "F with 12 hours, they are written with AM and PM", bool(re.search(r"\b\d{1,2}:[0-5]\d\s?(AM|PM)\b", t12)), t12[:200])
-    for h, want in (("streaks", "Streaks"), ("coach", "Streaks"), ("reminders", "Settings"), ("settings", "Settings")):   # Dec 29: Reminders became Settings; the old address opens it
+    for h, want in (("streaks", "My Coach"), ("coach", "My Coach"), ("reminders", "Settings"), ("settings", "Settings")):   # Dec 30 (night): Streaks became My Coach   # Dec 29: Reminders became Settings; the old address opens it
         await go("#" + h, 1500); o = await J("[(a=>a&&a.innerText.trim())(document.querySelector('#view nav.seg a[aria-current=page]')), document.querySelector('header.top h1, #top h1').innerText.trim()]")
         check(name, f"F #{h} is a tab of the Profile, titled by its own name", o == [want, want], o); await wide(h)
     await go("#coach", 1500); o = await J("[!!document.querySelector('#rm-recs'), !!document.querySelector('#rm-story'), !!document.querySelector('#rm-daily')]")
-    check(name, "F Streaks holds Entrusted Coaching and Today's insights and activities (the old Coach address too)", o == [True, True, False], o); await shot("coach")
+    check(name, "F My Coach holds Entrusted Coaching (the old Coach address too); Today's insights left it on Dec 30", o == [True, False, False], o); await shot("coach")
     await go("#reminders", 1500); o = await J("[!!document.querySelector('#rm-daily'), !!document.querySelector('#rm-prayers'), !!document.querySelector('#rm-recs'), (a=>a&&a.getAttribute('href'))(document.querySelector('#rm-tocoach'))]")
     check(name, "F Reminders holds the daily summary and the daily prayers, and points to Coach for what the message carries", o == [True, True, False, "#coach"], o); await shot("reminders")
     await go("#chat", 1500); check(name, "F Home's coaching card links to the Coach tab", await J("(a=>a?a.getAttribute('href'):'none')(document.querySelector('#home-recs a[href=\"#coach\"], .recs a[href=\"#coach\"]'))") == "#coach")
