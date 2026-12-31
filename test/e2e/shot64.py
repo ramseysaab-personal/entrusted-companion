@@ -42,7 +42,7 @@ async def run(b, name, vp):
     base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "qfHide": 1, "qidAsk": {"no": 1}, "center": place(C1)}
     for u in (user, cadm, admin, other):
         api(u, "PUT", "/api/docs/profile/me", {"data": base})
-    sql("DELETE FROM app_center_follows; DELETE FROM app_center_visits; DELETE FROM app_event_rsvp; DELETE FROM app_events; DELETE FROM app_groups; DELETE FROM app_center_pages; DELETE FROM app_center_admins; DELETE FROM app_settings WHERE key IN ('event_cats','occ_spot')")
+    sql("DELETE FROM app_follows WHERE user_id IN (SELECT id FROM app_users WHERE lower(email) LIKE '%64@example.com'); DELETE FROM app_center_follows; DELETE FROM app_center_visits; DELETE FROM app_event_rsvp; DELETE FROM app_events; DELETE FROM app_groups; DELETE FROM app_center_pages; DELETE FROM app_center_admins; DELETE FROM app_settings WHERE key IN ('event_cats','occ_spot')")
     async def page_for(u):
         c = await b.new_context(viewport=vp, device_scale_factor=2 if phone else 1, has_touch=phone, timezone_id="America/Detroit"); p = await c.new_page()
         await c.route("**/i.ytimg.com/**", lambda r: r.fulfill(body=png(), content_type="image/png")); await p.add_init_script(f"try{{localStorage.setItem('entrusted-dev-user','{u}')}}catch(e){{}}"); return c, p
@@ -77,7 +77,7 @@ async def run(b, name, vp):
     chips = await J("[...document.querySelectorAll('#center .chips > *')].map(a=>a.innerText.trim())")
     check(name, "A the social links sit beside Website, each with an icon: WhatsApp, Facebook, Instagram", chips[:5] == ["Directions", "Website", "WhatsApp", "Facebook", "Instagram"] if C1["web"] else chips[:4] == ["Directions", "WhatsApp", "Facebook", "Instagram"], chips)
     check(name, "A each social chip opens its link in a new tab and carries a small icon", await J("[...document.querySelectorAll('#center .chip.soc')].every(a=>a.target==='_blank'&&/^https:/.test(a.href)&&!!a.querySelector('svg,img'))") and await J("document.querySelector('#center .chip.soc[data-k=whatsapp]').href") == "https://chat.whatsapp.com/abc")
-    acts = await J("[...document.querySelectorAll('#center #c-acts button')].map(b=>b.innerText.trim())"); check(name, "A the primary card has its settings and QR code, and Share in its row of icons (Dec 28)", acts == ["Following · Follow settings", "QR code"] and await J("!!document.querySelector('#center #c-icons #c-shareic')"), acts)
+    acts = await J("[...document.querySelectorAll('#center #c-acts button')].map(b=>b.innerText.trim())"); check(name, "A the primary card has its settings and QR code, and Share in its row of icons (Dec 28)", acts == ["Following · Follow settings"] and await J("!!document.querySelector('#center #c-qr')") and await J("!!document.querySelector('#center #c-icons #c-shareic')"), acts)   # Dec 30: the QR code is a chip among the links
     check(name, "A a member is asked once what their primary center may know of them, and is shown no count", "does not see your name unless you choose" in await J(Q("#cf-ask")) and not await J("!!document.querySelector('#cx-fcount')"))
     await shot("mosque"); await wide("the Mosque tab")
     rows = sql(f"SELECT is_primary, named, email_ok, notify FROM app_center_follows WHERE user_id = (SELECT id FROM app_users WHERE lower(email) = '{user}')")
@@ -112,7 +112,7 @@ async def run(b, name, vp):
     # ---- C. a center's page: follow, share, the QR code
     await tap("[data-act=cs-clear]", 600); await go("#center-" + C2["id"], 2500); hd = await J(Q("#c-head"))
     check(name, "C the page names the center, its tradition as recorded, and who leads it", C2["name"] in hd and "SHIA" in hd.upper() and "Imam Zaynulabidin Testname" in hd, hd[:200])
-    acts = await J("[...document.querySelectorAll('#c-acts button')].map(b=>b.innerText.trim())"); check(name, "C Follow and QR code (Dec 28: Share moved into the center's row of icons)", acts == ["Follow this center", "QR code"] and await J("!!document.querySelector('#c-icons #c-shareic')"), acts)
+    acts = await J("[...document.querySelectorAll('#c-acts button')].map(b=>b.innerText.trim())"); check(name, "C Follow and QR code (Dec 28: Share moved into the center's row of icons)", acts == ["Follow this center"] and await J("!!document.querySelector('#c-qr')") and await J("!!document.querySelector('#c-icons #c-shareic')"), acts)
     check(name, "C a member sees no admin tools and no count on it", not await J("!!document.querySelector('#cx-admin')") and not await J("!!document.querySelector('#cx-trad')") and not re.search(r"\d+ followers?", await J("document.querySelector('#view').innerText")))
     await tap("#cf-btn", 800); sw = await J("[...document.querySelectorAll('#cf-sheet [role=switch]')].map(s=>s.dataset.k+':'+s.getAttribute('aria-checked'))")
     check(name, "C the follow sheet says what the center will know: events on, name on, email off", sw == ["notify:true", "named:true", "email:false"] and "Your name is in their list only while this is on" in await J(Q("#cf-sheet")), sw)
@@ -186,10 +186,10 @@ async def run(b, name, vp):
         await go("#" + h, 2000); t = await J("document.querySelector('#view').innerText"); check(name, f"G #{h} ends with feedback and a share button", "Was this helpful?" in t and await J("!!document.querySelector('#view [data-act=share]')"), t[-120:])
     await go("#streaks", 1500); check(name, "G the streaks are still on their own tab", await J("document.querySelectorAll('#view .sbox, #view [id^=st-]').length") > 0 or "days in a row" in await J("document.querySelector('#view').innerText"))
     await go("#folders", 1500); s1 = await J(seg); t1 = await J("document.querySelector('#view').innerText")
-    check(name, "G Folders has three tabs; My Life holds the life folders only", s1 == ["My Life*", "Bookmarks", "My Folders"] and "Journal Entries" in t1 and "My Pins" in t1 and "Saved for Later" not in t1 and "Diseases of the Heart" not in t1, s1)
-    await tap("#view nav.seg a[href='#folders-marks']", 900); t2 = await J("document.querySelector('#view').innerText"); check(name, "G Bookmarks holds listening, reading, reflections, questions and bookmarks", (await J(seg))[1] == "Bookmarks*" and "LISTENING, READING, REFLECTIONS, QUESTIONS AND BOOKMARKS" in t2.upper() and "Diseases of the Heart" in t2 and "Journal Entries" not in t2)
-    await tap("#view nav.seg a[href='#folders-mine']", 900); t3 = await J("document.querySelector('#view').innerText"); check(name, "G My Folders holds Saved for Later, New folder and Archived", (await J(seg))[2] == "My Folders*" and "Saved for Later" in t3 and "New folder" in t3 and "Archived" in t3 and "Journal Entries" not in t3)
-    check(name, "G the header's Folders icon stays lit on its tabs", await J("(a=>a&&a.getAttribute('aria-current'))(document.querySelector('header.top a[aria-label=Folders]'))") == "page")
+    check(name, "G Folders has three tabs; My Life holds the life folders only", s1 == ["Search", "My Life*", "My Folders"] and "Journal Entries" in t1 and "My Pins" in t1 and "Saved for Later" not in t1 and "Diseases of the Heart" not in t1, s1)
+    # Dec 30: Bookmarks and My Folders are one tab; Folders lives inside Search (no icon of its own)
+    await tap("#view nav.seg a[href='#folders-mine']", 900); t3 = await J("document.querySelector('#view').innerText"); check(name, "G My Folders holds the bookmarks, Saved for Later, New folder and Archived", (await J(seg))[2] == "My Folders*" and "LISTENING, READING, REFLECTIONS, QUESTIONS AND BOOKMARKS" in t3.upper() and "Diseases of the Heart" in t3 and "Saved for Later" in t3 and "New folder" in t3 and "Archived" in t3 and "Journal Entries" not in t3)
+    check(name, "G the header's Search icon stays lit on its tabs, and there is no Folders icon", await J("(a=>a&&a.getAttribute('aria-current'))(document.querySelector('header.top a[aria-label=Search]'))") == "page" and not await J("!!document.querySelector('header.top a[aria-label=Folders]')"))
     await shot("folders"); await wide("Folders")
     # unfollow
     await go("#center-" + C2["id"], 2500); await tap("#cf-btn", 800); await tap("#cf-un", 1500)

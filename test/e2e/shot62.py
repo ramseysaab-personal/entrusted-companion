@@ -52,7 +52,7 @@ async def run(b, name, vp):
 
     # ---- A. four tabs
     await reload("community"); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+(a.getAttribute('aria-current')?'*':''))")
-    check(name, "A Community has four tabs: Centers (Mosque until Dec 26), Events, Charity, My Events", tabs == ["Centers*", "Events", "Charity", "My Events"], tabs)
+    check(name, "A Community has four tabs: Centers (Mosque until Dec 26), Events, Charity, My Events", tabs == ["Events", "Centers*", "Charity", "My Events"], tabs)   # Dec 30: Events leads
     o = await J("[!!document.querySelector('#center'), !!document.querySelector('#give'), !!document.querySelector('#news'), " + Q("#find .kick") + "]")
     check(name, "A the Mosque tab keeps the primary mosque card, the news and the search for other places; Charity has its own tab", o[:3] == [True, False, True] and "other mosques and programming in the community" in o[3].lower(), o)
     check(name, "A a member who is not its admin sees no admin tools, and reads that no groups are listed yet", not await J("!!document.querySelector('#cx-admin')") and "No groups are listed" in await J(Q("#cx-groups")))
@@ -81,7 +81,7 @@ async def run(b, name, vp):
     check(name, "C saved: the live stream sits under the directions and donate row; the social links sit beside Website since Dec 25 late (a bad address is dropped)", o[0] == "#community" and o[1] and o[2] == ["WhatsApp", "Instagram", "YouTube"] and await J("!!(document.querySelector('#center .chips').compareDocumentPosition(document.querySelector('#cx-top'))&4) && !!(document.querySelector('#cx-top').compareDocumentPosition(document.querySelector('#cinfo'))&4)"), o[:3])
     check(name, "C the message from the Imam or the board keeps two paragraphs, its sender and its link", "First paragraph" in o[3] and "Second paragraph" in o[3] and "third paragraph" not in o[3] and "The board" in o[3] and await J("document.querySelector('#cx-imam a').getAttribute('href')") == "https://ourmosque.org/news", o[3])
     check(name, "C the message with a link shows its own button", "Ramadan schedule" in o[4] and "See the schedule" in o[4] and await J("document.querySelector('#cx-msg a').getAttribute('href')") == "https://ourmosque.org/ramadan", o[4])
-    order = await J("['#cfind','#center','#cx-admin','#cx-imam','#cx-groups','#cx-msg','#cx-events','#cx-related','#find','#news'].map(s=>document.querySelector(s)).every((e,i,a)=>e&&(i===0||(a[i-1].compareDocumentPosition(e)&4)))")
+    order = await J("['#cfind','#center','#cx-imam','#cx-groups','#cx-msg','#cx-events','#cx-related','#cx-admin','#find','#news'].map(s=>document.querySelector(s)).every((e,i,a)=>e&&(i===0||(a[i-1].compareDocumentPosition(e)&4)))")
     check(name, "C the page runs: the card, the Imam's message, groups and clubs, the mosque's message, events, related talks and prayers, then other places and, last, the news (Dec 25 late)", order); await shot("center_page"); await wide("the center's page")
 
     # ---- D. groups and clubs
@@ -92,7 +92,7 @@ async def run(b, name, vp):
     row = await J("[...document.querySelectorAll('#view .markrow > *')].map(e=>e.dataset.act)"); check(name, "D a group can be pinned, saved, shared, liked and disliked", [x for x in row if x != "soc-repost"][:3] == ["f-pinmark", "f-mark", "share"] and row.count("like") == 2, row); await shot("group"); await wide("a group's page")
 
     # ---- E. events: a center's admin publishes at once
-    await tap("#grp-head [data-act=grp-addev]", 1500); await pg.fill("#evf-name", "Family Night"); await pg.fill("#evf-start", local(soon)); await pg.fill("#evf-end", local(soon + datetime.timedelta(hours=2)))
+    await tap("#grp-addev", 1500); await pg.fill("#evf-name", "Family Night"); await pg.fill("#evf-start", local(soon)); await pg.fill("#evf-end", local(soon + datetime.timedelta(hours=2)))
     o = await J("[" + Q("#ev-form") + ".includes('Hosted by'), (document.querySelector('#evf-group')||{}).value]"); check(name, "E Add an event from a group carries the center and the group", o == [True, GID], o)
     await pg.fill("#evf-desc", "Dinner, a short talk and games for the children."); await pg.fill("#evf-speakers", "Imam Yusuf"); await tap("#ev-form [data-act=evf-tog][data-key=cats][data-k='Family Fun']", 300); await tap("#ev-form [data-act=evf-tog][data-key=cats][data-k='Youth']", 300); await tap("#ev-form [data-act=evf-tog][data-key=aud][data-k='All Welcome']", 300); await pg.fill("#evf-cost", "Free"); await pg.fill("#evf-reg", "ourmosque.org/register")
     occ = next(d for d in CAL["dates"] if d[1] == "FCNA" and d[2] > today and CAL["events"] and next(e for e in CAL["events"] if e["id"] == d[0])["acc"] == "standard" and next(e for e in CAL["events"] if e["id"] == d[0])["type"] not in ("weekly", "cycle"))[0]
@@ -153,10 +153,10 @@ async def run(b, name, vp):
 
     # ---- H. Islamic occasions
     ev = {e["id"]: e for e in CAL["events"]}; cov = CAL["auth"]["FCNA"]["from"] <= today <= CAL["auth"]["FCNA"]["to"]; d = CAL["days"]["FCNA"].get(today); mon = lambda a, y, m: next(x["name"] for x in CAL["months"] if x["a"] == a and x["y"] == y and x["m"] == m)
-    await reload("events"); await tap("#occ-sum summary", 700); t = await J(Q("#cal-today")); check(name, "H Today is given in both calendars (inside today's line, which opens, since the night of Dec 29), with the authority and its status", (f"{d[2]} {mon('FCNA', d[0], d[1])} {d[0]}" in t and "FCNA" in t) if d else "no date for today" in t, t)
+    await reload("events"); await tap("#occ-sum", 1800); t = await J(Q("#cal-today"))   # Dec 30: today's line opens the Occasions sub-tab; check(name, "H Today is given in both calendars (inside today's line, which opens, since the night of Dec 29), with the authority and its status", (f"{d[2]} {mon('FCNA', d[0], d[1])} {d[0]}" in t and "FCNA" in t) if d else "no date for today" in t, t)
     nxt = await J("[...document.querySelectorAll('#occ-next [data-occ]')].map(a=>a.dataset.occ)"); nd = [next(x[2] for x in CAL["dates"] if x[0] == i and x[1] == "FCNA" and x[3] >= today) for i in nxt]
     check(name, "H the next five occasions, in date order, none that calls for a choice, none of the weekly or monthly rhythms", (len(nxt) == 5 and nd == sorted(nd) and all(ev[i]["acc"] == "standard" and ev[i]["type"] not in ("weekly", "cycle") for i in nxt)) if cov else nxt == [], [nxt, nd])
-    await tap("#occ-all", 1500); std = [e for e in CAL["events"] if e["acc"] == "standard"]; kick = (await J(Q("#occ-list .kick"))).lower()
+    std = [e for e in CAL["events"] if e["acc"] == "standard"]; kick = (await J(Q("#occ-list .kick"))).lower()
     check(name, "H See all: every standard occasion, twenty at a time, with a line for those that call for a choice", kick == f"{len(std)} occasions" and await J("document.querySelectorAll('#occ-list [data-occ]').length") == 20 and str(len(CAL["events"]) - len(std)) in await J(Q("#occ-sens")), [kick, await J(Q("#occ-sens"))]); await shot("occasions"); await wide("#occasions")
     await tap("#occ-list [data-act=occ-more]"); check(name, "H Show 20 more", await J("document.querySelectorAll('#occ-list [data-occ]').length") == 40)
     await tap("#occ-tr [data-k=s]"); G = {"sunni": "sunni", "shia": "shia", "shared_quran": "shared", "muslim_shared": "shared"}; keep = lambda s, o: [e for e in CAL["events"] if G.get(e["tr"]) != o and (e.get("acc", "standard") in ("", "standard") or (e.get("acc") == "opt_in" and G.get(e["tr"]) == s))]
@@ -182,7 +182,8 @@ async def run(b, name, vp):
     check(name, "H an occasion that calls for a choice is not listed until the member chooses", optin["id"] not in await J("[...document.querySelectorAll('#occ-list [data-occ]')].map(a=>a.dataset.occ)"))
     await tap("#occ-tr [data-k=" + ("s" if optin["tr"] == "shia" else "h") + "]", 1500); check(name, "H turning the other source off lists it under its own", optin["id"] in await J("[...document.querySelectorAll('#occ-list [data-occ]')].map(a=>a.dataset.occ)"))
     api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "sens": 0}}); api(admin, "POST", "/api/admin/community/occ-spot", {"id": "EV0711"}); await reload("events")
-    check(name, "H an admin's spotlight occasion leads the summary", await J("[...document.querySelectorAll('#occ-spot [data-occ]')].map(a=>a.dataset.occ)") == ["EV0711"]); api(admin, "POST", "/api/admin/community/occ-spot", {"id": ""})
+    line = await J(Q("#occ-line")); await go("events-occasions", 1500)   # Dec 30: today's line names it; Occasions shows it in full
+    check(name, "H an admin's spotlight occasion leads today's line and heads Occasions", "in the spotlight" in line and await J("[...document.querySelectorAll('#occ-spot [data-occ]')].map(a=>a.dataset.occ)") == ["EV0711"], line); api(admin, "POST", "/api/admin/community/occ-spot", {"id": ""})
     await go("#events-my", 1500); check(name, "H My Events keeps what was recently viewed, events and occasions together", "EV0711" in await J("[...document.querySelectorAll('#evm-seen [data-occ]')].map(a=>a.dataset.occ)") and E1 in await J(EVIDS("#evm-seen")))
 
     # ---- I. From my mosque in Talks and Prayers; the member removes their own event; the admin page

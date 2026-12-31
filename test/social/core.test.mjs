@@ -70,9 +70,11 @@ test("reading a center's own site: its links, never a share button; what the mod
 /* Dec 27 2026 (night) */
 import { cleanShow, wholeEmail, SHOWS } from "../../social/core.js";
 import { cleanPrograms, cfEmail } from "../../community/core.js";
-test("what a page shows: the center and managed pages unless switched off, likes and following only when switched on", () => {
-  assert.deepEqual(cleanShow(undefined), { center: true, manages: true, likes: false, following: false }); assert.deepEqual(SHOWS, cleanShow({}));
-  assert.deepEqual(cleanShow({ center: false, likes: true, other: 1 }), { center: false, manages: true, likes: true, following: false });
+test("what a page shows: everything on unless switched off (Dec 30 2026, the beta), and a switch a member set stays set", () => {
+  assert.deepEqual(cleanShow(undefined), { center: true, manages: true, likes: true, following: true, skills: true }); assert.deepEqual(SHOWS, cleanShow({}));
+  assert.deepEqual(cleanShow({ center: false, likes: false, other: 1 }), { center: false, manages: true, likes: false, following: true, skills: true });
+  /* a member from before the welcome told them keeps likes and following hidden; what is new that day is on */
+  assert.deepEqual(defaultMember("Amina", false).show, { center: true, manages: true, likes: false, following: false, skills: true });
   const m = cleanMember({ handle: "amina", contact: { email: 1, link: "example.org/me" } });
   assert.deepEqual(m.contact, { email: true, link: "https://example.org/me", phone: "" }); assert.equal(cleanMember({ handle: "amina" }).contact.email, false); assert.equal(cleanMember({ handle: "amina", contact: { link: "javascript:alert(1)" } }).contact.link, "");
 });
@@ -166,4 +168,28 @@ test("a shared reflection carries what it is about and its links, cleaned", () =
   assert.deepEqual(p.snap.about, { ref: "lecture-L012", title: "A talk", kind: "talk" }); assert.equal(p.snap.links.length, 3, "three links at most"); assert.ok(p.snap.links.every(l => /^https?:\/\//.test(l.url)), "only real web addresses");
   assert.ok(p.snap.messages.every(m => m.role === "user" || m.role === "assistant"), "a turn is the member's or the Companion's, nothing else");
   assert.equal(cleanPost({ kind: "chat", snap: { messages: [{ role: "user", content: "hi" }], about: { ref: "https://evil.example/x", title: "Out" } } }, "u").snap.about, undefined, "what it is about is an address inside the app, or nothing");
+});
+
+import { cleanVol, volPublic, cleanFeed, cleanList, VOL_PROGRAMS, VOL_SKILLS } from "../../social/core.js";
+import { cleanGroup, cleanEvent, cleanServe } from "../../community/core.js";
+test("skills, programs and volunteering: a member's own answers, kept short; the phone and the gender never on a page", () => {
+  const v = cleanVol({ phone: "(734) 555-0100 <b>", gender: "female", programs: ["Youth group", "youth group", " Women’s club ", ""], progOther: "Seniors' lunch", skills: "Photography\nMarketing\nphotography", exp: "Ten years of event work.", before: true, why: "To serve.", open: true, extra: 1 });
+  assert.equal(v.phone, "(734) 555-0100"); assert.equal(v.gender, "female"); assert.deepEqual(v.programs, ["Youth group", "Women’s club"]); assert.deepEqual(v.skills, ["Photography", "Marketing"]); assert.equal(v.before, true); assert.equal(v.extra, undefined);
+  assert.equal(cleanVol({ gender: "other" }).gender, ""); assert.equal(cleanVol({}).before, null); assert.equal(cleanVol({ before: false }).before, false); assert.equal(cleanVol({}).open, true); assert.equal(cleanVol({ open: false }).open, false);
+  const p = volPublic(v); assert.equal(p.phone, undefined); assert.equal(p.gender, undefined); assert.deepEqual(p.skills, ["Photography", "Marketing"]); assert.equal(volPublic(cleanVol({ phone: "555", gender: "male" })), null); assert.equal(volPublic(null), null);
+  assert.ok(VOL_PROGRAMS.includes("Youth group") && VOL_SKILLS.includes("Photography")); assert.deepEqual(cleanList(["a", "A", "b"], 2), ["a", "b"]); assert.equal(cleanList(Array.from({ length: 80 }, (x, i) => "s" + i), 60).length, 60);
+});
+test("what comes onto a page by itself is on unless the member switches it off", () => {
+  assert.deepEqual(cleanFeed(undefined), { posted: true, going: true }); assert.deepEqual(cleanFeed({ posted: false, going: 0, x: 1 }), { posted: false, going: true }); assert.deepEqual(cleanFeed({ going: false }), { posted: true, going: false });
+});
+test("a group says what program it serves; an event and a way to serve carry a program and the skills they need", () => {
+  assert.equal(cleanGroup({ name: "Youth", program: "The weekly MYC program.\n\nOpen to teens." }).program, "The weekly MYC program.\n\nOpen to teens."); assert.equal(cleanGroup({ name: "Youth" }).program, "");
+  assert.equal(cleanEvent({ name: "Class", start: "2027-01-12T20:30", program: "  IQRA  Program " }).program, "IQRA Program");
+  assert.deepEqual(cleanServe({ name: "Photos", first: "Come.", skills: ["Photography", "Photography", "", "Marketing"] }).skills, ["Photography", "Marketing"]); assert.deepEqual(cleanServe({ name: "x", first: "y" }).skills, []);
+});
+test("a center's prayers held when the prayer comes in, and the page each section is read from", () => {
+  const c = cleanCong({ dyn: ["maghrib", "fajr", "noon", "dhuhr"], dynNote: "Ten minutes after the adhan" }); assert.deepEqual(c.dyn, ["fajr", "dhuhr", "maghrib"]); assert.equal(c.dynNote, "Ten minutes after the adhan");
+  assert.equal(cleanCong({ dynNote: "x" }), null); assert.equal(cleanCong({ daily: { fajr: ["6:00 AM"] } }).dyn, undefined);
+  const p = cleanPage({ urls: { cong: "iiofa.org/weekly-program", hours: "javascript:alert(1)", other: "https://x.org" } }); assert.deepEqual(p.urls, { cong: "https://iiofa.org/weekly-program" }); assert.equal(cleanPage({}).urls, undefined);
+  assert.deepEqual(fillFromModel('{"cong": {"dyn": ["fajr", "dhuhr", "maghrib"]}}').cong.dyn, ["fajr", "dhuhr", "maghrib"]);
 });

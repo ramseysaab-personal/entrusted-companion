@@ -55,12 +55,12 @@ async def run(b, name, vp):
     # ---- A. the rules, asked of the server
     check(name, "A nobody has a page before the app asks", me(A) is None and me(O) is None)
     d = api(C, "POST", "/api/social/open", {"name": "Carim Odeh", "told": True}); mC = d.get("member") or {}
-    check(name, "A a member the welcome told gets a page with everything on", d.get("made") and mC.get("vis") == "public" and mC.get("find") and mC.get("msg") == "all" and mC.get("show") == {"center": True, "manages": True, "likes": True, "following": True} and mC.get("auto") and mC.get("contact", {}).get("email") is False and mC.get("streaks") == "", str(mC)[:300])
+    check(name, "A a member the welcome told gets a page with everything on", d.get("made") and mC.get("vis") == "public" and mC.get("find") and mC.get("msg") == "all" and mC.get("show") == {"center": True, "manages": True, "likes": True, "following": True, "skills": True} and mC.get("auto") and mC.get("contact", {}).get("email") is False and mC.get("streaks") == "", str(mC)[:300])
     check(name, "A the handle is made from the name, never from the email", mC.get("handle", "").startswith("carimodeh") and "73" not in mC.get("handle", "x73"), mC.get("handle"))
     check(name, "A the member the welcome told is sent no notice about it", not any("page is open" in x["title"] for x in notices(C)))
     d2 = api(C, "POST", "/api/social/open", {"name": "Someone Else"}); check(name, "A asking again changes nothing", d2.get("made") is False and d2["member"]["handle"] == mC["handle"] and d2["member"]["name"] == "Carim Odeh")
     d = api(O, "POST", "/api/social/open", {"name": "Older Member"}); mO = d.get("member") or {}
-    check(name, "A someone who was here before gets the page, with what they liked and who they follow still hidden", d.get("made") and mO.get("vis") == "public" and mO.get("show") == {"center": True, "manages": True, "likes": False, "following": False}, str(mO.get("show")))
+    check(name, "A someone who was here before gets the page, with what they liked and who they follow still hidden", d.get("made") and mO.get("vis") == "public" and mO.get("show") == {"center": True, "manages": True, "likes": False, "following": False, "skills": True}, str(mO.get("show")))
     no = [x for x in notices(O) if "page is open" in x["title"]]
     check(name, "A and is told once, with the link that changes it", len(no) == 1 and no[0]["link"] == "#my-page-edit" and "@" + mO["handle"] in no[0]["title"] and "stay hidden" in no[0]["body"], str(no)[:300])
     api(Bm, "PUT", "/api/social/me", {"handle": f"bilal_{name}73", "name": "Bilal Karim", "vis": "private"}); d = api(Bm, "POST", "/api/social/open", {"name": "x", "told": True})
@@ -203,11 +203,11 @@ async def run(b, name, vp):
     await tap("#l-list .tcard[data-shape=wide] .fdacts [data-act=like]", 1500)
     check(name, "E one tap likes it, with no sheet, and the thumb is filled in", await J("document.querySelector('#l-list .tcard[data-shape=wide] .fdacts [data-act=like]').getAttribute('aria-pressed')") == "true" and not await J(has(".sheet")))
     api(A, "POST", "/api/social/posts", {"kind": "note", "text": "A note for the box check.", "aud": "public"}); api(A, "POST", "/api/social/posts", {"kind": "page", "ref": "virtue-23", "title": "Virtue 23 · Sacred Discipline", "aud": "public"})
-    await reload("my-page", 5500); await J("document.querySelector('#u-tabs [data-k=reposts]').click()"); await P["pg"].wait_for_timeout(1200)
+    await reload("my-page", 5500); await J("document.querySelector('#u-tabs [data-k=shared]').click()"); await P["pg"].wait_for_timeout(1200)
     st2 = await J("(c=>{const s=getComputedStyle(c);return [s.backgroundColor,parseFloat(s.borderTopLeftRadius),s.borderTopWidth]})(document.querySelector('#u-list.fdfeed > .fd'))")
     check(name, "E an entry on a member's page is a box too", st2[0] == "rgb(255, 255, 255)" and st2[1] >= 14 and st2[2] == "1px", st2)
     check(name, "E the like on a post's card is a thumbs-up too", (await J("(p=>p?p.getAttribute('d'):'')(document.querySelector('#u-list.fdfeed > .fd [data-act=soc-like] svg path, #u-list.fdfeed > .fd [data-act=like] svg path'))")).startswith(TUP))
-    await J("document.querySelector('#u-tabs [data-k=liked]').click()"); await P["pg"].wait_for_timeout(1800)
+    await J("document.querySelector('#u-tabs [data-k=shared]').click()"); await P["pg"].wait_for_timeout(1800)
     check(name, "E what I liked is under Liked, marked with the thumbs-up", (await J("(p=>p?p.getAttribute('d'):'')(document.querySelector('#u-list .fdhead svg path'))")).startswith(TUP), await J(Q("#u-list")))
     await go("events", 2500); check(name, "E the like on an event's card is a thumbs-up", await J("(p=>!p||p.getAttribute('d').startsWith('" + TUP + "'))(document.querySelector('#ev-list .fdacts [data-act=like] svg path'))"))
     await go("community", 3000); check(name, "E and on a center's row of icons", (await J("(p=>p?p.getAttribute('d'):'')(document.querySelector('#c-like svg path'))")).startswith(TUP))
@@ -299,7 +299,7 @@ async def run(b, name, vp):
     check(name, "J the step fits the screen with its buttons", await J("(b=>!!b&&b.getBoundingClientRect().width>0)(document.querySelector('#onb [data-act=w-done]'))") and await J(has("#w-page-off")))
     await tap("#w-page-off", 3500); mN = me(N)
     check(name, "J Change what my page shows now finishes the welcome and opens the settings", not await J(has("#onb")) and await J("location.hash") == "#my-page-edit" and await J(has("#sf-shows")), await J("location.hash"))
-    check(name, "J the page is made then, with everything on, and no notice is needed", mN is not None and mN["vis"] == "public" and mN["show"] == {"center": True, "manages": True, "likes": True, "following": True} and mN["msg"] == "all" and not any("page is open" in x["title"] for x in notices(N)), str(mN)[:260])
+    check(name, "J the page is made then, with everything on, and no notice is needed", mN is not None and mN["vis"] == "public" and mN["show"] == {"center": True, "manages": True, "likes": True, "following": True, "skills": True} and mN["msg"] == "all" and not any("page is open" in x["title"] for x in notices(N)), str(mN)[:260])
     fnd = api(A, "GET", "/api/social/find?q=" + urllib.parse.quote(mN["handle"]))["list"]; s9, _ = st(A, "POST", "/api/dm/send", {"h": mN["handle"], "text": "Welcome to Entrusted."})
     check(name, "J and at once another member can find them and write to them", [x["handle"] for x in fnd] == [mN["handle"]] and s9 == 200, (fnd, s9))
 

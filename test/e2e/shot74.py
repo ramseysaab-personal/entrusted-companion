@@ -332,7 +332,7 @@ async def run(b, name, vp):
     await jtap("#soc-go", 2200); posts = api(Bm, "GET", "/api/social/u?h=" + api(Bm, "GET", "/api/social/me")["member"]["handle"]).get("posts", [])
     check(name, "J then it is on my page", any(p_.get("ref") == "serve-" + wid and p_.get("kind") == "serve" for p_ in posts), [(p_.get("kind"), p_.get("ref")) for p_ in posts]); await unsheet()
     await go("events-my", 2500); check(name, "J My Events lists what I said I'll serve", "soup kitchen" in (await J(Q("#evm-serving"))).lower(), (await J(Q("#evm-serving")))[:200])
-    await go("my-page", 2800); check(name, "J and My Page's feed shows it as a card", "soup kitchen" in (await J(Q("#u-list"))).lower(), (await J(Q("#u-list")))[:300])
+    await go("my-page", 2800); await jtap("#u-tabs [data-k=going]", 2000); check(name, "J and My Page shows it under Going (Dec 30), as a card", "soup kitchen" in (await J(Q("#u-list"))).lower(), (await J(Q("#u-list")))[:300])
     await go("center-" + C1["id"], 2800); check(name, "J the center's page lists it among its ways to serve, and anyone can add one", "soup kitchen" in (await J(Q("#view"))).lower() and await J(has("#cx-serve-add")), (await J(Q("#cx-serve")))[:200])
     await go("serve", 1800); await wide("Ways to serve"); await shot("serve")
 

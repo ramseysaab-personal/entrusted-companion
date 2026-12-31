@@ -87,7 +87,10 @@ export function dmProblem(c, to, x) {
   if (m === "off" || (m === "follow" && !x.theyFollowMe)) return "This member is not receiving messages.";
   return "";
 }
-export const SHOWS = { center: true, manages: true, likes: false, following: false };
+/* Dec 30 2026 (Ramsey: "For now, as part of this beta test, have the user settings by default automatically come into the feed that they can
+   go back and uncheck"): what a member is going to and serving, and their skills and programs, are on a page unless switched off; so are
+   likes and who they follow for a page with no word of its own on them. A switch a member's row already holds stays as it is. */
+export const SHOWS = { center: true, manages: true, likes: true, following: true, skills: true };
 /* Dec 28 2026 (night). Ramsey: "I know you locked it down by default. Make the permissions where everything is visible and findable to start.
    During onboarding, just let the user know they can be visible and their posts can be shared with everything turned on. And they can turn
    them off with a link." A page is now made for a member without their choosing a handle first: open to every member, found by name, written
@@ -98,7 +101,7 @@ export const SHOWS = { center: true, manages: true, likes: false, following: fal
 export function defaultMember(name, full) {
   /* an account with no name gets a plain one, never anything taken from its email */
   return { name: line(name, 60) || "A member", bio: "", pic: "", links: {}, vis: "public", ask: false, streaks: "", find: true, replies: "private",
-    show: { center: true, manages: true, likes: !!full, following: !!full }, contact: { email: false, link: "", phone: "" }, msg: "all", auto: true };
+    show: { center: true, manages: true, likes: !!full, following: !!full, skills: true }, contact: { email: false, link: "", phone: "" }, msg: "all", auto: true };
 }
 /* handles to try for a name: the name's own letters, then the same with a number. Never from an email address. */
 export function autoHandles(name, rnd) {
@@ -113,7 +116,7 @@ export function autoHandles(name, rnd) {
    permissions and settings for support purposes"): who can open it, whether it is found, who may write, what it shows, and its name. Never
    its words, its posts, its picture or its contact details. Returns the new data and, in plain words, what changed. */
 const VIS_WORD = { private: "nobody (private)", followers: "followers they accept", public: "everyone on Entrusted" }, MSG_WORD = { all: "any member", follow: "only people they follow", off: "nobody" };
-const SHOW_WORD = { center: "their primary center", manages: "the pages they manage", likes: "what they liked", following: "who they follow" };
+const SHOW_WORD = { center: "their primary center", manages: "the pages they manage", likes: "what they liked", following: "who they follow", skills: "their skills and programs" };
 export function adminPatch(data, b) {
   const d = { ...defaultMember("", false), ...(data || {}) }, was = { ...d, show: cleanShow(d.show) }, out = { ...d, show: { ...was.show } }, changes = []; b = b || {};
   if (VIS.includes(b.vis) && b.vis !== was.vis) { out.vis = b.vis; changes.push(`who can open the page: ${VIS_WORD[b.vis]}`); if (was.vis === "private" && typeof b.find !== "boolean") out.find = true; /* a page that opens is found, unless said otherwise */ }
@@ -127,6 +130,23 @@ export function adminPatch(data, b) {
   return { data: out, changes };
 }
 export function cleanShow(v) { v = v && typeof v === "object" ? v : {}; const o = {}; for (const k of Object.keys(SHOWS)) o[k] = typeof v[k] === "boolean" ? v[k] : SHOWS[k]; return o; }
+/* ---- skills, programs and volunteering (Dec 30 2026) ----
+   Ramsey: "Let's build in capabilities to assign skills to a person… we can match volunteerism and serve." "We can build a separate database
+   that we can manage the programs and skills related to the user. We can set that up in the admin and have an 'Other'." The two lists are
+   the Entrusted admins' (app_settings); these are what the app begins with. A member's own answers are theirs: the phone number and the
+   gender are never put on their page; the rest is on it only while they show it. */
+export const VOL_PROGRAMS = ["Youth group", "Qur’anic study", "Kids’ programs", "Women’s club", "Interfaith programs"];
+export const VOL_SKILLS = ["Marketing", "Event planning", "Fundraising", "Graphic design", "Social media", "Facilities or maintenance", "Audio and video", "Photography", "Open to helping where needed"];
+export const cleanList = (v, max, len) => { const out = []; for (const x of Array.isArray(v) ? v : String(v == null ? "" : v).split(/\n/)) { const t = line(x, len || 60); if (t && !out.some(y => y.toLowerCase() === t.toLowerCase())) out.push(t); if (out.length >= (max || 40)) break; } return out; };
+export function cleanVol(b) {
+  b = b || {};
+  return { phone: phone(b.phone), gender: ["female", "male"].includes(b.gender) ? b.gender : "", programs: cleanList(b.programs, 20), progOther: line(b.progOther, 160), skills: cleanList(b.skills, 30), skillOther: line(b.skillOther, 160),
+    exp: paras(b.exp, 3, 600), before: b.before === true ? true : b.before === false ? false : null, why: paras(b.why, 3, 600), open: b.open !== false };
+}
+/* what of it a page shows to others: never the phone number or the gender */
+export function volPublic(v) { if (!v || typeof v !== "object") return null; const o = { programs: v.programs || [], progOther: v.progOther || "", skills: v.skills || [], skillOther: v.skillOther || "", exp: v.exp || "", before: v.before == null ? null : !!v.before, why: v.why || "", open: v.open !== false }; return o.programs.length || o.progOther || o.skills.length || o.skillOther || o.exp || o.why ? o : null; }
+/* what comes onto a page by itself: what a member adds, and what they are going to or serving. On unless they switch it off. */
+export function cleanFeed(b) { b = b && typeof b === "object" ? b : {}; return { posted: b.posted !== false, going: b.going !== false }; }
 /* an email typed whole into a search: the only way a search by email finds anyone (never a part of one) */
 export const wholeEmail = v => { const s = String(v == null ? "" : v).trim().toLowerCase(); return /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(s) && s.length <= 160 ? s : ""; };
 /* the streak numbers a member chose to show: three small whole numbers and a day, sent by their own device */

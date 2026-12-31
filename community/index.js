@@ -40,6 +40,14 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   const cats = async () => { try { const a = JSON.parse(await get("event_cats") || "[]"); return Array.isArray(a) && a.length ? a.map(x => line(x, 40)).filter(Boolean).slice(0, 30) : CATS; } catch (e) { return CATS; } };
   const wrap = fn => async (req, res, next) => { try { await fn(req, res); } catch (e) { next(e); } };
   const groupOut = r => ({ id: r.id, center_key: r.center_key, center_name: r.center_name, hidden: r.hidden, ...r.data });
+  /* Dec 30 2026. Ramsey: "I want to allow a user to follow a group or a program related to a center too", "Have users raise their hands to
+     request to be part of the group", "Allows a user to raise their hand inside the Group listing… if you'd like to volunteer and get
+     involved." One row for a member and a group: whether they follow it, and their hand (asked, then in once the center's admins say so).
+     A raised hand carries the member's name to the group's center admins, and the page says so before the hand is raised. */
+  await q(`CREATE TABLE IF NOT EXISTS app_group_members (group_id text NOT NULL REFERENCES app_groups(id) ON DELETE CASCADE, user_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, follow boolean NOT NULL DEFAULT false, hand text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (group_id, user_id))`);
+  await q(`CREATE INDEX IF NOT EXISTS app_group_members_u ON app_group_members (user_id)`);
+  const gMine = async (uid, ids) => { const o = {}; if (!ids.length) return o; for (const r of (await q(`SELECT group_id, follow, hand FROM app_group_members WHERE user_id = $1 AND group_id = ANY($2)`, [uid, ids])).rows) o[r.group_id] = { follow: r.follow, hand: r.hand }; return o; };
+  const gHands = async id => (await q(`SELECT m.user_id, m.hand, m.updated_at, u.name, p.data->>'name' AS pname, p.handle FROM app_group_members m JOIN app_users u ON u.id = m.user_id LEFT JOIN app_members p ON p.user_id = m.user_id WHERE m.group_id = $1 AND m.hand <> '' ORDER BY m.updated_at DESC LIMIT 300`, [id]).catch(() => q(`SELECT m.user_id, m.hand, m.updated_at, u.name FROM app_group_members m JOIN app_users u ON u.id = m.user_id WHERE m.group_id = $1 AND m.hand <> '' ORDER BY m.updated_at DESC LIMIT 300`, [id]))).rows.map(r => ({ id: r.user_id, name: line(r.pname || r.name, 80) || "A member", ...(r.handle ? { handle: r.handle } : {}), state: r.hand, at: r.updated_at }));
   const evOut = (r, u, keys, c) => { const can = canEvent(r, u, keys); return { id: r.id, mine: r.owner_id === u.id, can, review: canReview(r, u, keys) && r.owner_id !== u.id, state: r.state, hidden: r.hidden, spot: r.spot, center_key: r.center_key, group_id: r.group_id, at: r.starts_at, my: r.my || "", made: r.created_at, ...(can ? { going: c ? c.going : 0, maybe: c ? c.maybe : 0 } : {}), ...r.data }; };
 
   /* ---- who I am to the centers ---- */
@@ -131,7 +139,42 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   app.get("/api/community/groups/:id", requireUser, wrap(async (req, res) => {
     const u = who(req), r = (await q(`SELECT * FROM app_groups WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
     const can = canCenter(u, r.center_key, (await mineOf(u.id)).map(x => x.center_key)); if (r.hidden && !can) return res.status(404).json({ error: "gone" });
-    res.json({ group: groupOut(r), can });
+    const my = (await gMine(u.id, [r.id]))[r.id] || { follow: false, hand: "" };
+    res.json({ group: groupOut(r), can, my, ...(can ? { hands: await gHands(r.id) } : {}) });
+  }));
+  /* every group a member can see, with what they are to each: for Ways to serve, the Following lists and the event form */
+  app.get("/api/community/groups", requireUser, wrap(async (req, res) => {
+    const u = who(req), keys = (await mineOf(u.id)).map(x => x.center_key);
+    const rows = (await q(`SELECT * FROM app_groups WHERE NOT hidden ORDER BY data->>'name' LIMIT 1000`)).rows, my = await gMine(u.id, rows.map(r => r.id)), n = {};
+    const mine = rows.filter(r => canCenter(u, r.center_key, keys)).map(r => r.id);
+    if (mine.length) for (const c of (await q(`SELECT group_id, count(*) FILTER (WHERE hand = 'asked')::int AS asked FROM app_group_members WHERE group_id = ANY($1) GROUP BY group_id`, [mine])).rows) n[c.group_id] = c.asked;
+    res.json({ groups: rows.map(r => ({ ...groupOut(r), my: my[r.id] || { follow: false, hand: "" }, ...(mine.includes(r.id) ? { can: true, asked: n[r.id] || 0 } : {}) })) });
+  }));
+  app.post("/api/community/groups/:id/follow", requireUser, wrap(async (req, res) => {
+    const u = who(req), r = (await q(`SELECT id, hidden FROM app_groups WHERE id = $1`, [req.params.id])).rows[0]; if (!r || r.hidden) return res.status(404).json({ error: "gone" });
+    const on = (req.body || {}).on !== false;
+    await q(`INSERT INTO app_group_members (group_id, user_id, follow) VALUES ($1, $2, $3) ON CONFLICT (group_id, user_id) DO UPDATE SET follow = $3, updated_at = now()`, [r.id, u.id, on]);
+    await q(`DELETE FROM app_group_members WHERE group_id = $1 AND user_id = $2 AND NOT follow AND hand = ''`, [r.id, u.id]);
+    res.json({ ok: true, follow: on });
+  }));
+  /* a hand raised to be part of a group: the member asks, the center's admins are told and see the name, and one of them says yes */
+  app.post("/api/community/groups/:id/hand", requireUser, wrap(async (req, res) => {
+    const u = who(req), r = (await q(`SELECT * FROM app_groups WHERE id = $1`, [req.params.id])).rows[0]; if (!r || r.hidden) return res.status(404).json({ error: "gone" });
+    const on = (req.body || {}).on !== false, was = ((await gMine(u.id, [r.id]))[r.id] || {}).hand || "";
+    if (on) { await q(`INSERT INTO app_group_members (group_id, user_id, hand, follow) VALUES ($1, $2, 'asked', true) ON CONFLICT (group_id, user_id) DO UPDATE SET hand = CASE WHEN app_group_members.hand = 'in' THEN 'in' ELSE 'asked' END, follow = true, updated_at = now()`, [r.id, u.id]);
+      if (!was) { const n = { type: "review", title: "A member raised a hand to join a group", body: line(`${((await q(`SELECT data->>'name' AS n FROM app_members WHERE user_id = $1`, [u.id]).catch(() => ({ rows: [] }))).rows[0] || {}).n || req.user.name || "A member"} · ${r.data.name || ""}`, 140), link: "#group-" + r.id }; if (app.locals.tellReviewers) await app.locals.tellReviewers(r.center_key, n, u.id); else if (app.locals.notifyAdmins) await app.locals.notifyAdmins(n); } }
+    else { await q(`UPDATE app_group_members SET hand = '', updated_at = now() WHERE group_id = $1 AND user_id = $2`, [r.id, u.id]); await q(`DELETE FROM app_group_members WHERE group_id = $1 AND user_id = $2 AND NOT follow AND hand = ''`, [r.id, u.id]); }
+    res.json({ ok: true, my: (await gMine(u.id, [r.id]))[r.id] || { follow: false, hand: "" } });
+  }));
+  /* the center's admins answer a raised hand: in (part of the group) or removed */
+  app.post("/api/community/groups/:id/members", requireUser, wrap(async (req, res) => {
+    const u = who(req), r = (await q(`SELECT * FROM app_groups WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
+    if (!canCenter(u, r.center_key, (await mineOf(u.id)).map(x => x.center_key))) return res.status(403).json({ error: "not_yours", message: "Only this center’s admins can answer for its groups." });
+    const b = req.body || {}, uid = String(b.user || ""), st = b.state === "in" ? "in" : "";
+    const row = (await q(`SELECT hand FROM app_group_members WHERE group_id = $1 AND user_id = $2`, [r.id, uid])).rows[0]; if (!row || !row.hand) return res.status(404).json({ error: "no_hand" });
+    await q(`UPDATE app_group_members SET hand = $3, updated_at = now() WHERE group_id = $1 AND user_id = $2`, [r.id, uid, st]);
+    if (st === "in" && row.hand !== "in" && app.locals.notify) await app.locals.notify([uid], { type: "center", title: `You are part of ${line(r.data.name, 100)}`, body: "The group’s center answered your raised hand.", link: "#group-" + r.id });
+    res.json({ ok: true, hands: await gHands(r.id) });
   }));
   app.post("/api/community/groups", requireUser, wrap(async (req, res) => {
     const u = who(req), b = req.body || {}, key = keyOf(b.center || b); if (!key) return res.status(400).json({ error: "no_center" });
@@ -185,9 +228,13 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
     if (b.group_id !== undefined) { gid = ""; if (b.group_id) { const g = (await q(`SELECT id, center_key, center_name, data FROM app_groups WHERE id = $1`, [String(b.group_id)])).rows[0]; if (g) { gid = g.id; key = g.center_key; data.group_name = g.data.name || ""; if (!data.center_name) data.center_name = g.center_name; } } }
     if (!gid) data.group_name = "";
     /* a member may say an event is at a center; only that center's admins (or an Entrusted admin) make it the center's own, published at once */
-    const was = prev ? prev.state : "", state = nextState(was, { user: u, mine: keys, center_key: key, ask: b.ask });
     /* who posted it, decided here and never by the page (Dec 26 2026, night): the center's own admin for their center is the organizer;
        an Entrusted admin posts as Entrusted, even for a center; anyone else is a community member. A venue is not an organizer. */
+    const was = prev ? prev.state : "";
+    let state = nextState(was, { user: u, mine: keys, center_key: key, ask: b.ask });
+    /* Dec 30 2026 ("Any random user could add an event on their own, but it shouldn't be listed on Center's or Groups pages unless it's
+       approved"): an approved event whose member then ties it to another center or group waits for that center's review again */
+    if (prev && state === "published" && !u.admin && !(key && keys.includes(key)) && (key !== prev.center_key || gid !== prev.group_id) && (key || gid)) state = "asked";
     data.by = prev && prev.data && prev.data.by ? prev.data.by : key && keys.includes(key) ? "organizer" : u.admin ? "team" : "member";
     const at = instant(data.start, data.tz);
     if (prev) await q(`UPDATE app_events SET center_key = $2, group_id = $3, data = $4, starts_at = $5, state = $6, updated_at = now() WHERE id = $1`, [prev.id, key, gid, JSON.stringify(data), at, state]);

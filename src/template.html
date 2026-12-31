@@ -642,6 +642,17 @@ a.chip{text-decoration:none}
 .flc .fdi[disabled]{opacity:.35}
 .wslist .pgf .blogo{flex:none}.wslist .pgf .mini{flex:none}
 #mw-sub a,#ev-sub a{font-size:14px}
+
+/* Dec 30 2026: the Search module's ask card, the primary-center line and the find row on Events, groups, skills, ways to serve in their own boxes */
+.hubask{padding:12px 14px}.hubask .btn{min-height:44px}
+a.evmyc,a.occline{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--body);padding:12px 14px}.evmyc .kick,.evmyc .evmyn,.evmyc .muted{display:block}.evmyn{font-weight:600;color:var(--ink);font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.evmyc .cth{width:48px;height:48px}
+.evfind{display:flex;align-items:flex-start;gap:10px;padding:10px 14px}.evfind .chip{min-height:30px;font-size:13px;padding:2px 10px}.ldi.sm{width:30px;height:30px}
+.fromchips .chip{min-height:34px}.svfeed>.svc{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:14px}.svfeed .svc h3{font-size:17px}
+.volfit{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:12.5px;font-weight:600;color:var(--ol800);background:var(--ol50);border-radius:10px;padding:3px 9px;margin:2px 0}
+.chip.sm{min-height:26px;padding:2px 10px;font-size:12.5px;cursor:default}.volsum .chips{gap:6px}
+.grprow>.hand{flex:none}.grpc .tth.epth{width:56px}.grpacts .pgfb2{flex:none}.cgdyn{display:inline-flex;align-items:center}.cgdynr b{font-weight:600}
+#ev-rec .evfeed,#ev-all .evfeed{margin:0}.cenrow .chrow,.cenrow .chrow.eprow{padding:0;border:0;background:none;box-shadow:none;border-radius:0}.cenrow{padding:10px 0}
+#u-tabs.subseg a{flex:1;text-align:center}
 </style>
 
 <!--__DATA__-->
@@ -977,7 +988,7 @@ function topHTML(title, back) {
   const left = `<a class="hlogo" href="#chat" aria-label="Home"><img src="${LOGO}" alt="Entrusted"></a>` + (back ? `<a class="ib back" href="${back}" aria-label="Back">${svg("back", 22)}</a>` : "");
   const pic = typeof mePic === "function" ? mePic() : "", un = typeof ntfUnread === "function" ? ntfUnread() : 0;
   const on = re => (re.test(route()) ? ' aria-current="page"' : "");
-  return `${left}<h1${String(title).length > 9 ? ' class="long"' : ""}>${esc(title)}</h1><a class="ib${typeof commUnread === "function" && commUnread() ? " dot" : ""}" href="#community" aria-label="Community"${on(/^(community(-\w+)?|lg-.+|charity|events(-my)?|event-.+|occasions|occasion-.+|group-.+|centers(-mine)?|center-.+|serve)$/)}>${svg("people", 23)}</a><a class="ib" href="#folders" aria-label="Folders"${on(/^folders?(-|$)/)}>${svg("folder")}</a><a class="ib" href="#search" aria-label="Search"${on(/^(search|appendix(-\w+)?|glossary|ap-.+)$/)}>${svg("search")}</a><a class="ib bell" href="#notifications" aria-label="${un ? "Notifications, " + un + " unread" : "Notifications"}"${on(/^(notifications|messages|message-.+|dm-.+)$/)}>${svg("bell")}<i class="nbadge"${un ? "" : " hidden"}>${un > 9 ? "9+" : un || ""}</i></a><a class="ib av${pic ? " pic" : ""}" href="#my-page" aria-label="My page and profile"${on(/^(profile|streaks|coach|reminders|my-page|my-page-edit|my-feedback)$/)}>${pic ? `<img src="${pic}" alt="">` : esc(initials)}</a>`;
+  return `${left}<h1${String(title).length > 9 ? ' class="long"' : ""}>${esc(title)}</h1><a class="ib${typeof commUnread === "function" && commUnread() ? " dot" : ""}" href="#events" aria-label="Community"${on(/^(community(-\w+)?|lg-.+|charity|events(-my)?|event-.+|occasions|occasion-.+|group-.+|centers(-\w+)?|center-.+|serve|serve-.+)$/)}>${svg("people", 23)}</a><a class="ib" href="#search" aria-label="Search"${on(/^(search|folders?(-.*)?|playlists|centers-mine)$/)}>${svg("search")}</a><a class="ib bell" href="#notifications" aria-label="${un ? "Notifications, " + un + " unread" : "Notifications"}"${on(/^(notifications|messages|message-.+|dm-.+)$/)}>${svg("bell")}<i class="nbadge"${un ? "" : " hidden"}>${un > 9 ? "9+" : un || ""}</i></a><a class="ib av${pic ? " pic" : ""}" href="#my-page" aria-label="My page and profile"${on(/^(profile|streaks|coach|reminders|settings|my-page|my-page-edit|my-feedback|my-skills)$/)}>${pic ? `<img src="${pic}" alt="">` : esc(initials)}</a>`;
 }
 function route() { const h = (location.hash || "#chat").slice(1).replace(/~x[\d:.a-z]*$/, ""); return h || "chat"; } /* a "~x3:159.analysis" tail named the Scholar Review panel (removed Dec 21 2026); old links still open their page */
 let lastRoute = "";
@@ -1082,7 +1093,7 @@ function page(r) {
   if (r === "truths-listen") return ["Seven Truths", "#truths", "Entrusted", viewTruthsListen()];
   if (r === "reminders") return ["Reminders", "#chat", "", viewReminders()];
   if (r === "search") return ["Search", "#chat", "", viewSearch()];
-  if (r === "folders" || r === "folders-marks" || r === "folders-mine") return ["Folders", "#chat", "", viewFolders(r)];
+  if (r === "folders" || r === "folders-marks" || r === "folders-mine") return [r === "folders" ? "My Life" : "My Folders", "#chat", "", viewFolders(r)]; /* Dec 30 2026: Folders is part of the Search module (Search, My Life, My Folders) */
   if (r === "community" || r === "charity" || /^community-(center|news|find|give)$/.test(r)) return ["Community", "#chat", "", viewCommunity()];
   if (/^(events|events-volunteer|events-occasions|serve|occasions)$/.test(r) && typeof viewEvents === "function") return ["Community", "#chat", "", viewEvents(r)]; /* Dec 29 2026 (night): Events has three sub-tabs; #serve and #occasions open the second and the third */
   if (r === "events-my" && typeof viewMyEvents === "function") return ["Community", "#chat", "", viewMyEvents()];
@@ -1108,8 +1119,8 @@ function page(r) {
   if (r === "folder-streaks") return ["My streaks", "#folders", "", viewStreaks()];
   if (r === "folder-quran") return ["The Qur’an", "#folders", "", viewMyQuran()]; /* the Qur'an folder is My Qur'an (Dec 21 2026); its old address still opens it */
   if (r.startsWith("folder-")) return [fName(r.slice(7)), "#folders", "", viewFolder(r.slice(7))];
-  if (r === "glossary" || r === "appendix" || r.startsWith("appendix-")) return ["Appendix", "#search", "", viewAppendix(r === "glossary" ? "glossary" : r.slice(9))];
-  if (r.startsWith("ap-")) { const p = apGet(r.slice(3)); return [p ? AP_ONE[p.sec] : "Appendix", "#appendix" + (p ? "-" + p.sec : ""), "", viewApPage(r.slice(3))]; }
+  if (r === "glossary" || r === "appendix" || r.startsWith("appendix-")) return ["Appendix of Concepts", "#book", "Entrusted", viewAppendix(r === "glossary" ? "glossary" : r.slice(9))];
+  if (r.startsWith("ap-")) { const p = apGet(r.slice(3)); return [p ? AP_ONE[p.sec] : "Appendix", "#appendix" + (p ? "-" + p.sec : ""), "Entrusted", viewApPage(r.slice(3))]; }
   if (r.startsWith("center-")) return ["Center", "#centers", "", viewCenter(r.slice(7))];
   if (r.startsWith("lg-")) return ["Giving", "#community", "", viewCampaign(r.slice(3))];
   if (r === "profile") return ["Me", "#chat", "", viewProfile()];

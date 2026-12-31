@@ -67,7 +67,7 @@ async def run(b, name, vp):
     # ---- 0. the header ----
     await reload("chat")
     hd = await J("[...document.querySelectorAll('header.top > a')].map(a=>a.getAttribute('aria-label').split(',')[0])")
-    check(name, "0 the header runs Home, Community, Folders, Search, Notifications, Profile", hd == ["Home", "Community", "Folders", "Search", "Notifications", "My page and profile"], hd)
+    check(name, "0 the header runs Home, Community, Search, Notifications, Profile (Dec 30: Folders is inside Search)", hd == ["Home", "Community", "Search", "Notifications", "My page and profile"], hd)
     check(name, "0 Home is the Entrusted logo and opens the home page", await J("(a=>!!a.querySelector('img')&&a.getAttribute('href')==='#chat')(document.querySelector('header.top a[aria-label=Home]'))"))
     await go("community")
     hd = await J("[...document.querySelectorAll('header.top > a')].map(a=>a.getAttribute('aria-label').split(',')[0])")
@@ -78,7 +78,7 @@ async def run(b, name, vp):
 
     # ---- A. Centers ----
     seg = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim())")
-    check(name, "A the tab reads Centers", seg[:4] == ["Centers", "Events", "Charity", "My Events"], seg)
+    check(name, "A the tab reads Centers", seg[:4] == ["Events", "Centers", "Charity", "My Events"], seg)
     check(name, "A its line names religious, community and charity centers", "religious, community and charity centers" in (await J(Q("#seg-sub"))).lower(), await J(Q("#seg-sub")))
     t = await J(Q("#center")); check(name, "A the card is My primary center", "my primary center" in t.lower() and "mosque or religious" not in t.lower(), t[:80])
     t = await J(Q("#cfind")); check(name, "A the find box speaks of a center, a leader", "find a center" in t.lower() and await J("document.querySelector('#cfind-q').placeholder") == "Name, leader, city or zip code", t[:60])
@@ -120,7 +120,7 @@ async def run(b, name, vp):
     await tap("#give-to-serve", 2200); await J("document.querySelector(\"#sv-give [data-act=svc-f][data-v=Money]\").click()"); await P[0].wait_for_timeout(1200)
     check(name, "C they are listed in Volunteer under Money, and the ways to serve by default", await J("document.querySelectorAll('#sv-list [data-svc]').length") == len(money) and nserve > 0, await J("document.querySelectorAll('#sv-list [data-svc]').length"))
     await J("document.querySelector(\"#sv-give [data-act=svc-f][data-v='']\").click()"); await P[0].wait_for_timeout(900)
-    await tap("#sv-chat [data-act=comm-serve]", 1200); qn = await J("document.querySelector('#w-text').value")
+    await tap("#ev-find-serve", 1200); qn = await J("document.querySelector('#w-text').value")
     check(name, "C Find ways to serve writes the question, naming the member's center", qn.startswith("Find ways I can serve my community in person") and C1["name"] in qn, qn)
     await tap("[data-act=save]", 3500); r = await J("location.hash"); cs = await J("[...document.querySelectorAll('#view [data-svc]')].map(a=>a.dataset.svc)")
     check(name, "C its answer is ways to serve from the knowledge base, a followed center's first", r.startswith("#entry-") and len(cs) >= 3 and cs[0] in [s["id"] for s in zs], [r, cs[:3]])
@@ -128,10 +128,12 @@ async def run(b, name, vp):
     await go("chat"); chips = await J("[...document.querySelectorAll('.composer .chip')].map(c=>c.innerText.trim())"); check(name, "C Ways to serve sits beside Ways to give", chips[-2:] == ["Ways to give", "Ways to serve"], chips[-3:])
 
     # ---- D. every way to serve ----
-    await go("serve", 1500); t = await J(Q("#serve .kick")); check(name, "D the page counts the ways to serve", str(nserve) in t, t)
-    await tap("#sv-cause [data-v=Food]", 800); food = [s for s in SVC["list"] if s.get("cause") == "Food" and s.get("give") != "Money"]
-    t = await J(Q("#serve .kick")); check(name, "D a cause narrows it", str(len(food)) in t, [t, len(food)])
-    await tap("#serve + a[data-act=svc-events]", 1500); r = await J("location.hash")
+    await go("serve", 1500); t = await J(Q("#sv-count")); check(name, "D the page counts the ways to serve", str(nserve) in t, t)
+    # Dec 30: the cause filter is gone; What you give still narrows the list
+    await tap("#sv-give [data-act=svc-f][data-v=Time]", 900); tm = [s for s in SVC["list"] if s.get("give") == "Time"]
+    t = await J(Q("#sv-count")); check(name, "D What you give narrows it, and there is no cause filter (Dec 30)", str(len(tm)) in t and not await J("!!document.querySelector('#sv-cause')"), [t, len(tm)])
+    await J("document.querySelector(\"#sv-give [data-act=svc-f][data-v='']\").click()"); await P[0].wait_for_timeout(700)
+    await tap("#view a[data-act=svc-events]", 1500); r = await J("location.hash")
     on = await J("(b=>b&&b.getAttribute('aria-pressed'))(document.querySelector('#ev-filter [data-key=cat][data-k=\"Community Service\"]'))")
     check(name, "D Community service events opens Events with that type chosen", r == "#events" and on == "true", [r, on])
 
@@ -139,7 +141,7 @@ async def run(b, name, vp):
     grp = await J("[...document.querySelectorAll('#ev-filter .fl')].map(e=>e.innerText.trim())"); check(name, "E the filter leads with the type of event", grp[:1] == ["Type of event"], grp)
     tps = await J("[...document.querySelectorAll('#ev-filter [data-key=cat]')].map(e=>e.innerText.trim())")
     check(name, "E the types include Lecture, Class, Weekly Program, and Community service and volunteering", all(x in tps for x in ["Lecture", "Class", "Weekly Program", "Community service and volunteering"]), tps)
-    check(name, "E the Events tab has the ways to serve one tap away, as its Volunteer sub-tab (the strip left on the night of Dec 29)", await J("[...document.querySelectorAll('#ev-sub a')].map(a=>a.textContent.trim())") == ["Events", "Volunteer", "Occasions"] and not await J("!!document.querySelector('#ev-serve')"))
+    check(name, "E the Events tab has the ways to serve one tap away, as its Volunteer sub-tab (the strip left on the night of Dec 29)", await J("[...document.querySelectorAll('#ev-sub a')].map(a=>a.textContent.trim())") == ["Upcoming", "Serving", "Occasions"] and not await J("!!document.querySelector('#ev-serve')"))
     ev = api(cadm, "POST", "/api/community/events", {"data": {"name": "Pantry Morning", "start": local(soon), "tz": "America/Detroit", "cats": ["Community Service"], "place": {"name": "Hall"}, "center_name": C1["name"]}, "center": {"id": C1["id"], "name": C1["name"]}})
     ev2 = api(cadm, "POST", "/api/community/events", {"data": {"name": "Evening Talk", "start": local(later), "tz": "America/Detroit", "cats": ["Lecture"], "place": {"name": "Hall"}, "center_name": C1["name"]}, "center": {"id": C1["id"], "name": C1["name"]}})
     check(name, "E a center admin's events carry their type, Lecture included", ev.get("state") == "published" and ev2.get("state") == "published", [ev, ev2])
@@ -299,9 +301,9 @@ async def run(b, name, vp):
     check(name, "K Spotlight puts a talk at the top of the list as well as in the spotlight card", order4[0] == order3[1] and await J("!!document.querySelector('#l-spot')"), order4[:3])
     sql("DELETE FROM app_talk_meta"); api(admin, "GET", "/api/admin/talks/meta")
     await be(user, "folders"); names = await J("[...document.querySelectorAll('#view a, #view button')].map(a=>a.innerText.trim().split('\\n')[0])")
-    check(name, "K My Life links the centers and the speakers I follow", "My Followed Religious and Community Centers" in names and "My Followed Speakers, Channels, Publishers" in names, [x for x in names if "Follow" in x])
-    await tap("#view a[href=\"#centers-mine\"]", 1800); got = await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(a=>a.dataset.cid)")
-    check(name, "K the first opens the finder on the centers I follow", await J("location.hash") == "#centers" and await J("document.querySelector('[data-act=cs-mine]').getAttribute('aria-pressed')") == "true" and set(got) == {C1["id"], ZAMAN["id"]}, got)
+    check(name, "K My Life links the centers and the speakers I follow", "My Followed Centers, Groups and Programs" in names and "My Followed Speakers, Channels, Publishers" in names, [x for x in names if "Follow" in x])
+    await tap("#view a[href=\"#centers-following\"]", 2500); got = await J("[...document.querySelectorAll('#cenf-center .pgfrow')].map(a=>a.dataset.id)")
+    check(name, "K the first opens Centers → Following on the centers I follow (Dec 30)", await J("location.hash") == "#centers-following" and set(got) == {C1["id"], ZAMAN["id"]}, got)
     await wide("the finder"); check(name, "no page errors", not errs, errs[:3]); await C[0].close()
 
 async def main():

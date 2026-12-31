@@ -80,7 +80,7 @@ viewMyPrayers = function (r0) {
   const byKey = k => items.find(y => y.key === k || prRefOf(y) === k);
   const intent = Object.keys(prIntent()).map(byKey).filter(Boolean), mine = items.filter(it => it.mine).sort((a, b) => (b.l.at || 0) - (a.l.at || 0));
   const pit = prxIntent(), pall = prxAll(), pInt = pall.filter(p => pit[p.id]), pMine = pall.filter(p => p.mine && !pit[p.id]);
-  const marks = fMarks("prayer").slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at);
+  const marks = fMarks("prayer+").slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at);
   const chats = typeof fSorted === "function" ? fSorted("prayer", fEntries("prayer")) : [];
   const acts = (S.intentions || []).slice().sort((a, b) => b.created - a.created), nDue = typeof actDue === "function" ? actDue().length : 0;
   const st = it => (it.l.ask === "pending" ? "Asked to publish · waiting for review" : it.l.ask === "approved" ? "Published for everyone" : it.l.ask === "declined" ? "Not published · kept for you" : "Only you can see it");

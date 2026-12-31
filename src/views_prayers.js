@@ -174,7 +174,7 @@ function viewPrayers(r) {
 /* My Prayers: what I saved, what I added, what I wrote here: the way My Talks is set out */
 function viewMyPrayers() {
   const q = PR.q, ws = prWords(q), has = t => { const h = fold(t || ""); return ws.every(w => h.includes(w)); }, items = prayItems();
-  const marks = fMarks("prayer").slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at).filter(m => { if (!ws.length) return true; const it = items.find(y => y.key === m.r); return has(m.label) || (it && has(it.text)); });
+  const marks = fMarks("prayer+").slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at).filter(m => { if (!ws.length) return true; const it = items.find(y => y.key === m.r); return has(m.label) || (it && has(it.text)); });
   const mine = items.filter(it => it.mine).filter(it => !ws.length || has(it.text)).sort((a, b) => (b.l.at || 0) - (a.l.at || 0));
   const chats = typeof fSorted === "function" ? fSorted("prayer", fEntries("prayer")).filter(e => !ws.length || has((e.title || "") + " " + (e.text || "") + " " + ((e.ctx && e.ctx.label) || ""))) : [];
   const none = `<p class="muted small" style="margin-top:8px">Nothing here matches “${esc(q)}”.</p>`, total = marks.length + mine.length + chats.length;

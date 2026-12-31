@@ -51,9 +51,9 @@ async def run(b, name, vp):
     # ---- A. the quick ones ----
     await reload("tasbih"); check(name, "A the Tasbih page says “Counting words of remembrance”", (await J(Q("#tz-more .kick"))).upper().startswith("COUNTING WORDS OF REMEMBRANCE"), await J(Q("#tz-more .kick")))
     api(user, "PUT", "/api/docs/profile/me", {"data": {**prof(), "cfollow": [{"id": C2["id"], "name": C2["name"], "at": 1, "notify": 1, "named": 1, "email": 0}]}})
-    await reload("centers-mine"); await P[0].wait_for_timeout(1200); got = await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(e=>e.dataset.cid)")
+    await reload("centers-mine"); await P[0].wait_for_timeout(2500); got = await J("[...document.querySelectorAll('#cenf-center .pgfrow')].map(e=>e.dataset.id)")   # Dec 30: it opens Centers → Following
     check(name, "A My followed centers opens on the ones I follow", set(got) == {C1["id"], C2["id"]}, got)
-    await P[0].fill("#cs-q", "Zaman International"); await P[0].press("#cs-q", "Enter"); await P[0].wait_for_timeout(1500); got = await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(e=>e.dataset.cid)")
+    await go("centers", 2500); await P[0].fill("#cs-q", "Zaman International"); await P[0].press("#cs-q", "Enter"); await P[0].wait_for_timeout(1500); got = await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(e=>e.dataset.cid)")
     check(name, "A a search typed there finds a center I do not follow yet", ZAMAN["id"] in got and await J("document.querySelector('[data-act=cs-mine]').getAttribute('aria-pressed')") == "false", got[:4])
     await go("figures", 1800); check(name, "A a long title in the header is whole, on one line", await J("(h=>h.scrollWidth<=h.clientWidth+1&&getComputedStyle(h).textOverflow!=='ellipsis'||h.scrollWidth<=h.clientWidth+1)(document.querySelector('header.top h1'))") and await J(Q("header.top h1")) == "Lives of Faith", await J(Q("header.top h1")))
 

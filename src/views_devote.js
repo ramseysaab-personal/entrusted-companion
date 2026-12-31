@@ -138,7 +138,7 @@ viewPrayers = function (r) {
 /* My Prayers: what I intend, saved, added and wrote, each entry in the same card */
 viewMyPrayers = function () {
   const q = PR.q, ws = prWords(q), has = t => { const h = fold(t || ""); return ws.every(w => h.includes(w)); }, items = prayItems(), byKey = k => items.find(y => y.key === k || prRefOf(y) === k);
-  const marks = fMarks("prayer").slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at).filter(m => { if (!ws.length) return true; const it = byKey(m.r); return has(m.label) || (it && has(it.text)); });
+  const marks = fMarks("prayer+").slice().sort((a, b) => (!!b.pinned - !!a.pinned) || b.at - a.at).filter(m => { if (!ws.length) return true; const it = byKey(m.r); return has(m.label) || (it && has(it.text)); });
   const mine = items.filter(it => it.mine).filter(it => !ws.length || has(it.text)).sort((a, b) => (b.l.at || 0) - (a.l.at || 0));
   const intent = Object.keys(prIntent()).map(byKey).filter(Boolean).filter(it => !ws.length || has(it.text));
   const chats = typeof fSorted === "function" ? fSorted("prayer", fEntries("prayer")).filter(e => !ws.length || has((e.title || "") + " " + (e.text || "") + " " + ((e.ctx && e.ctx.label) || ""))) : [];

@@ -35,6 +35,9 @@ export function cleanPage(b) {
   if (name) out.name = name; if (about) out.about = about; if (phone) out.phone = phone; if (email) out.email = email;
   const cong = cleanCong(b.cong), hours = cleanHours(b.hours), invite = cleanInvite(b.invite), wa = cleanWa(b.wa);
   if (cong) out.cong = cong; if (hours) out.hours = hours; if (invite) out.invite = invite; if (wa) out.wa = wa;
+  /* Dec 30 2026: the page of the center's own site each section is read from ("There should be another URL a user can place in for each
+     subsection category"). An address only: nothing is read until an admin presses that section's button. */
+  const urls = {}; for (const k of SECTION_URLS) { const u = url((b.urls || {})[k]); if (u) urls[k] = u; } if (Object.keys(urls).length) out.urls = urls;
   /* Dec 27 2026 (night): the programs a center runs every week ("It's very common for Religious centers to have Saturday school and Sunday
      programs"), and its logo by its own address on its own site, chosen by its own admin (shown from there, never copied here) */
   const programs = cleanPrograms(b.programs), logoUrl = url(b.logoUrl); if (programs.length) out.programs = programs; if (logoUrl && (/^https:/.test(logoUrl) || (process.env.TALKS_FETCH_LOCAL === "1" && /^http:\/\/127\.0\.0\.1[:/]/.test(logoUrl)))) out.logoUrl = logoUrl.slice(0, 400);
@@ -42,6 +45,7 @@ export function cleanPage(b) {
 }
 /* ---- congregational prayer: when a center prays together, in which hall. A time is the center's own short text ("6:55 AM", "13:45",
    "5 min after sunset"): nothing is computed from it and nothing is sent because of it. Daily and Friday prayer are not events. ---- */
+export const SECTION_URLS = ["cong", "jumuah", "programs", "hours"];
 export const PRAYERS5 = ["fajr", "dhuhr", "asr", "maghrib", "isha"];
 const DAY = /^\d{4}-\d\d-\d\d$/;
 export function cleanCong(b) {
@@ -49,7 +53,11 @@ export function cleanCong(b) {
   for (const k of PRAYERS5) { const v = (b.daily || {})[k], a = (Array.isArray(v) ? v : [v]).slice(0, n).map(x => line(x, 24)); while (a.length < n) a.push(""); if (a.some(Boolean)) daily[k] = a; }
   const jumuah = (Array.isArray(b.jumuah) ? b.jumuah : []).map(j => ({ hall: line((j || {}).hall, 40), at: line((j || {}).at, 24), iq: line((j || {}).iq, 24), note: line((j || {}).note, 80) })).filter(j => j.at || j.iq).slice(0, 8);
   const note = line(b.note, 240);
-  return Object.keys(daily).length || jumuah.length || note ? { halls, daily, jumuah, note, at: DAY.test(b.at || "") ? b.at : "" } : null;
+  /* Dec 30 2026. Ramsey: "there should just be a text box that they can pray at the normal prayer time… Give a checkbox for each time."
+     `dyn` names the daily prayers a center holds together when the prayer's own time comes in, with no fixed clock time. The app then shows
+     an approximate time for the center's city, marked as approximate; a clock time the center typed for that prayer is shown instead. */
+  const dyn = PRAYERS5.filter(k => (Array.isArray(b.dyn) ? b.dyn : []).includes(k)), dynNote = line(b.dynNote, 160);
+  return Object.keys(daily).length || jumuah.length || note || dyn.length ? { halls, daily, jumuah, note, ...(dyn.length ? { dyn } : {}), ...(dyn.length && dynNote ? { dynNote } : {}), at: DAY.test(b.at || "") ? b.at : "" } : null;
 }
 /* weekly programs: a name, its days, when it starts and ends, as the center says them ("Saturday School · Saturday · 10:00 AM · 3:00 PM").
    Like the prayer times they are not events: nothing is dated, sent or counted because of them. */
@@ -136,6 +144,8 @@ export function csvCell(v) { const s = String(v == null ? "" : v).replace(/\r?\n
 export function cleanGroup(b) {
   b = b || {}; const c = b.contact || {};
   return { name: line(b.name, 100), img: img(b.img), age: pick(b.age, AGES), gender: GENDERS.includes(b.gender) ? b.gender : "Both", topics: line(b.topics, 200), desc: paras(b.desc, 4, 700), when: line(b.when, 160),
+    /* Dec 30 2026: "Add a field to describe the program and ongoing service the group is related to" */
+    program: paras(b.program, 2, 400),
     chat: url(b.chat), web: url(b.web), contact: { name: line(c.name, 80), phone: line(c.phone, 40), email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c.email || "").trim()) ? String(c.email).trim().slice(0, 120) : "" }, place: line(b.place, 200) };
 }
 import { cleanRec } from "./recur.js";
@@ -149,6 +159,8 @@ export function cleanEvent(b, cats) {
     place: { name: line(p.name, 120), addr: line(p.addr, 200), city: line(p.city, 80), region: line(p.region, 60), zip: line(p.zip, 12), lat: num(p.lat), lng: num(p.lng) },
     cats: pick(b.cats, cats || CATS).slice(0, 4), age: pick(b.age, AGES), aud: pick(b.aud, AUDS).slice(0, 3), cost: line(b.cost, 60), reg: url(b.reg), promo: url(b.promo), occ: /^EV\d{4}$/.test(b.occ || "") ? b.occ : "",
     center_name: line(b.center_name, 140), group_name: line(b.group_name, 100),
+    /* Dec 30 2026: "Add a related program as a description of event listing and the group listings" */
+    program: line(b.program, 140),
     /* Dec 28 2026: how it repeats, if it does ("replicate the recurring capabilities that a Google Calendar has"): community/recur.js */
     ...(rec ? { rec } : {}) };
 }
@@ -195,7 +207,9 @@ export const SERVE_TIMING = ["By arrangement", "Ongoing", "Seasonal", "Inquiry"]
 export function cleanServe(b) {
   b = b || {}; const kind = SERVE_KINDS.includes(b.kind) ? b.kind : "standing", until = /^\d{4}-\d\d-\d\d$/.test(b.until || "") && kind === "campaign" ? b.until : "";
   return { name: line(b.name, 140), kind, give: GIVES.includes(b.give) ? b.give : "Time", cause: CAUSES.includes(b.cause) ? b.cause : "Community", timing: kind === "campaign" ? "Campaign" : SERVE_TIMING.includes(b.timing) ? b.timing : "By arrangement", until,
-    first: paras(b.first, 3, 500), confirm: line(b.confirm, 300), url: url(b.url), label: line(b.label, 40), img: img(b.img), city: line(b.city, 80), region: line(b.region, 60), center_name: line(b.center_name, 140), cid: /^[A-Za-z0-9:_.-]{3,60}$/.test(String(b.cid || "")) ? String(b.cid) : "" };
+    first: paras(b.first, 3, 500), confirm: line(b.confirm, 300), url: url(b.url), label: line(b.label, 40), img: img(b.img), city: line(b.city, 80), region: line(b.region, 60), center_name: line(b.center_name, 140), cid: /^[A-Za-z0-9:_.-]{3,60}$/.test(String(b.cid || "")) ? String(b.cid) : "",
+    /* Dec 30 2026: the skills it could use, from the list members choose their own from, so a way to serve can be matched to a member */
+    skills: (Array.isArray(b.skills) ? b.skills : []).map(x => line(x, 60)).filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 8) };
 }
 export const serveProblem = d => (!d.name ? "Give it a name." : !d.first ? "Say what someone would do first." : "");
 /* who may publish or decline what a member asked to publish: an Entrusted admin, or an admin of the center it names. Never its own poster. */
