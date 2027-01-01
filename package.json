@@ -17,7 +17,8 @@
     "test:follows": "node --test test/follows/core.test.mjs",
     "test:community": "node --test test/community/core.test.mjs test/community/recur.test.mjs test/community/serve.test.mjs test/community/newcenter.test.mjs",
     "test:engage": "node --test test/engage/core.test.mjs",
-    "test:social": "node --test test/social/core.test.mjs test/social/account.test.mjs"
+    "test:social": "node --test test/social/core.test.mjs test/social/account.test.mjs",
+    "test:journeys": "node --test test/journeys/core.test.mjs"
   },
   "dependencies": {
     "@clerk/express": "^2.1.105",

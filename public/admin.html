@@ -133,6 +133,9 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
         <details style="margin-top:10px"><summary class="small" style="cursor:pointer;font-weight:600">Remove or restore a listing by its key</summary>
           <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px"><label style="flex:1;min-width:200px">Key (c:&lt;center ID&gt;, w:&lt;speaker or channel ID&gt;, l:&lt;talk ID&gt;)<input id="rg-key" placeholder="c:EL-US-…" autocomplete="off"></label><label style="flex:2;min-width:200px">Why (kept with it)<input id="rg-why" maxlength="300" autocomplete="off"></label><button id="rg-hide">Remove from the app</button></div>
           <div id="rggone" style="margin-top:10px"></div></details></section>
+      <section class="card" id="evalsec" style="grid-column:1/-1"><p class="kick">Evaluation · what members say when they look back</p>
+        <p class="muted small" style="margin:0 0 10px">Off unless the Replit secret <code>EVAL_ON</code> is <code>1</code>. When on, a member who ticked “Include my look back in Entrusted’s evaluation” sends four words once a quarter: whether Entrusted made their one practice easier, whether they felt pressured, whether their days went up or down, and whether the week was typical. No name, account, count, practice or text is kept. A quarter with fewer than twenty answers is shown only as “too few to report”. Read help and pressure together: a practice that got easier while people felt pressed is not a success.</p>
+        <div id="evallist"><p class="empty">Loading…</p></div></section>
       <section class="card" id="cevents" style="grid-column:1/-1"><p class="kick">Community events · review, hide, spotlight <span id="ce-n"></span></p>
         <p class="muted small" style="margin:0 0 10px">An event a member asked to publish waits here (and in the app, under Community → My Events). A center’s admin publishes that center’s events without review. Hide keeps the event and takes it off members’ lists. An event its owner never asked to publish is not shown here.</p>
         <div id="celist"><p class="empty">Loading…</p></div>
@@ -162,7 +165,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
       <section class="card" id="detail"><p class="empty">Choose a person to see their journal and conversations.</p></section></main>`;
     let t; $("#q").oninput = () => { clearTimeout(t); t = setTimeout(loadUsers, 250); };
     $("#actdays").onchange = loadActivity;
-    loadLikes(); loadStats(); loadUsers(); loadFeedback(); loadActivity(); loadNews(); loadCharity(); loadCenters(); loadCommunity(); loadManagers(); loadRights(); loadPractices(); loadBookList(); loadLectures(); loadTalkMeta();
+    loadLikes(); loadStats(); loadUsers(); loadFeedback(); loadActivity(); loadNews(); loadCharity(); loadCenters(); loadCommunity(); loadManagers(); loadRights(); loadPractices(); loadBookList(); loadEval(); loadLectures(); loadTalkMeta();
     loadTafsir(); tfList(); $("#tf-sync").onclick = tfSync; $("#tf-rev-add").onclick = tfRevAdd; let tft; $("#tf-filters").oninput = () => { clearTimeout(tft); tft = setTimeout(() => { tfPage = 0; tfList(); }, 300); };
     $("#nw-send").onclick = saveNews; $("#nw-clear").onclick = () => editNews(null);
     $("#ch-go").onclick = searchCharity; $("#ch-q").onkeydown = ev => { if (ev.key === "Enter") searchCharity(); };
@@ -302,6 +305,15 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
   /* ---------- who manages a speaker's, an organization's or a channel's page (Dec 26 2026) ---------- */
   let PM_NAMES = null;
   /* Dec 26 2026 (night): corrections, rights and removal requests, and the listings taken out of the app */
+  async function loadEval() {
+    const box = document.getElementById("evallist"); if (!box) return;
+    try { const d = await api("GET", "/api/admin/eval"); const esc2 = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      if (!d.on) { box.innerHTML = '<p class="empty">The evaluation is off. Nothing is collected.</p>'; return; }
+      if (!d.quarters.length) { box.innerHTML = '<p class="empty">On. No answers yet.</p>'; return; }
+      const part = (o, names) => names.map(([k, l]) => l + " " + (o[k] || 0)).join(" · ");
+      box.innerHTML = d.quarters.map(q => q.small ? `<p class="small"><b>${esc2(q.quarter)}</b> · too few to report (fewer than ${d.min})</p>` : `<p class="small"><b>${esc2(q.quarter)}</b> · ${q.n} answers<br>Doing the practice: ${part(q.help, [["easier", "easier"], ["same", "no difference"], ["harder", "harder"], ["unused", "did not use it"], ["unsure", "unsure"]])}<br>Felt pressured: ${part(q.pressure, [["yes", "yes"], ["no", "no"], ["unsure", "unsure"]])}<br>Days recalled: ${part(q.dir, [["up", "more"], ["same", "the same"], ["down", "fewer"], ["na", "not comparable"]])}<br>A typical week: ${part(q.typical, [["yes", "yes"], ["no", "unusual"], ["unsure", "unsure"]])}</p>`).join("");
+    } catch (e) { box.innerHTML = '<p class="empty">Couldn’t load.</p>'; }
+  }
   async function loadRights() {
     const box = $("#rglist"); if (!box) return;
     try {

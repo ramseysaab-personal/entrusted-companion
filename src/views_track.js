@@ -36,6 +36,9 @@ function trkRoute(r) {
   if ((m = r.match(/^ap-(.+)$/))) { const p = typeof apGet === "function" ? apGet(m[1]) : null; return p ? ["screen", r, `Appendix · ${p.title}`] : null; }
   if (r === "community" || r.startsWith("community-")) return ["screen", "community", "Community"];
   if (r.startsWith("center-")) return ["screen", "center", "A religious center"];
+  /* Jan 1 2027: the pages the link picker can order by "Popular". A member's own practice is never named here. */
+  if ((m = r.match(/^practice-((?:CAL\d{3}|std-[a-z]+|jp-[A-Z0-9]+|mp[0-9a-f]+))$/))) { const p = typeof prxGet === "function" ? prxGet(m[1]) : null; return ["screen", r, "Practice · " + (p ? p.name : m[1])]; }
+  if (/^(figure-[A-Z]{1,2}\d+|story-HS-[A-Z0-9-]+|chamber-CH[1-4])$/.test(r)) return ["screen", r, "Lives of Faith · " + r];
   return null;
 }
 function trkOpen() { const t = trkRoute(route()); TRK.cur = t; if (t) trk(t[0], t[1], t[2], { opens: 1 }); }

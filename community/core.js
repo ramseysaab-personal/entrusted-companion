@@ -196,14 +196,15 @@ export function cleanPractice(b) {
 /* Dec 31 2026: when a practice is kept (its rhythm, an optional first and last day), a plan of steps (a "7-day journey"), and the Coach's
    reading of it. A step may link to a page inside the app (its address only, never a copy) or to an https address. The reading is kept
    in shape only: virtue numbers, verse references and a few sentences; nothing here is trusted as it arrives. */
-export const PLAN_UNITS = ["day", "week", "month"];
+export const PLAN_UNITS = ["day", "week", "month", "quarter", "year"]; /* Jan 1 2027: quarters and years */
 export function cleanRhythm(b) {
   b = b || {}; const out = {}, f = b.freq && typeof b.freq === "object" ? b.freq : null, day = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : "");
   if (f && ["daily", "days", "times", "plan", "none"].includes(f.k)) out.freq = { k: f.k, days: [...new Set((Array.isArray(f.days) ? f.days : []).map(Number))].filter(d => Number.isInteger(d) && d >= 0 && d <= 6).sort(), n: Math.max(1, Math.min(7, Math.floor(+f.n) || 3)) };
   const start = day(b.start), end = day(b.end); if (start) out.start = start; if (end && (!start || end >= start)) out.end = end;
+  const mins = Math.floor(+b.mins) || 0; if (mins > 0) out.mins = Math.min(600, mins); /* Jan 1 2027: an estimated time, in minutes */
   const p = b.plan && typeof b.plan === "object" ? b.plan : null;
   if (p && out.freq && out.freq.k === "plan") {
-    const steps = (Array.isArray(p.steps) ? p.steps : []).slice(0, 60).map(s => { s = s || {}; const ref = /^[a-z][A-Za-z0-9:._–-]{1,80}$/.test(String(s.ref || "")) ? String(s.ref) : "", u = url(s.url);
+    const steps = (Array.isArray(p.steps) ? p.steps : []).slice(0, 60).map(s => { s = s || {}; const ref = /^[a-z][A-Za-z0-9:._–-]{1,80}$/.test(String(s.ref || "")) && !/^entry-/.test(String(s.ref)) ? String(s.ref) : "", u = url(s.url); /* a link to the member's own journal entry never leaves their profile */
       return { t: line(s.t, 120), d: paras(s.d, 2, 400), ...(ref ? { ref, rt: line(s.rt, 140) } : {}), ...(u && !ref ? { url: u } : {}) }; });
     if (steps.length) out.plan = { unit: PLAN_UNITS.includes(p.unit) ? p.unit : "day", steps };
   }

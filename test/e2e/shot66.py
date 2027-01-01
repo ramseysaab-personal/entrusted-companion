@@ -168,7 +168,7 @@ async def run(b, name, vp):
     await tap("#prx-filter-btn", 700)
     check(name, "G Practices: any source, Sunni, Shia; From my center and All I follow", await J("[...document.querySelectorAll('#prx-src button')].map(b=>b.innerText.replace('✓','').trim())") == SIX6 and await J(txt("#prx-from button")) == ["From " + C1["name"], "All centers", "Publishers and speakers I follow", "From members I follow"] and "My intended" in await J(Q("#prx-mine6")), [await J(txt("#prx-src button")), await J(txt("#prx-from button"))])
     occ = await J("(a=>a?a.getAttribute('href'):'')(document.querySelector('#prx-occ-next a.occrow'))"); check(name, "G the coming Islamic occasion heads Practices, and opens", occ.startswith("#occasion-EV") and await J("(s=>!!s&&!!(s.compareDocumentPosition(document.querySelector('#prx-cats'))&4))(document.querySelector('#prx-occ-fold'))"), occ); await wide("Practices"); await shot("practices")
-    await go("practices-health", 1200); await tap("#prx-cats [data-k=body]", 800); check(name, "G a category with nothing yet says so and points to the plus", "Add your own with the plus" in await J(Q("#prx-list")), await J(Q("#prx-list")))
+    await go("practices-life", 1200); await tap("#prx-cats [data-k=other]", 800); check(name, "G a category with nothing yet says so and points to the plus", "Add your own with the plus" in await J(Q("#prx-list")), await J(Q("#prx-list")))
     await tap("#prx-cats [data-k='']", 600); await go("practices", 1200); await tap("#prx-sort [data-k=next]", 800); check(name, "G “By the coming occasion” is still there", await J("document.querySelector('#prx-sort [data-k=next]').getAttribute('aria-pressed')") == "true")
     pr = api(user, "POST", "/api/practices/ask", {"id": "p66" + name + "aa", "data": {"name": "Saturday pantry shift", "cat": "give", "centers": [C1["id"], "bad id!"], "cname": C1["name"]}})
     kept = sql(f"SELECT data->'centers' FROM app_practices WHERE local_id = 'p66{name}aa'"); check(name, "G a practice a member ties to their center keeps that center", json.loads(kept) == [C1["id"]], kept)
@@ -204,7 +204,7 @@ async def run(b, name, vp):
         seen.append(await J(Q("#onb h2")));
         if "see first" in seen[-1]: break
         await nxt()
-    check(name, "I the welcome's fifth step asks what you see first", seen[-1] == "What you see first" and await J("document.querySelectorAll('#onb .dotsrow span').length") == 8, seen); await shot("welcome_view")
+    check(name, "I the welcome's fifth step asks what you see first", seen[-1] == "What you see first" and await J("document.querySelectorAll('#onb .dotsrow span').length") == 9, seen); await shot("welcome_view")
     check(name, "I nothing is chosen for the member: all sources, everyone", await J("[document.querySelectorAll('#onb #dv-src [aria-pressed=true]').length,document.querySelector('#onb #dv-only [aria-pressed=true]').innerText]") == [6, "Everyone"])
     await tap("#onb #dv-src [data-k=s]", 900); await nxt(); check(name, "I the sixth is the primary center", "primary" in (await J(Q("#onb h2"))).lower(), await J(Q("#onb h2")))
     await P[0].wait_for_timeout(1500); await J("document.querySelector('#onb #w-center button[data-act]').click()"); await P[0].wait_for_timeout(1800)
@@ -215,7 +215,7 @@ async def run(b, name, vp):
     await tap("#w-people [data-act=dv-fol]", 2200); check(name, "I one tap follows a speaker or a channel", len(api(new, "GET", "/api/follows")["follows"]) == 1, api(new, "GET", "/api/follows")["follows"])
     await P[0].fill("#dv-q", "rothman"); await tap("[data-act=dv-find]", 1000); check(name, "I anyone can be searched for there", "Abdallah Rothman" in await J(txt("#w-people [data-dvp] b")), await J(txt("#w-people [data-dvp] b")))
     await nxt(); check(name, "I the eighth and last step says the page begins open (Dec 28, night)", await J("!!document.querySelector('#onb #w-page')") and (await J(Q("#onb h2"))) == "Your page on Entrusted", await J(Q("#onb h2")))
-    await tap("#onb [data-act=w-done]", 2000); check(name, "I Finish closes the welcome and keeps the choice", not await J("!!document.querySelector('#onb')") and prof(new).get("dview", {}).get("src") == "ghcon", prof(new).get("dview"))
+    await nxt(); await tap("#w-finish", 2000); check(name, "I Finish, on the ninth step since Jan 1, closes the welcome and keeps the choice", not await J("!!document.querySelector('#onb')") and prof(new).get("dview", {}).get("src") == "ghcon", prof(new).get("dview"))
     await go("lectures", 2500); got = await J(cards); check(name, "I that member's Talks open without talks from Sunni sources", len(got) > 0 and all(GROUP.get(byid[i].get("tr")) != "sunni" for i in got if i in byid) and await J(txt("#l-bar .chip.out")) == ["General Muslim, Shia, Christian, Other Faiths and Non-Religious"], [len(got), await J(txt("#l-bar .chip.out"))])
     await go("figures", 1800); check(name, "I and under Shia only the Companions wait under their own chip", "Companions of the Prophet" in await J(Q("#fig-aside")), await J(Q("#fig-aside")))
 

@@ -20,7 +20,7 @@ TUP = "M7.5 10.5v9H4.5v-9z"   # the thumbs-up's first path
 async def run(b, name, vp):
     A, Bm, C, N, O, cadm, admin = (f"{x}{name}73@example.com" for x in ("amina", "bilal", "carim", "newly", "older", "cadm")) if False else (f"amina{name}73@example.com", f"bilal{name}73@example.com", f"carim{name}73@example.com", f"newly{name}73@example.com", f"older{name}73@example.com", f"cadm{name}73@example.com", "admin@example.com")
     phone = vp["width"] < 500
-    base = {"persona": {"v": 1, "done": 1, "name": "Amina", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "qfHide": 1, "qidAsk": {"no": 1}, "center": place(C1), "lview": "grid"}
+    base = {"persona": {"v": 1, "done": 1, "name": "Amina", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "ntf": {"off": {"occasion": 1}}, "qfHide": 1, "qidAsk": {"no": 1}, "center": place(C1), "lview": "grid"}
     sql(CLEAN8)
     names = {A: "Amina Yusuf", Bm: "Bilal Karim", C: "Carim Odeh", O: "Older Member", cadm: "Center Admin", admin: "Ramsey Admin"}
     for u in (A, Bm, C, O, cadm, admin):
@@ -294,7 +294,7 @@ async def run(b, name, vp):
         if await J(has("#w-page")): break
         await nxt()
     wp = await J(Q("#onb")); dots = await J("document.querySelectorAll('#onb .dotsrow span').length")
-    check(name, "J the last step says the page begins open, what is on it, and what never is", await J(has("#w-page")) and dots == 8 and "find you by name" in wp and "Any member can write to you" in wp and "What you like and repost" in wp and "Never on your page" in wp and "Privacy and page settings" in wp, wp[:400])
+    check(name, "J the last step says the page begins open, what is on it, and what never is", await J(has("#w-page")) and dots == 9 and "find you by name" in wp and "Any member can write to you" in wp and "What you like and repost" in wp and "Never on your page" in wp and "Privacy and page settings" in wp, wp[:400])
     check(name, "J no page exists until the welcome is finished", me(N) is None); await shot("welcome"); await wide("the welcome's last step")
     check(name, "J the step fits the screen with its buttons", await J("(b=>!!b&&b.getBoundingClientRect().width>0)(document.querySelector('#onb [data-act=w-done]'))") and await J(has("#w-page-off")))
     await tap("#w-page-off", 3500); mN = me(N)

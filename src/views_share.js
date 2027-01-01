@@ -163,7 +163,7 @@ document.addEventListener("click", async ev => {
 
 /* A link shared into the app should still open its page after sign-in and the first-time welcome. A talk a member shared
    (its address is in the link) or one the admins made public (its id begins with "u") returns the same way. */
-var SHARE_BACK = h => SHAREABLE.test(h) || /^lecture-(from-[A-Za-z0-9_-]{8,1600}|u[a-z0-9]{6,40})$/.test(h);
+var SHARE_BACK = h => SHAREABLE.test(h) || /^lecture-(from-[A-Za-z0-9_-]{8,1600}|u[a-z0-9]{6,40})$/.test(h) || /^practice-(from-[A-Za-z0-9_-]{8,9000}|jp-[A-Z0-9]{2,12})$/.test(h); /* Jan 1 2027: a practice a member shared, or one of the library's */
 (function keepSharedPage() {
   const KEY = "entrusted-return", h = (location.hash || "").slice(1);
   try {

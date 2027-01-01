@@ -40,7 +40,7 @@ def mock(path, body): urllib.request.urlopen(urllib.request.Request("http://127.
 async def run(b, name, vp):
     user = f"{name}65@example.com"; cadm = f"cadm{name}65@example.com"; other = f"other{name}65@example.com"; admin = "admin@example.com"; phone = vp["width"] < 500
     prof = lambda u=None: api(u or user, "GET", "/api/docs/profile/me").get("data", {})
-    base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "qfHide": 1, "qidAsk": {"no": 1}, "center": place(C1)}
+    base = {"persona": {"v": 1, "done": 1, "name": "Ramsey", "faith": "muslim"}, "ack": {"v": 1}, "loc": LOC, "ntf": {"off": {"occasion": 1}}, "qfHide": 1, "qidAsk": {"no": 1}, "center": place(C1)}
     for u in (user, cadm, admin, other): api(u, "PUT", "/api/docs/profile/me", {"data": base})
     sql(CLEAN); mock("/_evpage", {"v": 1})
     for u in (user, cadm, admin, other): api(u, "POST", "/api/social/open", {"name": "Ramsey", "told": True})   # Dec 28 (night): a page is opened for every member; these were told, so no notice comes

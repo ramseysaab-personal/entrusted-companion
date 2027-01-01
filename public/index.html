@@ -635,6 +635,16 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .wcoach{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:linear-gradient(180deg,var(--surf),var(--ol50));display:flex;flex-direction:column;gap:8px}.wcoach-h{display:flex;gap:10px;align-items:center}.wcoach-h b{color:var(--ink)}
 .wcoach-av{flex:none;width:36px;height:36px;border-radius:18px;background:var(--ol600);color:#fff;display:flex;align-items:center;justify-content:center}.wcoach-t{font-size:21px;line-height:1.3;color:var(--ink);margin:0}.wcoach-s{margin:0;color:var(--body)}.wcoach-l{margin:0;border-top:1px solid var(--line);padding-top:8px}
 .pfstep .fi{background:var(--surf)}#pf-dates input[type=date]{min-width:0;width:100%}
+/* Jan 1 2027: a plan's minutes and smaller step, the brief plan of My Coach, the options of "A place to begin", taking stock */
+.pfdates input{width:100%;min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;display:block;text-align:left}.pfdates input::-webkit-date-and-time-value{text-align:left}
+.pmin{font-weight:400}.pld.psmall,.pld.pask{font-size:13.5px;color:var(--muted)}.pld.psmall b,.pld.pask b{color:var(--body);font-weight:600}.plstep.rest .plcard{background:var(--ol50)}a.plt{color:var(--ink);text-decoration:none}
+.plan.brief{gap:6px}.plan.brief:before{left:12px;top:12px;bottom:12px}.plan.brief .plnum{width:26px;height:26px;border-radius:13px;font-size:12px}.plan.brief .plstep{gap:10px}.plan.brief .plcard{padding:8px 11px;border-radius:12px}.plan.brief .plt{font-size:16.5px}
+.jopts{display:flex;flex-direction:column;gap:10px}.jopt{display:flex;flex-direction:column;gap:8px;border:1.5px solid var(--line);border-radius:16px;background:var(--surf);padding:12px 14px}.jopt.on{border-color:var(--ol600);background:var(--ol50)}
+.jopt-ic{flex:none;width:36px;height:36px;border-radius:12px;background:var(--ol100);color:var(--ol800);display:inline-flex;align-items:center;justify-content:center}.jopt-t{color:var(--ink);font-size:16.5px;line-height:1.25;display:block}
+.plink svg{flex:none}.jopt-go{background:var(--ol600);color:var(--onacc);border-color:var(--ol600)}.plan.brief .plink{white-space:normal;height:auto;min-height:36px;padding:6px 12px;text-align:left;line-height:1.3}
+.pmore{margin-top:4px}.pmore summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ol800);padding:4px 0}.pmore[open] summary{margin-bottom:4px}.pmore .pld{display:block;margin-bottom:4px}
+.coline{font-size:21px;line-height:1.4;color:var(--ink);margin:0}.cohead{border-color:var(--ol600)}.jtime{display:flex;align-items:center;gap:4px}
+.tsh{font-size:26px;font-weight:500;line-height:1.2;color:var(--ink);margin:0}.tsopts .tsopt{min-height:48px;padding:10px 14px}.tsdots{justify-content:stretch;gap:5px}.tsdots span,.tsdots span.on{flex:1;width:auto;height:5px;border-radius:3px}.tsdots span.done{background:var(--ol600);opacity:.45}.tskeep input{width:20px;height:20px;flex:none}
 .cpick{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.cpick .t{display:block;font-weight:600;color:var(--ink)}.cpick .x{display:block;font-size:13px;color:var(--muted);margin-top:2px}.cpacts .mini{display:inline-flex;align-items:center;gap:5px;text-decoration:none}.cpacts .mini.on{background:var(--ol600);border-color:var(--ol600);color:var(--onacc)}
 #cen-choose{align-self:flex-start;width:auto;padding:0 18px;min-height:44px;border-radius:22px}.cspend{min-height:24px;font-size:12px;padding:1px 9px}
 .csrow{padding:10px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}.csrow:first-of-type{border-top:0}.csrow.on .cht{color:var(--ol800)}.csnum{flex:none;width:28px;height:28px;border-radius:14px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--ol800);background:var(--surf)}.csrow.on .csnum{background:var(--ol600);border-color:var(--ol600);color:var(--onacc)}
@@ -753,7 +763,7 @@ a.evmyc,a.occline{display:flex;align-items:center;gap:12px;text-decoration:none;
 
 </script>
 
-<script>window.BUILD_ID="e59d0feb7911";</script>
+<script>window.BUILD_ID="ed3f1823c867";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=58d24a812d"></script>
 <script>
@@ -2205,7 +2215,7 @@ async function ppDraft() {
 /* ---------- Welcome (first sign-in, and once for existing members) ---------- */
 /* the letter, then eight steps: name, what brings you, faith, location, the default view, the primary center and others to follow,
    speakers and channels to follow, your page. (Dec 26 2026, evening: the fifth to the seventh; Dec 28 2026, night: the eighth.) */
-const WSTEPS = 9;
+const WSTEPS = 10; /* Jan 1 2027: a ninth step, "A place to begin" */
 function welcomeNeeded() { const p = persona(); return !(p.done || p.skipped); }
 function onboard() {
   if (!welcomeNeeded() || $("#onb")) return;
@@ -2214,7 +2224,7 @@ function onboard() {
 }
 function renderWelcome() {
   const d = $("#onb"); if (!d) return; const st = S.ws || 0; const p = S.pd;
-  const dots = st ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 1}">${[1, 2, 3, 4, 5, 6, 7, 8].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
+  const dots = st ? `<div class="dotsrow" aria-label="Step ${st} of ${WSTEPS - 1}">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>` : "";
   const nav = (next = "Continue", skip) => `<div class="row" style="margin-top:4px">${st ? `<button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button>` : ""}<button class="btn sp" data-act="w-next">${next}</button></div>${skip ? `<button class="btn ghost" data-act="w-next">${skip}</button>` : ""}`;
   let h = "";
   if (st === 0) h = welcomeLetter();
@@ -2243,8 +2253,14 @@ function renderWelcome() {
     <div class="soft fcol" id="w-page" style="gap:8px">${[["search", "Members can find you by name and open your page", "your name" + (typeof mePic === "function" && mePic() ? " and your picture" : "") + ", a handle chosen for you, and your primary center"], ["chat", "Any member can write to you", "you can mute or block anyone"], ["tup", "What you like and repost is listed on your page", "and who you follow: centers, speakers, channels and members"], ["repost", "What you choose to share can be shared on by others", "a talk you add, a note, a reflection you share"]].map(([ic, t, sub]) => `<div class="row" style="gap:10px;align-items:flex-start"><span style="color:var(--ol600);flex:none;margin-top:2px">${svg(ic, 18)}</span><span class="sp"><b style="color:var(--ink)">${t}</b><br><span class="muted small">${sub}</span></span></div>`).join("")}</div>
     <p class="small" id="w-page-never" style="margin:0"><b style="color:var(--ink)">Never on your page:</b> your journal, your conversations with the Companion, what you read or listen to, and your email. A reflection is shared only if you share that one yourself.</p>
     <p class="muted small" style="margin:0">You can switch any of this off, or make your page private, at any time: My Page → Privacy and page settings.</p>
-    <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-done">Finish</button></div>
+    <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-next">Continue</button></div>
     ${live ? `<button class="btn ghost" id="w-page-off" data-act="w-done" data-go="my-page-edit">Change what my page shows now</button>` : ""}`; }
+  /* Step 9 (Ramsey, Jan 1 2027): "During the onboarding, suggest a personalized development plan based on need and what it knows about
+     the user. Make sure you suggest the 10 day Entrusted Journey reading guide as an option. Keep it simple. Present up to 3 options to
+     choose from based on time they are willing to spend on their development." Drawn by views_stock.js. */
+  if (st === 9) h = `${dots}${typeof wStepPlan === "function" ? wStepPlan() : `<h2 class="serif wt">A place to begin</h2>`}
+    <div class="row" style="margin-top:4px"><button class="btn sec" data-act="w-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button><button class="btn sp" data-act="w-done" id="w-finish">${S.wplan && typeof jrnPlan === "function" && jrnPlan(S.wplan) ? "Start with this" : "Finish"}</button></div>
+    ${S.wplan ? `<button class="btn ghost" id="w-noplan" data-act="w-done" data-noplan="1">Finish without a plan for now</button>` : ""}`;
   d.classList.toggle("s0", !st); d.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Welcome to Entrusted Companion">${h}</div>`;
   const box = d.firstElementChild; box.scrollTop = S.wsAt === st ? S.wsTop || 0 : 0; S.wsAt = st; /* a tap inside a step (Follow, a chip) keeps the place */
   box.addEventListener("scroll", () => { S.wsTop = box.scrollTop; }, { passive: true });
@@ -2333,8 +2349,10 @@ document.addEventListener("click", async ev => {
     case "w-center-clear": await Store.putProfile({ center: null }); if (typeof COMM !== "undefined") { COMM.q = ""; COMM.res = null; } renderWelcome(); break;
     case "w-skip": if (!ackOK()) return; await savePersona({ skipped: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; render(); break;
     case "w-done": { const go = b.dataset.go || ""; await savePersona({ done: Date.now() }); await Store.putProfile({ onboarded: Date.now() }); $("#onb") && $("#onb").remove(); S.pd = null; S.welcomed = true;
+      /* the plan chosen on the last step is taken up, and its page is where the welcome ends */
+      const wplan = S.wplan && !go && !b.dataset.noplan && typeof jrnStart === "function" ? await jrnStart(S.wplan) : ""; S.wplan = "";
       if (typeof socEnsure === "function") socEnsure(true); /* the welcome's last step has just said what the page shows */
-      if (go) { if (typeof SCL !== "undefined") SCL.ed = null; location.hash = "#" + go; } else if (SHAREABLE.test(location.hash.slice(1))) { clearSharedReturn(); render(); } else if (location.hash !== "#chat" && location.hash) location.hash = "#chat"; else render(); window.scrollTo(0, 0); break; }
+      if (go) { if (typeof SCL !== "undefined") SCL.ed = null; location.hash = "#" + go; } else if (wplan) { location.hash = "#practice-" + wplan; render(); } else if (SHAREABLE.test(location.hash.slice(1))) { clearSharedReturn(); render(); } else if (location.hash !== "#chat" && location.hash) location.hash = "#chat"; else render(); window.scrollTo(0, 0); break; }
     case "nudge-off": await savePersona({ ...persona(), nudgeOff: Date.now() }); render(); break;
     case "a2hs-off": S.a2hsOff = true; try { localStorage.setItem(A2HS_KEY, "1"); } catch (e) {} render(); break;
     case "a2hs-install": if (a2hsPrompt) { const pr = a2hsPrompt; a2hsPrompt = null; try { pr.prompt(); const c = await pr.userChoice; if (c && c.outcome === "accepted") { S.a2hsOff = true; try { localStorage.setItem(A2HS_KEY, "1"); } catch (e) {} } } catch (e) {} render(); } break;
@@ -3474,7 +3492,7 @@ document.addEventListener("click", async ev => {
 
 /* A link shared into the app should still open its page after sign-in and the first-time welcome. A talk a member shared
    (its address is in the link) or one the admins made public (its id begins with "u") returns the same way. */
-var SHARE_BACK = h => SHAREABLE.test(h) || /^lecture-(from-[A-Za-z0-9_-]{8,1600}|u[a-z0-9]{6,40})$/.test(h);
+var SHARE_BACK = h => SHAREABLE.test(h) || /^lecture-(from-[A-Za-z0-9_-]{8,1600}|u[a-z0-9]{6,40})$/.test(h) || /^practice-(from-[A-Za-z0-9_-]{8,9000}|jp-[A-Z0-9]{2,12})$/.test(h); /* Jan 1 2027: a practice a member shared, or one of the library's */
 (function keepSharedPage() {
   const KEY = "entrusted-return", h = (location.hash || "").slice(1);
   try {
@@ -4947,6 +4965,9 @@ function trkRoute(r) {
   if ((m = r.match(/^ap-(.+)$/))) { const p = typeof apGet === "function" ? apGet(m[1]) : null; return p ? ["screen", r, `Appendix · ${p.title}`] : null; }
   if (r === "community" || r.startsWith("community-")) return ["screen", "community", "Community"];
   if (r.startsWith("center-")) return ["screen", "center", "A religious center"];
+  /* Jan 1 2027: the pages the link picker can order by "Popular". A member's own practice is never named here. */
+  if ((m = r.match(/^practice-((?:CAL\d{3}|std-[a-z]+|jp-[A-Z0-9]+|mp[0-9a-f]+))$/))) { const p = typeof prxGet === "function" ? prxGet(m[1]) : null; return ["screen", r, "Practice · " + (p ? p.name : m[1])]; }
+  if (/^(figure-[A-Z]{1,2}\d+|story-HS-[A-Z0-9-]+|chamber-CH[1-4])$/.test(r)) return ["screen", r, "Lives of Faith · " + r];
   return null;
 }
 function trkOpen() { const t = trkRoute(route()); TRK.cur = t; if (t) trk(t[0], t[1], t[2], { opens: 1 }); }
@@ -10761,7 +10782,7 @@ function viewPractice(id) {
 /* the form: a member's own practice */
 function viewPracticeForm(id) {
   const old = id ? prxMine().find(p => p.id === id) : null; if (id && !old) return `<p class="empty">This practice isn’t here.</p>`; if (!CAL) calLoad();
-  if (!PRX.form || (PRX.form.id || "") !== (id || "")) PRX.form = old ? JSON.parse(JSON.stringify({ ...old, freq: old.freq || { k: "none" } })) : { id: "", name: "", desc: "", aim: "", cat: "", what: "", freq: { k: "daily", days: [], n: 3, time: "" }, src: "", q: "", url: "", occ: "", center: false, start: "", end: "", plan: null };
+  if (!PRX.form || (PRX.form.id || "") !== (id || "")) PRX.form = old ? JSON.parse(JSON.stringify({ ...old, freq: old.freq || { k: "none" } })) : { id: "", name: "", desc: "", aim: "", cat: "", what: "", freq: { k: "daily", days: [], n: 3, time: "" }, src: "", q: "", url: "", occ: "", center: false, start: "", end: "", plan: null, mins: 0 };
   const F = PRX.form, f = F.freq, inp = (idn, lab, val, ph) => `<div class="fcol" style="gap:4px"><label class="fl" for="${idn}">${lab}</label><input id="${idn}" class="fi" value="${esc(val || "")}" placeholder="${esc(ph || "")}" autocomplete="off"></div>`, ta = (idn, lab, val, ph) => `<div class="fcol" style="gap:4px"><label class="fl" for="${idn}">${lab}</label><textarea id="${idn}" class="fi" rows="3" placeholder="${esc(ph || "")}">${esc(val || "")}</textarea></div>`;
   const occs = typeof occList === "function" && CAL ? occList({}).filter(o => o.x || o.e.id === F.occ).slice(0, 60) : [];
   return `<form class="fcol" id="prx-form" style="gap:14px" onsubmit="return false"><section class="card fcol" style="gap:12px"><p class="kick">${id ? "Change my practice" : "Add a practice"}</p><p class="muted small" style="margin:0">Anything you want to do for God: a prayer, a habit, time with family, exercise, honest work. Only the name is needed.</p>
@@ -10772,7 +10793,8 @@ function viewPracticeForm(id) {
     ${f.k === "days" ? `<div class="chips" id="pf-days">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d, i) => `<button type="button" class="chip${(f.days || []).includes(i) ? " gold" : ""}" data-act="pf-day" data-k="${i}" aria-pressed="${(f.days || []).includes(i)}">${d}</button>`).join("")}</div>` : ""}
     ${f.k === "times" ? `<div class="fcol" style="gap:4px"><label class="fl" for="pf-n">How many times a week</label><input id="pf-n" class="fi" type="number" min="1" max="7" value="${+f.n || 3}" style="max-width:120px"></div>` : ""}
     ${f.k === "plan" && typeof planFormHtml === "function" ? planFormHtml(F) : ""}
-    <div class="row" id="pf-dates" style="gap:8px;align-items:flex-end"><div class="fcol sp" style="gap:4px;min-width:0"><label class="fl" for="pf-start">Starts <span class="fopt">optional</span></label><input id="pf-start" class="fi" type="date" value="${esc(F.start || "")}"></div>${f.k === "plan" ? "" : `<div class="fcol sp" style="gap:4px;min-width:0"><label class="fl" for="pf-end">Ends <span class="fopt">optional</span></label><input id="pf-end" class="fi" type="date" value="${esc(F.end || "")}"></div>`}</div>
+    ${typeof planMinsField === "function" ? planMinsField(F) : ""}
+    <div class="fcol pfdates" id="pf-dates" style="gap:10px"><div class="fcol" style="gap:4px;min-width:0"><label class="fl" for="pf-start">Starts <span class="fopt">optional</span></label><input id="pf-start" class="fi" type="date" value="${esc(F.start || "")}"></div>${f.k === "plan" ? "" : `<div class="fcol" style="gap:4px;min-width:0"><label class="fl" for="pf-end">Ends <span class="fopt">optional</span></label><input id="pf-end" class="fi" type="date" value="${esc(F.end || "")}"></div>`}</div>
     <p class="muted small" id="pf-dates-note" style="margin:0">${f.k === "plan" ? "A start date gives each step its day. Leave it empty and the plan simply begins when you do." : "Both dates are optional. Leave them empty and it simply goes on, with no start and no end."} It is named in your daily summary on its days, if you have the summary on. Nothing is counted against you.</p></section>
   ${typeof planPreview === "function" ? planPreview(F) : ""}
   <section class="card fcol" style="gap:12px"><p class="kick">Where it comes from · optional</p>${ta("pf-src", "Where the Qur’an or a teaching speaks of it", F.src, "In your own words, or the source you learned it from")}${inp("pf-q", "A verse (surah:verse)", F.q, "94:7")}${inp("pf-url", "A link", F.url, "https://")}
@@ -16321,12 +16343,16 @@ document.addEventListener("click", async ev => {
    no bar fills, and a day that was missed leaves no list to catch up on ("there is no arrival, only return").
    The Coach's reading names virtues and verses; the hadith, the words of others and the thinkers shown under it come from the reviewed
    knowledge base through those virtues, never written by the model. Verses are checked to exist before they are kept. */
-var PLN = { pick: null, q: "", busy: {}, err: {} };
-var PLAN_UNITS = [["day", "Days", "Day"], ["week", "Weeks", "Week"], ["month", "Months", "Month"]];
+var PLN = { pick: null, q: "", kind: "", sort: "", mem: {}, pop: null, busy: {}, err: {} };
+/* Jan 1 2027: "Add quarterly and also yearly as a plan range. Expand it exactly the same way as days/weeks/month." */
+var PLAN_UNITS = [["day", "Days", "Day"], ["week", "Weeks", "Week"], ["month", "Months", "Month"], ["quarter", "Quarters", "Quarter"], ["year", "Years", "Year"]];
 var planUnit = u => (PLAN_UNITS.find(x => x[0] === u) || PLAN_UNITS[0]);
 var planOf = p => (p && p.freq && p.freq.k === "plan" && p.plan && Array.isArray(p.plan.steps) && p.plan.steps.length ? p.plan : null);
 var planMarks = id => ((S.profile && S.profile.pplan) || {})[id] || { done: {} };
-var planAdd = (iso, unit, n) => { const d = isoDate(iso); if (unit === "month") d.setMonth(d.getMonth() + n); else d.setDate(d.getDate() + n * (unit === "week" ? 7 : 1)); return isoDay(d); };
+var planAdd = (iso, unit, n) => { const d = isoDate(iso); if (unit === "month") d.setMonth(d.getMonth() + n); else if (unit === "quarter") d.setMonth(d.getMonth() + 3 * n); else if (unit === "year") d.setFullYear(d.getFullYear() + n); else d.setDate(d.getDate() + n * (unit === "week" ? 7 : 1)); return isoDay(d); };
+/* Jan 1 2027: "Add an estimated time commitment per day as a field." Minutes, as the member or the sheet gave them; a planning aid, never a grade. */
+var planMinText = (lo, hi) => { lo = +lo || 0; hi = +hi || 0; const one = m => (m >= 60 && m % 60 === 0 ? (m === 60 ? "1 hour" : m / 60 + " hours") : m + " min"); if (!lo && !hi) return ""; if (!hi || hi === lo || !lo) return one(lo || hi); return lo + "–" + hi + " min"; };
+var planMins = p => { const pl = planOf(p); if (p && +p.mins) return planMinText(p.mins); if (p && (p.lo || p.hi)) return planMinText(p.lo, p.hi); return ""; };
 /* the day a member's plan began: their own start date, or (for a plan someone else published) the day they raised their hand for it */
 function planStart(p) { if (p.mine && p.start) return p.start; if (p.mine) return ""; const it = typeof prxIntent === "function" ? prxIntent()[p.id] : null; return it && it.at ? isoDay(new Date(it.at)) : ""; }
 /* where a member is: by the calendar when the plan has a first day; otherwise the first step not yet marked */
@@ -16367,34 +16393,122 @@ prxRow = function (p, o) {
 };
 
 /* ---------- a step's link: a page inside the app, a verse, or an address outside ---------- */
-function planKindOf(ref) { return /^lecture-/.test(ref) ? ["Talk", "lecture"] : /^(pl-|pg-|word-)/.test(ref) ? ["Prayer", "bulb"] : /^practice-/.test(ref) ? ["Practice", "leaf"] : /^q:/.test(ref) ? ["Verse", "quran"] : /^surah-/.test(ref) ? ["Qur’an", "quran"] : /^study-/.test(ref) ? ["Qur’an study", "quran"] : /^virtue-/.test(ref) ? ["Virtue", "leaf"] : /^day-/.test(ref) ? ["The book", "book"] : /^(figure-|story-|chamber-)/.test(ref) ? ["Lives of Faith", "scroll"] : /^tasbih/.test(ref) ? ["Remembrance", "beads"] : ["Page", "scroll"]; }
+function planKindOf(ref) { return /^lecture-/.test(ref) ? ["Talk", "lecture"] : /^(pl-|pg-|word-)/.test(ref) ? ["Prayer", "bulb"] : /^practice-/.test(ref) ? ["Practice", "leaf"] : /^q:/.test(ref) ? ["Verse", "quran"] : /^surah-/.test(ref) ? ["Qur’an", "quran"] : /^study-/.test(ref) ? ["Qur’an study", "quran"] : /^virtue-/.test(ref) ? ["Virtue", "leaf"] : /^day-/.test(ref) ? ["The book", "book"] : /^truth-/.test(ref) ? ["A Truth", "book"] : /^ap-/.test(ref) || ref === "appendix" ? ["Appendix", "book"] : /^disease-/.test(ref) ? ["A disease of the heart", "heart"] : ref === "sound-heart" || /^chamber-/.test(ref) ? ["The Sound Heart", "heart"] : /^(figure-|story-|figures|heart-yusuf|faith-character)/.test(ref) ? ["Lives of Faith", "scroll"] : /^event-/.test(ref) ? ["Event", "days"] : /^occasion-/.test(ref) ? ["Occasion", "days"] : /^serve-/.test(ref) ? ["A way to serve", "hand"] : /^entry-/.test(ref) ? ["My journal", "edit"] : /^center-/.test(ref) ? ["Center", "people"] : /^group-/.test(ref) ? ["Group", "people"] : /^who-/.test(ref) ? ["Speaker or channel", "lecture"] : /^u-/.test(ref) ? ["Member", "user"] : /^hadith/.test(ref) ? ["Hadith compared", "scroll"] : /^tasbih/.test(ref) ? ["Remembrance", "beads"] : ["Page", "scroll"]; }
+function planRefOk(ref) {
+  /* a link the sheet suggests is drawn only when its page is here and the member's own sources keep it */
+  try { let m;
+    if ((m = /^lecture-(.+)$/.exec(ref))) { if (typeof LEC === "undefined" || !LEC) return false; const l = lecById(m[1]); return !!l && !l.off && (typeof srcKeep !== "function" || typeof dvSrc !== "function" || srcKeep(srcOf(l), dvSrc())); }
+    if ((m = /^story-(.+)$/.exec(ref))) { if (typeof HRT === "undefined" || !HRT) return false; const st = hStory(m[1]); return !!st && (typeof srcKeep !== "function" || typeof dvSrc !== "function" || srcKeep(srcOf(st), dvSrc())); }
+  } catch (e) { return false; }
+  return true;
+}
+function planRefName(ref) {
+  try { let m;
+    if ((m = /^lecture-(.+)$/.exec(ref))) { const l = lecById(m[1]); return l ? l.title : ""; }
+    if ((m = /^story-(.+)$/.exec(ref))) { const st = hStory(m[1]); return st ? st.t : ""; }
+    if ((m = /^virtue-(\d+)$/.exec(ref))) { const v = VIRT.find(x => x.n === +m[1]); return v ? v.en : ""; }
+    if ((m = /^day-(\d+)$/.exec(ref))) { const d = DAYS.find(x => String(x.day) === m[1]); return d ? "Day " + d.day + " · " + d.title : "Day " + m[1]; }
+    if (/^(pl-|pg-|word-)/.test(ref) && typeof prayItems === "function") { const it = prayItems().find(y => prRefOf(y) === ref); return it ? it.title : ""; }
+    if ((m = /^serve-(.+)$/.exec(ref)) && typeof svcGet === "function") { const sv = svcGet(m[1]); return sv ? sv.name : ""; }
+    if ((m = /^q:(.+)$/.exec(ref))) return "Qur’an " + m[1];
+  } catch (e) {}
+  return "";
+}
 function planLink(s, big) {
-  if (s.ref) { const [k, ic] = planKindOf(s.ref), t = s.rt || k, cls = big ? "btn sec plink" : "mini plink";
-    return /^q:/.test(s.ref) ? `<button type="button" class="${cls}" data-act="goverse" data-r="${esc(s.ref.slice(2))}">${svg(ic, 14)} ${esc(t)}</button>` : `<a class="${cls}" href="#${esc(s.ref)}">${svg(ic, 14)} ${esc(k === t ? k : k + ": " + t)}</a>`; }
+  const one = (ref, rt) => { const [k, ic] = planKindOf(ref), t = rt || planRefName(ref) || k, cls = big ? "btn sec plink" : "mini plink";
+    return /^q:/.test(ref) ? `<button type="button" class="${cls}" data-act="goverse" data-r="${esc(ref.slice(2).split("–")[0])}">${svg(ic, 14)} ${esc(/^Qur/.test(t) ? t : "Qur’an " + ref.slice(2))}</button>` : `<a class="${cls}" href="#${esc(ref)}">${svg(ic, 14)} ${esc(k === t || t.indexOf(k) === 0 ? t : k + ": " + t)}</a>`; };
+  if (s.ref) return one(s.ref, s.rt);
+  if (Array.isArray(s.l) && s.l.length) return s.l.filter(planRefOk).slice(0, big ? 1 : 4).map(r => one(r, "")).join("");
   if (s.url) return `<a class="${big ? "btn sec" : "mini"} plink" href="${esc(s.url)}" target="_blank" rel="noopener">${svg("link", 14)} ${esc(typeof cHost === "function" ? cHost(s.url) : "Open the link")} ↗</a>`;
   return "";
 }
-/* what the picker finds: talks, prayers, practices, surahs and their study guides, a verse by its number, virtues, the days of the book, lives of faith */
-function planFind(q) {
-  const h = fold(q || "").trim(), out = [], has = t => h.split(/\s+/).every(w => fold(t || "").includes(w)), add = (ref, title, sub) => { if (out.length < 40 && !out.some(x => x.ref === ref)) out.push({ ref, title, sub }); };
-  if (!h) return out;
-  const m = /^(\d{1,3})\s*:\s*(\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?$/.exec(q.trim()); if (m && +m[1] >= 1 && +m[1] <= 114) add(`q:${+m[1]}:${+m[2]}${m[3] ? "–" + +m[3] : ""}`, `Qur’an ${+m[1]}:${+m[2]}${m[3] ? "–" + +m[3] : ""}`, "A verse, opened in the reader");
-  try { for (let n = 1; n <= 114; n++) { const nm = typeof vName === "function" ? vName(n) : "Surah " + n; if (has(nm + " surah " + n) || h === String(n)) { add("surah-" + n, nm, "Qur’an · read and listen"); add("study-" + n, nm + " · study guide", "Qur’an study"); if (out.length > 8) break; } } } catch (e) {}
-  try { if (typeof LEC !== "undefined" && LEC) for (const l of lecAll()) { if (l.off || (typeof lecIsPrayer === "function" && lecIsPrayer(l))) continue; if (has(lecText(l))) add("lecture-" + l.id, l.title, ["Talk", l.by].filter(Boolean).join(" · ")); if (out.length > 24) break; } else if (typeof lecLoad === "function") lecLoad(); } catch (e) {}
-  try { for (const it of prayItems()) { if (it.off) continue; if (has([it.title, it.text, it.sub].join(" "))) add(prRefOf(it), it.title, "Prayer"); if (out.length > 30) break; } } catch (e) {}
-  try { for (const p of prxAll()) { if (PRX.form && p.id === PRX.form.id) continue; if (has([p.name, p.what, p.desc].join(" "))) add("practice-" + p.id, p.name, "Practice"); if (out.length > 34) break; } } catch (e) {}
-  try { for (const v of VIRT) if (has(v.en + " " + (v.ar || "") + " virtue")) add("virtue-" + v.n, v.en, "Virtue " + v.n + " of 40"); } catch (e) {}
-  try { for (const d of DAYS) if (has("day " + d.day + " " + (d.title || "") + " book entrusted")) add("day-" + d.day, "Day " + d.day + (d.title ? " · " + d.title : ""), "The book Entrusted"); } catch (e) {}
-  try { if (typeof FIG !== "undefined" && FIG) for (const f of FIG.figs) { if (has([f.name, f.en, (f.alias || []).join(" ")].join(" "))) add("figure-" + f.id, f.name, "Lives of Faith"); } else if (typeof figLoad === "function") figLoad(); } catch (e) {}
+var planFirstRef = s => (s.ref ? s.ref : Array.isArray(s.l) ? s.l.filter(planRefOk)[0] || "" : "");
+/* Jan 1 2027. Ramsey: "the search needs chips to select the type of entry it would like to add. Use the same you have in the main search…
+   Included a sort option: name, date added, popular (how often a page is opened)." One chip for each kind, a verse by its number in the
+   Qur'an chip (2:153, 94:5-6), and three orders. Popular is how many members opened a page here (the server's small daily totals, as the
+   Talks order uses); in the preview, which has no server, it is what this member opened. A count is used to order and is never shown. */
+var PLAN_KINDS = [["quran", "Qur’an"], ["book", "Entrusted Book and Appendix"], ["virtues", "Virtues, diseases, heart"], ["figs", "Prophets and Influential Figures"], ["talks", "Talks and Pages"], ["events", "Events, Ways to Serve"], ["prx", "Practices and Prayers"], ["journal", "Journal and chats"], ["centers", "Religious centers and Groups"], ["people", "Speakers and channels"], ["members", "Members"]];
+var PLAN_SORTS = [["", "Best match"], ["name", "Name"], ["new", "Date added"], ["pop", "Popular"]];
+function planPopLoad() { const P = window.APP_PLATFORM; if (PLN.pop || PLN.popBusy || !P || !P.api) return; PLN.popBusy = 1; P.api("GET", "/api/popular").then(j => { PLN.pop = (j && j.map) || {}; PLN.popBusy = 0; if (document.getElementById("plan-pick")) planPickSheet(); }).catch(() => { PLN.pop = {}; PLN.popBusy = 0; }); }
+function planPop(ref) { const k = /^lecture-/.test(ref) ? "lecture:" + ref.slice(8) : ref; if (PLN.pop) return PLN.pop[k] || 0; return typeof seenOf === "function" && seenOf(ref) ? 1 : 0; }
+function planFind(q, kind) {
+  const raw = String(q || "").trim(), h = fold(raw).trim(), ws = h ? h.split(/\s+/) : [], out = [], cap = kind ? 60 : 44, per = kind ? 60 : 6;
+  const has = t => { if (!ws.length) return !!kind; const x = fold(t || ""); return ws.every(w => x.includes(w)); }, on = k => !kind || kind === k;
+  const add = (k, ref, title, sub, at) => { if (out.length < cap && title && !out.some(x => x.ref === ref) && out.filter(x => x.k === k).length < per) out.push({ k, ref, title: String(title), sub: sub || "", at: +at || 0 }); };
+  if (!h && !kind) return out;
+  if (on("quran")) {
+    const m = /^(\d{1,3})\s*[:.]\s*(\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?$/.exec(raw);
+    /* a verse is offered only once the app's own Qur'an says it exists */
+    if (m && +m[1] >= 1 && +m[1] <= 114) { const s = +m[1], a = +m[2], b = +m[3] || 0, have = typeof QURAN !== "undefined" && QURAN && QURAN.map, okv = have && QURAN.map.get(s + ":" + a) && (!b || (b > a && QURAN.map.get(s + ":" + b)));
+      if (!have && typeof loadQuran === "function") loadQuran().then(() => { if (document.getElementById("plan-pick")) planPickSheet(); }).catch(() => {});
+      if (okv) add("quran", `q:${s}:${a}${b ? "–" + b : ""}`, `Qur’an ${s}:${a}${b ? "–" + b : ""}`, ((typeof sName === "function" && typeof QURAN !== "undefined" && QURAN && sName(s)) || [])[2] ? sName(s)[2] + " · a verse, opened in the reader" : "A verse, opened in the reader"); }
+    try { for (let n = 1; n <= 114; n++) { const sn = typeof sName === "function" && typeof QURAN !== "undefined" && QURAN ? sName(n) : null, nm = sn ? sn[2] : typeof vName === "function" ? vName(n) : "Surah " + n; if (has(nm + " " + (sn ? sn[3] : "") + " surah " + n) || h === String(n)) { add("quran", "surah-" + n, nm, "Qur’an · surah " + n + " · read and listen"); add("quran", "study-" + n, nm + " · study guide", "Qur’an study"); } } } catch (e) {}
+  }
+  if (on("book")) {
+    try { for (const d of DAYS) if (has("day " + d.day + " " + (d.title || "") + " book entrusted")) add("book", "day-" + d.day, "Day " + d.day + (d.title ? " · " + d.title : ""), "The book Entrusted"); } catch (e) {}
+    try { for (const t of TRUTHS) if (has("truth " + t.number + " " + t.title + " seven truths")) add("book", "truth-" + t.number, "Truth " + t.number + " · " + t.title, "The Seven Truths"); } catch (e) {}
+    try { for (const p of APPX) if (has(p.title + " appendix " + (AP_ONE[p.sec] || ""))) add("book", "ap-" + p.id, p.title, "Appendix · " + (AP_ONE[p.sec] || "")); } catch (e) {}
+  }
+  if (on("virtues")) {
+    try { for (const v of VIRT) if (has(v.en + " " + (v.ar || "") + " virtue")) add("virtues", "virtue-" + v.n, v.en, "Virtue " + v.n + " of 40"); } catch (e) {}
+    try { if (typeof DIS !== "undefined" && DIS) { if (has("sound heart qalb salim")) add("virtues", "sound-heart", "The Sound Heart", "The heart both lists serve"); for (const d of DIS.list) if (has(d.en + " " + (d.ar || "") + " disease heart")) add("virtues", "disease-" + d.id, d.en, "Disease of the heart " + d.no + " · a lesson to read"); } else if (typeof disLoad === "function") disLoad(); } catch (e) {}
+    try { if (typeof HRT !== "undefined" && HRT) for (const c of HRT.chambers) if (has(c.name + " chamber heart " + (c.claim || ""))) add("virtues", "chamber-" + c.id, c.name, "A chamber of the heart"); } catch (e) {}
+  }
+  if (on("figs")) {
+    try { if (typeof FIG !== "undefined" && FIG) { for (const f of FIG.figs) if (has([f.name, f.en, (f.alias || []).join(" ")].join(" "))) add("figs", "figure-" + f.id, f.name + (f.en && f.en !== f.name ? " · " + f.en : ""), "Lives of Faith"); } else if (typeof figLoad === "function") figLoad(); } catch (e) {}
+    try { if (typeof HRT !== "undefined" && HRT) { for (const st of HRT.stories) if (ws.length && !st.acc && has([st.t, st.name].join(" "))) add("figs", "story-" + st.id, st.t, "A story · " + st.name); } else if (typeof heartLoad === "function") heartLoad(); } catch (e) {}
+  }
+  if (on("talks")) {
+    try { if (typeof LEC !== "undefined" && LEC) { for (const l of lecAll()) { if (l.off || (typeof lecIsPrayer === "function" && lecIsPrayer(l)) || (typeof srcShown === "function" && l.acc && !l.mine)) continue; if (has(lecText(l))) add("talks", "lecture-" + l.id, l.title, ["Talk", (l.by || []).join(", ")].filter(Boolean).join(" · "), l.at || l.added || 0); } } else if (typeof lecLoad === "function") lecLoad(); } catch (e) {}
+    try { if (typeof pagesFor === "function") for (const pg of pagesFor("faith")) if (has(pg.t + " " + (pg.meta || "") + " page")) add("talks", pg.href.slice(1), pg.t, "Page"); } catch (e) {}
+  }
+  if (on("events")) {
+    try { if (typeof EVS !== "undefined" && EVS.list) { for (const e of EVS.list) if (evUpcoming(e) && has([e.name, e.center_name, e.speakers, (e.cats || []).join(" ")].join(" "))) add("events", "event-" + e.id, e.name, ["Event", e.center_name].filter(Boolean).join(" · "), Date.parse(e.created || "") || 0); } else if (typeof evLoad === "function") evLoad(); } catch (e) {}
+    try { if (typeof CAL !== "undefined" && CAL) { for (const e of CAL.events) if (ws.length && has([e.t, (e.alias || []).join(" ")].join(" ")) && (typeof occShown !== "function" || occShown(e, {}))) add("events", "occasion-" + e.id, e.t, "A special occasion or holiday"); } else if (typeof calLoad === "function") calLoad(); } catch (e) {}
+    try { if (typeof SV !== "undefined" && !SV.d && typeof svcLoad === "function") { svcLoad(); PLN.svWait = 1; } if (typeof svcList === "function") for (const sv of svcList()) if (has([sv.name, sv.cause, sv.org, sv.center_name].join(" "))) add("events", "serve-" + sv.id, sv.name, ["A way to serve", sv.org || sv.center_name].filter(Boolean).join(" · ")); } catch (e) {}
+  }
+  if (on("prx")) {
+    try { for (const p of prxAll()) { if ((PRX.form && p.id === PRX.form.id) || (typeof prxShown === "function" && !prxShown(p, {}))) continue; if (has([p.name, p.what, p.desc, prxCat(p.cat)].join(" "))) add("prx", "practice-" + p.id, p.name, "Practice" + (p.mine ? " · mine" : ""), p.at || 0); } } catch (e) {}
+    try { for (const it of prayItems()) { if (it.off || (it.acc && typeof srcShown === "function" && !srcShown(it, {}))) continue; if (has([it.title, it.text, it.sub].join(" "))) add("prx", prRefOf(it), it.title, "Prayer"); } } catch (e) {}
+  }
+  if (on("journal")) { try { for (const e of S.entries || []) { if (e.crisis) continue; const t = e.title || (typeof firstWords === "function" ? firstWords(e.text) : String(e.text || "").slice(0, 60)); if (has([t, e.text].join(" "))) add("journal", "entry-" + e.id, t, "Mine alone · " + new Date(e.created).toLocaleDateString(), e.created); } } catch (e) {} }
+  if (on("centers")) {
+    try { if (typeof CENTERS !== "undefined" && CENTERS) { if (ws.length) for (const c of centersFind(raw, kind ? 30 : 5)) add("centers", "center-" + c.id, c.name, ["Center", [c.city, c.region].filter(Boolean).join(", ")].filter(Boolean).join(" · ")); else { const mc = typeof myCenter === "function" ? myCenter() : null; if (mc && mc.id) add("centers", "center-" + mc.id, mc.name, "My primary center"); } } else if (typeof loadCenters === "function") loadCenters().then(() => { if (document.getElementById("plan-pick")) planPickSheet(); }); } catch (e) {}
+    try { if (typeof grpAll === "function") for (const g of grpAll()) if (has([g.name, g.program, g.center_name].join(" "))) add("centers", "group-" + g.id, g.name, ["Group", g.center_name].filter(Boolean).join(" · ")); } catch (e) {}
+  }
+  if (on("people")) { try { if (typeof FOL !== "undefined" && FOL) { const list = ws.length ? folFind(raw) : typeof folAll === "function" ? folAll().slice(0, 40) : []; for (const w of list) add("people", "who-" + w.id, w.name, (typeof FOL_KIND !== "undefined" && FOL_KIND[w.kind] ? FOL_KIND[w.kind][0] : "Speaker or channel")); } else if (typeof folLoad === "function") folLoad(); } catch (e) {} }
+  if (on("members") && raw.replace(/^@/, "").length >= 2) {
+    const P = window.APP_PLATFORM, key = raw.toLowerCase();
+    if (P && P.api) { if (!(key in PLN.mem)) { PLN.mem[key] = null; P.api("GET", "/api/social/find?q=" + encodeURIComponent(raw)).then(d => { PLN.mem[key] = (d && d.list) || []; if (document.getElementById("plan-pick")) planPickSheet(); }).catch(() => { PLN.mem[key] = []; }); }
+      for (const m of PLN.mem[key] || []) if (m.handle) add("members", "u-" + m.handle, m.name || "@" + m.handle, "Member · @" + m.handle); }
+  }
+  if (PLN.sort === "name") out.sort((x, y) => x.title.localeCompare(y.title, undefined, { sensitivity: "base", numeric: true }));
+  else if (PLN.sort === "new") out.sort((x, y) => y.at - x.at);
+  else if (PLN.sort === "pop") { for (const x of out) x.pop = planPop(x.ref); out.sort((x, y) => y.pop - x.pop); }
   return out;
 }
 function planPickSheet() {
-  const i = PLN.pick; if (i == null) return; const res = planFind(PLN.q);
+  const i = PLN.pick; if (i == null) return; const res = planFind(PLN.q, PLN.kind), kinds = PLAN_KINDS, on = PLN.q || PLN.kind, busyMem = PLN.kind === "members" && PLN.q && window.APP_PLATFORM && APP_PLATFORM.api && PLN.mem[PLN.q.toLowerCase()] === null;
+  if (PLN.sort === "pop") planPopLoad();
+  const had = document.getElementById("plan-pick"), top = had && had.firstElementChild ? had.firstElementChild.scrollTop : 0, was = document.getElementById("plan-pick-q"), typed = was ? was.value : null, focused = was && document.activeElement === was;
+  planPickWarm();
   sheet("plan-pick", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">Link something in the app</h2>${closeX("plan-pick")}</div>
-    <p class="muted small" style="margin:0">A talk, a prayer, a practice, a surah or its study guide, a verse (type 2:153), a virtue, a day of the book, a life of faith.</p>
-    <form class="lsearch" id="plan-pick-form" role="search"><input id="plan-pick-q" class="search" type="search" placeholder="Search the app" value="${esc(PLN.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search the app for something to link"><button class="btn sico" type="submit" aria-label="Search">${svg("search", 20, 2.2)}</button></form>
-    <div class="fcol" id="plan-pick-res" style="gap:0">${PLN.q ? (res.length ? res.map(x => `<button type="button" class="chrow ppick" data-act="plan-pick-go" data-ref="${esc(x.ref)}" data-t="${esc(x.title)}" style="text-align:left;background:none;border:0;border-top:1px solid var(--line);width:100%;cursor:pointer;font:inherit;color:inherit;padding:10px 0"><span class="ldi" style="flex:none">${svg(planKindOf(x.ref)[1], 18)}</span><span class="sp" style="min-width:0"><span class="cht" style="white-space:normal">${esc(x.title)}</span><span class="chm">${esc(x.sub)}</span></span></button>`).join("") : `<p class="muted small" id="plan-pick-none">Nothing in the app matches that. Try another word, or paste a link in the step instead.</p>`) : ""}</div>`);
-  const el = document.getElementById("plan-pick-q"); if (el && !PLN.q) el.focus();
+    <form class="lsearch" id="plan-pick-form" role="search"><input id="plan-pick-q" class="search" type="search" placeholder="${PLN.kind === "quran" ? "A surah, or a verse like 2:153" : "Search the app"}" value="${esc(PLN.q)}" autocomplete="off" enterkeyhint="search" aria-label="Search the app for something to link"><button class="btn sico" type="submit" aria-label="Search">${svg("search", 20, 2.2)}</button></form>
+    <div class="chips" id="plan-pick-kinds" role="group" aria-label="What kind of page to link"><button type="button" class="chip${PLN.kind ? " out" : " gold"}" data-act="plan-pick-kind" data-k="" aria-pressed="${!PLN.kind}">All</button>${kinds.map(([k, l]) => `<button type="button" class="chip${PLN.kind === k ? " gold" : " out"}" data-act="plan-pick-kind" data-k="${k}" aria-pressed="${PLN.kind === k}">${l}</button>`).join("")}</div>
+    <div class="chips tsort" id="plan-pick-sort" role="group" aria-label="Order">${PLAN_SORTS.map(([k, l]) => `<button type="button" class="chip${PLN.sort === k ? " gold" : ""}" data-act="plan-pick-sort" data-k="${k}" aria-pressed="${PLN.sort === k}">${l}</button>`).join("")}</div>
+    <p class="muted small" id="plan-pick-help" style="margin:0">${PLN.kind === "quran" ? "Type a surah’s name or number, or a verse as surah:verse (2:153, or 94:5-6 for a passage)." : PLN.kind === "members" ? (window.APP_PLATFORM && APP_PLATFORM.api ? "A member’s name or handle. Only a page its owner keeps open to others is found." : "Members are found in the published app, not in this preview.") : PLN.kind === "journal" ? "Your own entries and chats. A link to one opens for you alone, and is left out if the practice is ever shared or published." : "Choose a kind, type a word and press Search. A verse is found by its number, like 2:153."}</p>
+    <div class="fcol" id="plan-pick-res" style="gap:0">${on ? (res.length ? res.map(x => `<button type="button" class="chrow ppick" data-act="plan-pick-go" data-ref="${esc(x.ref)}" data-t="${esc(x.title)}" data-k="${x.k}" style="text-align:left;background:none;border:0;border-top:1px solid var(--line);width:100%;cursor:pointer;font:inherit;color:inherit;padding:10px 0"><span class="ldi" style="flex:none">${svg(planKindOf(x.ref)[1], 18)}</span><span class="sp" style="min-width:0"><span class="cht" style="white-space:normal">${esc(x.title)}</span><span class="chm">${esc(x.sub)}</span></span></button>`).join("") : busyMem ? `<p class="muted dots" id="plan-pick-wait">Looking for members</p>` : `<p class="muted small" id="plan-pick-none">${PLN.q ? "Nothing of that kind matches. Try another word or another chip, or paste a link in the step instead." : "Type a word and press Search."}</p>`) : ""}</div>`);
+  const now = document.getElementById("plan-pick"); if (now && now.firstElementChild && top) now.firstElementChild.scrollTop = top;
+  const el = document.getElementById("plan-pick-q"); if (el && typed != null) el.value = typed; if (el && (!had || focused)) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+}
+/* what the picker looks through is fetched when it opens; as each part arrives the results are drawn again */
+function planPickSig() { const t = x => (x ? 1 : 0); return [typeof QURAN !== "undefined" && QURAN, typeof LEC !== "undefined" && LEC, typeof FIG !== "undefined" && FIG, typeof HRT !== "undefined" && HRT, typeof DIS !== "undefined" && DIS, typeof CAL !== "undefined" && CAL, typeof EVS !== "undefined" && EVS.list, typeof SV !== "undefined" && SV.d, typeof FOL !== "undefined" && FOL, typeof CENTERS !== "undefined" && CENTERS, typeof GRP !== "undefined" && GRP.list, typeof JRN !== "undefined" && JRN, typeof PRX !== "undefined" && PRX.pub].map(t).join(""); }
+function planPickWarm() {
+  if (!PLN.warm) { PLN.warm = 1; const go = f => { try { f(); } catch (e) {} };
+    go(() => { if (typeof QURAN !== "undefined" && !QURAN) loadQuran(); }); go(() => { if (typeof LEC !== "undefined" && !LEC) lecLoad(); }); go(() => { if (typeof FIG !== "undefined" && !FIG) figLoad(); }); go(() => { if (typeof HRT !== "undefined" && !HRT) heartLoad(); }); go(() => { if (typeof DIS !== "undefined" && !DIS) disLoad(); });
+    go(() => { if (typeof CAL !== "undefined" && !CAL) calLoad(); }); go(() => { if (typeof EVS !== "undefined" && !EVS.list) evLoad(); }); go(() => { if (typeof SV !== "undefined" && !SV.d) svcLoad(); }); go(() => { if (typeof FOL !== "undefined" && !FOL) folLoad(); }); go(() => { if (typeof CENTERS !== "undefined" && !CENTERS) loadCenters(); }); go(() => { if (typeof grpAll === "function") grpAll(); }); go(() => { if (typeof JRN !== "undefined" && !JRN) jrnLoad(); }); }
+  if (PLN.timer) return; PLN.sig = planPickSig();
+  PLN.timer = setInterval(() => { if (!document.getElementById("plan-pick")) { clearInterval(PLN.timer); PLN.timer = 0; return; } const g = planPickSig(); if (g !== PLN.sig) { PLN.sig = g; planPickSheet(); } }, 500);
 }
 
 /* ---------- the form ---------- */
@@ -16402,7 +16516,7 @@ function planStartForm(F) { if (!F.plan || !Array.isArray(F.plan.steps) || !F.pl
 function planFormHtml(F) {
   planStartForm(F); const pl = F.plan, n = pl.steps.length, U = planUnit(pl.unit);
   return `<div class="fcol" id="pf-plan" style="gap:12px"><div class="fcol" style="gap:6px"><span class="fl">How long is the journey?</span><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="ib" data-act="pf-plan-n" data-d="-1" aria-label="One fewer"${n <= 1 ? " disabled" : ""}>−</button><input id="pf-plan-n" class="fi" type="number" min="1" max="60" value="${n}" aria-label="How many" style="width:76px;text-align:center"><button type="button" class="ib" data-act="pf-plan-n" data-d="1" aria-label="One more"${n >= 60 ? " disabled" : ""}>+</button>
-      <div class="chips" id="pf-plan-unit" role="radiogroup" aria-label="Days, weeks or months">${PLAN_UNITS.map(([k, l]) => `<button type="button" class="chip${pl.unit === k ? " gold" : " out"}" role="radio" aria-checked="${pl.unit === k}" data-act="pf-plan-unit" data-k="${k}">${l}</button>`).join("")}</div></div>
+      <div class="chips" id="pf-plan-unit" role="radiogroup" aria-label="Days, weeks, months, quarters or years">${PLAN_UNITS.map(([k, l]) => `<button type="button" class="chip${pl.unit === k ? " gold" : " out"}" role="radio" aria-checked="${pl.unit === k}" data-act="pf-plan-unit" data-k="${k}">${l}</button>`).join("")}</div></div>
       <p class="muted small" style="margin:0">A ${n}-${U[0]} journey. Give each ${U[0]} a name and what you mean to do; a link is optional. The practice’s own name and what it is for, above, are the plan’s name and description.</p></div>
     <div class="fcol" id="pf-steps" style="gap:10px">${pl.steps.map((s, i) => `<div class="soft fcol pfstep" data-step="${i}" style="gap:6px"><p class="kick" style="color:var(--ol800);margin:0">${U[2]} ${i + 1}</p>
       <input id="pf-st-${i}" class="fi" value="${esc(s.t || "")}" placeholder="${i === 0 ? "A name for this " + U[0] + ", like “Peace starts within”" : "Name"}" aria-label="${U[2]} ${i + 1}: its name" autocomplete="off" maxlength="120">
@@ -16410,7 +16524,15 @@ function planFormHtml(F) {
       ${s.ref ? `<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><span class="chip gold pfref" data-ref="${esc(s.ref)}">${svg(planKindOf(s.ref)[1], 13)} ${esc(planKindOf(s.ref)[0] + (s.rt ? ": " + s.rt : ""))}</span><button type="button" class="mini" data-act="pf-plan-unlink" data-i="${i}">Remove the link</button></div>`
         : `<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="mini" data-act="pf-plan-pick" data-i="${i}">${svg("search", 13)} Link something in the app</button><input id="pf-su-${i}" class="fi sp" value="${esc(s.url || "")}" placeholder="or paste a link: https://" aria-label="${U[2]} ${i + 1}: a link" autocomplete="off" style="min-width:150px;min-height:36px;font-size:14px"></div>`}</div>`).join("")}</div></div>`;
 }
+/* the estimated time, for any rhythm: one number of minutes, optional */
+function planMinsField(F) {
+  const k = F.freq.k, U = k === "plan" && F.plan ? planUnit(F.plan.unit)[0] : "", lab = k === "plan" ? `Estimated time each ${U}` : k === "none" ? "Estimated time each time" : "Estimated time each day you keep it";
+  return `<div class="fcol" id="pf-minsbox" style="gap:4px"><label class="fl" for="pf-mins">${lab} <span class="fopt">minutes · optional</span></label><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><input id="pf-mins" class="fi" type="number" inputmode="numeric" min="1" max="600" value="${+F.mins || ""}" placeholder="10" style="width:96px">
+    <div class="chips" id="pf-mins-quick" role="group" aria-label="A usual length">${[1, 5, 10, 15, 30, 60].map(m => `<button type="button" class="chip${+F.mins === m ? " gold" : " out"}" data-act="pf-plan-mins" data-m="${m}" aria-pressed="${+F.mins === m}">${m === 60 ? "1 hour" : m + " min"}</button>`).join("")}</div></div>
+    <p class="muted small" style="margin:0">A planning aid so the day has room for it. Nothing is timed, and a shorter day still counts as a day you showed up.</p></div>`;
+}
 function planFormRead(F) {
+  const mn = document.getElementById("pf-mins"); if (F && mn) F.mins = Math.max(0, Math.min(600, Math.floor(+mn.value) || 0));
   const pl = F && F.plan; if (!pl || !document.getElementById("pf-plan")) return;
   pl.steps.forEach((s, i) => { const t = document.getElementById("pf-st-" + i), d = document.getElementById("pf-sd-" + i), u = document.getElementById("pf-su-" + i); if (t) s.t = t.value; if (d) s.d = d.value; if (u) s.url = u.value.trim(); });
 }
@@ -16418,7 +16540,7 @@ function planResize(F, n) { planStartForm(F); n = Math.max(1, Math.min(60, Math.
 /* what is kept of the form: the dates, and a plan's steps when the rhythm is a plan */
 function planKeep(F) {
   const day = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : ""), start = day(F.start), end = F.freq.k === "plan" ? "" : day(F.end), out = {};
-  if (start) out.start = start; if (end && (!start || end >= start)) out.end = end;
+  if (start) out.start = start; if (end && (!start || end >= start)) out.end = end; if (+F.mins > 0) out.mins = Math.min(600, Math.floor(+F.mins));
   if (F.freq.k === "plan" && F.plan) out.plan = { unit: planUnit(F.plan.unit)[0], steps: F.plan.steps.slice(0, 60).map(s => { const url = /^https?:\/\//i.test(String(s.url || "")) ? String(s.url).slice(0, 400) : ""; return { t: String(s.t || "").trim().slice(0, 120), d: String(s.d || "").trim().slice(0, 400), ...(s.ref ? { ref: s.ref, rt: String(s.rt || "").slice(0, 140) } : url ? { url } : {}) }; }) };
   if (F.rd) out.rd = F.rd;
   return out;
@@ -16432,20 +16554,27 @@ function planPreview(F) {
 /* ---------- the plan, as it is read: one step under another, the present one marked ---------- */
 function planSteps(p, o) {
   o = o || {}; const pl = planOf(p); if (!pl) return ""; const st = planNow(p), U = planUnit(pl.unit), done = o.preview ? {} : planMarks(p.id).done || {}, on = o.preview || (typeof prxIntended === "function" && prxIntended(p.id));
-  const cur = o.preview ? 0 : st.state === "before" || st.state === "after" ? -1 : st.next;
+  /* the step that is open: today's when the plan has its days, otherwise the first not yet marked ("begin with today's") */
+  const cur = o.preview ? 0 : o.cur != null ? o.cur : st.state === "before" || st.state === "after" ? -1 : st.today >= 0 ? st.today : st.next, from = o.from || 0, to = o.to == null ? pl.steps.length : o.to;
   const day = i => (st.start ? calFmt(planAdd(st.start, pl.unit, i), { weekday: "short", month: "short", day: "numeric" }) : "");
-  return `<ol class="plan" id="plan-steps" data-unit="${pl.unit}">${pl.steps.map((s, i) => `<li class="plstep pstep${i === cur ? " now" : ""}${done[i] ? " kept" : ""}" data-i="${i}"><span class="plnum" aria-hidden="true">${done[i] ? svg("check", 14, 2.6) : i + 1}</span><div class="plcard"><span class="plk">${U[2]} ${i + 1}${day(i) ? ` <span class="pday">· ${esc(day(i))}</span>` : ""}${i === st.today && !o.preview ? ` <span class="ptag today">Today</span>` : ""}${i === cur ? ` <span class="ptag here">Continue here</span>` : ""}</span>
-      <span class="plt">${esc(s.t || U[2] + " " + (i + 1))}</span>${s.d ? `<span class="pld">${esc(s.d)}</span>` : ""}
-      ${planLink(s) || (!o.preview && on) ? `<div class="row pacts" style="gap:8px;flex-wrap:wrap;align-items:center">${planLink(s)}${o.preview || !on ? "" : `<button type="button" class="mini pkeep${done[i] ? " on" : ""}" data-act="plan-keep" data-id="${esc(p.id)}" data-i="${i}" aria-pressed="${!!done[i]}">${done[i] ? svg("check", 13, 2.4) + " Kept" : "Mark as kept"}</button>`}</div>` : ""}</div></li>`).join("")}</ol>`;
+  const mins = s => (s.k === "rest" ? "" : planMinText(s.lo, s.hi) || (p.mins && !s.lo ? planMinText(p.mins) : ""));
+  const more = s => `${s.s ? `<span class="pld psmall"><b>A smaller step:</b> ${esc(s.s)}${s.sm ? ` <span class="pmin">· ${esc(planMinText(s.sm))}</span>` : ""}</span>` : ""}${s.q ? `<span class="pld pask"><b>To think over:</b> ${esc(s.q)}</span>` : ""}`;
+  const acts = (s, i, full) => { const lk = full ? planLink(s) : s.ref || s.url ? planLink(s) : "", keep = o.preview || !on ? "" : `<button type="button" class="mini pkeep${done[i] ? " on" : ""}" data-act="plan-keep" data-id="${esc(p.id)}" data-i="${i}" aria-pressed="${!!done[i]}">${done[i] ? svg("check", 13, 2.4) + " Completed" : "Mark complete"}</button>`, wr = full && !o.preview && on && !o.brief && s.q ? `<button type="button" class="mini" data-act="writeprompt" data-p="${esc(s.q + " ")}">${svg("chat", 13)} Write about it</button>` : "";
+    return lk || keep || wr ? `<div class="row pacts" style="gap:8px;flex-wrap:wrap;align-items:center">${lk}${keep}${wr}</div>` : ""; };
+  return `<ol class="plan${o.brief ? " brief" : ""}" id="${o.id || "plan-steps"}" data-unit="${pl.unit}">${pl.steps.map((s, i) => { if (i < from || i >= to) return ""; const open = i === cur, extra = !!(s.s || s.q || (Array.isArray(s.l) && s.l.length));
+    return `<li class="plstep pstep${open ? " now" : ""}${done[i] ? " kept" : ""}${s.k === "rest" ? " rest" : ""}" data-i="${i}"><span class="plnum" aria-hidden="true">${done[i] ? svg("check", 14, 2.6) : i + 1}</span><div class="plcard"><span class="plk">${U[2]} ${i + 1}${day(i) ? ` <span class="pday">· ${esc(day(i))}</span>` : ""}${mins(s) ? ` <span class="pmin">· ${esc(mins(s))}</span>` : ""}${s.k === "rest" ? ` <span class="ptag">Rest</span>` : s.k === "opt" ? ` <span class="ptag">Optional</span>` : ""}${i === st.today && !o.preview ? ` <span class="ptag today">Today</span>` : ""}${open && (o.preview || i !== st.today) ? ` <span class="ptag here">Continue here</span>` : ""}</span>
+      ${o.brief ? `<a class="plt" href="#practice-${esc(p.id)}" data-act="plan-open" data-id="${esc(p.id)}" data-i="${i}">${esc(s.t || U[2] + " " + (i + 1))}</a>` : `<span class="plt">${esc(s.t || U[2] + " " + (i + 1))}</span>`}${s.d && (!o.brief || open) ? `<span class="pld">${esc(s.d)}</span>` : ""}
+      ${o.brief ? (open ? acts(s, i, true) : "") : open || !extra ? more(s) + acts(s, i, true) : `${acts(s, i, false)}<details class="pmore"><summary>A smaller step, a question and links</summary>${more(s)}<div class="row pacts" style="gap:8px;flex-wrap:wrap;align-items:center">${planLink(s)}</div></details>`}</div></li>`; }).join("")}</ol>`;
 }
 function planSection(p) {
   const pl = planOf(p); if (!pl) return ""; const st = planNow(p), U = planUnit(pl.unit), on = prxIntended(p.id), s = pl.steps[st.today >= 0 ? st.today : st.next];
   const dates = st.start ? (st.state === "before" ? "Begins " + calFmt(st.start, { weekday: "short", month: "short", day: "numeric" }) : st.state === "after" ? "Its days ran to " + calFmt(st.end, { month: "short", day: "numeric" }) + ". Begin it again whenever you wish." : calFmt(st.start, { month: "short", day: "numeric" }) + " to " + calFmt(st.end, { month: "short", day: "numeric" })) : "It begins when you do.";
-  const i = st.today >= 0 ? st.today : st.next;
-  return `<section class="card fcol" id="prx-plan" style="gap:12px"><div><p class="kick">Your plan · ${esc(planTitle(pl).toLowerCase())}</p><p class="muted small" id="plan-dates" style="margin:2px 0 0">${esc(dates)}</p></div>
+  const i = st.today >= 0 ? st.today : st.next, tm = p.time || (p.mins ? `About ${planMinText(p.mins)} each ${U[0]}` : "");
+  return `<section class="card fcol" id="prx-plan" style="gap:12px"><div><p class="kick">Your plan · ${esc(planTitle(pl).toLowerCase())}</p><p class="muted small" id="plan-dates" style="margin:2px 0 0">${esc(dates)}</p>${tm ? `<p class="muted small" id="plan-time" style="margin:2px 0 0">${svg("clock", 12)} ${esc(tm)}${p.covers ? ". " + esc(p.covers) : ""}</p>` : ""}</div>
+    ${p.intro ? `<details class="soft" id="plan-intro"><summary style="cursor:pointer;color:var(--ink);font-weight:600">Before you begin · optional</summary><p class="small" style="margin:8px 0 6px">${esc(p.intro.d)}</p><div class="row" style="gap:8px;flex-wrap:wrap">${planLink(p.intro)}</div></details>` : ""}
     ${planSteps(p)}
-    ${on && st.state !== "before" && s ? `<a class="btn" id="plan-go" href="#practice-${esc(p.id)}" data-act="plan-go" data-id="${esc(p.id)}" data-i="${i}">Continue: ${U[2]} ${i + 1}</a>` : !on ? `<p class="muted small" style="margin:0">Raise your hand above to take this plan up. Its step for the day is then listed on Home under Today.</p>` : ""}
-    <p class="muted small" id="plan-frame" style="margin:0">Marking a step is for you alone, like ticking a task. Nothing is counted, and a day that passed leaves nothing to catch up on: begin with today’s. There is no arrival, only return.</p></section>`;
+    ${on && st.state !== "before" && s ? `<div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sp" id="plan-go" href="#practice-${esc(p.id)}" data-act="plan-go" data-id="${esc(p.id)}" data-i="${i}">Continue: ${U[2]} ${i + 1}</a>${!p.mine && (st.state === "after" || st.today > 0) ? `<button type="button" class="btn sec" id="plan-restart" data-act="plan-restart" data-id="${esc(p.id)}">Start again from today</button>` : ""}</div>` : !on ? `<p class="muted small" style="margin:0">Raise your hand above to take this plan up. Its step for the day is then listed on Home and in My Coach.</p>` : ""}
+    <p class="muted small" id="plan-frame" style="margin:0">Marking a step complete is for you alone, like ticking a task. Nothing is counted, and a day that passed leaves nothing to catch up on: begin with today’s. There is no arrival, only return.</p></section>`;
 }
 
 /* ---------- the Coach's reading: how the practice shapes the heart, tied to the framework ---------- */
@@ -16507,20 +16636,31 @@ viewPractice = function (id) {
 
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='pf-plan-'],[data-act^='plan-']"); if (!b) return; const a = b.dataset.act, F = typeof PRX !== "undefined" ? PRX.form : null;
-  if (a === "pf-plan-n" || a === "pf-plan-unit" || a === "pf-plan-pick" || a === "pf-plan-unlink") { ev.preventDefault(); ev.stopPropagation(); if (!F) return; prxFormRead();
-    if (a === "pf-plan-n") planResize(F, F.plan.steps.length + (+b.dataset.d || 0)); else if (a === "pf-plan-unit") F.plan.unit = b.dataset.k; else if (a === "pf-plan-unlink") { const s = F.plan.steps[+b.dataset.i]; if (s) { delete s.ref; delete s.rt; } }
-    else { PLN.pick = +b.dataset.i; PLN.q = ""; planPickSheet(); return; }
-    render(); return; }
-  if (a === "plan-pick-go") { ev.preventDefault(); if (F && F.plan && PLN.pick != null) { const s = F.plan.steps[PLN.pick]; if (s) { s.ref = b.dataset.ref; s.rt = b.dataset.t || ""; s.url = ""; } } PLN.pick = null; const sh = document.getElementById("plan-pick"); if (sh) sh.remove(); render(); return; }
+  if (a === "plan-open") return; /* a line of a plan elsewhere in the app: its link opens the practice */
+  if (a === "pf-plan-n" || a === "pf-plan-unit" || a === "pf-plan-pick" || a === "pf-plan-unlink" || a === "pf-plan-mins") { ev.preventDefault(); ev.stopPropagation(); if (!F) return; prxFormRead(); const y = window.scrollY;
+    if (a === "pf-plan-n") planResize(F, F.plan.steps.length + (+b.dataset.d || 0)); else if (a === "pf-plan-unit") F.plan.unit = b.dataset.k; else if (a === "pf-plan-mins") F.mins = +F.mins === +b.dataset.m ? 0 : +b.dataset.m; else if (a === "pf-plan-unlink") { const s = F.plan.steps[+b.dataset.i]; if (s) { delete s.ref; delete s.rt; } }
+    else { PLN.pick = +b.dataset.i; PLN.q = ""; PLN.kind = ""; PLN.sort = ""; planPickSheet(); return; }
+    render(); window.scrollTo(0, y); return; }
+  if (a === "plan-pick-kind" || a === "plan-pick-sort") { ev.preventDefault(); ev.stopPropagation(); const qi = document.getElementById("plan-pick-q"); if (qi) PLN.q = qi.value.trim(); if (a === "plan-pick-kind") PLN.kind = b.dataset.k || ""; else PLN.sort = b.dataset.k || ""; planPickSheet(); return; }
+  /* Jan 1 2027: "After you find a page in Entrusted, the active cursor should go to the next day title. Right now the cursor moves many
+     days ahead and you have to scroll." The step just linked stays in view, and the cursor waits in the next step's name. */
+  if (a === "plan-pick-go") { ev.preventDefault(); const at = PLN.pick; if (F && F.plan && at != null) { prxFormRead(); const s = F.plan.steps[at]; if (s) { s.ref = b.dataset.ref; s.rt = b.dataset.t || ""; s.url = ""; } } PLN.pick = null; const sh = document.getElementById("plan-pick"); if (sh) sh.remove(); render();
+    if (at != null) { const go = () => { const here = document.querySelector(`#pf-steps .pfstep[data-step="${at}"]`), nx = document.getElementById("pf-st-" + (at + 1)) || document.getElementById("pf-sd-" + at); if (here) { const r = here.getBoundingClientRect(); window.scrollTo(0, Math.max(0, window.scrollY + r.top - 110)); } if (nx) { try { nx.focus({ preventScroll: true }); } catch (e) { nx.focus(); } } }; go(); requestAnimationFrame(go); }
+    return; }
+  if (a === "plan-restart") { ev.preventDefault(); const id = b.dataset.id, it = { ...prxIntent() }, all = { ...((S.profile && S.profile.pplan) || {}) }; it[id] = { ...(it[id] || {}), at: Date.now() }; delete all[id]; await Store.putProfile({ pintent: it, pplan: all }); toast("Begun again from today."); render(); return; }
   if (a === "plan-read") { ev.preventDefault(); planRead(b.dataset.id); return; }
   if (a === "plan-keep") { ev.preventDefault(); const id = b.dataset.id, i = +b.dataset.i, all = { ...((S.profile && S.profile.pplan) || {}) }, m = { done: { ...((all[id] || {}).done || {}) } }; if (m.done[i]) delete m.done[i]; else m.done[i] = Date.now(); all[id] = m; await Store.putProfile({ pplan: all }); if (typeof RMD !== "undefined") RMD.builtAt = 0; render(); return; }
   if (a === "plan-go") { ev.preventDefault(); const p = prxGet(b.dataset.id), pl = planOf(p), s = pl && pl.steps[+b.dataset.i]; if (!s) return;
-    if (s.ref && /^q:/.test(s.ref)) { const x = document.querySelector(`#plan-steps .pstep[data-i="${+b.dataset.i}"] [data-act=goverse]`); if (x) x.click(); }
-    else if (s.ref) location.hash = "#" + s.ref; else if (s.url) window.open(s.url, "_blank", "noopener");
+    const ref = planFirstRef(s);
+    if (ref && /^q:/.test(ref)) { const x = document.querySelector(`#plan-steps .pstep[data-i="${+b.dataset.i}"] [data-act=goverse]`); if (x) x.click(); }
+    else if (ref) location.hash = "#" + ref; else if (s.url) window.open(s.url, "_blank", "noopener");
     else { const li = document.querySelector(`#plan-steps .pstep[data-i="${+b.dataset.i}"]`); if (li) li.scrollIntoView({ behavior: "smooth", block: "center" }); } return; }
 }, true);
 document.addEventListener("submit", ev => { const f = ev.target; if (!f || f.id !== "plan-pick-form") return; ev.preventDefault(); PLN.q = ((document.getElementById("plan-pick-q") || {}).value || "").trim(); planPickSheet(); });
-document.addEventListener("change", ev => { const t = ev.target; if (!t || t.id !== "pf-plan-n" || typeof PRX === "undefined" || !PRX.form) return; prxFormRead(); planResize(PRX.form, +t.value || 1); render(); });
+/* the number of steps, typed: applied a moment later, because the change can fire while the page is being drawn again (the box losing
+   its focus as it is replaced), and drawing inside a drawing throws */
+document.addEventListener("change", ev => { const t = ev.target; if (!t || t.id !== "pf-plan-n" || typeof PRX === "undefined" || !PRX.form) return; const n = +t.value || 1, live = document.body.contains(t); if (live) prxFormRead();
+  setTimeout(() => { const F = PRX.form; if (!F || !F.plan || F.freq.k !== "plan" || F.plan.steps.length === Math.max(1, Math.min(60, Math.floor(n)))) return; if (document.getElementById("prx-form")) prxFormRead(); planResize(F, n); render(); }, 0); });
 
 /* ================= The welcome, and My coach in Settings (Dec 31 2026) =================
    Ramsey: "Let's create a nicer and more inspiring onboarding experience as well for new users. I want it to look beautiful… our application
@@ -16682,6 +16822,518 @@ document.addEventListener("click", async ev => {
   if (b.dataset.act === "mc-clear") { delete p.goal1; delete p.challenge; delete p.help; } else { const f = b.dataset.f, v = b.dataset.v; if (!["goal1", "challenge", "help"].includes(f)) return; if (f !== "help" && p[f] === v) delete p[f]; else p[f] = v; }
   await Store.putProfile({ persona: p }); if (typeof applyPersona === "function") applyPersona(); render();
 }, true);
+
+/* ===== views_journeys.js · Jan 1 2027 · the practices and plans from the knowledge base, sharing, Home and My Coach =====
+   Ramsey: "Absolutely love what you did on the plan. Let's expand on it… all the action buttons need a share button. I notice on the new
+   practice entry I just added it didn't have the share button… On the homepage, highlight practices that have a plan associated to it on
+   top as being practices in process. Pick the most recent one opened and active. One active practice/plan in a brief listing on top…
+   Astra built out a lot of practices and plans you can build out the companion app with. Please use their data in the knowledge base and
+   build the practice and plan content in the app… In the coach, let's expand on the coaching module to bring the practices and plans
+   more visible. If there is a practice with a timeline plan, present it on the My Coach with up to the 10 most recent lines on each plan.
+   When I open the My Coach module I want it to feel like a real coach helping me develop my character, purify my heart and bring me
+   closer to God… Astra's content and ideas are incredible and detailed but almost always way too complex for normal people. Take what
+   they give us and simplify it for the app."
+
+   What is here:
+   - public/data/journeys.json (src/build_journeys.py, from the sheet's Journey tabs): 19 plans of days and 37 practices with a rhythm,
+     each an ordinary practice of the Practices list (id jp-<plan>), read-only, taken up with the raised hand like any other;
+   - three more rhythms for those: once a month, once a quarter, once a year;
+   - a share link for a member's own practice (its name, rhythm and steps travel inside the link, as a member's own talk does);
+   - the share icon on every entry's row of icons;
+   - Home: one plan in process at the head of the highlights;
+   - My Coach: today's one step, each plan in process with up to ten lines, and what is recommended.
+   The frame the practices had holds: a step can be marked complete for the member alone, nothing counts steps, no bar fills, a day that
+   passed leaves nothing to catch up on. Minutes are a planning aid, never a grade. No link here names a disease for a member.
+   This file follows views_plans.js in build.py. */
+var JRN = null, JRN_BUSY = null, JIX = {}, JRNS = { time: 0, open: {}, only: 0 };
+function jrnLoad() {
+  if (JRN) return Promise.resolve(JRN); if (JRN_BUSY) return JRN_BUSY;
+  const empty = { v: "", plans: [], same: {}, starts: [], verses: [], checkin: { q: [], paths: {} }, quarterly: {}, coach: {} };
+  return (JRN_BUSY = fetch("data/journeys.json").then(r => r.json()).then(d => { JRN = { ...empty, ...d }; JIX = {}; for (const p of JRN.plans) JIX[p.id] = p; JRN_BUSY = null; if (S.loaded) { if ($("#onb") && typeof renderWelcome === "function") renderWelcome(); render(); } return JRN; })
+    .catch(() => { JRN_BUSY = null; JRN = empty; JIX = {}; return JRN; }));
+}
+var jrnPlan = id => JIX[id] || null;
+/* the practice a plan of the sheet is here: one of the four everyday practices, or jp-<plan> */
+var jrnPid = id => (JRN && JRN.same[id]) || (JIX[id] ? "jp-" + id : "");
+function jrnPractice(t) {
+  if (t._p) return t._p;
+  const p = { id: "jp-" + t.id, jp: t.id, name: t.t, cat: t.cat, tab: t.tab, tr: "shared_quran", grp: [typeof srcGroupName === "function" ? srcGroupName({ tr: "shared_quran" }) : "", t.steps ? "A plan from Entrusted" : "From Entrusted"].filter(Boolean).join(" · "), /* every one carries a verse of the Qur'an, so each names its group as every practice does (Dec 27): what Sunni and Shia sources share */ desc: "", aim: t.aim, what: t.what || "", effort: t.effort, time: t.time, covers: t.covers, lo: t.lo, hi: t.hi, ask: t.ask, small: t.s || "", think: t.q || "", sm: t.sm || 0, l: t.l || [], timing: t.when || "" };
+  if (t.steps) { p.freq = { k: "plan" }; p.plan = { unit: "day", steps: t.steps }; if (t.intro) p.intro = t.intro; } else p.freq = t.freq || { k: "none" };
+  return (t._p = p);
+}
+if (typeof prxAll === "function") {
+  var _prxAllJ = prxAll;
+  prxAll = function () {
+    const all = _prxAllJ(); if (!JRN) { jrnLoad(); return JRNS.only ? [] : all; }
+    const n = typeof PRX_STD !== "undefined" ? PRX_STD.length : 0, out = all.slice(0, n).concat(JRN.plans.map(jrnPractice), all.slice(n));
+    return JRNS.only ? out.filter(p => typeof planOf === "function" && planOf(p)) : out;
+  };
+  var _prxTabOfJ = prxTabOf; prxTabOf = p => (p && p.jp ? p.tab : _prxTabOfJ(p));
+}
+/* ---------- once a month, once a quarter, once a year ---------- */
+var JRN_NTH = ["", "first", "second", "third", "fourth", "last"], JRN_WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+var jrnOrd = n => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
+function jrnLongText(f) {
+  const base = { monthly: "Once a month", quarterly: "Once a quarter", yearly: "Once a year" }[f.k] || "", on = f.nth ? `the ${JRN_NTH[f.nth]} ${JRN_WD[f.wd]}` : f.dom ? `the ${jrnOrd(f.dom)}` : "";
+  return f.k === "yearly" ? base + " · on a date you choose" : base + (on ? " · " + on + (f.k === "quarterly" ? " of January, April, July and October" : "") : "");
+}
+function jrnLongDue(f, d) { if (f.k === "yearly") return false; if (f.k === "quarterly" && d.getMonth() % 3 !== 0) return false; if (f.dom) return d.getDate() === f.dom; if (f.nth) return d.getDay() === f.wd && Math.ceil(d.getDate() / 7) === f.nth; return false; }
+var jrnLong = f => !!f && /^(monthly|quarterly|yearly)$/.test(f.k);
+var _prxFreqTextJ = prxFreqText; prxFreqText = f => (jrnLong(f) ? jrnLongText(f) : _prxFreqTextJ(f));
+var _prxDueJ = prxDue; prxDue = function (p) { if (p && !p.rule && jrnLong(p.freq)) return jrnLongDue(p.freq, new Date()); return _prxDueJ(p); };
+/* a practice's time, in a few words */
+function jrnTime(p) { const pl = typeof planOf === "function" ? planOf(p) : null; if (p.effort) return p.effort; if (+p.mins) return "About " + planMinText(p.mins) + (pl ? " each " + planUnit(pl.unit)[0] : p.freq && p.freq.k === "none" ? "" : " a day"); return ""; }
+
+/* ---------- the row and the page of a practice from the library ---------- */
+var _prxRowJ = prxRow;
+prxRow = function (p, o) {
+  if (!p || (!p.jp && !(p.mine && +p.mins))) return _prxRowJ(p, o);
+  const t = jrnTime(p), q = p.jp && !planOf(p) ? { ...p, when: [prxFreqText(p.freq), t].filter(Boolean).join(" · ") } : p; let h = _prxRowJ(q, o);
+  if (t && (planOf(p) || p.mine)) h = h.replace(/(<span class="ttitle fdt cht">[\s\S]*?<\/span>)/, (m, a) => a + `<span class="fdmeta chm jtime">${svg("clock", 11)} ${esc(t)}</span>`);
+  return h;
+};
+function jrnVerseToday() { if (!JRN || !JRN.verses.length) return null; const d = new Date(), n = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2027, 0, 1)) / 864e5); return JRN.verses[((n % JRN.verses.length) + JRN.verses.length) % JRN.verses.length]; }
+function jrnDoCard(p) {
+  const v = p.jp === "VERSE" ? jrnVerseToday() : null, row = v && typeof QURAN !== "undefined" && QURAN && QURAN.map ? QURAN.map.get(v.ref) : null; if (v && typeof QURAN !== "undefined" && !QURAN && typeof loadQuran === "function") loadQuran().then(() => { if (route() === "practice-" + p.id) render(); });
+  const links = p.jp === "HADITH" ? `<a class="mini plink" href="#hadiths">${svg("scroll", 14)} Hadith compared, in Sunni and Shia sources</a>` : planLink({ l: p.l });
+  return `<section class="card fcol" id="jp-do" style="gap:10px"><p class="kick">What to do</p>
+    ${row ? `<div class="soft fcol" id="jp-verse" style="gap:6px"><p class="kick" style="color:var(--ol800);margin:0">Today’s verse · Qur’an ${esc(v.ref)}</p><p class="ar" dir="rtl" lang="ar" style="font-size:24px;line-height:1.9;margin:0">${esc(row[2])}</p><p class="serif" style="font-size:18px;line-height:1.4;color:var(--ink);margin:0">${esc(row[3])}</p><p class="small" style="margin:0"><b>To think over:</b> ${esc(v.ask)}</p><button class="mini" data-act="goverse" data-r="${esc(v.ref)}" style="align-self:flex-start">${svg("quran", 13)} Read it in its passage</button></div>` : ""}
+    <p style="margin:0;color:var(--ink);line-height:1.5">${esc(p.what)}</p>
+    ${p.small ? `<p class="small" id="jp-small" style="margin:0"><b style="color:var(--ink)">A smaller step:</b> ${esc(p.small)}${p.sm ? ` <span class="muted">· ${esc(planMinText(p.sm))}</span>` : ""}</p>` : ""}
+    ${p.think ? `<p class="small" id="jp-think" style="margin:0"><b style="color:var(--ink)">To think over:</b> ${esc(p.think)}</p>` : ""}
+    ${p.time || p.effort ? `<p class="muted small" id="jp-time" style="margin:0">${svg("clock", 12)} ${esc(p.time || p.effort)}${p.covers ? ". " + esc(p.covers) : ""}</p>` : ""}
+    ${links ? `<div class="row" id="jp-links" style="gap:8px;flex-wrap:wrap">${links}</div>` : ""}</section>`;
+}
+var _viewPracticeJ = viewPractice;
+viewPractice = function (id) {
+  if (/^jp-/.test(id) && !JRN) { jrnLoad(); return `<p class="muted dots">Opening</p>`; }
+  let h = _viewPracticeJ(id); const p = typeof prxGet === "function" ? prxGet(id) : null; if (!p) return h;
+  if (p.jp) {
+    for (const r of new Set((p.l || []).concat(...(p.plan ? p.plan.steps.map(s => s.l || []) : [])))) { if (/^lecture-/.test(r) && typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") { lecLoad(); break; } }
+    if (typeof HRT !== "undefined" && !HRT && typeof heartLoad === "function") heartLoad();
+    h = h.replace(/(<p class="note" style="text-align:left">)[\s\S]*?(Everything done for God is worship\.<\/p>)/, (m, a, b) => a + "From the Entrusted team’s library of practices and plans, still being reviewed. It is an invitation, never an obligation the app sets; the minutes are a guide for planning, never a measure of you. " + b);
+    if (!planOf(p)) { const at = h.indexOf("</article>"); h = at < 0 ? h + jrnDoCard(p) : h.slice(0, at + 10) + jrnDoCard(p) + h.slice(at + 10); h = h.replace(/<section class="card fcol" id="prx-what">[\s\S]*?<\/section>/, ""); }
+    if (p.timing) h = h.replace(/(<p class="muted"(?: id="prx-when")?>)([\s\S]*?)(<\/p>)/, (m, a, b, c) => a + b + " · " + esc(p.timing) + c);
+  } else if (p.mine && +p.mins && !planOf(p)) h = h.replace(/(<h2 style="font-size:24px[^>]*>[\s\S]*?<\/h2>)/, (m, a) => a + `<p class="muted small" id="prx-mins" style="margin:0">${svg("clock", 12)} ${esc(jrnTime(p))}</p>`);
+  return h;
+};
+/* the list: a chip that keeps only the plans */
+var _viewPracticesJ = viewPractices;
+viewPractices = function (rr) {
+  if (!JRN) jrnLoad(); JRNS.only = PRX.plans ? 1 : 0; let h; try { h = _viewPracticesJ(rr); } finally { JRNS.only = 0; }
+  return h.replace('<a class="chip out" id="prx-toact"', `<button class="chip${PRX.plans ? " gold" : " out"}" id="prx-plans" data-act="jp-plans" aria-pressed="${!!PRX.plans}">${svg("days", 13)} Plans</button><a class="chip out" id="prx-toact"`);
+};
+
+/* ---------- sharing: every entry's row has the icon, and a member's own practice has a link ---------- */
+function jrnShareCode(p) {
+  const pl = planOf(p), cut = (t, n) => String(t || "").replace(/\s+/g, " ").trim().slice(0, n);
+  const mk = (dn, full) => ({ n: cut(p.name, 120), c: p.cat || "other", w: cut(p.what, full ? 300 : 120), a: cut(p.aim, full ? 200 : 0), f: p.freq ? { k: p.freq.k, days: p.freq.days || [], n: +p.freq.n || 3 } : { k: "none" }, m: +p.mins || 0, u: pl ? pl.unit : "",
+    s: pl ? pl.steps.slice(0, 60).map(s => { const ref = s.ref && !/^entry-/.test(s.ref) ? s.ref : "", x = [cut(s.t, 80), cut(s.d, dn)]; if (ref) x.push(ref, cut(s.rt, 60)); else if (/^https?:\/\//i.test(s.url || "")) x.push(String(s.url).slice(0, 300)); return x; }) : 0 });
+  try { let c = lecB64(JSON.stringify(mk(160, 1))); if (c.length > 5000) c = lecB64(JSON.stringify(mk(60, 1))); if (c.length > 7000) c = lecB64(JSON.stringify(mk(0, 0))); return c.length > 9000 ? "" : c; } catch (e) { return ""; }
+}
+function jrnShared(code) {
+  try { const o = JSON.parse(lecUnB64(code)), cut = (t, n) => String(t || "").replace(/\s+/g, " ").trim().slice(0, n), name = cut(o.n, 120); if (!name) return null;
+    const f = o.f && ["daily", "days", "times", "plan", "none"].includes(o.f.k) ? { k: o.f.k, days: (Array.isArray(o.f.days) ? o.f.days : []).map(Number).filter(d => d >= 0 && d <= 6), n: Math.max(1, Math.min(7, +o.f.n || 3)) } : { k: "none" };
+    const p = { id: "shared", shared: 1, mine: 1, name, cat: (typeof PRX_CATS !== "undefined" && PRX_CATS.some(c => c[0] === o.c)) ? o.c : "other", what: cut(o.w, 300), aim: cut(o.a, 200), desc: "", freq: f, mins: Math.max(0, Math.min(600, Math.floor(+o.m) || 0)) };
+    if (f.k === "plan" && Array.isArray(o.s) && o.s.length) p.plan = { unit: (PLAN_UNITS.find(u => u[0] === o.u) || PLAN_UNITS[0])[0], steps: o.s.slice(0, 60).map(x => { x = Array.isArray(x) ? x : []; const st = { t: cut(x[0], 120), d: cut(x[1], 400) }, l = String(x[2] || ""); if (/^https?:\/\//i.test(l)) st.url = l.slice(0, 400); else if (/^[a-z][A-Za-z0-9:._–-]{1,80}$/.test(l) && !/^entry-/.test(l)) { st.ref = l; st.rt = cut(x[3], 140); } return st; }) };
+    else if (f.k === "plan") p.freq = { k: "none" };
+    return p; } catch (e) { return null; }
+}
+function viewPracticeShared(code) {
+  const p = jrnShared(code); if (!p) return `<p class="empty">This link couldn’t be read. Ask the person who sent it to share it again.</p><a class="btn sec" href="#practices">Browse the practices</a>`;
+  const pl = planOf(p), have = prxMine().find(y => y.name === p.name && (y.what || "") === (p.what || ""));
+  return `<article class="card fcol" id="ps-head" style="gap:10px"><p class="kick">Shared with you · ${esc(prxCat(p.cat))}</p><h2 style="font-size:24px;font-weight:600;line-height:1.2;color:var(--ink)">${esc(p.name)}</h2>
+    <p class="muted" id="ps-when">${esc([pl ? planTitle(pl) : prxFreqText(p.freq), jrnTime(p)].filter(Boolean).join(" · ") || "No rhythm: kept when you choose")}</p>
+    ${p.what ? `<p style="margin:0">${esc(p.what)}</p>` : ""}${p.aim ? `<p class="small" style="margin:0"><b style="color:var(--ink)">What it is for:</b> ${esc(p.aim)}</p>` : ""}
+    ${have ? `<a class="btn" id="ps-open" href="#practice-${esc(have.id)}">It is in My Program · Open it</a>` : `<button class="btn" id="ps-take" data-act="jp-take" data-code="${esc(code)}">${svg("plus", 16)} Add it to My Program</button>`}
+    <p class="note" style="text-align:left">Someone who uses Entrusted Companion sent you this. It is their own practice: the Entrusted team has not reviewed it. Added, it becomes yours to change, and only you see it.</p></article>
+  ${pl ? `<section class="card fcol" id="ps-plan" style="gap:12px"><p class="kick">The plan · ${esc(planTitle(pl).toLowerCase())}</p>${planSteps(p, { preview: 1, id: "ps-steps" })}</section>` : ""}
+  <a class="btn sec" href="#practices">Browse the practices</a>`;
+}
+if (typeof SHAREABLE !== "undefined") SHAREABLE = new RegExp(SHAREABLE.source + "|^practice-jp-[A-Z0-9]{2,12}$|^word-[a-z]+$|^watch-\\d+$");
+if (typeof shareFor === "function") {
+  var _shareForJ = shareFor;
+  shareFor = function (r) {
+    let m = /^practice-(.+)$/.exec(r || "");
+    if (m && !/^(add$|edit-|from-)/.test(m[1])) { const p = typeof prxGet === "function" ? prxGet(m[1]) : null;
+      if (p && p.mine) { const c = jrnShareCode(p); if (!c) return null; return { title: p.name, text: `${p.name}. ${clip(p.what || p.aim || p.desc || "", 200)}\n\n${planOf(p) ? "A plan" : "A practice"} I keep, shared from Entrusted Companion.`, url: shareLink("practice-from-" + c), label: `My practice: ${p.name}` }; }
+      if (p && p.jp) return { title: p.name, text: `${p.name}. ${clip(p.aim || p.what || "", 200)}\n\n${planOf(p) ? "A plan" : "A practice"} from Entrusted Companion.`, url: shareLink(r), label: `${planOf(p) ? "Plan" : "Practice"}: ${p.name}` }; }
+    if ((m = /^word-([a-z]+)$/.exec(r || ""))) { const w = typeof carryList === "function" ? carryList().find(x => x.k === m[1]) : null; return w ? { title: w.tr, text: `${w.tr}: ${w.en}\n\nWords of remembrance, with a counter, in Entrusted Companion.`, url: shareLink(r), label: `Remembrance: ${w.tr}` } : null; }
+    if ((m = /^watch-(\d+)$/.exec(r || ""))) return _shareForJ("study-" + m[1]);
+    return _shareForJ(r);
+  };
+}
+/* the row of icons on a page: wherever an entry can be pinned and saved it can be shared */
+if (typeof markRow === "function") {
+  var _markRowJ = markRow;
+  markRow = function (r) {
+    const h = _markRowJ.apply(this, arguments); if (!h || /data-act="share"|data-act="fd-share"|id="c-shareic"|id="u-share"/.test(h) || typeof shareFor !== "function") return h;
+    const sk = typeof shareKey === "function" ? shareKey(r) : r; let ok = null; try { ok = shareFor(sk); } catch (e) {} if (!ok) return h;
+    const btn = `<button class="ib sm" data-act="share" data-r="${esc(sk)}" aria-label="Share this">${svg("share", 18)}</button>`, at = h.search(/<button[^>]*data-act="like"/);
+    return at > 0 ? h.slice(0, at) + btn + h.slice(at) : h.replace(/<\/div>\s*$/, btn + "</div>");
+  };
+}
+if (typeof gaExtraPage === "function") {
+  var _gaExtraPageJ = gaExtraPage;
+  gaExtraPage = function (r) { if (/^practice-from-[A-Za-z0-9_-]{8,9000}$/.test(r || "")) return ["Shared with you", "#practices", "Prayers", viewPracticeShared(r.slice(14))]; return _gaExtraPageJ.apply(this, arguments); };
+}
+
+/* ---------- plans in process ---------- */
+function jrnActive() {
+  if (typeof prxAll !== "function" || typeof planOf !== "function") return []; const it = prxIntent(), seen = typeof seenMap === "function" ? seenMap() : {}, out = []; let all = []; try { all = prxAll(); } catch (e) {}
+  for (const p of all) { if (!it[p.id]) continue; const pl = planOf(p); if (!pl) continue; const st = planNow(p); if (!st || st.state === "before" || st.state === "after" || (st.state === "open" && st.allDone)) continue;
+    out.push({ p, pl, st, i: st.today >= 0 ? st.today : st.next, at: Math.max(+seen["practice-" + p.id] || 0, +(it[p.id] || {}).at || 0) }); }
+  return out.sort((a, b) => b.at - a.at);
+}
+var jrnStepMins = (p, s) => (s && s.k === "rest" ? "" : (s && planMinText(s.lo, s.hi)) || (p.mins ? planMinText(p.mins) : ""));
+/* Home: "One active practice/plan in a brief listing on top" */
+if (typeof hmHighlights === "function") {
+  var _hmHighlightsJ = hmHighlights;
+  hmHighlights = function () {
+    const h = _hmHighlightsJ(); if (!h) return h; if (!JRN) jrnLoad(); const a = jrnActive()[0]; if (!a) return h;
+    const U = planUnit(a.pl.unit), s = a.pl.steps[a.i], mins = jrnStepMins(a.p, s), done = (planMarks(a.p.id).done || {})[a.i];
+    const row = hmRow("hm-plan", "#practice-" + a.p.id, ` data-plan="${esc(a.p.id)}" data-i="${a.i}"`, svg("days", 20), `In process · ${U[2]} ${a.i + 1} of ${a.st.n}${mins ? " · " + esc(mins) : ""}`, a.p.name, (done ? "Completed today: " : s.k === "rest" ? "Today is for rest: " : "Today: ") + (s.t || U[2] + " " + (a.i + 1)));
+    return h.replace(/(<div class="fcol" id="home-high"[^>]*>)/, (m, x) => x + row);
+  };
+}
+
+/* ---------- what might fit: from what the member told the app, and the time they have ---------- */
+var JRN_GOAL = { near: ["NEAR7", "DHIKR7", "ASK"], learn: ["Q7", "VERSE", "LEARN"], day: ["PLAN3", "FOCUS", "EVENING"], peace: ["WAIT7", "ASK", "REST7"], people: ["FAMILY7", "THANK", "BELONG7"], better: ["HEART40", "LIVE21", "EVENING"] };
+var JRN_CHAL = { busyness: ["DHIKR7", "VERSE"], worry: ["WAIT7", "ASK"], strain: ["REPAIR3", "THANK"], alone: ["BELONG7", "CLUB"], prove: ["WORTH7", "FOCUS"] };
+var JRN_TIMES = [[1, "1 min"], [5, "5 min"], [10, "10 min"], [15, "15 min"], [30, "30 min"], [60, "1 hour"], ["v", "It varies"]];
+var jrnMyTime = () => { const p = typeof persona === "function" ? persona() : {}; return p.time === "v" ? "v" : +p.time || 0; };
+var jrnTimeWord = t => (t === "v" ? "it varies" : t ? (JRN_TIMES.find(x => x[0] === t) || [0, t + " min"])[1] + " a day" : "");
+function jrnSuggest(pers, mins, skip) {
+  if (!JRN) return []; pers = pers || {}; skip = skip || {};
+  const pool = [...(JRN_GOAL[pers.goal1] || []), ...(JRN_CHAL[pers.challenge] || [])], base = pool.length ? pool : ["NEAR7", "Q7", "THANK", "DHIKR7"];
+  const fits = id => { const p = jrnPlan(id); return !!p && (!mins || mins === "v" || (p.lo || 1) <= mins); }, ok = id => jrnPlan(id) && !skip[jrnPid(id)];
+  const out = []; for (const id of base) if (ok(id) && fits(id) && !out.includes(id)) out.push(id); for (const id of base) if (ok(id) && !out.includes(id)) out.push(id); for (const id of ["NEAR7", "Q7", "THANK", "DHIKR7"]) if (ok(id) && !out.includes(id)) out.push(id);
+  const pick = out.slice(0, 2); if (ok("BOOK10") && !pick.includes("BOOK10")) pick.push("BOOK10"); else if (out[2]) pick.push(out[2]);
+  return pick.slice(0, 3);
+}
+/* one option, as a card: what it is, how long, the first day by choice */
+function jrnOptCard(id, o) {
+  o = o || {}; const t = jrnPlan(id); if (!t) return ""; const p = jrnPractice(t), pl = planOf(p), mins = o.mins, open = JRNS.open[id], on = prxIntended(p.id), s0 = pl ? pl.steps[0] : null;
+  const len = pl ? `${pl.steps.length} days` : prxFreqText(p.freq), over = mins && mins !== "v" && t.lo && t.lo > mins;
+  return `<article class="jopt${o.sel === id ? " on" : ""}" data-jopt="${esc(id)}"><div class="row" style="gap:10px;align-items:flex-start"><span class="jopt-ic" aria-hidden="true">${svg(typeof prxIcon === "function" ? prxIcon(p) : "leaf", 20)}</span><div class="sp" style="min-width:0"><b class="jopt-t">${esc(t.t)}</b><span class="muted small" style="display:block">${esc([len, t.effort].filter(Boolean).join(" · "))}</span></div></div>
+    <p class="small" style="margin:0">${esc(t.aim)}</p>
+    ${id === "BOOK10" ? `<p class="muted small" style="margin:0">The 10-day reading and listening journey through the book <i>Entrusted</i>. Short on time? Take only the day’s small practice: a minute or two.</p>` : over ? `<p class="muted small" style="margin:0">Longer than the time you chose. Each day has a smaller step of about a minute.</p>` : ""}
+    ${open ? `<div class="soft fcol jopt-first" style="gap:4px"><p class="kick" style="color:var(--ol800);margin:0">${pl ? "Day 1 · " + esc(s0.t) : "What you would do"}</p><p class="small" style="margin:0">${esc(pl ? s0.d : p.what)}</p>${(pl ? s0.s : p.small) ? `<p class="muted small" style="margin:0"><b>A smaller step:</b> ${esc(pl ? s0.s : p.small)}</p>` : ""}</div>` : ""}
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="mini" data-act="jp-peek" data-id="${esc(id)}" aria-expanded="${!!open}">${open ? "Hide the first day" : pl ? "Preview the first day" : "See what you would do"}</button>${on ? `<a class="mini on" href="#practice-${esc(p.id)}">${svg("check", 13, 2.4)} In My Program · Open</a>` : `<button type="button" class="mini on jopt-go" data-act="${o.act || "jp-start"}" data-id="${esc(id)}">${o.go || "Start this"}</button>`}</div></article>`;
+}
+function jrnTimeChips(cur, act, id) { return `<div class="chips" id="${id}" role="radiogroup" aria-label="Time on a typical day">${JRN_TIMES.map(([v, l]) => `<button type="button" class="chip${cur === v ? " gold" : " out"}" role="radio" aria-checked="${cur === v}" data-act="${act}" data-v="${v}">${l}</button>`).join("")}</div>`; }
+async function jrnStart(id) {
+  const pid = jrnPid(id); if (!pid) return ""; const it = { ...prxIntent() }; if (!it[pid]) it[pid] = { at: Date.now() };
+  await Store.putProfile({ pintent: it }); if (typeof RMD !== "undefined") RMD.builtAt = 0; if (typeof rmLeave === "function") rmLeave(true); return pid;
+}
+
+/* ---------- My Coach ---------- */
+function coToday() {
+  const act = jrnActive(), a = act[0], name = ((typeof persona === "function" && persona().name) || S.name || "").split(" ")[0], tm = jrnMyTime();
+  const timeRow = `<p class="muted small" id="co-time" style="margin:0">${svg("clock", 12)} ${tm ? "Time you set aside: " + esc(jrnTimeWord(tm)) + "." : "How much time would you like to set aside on a typical day?"} <button class="mini" data-act="jp-time-open" aria-expanded="${!!JRNS.time}">${tm ? "Change" : "Choose"}</button></p>${JRNS.time ? jrnTimeChips(tm, "jp-time", "co-times") + `<p class="muted small" style="margin:0">One minute is enough to begin. It shapes what is suggested; nothing is timed or graded.</p>` : ""}`;
+  let body = "";
+  if (a) { const U = planUnit(a.pl.unit), s = a.pl.steps[a.i], done = (planMarks(a.p.id).done || {})[a.i], mins = jrnStepMins(a.p, s);
+    body = `<p class="serif coline" id="co-line">${name ? esc(name) + ", you" : "You"} are on ${U[0]} ${a.i + 1} of ${a.st.n} in <a class="vref wrapok" href="#practice-${esc(a.p.id)}">${esc(a.p.name)}</a>.</p>
+      <div class="soft fcol" id="co-step" data-plan="${esc(a.p.id)}" data-i="${a.i}" style="gap:6px"><p class="kick" style="color:var(--ol800);margin:0">${s.k === "rest" ? "Today · rest" : "Today’s one step"}${mins ? " · " + esc(mins) : ""}</p><p class="serif" style="font-size:20px;line-height:1.3;color:var(--ink);margin:0">${esc(s.t || U[2] + " " + (a.i + 1))}</p>${s.d ? `<p style="margin:0;line-height:1.5">${esc(s.d)}</p>` : ""}
+        ${s.s ? `<p class="small" style="margin:0"><b style="color:var(--ink)">If today is full, a smaller step:</b> ${esc(s.s)}</p>` : ""}${s.q ? `<p class="small" style="margin:0"><b style="color:var(--ink)">To think over:</b> ${esc(s.q)}</p>` : ""}
+        <div class="row pacts" style="gap:8px;flex-wrap:wrap;align-items:center">${planLink(s)}<button type="button" class="mini pkeep${done ? " on" : ""}" data-act="plan-keep" data-id="${esc(a.p.id)}" data-i="${a.i}" aria-pressed="${!!done}">${done ? svg("check", 13, 2.4) + " Completed" : "Mark complete"}</button>${s.q ? `<button type="button" class="mini" data-act="writeprompt" data-p="${esc(s.q + " ")}">${svg("chat", 13)} Write about it</button>` : ""}</div></div>`; }
+  else { let due = []; try { due = prxToday(); } catch (e) {}
+    body = due.length ? `<p class="serif coline" id="co-line">${name ? esc(name) + ", today" : "Today"} you meant to keep ${due.length === 1 ? "one practice" : due.length + " practices"}. Begin with the one nearest to hand.</p><div class="dvfeed list" id="co-due">${due.slice(0, 3).map(p => prxRow(p, { plain: 1 })).join("")}</div>`
+      : `<p class="serif coline" id="co-line">${name ? esc(name) + ", choose" : "Choose"} one place to begin. One small step, kept for God, is enough for today.</p>`; }
+  return `<section class="card fcol cohead" id="co-lead" style="gap:10px"><p class="kick" style="display:flex;align-items:center;gap:6px">${svg("spark", 14)} Your coach · today</p>
+    <p class="muted small" id="co-aim" style="margin:-4px 0 0">For your character, your heart and your nearness to God. The effort is yours; the outcome is with Him.</p>${body}${timeRow}</section>`;
+}
+function coPlans() {
+  const act = jrnActive(); if (!act.length) return "";
+  return `<section class="fbsec" id="co-plans"><p class="kick">My plans in process · ${act.length}</p>${act.slice(0, 4).map(a => { const n = a.st.n, from = Math.max(0, Math.min(a.i - 8, n - 10)), to = Math.min(n, from + 10);
+    return `<article class="card fcol coplan" data-plan="${esc(a.p.id)}" style="gap:10px"><div class="row" style="align-items:baseline;gap:8px"><a class="sp cht" href="#practice-${esc(a.p.id)}" style="font-weight:600;color:var(--ink);text-decoration:none;white-space:normal">${esc(a.p.name)}</a><span class="muted small" style="flex:none">${planUnit(a.pl.unit)[2]} ${a.i + 1} of ${n}</span></div>
+      ${jrnTime(a.p) ? `<p class="muted small" style="margin:-6px 0 0">${svg("clock", 12)} ${esc(jrnTime(a.p))}</p>` : ""}${from > 0 ? `<p class="muted small" style="margin:0">Earlier steps are on the plan’s page.</p>` : ""}
+      ${planSteps(a.p, { brief: 1, from, to, cur: a.i, id: "co-steps-" + a.p.id })}
+      <a class="vref small" href="#practice-${esc(a.p.id)}" style="align-self:flex-start">See the whole plan${to < n ? ` · ${n - to} more ${n - to === 1 ? "step" : "steps"} ahead` : ""}</a></article>`; }).join("")}
+    <p class="muted small" style="margin:0 2px">Up to ten lines of each plan. A step you mark complete is for you alone; nothing is counted, and a day that passed leaves nothing to catch up on.</p></section>`;
+}
+function coOthers() {
+  const it = prxIntent(); let list = []; try { list = prxAll().filter(p => it[p.id] && !planOf(p)); } catch (e) {} if (!list.length) return "";
+  const due = list.filter(p => { try { return prxDue(p); } catch (e) { return false; } }), rest = list.filter(p => !due.includes(p));
+  return `<section class="fbsec" id="co-others"><p class="kick">My practices · ${list.length}</p>${due.length ? `<p class="muted small" style="margin:0 2px">For today</p><div class="dvfeed list" id="co-duelist">${due.slice(0, 6).map(p => prxRow(p, { plain: 1 })).join("")}</div>` : ""}${rest.length ? `<p class="muted small" style="margin:0 2px">${due.length ? "On their own days" : "Kept on their own days"}</p><div class="dvfeed list" id="co-restlist">${rest.slice(0, due.length ? 3 : 6).map(p => prxRow(p, { plain: 1 })).join("")}</div>` : ""}<a class="vref small" href="#prayers-my-practices" style="align-self:flex-start">All of My Program</a></section>`;
+}
+function coRecommend() {
+  if (!JRN || !JRN.plans.length) return ""; const pers = typeof persona === "function" ? persona() : {}, it = prxIntent(), ids = jrnSuggest(pers, jrnMyTime(), it).filter(id => !it[jrnPid(id)]); if (!ids.length) return "";
+  const why = pers.goal1 && typeof W_GOALS !== "undefined" ? (W_GOALS.find(g => g[0] === pers.goal1) || [])[1] : "";
+  return `<section class="card fcol" id="co-rec" style="gap:10px"><p class="kick">Recommended for you</p><p class="muted small" style="margin:-4px 0 0">${why ? `Because you said you are looking to: ${esc(why.charAt(0).toLowerCase() + why.slice(1))}.` : "A few places people begin."} Chosen by rule from what you told Entrusted and the time you set aside; change either on Me and here. Nothing is assumed from your faith.</p>
+    <div class="jopts" id="co-opts">${ids.map(id => jrnOptCard(id, { mins: jrnMyTime() })).join("")}</div><a class="vref small" href="#practices" style="align-self:flex-start">Browse every practice and plan</a></section>`;
+}
+if (typeof viewStreaks === "function") {
+  var _viewStreaksJ = viewStreaks;
+  viewStreaks = function () {
+    if (!JRN) jrnLoad(); if (typeof PRX !== "undefined" && !PRX.pub && typeof prxLoad === "function") prxLoad(); if (typeof CAL !== "undefined" && !CAL && typeof calLoad === "function") calLoad();
+    let top = ""; try { top = coToday() + coPlans() + coOthers() + (typeof coStockCard === "function" ? coStockCard() : "") + coRecommend() + `<p class="kick" id="co-days" style="margin:6px 2px 0">Days, beads and pauses</p>`; } catch (e) { top = ""; }
+    return top + _viewStreaksJ();
+  };
+}
+
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act^='jp-']"); if (!b) return; const a = b.dataset.act;
+  if (a === "jp-plans") { ev.preventDefault(); PRX.plans = PRX.plans ? 0 : 1; PRX.n = 20; render(); }
+  else if (a === "jp-peek") { ev.preventDefault(); ev.stopPropagation(); JRNS.open[b.dataset.id] = !JRNS.open[b.dataset.id]; if ($("#onb") && typeof renderWelcome === "function") renderWelcome(); else render(); }
+  else if (a === "jp-time-open") { ev.preventDefault(); JRNS.time = JRNS.time ? 0 : 1; render(); }
+  else if (a === "jp-time") { ev.preventDefault(); const v = b.dataset.v === "v" ? "v" : +b.dataset.v || 0, cur = jrnMyTime(); await Store.putProfile({ persona: { ...persona(), time: cur === v ? 0 : v } }); if (typeof applyPersona === "function") applyPersona(); JRNS.time = 0; render(); }
+  else if (a === "jp-start") { ev.preventDefault(); const pid = await jrnStart(b.dataset.id); if (pid) { toast("Added to My Program. Its step for today is on Home and in My Coach."); location.hash = "#practice-" + pid; } }
+  else if (a === "jp-take") { ev.preventDefault(); const p = jrnShared(b.dataset.code || ""); if (!p) return; const id = "p" + Math.random().toString(36).slice(2, 10), rec = { id, name: p.name, desc: "", aim: p.aim, cat: p.cat, what: p.what, freq: p.freq, ...(p.plan ? { plan: p.plan } : {}), ...(p.mins ? { mins: p.mins } : {}), src: "", q: "", url: "", occ: "", center: false, at: Date.now(), ask: "" };
+    const it = { ...prxIntent() }; it[id] = { at: Date.now() }; await Store.putProfile({ practices: [rec].concat((S.profile && S.profile.practices) || []).slice(0, 200), pintent: it }); toast("Added to My Program. It is yours to change."); location.hash = "#practice-" + id; }
+}, true);
+function wireJourneys(r) { if (/^(chat$|home-|streaks$|coach$|practices|practice-|prayers-my|profile$|take-stock|look-back)/.test(r || "") && !JRN) jrnLoad(); }
+window.addEventListener("hashchange", () => { wireJourneys((location.hash || "").slice(1)); });
+if (typeof S !== "undefined") setTimeout(() => wireJourneys((location.hash || "#chat").slice(1)), 0);
+
+/* ===== views_stock.js · Jan 1 2027 · a place to begin, a moment to take stock, and looking back =====
+   Ramsey: "During the onboarding, suggest a personalized development plan based on need and what it knows about the user. Make sure you
+   suggest the 10 day Entrusted Journey reading guide as an option. Keep it simple. Present up to 3 options to choose from based on time
+   they are willing to spend on their development… In the Me module, let's build out a detailed questionnaire to help a person understand
+   who they are, their gaps, and make it easy to check in on how you're doing. This will be a great way for users to build their identity
+   while identifying areas they want to develop before God. Based on this data over time as users check in, we will be able to measure the
+   impact of Entrusted over time. Astra built out the KB to support this… almost always way too complex for normal people. Take what they
+   give us and simplify it for the app."
+
+   The sheet's 22 questions and 28 decisions became six short screens, every answer a tap and every screen skippable:
+     1 who I am · 2 the change I hope for · 3 a pause for care · 4 four moments · 5 one place to begin · 6 does this sound like you?
+   Rules kept from the sheet and the app's own:
+   - nothing typed, nothing saved while answering: the answers live on this screen only, and leaving clears them;
+   - on the last screen each thing kept is its own choice: my words on Me, one practice in My Program, my starting point for looking back;
+   - the care screen is not a health assessment: it asks nothing about mood and saves nothing; asking for support or safety stops the
+     check-in, clears it, and shows where to turn (no practice is offered there);
+   - the four moments are the member's own words about one moment: a strength noticed or an invitation chosen. Nothing is scored, and no
+     disease of the heart is ever named for a member (the sheet's study links to diseases never reach the app);
+   - looking back asks the same question about the last seven days BEFORE the earlier answer is shown, and a hard or unusual week is
+     met without a trend: "there is no arrival, only return";
+   - no reminder and no notice is sent for any of it: My Coach shows one line when a look back is due, and that is all;
+   - the evaluation is a separate switch, shown only when the server has it on (EVAL_ON=1; off by default): four words from fixed
+     lists, once a quarter, with no account, count or text (journeys/core.js).
+   This file follows views_journeys.js in build.py. */
+var TS = null, LB = null, EVS2 = { on: null };
+var stockOf = () => (S.profile && S.profile.stock) || {};
+var tsQ = id => (JRN ? JRN.checkin.q.find(q => q.id === id) : null);
+var tsC = cid => { const q = tsQ(String(cid).split("_")[0]); return q ? q.c.find(c => c.id === cid) : null; };
+var tsA = qid => ((TS && TS.a[qid]) || []);
+var tsU = qid => tsA(qid).map(c => (tsC(c) || {}).u).filter(Boolean);
+var tsDays = qid => { const c = tsA(qid)[0]; return c ? +String(c).split("_")[1] : null; };
+var tsPath = id => (JRN ? JRN.checkin.paths[id] : null);
+function tsNew() { return { step: 1, a: {}, focus: "", time: jrnMyTime() || 0, cue: "", keep: { me: 1, prx: 1, base: 0 }, exit: "" }; }
+function evalLoad() { const P = window.APP_PLATFORM; if (EVS2.on !== null || !P || !P.api) return; EVS2.on = false; P.api("GET", "/api/eval/state").then(j => { EVS2.on = !!(j && j.on); if (EVS2.on && /^(settings|reminders|look-back)$/.test(route())) render(); }).catch(() => {}); }
+
+/* ---------- the welcome's last step: the time, and up to three places to begin ---------- */
+function wStepPlan() {
+  if (!JRN) { jrnLoad(); return `<h2 class="serif wt">A place to begin</h2><p class="muted dots">Finding a few ways to begin</p>`; }
+  const p = S.pd || {}, t = p.time === "v" ? "v" : +p.time || 0, ids = jrnSuggest(p, t), goal = p.goal1 && typeof W_GOALS !== "undefined" ? (W_GOALS.find(g => g[0] === p.goal1) || [])[1] : "";
+  if (S.wplan && !ids.includes(S.wplan)) S.wplan = "";
+  return `<h2 class="serif wt">A place to begin</h2><p class="muted" id="w-time-q">${esc(JRN.coach.C25 || "On a typical day, how much time would you like to set aside for personal and spiritual growth?")}</p>
+    ${jrnTimeChips(t, "w-time", "w-times")}<p class="muted small" style="margin:0">One minute is enough. You can leave this empty, and change it any time in My Coach. Nothing is timed or graded.</p>
+    <p class="fl" id="w-plans-h" style="margin-top:6px">${goal ? "Three ways to begin, from what you told us" : "Three ways to begin"}</p>
+    <div class="jopts" id="w-plans" role="radiogroup" aria-labelledby="w-plans-h">${ids.map(id => jrnOptCard(id, { mins: t, sel: S.wplan, act: "w-plan", go: S.wplan === id ? "Chosen · tap to undo" : "Choose this" })).join("")}</div>
+    <p class="muted small" id="w-plans-note" style="margin:0">Choose one, or none: every practice and plan is under Practice → Practices whenever you want one. A plan is an invitation. Nothing counts your steps, and a day that passed leaves nothing to catch up on.</p>`;
+}
+
+/* ---------- screens of the check-in ---------- */
+function tsOpt(cid, label, sel, multi) { return `<button type="button" class="wopt tsopt${sel ? " on" : ""}" role="${multi ? "checkbox" : "radio"}" aria-checked="${!!sel}" data-act="ts-pick" data-c="${esc(cid)}"><span class="sp">${esc(label)}</span><span class="wopt-ck" aria-hidden="true">${sel ? svg("check", 14, 2.8) : ""}</span></button>`; }
+function tsQuestion(qid, o) {
+  o = o || {}; const q = tsQ(qid); if (!q) return ""; const cur = tsA(qid);
+  if (o.days) return `<div class="fcol tsq" data-q="${qid}" style="gap:6px"><p class="fl" style="margin:0">${esc(o.q || q.q)}</p>${q.h ? `<p class="muted small" style="margin:0">${esc(q.h)}</p>` : ""}<div class="chips" role="radiogroup" aria-label="${esc(q.q)}">${q.c.map(c => `<button type="button" class="chip${cur.includes(c.id) ? " gold" : " out"}" role="radio" aria-checked="${cur.includes(c.id)}" data-act="ts-pick" data-c="${esc(c.id)}">${esc(c.a)}</button>`).join("")}</div></div>`;
+  /* short answers are chips, so a screen stays short; sentences are cards */
+  const short = q.c.every(c => c.a.length <= 34), opts = short ? `<div class="chips tschips" role="${q.max > 1 ? "group" : "radiogroup"}" aria-label="${esc(q.q)}">${q.c.map(c => { const on = cur.includes(c.id); return `<button type="button" class="chip tsopt${on ? " gold on" : " out"}" role="${q.max > 1 ? "checkbox" : "radio"}" aria-checked="${on}" data-act="ts-pick" data-c="${esc(c.id)}">${on ? svg("check", 13, 2.6) + " " : ""}${esc(c.a)}</button>`; }).join("")}</div>`
+    : `<div class="wopts tsopts" role="${q.max > 1 ? "group" : "radiogroup"}" aria-label="${esc(q.q)}">${q.c.map(c => tsOpt(c.id, c.a, cur.includes(c.id), q.max > 1)).join("")}</div>`;
+  return `<div class="fcol tsq" data-q="${qid}" style="gap:6px"><p class="fl" style="margin:0">${esc(q.q)}</p>${q.h ? `<p class="muted small" style="margin:0">${esc(q.h)}</p>` : ""}${opts}</div>`;
+}
+/* what the member might begin with: the change they hope for, and any invitation they chose in the four moments */
+function tsFocusList() {
+  const out = [], v = tsC(tsA("VISION")[0]); if (v && v.p && tsPath(v.p)) out.push({ p: v.p, u: v.u });
+  for (const q of ["CH1", "CH2", "CH3", "CH4"]) { const c = tsC(tsA(q)[0]); if (c && c.m === "i" && c.p && tsPath(c.p) && !out.some(x => x.p === c.p)) out.push({ p: c.p, u: c.u }); }
+  return out;
+}
+function tsDraft() {
+  const root = tsU("ROOT")[0] || "", roles = tsU("ROLE"), gift = tsU("GIFT")[0] || "", purpose = tsU("PURPOSE")[0] || "";
+  const me = [root, roles.length ? `Right now my attention belongs with ${roles.join(" and ")}.` : "", gift ? `People can count on me for ${gift}.` : "", purpose ? `In this season I want to ${purpose}.` : ""].filter(Boolean).join(" ");
+  const hope = tsU("VISION")[0] || "", load = tsU("LOAD")[0] || "";
+  const strong = ["CH1", "CH2", "CH3", "CH4"].map(q => tsC(tsA(q)[0])).filter(c => c && c.m === "s").map(c => c.u);
+  return { me, hope, load, strong };
+}
+function tsExit(kind) {
+  const care = typeof CARE !== "undefined" ? CARE : { text: "" };
+  const body = kind === "urgent" ? (typeof careCard === "function" ? careCard() : "")
+    : kind === "safe" ? `<div class="card fcol" style="border-color:var(--gold);gap:8px"><p class="kick">Your safety comes first</p><p style="margin:0">If someone is hurting, threatening or controlling you, you deserve help from people trained for exactly this. If you are in danger right now, call your local emergency number.</p><p style="margin:0">In the US, the National Domestic Violence Hotline answers day and night at <b>1-800-799-7233</b>. Elsewhere, a local helpline, a doctor, or someone you trust can help you find one. If someone checks your phone, consider reaching out from another device.</p><p class="muted small" style="margin:0">${esc(care.text || "")}</p></div>`
+    : `<div class="card fcol" style="border-color:var(--gold);gap:8px"><p class="kick">Reaching a person</p><p style="margin:0">Asking for help is part of faithful care, not a failure of it. A person who knows you, or one trained to listen, can do what an app cannot: someone you trust, your doctor, a counselor, or an imam, pastor or rabbi you are at ease with.</p><p style="margin:0">${typeof crisisLine === "function" ? crisisLine() : ""}</p><p class="muted small" style="margin:0">${esc(care.text || "")}</p></div>`;
+  return `<section class="fcol" id="ts-exit" data-kind="${kind}" style="gap:12px">${body}<p class="muted small" style="margin:0 2px">Your answers on the earlier screens were cleared. Nothing from this check-in was saved or sent.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sec sp" href="#profile">Back to Me</a><a class="btn sec sp" href="#write">Write to my Companion</a></div></section>`;
+}
+function viewTakeStock() {
+  if (!JRN) { jrnLoad(); return `<p class="muted dots">Opening</p>`; } if (!JRN.checkin.q.length) return `<p class="empty">This check-in isn’t available just now.</p><a class="btn sec" href="#profile">Back to Me</a>`;
+  if (!TS) TS = tsNew(); if (TS.exit) return tsExit(TS.exit);
+  const st = TS.step, bar = `<div class="dotsrow tsdots" aria-label="Screen ${st} of 6">${[1, 2, 3, 4, 5, 6].map(i => `<span class="${i === st ? "on" : i < st ? "done" : ""}"></span>`).join("")}</div>`;
+  const head = `<div class="row" id="ts-top" style="gap:8px;align-items:center;flex-wrap:wrap"><p class="kick sp" style="margin:0">${st} of 6</p><button class="mini" data-act="ts-help">Get help now</button><button class="mini" data-act="ts-clear">Clear and leave</button></div>${bar}`;
+  const nav = (next, skip) => `<div class="row" style="gap:8px;margin-top:4px">${st > 1 ? `<button class="btn sec" data-act="ts-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button>` : ""}<button class="btn sp" id="ts-next" data-act="ts-next">${next || "Continue"}</button></div>${skip ? `<button class="btn ghost" id="ts-skip" data-act="ts-next" data-skip="1">${skip}</button>` : ""}`;
+  let body = "";
+  if (st === 1) body = `<h2 class="serif tsh">Who I am, and what I carry</h2><p class="muted" style="margin:0">Four taps. Choose words you could stand behind today; skip any that don’t fit. Nothing is saved unless you choose to at the end.</p>${tsQuestion("ROOT")}${tsQuestion("ROLE")}${tsQuestion("GIFT")}${tsQuestion("PURPOSE")}${nav()}`;
+  else if (st === 2) { const v = tsA("VISION").length;
+    body = `<h2 class="serif tsh">The change I hope to see</h2><p class="muted" style="margin:0">One change you would recognize in an ordinary day.</p>${tsQuestion("VISION")}${v ? tsQuestion("NOW", { days: 1 }) + tsQuestion("AIM", { days: 1 }) : ""}${tsQuestion("LOAD")}${nav()}`; }
+  else if (st === 3) body = `<h2 class="serif tsh">A pause for care</h2><p class="muted" style="margin:0">This is a reflection, not a health assessment, and Entrusted is not a therapist or a doctor. If life is heavy right now, a person can help more than an app. Nothing you choose here is saved.</p>
+    <div class="wopts tsopts" id="ts-care" role="group" aria-label="How to go on">${[["go", "I’m all right to continue"], ["support", "I’d like help finding human support"], ["safe", "I’m concerned about safety in a relationship"], ["urgent", "I need urgent help staying safe"]].map(([k, l]) => `<button type="button" class="wopt tsopt" data-act="ts-care" data-k="${k}"><span class="sp">${l}</span>${svg("chev", 16)}</button>`).join("")}</div>
+    <div class="row" style="gap:8px;margin-top:4px"><button class="btn sec" data-act="ts-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button></div>`;
+  else if (st === 4) body = `<h2 class="serif tsh">Four moments</h2><p class="muted" style="margin:0">Four places a heart gets pulled: comfort, possessions, being right, and being approved of. For each, think of one moment in the past two weeks and choose what fits. There is no score, and “no example comes to mind” is a fine answer.</p>${["CH1", "CH2", "CH3", "CH4"].map(q => tsQuestion(q)).join("")}${nav("Continue", "Skip this part")}`;
+  else if (st === 5) { const fl = tsFocusList();
+    body = `<h2 class="serif tsh">One place to begin</h2><p class="muted" style="margin:0">You decide what deserves attention. One small practice is plenty, and it is fine to keep building on something already good.</p>
+      <div class="wopts tsopts" id="ts-focus" role="radiogroup" aria-label="Which one would you like to work on first?">${fl.map(x => `<button type="button" class="wopt tsopt${TS.focus === x.p ? " on" : ""}" role="radio" aria-checked="${TS.focus === x.p}" data-act="ts-focus" data-p="${esc(x.p)}"><span class="sp"><b>${esc(tsPath(x.p).t)}</b><span class="muted small" style="display:block">${esc(x.u)}</span></span><span class="wopt-ck">${TS.focus === x.p ? svg("check", 14, 2.8) : ""}</span></button>`).join("")}
+        <button type="button" class="wopt tsopt${TS.focus === "" ? " on" : ""}" role="radio" aria-checked="${TS.focus === ""}" data-act="ts-focus" data-p=""><span class="sp"><b>Just reflect for now</b><span class="muted small" style="display:block">No practice: only my words.</span></span><span class="wopt-ck">${TS.focus === "" ? svg("check", 14, 2.8) : ""}</span></button></div>
+      ${!fl.length ? `<p class="muted small" style="margin:0">No practice is suggested, because no change was chosen on the second screen. Go back to choose one, or continue with your words alone.</p>` : ""}
+      ${TS.focus ? `<div class="fcol tsq" style="gap:6px"><p class="fl" style="margin:0">${esc(tsQ("TIME").q)}</p>${`<div class="chips" id="ts-times" role="radiogroup" aria-label="Time">${JRN_TIMES.map(([v, l]) => `<button type="button" class="chip${TS.time === v ? " gold" : " out"}" role="radio" aria-checked="${TS.time === v}" data-act="ts-time" data-v="${v}">${l}</button>`).join("")}</div>`}</div>
+        <div class="fcol tsq" style="gap:6px"><p class="fl" style="margin:0">${esc(tsQ("CUE").q)}</p><p class="muted small" style="margin:0">Only a note for yourself. No alert is set.</p><div class="chips" id="ts-cues" role="radiogroup" aria-label="When">${tsQ("CUE").c.map(c => `<button type="button" class="chip${TS.cue === c.id ? " gold" : " out"}" role="radio" aria-checked="${TS.cue === c.id}" data-act="ts-cue" data-c="${esc(c.id)}">${esc(c.a)}</button>`).join("")}</div></div>` : ""}${nav("See it together")}`; }
+  else { const d = tsDraft(), pa = TS.focus ? tsPath(TS.focus) : null, now = tsDays("NOW"), aim = tsDays("AIM"), plan = pa && pa.plan && jrnPlan(pa.plan) && jrnPlan(pa.plan).steps && pa.plan !== "HEART40" ? jrnPlan(pa.plan) : null, any = d.me || d.hope || pa;
+    const tick = (k, label, sub) => `<label class="row tskeep" style="gap:10px;align-items:flex-start"><input type="checkbox" id="ts-keep-${k}" data-keep="${k}"${TS.keep[k] ? " checked" : ""} style="margin-top:3px"><span class="sp"><b style="color:var(--ink)">${label}</b><span class="muted small" style="display:block">${sub}</span></span></label>`;
+    body = `<h2 class="serif tsh">Does this sound like you?</h2>
+      ${d.me ? `<div class="soft fcol" id="ts-me" style="gap:4px"><p class="kick" style="color:var(--ol800);margin:0">Who I am, and what I carry</p><p class="serif" style="font-size:19px;line-height:1.45;color:var(--ink);margin:0">${esc(d.me)}</p></div>` : ""}
+      ${d.hope || d.strong.length ? `<div class="soft fcol" id="ts-hope" style="gap:4px"><p class="kick" style="color:var(--ol800);margin:0">What I hope for, and what I already do</p>${d.hope ? `<p style="margin:0;color:var(--ink)">A month from now: ${esc(d.hope)}</p>` : ""}${d.load ? `<p class="small" style="margin:0">${esc(d.load)}</p>` : ""}${d.strong.map(s => `<p class="small" style="margin:0">${svg("check", 12, 2.6)} ${esc(s)}</p>`).join("")}</div>` : ""}
+      ${pa ? `<div class="card fcol" id="ts-prx" data-path="${esc(TS.focus)}" style="gap:6px"><p class="kick" style="margin:0">One practice to try · ${esc(planMinText(pa.lo, pa.hi))}${TS.time && TS.time !== "v" && TS.time < pa.lo ? " · or its smaller step in a minute" : ""}</p><p class="serif" style="font-size:20px;color:var(--ink);margin:0">${esc(pa.t)}</p><p style="margin:0">${esc(pa.try)}</p><p class="small" style="margin:0"><b style="color:var(--ink)">A smaller step:</b> ${esc(pa.s)}</p>
+          ${aim != null || TS.cue ? `<p class="small" style="margin:0">${[aim === 0 ? "A pause this week is a choice too." : aim != null ? `${aim === 7 ? "Every day" : aim === 1 ? "One day" : aim + " days"} this week feels realistic to me.` : "", TS.cue ? `I might remember ${(tsC(TS.cue) || {}).u}.` : ""].filter(Boolean).join(" ")}</p>` : ""}
+          <div class="chips">${pa.q ? `<button class="chip" data-act="goverse" data-r="${esc(pa.q.split(/[-–]/)[0])}">${svg("quran", 13)} Read Qur’an ${esc(pa.q)} in its passage</button>` : ""}${pa.v ? `<a class="chip" href="#virtue-${pa.v}" target="_blank" rel="noopener">${svg("leaf", 13)} ${esc((VIRT.find(v => v.n === pa.v) || {}).en || "The virtue")}</a>` : ""}</div>
+          ${plan ? `<p class="muted small" style="margin:0">It is the first day of “${esc(plan.t)}”, a ${plan.steps.length}-day plan you can take up later from Practices.</p>` : ""}</div>` : ""}
+      ${!any ? `<p class="muted" id="ts-none">Nothing was chosen, so there is nothing to keep. Go back and choose what fits, or leave it for another day.</p>` : `<div class="card fcol" id="ts-keeps" style="gap:12px"><p class="kick" style="margin:0">What to keep · each is your choice</p>
+        ${d.me || d.hope ? tick("me", "Save these words on Me", "For you alone. They are never on your page, and never sent to anyone.") : ""}
+        ${pa ? tick("prx", "Start this one practice in My Program", "It is listed on Home and in My Coach on its days. You can change it or let it go at any time.") : ""}
+        ${pa && now != null ? tick("base", `Keep my starting point, to look back in three months`, `Only this: “${esc(pa.act)}”, on ${now === 1 ? "1 day" : now + " days"} of the last seven${aim != null ? ", hoping for " + aim : ""}. Kept for you alone. My Coach will show one line when three months have passed; no reminder is sent.`) : ""}</div>`}
+      <div class="row" style="gap:8px;margin-top:4px"><button class="btn sec" data-act="ts-back" style="flex:0 0 auto;width:auto;padding:0 22px">Back</button>${any ? `<button class="btn sp" id="ts-save" data-act="ts-save">Keep what I ticked</button>` : ""}</div>
+      <button class="btn ghost" id="ts-leave" data-act="ts-clear">Leave without keeping anything</button>`; }
+  return `<div class="fcol tsbox" id="ts" data-step="${st}" style="gap:12px">${head}${body}<p class="muted small" id="ts-foot" style="margin:0">${typeof crisisLine === "function" ? crisisLine() : ""}</p></div>`;
+}
+async function tsSave() {
+  const d = tsDraft(), pa = TS.focus ? tsPath(TS.focus) : null, now = tsDays("NOW"), aim = tsDays("AIM"), k = TS.keep, st = { ...stockOf() }, t = Date.now(); let pid = "";
+  if (k.me && (d.me || d.hope)) { st.me = { text: d.me, hope: d.hope, at: t }; }
+  const patch = {};
+  if (k.prx && pa) {
+    const lib = pa.plan ? jrnPlan(pa.plan) : null, id = "p" + Math.random().toString(36).slice(2, 10), mins = TS.time && TS.time !== "v" ? TS.time : pa.lo || 0;
+    const freq = aim === 7 ? { k: "daily", days: [], n: 3 } : aim && aim > 0 ? { k: "times", days: [], n: aim } : { k: "none", days: [], n: 3 };
+    const rec = { id, name: pa.t, desc: "A smaller step: " + pa.s + (TS.cue && tsC(TS.cue) ? "\n\nWhen I might remember: " + tsC(TS.cue).u + "." : ""), aim: (tsFocusList().find(x => x.p === TS.focus) || {}).u || "", cat: lib ? lib.cat : "other", what: pa.try, freq, ...(mins ? { mins } : {}), src: "", q: pa.q ? pa.q.replace("-", "–") : "", url: "", occ: "", center: false, at: t, ask: "", stock: TS.focus };
+    patch.practices = [rec].concat((S.profile && S.profile.practices) || []).slice(0, 200); patch.pintent = { ...prxIntent(), [id]: { at: t } }; pid = id;
+  }
+  if (k.base && pa && now != null) { const d3 = new Date(); d3.setMonth(d3.getMonth() + 3); st.base = { path: TS.focus, act: pa.act, now, aim: aim == null ? null : aim, at: t, prx: pid }; st.next = isoDay(d3); st.noreview = 0; }
+  st.done = t; patch.stock = st;
+  if (TS.time && TS.time !== jrnMyTime() && TS.focus) patch.persona = { ...persona(), time: TS.time };
+  await Store.putProfile(patch); if (typeof RMD !== "undefined") RMD.builtAt = 0; if (typeof rmLeave === "function") rmLeave(true);
+  const kept = [k.me && (d.me || d.hope) ? "your words" : "", pid ? "one practice" : "", st.base && st.base.at === t ? "your starting point" : ""].filter(Boolean);
+  TS = null; toast(kept.length ? "Kept: " + kept.join(", ") + "." : "Nothing was kept."); location.hash = pid ? "#practice-" + pid : "#profile";
+}
+
+/* ---------- Me: the card ---------- */
+function meStockCard() {
+  const st = stockOf(), has = st.me && (st.me.text || st.me.hope), d = t => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  return `<section class="card fcol" id="me-stock" style="gap:10px"><p class="kick">A moment to take stock · for me alone</p>
+    ${has ? `${st.me.text ? `<p class="serif" id="me-stock-me" style="font-size:19px;line-height:1.45;color:var(--ink);margin:0">${esc(st.me.text)}</p>` : ""}${st.me.hope ? `<p class="small" id="me-stock-hope" style="margin:0"><b style="color:var(--ink)">What I hope for:</b> ${esc(st.me.hope)}</p>` : ""}<p class="muted small" style="margin:0">In my own choices, ${esc(d(st.me.at))}. ${st.base ? `My starting point is kept${st.next && !st.noreview ? "; a look back is offered in My Coach from " + esc(calFmt(st.next, { month: "short", day: "numeric", year: "numeric" })) : ""}.` : ""}</p>`
+      : `<p style="margin:0">${esc((JRN && JRN.coach.C30) || "Would you like to take five minutes to put words to what matters in this season?")}</p><p class="muted small" style="margin:0">Six short screens, every answer a tap: who you are, the change you hope for, and one small practice to begin with. Nothing is saved unless you choose it at the end.</p>`}
+    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn${has ? " sec" : ""} sp" id="me-stock-go" href="#take-stock">${has ? "Take stock again" : "Begin privately"}</a>${st.base ? `<a class="btn sec sp" id="me-stock-back" href="#look-back">Look back now</a>` : ""}${has || st.base ? `<button class="mini" id="me-stock-clear" data-act="ts-forget">Remove what was kept</button>` : ""}</div></section>`;
+}
+if (typeof viewProfile === "function") {
+  var _viewProfileSt = viewProfile;
+  viewProfile = function () { if (!JRN) jrnLoad(); const h = _viewProfileSt(), at = h.indexOf('<section class="card fcol" id="who-card"'); let card = ""; try { card = meStockCard(); } catch (e) {} return at < 0 ? h.replace('<section class="soft" id="me-care"', card + '<section class="soft" id="me-care"') : h.slice(0, at) + card + h.slice(at); };
+}
+/* ---------- My Coach: one line when a look back is due, or the way in ---------- */
+function coStockCard() {
+  const st = stockOf(), due = st.base && st.next && !st.noreview && isoDay() >= st.next;
+  if (due) return `<section class="card fcol" id="co-stock" data-due="1" style="gap:10px"><p class="kick">Three months on</p><p class="serif coline" style="margin:0">${esc((JRN && JRN.coach.C32) || "What has changed since we last took stock? We can take a minute or look back together.")}</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sp" id="co-look-min" href="#look-back" data-act="lb-open" data-m="min">One minute</a><a class="btn sec sp" id="co-look-full" href="#look-back" data-act="lb-open" data-m="full">Look back together</a></div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="mini" data-act="lb-later">Later</button><button class="mini" data-act="lb-stop">Stop these</button></div></section>`;
+  if (!st.done) return `<section class="card fcol" id="co-stock" style="gap:8px"><p class="kick">A moment to take stock</p><p style="margin:0">${esc((JRN && JRN.coach.C30) || "Would you like to take five minutes to put words to what matters in this season?")}</p><a class="btn sec" id="co-stock-go" href="#take-stock" style="align-self:flex-start">Begin privately</a></section>`;
+  return `<p class="muted small" id="co-stock" style="margin:0 2px">You took stock on ${esc(new Date(st.done).toLocaleDateString(undefined, { month: "short", day: "numeric" }))}. <a class="vref" href="#take-stock">Take stock again</a>${st.base ? ` · <a class="vref" href="#look-back">Look back now</a>` : ""}</p>`;
+}
+
+/* ---------- looking back ---------- */
+var LB_CHANGE = [["more", "More responsibility"], ["room", "More room"], ["hard", "Something difficult"], ["good", "A welcome change"], ["same", "About the same"]];
+var LB_HELP = [["easier", "Easier"], ["same", "No difference"], ["harder", "Harder"], ["unused", "I didn’t use it for this"], ["unsure", "Unsure"]];
+var LB_NEXT = [["keep", "Keep it"], ["smaller", "Make it smaller"], ["change", "Change my focus"], ["pause", "Pause it"], ["finish", "Finish it"]];
+function lbNew(mode) { return { mode: mode || "", step: 0, changed: "", same: "", now: null, typical: "", help: "", pressure: "", next: "", again: "" }; }
+function lbChips(act, list, cur, id) { return `<div class="chips" id="${id}" role="radiogroup">${list.map(([k, l]) => `<button type="button" class="chip${cur === k ? " gold" : " out"}" role="radio" aria-checked="${cur === k}" data-act="${act}" data-k="${k}">${l}</button>`).join("")}</div>`; }
+function viewLookBack() {
+  if (!JRN) { jrnLoad(); return `<p class="muted dots">Opening</p>`; } evalLoad();
+  const st = stockOf(), b = st.base, Q = JRN.quarterly; if (!LB) LB = lbNew(""); const L = LB, act = b ? b.act : "";
+  const head = `<div class="row" id="lb-top" style="gap:8px;align-items:center"><p class="kick sp" style="margin:0">Looking back</p><button class="mini" data-act="ts-help">Get help now</button><a class="mini" href="#streaks" data-act="lb-leave" style="text-decoration:none">Leave</a></div>`;
+  const q = (id, text, inner, note) => `<div class="fcol lbq" id="${id}" style="gap:6px"><p class="fl" style="margin:0">${esc(text)}</p>${note ? `<p class="muted small" style="margin:0">${note}</p>` : ""}${inner}</div>`;
+  let body = q("lb-changed", Q.QR01 || "What has changed in your life since we last reflected together?", lbChips("lb-set-changed", LB_CHANGE, L.changed, "lb-changes"), "No explanation needed. You can skip it.");
+  if (!L.mode) body += `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sp" id="lb-min" data-act="lb-mode" data-m="min">One minute</button>${b ? `<button class="btn sec sp" id="lb-full" data-act="lb-mode" data-m="full">Look back together</button>` : ""}</div>${b ? "" : `<p class="muted small" style="margin:0">No starting point was kept, so there is nothing to compare, and that is fine. <a class="vref" href="#take-stock">Take stock</a> to choose one practice and, if you wish, a starting point.</p>`}`;
+  else if (L.mode === "min") body += `<div class="soft fcol" id="lb-minute" style="gap:6px"><p class="serif" style="font-size:20px;line-height:1.4;color:var(--ink);margin:0">${esc(Q.QR02 || "What would you like to carry forward? What could you release to God?")}</p><p class="muted small" style="margin:0">Think it over quietly. Nothing needs to be written.</p><button class="mini" data-act="writeprompt" data-p="What I want to carry forward, and what I can release to God: " style="align-self:flex-start">${svg("chat", 13)} Write about it</button></div>
+      ${b ? q("lb-next", Q.QR10 || "What would you like to do with this practice now?", lbChips("lb-set-next", LB_NEXT.filter(x => x[0] !== "change"), L.next, "lb-nexts"), `“${esc(act)}”`) : ""}
+      <button class="btn" id="lb-done" data-act="lb-done">Done</button>`;
+  else {
+    body += q("lb-same", (Q.QR03 || "You chose “{action}.” Is this still the action you want to look at?").replace("{action}", act), lbChips("lb-set-same", [["yes", "Yes, the same"], ["changed", "It has changed"], ["done", "I finished it"], ["no", "It no longer fits"]], L.same, "lb-sames"));
+    if (L.same && L.same !== "yes") body += `<div class="soft fcol" id="lb-fresh" style="gap:6px"><p style="margin:0;color:var(--ink)">${esc(L.same === "done" ? (JRN.coach.C34 || "Is there one part of this journey you want to keep in your ordinary week?") : (JRN.coach.C36 || "It sounds like something else needs your attention. Would you like to start fresh?"))}</p><div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sec sp" href="#take-stock" data-act="lb-fresh">Choose a new focus</a><button class="btn sec sp" data-act="lb-done" data-close="1">Leave it open</button></div></div>`;
+    if (L.same === "yes") {
+      body += q("lb-now", (Q.QR04 || "In the last seven full days before today, on how many days did you {action}, including days you never opened Entrusted?").replace("{action}", act), lbChips("lb-set-now", [0, 1, 2, 3, 4, 5, 6, 7].map(n => [String(n), String(n)]).concat([["u", "Not sure"], ["x", "No opportunity"]]), L.now == null ? "" : String(L.now), "lb-nows"), "Your earlier answer is shown after this one.");
+      if (L.now != null) body += q("lb-typical", Q.QR05 || "Was this a fairly typical week for this practice?", lbChips("lb-set-typical", [["yes", "Yes"], ["no", "Unusual"], ["unsure", "Unsure"]], L.typical, "lb-typicals"));
+      if (L.now != null && L.typical) { const n = /^\d$/.test(String(L.now)) ? +L.now : null, then = b.now, odd = L.typical === "no" || n == null;
+        const line = n == null ? "You weren’t sure, or there was no opportunity this week. That tells us very little, and it asks nothing of you." : odd ? `This week: ${n} ${n === 1 ? "day" : "days"}. At the start: ${then}. An unusual week is not a trend.` : n > then ? `You remembered doing this on ${n} ${n === 1 ? "day" : "days"} last week. At the start, you recalled ${then}.` : n === then ? `This week: ${n} ${n === 1 ? "day" : "days"}, the same as at the start.` : `This week: ${n} ${n === 1 ? "day" : "days"}. At the start, you recalled ${then}.`;
+        const ask = n == null || odd ? (JRN.coach.C35 || "What did this week ask of you? We can make more room or let this practice rest.") : n > then ? "What helped make space for it?" : n === then ? "What keeps it in your week?" : (JRN.coach.C35 || "What did this week ask of you? We can make more room or let this practice rest.");
+        body += `<div class="soft fcol" id="lb-both" data-then="${then}" data-now="${n == null ? "" : n}" style="gap:6px"><p style="margin:0;color:var(--ink)">${esc(line)}</p><p class="serif" style="font-size:20px;line-height:1.4;color:var(--ink);margin:0">${esc(ask)}</p><p class="muted small" style="margin:0">Two snapshots of one week each, in your own recollection. Not a score, and not a verdict on you: the effort is yours, the outcome is God’s. ${n != null && n < then ? "There is no arrival, only return." : ""}</p><button class="mini" data-act="writeprompt" data-p="${esc(ask + " ")}" style="align-self:flex-start">${svg("chat", 13)} Write about it</button></div>`;
+        body += q("lb-help", Q.QR08 || "Thinking about this practice over the past three months, what difference, if any, did Entrusted make to doing it?", lbChips("lb-set-help", LB_HELP, L.help, "lb-helps"), "Any answer is welcome, and so is none.");
+        body += q("lb-pressure", Q.QR09 || "Did anything about Entrusted make you feel pressured to keep up?", lbChips("lb-set-pressure", [["yes", "Yes"], ["no", "No"], ["unsure", "Unsure"]], L.pressure, "lb-pressures"), L.pressure === "yes" ? `Thank you for saying so. Reminders are off unless you turned them on (<a class="vref" href="#settings">Settings</a>), and you can pause any practice below.` : "");
+        body += q("lb-next", Q.QR10 || "What would you like to do with this practice now?", lbChips("lb-set-next", LB_NEXT, L.next, "lb-nexts"));
+        body += q("lb-again", Q.QR12 || "Would you like to revisit this in three months?", lbChips("lb-set-again", [["yes", "Yes, in three months"], ["no", "Not now"], ["stop", "Stop these reviews"]], L.again, "lb-agains"), "My Coach shows one line then. No reminder is sent.");
+        if (EVS2.on) body += `<label class="row soft" id="lb-eval" style="gap:10px;align-items:flex-start;padding:12px"><input type="checkbox" id="lb-eval-ok"${(S.profile && S.profile.evalok) ? " checked" : ""} data-act-change="lb-eval" style="margin-top:3px"><span class="sp"><b style="color:var(--ink)">Help Entrusted learn whether it helps</b><span class="muted small" style="display:block">If ticked, four words go to the Entrusted team with no name or account: easier or harder, pressured or not, more or fewer days, a typical week or not. No count, no practice, nothing you wrote. Reported only for groups of twenty or more.</span></span></label>`;
+        body += `<button class="btn" id="lb-done" data-act="lb-done">Done</button>`; } } }
+  return `<div class="fcol lbbox" id="lb" data-mode="${L.mode}" style="gap:14px">${head}<h2 class="serif tsh">${b ? "Three months on" : "A minute to look back"}</h2>${body}<p class="muted small" style="margin:0">${typeof crisisLine === "function" ? crisisLine() : ""}</p></div>`;
+}
+async function lbFinish(close) {
+  const L = LB, st = { ...stockOf() }, b = st.base, t = Date.now(), patch = {}; if (!L) return;
+  if (b && !close) {
+    const n = /^\d$/.test(String(L.now)) ? +L.now : null;
+    if (L.mode === "full" && L.same === "yes" && L.now != null) st.looks = (st.looks || []).concat([{ at: t, now: n, typical: L.typical, changed: L.changed, help: L.help, pressure: L.pressure, next: L.next }]).slice(-12);
+    if (L.again === "stop") st.noreview = 1; else if (L.again === "no") st.next = ""; else { const d3 = new Date(); d3.setMonth(d3.getMonth() + 3); st.next = isoDay(d3); }
+    if ((L.next === "pause" || L.next === "finish") && b.prx) { const it = { ...prxIntent() }; delete it[b.prx]; patch.pintent = it; if (L.next === "finish") st.next = L.again === "yes" ? st.next : ""; }
+    /* the evaluation, only when the server has it on and the member agreed here */
+    if (EVS2.on && S.profile && S.profile.evalok && L.mode === "full" && L.same === "yes" && (L.help || L.pressure)) { const P = window.APP_PLATFORM; try { await P.api("POST", "/api/eval", { help: L.help, pressure: L.pressure, dir: n == null ? "na" : n > b.now ? "up" : n < b.now ? "down" : "same", typical: L.typical }); } catch (e) {} }
+  } else if (!b && !close) { st.looked = t; }
+  patch.stock = st; await Store.putProfile(patch); if (typeof RMD !== "undefined") RMD.builtAt = 0;
+  const go = !close && b && L.next === "smaller" && b.prx && prxMine().some(p => p.id === b.prx) ? "#practice-edit-" + b.prx : !close && L.next === "change" ? "#take-stock" : "#streaks";
+  LB = null; toast(close ? "Left open." : "Thank you for looking back."); location.hash = go;
+}
+
+/* ---------- Settings: the evaluation switch, only where the server has it on ---------- */
+if (typeof viewSettings === "function") {
+  var _viewSettingsSt = viewSettings;
+  viewSettings = function () { const h = _viewSettingsSt.apply(this, arguments); evalLoad(); if (!EVS2.on) return h;
+    const card = `<section class="card fcol" id="set-eval" style="gap:8px"><p class="kick">Helping Entrusted learn</p><label class="row" style="gap:10px;align-items:flex-start"><input type="checkbox" id="set-eval-ok"${S.profile && S.profile.evalok ? " checked" : ""} style="margin-top:3px"><span class="sp"><b style="color:var(--ink)">Include my look back in Entrusted’s evaluation</b><span class="muted small" style="display:block">Off unless you tick it. When you look back on a practice, four words go to the Entrusted team with no name or account: whether it was easier or harder, whether you felt pressured, whether your days went up or down, and whether the week was typical. Never a count, a practice, your journal, your faith, or anything you wrote. Reported only for groups of twenty or more.</span></span></label></section>`;
+    const at = h.indexOf('id="set-h-about"'), cut = at < 0 ? -1 : h.lastIndexOf("<", at); return cut < 0 ? h + card : h.slice(0, cut) + card + h.slice(cut); };
+}
+if (typeof gaExtraPage === "function") {
+  var _gaExtraPageSt = gaExtraPage;
+  gaExtraPage = function (r) { if (r === "take-stock") return ["Take stock", "#profile", "", viewTakeStock()]; if (r === "look-back") return ["Look back", "#streaks", "", viewLookBack()]; return _gaExtraPageSt.apply(this, arguments); };
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act^='ts-'],[data-act^='lb-'],[data-act='w-time'],[data-act='w-plan']"); if (!b) return; const a = b.dataset.act;
+  if (a === "w-time" || a === "w-plan") { if (!S.pd || !$("#onb")) return; ev.preventDefault(); ev.stopPropagation(); if (a === "w-time") { const v = b.dataset.v === "v" ? "v" : +b.dataset.v || 0; S.pd.time = S.pd.time === v ? 0 : v; } else S.wplan = S.wplan === b.dataset.id ? "" : b.dataset.id; renderWelcome(); return; }
+  if (a === "ts-forget") { ev.preventDefault(); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to remove my words and starting point"; return; } await Store.putProfile({ stock: {} }); toast("Removed. A practice you started stays in My Program until you let it go."); render(); return; }
+  if (/^ts-/.test(a)) { ev.preventDefault(); if (a === "ts-help") { TS = { ...tsNew(), exit: "support" }; LB = null; if (route() !== "take-stock") location.hash = "#take-stock"; else render(); window.scrollTo(0, 0); return; }
+    if (!TS) return; const keepBoxes = () => { document.querySelectorAll("#ts-keeps [data-keep]").forEach(x => { TS.keep[x.dataset.keep] = x.checked ? 1 : 0; }); };
+    if (a === "ts-clear") { TS = null; toast("Cleared. Nothing was saved."); location.hash = "#profile"; return; }
+    if (a === "ts-pick") { const cid = b.dataset.c, qid = cid.split("_")[0], q = tsQ(qid), cur = tsA(qid).slice(), i = cur.indexOf(cid); if (i >= 0) cur.splice(i, 1); else if (q.max > 1) { if (cur.length >= q.max) cur.shift(); cur.push(cid); } else { cur.length = 0; cur.push(cid); }
+      TS.a[qid] = cur; if (qid === "VISION" && !cur.length) { delete TS.a.NOW; delete TS.a.AIM; } const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+    if (a === "ts-care") { const k = b.dataset.k; if (k === "go") { TS.step = 4; render(); window.scrollTo(0, 0); } else { TS = { ...tsNew(), exit: k }; render(); window.scrollTo(0, 0); } return; }
+    if (a === "ts-focus") { TS.focus = b.dataset.p || ""; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+    if (a === "ts-time") { const v = b.dataset.v === "v" ? "v" : +b.dataset.v || 0; TS.time = TS.time === v ? 0 : v; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+    if (a === "ts-cue") { TS.cue = TS.cue === b.dataset.c ? "" : b.dataset.c; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+    if (a === "ts-back") { keepBoxes(); TS.step = Math.max(1, TS.step - 1); render(); window.scrollTo(0, 0); return; }
+    if (a === "ts-next") { if (b.dataset.skip) ["CH1", "CH2", "CH3", "CH4"].forEach(q => delete TS.a[q]); if (TS.step === 4 || TS.step === 2) { const fl = tsFocusList(); if (!fl.some(x => x.p === TS.focus)) TS.focus = fl.length ? fl[0].p : ""; } TS.step = Math.min(6, TS.step + 1); render(); window.scrollTo(0, 0); return; }
+    if (a === "ts-save") { keepBoxes(); await tsSave(); return; }
+    return; }
+  /* looking back */
+  if (a === "lb-open") { LB = lbNew(b.dataset.m === "min" ? "min" : b.dataset.m === "full" ? "full" : ""); return; }
+  ev.preventDefault();
+  if (a === "lb-later") { const st = { ...stockOf() }, d = new Date(); d.setDate(d.getDate() + 7); st.next = isoDay(d); await Store.putProfile({ stock: st }); toast("Left for another week."); render(); return; }
+  if (a === "lb-stop") { await Store.putProfile({ stock: { ...stockOf(), noreview: 1 } }); toast("No more look backs will be offered. You can still open one from Me."); render(); return; }
+  if (a === "lb-leave") { LB = null; location.hash = "#streaks"; return; }
+  if (a === "lb-fresh") { LB = null; TS = null; location.hash = "#take-stock"; return; }
+  if (!LB) LB = lbNew("");
+  if (a === "lb-mode") { LB.mode = b.dataset.m; render(); return; }
+  if (a === "lb-done") { const box = document.getElementById("lb-eval-ok"); if (box && !!box.checked !== !!(S.profile && S.profile.evalok)) await Store.putProfile({ evalok: box.checked ? 1 : 0 }); await lbFinish(!!b.dataset.close); return; }
+  const m = /^lb-set-(changed|same|now|typical|help|pressure|next|again)$/.exec(a);
+  if (m) { const k = m[1], v = b.dataset.k; if (k === "now") LB.now = LB.now != null && String(LB.now) === v ? null : v; else LB[k] = LB[k] === v ? "" : v; const y = window.scrollY; render(); window.scrollTo(0, y); }
+}, true);
+document.addEventListener("change", async ev => { const t = ev.target; if (t && t.id === "set-eval-ok") { await Store.putProfile({ evalok: t.checked ? 1 : 0 }); toast(t.checked ? "Thank you. Only those four words are ever sent." : "Off. Nothing is sent."); } });
+/* the answers of a check-in live on its screens only: leaving the page clears them */
+window.addEventListener("hashchange", () => { const r = (location.hash || "").slice(1); if (r !== "take-stock" && TS && !/^(surah-|virtue-)/.test(r)) TS = null; if (r !== "look-back" && r !== "write" && LB) LB = null; });
 
 /* ================= Writing while you listen (Ramsey, Dec 22 2026) =================
    "As you're listening, like I did when starting my journey, you can add notes, reflection and ask questions to the

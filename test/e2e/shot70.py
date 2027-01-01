@@ -47,8 +47,8 @@ async def run(b, name, vp):
     await go("profile", 1500)
     check(name, "A Me holds the profile, and says the picture is the page's too", await J(has("#me-pic")) and "the picture on My Page" in await J(Q("#me-picnote")) and not await J(has("#soc-card")) and await J("document.querySelector('nav.seg a[aria-current=page]').innerText.trim()") == "Me")
     await go("streaks", 2500)
-    order = await J("[...document.querySelectorAll('main > section')].slice(0,4).map(s=>s.id||(s.querySelector('.kick')||{}).textContent)")
-    check(name, "A My Coach in order: days in a row, pauses and freezes, the coaching, then how to read it (Today's Insights left on Dec 30)", order == ["Days in a row, and prayer beads", "stk-card", "rm-recs", "st-how"] and not await J(has("#rm-story")) and "Streak Analysis: How to read this" in await J(Q("#st-how")), order)
+    order = await J("[...document.querySelectorAll('main > section')].map(s=>s.id||(s.querySelector('.kick')||{}).textContent)"); order = [x for x in order if x in ("co-lead", "Days in a row, and prayer beads", "stk-card", "rm-recs", "st-how")]
+    check(name, "A My Coach in order: the coach first (Jan 1), then days in a row, pauses and freezes, the coaching, then how to read it (Today's Insights left on Dec 30)", order == ["co-lead", "Days in a row, and prayer beads", "stk-card", "rm-recs", "st-how"] and not await J(has("#rm-story")) and "Streak Analysis: How to read this" in await J(Q("#st-how")), order)
     await wide("Streaks with the coaching"); await shot("streaks")
     await go("coach", 1800); check(name, "A the old Coach address opens the same page", await J(has("#st-how")) and await J(has("#rm-recs")) and await J("document.querySelector('nav.seg a[aria-current=page]').innerText.trim()") == "My Coach")
 
