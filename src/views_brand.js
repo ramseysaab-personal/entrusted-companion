@@ -154,7 +154,7 @@ function viewServe() {
 /* on a center's page: where to volunteer, its ways to serve, and a question for it */
 function brandCenterExtra(c, x, mine) {
   if (!SV.d) svcLoad(); const ways = c.id ? svcList().filter(s => s.cid === c.id) : [], vol = volChip(c), key = c.id ? "c:" + c.id : "";
-  return `${ways.length || vol ? `<section class="card fcol csec" id="cx-serve" style="gap:10px"><div class="row" style="align-items:center"><p class="kick sp">Volunteer and serve${ways.length ? " · " + ways.length : ""}</p>${vol}</div>${ways.length ? ways.slice(0, 6).map(svcCard).join("") : `<p class="muted small">Its own page says how to get involved.</p>`}</section>` : ""}
+  return `${ways.length || vol ? `<section class="card fcol csec" id="cx-serve" style="gap:10px"><div class="row" style="align-items:center"><p class="kick sp">Volunteer and serve${ways.length ? " · " + ways.length : ""}</p></div>${ways.length ? ways.slice(0, 6).map(svcCard).join("") : `<p class="muted small">Its own page says how to get involved: the Volunteer link is with the center’s links at the top.</p>`}</section>` : ""}
     ${key ? askBlock(key, c.name, { kind: "center", id: c.id, title: c.name }) : ""}${key ? brandClaimRow(key, c.name, true).replace('class="soft fcol" id="brand-own"', 'class="card fcol csec" id="brand-own"') : ""}`;
 }
 /* on an Islamic occasion's page: the sheet's invitations to serve for it (the occasion's own page is already behind its gates) */

@@ -96,16 +96,17 @@ function centerCard() {
     return `<section class="card fcol csec" id="center" style="gap:10px">${ic}<div class="row" style="align-items:center;gap:4px"><p class="kick sp">My primary ${esc(cFull())}</p>${ic ? "" : markIcons("community-center", " sm")}</div>
       ${c.id && typeof brandBanner === "function" ? brandBanner("c:" + c.id) : ""}<div class="row" style="gap:12px;align-items:center">${typeof cLogo === "function" ? cLogo(c) : ""}<div class="sp" style="min-width:0"><span class="serif" style="display:block;font-size:24px;line-height:1.2;color:var(--ink)">${esc(typeof cgName === "function" ? cgName(c) : c.name)}</span>${c.address ? `<span class="muted small" style="display:block;margin-top:2px">${esc(c.address)}</span>` : ""}</div></div>
       ${c.id && typeof listingBadge === "function" ? listingBadge("c:" + c.id) : ""}
-      <div class="chips">${placeChips(c)}<button class="chip out" data-act="comm-change">Change</button></div>
+      <div class="chips">${placeChips(c)}</div>
+      ${/* Dec 31 2026: the question, the follow settings and (for its admins) the tradition come before the prayer times and the schedule; "Change" left the chips: choosing another primary center is the button above the listing */ ""}${c.id && typeof centerById === "function" ? `<div class="fcol" id="c-top" style="gap:8px"><button class="btn" id="c-ask" data-act="center-ask" data-id="${esc(c.id)}">${svg("chat", 16)} Ask a question about it</button></div>` : ""}
+      ${typeof cfActs === "function" ? cfActs(c, true) + cfPrimAsk(c) + (typeof cfTradBar === "function" ? cfTradBar(c) : "") : ""}
       ${typeof cxTop === "function" ? cxTop(c) : ""}
-      ${typeof cfActs === "function" ? cfActs(c, true) + cfPrimAsk(c) : ""}
       ${centerInfoBox(c, true)}</section>`;
   }
   const keep = S.profile.center && COMM.form ? `<button class="mini" data-act="comm-cancel" style="align-self:flex-start">Keep ${esc(S.profile.center.name)}</button>` : "";
   return `<section class="card fcol" id="center" style="gap:10px"><div><p class="kick">My primary ${esc(cFull())}</p>
     <p style="margin-top:4px">Choose the religious, community or charity ${esc(cFull())} you belong to, or want to belong to. It stays at the top of this page with its directions, programs and events.</p></div>
-    ${centerChooser()}
-    ${keep}</section>`;
+    ${/* Dec 31 2026: "keep Islamic Institute of America to the top", then the search, then the listings */ ""}${keep}
+    ${centerChooser()}</section>`;
 }
 /* The chooser itself, used at the top of Community and as the last step of the welcome (after the location):
    the directory's nearest places and its search for a Muslim reader, the map service's search for others,

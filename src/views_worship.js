@@ -45,7 +45,7 @@ var MW_SUBT = {
   "prayers-my-actions": ["Faithful actions I chose", "The faithful responses you chose in your reflections, and the actions you added. Each links back to the conversation it came from. No scores: if a day did not allow it, return to it."],
   "prayers-my-marks": ["Bookmarks, notes and reflections", "The prayers and practices you saved, and what you wrote while praying, listening or counting."] };
 var mwSubOf = r => (MW_SUBT[r] ? r : "prayers-my");
-if (typeof SEG_SUB !== "undefined") MW_SUB.forEach(x => { SEG_SUB[x[0]] = "My worship: prayers, practices, actions and intentions"; });
+if (typeof SEG_SUB !== "undefined") MW_SUB.forEach(x => { SEG_SUB[x[0]] = "My program: prayers, practices, actions and intentions"; });
 if (typeof SEG_NOTE !== "undefined") MW_SUB.forEach(x => { SEG_NOTE[x[0]] = "Worship God in your prayers, practices, actions and intentions, and in every faithful act you do in life for God."; });
 /* the reciters and channels I follow, as rows with their pictures: no button to another search; the box above finds them */
 function mwReciters() {

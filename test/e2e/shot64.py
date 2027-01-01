@@ -72,7 +72,7 @@ async def run(b, name, vp):
     check(name, "0 the center admin's event for their center is published at once", ev.get("state") == "published" and ev1.get("state") == "published", [ev, ev1])
 
     # ---- A. the Mosque tab
-    await reload("community"); k = await J(order(["#cfind", "#center", "#find", "#news", "#comm-share"]))
+    await reload("community"); k = await J(order(["#cen-bar", "#center", "#find", "#news", "#comm-share"]))
     check(name, "A the find box comes first, then the primary mosque; the news is at the bottom, above a share of the mosque's page", all(x >= 0 for x in k) and k == sorted(k), k)
     chips = await J("[...document.querySelectorAll('#center .chips > *')].map(a=>a.innerText.trim())")
     check(name, "A the social links sit beside Website, each with an icon: WhatsApp, Facebook, Instagram", chips[:5] == ["Directions", "Website", "WhatsApp", "Facebook", "Instagram"] if C1["web"] else chips[:4] == ["Directions", "WhatsApp", "Facebook", "Instagram"], chips)
@@ -125,7 +125,7 @@ async def run(b, name, vp):
     await tap("#c-shareic", 900); t = await J(Q("#share-sheet")); check(name, "C Share (in the center's row of icons since Dec 28) opens the share sheet for the center", C2["name"][:20] in t or "Share to" in t, t[:160]); await J("(d=>d&&d.remove())(document.querySelector('#share-sheet'))")
     check(name, "C the page ends with feedback and its share button like other pages", "Was this helpful?" in await J("document.querySelector('#view').innerText"))
     await shot("center"); await wide("a center's page")
-    await go("#centers", 1200); await tap("[data-act=cs-mine]", 800); rows = await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(a=>a.dataset.cid)"); check(name, "C Centers I follow lists the followed center and the primary", sorted(rows) == sorted([C1["id"], C2["id"]]), rows)
+    await go("#centers-following", 1800); rows = await J("[...document.querySelectorAll('#cenf-center .pgfrow')].map(a=>a.dataset.id)"); check(name, "C Centers I follow lists the followed center and the primary", sorted(rows) == sorted([C1["id"], C2["id"]]), rows)
 
     # ---- D. filters and what is new
     await reload("events"); newc = await J("[...document.querySelectorAll('#cf-new [data-ev]')].map(a=>a.dataset.ev)")

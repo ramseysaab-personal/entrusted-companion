@@ -190,7 +190,27 @@ export function cleanPractice(b) {
   b = b || {}; const q = String(b.q || "").trim();
   return { name: line(b.name, 120), desc: paras(b.desc, 4, 600), aim: paras(b.aim, 2, 400), cat: PCATS.includes(b.cat) ? b.cat : "other", what: paras(b.what, 3, 500), src: paras(b.src, 2, 500), q: /^\d{1,3}:\d{1,3}([-–]\d{1,3})?(;\s*\d{1,3}:\d{1,3}([-–]\d{1,3})?){0,3}$/.test(q) ? q : "", url: url(b.url), occ: /^EV\d{4}$/.test(b.occ || "") ? b.occ : "",
     /* Dec 26 2026: the center a member says they do it with ("I do this with my center"), so a center's practices can be listed */
-    ...(Array.isArray(b.centers) && b.centers.length ? { centers: b.centers.map(x => String(x || "")).filter(x => /^[A-Za-z0-9:_-]{3,60}$/.test(x)).slice(0, 3), cname: line(b.cname, 120) } : {}) };
+    ...(Array.isArray(b.centers) && b.centers.length ? { centers: b.centers.map(x => String(x || "")).filter(x => /^[A-Za-z0-9:_-]{3,60}$/.test(x)).slice(0, 3), cname: line(b.cname, 120) } : {}),
+    ...cleanRhythm(b) };
+}
+/* Dec 31 2026: when a practice is kept (its rhythm, an optional first and last day), a plan of steps (a "7-day journey"), and the Coach's
+   reading of it. A step may link to a page inside the app (its address only, never a copy) or to an https address. The reading is kept
+   in shape only: virtue numbers, verse references and a few sentences; nothing here is trusted as it arrives. */
+export const PLAN_UNITS = ["day", "week", "month"];
+export function cleanRhythm(b) {
+  b = b || {}; const out = {}, f = b.freq && typeof b.freq === "object" ? b.freq : null, day = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : "");
+  if (f && ["daily", "days", "times", "plan", "none"].includes(f.k)) out.freq = { k: f.k, days: [...new Set((Array.isArray(f.days) ? f.days : []).map(Number))].filter(d => Number.isInteger(d) && d >= 0 && d <= 6).sort(), n: Math.max(1, Math.min(7, Math.floor(+f.n) || 3)) };
+  const start = day(b.start), end = day(b.end); if (start) out.start = start; if (end && (!start || end >= start)) out.end = end;
+  const p = b.plan && typeof b.plan === "object" ? b.plan : null;
+  if (p && out.freq && out.freq.k === "plan") {
+    const steps = (Array.isArray(p.steps) ? p.steps : []).slice(0, 60).map(s => { s = s || {}; const ref = /^[a-z][A-Za-z0-9:._–-]{1,80}$/.test(String(s.ref || "")) ? String(s.ref) : "", u = url(s.url);
+      return { t: line(s.t, 120), d: paras(s.d, 2, 400), ...(ref ? { ref, rt: line(s.rt, 140) } : {}), ...(u && !ref ? { url: u } : {}) }; });
+    if (steps.length) out.plan = { unit: PLAN_UNITS.includes(p.unit) ? p.unit : "day", steps };
+  }
+  const r = b.rd && typeof b.rd === "object" ? b.rd : null;
+  if (r && (r.shape || (Array.isArray(r.virtues) && r.virtues.length))) out.rd = { shape: paras(r.shape, 2, 600), virtues: [...new Set((Array.isArray(r.virtues) ? r.virtues : []).map(Number))].filter(n => Number.isInteger(n) && n >= 1 && n <= 40).slice(0, 4),
+    quran: (Array.isArray(r.quran) ? r.quran : []).map(String).filter(x => /^\d{1,3}:\d{1,3}(?:[–-]\d{1,3})?$/.test(x)).slice(0, 3), at: Math.max(0, Math.floor(+r.at) || 0) };
+  return out;
 }
 
 /* ---- Dec 29 2026: a way to serve a member adds, and who may publish it or an event ----
@@ -215,3 +235,33 @@ export const serveProblem = d => (!d.name ? "Give it a name." : !d.first ? "Say 
 /* who may publish or decline what a member asked to publish: an Entrusted admin, or an admin of the center it names. Never its own poster. */
 export const canReview = (row, user, mine) => !!user && !!row && (!!user.admin || (!!row.center_key && (mine || []).includes(row.center_key)));
 export const reviewState = s => (s === "published" || s === "declined" ? s : "");
+
+
+/* ---------- Dec 31 2026: a center a member adds, a center's primary admin, admins of a group ----------
+   Ramsey: "Create a new Center admin entry for anyone to create a center with all the respective fields, groups, events etc. Make sure you
+   can assign a primary admin of the center, can see who the admin is, and can add admins to each group… Before a center is listed publicly
+   on the site, have it go through an approval process from the Entrusted admin to give it a green light (yes or no). When somebody adds
+   it, let them know that it's in pending approval mode until it's fully approved."
+   A center a member adds is theirs alone to see until an Entrusted admin approves it. While it waits its creator may write its page
+   (what it is, where, when it prays, its links); they become its primary admin only at the approval, so nothing of a center that is not
+   yet listed (a group, an event, a way to serve, a recommendation) can reach other members. */
+export const ADD_KINDS = ["Mosque", "Islamic center", "Prayer space", "Community center", "Charity", "School", "Church", "Synagogue"];
+export const NEW_STATES = ["pending", "approved", "declined"];
+export function cleanNewCenter(b) {
+  b = b || {}; const num = (v, lo, hi) => { if (v == null || v === "") return null; const n = +v; return Number.isFinite(n) && n >= lo && n <= hi ? Math.round(n * 1e5) / 1e5 : null; };
+  const lat = num(b.lat, -90, 90), lng = num(b.lng, -180, 180), cc = /^[A-Za-z]{2}$/.test(String(b.cc || "").trim()) ? String(b.cc).trim().toUpperCase() : "US";
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || "").trim()) ? String(b.email).trim().slice(0, 120) : "";
+  return { name: line(b.name, 140), kind: ADD_KINDS.includes(b.kind) ? b.kind : "Mosque", street: line(b.street, 140), city: line(b.city, 80), region: line(b.region, 40), postal: line(b.postal, 16), cc,
+    ...(lat != null && lng != null ? { lat, lng } : {}), website: url(b.website), phone: line(b.phone, 40), email, donate: url(b.donate), note: line(b.note, 400), role: line(b.role, 120) };
+}
+export function newCenterProblem(d) {
+  if (!d || !d.name || d.name.length < 3) return "Give the center its name.";
+  if (!d.city) return "Say which city it is in.";
+  return "";
+}
+/* who may change a center a member added: its creator while it waits or after a no (after the approval they change it as its admin, like any other), or an Entrusted admin */
+export const canNewCenter = (row, user) => !!row && !!user && (!!user.admin || (row.owner_id === user.id && row.state !== "approved"));
+/* the primary admin of a center: the one marked so, otherwise the one who has been its admin longest */
+export function leadOf(rows) { const l = (rows || []).slice().sort((a, b) => +new Date(a.created_at) - +new Date(b.created_at)); return (l.find(r => r.lead) || l[0] || {}).user_id || ""; }
+/* who may add or remove a center's admins and name its primary admin: the primary admin, or an Entrusted admin */
+export const canAdmins = (rows, user) => !!user && (!!user.admin || leadOf(rows) === user.id);

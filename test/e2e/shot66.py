@@ -54,7 +54,7 @@ async def run(b, name, vp):
     await reload("centers-mine"); await P[0].wait_for_timeout(2500); got = await J("[...document.querySelectorAll('#cenf-center .pgfrow')].map(e=>e.dataset.id)")   # Dec 30: it opens Centers → Following
     check(name, "A My followed centers opens on the ones I follow", set(got) == {C1["id"], C2["id"]}, got)
     await go("centers", 2500); await P[0].fill("#cs-q", "Zaman International"); await P[0].press("#cs-q", "Enter"); await P[0].wait_for_timeout(1500); got = await J("[...document.querySelectorAll('#cs-list [data-cid]')].map(e=>e.dataset.cid)")
-    check(name, "A a search typed there finds a center I do not follow yet", ZAMAN["id"] in got and await J("document.querySelector('[data-act=cs-mine]').getAttribute('aria-pressed')") == "false", got[:4])
+    check(name, "A a search typed there finds a center I do not follow yet", ZAMAN["id"] in got and not await J("!!document.querySelector('[data-act=cs-mine]')"), got[:4])
     await go("figures", 1800); check(name, "A a long title in the header is whole, on one line", await J("(h=>h.scrollWidth<=h.clientWidth+1&&getComputedStyle(h).textOverflow!=='ellipsis'||h.scrollWidth<=h.clientWidth+1)(document.querySelector('header.top h1'))") and await J(Q("header.top h1")) == "Lives of Faith", await J(Q("header.top h1")))
 
     # ---- B. every speaker and publisher of a talk: a link, a page, Follow ----

@@ -7,7 +7,7 @@ import asyncio, datetime, json, os, re, sys, time
 _d = os.path.dirname(os.path.abspath(__file__)); src = open(os.path.join(_d, "shot70.py"), encoding="utf-8").read()
 exec(src[:src.index("\nasync def run(")], globals())  # shot70.py's helpers and data (and shot67.py's under it)
 CLEAN12 = CLEAN5 + "; DELETE FROM app_notices; DELETE FROM app_admin_log; DELETE FROM app_serve_rsvp; DELETE FROM app_serves; DELETE FROM app_event_rsvp; DELETE FROM app_events; DELETE FROM app_group_members; DELETE FROM app_groups; DELETE FROM app_center_pages"
-ASK = "Tell me about your day, a gratitude, a challenge, what’s ahead. Ask anything about your life, religion, the Qur’an, the book Entrusted, ways to serve, or what’s going on in the community. Bring your life to Entrusted and chat about anything."
+ASK = "Chat with Entrusted AI about anything. Speak about your day, challenges, gratitude, or just how you’re feeling. Ask it your questions on faith, health, work, or life."
 PLUS = ["Add a chat, journal, question about anything", "Add new task or to do", "Add a gratitude reflection", "Add a self-awareness reflection", "Add a talk", "Add a prayer", "Add a practice", "Add an event", "Add a way to serve"]
 HOWTO = ["prayers-how", "learn-H", "learn-J", "learn-talk", "learn-why", "learn-words", "learn-niyyah", "pray-H", "pray-J", "prayer"]
 SEARCHES = [("remember", "pr-q"), ("prayers-med", "pr-q"), ("practices", "prx-q"), ("practices-life", "prx-q"), ("practices-actions", "act-q"), ("prayers-my", "pr-q"), ("lectures", "l-q"), ("lectures-my", "l-q"),
@@ -211,8 +211,8 @@ async def run(b, name, vp):
         await reload("chat", 5500)
         check(name, "I Home has no module tabs and no Back arrow", not await J(has("#view nav.seg")) and not await J(has("header.top a.back")))
         await order("I the order: the greeting, the days line, the entry box, the highlights, the bar, the sub-tabs, their line, the chips, the listings", ["#home-greet", "#home-compose", "#home-high", "#home-bar", "#home-sub", "#sub-title", "#sub-note", "#home-f", "#home-body .hmsec"])
-        box = await J("(e=>e.innerText.replace(/\\s+/g,' ').trim())(document.querySelector('#home-ask'))")
-        check(name, "I the entry box carries his words, the sparkle, and no chips", box == ASK and await J(has("#home-ask .spk svg")) and not await J(has("#home-compose .chip")) and "What’s on your mind and heart today?" in await TT("#home-compose"), box)
+        box = await J("(t=>t?t.placeholder:'')(document.querySelector('#home-box textarea#w-text'))")
+        check(name, "I the entry box carries his words (Dec 31: a real box, his shorter sentence), the sparkle, and no chips", box == ASK and await J(has("#home-box .cspk svg")) and await J(has("#home-box #home-send")) and not await J(has("#home-compose .chip.pk, #home-compose .chips .chip[data-act=insert]")) and "What’s on your mind and heart today?" in await TT("#home-compose"), box)
         check(name, "I three highlights: the coach, pick up, an occasion", await J("[...document.querySelectorAll('#home-high > a')].map(a=>a.id)") == ["hm-coach", "hm-pickup", "hm-occ"], await J("[...document.querySelectorAll('#home-high > a')].map(a=>a.id)"))
         check(name, "I each drills in", await J("document.querySelector('#hm-coach').getAttribute('href')") == "#coach" and await J("document.querySelector('#hm-pickup').getAttribute('href')") == "#lecture-L002" and (await J("document.querySelector('#hm-occ').getAttribute('href')")).startswith("#occasion-"), await TT("#home-high"))
         check(name, "I pick up shows the talk's small picture", await J(has("#hm-pickup .hmtile img")))
@@ -234,9 +234,9 @@ async def run(b, name, vp):
         check(name, "I Today: the tasks and today's faithful action", "Call the plumber" in await TT("#home-tasks") and "Pause before I answer" in await TT("#home-actions"))
         await order("I Today's order: the coach, the practices, the tasks, the actions", ["#home-recs", "#home-prx", "#home-tasks", "#home-actions"])
         await jtap("#home-f [data-k=tasks]", 900); check(name, "I a chip keeps one part", await J("[...document.querySelectorAll('#home-body .hmsec')].map(s=>s.dataset.hs||s.id)") == ["tasks"]); await jtap("#home-f [data-k='']", 900)
-        await find("#home-q", "plumber"); vis = await J("[...document.querySelectorAll('#home-body .hmsec')].filter(s=>!s.hidden).map(s=>s.dataset.hs||s.id)")
-        check(name, "I Today's search looks through the page: one task stays", vis == ["tasks"] and await J("[...document.querySelectorAll('#home-tasks .swp')].filter(s=>!s.hidden).length") == 1, vis)
-        await find("#home-q", "zzzz"); check(name, "I and says so when nothing matches", not await J("document.querySelector('#home-none').hidden")); await jtap("[data-act=sclear-line]", 1200)
+        await find("#home-q", "plumber"); t = await TT("#hs-today")
+        check(name, "I Today's search looks through the page (Dec 31: and the other sub-tabs): one task stays", "Call the plumber" in t and "Send the report" not in t and await J(cnt("#home-sf [data-act=hm-sf]")) == 5, t)
+        await find("#home-q", "zzzz"); check(name, "I and says so when nothing matches", await J(has("#home-snone"))); await jtap("[data-act=sclear-line]", 1200)
         await wide("Home, Today"); await shot("home_today", True)
         # Chats
         await jtap("#home-sub a[data-sub=home-chats]", 1400)

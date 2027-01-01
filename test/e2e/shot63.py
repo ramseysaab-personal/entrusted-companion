@@ -54,7 +54,7 @@ async def run(b, name, vp):
 
     # ---- A. the Prayers tabs
     await reload("remember"); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+(a.getAttribute('aria-current')?'*':''))")
-    check(name, "A Prayers has three tabs: Prayers, Practices, My Worship (named so on the night of Dec 29)", tabs == ["Prayers*", "Practices", "My Worship"], tabs)
+    check(name, "A Prayers has three tabs: Prayers, Practices, My Worship (named so on the night of Dec 29)", tabs == ["Prayers*", "Practices", "My Program"], tabs)
     subs = await J("[...document.querySelectorAll('#pr-sub a')].map(a=>a.innerText.trim()+':'+a.getAttribute('href'))"); o = [await J("!!document.querySelector('#duas-list')")]
     await go("#prayers-med", 1200); o.append(await J("document.querySelectorAll('#pr-glist [data-pr]').length")); await go("#prayers-how", 1200); o.append(await J("!!document.querySelector('#learn')")); await go("#remember", 900)
     check(name, "A the guided remembrance and meditations sit in Prayers, in its Meditate sub-tab, after Supplicate and Remember and before How to (Dec 29)", subs == ["Supplicate:#remember", "Remember:#prayers-remember", "Meditate:#prayers-med", "How to:#prayers-how"] and o[0] and o[1] >= 6 and o[2], [subs, o]); await wide("Prayers")

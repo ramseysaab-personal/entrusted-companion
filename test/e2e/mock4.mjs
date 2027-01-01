@@ -135,9 +135,22 @@ http.createServer((req, res) => {
         ? "Here are the events I found:\n" + JSON.stringify([...evp.matchAll(/EVENT: (.+?) ; (\d{4}-\d\d-\d\dT\d\d:\d\d) ; ([^;]*?) ?;([^;]*?);/g)].map(m => ({ name: m[1], start: m[2], end: "", place: "", room: m[3].trim(), speakers: m[4].trim(), desc: "Listed on the center’s page.", virtual: false, cats: /Drive|Pantry/.test(m[1]) ? ["Community Service", "Not a category"] : ["Classes"] })).concat([...evp.matchAll(/DAYEVENT: (.+?) ; (\d{4}-\d\d-\d\d) ;/g)].map(m => ({ name: m[1], start: m[2], desc: "Listed on the center’s page." })), [...evp.matchAll(/ONGOING: (.+?) ; (\d{4}-\d\d-\d\d) ; ([^;]*?) ?;/g)].map(m => ({ name: m[1], start: m[2] + (own.includes("SCHED: ") && m[1] === "Seminary Evenings" ? "T19:00" : ""), ongoing: true, sched: m[1] === "Seminary Evenings" ? (own.match(/SCHED: (.+?) ;/) || [])[1] || "" : "", room: m[3].trim() }))))
         : doc !== undefined
         ? JSON.stringify({ sum: "It covers: " + doc.replace(/\s+/g, " ").slice(0, 70), link: "It could help a person care for what was entrusted to them.", virtues: [4, 23], diseases: ["D01"], chambers: ["CH1"], quran: ["13:28"], practice: "Take one short walk and give thanks.", mod: "health" })
+        : /wrote down a practice they intend to keep/.test(q)
+        ? JSON.stringify({ shape: "Keeping this could teach you to begin from what you were given and to leave the outcome with God.", virtues: [25, 7, 99], quran: ["94:7", "2:153", "999:1"], secret: "x" })
         : /added (a recorded (lecture|talk) from YouTube|a link to a page or document|a document of their own|a picture of their own|a playlist of recordings|a podcast)/.test(q)
         ? JSON.stringify({ ...(/"title": "a plain name/.test(q) ? { title: "The Companion’s name for it" } : {}), sum: "It seems to be about patience when a prayer is not yet answered.", link: "It could help a person keep faithful effort and leave the outcome with God.", virtues: [25, 7, 99], diseases: ["D19", "D77"], chambers: ["CH3", "CH9"], quran: ["2:153", "999:1"], practice: "Name one outcome you are gripping and say Ḥasbiyallāh.", mod: "faith" })
         : JSON.stringify({ kind: "journal", title: "Notes while listening", themes: ["my day"], chamber: null, virtue_hint: null, question: null, acknowledgement: "Thank you for writing this down.", offer: "Would you like to reflect on it together?", journal_entry: false });
+      /* Dec 31 2026: a streamed reply for the chat, when the member's words carry the marker PRAYERGUIDETEST: first a tool call to the
+         app's prayer guide, then (once the tool's result comes back) one line that says what the tool returned. Every other chat request
+         is answered as before. */
+      if (j.stream && /PRAYERGUIDETEST/.test(JSON.stringify(j.messages || []))) {
+        res.setHeader("content-type", "text/event-stream"); const ev = o => res.write("event: " + o.type + "\ndata: " + JSON.stringify(o) + "\n\n");
+        const tr = Array.isArray(last && last.content) ? last.content.find(c => c.type === "tool_result") : null;
+        ev({ type: "message_start", message: { id: "msg_s", type: "message", role: "assistant", content: [] } });
+        if (!tr) { ev({ type: "content_block_start", index: 0, content_block: { type: "tool_use", id: "tu_1", name: "search_prayer_guide", input: {} } }); ev({ type: "content_block_delta", index: 0, delta: { type: "input_json_delta", partial_json: JSON.stringify({ query: "night prayer witr rakats", path: "J" }) } }); ev({ type: "content_block_stop", index: 0 }); ev({ type: "message_delta", delta: { stop_reason: "tool_use" } }); }
+        else { let n = -1; try { n = JSON.parse(tr.content).length; } catch (e) {} const t = tr.is_error ? "GUIDE-ERROR " + String(tr.content).slice(0, 120) : "GUIDE-OK " + n + " passages";
+          ev({ type: "content_block_start", index: 0, content_block: { type: "text", text: "" } }); ev({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text: t } }); ev({ type: "content_block_stop", index: 0 }); ev({ type: "message_delta", delta: { stop_reason: "end_turn" } }); }
+        ev({ type: "message_stop" }); return res.end(); }
       /* Dec 23 2026 (5 pm): as the live model did, it thinks before it answers, and its thinking is counted: with fewer than 1,200
          tokens of room the answer is cut off in the middle and the reply says so (stop_reason "max_tokens"). */
       rooms.push(+j.max_tokens || 0);

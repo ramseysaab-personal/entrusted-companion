@@ -63,8 +63,8 @@ async def run(b, name, vp):
     # ---- B. My Worship: the tab, its title and summary, the bar, the four sub-tabs
     await swap(A); await reload("prayers-my", 6000)
     tabs = await J("[...document.querySelectorAll('nav.seg a')].map(a => a.firstChild.textContent.trim())")
-    check(name, "B the third tab of Prayers reads My Worship", tabs == ["Prayers", "Practices", "My Worship"], tabs)
-    check(name, "B the tab has its title in capitals and his summary", "my worship" in (await J(T("#seg-sub"))).lower() and "Worship God in your prayers, practices, actions and intentions" in await J(T("#seg-note")) and "every faithful act you do in life for God" in await J(T("#seg-note")), (await J(T("#seg-sub")), await J(T("#seg-note"))))
+    check(name, "B the third tab of Prayers reads My Worship", tabs == ["Prayers", "Practices", "My Program"], tabs)
+    check(name, "B the tab has its title in capitals and his summary", "my program" in (await J(T("#seg-sub"))).lower() and "Worship God in your prayers, practices, actions and intentions" in await J(T("#seg-note")) and "every faithful act you do in life for God" in await J(T("#seg-note")), (await J(T("#seg-sub")), await J(T("#seg-note"))))
     check(name, "B the bar is the plus, the box and the search icon", await J("(b => !!b && b.children.length === 2 && b.children[0].id === 'mw-add' && !!b.querySelector('#pr-q') && !!b.querySelector('button.sico[aria-label=Search]'))(document.querySelector('#pr-bar2'))"))
     subs = await J(texts("#mw-sub a")); check(name, "B the sub-tabs under the search: Prayers, Practices, Actions, Bookmarks", subs == ["Prayers", "Practices", "Actions", "Bookmarks"] and await J(before("#pr-bar2", "#mw-sub")), subs)
     check(name, "B the sub-tabs say what is intended", "· 1" in await J(T("#mw-sub a[data-sub='prayers-my-practices']")) and "· 2" in await J(T("#mw-sub a[data-sub='prayers-my-actions']")), await J(T("#mw-sub")))
@@ -120,7 +120,7 @@ async def run(b, name, vp):
     await go("practices", 1800); stp = await J("(b => { const c = getComputedStyle(b); return { border: c.borderTopColor, bg: c.backgroundColor, svg: !!b.querySelector('svg') }; })(document.querySelector('#prx-list .hand:not(.on)'))")
     check(name, "C the same in the Practices list", clear(stp["border"]) and clear(stp["bg"]) and stp["svg"], stp)
     await go("practice-std-quran", 2000); check(name, "C a practice's own button has the hand", await J(has("#prx-intend svg")) and "I intend this" in await J(Q("#prx-intend")), await J(Q("#prx-intend")))
-    await tap("#prx-intend", 1200); check(name, "C and stays the green button once raised", "Intended" in await J(Q("#prx-intend")) and await J(has("#prx-intend svg")) and not await J("document.querySelector('#prx-intend').classList.contains('sec')") and "My Worship" in await J(Q("#view")), await J(Q("#prx-intend")))
+    await tap("#prx-intend", 1200); check(name, "C and stays the green button once raised", "Intended" in await J(Q("#prx-intend")) and await J(has("#prx-intend svg")) and not await J("document.querySelector('#prx-intend').classList.contains('sec')") and "My Program" in await J(Q("#view")), await J(Q("#prx-intend")))
     await tap("#prx-intend", 900)
     await go("lectures", 2500); check(name, "C a talk's hand is the same icon", await J(cnt("#l-list .hand svg")) >= 1)
 

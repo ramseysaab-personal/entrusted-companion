@@ -101,7 +101,7 @@ async def run(b, name, vp):
     await tap("[data-act=save]", 6000); e = [d for d in api(user, "GET", "/api/docs/entries")["docs"]][0]["data"]
     check(name, "B the entry keeps the link, with the name the server read", len(e.get("links", [])) == 1 and e["links"][0]["vid"] == "aYY6b7UObCo" and e["links"][0].get("looked") and e["links"][0]["title"], e.get("links"))
     o = await J("[document.querySelectorAll('#el-list .el-item').length, !!document.querySelector('#el-list .tth img, #el-list .tth'), [...document.querySelectorAll('#el-list .tact button')].map(b=>b.innerText.trim()), document.querySelector('#el-list a.chrow').getAttribute('href')]")
-    check(name, "B under the entry: its picture, a way to open it here, Add to My Talks and Add to My Worship", o[0] == 1 and o[1] and o[2] == ["Add to My Talks", "Add to My Worship"] and o[3].startswith("#lecture-from-"), o); await shot("entry_link")
+    check(name, "B under the entry: its picture, a way to open it here, Add to My Talks and Add to My Worship", o[0] == 1 and o[1] and o[2] == ["Add to My Talks", "Add to My Program"] and o[3].startswith("#lecture-from-"), o); await shot("entry_link")
     await pg.get_by_text("Yes, reflect with me").click()
     await pg.wait_for_timeout(6000)
     qs = asked()[n0:]; allq = " ".join(qs)

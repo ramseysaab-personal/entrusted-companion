@@ -54,8 +54,8 @@ var HOME_SUBT = {
   intended: ["Intended · practices, prayers, activities", "What you raised your hand for. An intention is yours to hold and to let go: nothing counts what was kept."],
   cont: ["Continue · continue learning", "The last ten things you opened to learn, chat or reflect. A way back in, never a list of what is unfinished."]
 };
-var HOME_PH = { today: "Search today’s page", chats: "Search my reflections and chats", intended: "Search what I intend", cont: "Search what I opened" };
-var HM = { qs: {}, f: {}, n: 30, polls: 0, sig: "" };
+var HOME_PH = { today: "Search all of Home", chats: "Search my reflections and chats", intended: "Search what I intend", cont: "Search what I opened" };
+var HM = { qs: {}, f: {}, n: 30, polls: 0, sig: "", sf: "", sold: 0, sn: 30 };
 var isHomeRoute = r => /^(chat|home-(chats|intended|continue))$/.test(r || "");
 var hmTab = r => (r === "home-chats" ? "chats" : r === "home-intended" ? "intended" : r === "home-continue" ? "cont" : "today");
 var hmQ = t => (t === "chats" ? HL.q : HM.qs[t]) || "";
@@ -113,7 +113,10 @@ function hmPlusSheet() {
     ${row('href="#serve-add" id="hp-serve"', "hand", "Add a way to serve", "A standing way to give time or skill, a program or a campaign")}`);
 }
 document.addEventListener("click", ev => {
-  const t = ev.target.closest && ev.target.closest("[data-act=home-add],#home-plus .hmadd,[data-act=hm-f],[data-act=hm-more]"); if (!t) return;
+  const t = ev.target.closest && ev.target.closest("[data-act=home-add],#home-plus .hmadd,[data-act=hm-f],[data-act=hm-more],[data-act=hm-sf],[data-act=hm-ssort],[data-act=hm-smore]"); if (!t) return;
+  if (t.dataset.act === "hm-sf") { ev.preventDefault(); HM.sf = t.dataset.k || ""; HM.sn = 30; render(); return; }
+  if (t.dataset.act === "hm-ssort") { ev.preventDefault(); HM.sold = HM.sold ? 0 : 1; render(); return; }
+  if (t.dataset.act === "hm-smore") { ev.preventDefault(); HM.sn += 30; render(); return; }
   if (t.dataset.act === "home-add") { ev.preventDefault(); hmPlusSheet(); return; }
   if (t.dataset.act === "hm-f") { ev.preventDefault(); HM.f[t.dataset.t] = t.dataset.k || ""; HM.n = 30; render(); return; }
   if (t.dataset.act === "hm-more") { ev.preventDefault(); HM.n += 30; render(); return; }
@@ -121,7 +124,7 @@ document.addEventListener("click", ev => {
 }, true);
 document.addEventListener("submit", ev => {
   const f = ev.target; if (!f || f.id !== "home-search") return; ev.preventDefault();
-  const t = hmTab(route()), v = ((document.getElementById("home-q") || {}).value || "").trim(); if (t === "chats") HL.q = v; else HM.qs[t] = v; HM.n = 30; HL.n = 30; render();
+  const t = hmTab(route()), v = ((document.getElementById("home-q") || {}).value || "").trim(); if (t === "chats") HL.q = v; else HM.qs[t] = v; HM.n = 30; HL.n = 30; if (t === "today") { HM.sf = ""; HM.sn = 30; } render();
 });
 
 /* ---------- pieces of the tabs ---------- */
@@ -154,28 +157,51 @@ function hmPrxToday() {
   if (typeof prxAll !== "function") return []; if (typeof PRX !== "undefined" && !PRX.pub && typeof prxLoad === "function" && window.APP_PLATFORM) prxLoad();
   const it = prxIntent(); let out = []; try { out = prxAll().filter(p => it[p.id] && prxDue(p)); } catch (e) {} return out;
 }
-function hmToday(q) {
-  const f = HM.f.today || "", ints = due(), prx = hmPrxToday(), coach = homeRecs(), tasks = homeTasks(), acts = homeActions(ints);
+function hmTodaySecs(f) {
+  const ints = due(), prx = hmPrxToday(), coach = homeRecs(), tasks = homeTasks(), acts = homeActions(ints);
   const show = k => !f || f === k;
-  return `${hmChips("today", [["", "All"], ["coach", "Coach"], ["prx", "Practices", prx.length], ["tasks", "Tasks"], ["acts", "Actions", ints.length]])}
-  ${show("coach") && coach ? `<div class="hmsec" data-hs="coach">${coach}</div>` : ""}
+  return { prx, ints, html: `${show("coach") && coach ? `<div class="hmsec" data-hs="coach">${coach}</div>` : ""}
   ${show("prx") ? hmSec("home-prx", "Practices planned for today", prx.length, prx.length ? `<div class="dvfeed list" id="home-prxlist">${prx.map(p => prxRow(p)).join("")}</div>` : hmHint(`A practice you raised your hand for shows here on the days it is kept. <a class="vref" href="#practices">Look through the practices</a>.`), "prx") : ""}
   ${show("tasks") ? `<div class="hmsec" id="home-tasks" data-hs="tasks">${tasks || `<section class="card fcol" id="home-notasks" style="gap:6px"><div class="row" style="align-items:center"><p class="kick sp">My tasks</p><button class="mini" data-act="tasks-new">${svg("plus", 13)} New task</button></div><p class="muted small">Nothing to do is written down yet. Add a task with the plus above.</p></section>`}</div>` : ""}
-  ${show("acts") ? `<div class="hmsec" data-hs="acts">${acts || `<section class="card fcol" id="home-noacts" style="gap:6px"><div class="row" style="align-items:center"><p class="kick sp">Today’s faithful actions</p><a class="ladd" href="#practices-actions">All my actions</a></div><p class="muted small">A faithful action is what you choose at the end of a reflection. None is waiting today.</p></section>`}</div>` : ""}
-  <p class="empty" id="home-none" hidden>Nothing on today’s page matches that.</p>`;
+  ${show("acts") ? `<div class="hmsec" data-hs="acts">${acts || `<section class="card fcol" id="home-noacts" style="gap:6px"><div class="row" style="align-items:center"><p class="kick sp">Today’s faithful actions</p><a class="ladd" href="#practices-actions">All my actions</a></div><p class="muted small">A faithful action is what you choose at the end of a reflection. None is waiting today.</p></section>`}</div>` : ""}` };
 }
-/* Today's search looks through the page as it is drawn */
-function hmFilterDom() {
-  if (hmTab(route()) !== "today" || !isHomeRoute(route())) return; const q = hmQ("today"); if (!q) return; let any = 0;
-  document.querySelectorAll("#view .hmsec[data-hs]").forEach(sec => {
-    const k = sec.dataset.hs, rows = k === "coach" ? [sec] : k === "prx" ? [...sec.querySelectorAll("[data-prxw]")] : [...sec.querySelectorAll(".swp")]; let n = 0;
-    rows.forEach(el => { const ok = hmHas(q, el.textContent); if (el !== sec) el.hidden = !ok; if (ok) n++; });
-    sec.hidden = !n; any += n;
+function hmToday(q) {
+  if (q) return hmSearchAll(q);
+  const f = HM.f.today || "", t = hmTodaySecs(f);
+  return `${hmChips("today", [["", "All"], ["coach", "Coach"], ["prx", "Practices", t.prx.length], ["tasks", "Tasks"], ["acts", "Actions", t.ints.length]])}
+  ${t.html}`;
+}
+/* ---- Home's search (Dec 31 2026): "I want that to also search the rest of the sub-tabs as well… search all the sub-tabs and return the
+   results in the Today's subtab screen with the filter chips from all the subtabs (Today, Chats, Intended, Continued) at the top… You
+   can include the sort (newest to oldest) in the search results as well." One box, four places looked through, the results on Today's
+   screen under a chip for each place. The other three sub-tabs keep their own search of what they list. ---- */
+function hmTodayFound(q) {
+  const d = document.createElement("div"); d.innerHTML = hmTodaySecs("").html; let n = 0;
+  d.querySelectorAll(".hmsec[data-hs]").forEach(sec => {
+    const k = sec.dataset.hs, rows = k === "coach" ? [sec] : k === "prx" ? [...sec.querySelectorAll("[data-prxw]")] : [...sec.querySelectorAll(".swp")]; let m = 0;
+    rows.forEach(el => { const ok = hmHas(q, el.textContent); if (ok) m++; else if (el !== sec) el.remove(); });
+    if (!m) sec.remove(); else n += k === "coach" ? 1 : m;
   });
-  const none = document.getElementById("home-none"); if (none) none.hidden = !!any;
+  return { n, html: d.innerHTML };
 }
-var _wireHm = wire; wire = function (r) { const out = _wireHm.apply(this, arguments); try { hmFilterDom(); } catch (e) {} return out; };
-
+function hmSearchAll(q) {
+  if (typeof LEC !== "undefined" && !LEC && typeof lecLoad === "function") lecLoad();
+  const f = HM.sf || "", old = !!HM.sold, by = (a, b) => (old ? a - b : b - a);
+  const td = hmTodayFound(q);
+  const ents = S.entries.filter(e => !e.archived && !e.hidden && hmHas(q, hlText(e))).sort((a, b) => by(a.created, b.created));
+  const it = hmIntData(q), nI = it.prx.length + it.pry.length + it.tks.length + it.evs.length + it.svs.length + it.grs.length;
+  const items = (() => { try { return prayItems(); } catch (e) { return []; } })();
+  const cont = hmRecent().filter(x => !x.e).map(x => ({ x, h: hmContCard(x, items) })).filter(y => y.h && hmHas(q, y.h.replace(/<[^>]+>/g, " "))).sort((a, b) => by(a.x.at, b.x.at));
+  const total = td.n + ents.length + nI + cont.length, show = k => !f || f === k, sec = (id, t, n, body) => `<section class="fbsec hmsec hmfound" id="${id}"><p class="kick">${t} · ${n}</p>${body}</section>`;
+  const chips = [["", "All", total], ["today", "Today", td.n], ["chats", "Chats", ents.length], ["intended", "Intended", nI], ["cont", "Continue", cont.length]];
+  return `<div class="row" id="home-stools" style="gap:8px;align-items:center"><div class="chips sp" id="home-sf" role="radiogroup" aria-label="Where it was found" style="min-width:0">${chips.map(([k, l, n]) => `<button class="chip${f === k ? " gold" : " out"}" role="radio" aria-checked="${f === k}" data-act="hm-sf" data-k="${k}">${l} <span style="opacity:.7">${n}</span></button>`).join("")}</div><button class="chip out" id="home-ssort" data-act="hm-ssort" aria-label="Order: ${old ? "oldest first" : "newest first"}. Tap to change" style="flex:none">${svg(old ? "up" : "down", 13, 2.2)} ${old ? "Oldest" : "Newest"}</button></div>
+  ${!total ? `<p class="empty" id="home-snone">Nothing on Home matches “${esc(q)}”: not on today’s page, in your chats, in what you intend or in what you opened lately.</p>` : ""}
+  ${show("today") && td.n ? sec("hs-today", "Today", td.n, td.html) : ""}
+  ${show("chats") && ents.length ? sec("hs-chats", "Chats", ents.length, `<div class="fdfeed list hmlist" id="hs-chatlist">${ents.slice(0, HM.sn).map(e => flEntryCard(e, "home")).join("")}</div>${ents.length > HM.sn ? `<button class="btn sec" id="hs-more" data-act="hm-smore">Show more</button>` : ""}`) : ""}
+  ${show("intended") && nI ? sec("hs-intended", "Intended", nI, hmIntSecs(it, "", q, true)) : ""}
+  ${show("cont") && cont.length ? sec("hs-cont", "Continue", cont.length, `<div class="fdfeed list hmlist" id="hs-contlist">${cont.slice(0, 30).map(y => y.h).join("")}</div>`) : ""}
+  ${total && f && !chips.find(c => c[0] === f)[2] ? `<p class="empty" id="home-snone">Nothing under this chip matches. The others may.</p>` : ""}`;
+}
 function hmChats(q) {
   const all = S.entries.filter(e => !e.archived && !e.hidden), h = fold(HL.q || "").trim(), f = HL.f;
   const is = (e, k) => (k === "reflected" ? !!e.reflected : k === "saved" ? !!e.saved : hlKind(e) === k), keep = e => (!f || is(e, f)) && (!h || fold(hlText(e)).includes(h));
@@ -186,25 +212,33 @@ function hmChats(q) {
   ${pool.length > shown.length ? `<button class="btn sec" id="hl-more" data-act="hl-more">Show more</button>` : ""}`;
 }
 
-function hmIntended(q) {
+function hmIntData(q) {
   const P = window.APP_PLATFORM;
   if (typeof PRX !== "undefined" && !PRX.pub && typeof prxLoad === "function" && P) prxLoad();
   if (typeof EVS !== "undefined" && !EVS.list && typeof evLoad === "function") evLoad();
   if (typeof SV !== "undefined" && !SV.d && typeof svcLoad === "function") svcLoad(); if (typeof SVM !== "undefined" && !SVM.list && typeof svmLoad === "function") svmLoad();
-  const f = HM.f.intended || "", has = t => !q || hmHas(q, t), safe = fn => { try { return fn(); } catch (e) { return []; } };
+  const has = t => !q || hmHas(q, t), safe = fn => { try { return fn(); } catch (e) { return []; } };
   const pit = prxIntent(), prx = safe(() => prxAll().filter(p => pit[p.id] && has([p.name, p.desc, p.aim, p.what, prxCat(p.cat)].join(" "))));
   const items = safe(() => prayItems()), byKey = k => items.find(y => y.key === k || prRefOf(y) === k), pry = Object.keys(prIntent()).map(byKey).filter(Boolean).filter(it => has(it.text || it.title));
   const tks = safe(() => Object.entries(tfIntents()).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).map(([id]) => lecById(id)).filter(l => l && has(lecText(l))));
   const evs = safe(() => (EVS.list || []).filter(e => (e.my === "going" || e.my === "maybe") && evUpcoming(e) && has([e.name, e.desc, e.cname, e.where].join(" "))).sort((a, b) => +new Date(a.at) - +new Date(b.at)));
   const svs = safe(() => Object.entries((S.profile && S.profile.serving) || {}).filter(([, v]) => v && v.s === "yes").sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).map(([id]) => svcGet(id)).filter(s => s && has([s.name, s.first, s.center, s.cause].join(" "))));
   const grs = safe(() => (P ? grpAll() : []).filter(g => grpMy(g.id).hand && has([g.name, g.program, g.desc, g.center_name].join(" "))));
-  const show = k => !f || f === k, total = prx.length + pry.length + tks.length + evs.length + svs.length + grs.length;
-  return `${hmChips("intended", [["", "All", total], ["prx", "Practices", prx.length], ["pry", "Prayers", pry.length], ["tks", "Talks", tks.length], ["evs", "Events", evs.length], ["svs", "Ways to serve", svs.length + grs.length]])}
-  ${show("prx") ? hmSec("hi-practices", "Practices I intend", prx.length, prx.length ? `<div class="dvfeed list" id="hi-prxlist">${prx.map(p => prxRow(p)).join("")}</div>` : hmHint(q ? "No practice I intend matches that." : `Raise your hand on a practice and it is kept here. <a class="vref" href="#practices">Look through the practices</a>.`)) : ""}
-  ${show("pry") ? hmSec("hi-prayers", "Prayers I intend", pry.length, pry.length ? `<div class="dvfeed list" id="hi-prylist">${pry.map(it => dvPrayCard(it, { list: 1 })).join("")}</div>` : hmHint(q ? "No prayer I intend matches that." : `Raise your hand on a prayer, a surah or a word of remembrance. <a class="vref" href="#remember">Look through the prayers</a>.`)) : ""}
-  ${show("tks") && (tks.length || f === "tks") ? hmSec("hi-talks", "Talks I raised my hand for", tks.length, tks.length ? `<div class="fcol" id="hi-tklist" style="gap:8px">${tks.slice(0, 40).map(l => lecRow(l)).join("")}</div>` : hmHint(`Raise your hand on a talk you mean to hear. <a class="vref" href="#lectures">Look through the talks</a>.`)) : ""}
-  ${show("evs") ? hmSec("hi-events", "Events I am going to, or maybe", evs.length, evs.length ? evListHtml(evs, "hi-evlist") : hmHint(q ? "No event of mine matches that." : `Tap Going or Maybe on an event and it is kept here. <a class="vref" href="#events">Look through the events</a>.`)) : ""}
-  ${show("svs") ? hmSec("hi-serving", "Ways to serve I raised my hand for", svs.length + grs.length, svs.length + grs.length ? `<div class="fcol svfeed" id="hi-svlist" style="gap:10px">${svs.map(svcCard).join("")}${grs.map(g => grpCard(g)).join("")}</div>` : hmHint(q ? "No way to serve of mine matches that." : `Raise your hand on a way to serve or a group. <a class="vref" href="#serve">Look through the ways to serve</a>.`)) : ""}`;
+  return { prx, pry, tks, evs, svs, grs };
+}
+/* found: only the sections that hold something, with no hint lines (the search's own results) */
+function hmIntSecs(d, f, q, found) {
+  const { prx, pry, tks, evs, svs, grs } = d, show = k => !f || f === k, pre = found ? "hs" : "hi";
+  return `${show("prx") && (prx.length || !found) ? hmSec(pre + "-practices", "Practices I intend", prx.length, prx.length ? `<div class="dvfeed list" id="${pre}-prxlist">${prx.map(p => prxRow(p)).join("")}</div>` : hmHint(q ? "No practice I intend matches that." : `Raise your hand on a practice and it is kept here. <a class="vref" href="#practices">Look through the practices</a>.`)) : ""}
+  ${show("pry") && (pry.length || !found) ? hmSec(pre + "-prayers", "Prayers I intend", pry.length, pry.length ? `<div class="dvfeed list" id="${pre}-prylist">${pry.map(it => dvPrayCard(it, { list: 1 })).join("")}</div>` : hmHint(q ? "No prayer I intend matches that." : `Raise your hand on a prayer, a surah or a word of remembrance. <a class="vref" href="#remember">Look through the prayers</a>.`)) : ""}
+  ${show("tks") && (tks.length || f === "tks") ? hmSec(pre + "-talks", "Talks I raised my hand for", tks.length, tks.length ? `<div class="fcol" id="${pre}-tklist" style="gap:8px">${tks.slice(0, 40).map(l => lecRow(l)).join("")}</div>` : hmHint(`Raise your hand on a talk you mean to hear. <a class="vref" href="#lectures">Look through the talks</a>.`)) : ""}
+  ${show("evs") && (evs.length || !found) ? hmSec(pre + "-events", "Events I am going to, or maybe", evs.length, evs.length ? evListHtml(evs, pre + "-evlist") : hmHint(q ? "No event of mine matches that." : `Tap Going or Maybe on an event and it is kept here. <a class="vref" href="#events">Look through the events</a>.`)) : ""}
+  ${show("svs") && (svs.length + grs.length || !found) ? hmSec(pre + "-serving", "Ways to serve I raised my hand for", svs.length + grs.length, svs.length + grs.length ? `<div class="fcol svfeed" id="${pre}-svlist" style="gap:10px">${svs.map(svcCard).join("")}${grs.map(g => grpCard(g)).join("")}</div>` : hmHint(q ? "No way to serve of mine matches that." : `Raise your hand on a way to serve or a group. <a class="vref" href="#serve">Look through the ways to serve</a>.`)) : ""}`;
+}
+function hmIntended(q) {
+  const f = HM.f.intended || "", d = hmIntData(q), total = d.prx.length + d.pry.length + d.tks.length + d.evs.length + d.svs.length + d.grs.length;
+  return `${hmChips("intended", [["", "All", total], ["prx", "Practices", d.prx.length], ["pry", "Prayers", d.pry.length], ["tks", "Talks", d.tks.length], ["evs", "Events", d.evs.length], ["svs", "Ways to serve", d.svs.length + d.grs.length]])}
+  ${hmIntSecs(d, f, q)}`;
 }
 
 /* the last things opened to learn, chat or reflect: talks, prayers, practices, pages, the book, the Qur'an, conversations */
@@ -242,6 +276,33 @@ function hmContinue(q) {
 }
 
 /* ---------- Home ---------- */
+/* Dec 31 2026: "Make the home page chat entry window white and an actual entry just like the real chat window… Keep it a little smaller on
+   the home page. Shorten the light gray text and remove it when a user clicks on the box to type… Include on the home page chat all the
+   same footer options as a new chat with the Up arrow submit on the bottom right. Add the same AI star icon in the new chat entry box as
+   well so people know AI is going to read it." It is the New entry box itself, smaller: the same textarea (#w-text), the same row under
+   it, the same Send. What is typed here is the same draft the New entry screen holds. */
+var HOME_BOX_PH = "Chat with Entrusted AI about anything. Speak about your day, challenges, gratitude, or just how you’re feeling. Ask it your questions on faith, health, work, or life.";
+function homeCompose() {
+  return `<div class="fcol" id="home-compose" style="gap:6px"><label for="w-text" class="hmq" id="home-q-label">What’s on your mind and heart today?</label>
+  <div class="cbox aibox homebox" id="home-box"><span class="cspk" aria-hidden="true">${svg("spark", 18)}</span>
+    <textarea id="w-text" rows="2" placeholder="${esc(HOME_BOX_PH)}">${esc(S.draft || "")}</textarea>
+    ${typeof photoPending === "function" ? photoPending() : ""}${typeof linkPending === "function" ? linkPending() : ""}
+    ${S.draftFolder && fGet(S.draftFolder) ? `<span class="chip out cfold">${svg("folder", 13)} ${esc(fGet(S.draftFolder).name)}<button type="button" data-act="f-draft-clear" aria-label="Don’t file this entry" style="border:0;background:none;color:inherit;padding:0 0 0 2px;display:inline-flex">${svg("x", 13, 2.2)}</button></span>` : ""}
+    <div class="cbar" role="toolbar" aria-label="Add to your entry">${typeof photoAddButton === "function" ? photoAddButton() : ""}${typeof linkAddButton === "function" ? linkAddButton() : ""}<button type="button" class="fb" data-act="f-file" data-draft="1" aria-label="File this entry in a folder" title="File in a folder" aria-pressed="${S.draftFolder && fGet(S.draftFolder) ? "true" : "false"}">${svg("folder", 21)}</button>${typeof fmtButtons === "function" ? fmtButtons("w-text") : ""}
+      ${S.dict ? `<button type="button" class="fb" id="mic" data-act="mic" aria-label="${S.listening ? "Stop dictation" : "Dictate"}" aria-pressed="${S.listening ? "true" : "false"}" style="margin-left:auto">${svg(S.listening ? "stop" : "mic", 21)}</button>` : ""}
+      <button class="send" id="home-send" data-act="save" aria-label="Send"${S.dict ? ' style="margin-left:4px"' : ""}>${svg("send", 20, 2)}</button></div>
+  </div><p id="mic-partial" class="muted" aria-live="polite" style="margin:0"></p></div>`;
+}
+/* coming to Home, a draft that belonged to another kind of entry (a task list just begun, a search of the web, something being reflected on) is not carried into the box */
+window.addEventListener("hashchange", () => { if (!isHomeRoute(route())) return;
+  if (S.draftKind && S.draftKind !== "journal") { if (/^(local|give|serve)$/.test(S.draftKind) || /^\s*1\.?\s*$/.test(S.draft || "")) S.draft = ""; }
+  S.draftKind = ""; S.draftPrompt = ""; S.wctx = null; });
+/* the New entry box carries the same sparkle, so it is plain that the Companion reads what is sent */
+var _viewWriteHm = viewWrite;
+viewWrite = function () { return _viewWriteHm().replace('<div class="cbox">', `<div class="cbox aibox"><span class="cspk" aria-hidden="true">${svg("spark", 18)}</span>`); };
+var _wireBox = wire; wire = function (r) { const out = _wireBox.apply(this, arguments);
+  try { const t = document.querySelector("#home-box #w-text"); if (t) { const fit = () => { t.style.height = "auto"; t.style.height = Math.min(240, Math.max(parseFloat(getComputedStyle(t).minHeight) || 74, t.scrollHeight)) + "px"; }; t.addEventListener("input", fit); if (t.value) fit(); t.addEventListener("keydown", ev => { if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); const b = document.getElementById("home-send"); if (b) b.click(); } }); } } catch (e) {}
+  return out; };
 viewHome = function () {
   const r = route(), tab = hmTab(isHomeRoute(r) ? r : "chat"), q = hmQ(tab);
   const body = tab === "chats" ? hmChats(q) : tab === "intended" ? hmIntended(q) : tab === "cont" ? hmContinue(q) : hmToday(q);
@@ -251,14 +312,11 @@ ${S.welcomed ? homeWelcome() : `<p class="serif" id="home-greet" style="font-siz
 ${typeof homeDays === "function" ? homeDays() : ""}
 ${personalizeNudge()}
 ${installTip()}
-<div class="card composer tight" id="home-compose">
-  <span class="hmq">What’s on your mind and heart today?</span>
-  <a href="#write" class="fakein" id="home-ask" aria-label="Start a new entry"><span class="spk" aria-hidden="true">${svg("spark", 20)}</span><span class="sp">Tell me about your day, a gratitude, a challenge, what’s ahead. Ask anything about your life, religion, the Qur’an, the book <i>Entrusted</i>, ways to serve, or what’s going on in the community. Bring your life to Entrusted and chat about anything.</span><span class="go" aria-hidden="true">${svg("send", 20, 2.2)}</span></a>
-</div>
+${homeCompose()}
 ${hmHighlights()}
 ${plusBar({ id: "home-bar", form: "home-search", input: "home-q", val: q, ph: HOME_PH[tab], label: HOME_PH[tab], plus: `<button class="uplus" id="home-add" data-act="home-add" aria-haspopup="dialog" aria-label="Add a chat, a task, a reflection, a talk, a prayer, a practice, an event or a way to serve">${svg("plus", 24, 2.2)}</button>` })}
 ${subSeg(HOME_SUB, isHomeRoute(r) ? r : "chat", "home-sub")}
-${subHead(HOME_SUBT[tab][0], esc(HOME_SUBT[tab][1]))}
+${tab === "today" && q ? subHead("Search · all of Home", "What matches on today’s page, in your chats, in what you intend and in what you opened lately.") : subHead(HOME_SUBT[tab][0], esc(HOME_SUBT[tab][1]))}
 <div class="fcol hmbody" id="home-body" data-tab="${tab}" style="gap:12px">${body}</div>
 <div class="row" id="home-share">${shareButton("invite", "Share Entrusted with someone")}</div>`;
 };

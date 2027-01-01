@@ -87,7 +87,7 @@ async def run(b, name, vp):
     check(name, "B Going, Maybe and Not going are inside the card", go2 == ["going:Going", "maybe:Maybe", "no:Not going"], str(go2))
     a = await J(acts(card(E_PLAIN) + " .fdacts>*")); check(name, "B the card's icons: like, the Companion, repost, share, then save", [x for x in a if x] == ["like", "chat-ctx", "soc-repost", "fd-share", "f-mark"], str(a))
     if not phone:
-        cols = await J("(l=>[...new Set(l.map(e=>Math.round(e.getBoundingClientRect().left)))].length)([...document.querySelectorAll('#ev-list article.evc')])"); check(name, "B on a wide screen the cards sit two across", cols == 2, str(cols))
+        cols = await J("(l=>[...new Set(l.map(e=>Math.round(e.getBoundingClientRect().left)))].length)([...document.querySelectorAll('#ev-list article.evc')])"); check(name, "B on a wide screen each card is still one full line (Dec 31: no half-width listings)", cols == 1, str(cols))
     await J(f"document.querySelector({json.dumps(card(E_PIC))}).scrollIntoView({{block:'center'}})"); await P["pg"].wait_for_timeout(500); await shot("b_events"); await wide("Events")
     await tap(card(E_PLAIN) + " [data-act=ev-rsvp][data-s=going]", 1800)
     check(name, "B Going from the card welcomes and offers the calendar", await J(has("#ev-sheet #ev-gcal")) and "going" in (await J(Q("#ev-sheet h2"))).lower())

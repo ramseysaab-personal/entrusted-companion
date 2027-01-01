@@ -11,7 +11,7 @@
    A center is known by the same key the master list of places uses (centerKey in server.js). */
 import crypto from "node:crypto";
 import { mountServe } from "./serve.js";
-import { CATS, cleanPage, cleanGroup, cleanEvent, eventProblem, instant, canCenter, canEvent, canReview, nextState, seen, line, cleanPractice, cleanFollows, followerOut, csvCell } from "./core.js";
+import { CATS, cleanPage, cleanGroup, cleanEvent, eventProblem, instant, canCenter, canEvent, canReview, nextState, seen, line, cleanPractice, cleanFollows, followerOut, csvCell, cleanNewCenter, newCenterProblem, canNewCenter, leadOf, canAdmins } from "./core.js";
 
 export async function mountCommunity({ app, admin, q, requireUser, isAdmin, centerKey }) {
   await q(`CREATE TABLE IF NOT EXISTS app_center_admins (center_key text NOT NULL, center_name text NOT NULL DEFAULT '', user_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, added_by text, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (center_key, user_id))`);
@@ -48,6 +48,13 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   await q(`CREATE INDEX IF NOT EXISTS app_group_members_u ON app_group_members (user_id)`);
   const gMine = async (uid, ids) => { const o = {}; if (!ids.length) return o; for (const r of (await q(`SELECT group_id, follow, hand FROM app_group_members WHERE user_id = $1 AND group_id = ANY($2)`, [uid, ids])).rows) o[r.group_id] = { follow: r.follow, hand: r.hand }; return o; };
   const gHands = async id => (await q(`SELECT m.user_id, m.hand, m.updated_at, u.name, p.data->>'name' AS pname, p.handle FROM app_group_members m JOIN app_users u ON u.id = m.user_id LEFT JOIN app_members p ON p.user_id = m.user_id WHERE m.group_id = $1 AND m.hand <> '' ORDER BY m.updated_at DESC LIMIT 300`, [id]).catch(() => q(`SELECT m.user_id, m.hand, m.updated_at, u.name FROM app_group_members m JOIN app_users u ON u.id = m.user_id WHERE m.group_id = $1 AND m.hand <> '' ORDER BY m.updated_at DESC LIMIT 300`, [id]))).rows.map(r => ({ id: r.user_id, name: line(r.pname || r.name, 80) || "A member", ...(r.handle ? { handle: r.handle } : {}), state: r.hand, at: r.updated_at }));
+  /* Dec 31 2026: centers members add (private to their creator until an Entrusted admin approves), a center's primary admin, admins of a group */
+  await q(`CREATE TABLE IF NOT EXISTS app_new_centers (id text PRIMARY KEY, owner_id text REFERENCES app_users(id) ON DELETE SET NULL, data jsonb NOT NULL DEFAULT '{}'::jsonb, state text NOT NULL DEFAULT 'pending', decided_by text, decided_at timestamptz, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now())`);
+  await q(`ALTER TABLE app_center_admins ADD COLUMN IF NOT EXISTS lead boolean NOT NULL DEFAULT false`);
+  await q(`CREATE TABLE IF NOT EXISTS app_group_admins (group_id text NOT NULL REFERENCES app_groups(id) ON DELETE CASCADE, user_id text NOT NULL REFERENCES app_users(id) ON DELETE CASCADE, added_by text, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (group_id, user_id))`);
+  const pendingOwner = async (uid, key) => /^kb:EC-[a-f0-9]{10}$/.test(key) && !!(await q(`SELECT 1 FROM app_new_centers WHERE id = $1 AND owner_id = $2 AND state = 'pending'`, [key.slice(3), uid])).rows[0];
+  const gAdminOf = async uid => (await q(`SELECT group_id FROM app_group_admins WHERE user_id = $1`, [uid])).rows.map(r => r.group_id);
+  const gAdmins = async id => (await q(`SELECT a.user_id, u.name, p.data->>'name' AS pname, p.handle FROM app_group_admins a JOIN app_users u ON u.id = a.user_id LEFT JOIN app_members p ON p.user_id = a.user_id WHERE a.group_id = $1 ORDER BY a.created_at`, [id]).catch(() => q(`SELECT a.user_id, u.name FROM app_group_admins a JOIN app_users u ON u.id = a.user_id WHERE a.group_id = $1 ORDER BY a.created_at`, [id]))).rows.map(r => ({ id: r.user_id, name: line(r.pname || r.name, 80) || "A member", ...(r.handle ? { handle: r.handle } : {}) }));
   const evOut = (r, u, keys, c) => { const can = canEvent(r, u, keys); return { id: r.id, mine: r.owner_id === u.id, can, review: canReview(r, u, keys) && r.owner_id !== u.id, state: r.state, hidden: r.hidden, spot: r.spot, center_key: r.center_key, group_id: r.group_id, at: r.starts_at, my: r.my || "", made: r.created_at, ...(can ? { going: c ? c.going : 0, maybe: c ? c.maybe : 0 } : {}), ...r.data }; };
 
   /* ---- who I am to the centers ---- */
@@ -58,7 +65,7 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   /* ---- a center's page ---- */
   app.get("/api/community/page", requireUser, wrap(async (req, res) => {
     const u = who(req), key = keyOf(req.query); if (!key) return res.status(400).json({ error: "no_center" });
-    const keys = (await mineOf(u.id)).map(r => r.center_key), can = canCenter(u, key, keys);
+    const keys = (await mineOf(u.id)).map(r => r.center_key), pend = await pendingOwner(u.id, key), can = canCenter(u, key, keys) || pend;
     const page = (await q(`SELECT data, updated_at FROM app_center_pages WHERE center_key = $1`, [key])).rows[0] || null;
     const groups = (await q(`SELECT * FROM app_groups WHERE center_key = $1 AND ($2 OR NOT hidden) ORDER BY data->>'name'`, [key, can])).rows.map(groupOut);
     /* how many follow it: for its own admins only (a member is never shown a count) */
@@ -66,7 +73,7 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
     /* own: this member is one of the center's own admins. An Entrusted admin can edit any listing (can), but as Entrusted staff, never as the center. */
     /* the WhatsApp numbers a center forwards from are for its admins' eyes only (Dec 27 2026) */
     if (page && page.data && page.data.wa && !can) { page.data = { ...page.data }; delete page.data.wa; }
-    res.json({ key, can, own: keys.includes(key), page: page ? page.data : null, updated_at: page ? page.updated_at : null, groups, ...(fol ? { followers: fol.n, primary: fol.p } : {}) });
+    res.json({ key, can, own: keys.includes(key) || pend, ...(pend ? { pending: true } : {}), page: page ? page.data : null, updated_at: page ? page.updated_at : null, groups, ...(fol ? { followers: fol.n, primary: fol.p } : {}) });
   }));
   /* Dec 27 2026: what a center recommends to the people it invites (its QR code and its flyer carry only the center's ID; the
      recommendation is read here when the invited person arrives), and its name as its admins wrote it. Nothing here is private. */
@@ -130,7 +137,7 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   }));
   app.put("/api/community/page", requireUser, wrap(async (req, res) => {
     const u = who(req), b = req.body || {}, key = keyOf(b); if (!key) return res.status(400).json({ error: "no_center" });
-    if (!canCenter(u, key, (await mineOf(u.id)).map(r => r.center_key))) return res.status(403).json({ error: "not_yours", message: "Only this center’s admins can change its page." });
+    if (!canCenter(u, key, (await mineOf(u.id)).map(r => r.center_key)) && !(await pendingOwner(u.id, key))) return res.status(403).json({ error: "not_yours", message: "Only this center’s admins can change its page." });
     const data = cleanPage(b.page);
     await q(`INSERT INTO app_center_pages (center_key, center_name, data, updated_by, updated_at) VALUES ($1, $2, $3, $4, now()) ON CONFLICT (center_key) DO UPDATE SET center_name = CASE WHEN $2 <> '' THEN $2 ELSE app_center_pages.center_name END, data = $3, updated_by = $4, updated_at = now()`, [key, line(b.name, 140), JSON.stringify(data), u.id]);
     res.json({ ok: true, page: data });
@@ -138,15 +145,16 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   /* ---- groups and clubs ---- */
   app.get("/api/community/groups/:id", requireUser, wrap(async (req, res) => {
     const u = who(req), r = (await q(`SELECT * FROM app_groups WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
-    const can = canCenter(u, r.center_key, (await mineOf(u.id)).map(x => x.center_key)); if (r.hidden && !can) return res.status(404).json({ error: "gone" });
+    const own = canCenter(u, r.center_key, (await mineOf(u.id)).map(x => x.center_key)), gadm = (await gAdminOf(u.id)).includes(r.id), can = own || gadm; if (r.hidden && !can) return res.status(404).json({ error: "gone" });
     const my = (await gMine(u.id, [r.id]))[r.id] || { follow: false, hand: "" };
-    res.json({ group: groupOut(r), can, my, ...(can ? { hands: await gHands(r.id) } : {}) });
+    /* own: a center's admin (or an Entrusted admin), who may also name the group's admins; a group's admin may change the group and answer its hands */
+    res.json({ group: groupOut(r), can, my, ...(gadm ? { gadmin: true } : {}), ...(can ? { hands: await gHands(r.id), admins: await gAdmins(r.id), own } : {}) });
   }));
   /* every group a member can see, with what they are to each: for Ways to serve, the Following lists and the event form */
   app.get("/api/community/groups", requireUser, wrap(async (req, res) => {
     const u = who(req), keys = (await mineOf(u.id)).map(x => x.center_key);
     const rows = (await q(`SELECT * FROM app_groups WHERE NOT hidden ORDER BY data->>'name' LIMIT 1000`)).rows, my = await gMine(u.id, rows.map(r => r.id)), n = {};
-    const mine = rows.filter(r => canCenter(u, r.center_key, keys)).map(r => r.id);
+    const ga = await gAdminOf(u.id), mine = rows.filter(r => canCenter(u, r.center_key, keys) || ga.includes(r.id)).map(r => r.id);
     if (mine.length) for (const c of (await q(`SELECT group_id, count(*) FILTER (WHERE hand = 'asked')::int AS asked FROM app_group_members WHERE group_id = ANY($1) GROUP BY group_id`, [mine])).rows) n[c.group_id] = c.asked;
     res.json({ groups: rows.map(r => ({ ...groupOut(r), my: my[r.id] || { follow: false, hand: "" }, ...(mine.includes(r.id) ? { can: true, asked: n[r.id] || 0 } : {}) })) });
   }));
@@ -169,7 +177,7 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   /* the center's admins answer a raised hand: in (part of the group) or removed */
   app.post("/api/community/groups/:id/members", requireUser, wrap(async (req, res) => {
     const u = who(req), r = (await q(`SELECT * FROM app_groups WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
-    if (!canCenter(u, r.center_key, (await mineOf(u.id)).map(x => x.center_key))) return res.status(403).json({ error: "not_yours", message: "Only this center’s admins can answer for its groups." });
+    if (!canCenter(u, r.center_key, (await mineOf(u.id)).map(x => x.center_key)) && !(await gAdminOf(u.id)).includes(r.id)) return res.status(403).json({ error: "not_yours", message: "Only this center’s admins, or the group’s own, can answer for it." });
     const b = req.body || {}, uid = String(b.user || ""), st = b.state === "in" ? "in" : "";
     const row = (await q(`SELECT hand FROM app_group_members WHERE group_id = $1 AND user_id = $2`, [r.id, uid])).rows[0]; if (!row || !row.hand) return res.status(404).json({ error: "no_hand" });
     await q(`UPDATE app_group_members SET hand = $3, updated_at = now() WHERE group_id = $1 AND user_id = $2`, [r.id, uid, st]);
@@ -187,8 +195,8 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   }));
   app.put("/api/community/groups/:id", requireUser, wrap(async (req, res) => {
     const u = who(req), r = (await q(`SELECT * FROM app_groups WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
-    if (!canCenter(u, r.center_key, (await mineOf(u.id)).map(x => x.center_key))) return res.status(403).json({ error: "not_yours" });
-    const b = req.body || {}, data = b.data ? cleanGroup(b.data) : r.data; if (!data.name) return res.status(400).json({ error: "no_name", message: "Give the group a name." });
+    const own = canCenter(u, r.center_key, (await mineOf(u.id)).map(x => x.center_key)); if (!own && !(await gAdminOf(u.id)).includes(r.id)) return res.status(403).json({ error: "not_yours" });
+    const b = req.body || {}, data = b.data ? cleanGroup(b.data) : r.data; if (!own) b.hidden = null; /* a group's admin changes its words; hiding it is the center's */ if (!data.name) return res.status(400).json({ error: "no_name", message: "Give the group a name." });
     await q(`UPDATE app_groups SET data = $2, hidden = $3, updated_at = now() WHERE id = $1`, [r.id, JSON.stringify(data), b.hidden == null ? r.hidden : !!b.hidden]);
     res.json({ ok: true });
   }));
@@ -227,6 +235,8 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
     if (b.center !== undefined) key = b.center ? keyOf(b.center) : "";
     if (b.group_id !== undefined) { gid = ""; if (b.group_id) { const g = (await q(`SELECT id, center_key, center_name, data FROM app_groups WHERE id = $1`, [String(b.group_id)])).rows[0]; if (g) { gid = g.id; key = g.center_key; data.group_name = g.data.name || ""; if (!data.center_name) data.center_name = g.center_name; } } }
     if (!gid) data.group_name = "";
+    /* Dec 31 2026: an admin of the group posts its events as the center's own admin would */
+    if (gid && key && !keys.includes(key) && (await gAdminOf(u.id)).includes(gid)) keys.push(key);
     /* a member may say an event is at a center; only that center's admins (or an Entrusted admin) make it the center's own, published at once */
     /* who posted it, decided here and never by the page (Dec 26 2026, night): the center's own admin for their center is the organizer;
        an Entrusted admin posts as Entrusted, even for a center; anyone else is a community member. A venue is not an organizer. */
@@ -267,6 +277,102 @@ export async function mountCommunity({ app, admin, q, requireUser, isAdmin, cent
   }));
 
   await mountServe({ app, q, requireUser, who, mineOf, keyOf, wrap });
+
+  /* ---- Dec 31 2026: a group's admins, named by the center's admins (from the members welcomed into the group, or by a member's whole email) ---- */
+  app.post("/api/community/groups/:id/admins", requireUser, wrap(async (req, res) => {
+    const u = who(req), r = (await q(`SELECT * FROM app_groups WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
+    if (!canCenter(u, r.center_key, (await mineOf(u.id)).map(x => x.center_key))) return res.status(403).json({ error: "not_yours", message: "Only this center’s admins can name a group’s admins." });
+    const b = req.body || {}, on = b.on !== false; let uid = String(b.user || "");
+    if (!uid && b.email) { const usr = (await q(`SELECT id FROM app_users WHERE lower(email) = $1`, [String(b.email).trim().toLowerCase()])).rows[0]; if (!usr) return res.status(404).json({ error: "no_user", message: "No member has signed in with that email yet. Ask them to open Entrusted once, then add them." }); uid = usr.id; }
+    if (!uid || !(await q(`SELECT 1 FROM app_users WHERE id = $1`, [uid])).rows[0]) return res.status(404).json({ error: "no_user" });
+    if (on) { const n = (await q(`SELECT count(*)::int AS n FROM app_group_admins WHERE group_id = $1`, [r.id])).rows[0].n; if (n >= 12) return res.status(400).json({ error: "full", message: "A group can have twelve admins." });
+      const ins = await q(`INSERT INTO app_group_admins (group_id, user_id, added_by) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING user_id`, [r.id, uid, u.id]);
+      if (ins.rows[0] && uid !== u.id && app.locals.notify) await app.locals.notify([uid], { type: "center", title: `You are now an admin of ${line(r.data.name, 100)}`, body: "You can change the group’s page, answer raised hands and add its events.", link: "#group-" + r.id }); }
+    else await q(`DELETE FROM app_group_admins WHERE group_id = $1 AND user_id = $2`, [r.id, uid]);
+    res.json({ ok: true, admins: await gAdmins(r.id) });
+  }));
+
+  /* ---- Dec 31 2026: a center's admins, seen by its admins; added, removed and made primary by its primary admin or an Entrusted admin ---- */
+  const cAdmins = async key => (await q(`SELECT a.user_id, a.lead, a.created_at, u.name, p.data->>'name' AS pname, p.handle FROM app_center_admins a JOIN app_users u ON u.id = a.user_id LEFT JOIN app_members p ON p.user_id = a.user_id WHERE a.center_key = $1 ORDER BY a.created_at`, [key]).catch(() => q(`SELECT a.user_id, a.lead, a.created_at, u.name FROM app_center_admins a JOIN app_users u ON u.id = a.user_id WHERE a.center_key = $1 ORDER BY a.created_at`, [key]))).rows;
+  const cAdminsOut = (rows, u) => { const lead = leadOf(rows); return { admins: rows.map(r => ({ id: r.user_id, name: line(r.pname || r.name, 80) || "A member", ...(r.handle ? { handle: r.handle } : {}), lead: r.user_id === lead, me: r.user_id === u.id, since: r.created_at })), can: canAdmins(rows, u) }; };
+  app.get("/api/community/admins", requireUser, wrap(async (req, res) => {
+    const u = who(req), key = keyOf(req.query); if (!key) return res.status(400).json({ error: "no_center" });
+    const rows = await cAdmins(key); if (!u.admin && !rows.some(r => r.user_id === u.id) && !(await pendingOwner(u.id, key))) return res.status(403).json({ error: "not_yours", message: "Only this center’s admins see who its admins are." });
+    res.json({ key, ...cAdminsOut(rows, u) });
+  }));
+  app.post("/api/community/admins", requireUser, wrap(async (req, res) => {
+    const u = who(req), b = req.body || {}, key = keyOf(b.center || {}); if (!key) return res.status(400).json({ error: "no_center" });
+    let rows = await cAdmins(key); if (!canAdmins(rows, u)) return res.status(403).json({ error: "not_yours", message: "Only this center’s primary admin, or the Entrusted team, can change its admins." });
+    const name = line((b.center || {}).name, 140);
+    if (b.email) {
+      const usr = (await q(`SELECT id FROM app_users WHERE lower(email) = $1`, [String(b.email).trim().toLowerCase()])).rows[0]; if (!usr) return res.status(404).json({ error: "no_user", message: "No member has signed in with that email yet. Ask them to open Entrusted once, then add them." });
+      if (rows.length >= 20 && !rows.some(r => r.user_id === usr.id)) return res.status(400).json({ error: "full", message: "A center can have twenty admins." });
+      const ins = await q(`INSERT INTO app_center_admins (center_key, center_name, user_id, added_by, lead) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (center_key, user_id) DO NOTHING RETURNING user_id`, [key, name, usr.id, u.id, !rows.length]);
+      if (ins.rows[0] && usr.id !== u.id && app.locals.notify) await app.locals.notify([usr.id], { type: "center", title: `You are now an admin of ${name || "a center"}`, body: "Open its setup guide to see what you can manage.", link: "#center-setup-" + key.slice(3) });
+    } else if (b.lead) {
+      const uid = String(b.lead); if (!rows.some(r => r.user_id === uid)) return res.status(404).json({ error: "no_admin", message: "Make them an admin of the center first." });
+      await q(`UPDATE app_center_admins SET lead = (user_id = $2) WHERE center_key = $1`, [key, uid]);
+      if (uid !== u.id && app.locals.notify) await app.locals.notify([uid], { type: "center", title: `You are now the primary admin of ${name || "a center"}`, body: "You can add and remove its admins.", link: "#center-setup-" + key.slice(3) });
+    } else if (b.remove) {
+      const uid = String(b.remove), lead = leadOf(rows); if (uid === lead && rows.length > 1 && !u.admin) return res.status(400).json({ error: "lead", message: "Name another primary admin first, then remove this one." });
+      await q(`DELETE FROM app_center_admins WHERE center_key = $1 AND user_id = $2`, [key, uid]);
+    } else return res.status(400).json({ error: "nothing" });
+    rows = await cAdmins(key); res.json({ ok: true, key, ...cAdminsOut(rows, u) });
+  }));
+
+  /* ---- Dec 31 2026: centers members add. Private to their creator until an Entrusted admin approves; then everyone's directory holds them. ---- */
+  const ncOut = (r, u) => ({ id: r.id, state: r.state, mine: r.owner_id === u.id, made: r.created_at, ...r.data, ...(u.admin || r.owner_id === u.id ? {} : { note: "", role: "" }) });
+  app.get("/api/community/centers/added", requireUser, wrap(async (req, res) => {
+    const u = who(req), sel = (j, n) => `SELECT c.*, usr.email, ${n} AS uname FROM app_new_centers c LEFT JOIN app_users usr ON usr.id = c.owner_id ${j} WHERE c.state = 'approved' OR c.owner_id = $1 OR ($2 AND c.state = 'pending') ORDER BY c.created_at DESC LIMIT 2000`;
+    const { rows } = await q(sel("LEFT JOIN app_members p ON p.user_id = c.owner_id", "COALESCE(NULLIF(p.data->>'name', ''), usr.name)"), [u.id, u.admin]).catch(() => q(sel("", "usr.name"), [u.id, u.admin]));
+    res.json({ centers: rows.map(r => ({ ...ncOut(r, u), ...(u.admin && r.state !== "approved" ? { by: line(r.uname, 80) || "A member", by_email: r.email || "" } : {}) })), isAdmin: u.admin });
+  }));
+  app.post("/api/community/centers/new", requireUser, wrap(async (req, res) => {
+    const u = who(req), data = cleanNewCenter((req.body || {}).data), prob = newCenterProblem(data); if (prob) return res.status(400).json({ error: "incomplete", message: prob });
+    if (!u.admin) { const n = (await q(`SELECT count(*) FILTER (WHERE state = 'pending')::int AS p, count(*) FILTER (WHERE created_at > now() - interval '1 day')::int AS d FROM app_new_centers WHERE owner_id = $1`, [u.id])).rows[0];
+      if (n.p >= 5) return res.status(400).json({ error: "full", message: "Five of your centers already wait for approval. Add another once one is answered." }); if (n.d >= 10) return res.status(429).json({ error: "slow", message: "That is enough new centers for one day." }); }
+    const dup = (await q(`SELECT id, state, owner_id FROM app_new_centers WHERE lower(data->>'name') = lower($1) AND lower(data->>'city') = lower($2) AND state <> 'declined' LIMIT 1`, [data.name, data.city])).rows[0];
+    if (dup) return res.status(409).json({ error: "exists", message: dup.state === "approved" ? "A center with that name in that city is already listed. Find it under Other Centers." : dup.owner_id === u.id ? "You already added it. It is waiting for approval." : "A center with that name in that city is already waiting for approval.", id: dup.state === "approved" || dup.owner_id === u.id ? dup.id : "" });
+    const id = "EC-" + crypto.randomBytes(5).toString("hex"), state = u.admin ? "approved" : "pending";
+    await q(`INSERT INTO app_new_centers (id, owner_id, data, state, decided_by, decided_at) VALUES ($1, $2, $3, $4, $5, $6)`, [id, u.id, JSON.stringify(data), state, u.admin ? u.id : null, u.admin ? new Date() : null]);
+    if (state === "pending" && app.locals.notifyAdmins) await app.locals.notifyAdmins({ type: "review", title: "A new center waits for approval", body: line(`${data.name} · ${[data.city, data.region].filter(Boolean).join(", ")}`, 140), link: "#centers-review" });
+    res.json({ id, state });
+  }));
+  app.put("/api/community/centers/new/:id", requireUser, wrap(async (req, res) => {
+    const u = who(req), r = (await q(`SELECT * FROM app_new_centers WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
+    /* after the approval its admins change it too */
+    if (!canNewCenter(r, u) && !(r.state === "approved" && (await mineOf(u.id)).some(x => x.center_key === "kb:" + r.id))) return res.status(403).json({ error: "not_yours", message: "Only the member who added it, its admins or the Entrusted team can change it." });
+    const data = cleanNewCenter((req.body || {}).data), prob = newCenterProblem(data); if (prob) return res.status(400).json({ error: "incomplete", message: prob });
+    await q(`UPDATE app_new_centers SET data = $2, updated_at = now() WHERE id = $1`, [r.id, JSON.stringify(data)]); res.json({ ok: true, id: r.id, state: r.state });
+  }));
+  app.delete("/api/community/centers/new/:id", requireUser, wrap(async (req, res) => {
+    const u = who(req), r = (await q(`SELECT * FROM app_new_centers WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.json({ ok: true });
+    if (!u.admin && !(r.owner_id === u.id && r.state !== "approved")) return res.status(403).json({ error: "not_yours", message: "Once a center is listed, only the Entrusted team can take it out." });
+    await q(`DELETE FROM app_new_centers WHERE id = $1`, [r.id]); await q(`DELETE FROM app_center_pages WHERE center_key = $1`, ["kb:" + r.id]); res.json({ ok: true });
+  }));
+  /* the green light: yes or no, by an Entrusted admin alone. At a yes its creator becomes its primary admin and is told; at a no they are told and it stays theirs to correct and ask again. */
+  app.post("/api/community/centers/new/:id/review", requireUser, wrap(async (req, res) => {
+    const u = who(req); if (!u.admin) return res.status(403).json({ error: "not_admin", message: "Only the Entrusted team approves a new center." });
+    const r = (await q(`SELECT * FROM app_new_centers WHERE id = $1`, [req.params.id])).rows[0]; if (!r) return res.status(404).json({ error: "gone" });
+    const state = ["approved", "declined", "pending"].includes((req.body || {}).state) ? req.body.state : r.state; if (state === r.state) return res.json({ ok: true, state });
+    await q(`UPDATE app_new_centers SET state = $2, decided_by = $3, decided_at = now(), updated_at = now() WHERE id = $1`, [r.id, state, u.id]);
+    const key = "kb:" + r.id;
+    if (state === "approved" && r.owner_id) { const has = (await q(`SELECT count(*)::int AS n FROM app_center_admins WHERE center_key = $1`, [key])).rows[0].n;
+      await q(`INSERT INTO app_center_admins (center_key, center_name, user_id, added_by, lead) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (center_key, user_id) DO NOTHING`, [key, line(r.data.name, 140), r.owner_id, u.id, !has]); }
+    if (state !== "approved") await q(`DELETE FROM app_center_admins WHERE center_key = $1`, [key]);
+    if (r.owner_id && r.owner_id !== u.id && state !== "pending" && app.locals.notify) await app.locals.notify([r.owner_id], state === "approved"
+      ? { type: "center", title: `${line(r.data.name, 100)} is approved and listed`, body: "You are its primary admin. Open its setup guide to add its groups, events and ways to serve, and to invite your congregation.", link: "#center-setup-" + r.id }
+      : { type: "center", title: `${line(r.data.name, 100)} was not listed`, body: "It stays yours to correct. You can change it and ask again, or write to the Entrusted team.", link: "#center-setup-" + r.id });
+    res.json({ ok: true, state });
+  }));
+  /* a declined center its creator corrected is put back in the line */
+  app.post("/api/community/centers/new/:id/ask", requireUser, wrap(async (req, res) => {
+    const u = who(req), r = (await q(`SELECT * FROM app_new_centers WHERE id = $1`, [req.params.id])).rows[0]; if (!r || r.owner_id !== u.id) return res.status(404).json({ error: "gone" });
+    if (r.state !== "declined") return res.json({ ok: true, state: r.state });
+    await q(`UPDATE app_new_centers SET state = 'pending', updated_at = now() WHERE id = $1`, [r.id]);
+    if (app.locals.notifyAdmins) await app.locals.notifyAdmins({ type: "review", title: "A center asks again for approval", body: line(`${r.data.name} · ${[r.data.city, r.data.region].filter(Boolean).join(", ")}`, 140), link: "#centers-review" });
+    res.json({ ok: true, state: "pending" });
+  }));
 
   /* ---- practices members ask to publish (the Practices tab of Prayers). A member's own practice lives on their profile; a copy comes here
      only when they ask, and other members receive it only after an Entrusted admin approves it, without the member's name. ---- */

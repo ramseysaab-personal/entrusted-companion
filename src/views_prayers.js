@@ -19,7 +19,7 @@
    The remembrance words stay a list: each opens its counter, which is a tool, not a recording. */
 var PR = { q: "", cat: "", aud: "", src: "", srcSet: 0, center: 0 };
 /* Dec 25 2026: "The Meditations tab is going to move into the Prayers module, just above the How to Pray subsection"; the middle tab is Practices (views_practices.js) */
-var PR_TABS = [["remember", "Prayers"], ["practices", "Practices"], ["prayers-my", "My Worship"]];
+var PR_TABS = [["remember", "Prayers"], ["practices", "Practices"], ["prayers-my", "My Program"]];
 var PR_SEG = cur => seg(PR_TABS, cur);
 var prCatName = k => (PRAY_CATS.find(c => c[0] === k) || ["", ""])[1];
 var prAudName = k => (PRAY_AUDS.find(a => a[0] === k) || ["", ""])[1];

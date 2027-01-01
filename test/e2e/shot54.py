@@ -50,7 +50,7 @@ async def run(b, name, vp):
     # ================= 4. the Entrusted module: four tabs; Lectures on the bar =================
     await reload("book")
     tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+'>'+a.getAttribute('href'))"); check(name, "4.1 the Entrusted module has four tabs: Study Guide, Seven Truths, Virtues, Diseases", tabs == ["Virtues>#virtues", "Diseases>#diseases", "Truths>#truths", "Guide>#book"], tabs)
-    bar = await J("[...document.querySelectorAll('#tabs a:not(.side-brand)')].map(a=>a.innerText.trim()+'>'+a.getAttribute('href'))"); check(name, "4.2 the bar reads Entrusted, Lectures, Chat, Prayers, Qur’an: Virtues is gone from it", [x.split(">")[0] for x in bar] == ["Entrusted", "Talks", "Chat", "Prayers", "Qur’an"] and bar[1] == "Talks>#lectures", bar)
+    bar = await J("[...document.querySelectorAll('#tabs a:not(.side-brand)')].map(a=>a.innerText.trim()+'>'+a.getAttribute('href'))"); check(name, "4.2 the bar reads Entrusted, Lectures, Chat, Prayers, Qur’an: Virtues is gone from it", [x.split(">")[0] for x in bar] == ["Entrusted", "Talks", "Chat", "Practice", "Qur’an"] and bar[1] == "Talks>#lectures", bar)
     for h, cur in (("book", "Guide"), ("truths", "Truths"), ("virtues", "Virtues"), ("diseases", "Diseases")):
         await go("#" + h, 1500)
         first = await J("(e=>e&&e.tagName+'.'+e.className)(document.querySelector('#view').firstElementChild)"); on = await J("(a=>a&&a.innerText.trim())(document.querySelector('#view nav.seg a[aria-current]'))"); ttl = await J("document.querySelector('#top h1').innerText"); cb = await J("(a=>a&&a.innerText.trim())(document.querySelector('#tabs a[aria-current]'))")

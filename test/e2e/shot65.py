@@ -81,7 +81,7 @@ async def run(b, name, vp):
     check(name, "A the tab reads Centers", seg[:4] == ["Events", "Centers", "Charity", "My Events"], seg)
     check(name, "A its line names religious, community and charity centers", "religious, community and charity centers" in (await J(Q("#seg-sub"))).lower(), await J(Q("#seg-sub")))
     t = await J(Q("#center")); check(name, "A the card is My primary center", "my primary center" in t.lower() and "mosque or religious" not in t.lower(), t[:80])
-    t = await J(Q("#cfind")); check(name, "A the find box speaks of a center, a leader", "find a center" in t.lower() and await J("document.querySelector('#cfind-q').placeholder") == "Name, leader, city or zip code", t[:60])
+    t = await J("document.querySelector('#cfind-q').getAttribute('aria-label')"); check(name, "A the find box speaks of a center, a leader (Dec 31: the search row on the page)", "center by name, leader, city or zip code" in t and await J("document.querySelector('#cfind-q').placeholder") == "Name, leader, city, zip", t[:60])
     # kinds of center
     await go("centers"); kinds = await J("[...document.querySelectorAll('#cs-kind .chip')].map(c=>c.innerText.trim())")
     check(name, "A the finder has a chip for each kind of center", kinds == ["Every kind", "Mosques and prayer spaces", "Islamic and community centers", "Charities and service", "Schools"], kinds)
