@@ -43,7 +43,8 @@ check("the next day: again, once", tick("2026-12-23T12:45:00Z")[1]["daily"] == 1
 check("the one who turned it off, and the one who asked only for prayers, got nothing", all(x["to"] == [U] for x in mail()))
 # the wording of tasks can be left out; a long absence is met with return, not blame
 api(U, "PUT", "/api/docs/profile/me", {"data": {"persona": {"v": 1, "done": 1}, "loc": LOC, "remind": {"tz": "America/Detroit", "daily": {"on": True, "time": "07:30", "email": True, "detail": False}}}})
-tick("2026-12-30T12:30:00Z"); m = mail()[-1]
+import datetime as _dt  # a week after today, whatever today is: the member's last visit is written at the real time, so a fixed date goes stale
+tick((_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(days=8)).strftime("%Y-%m-%dT12:30:00Z")); m = mail()[-1]
 check("with the wording off, the email only counts the tasks", "Call Dad" not in m["text"] + m["html"] and "2 waiting for you in the app." in m["text"], m["text"][:300])
 check("after days away it says there is no arrival, only return", "There is no arrival, only return." in m["text"] and "days since you were last here" in m["text"], m["text"][:200])
 # email turned off for the summary: nothing is sent by email

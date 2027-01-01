@@ -15,6 +15,7 @@ import { mountCommunity } from "./community/index.js";
 import { mountEngage } from "./engage/index.js";
 import { mountSocial } from "./social/index.js";
 import { mountJourneys } from "./journeys/index.js";
+import { mountChecks } from "./checks/index.js";
 import { accountProblem, accountCan } from "./social/core.js";
 import { safeGet as pageGet, htmlText as pageText } from "./lectures/index.js";
 
@@ -1516,7 +1517,8 @@ await mountTafsir({ app, admin, q, pool, requireUser, isAdmin, env, root: __dirn
 /* ---------------- Reminders: the daily summary and the prayer-time notifications (reminders/) ----------------
    Off until a member turns them on in Profile → Reminders, and until the channel is set up in Replit Secrets
    (RESEND_API_KEY + REMINDER_FROM for email; VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY for notifications). See reminders/index.js. */
-try { await mountReminders(app, { q, requireUser, env, origin: publicOrigin }); } catch (e) { console.error("Reminders did not start:", e.message); }
+let remindersApi = null;
+try { remindersApi = await mountReminders(app, { q, requireUser, env, origin: publicOrigin }); } catch (e) { console.error("Reminders did not start:", e.message); }
 
 /* ---------------- Lectures a member asked to share (lectures/) ----------------
    A member's own lecture stays on their profile. A copy comes to the server only when they ask to share it, and nobody
@@ -1527,6 +1529,8 @@ try { await mountEngage({ app, admin, q, requireUser, isAdmin, centerKey, adminE
 try { await mountSocial({ app, admin, q, requireUser, isAdmin, centerKey }); } catch (e) { console.error("Social did not start:", e.message); }
 try { await mountJourneys({ app, q, requireUser, isAdmin, env }); } catch (e) { console.error("Journeys did not start:", e.message); }
 try { await mountLectures({ app, admin, q, requireUser, env, isAdmin, devAuth: DEV_AUTH, ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, limit: DAILY_AI_LIMIT, count: countUsage } }); } catch (e) { console.error("Lectures did not start:", e.message); }
+/* Jan 1 2027: the admins' "Check the services" (which secrets the running app sees, and a test of each outside service). See checks/index.js. */
+try { mountChecks({ admin, env, q, reminders: remindersApi, captionsOn: e => !e || e.YT_CAPTIONS !== "0" }); } catch (e) { console.error("The service checks did not start:", e.message); }
 
 app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (/\.html$|platform\.js$|sw\.js$|version\.json$|manifest\.webmanifest$/.test(p)) res.set("Cache-Control", "no-cache"); } }));
 app.use("/api", (req, res) => res.status(404).json({ error: "not_found" }));

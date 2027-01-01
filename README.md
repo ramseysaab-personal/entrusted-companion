@@ -988,3 +988,13 @@ Two new view files, joined after `views_welcome.js` in `src/build.py`: `views_jo
 - **The evaluation** (`journeys/`): `evalOn(env)` is `EVAL_ON === "1"`. `cleanEval` accepts only four words from fixed lists; `evalReport` groups by quarter and hides a quarter with fewer than twenty answers. `/admin.html` has the section Evaluation.
 - **Rule tests**: `npm run test:journeys` (6): the switch off unless the secret says 1; four words from fixed lists and nothing else; the quarter and never a finer time; a group under twenty reported only as small; the popular order counting only the app's own study pages; a plan in quarters or years that keeps its minutes and never links its owner's journal.
 - **Repairs found in testing**: the plan-length box's `change` fired during a render and threw (it is applied on the next tick); a verse that does not exist was offered while the Qur'an was still loading; on a plan begun earlier "Continue here" sat on Day 1 while today was Day 3.
+
+## January 1 2027 (a small push): Check the services, and a reader that collects a job
+
+Ramsey added his secrets in Replit and asked for a quick way to test them without a full round.
+
+- `/admin.html` → **Check the services** (`checks/index.js`, admins only). Eight lines say which switches the running app can see (Evaluation, YouTube key, Captions, Reading service, Daily summary email, Feedback email, Notifications, the minute timer). It never shows a key. Under them: test the reading service with one link, the YouTube key with one playlist, the two emails, and a notification. Each test reports the outside service's own short answer when it refuses, with any key struck out. Each kind is limited to thirty tests an hour.
+- `lectures/reader.js`: `outsideReadDetail` tells the whole call (words, status, seconds, why it failed) and collects a job when a service answers a long recording with HTTP 202 and a job id (Supadata does). Optional secrets: `READER_JOB_URL` (with `{id}`), `READER_JOB_WAIT_MS`.
+- Secrets are set in Replit → Tools → Secrets and read when the server starts; the admin page only reports them. For Supadata: `READER_URL=https://api.supadata.ai/v1/transcript?url={url}&text=true&mode=native`, `READER_KEY`, `READER_KEY_HEADER=x-api-key`.
+- `/admin.html` fits a phone.
+- Tests: `test/e2e/shot80.py` (54 checks; see its first lines for the server's variables), `npm run test:talks` (24), `npm run test:checks` (2). No file under `src/` changed.

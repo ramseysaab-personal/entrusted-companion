@@ -139,5 +139,22 @@ export async function mountReminders(app, { q, requireUser, env, origin }) {
     try { res.json(await tick(at)); } catch (e) { res.status(500).json({ error: "tick_failed" }); }
   });
   if (env.REMINDERS_OFF !== "1") setInterval(() => tick().catch(e => console.error("reminders:", e.message)), 60000).unref();
-  return { tick, ready: () => ({ email: mail(), push: !!wp, prayers: !!A, keys: PRAYER_KEYS }) };
+  /* Jan 1 2027, for the admins' "Check the services": one plain test email from REMINDER_FROM, with the mail service's own answer when it
+     refuses (a sender on a domain that is not verified, a key that is wrong), and one test notification to the admin's own devices. */
+  async function checkMail(to) {
+    if (!env.RESEND_API_KEY) return { ok: false, why: "no_key" }; if (!env.REMINDER_FROM) return { ok: false, why: "no_from" }; if (!to) return { ok: false, why: "no_to" };
+    try {
+      const r = await fetch(env.RESEND_API_URL || "https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
+        body: JSON.stringify({ from: env.REMINDER_FROM, to: [to], subject: "Entrusted: a test of the daily summary email", text: "This is a test from the Entrusted admin page. If you are reading it, the daily summary can be emailed from " + env.REMINDER_FROM + "." }), signal: AbortSignal.timeout(10000) });
+      let note = ""; if (!r.ok) { try { const j = JSON.parse(await r.text()); note = String(j.message || j.error || "").slice(0, 240); } catch (e) {} }
+      return { ok: r.ok, status: r.status, note: note.split(String(env.RESEND_API_KEY)).join("[key]"), to, from: env.REMINDER_FROM };
+    } catch (e) { return { ok: false, why: "error", note: String(e.message || "").slice(0, 200) }; }
+  }
+  async function checkPush(userId) {
+    if (!wp) return { ok: false, why: "no_keys" };
+    const { rows } = await q("SELECT count(*)::int AS n FROM app_push WHERE user_id = $1", [userId]); if (!rows[0].n) return { ok: false, why: "no_device", devices: 0 };
+    const sent = await sendPush(userId, { title: "Entrusted", body: "A test notification from the admin page.", url: "/#settings", tag: "entrusted-test" });
+    return { ok: sent > 0, devices: rows[0].n, sent };
+  }
+  return { tick, ready: () => ({ email: mail(), push: !!wp, prayers: !!A, keys: PRAYER_KEYS, timer: env.REMINDERS_OFF !== "1" }), checkMail, checkPush };
 }
