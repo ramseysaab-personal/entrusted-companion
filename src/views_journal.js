@@ -145,8 +145,10 @@ document.addEventListener("click", async ev => {
         if (v === e.text) { S.edit = null; render(); return; }
         Object.assign(e, { text: v, edited: now, thread: [], reflection: null, steps: null, added: false, dismissed: false, auto: false, reflected: false, question: null });
         if (isJournal(e)) { e.j = {}; e.tasks = []; }
+        /* a prayer the Companion was never asked to read stays unread when its words are changed (Jan 1 2027, night) */
+        const keptPrayer = e.mode === "prayer" && e.status !== "ready" && e.status !== "error"; if (keptPrayer) { e.title = firstWords(v); e.status = "kept"; }
         S.edit = null; await Store.putEntry(e);
-        if (S.sample) readEntry(e);
+        if (S.sample && !keptPrayer) readEntry(e);
       } else {
         const i = (e.thread || []).findIndex(x => String(x.t) === String(S.edit.t)); if (i < 0) { S.edit = null; render(); return; }
         const m = e.thread[i]; if (v === m.content) { S.edit = null; render(); return; }

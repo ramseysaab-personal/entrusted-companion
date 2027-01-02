@@ -4,7 +4,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import { mountDm } from "./dm.js";
-import { cleanVol, volPublic, cleanFeed, cleanList, VOL_PROGRAMS, VOL_SKILLS } from "./core.js";
+import { cleanVol, volPublic, aboutPublic, cleanFeed, cleanList, VOL_PROGRAMS, VOL_SKILLS } from "./core.js";
 import { line, cleanHandle, handleProblem, cleanMember, cleanShow, defaultMember, autoHandles, adminPatch, wholeEmail, cleanStreaks, pageKind, canActAs, cleanPost, postProblem, canSee, canOpen, cleanReply, cleanRef, AUD, REPLIES, KINDS } from "./core.js";
 
 export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerKey }) {
@@ -166,6 +166,8 @@ export async function mountSocial({ app, admin, q, requireUser, isAdmin, centerK
     extra.contact = { ...(email && email.email ? { email: email.email } : {}), ...(m.contact && m.contact.link ? { link: m.contact.link } : {}), ...(m.contact && m.contact.phone ? { phone: m.contact.phone } : {}) };
     /* Dec 30 2026: their skills and programs (never the phone number or the gender), and what they are going to and serving */
     if (see("skills")) { const v = volPublic(m.vol); if (v) extra.vol = v; }
+    /* Jan 1 2027 (night): the age range, gender and profession, only while their owner switched them on (they always see their own) */
+    if (see("about")) { const a = aboutPublic(m.vol); if (a) extra.about = a; }
     if (r.self || cleanFeed(m.feed).going) {
       const ev = (await q(`SELECT e.id, e.state, e.hidden, e.owner_id FROM app_event_rsvp r JOIN app_events e ON e.id = r.event_id WHERE r.user_id = $1 AND r.status = 'going' ORDER BY r.updated_at DESC LIMIT 200`, [m.id]).catch(() => ({ rows: [] }))).rows.filter(e => (e.state === "published" && !e.hidden) || r.self).map(e => e.id);
       const sv = (await q(`SELECT s.id, s.state, s.hidden, s.data->>'name' AS name FROM app_serve_rsvp r JOIN app_serves s ON s.id = r.serve_id WHERE r.user_id = $1 AND r.status = 'yes' ORDER BY r.updated_at DESC LIMIT 200`, [m.id]).catch(() => ({ rows: [] }))).rows.filter(x => (x.state === "published" && !x.hidden) || r.self).map(x => ({ id: x.id, name: x.name || "" }));

@@ -103,7 +103,7 @@ document.addEventListener("click", async ev => {
   else if (a === "vol-gender" && e) { e.gender = b.dataset.k || ""; render(); }
   else if (a === "vol-cancel") { VOL.ed = null; volBack(); }
   else if (a === "vol-save" && e && P) { e.busy = 1; e.msg = ""; render();
-    try { const d = await P.api("PUT", "/api/social/vol", { vol: { phone: (volMine() || {}).phone || "", gender: (volMine() || {}).gender || "", email: (volMine() || {}).email || "", programs: e.programs, progOther: e.progOther, skills: e.skills, skillOther: e.skillOther, exp: e.exp, before: e.before, why: e.why, open: e.open } });
+    try { const d = await P.api("PUT", "/api/social/vol", { vol: { phone: (volMine() || {}).phone || "", gender: (volMine() || {}).gender || "", email: (volMine() || {}).email || "", age: (volMine() || {}).age || "", work: (volMine() || {}).work || "", programs: e.programs, progOther: e.progOther, skills: e.skills, skillOther: e.skillOther, exp: e.exp, before: e.before, why: e.why, open: e.open } });
       if (SCL.me) SCL.me.vol = d.vol; SCL.u = {}; VOL.ed = null; toast("Saved."); volBack(); }
     catch (x) { e.busy = 0; e.msg = (x && x.message) || "That didn’t save. Try again."; render(); } }
   else if (a === "vol-adm-open") { const L = volLists(); VOL.adm = { programs: L.programs.join("\n"), skills: L.skills.join("\n"), msg: "" }; render(); }

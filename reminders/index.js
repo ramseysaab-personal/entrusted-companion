@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { dailyDue, localNow, prayerTimes, prayersDue, prayerPush, emailFor, pushFor, cleanStory, daysAway, PRAYER_KEYS } from "./core.js";
+import { dailyDue, localNow, prayerTimes, prayersDue, prayerPush, emailFor, pushFor, cleanStory, daysAway, PRAYER_KEYS, plansDue, planPush, everyWord } from "./core.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /* the same prayer-time library the app uses in the browser (src/vendor/adhan.umd.min.js, MIT) */
@@ -24,6 +24,7 @@ function loadAdhan() {
 
 export async function mountReminders(app, { q, requireUser, env, origin }) {
   await q(`CREATE TABLE IF NOT EXISTS app_remind (user_id text PRIMARY KEY, story jsonb, story_at timestamptz, daily_sent text, prayer_sent jsonb NOT NULL DEFAULT '{}'::jsonb, updated_at timestamptz NOT NULL DEFAULT now());
+           ALTER TABLE app_remind ADD COLUMN IF NOT EXISTS plan_sent jsonb NOT NULL DEFAULT '{}'::jsonb;
            CREATE TABLE IF NOT EXISTS app_push (endpoint text PRIMARY KEY, user_id text NOT NULL, sub jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
            CREATE INDEX IF NOT EXISTS app_push_user ON app_push (user_id);`);
   const A = loadAdhan();
@@ -54,7 +55,7 @@ export async function mountReminders(app, { q, requireUser, env, origin }) {
     return ok;
   }
   async function sendDaily(row, L, now, req) {
-    const d = (row.remind || {}).daily || {}, o = { name: row.name ? String(row.name).split(" ")[0] : "", origin: site(req), away: daysAway(row.story, now) || 0, long: L.long, detail: d.detail !== false };
+    const d = (row.remind || {}).daily || {}, o = { name: row.name ? String(row.name).split(" ")[0] : "", origin: site(req), away: daysAway(row.story, now) || 0, long: L.long, detail: d.detail !== false, every: everyWord(d) };
     const out = { email: false, push: 0 };
     if (d.email !== false) out.email = await sendMail(row.email, emailFor(row.story, o));
     if (d.push === true) out.push = await sendPush(row.user_id, pushFor(row.story, o));
@@ -63,11 +64,11 @@ export async function mountReminders(app, { q, requireUser, env, origin }) {
 
   let busy = false;
   async function tick(now = new Date()) {
-    if (busy) return { skipped: true }; busy = true; const done = { daily: 0, prayers: 0 };
+    if (busy) return { skipped: true }; busy = true; const done = { daily: 0, prayers: 0, plans: 0 };
     try {
-      const { rows } = await q(`SELECT d.user_id, d.data->'remind' AS remind, d.data->'loc' AS loc, d.data->'prayer' AS prayer, d.data->'persona' AS persona, d.data->>'clock' AS clock, u.email, u.name, r.story, r.daily_sent, r.prayer_sent
+      const { rows } = await q(`SELECT d.user_id, d.data->'remind' AS remind, d.data->'loc' AS loc, d.data->'prayer' AS prayer, d.data->'persona' AS persona, d.data->>'clock' AS clock, u.email, u.name, r.story, r.daily_sent, r.prayer_sent, r.plan_sent
         FROM app_docs d JOIN app_users u ON u.id = d.user_id LEFT JOIN app_remind r ON r.user_id = d.user_id
-        WHERE d.coll = 'profile' AND d.id = 'me' AND ((d.data->'remind'->'daily'->>'on') = 'true' OR (d.data->'remind'->'prayers'->>'on') = 'true')`);
+        WHERE d.coll = 'profile' AND d.id = 'me' AND ((d.data->'remind'->'daily'->>'on') = 'true' OR (d.data->'remind'->'prayers'->>'on') = 'true' OR jsonb_typeof(d.data->'remind'->'plans') = 'object')`);
       for (const row of rows) {
         try {
           const rm = row.remind || {};
@@ -77,6 +78,10 @@ export async function mountReminders(app, { q, requireUser, env, origin }) {
             await q(`INSERT INTO app_remind (user_id, daily_sent) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET daily_sent = $2, updated_at = now()`, [row.user_id, L.ymd]);
             const out = await sendDaily(row, L, now); if (out.email || out.push) done.daily++;
           }
+          /* a plan's own reminder: a notification only (the day's step is also named inside the summary email) */
+          if (wp && rm.plans) { const T0 = localNow(rm.tz, now), told = ((row.plan_sent || {})[T0.ymd]) || [], pd = plansDue(rm, told, now);
+            if (pd.ids.length) { await q(`INSERT INTO app_remind (user_id, plan_sent) VALUES ($1, $2::jsonb) ON CONFLICT (user_id) DO UPDATE SET plan_sent = $2::jsonb, updated_at = now()`, [row.user_id, JSON.stringify({ [T0.ymd]: [...told, ...pd.ids] })]);
+              for (const id of pd.ids) if (await sendPush(row.user_id, planPush(id))) done.plans++; } }
           const pr = rm.prayers || {};
           if (pr.on === true && wp && A && row.loc && row.loc.lat != null) {
             const tz = (row.loc && row.loc.tz) || rm.tz, T = localNow(tz, now), sent = ((row.prayer_sent || {})[T.ymd]) || [];

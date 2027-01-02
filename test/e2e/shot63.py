@@ -54,7 +54,7 @@ async def run(b, name, vp):
 
     # ---- A. the Prayers tabs
     await reload("remember"); tabs = await J("[...document.querySelectorAll('#view nav.seg a')].map(a=>a.innerText.trim()+(a.getAttribute('aria-current')?'*':''))")
-    check(name, "A Prayers has three tabs: Prayers, Practices, My Worship (named so on the night of Dec 29)", tabs == ["Prayers*", "Practices", "My Program"], tabs)
+    check(name, "A Prayers has three tabs: Prayers, Practices, My Worship (named so on the night of Dec 29)", tabs == ["Practices", "Prayers*", "My Program"], tabs)
     subs = await J("[...document.querySelectorAll('#pr-sub a')].map(a=>a.innerText.trim()+':'+a.getAttribute('href'))"); o = [await J("!!document.querySelector('#duas-list')")]
     await go("#prayers-med", 1200); o.append(await J("document.querySelectorAll('#pr-glist [data-pr]').length")); await go("#prayers-how", 1200); o.append(await J("!!document.querySelector('#learn')")); await go("#remember", 900)
     check(name, "A the guided remembrance and meditations sit in Prayers, in its Meditate sub-tab, after Supplicate and Remember and before How to (Dec 29)", subs == ["Supplicate:#remember", "Remember:#prayers-remember", "Meditate:#prayers-med", "How to:#prayers-how"] and o[0] and o[1] >= 6 and o[2], [subs, o]); await wide("Prayers")
@@ -82,7 +82,7 @@ async def run(b, name, vp):
     # ---- C. one practice; I intend this
     R1 = next(r for r in RULES if r["id"] == "CAL001"); await go("#practice-CAL001", 2000); t = await J("document.querySelector('#view').innerText"); d1 = nxt(R1)
     check(name, "C a practice's page: what it is, where it is taught, its prayer, and when it next comes under the member's calendar", R1["t"] in t and R1["copy"][:50] in t and "where it is taught" in t.lower() and (not d1 or await J("!!document.querySelector('#prx-next')")) and await J("!!document.querySelector('#prx-prayer')"), t[:300])
-    row = await J("[...document.querySelectorAll('#view .markrow > *')].map(e=>e.dataset.act)"); check(name, "C it can be pinned, saved, shared, liked and discussed", [x for x in row if x != "soc-repost"] == ["f-pinmark", "f-mark", "share", "like", "like", "chat-ctx"], row); await shot("practice"); await wide("a practice")
+    row = await J("[...document.querySelectorAll('#view .markrow > *')].map(e=>e.dataset.act)"); check(name, "C it can be pinned, saved, shared, liked and discussed", [x for x in row if x not in ("soc-repost", "tl-copy")] == ["f-pinmark", "f-mark", "share", "like", "like", "chat-ctx"], row); await shot("practice"); await wide("a practice")
     await tap("#prx-intend", 1500); check(name, "C I intend this is kept on the profile, and the button says so", "CAL001" in (prof().get("pintent") or {}) and (await J("document.querySelector('#prx-intend').getAttribute('aria-pressed')")) == "true" and "Intended" in await J(Q("#prx-intend")) and await J("!!document.querySelector('#prx-intend svg')"))
     F1 = fasts[0]; await go("#practice-" + F1["id"], 1800); t = await J(Q("#prx-fast")); check(name, "C a fasting practice says whose decision a fast is", "does not decide" in t, t)
     await tap("#prx-intend", 1500); check(name, "C intending a fast is kept, and the page says the app never reminds or prompts for it", F1["id"] in (prof().get("pintent") or {}) and "never reminds or prompts for a fast" in await J(Q("#prx-head")))
@@ -111,7 +111,7 @@ async def run(b, name, vp):
 
     # ---- E. the daily summary and its switches
     await go("#reminders", 2500); o = await J("[...document.querySelectorAll('#rm-also [data-act=rm-part]')].map(b=>[b.dataset.v, b.getAttribute('aria-checked')||b.getAttribute('aria-pressed')||String(!!b.checked)])")
-    check(name, "E Reminders has switches for new talks from those I follow, my events, my intended practices and Islamic occasions; occasions start off", [x[0] for x in o] == ["follow", "events", "practices", "occasions"] and [x[1] for x in o] == ["true", "true", "true", "false"], o); await shot("reminders"); await wide("Reminders")
+    check(name, "E Reminders has switches for new talks from those I follow, my events, my intended practices and Islamic occasions; occasions start off", [x[0] for x in o] == ["pages", "follow", "events", "practices", "occasions"] and [x[1] for x in o] == ["true", "true", "true", "true", "false"], o); await shot("reminders"); await wide("Reminders")
     await tap("#rm-also [data-act=rm-part][data-v=occasions]", 1500); check(name, "E a switch is kept on the profile", (prof().get("remind") or {}).get("parts", {}).get("occasions") is True)
     # Dec 30 (night): the summary's preview is folded under "What it carries" in Settings; it left My Coach
     async def story():

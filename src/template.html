@@ -37,6 +37,16 @@ header.top .ib.av.pic{padding:0;overflow:hidden}header.top .ib.av.pic img{width:
 .segn{display:inline-block;min-width:19px;height:19px;padding:0 5px;margin-left:6px;box-sizing:border-box;border-radius:10px;background:#D92D20;color:#fff;font:700 11px/19px "DM Sans",system-ui,sans-serif;text-align:center;vertical-align:1px}.seg a.hasn{color:#B42318}.seg a.hasn[aria-current]{color:#B42318}
 .redn{color:#D92D20;font-weight:700}.ublank{display:flex;align-items:center;justify-content:center;color:var(--muted)}.btn .segn,.mini .segn{vertical-align:0}
 /* the banner that drops in when something new arrives while the app is open */
+.deeppts{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}.deeppts li{line-height:1.5}.deepask{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+/* Jan 1 2027 (night): the pencil and the copy add two icons to a row; on a phone the row is drawn a little tighter so it stays one line */
+@media (max-width:420px){.markrow:has(.tlpen),.markrow:has(.tlcopy){gap:4px;flex-wrap:nowrap}.markrow:has(.tlpen) .ib.sm,.markrow:has(.tlcopy) .ib.sm{width:32px;height:32px;flex:none}.markrow:has(.tlpen) .ib.sm svg,.markrow:has(.tlcopy) .ib.sm svg{width:17px;height:17px}}
+/* Jan 1 2027: the tour. The page is dimmed by the spotlight's own shadow, so the feature it names stays lit. */
+#tour{position:fixed;inset:0;z-index:4000}#tour-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(20,24,20,.66);transition:left .28s ease,top .28s ease,width .28s ease,height .28s ease;pointer-events:none}
+#tour[data-at=none] #tour-hole{border-radius:0}
+.tourtip{position:fixed;background:var(--surf);color:var(--ink);border-radius:22px;padding:16px 18px 18px;box-shadow:0 12px 40px rgba(0,0,0,.28);box-sizing:border-box;transition:left .28s ease,top .28s ease}
+.tourarrow{position:absolute;width:16px;height:16px;background:var(--surf);transform:rotate(45deg);border-radius:3px}
+.tourarrow.below{top:-7px}.tourarrow.above{bottom:-7px}.tourarrow.right{left:-7px}.tourarrow.left{right:-7px}
+body.touring{overflow:hidden}@media (prefers-reduced-motion:reduce){#tour-hole,.tourtip{transition:none}}
 #alertbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-140%);width:min(460px,calc(100vw - 16px));z-index:120;transition:transform .28s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 #alertbar.on{transform:translate(-50%,0);pointer-events:auto}
 #alertbar .abx{display:flex;align-items:center;gap:10px;background:var(--surf,#fff);border:1px solid var(--line);border-left:4px solid #D92D20;border-radius:16px;padding:10px 8px 10px 12px;box-shadow:0 10px 30px rgba(18,24,21,.22)}
@@ -48,7 +58,7 @@ header.top .ib.av.pic{padding:0;overflow:hidden}header.top .ib.av.pic img{width:
 .ntext{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.ntext .nt{color:var(--ink);font-weight:600;font-size:15px;line-height:1.3}.nrow:not(.unread) .ntext .nt{font-weight:500}.ntext .nb{font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.ntext .nwhen{font-size:12px;color:var(--muted)}
 .ndot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ol600)}
 .mepic{flex:none;width:72px;height:72px;border-radius:50%;overflow:hidden;background:var(--ol100);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:22px}.lb{align-self:flex-start;display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;letter-spacing:.02em;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted,#6b6f63);background:transparent}.lb.on{background:var(--ol100);color:var(--ol800);border-color:transparent}
-.mepic img{width:100%;height:100%;object-fit:cover;border-radius:50%}.mepicb{position:relative;overflow:visible;border:0;padding:0;cursor:pointer;font-family:inherit}.mepicb>span{font-weight:600;font-size:22px}.mepen{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--card,#fff);border:1px solid var(--line);color:var(--ol800);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mepic img{width:100%;height:100%;object-fit:cover;border-radius:50%}.mepicb{position:relative;overflow:visible;border:0;padding:0;cursor:pointer;font-family:inherit}.mepicb>span{font-weight:600;font-size:22px}.mepen{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--surf);border:1px solid var(--line);color:var(--ol800);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .bban{position:relative;margin:-2px 0 0;border-radius:16px;overflow:hidden;aspect-ratio:3/1;background:var(--ol100)}.bban img{width:100%;height:100%;object-fit:cover;display:block}
 .bhead{display:flex;align-items:center;gap:12px}.blogo{flex:none;width:64px;height:64px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ol800);font-weight:600;font-size:20px}.blogo.round{border-radius:50%}.blogo img{width:100%;height:100%;object-fit:contain;display:block}.blogo.round img{object-fit:cover}.blogo.sm{width:44px;height:44px;border-radius:12px;font-size:15px}.blogo.sm.round{border-radius:50%}
 .bban + .bhead .blogo{margin-top:-30px;box-shadow:0 0 0 3px var(--surf);position:relative}
@@ -490,7 +500,7 @@ details.qs.lec summary .tth,.lecpg .tth{flex:none}.cgprog{display:grid;gap:0;bor
 .fdfeed>.fd.fdrow,.fdfeed>.fd.fdrow+.fd.fdrow{padding:10px 12px;border-radius:14px}.fdfeed.list{gap:8px}
 .tgrid{gap:14px}.tgrid>.tcard,.tgrid>.tser{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:12px 12px 6px}.tgrid>.tcard>.fdacts{margin-top:auto;padding-top:2px}.tgrid>.tcard>.admbar{margin-bottom:6px}
 @media (min-width:700px){.tgrid{gap:16px}}
-.pgf{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);min-width:0}.pgf:first-of-type{border-top:0}.pgf .pgfa{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-decoration:none;color:inherit}.pgf .socav,.pgf .clogo,.pgf .ldi{flex:none}.pgfb2{flex:none;min-height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}.pgfb2.go{background:var(--ol600);border-color:var(--ol600);color:var(--onacc)}
+.pgf{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);min-width:0}.pgf:first-of-type{border-top:0}.pgf .pgfa{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-decoration:none;color:inherit}.pgf .socav,.pgf .clogo,.pgf .ldi{flex:none}.pgfb2{flex:none;min-height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}.pgfb2.go{background:var(--ol600);border-color:var(--ol600);color:var(--onacc)}
 .prwrap{display:flex;align-items:center;gap:2px;min-width:0}.prwrap>a,.prwrap>.chrow,.prwrap>details{flex:1;min-width:0}.prxhidden{opacity:.55}
 .enicons .ib.sm{width:32px;height:32px}
 .ubar{display:flex;gap:8px;align-items:center}.ubar .lsearch{flex:1;margin:0;min-width:0}.uplus{flex:none;width:48px;height:48px;border-radius:24px;border:0;background:var(--ol600);color:var(--onacc);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
@@ -899,11 +909,11 @@ const TRUTHS_TXT = TRUTHS.map(t => `${t.number}. ${t.title}`).join("\n");
 const CORPUS0 = `SEVEN TRUTHS:\n${TRUTHS_TXT}\n\nTHE FOUR CHAMBERS (from the book):\n${CHAMBERS}\n\nVERSES (ref | text):\n${VERSES.map(v => v.ref + " | " + v.text).join("\n")}\n\nHADITH AND SAYINGS (text | reference):\n${HADITH.map(h => h.text + " | " + h.ref + (h.paraphrase ? " (book's description)" : "")).join("\n")}\n\nTHE BOOK'S APPENDIX (the Declaration, frameworks, glossary of terms, people and sources). Use it to define any term the person asks about, in the book's own words:\n${APPENDIX}`;
 const corpus = () => CORPUS0 + (typeof apCorpus === "function" ? apCorpus() : "") + (typeof disCorpus === "function" ? disCorpus() : "") + (typeof lecCorpus === "function" ? lecCorpus() : "") + (VIRT_TXT ? "\n\nTHE FORTY ENTRUSTED VIRTUES (number. name: definition, counterfeit, when to surface, reframe, faithful responses):\n" + VIRT_TXT : "") + (KB_TXT ? "\n\n" + KB_TXT : "");
 function memory(exceptId) {
-  const lines = S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title).slice(0, 15)
+  const lines = S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title && !(e.mode === "prayer" && e.status !== "ready")).slice(0, 15)
     .map(e => `- ${new Date(e.created).toDateString()}: ${e.title}${e.themes && e.themes.length ? " [" + e.themes.join(", ") + "]" : ""}${e.chamber ? " pull: " + e.chamber : ""}`);
   /* "Who am I?" is always one of the chats remembered, however old (Ramsey, Dec 24 2026) */
   const idn = typeof identityEntry === "function" ? identityEntry() : null;
-  if (idn && idn.id !== exceptId && !idn.hidden && !S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title).slice(0, 15).includes(idn)) lines.push(`- ${new Date(idn.created).toDateString()}: ${idn.title || "Who am I?"} [their pinned “Who am I?” conversation, always kept]`);
+  if (idn && idn.id !== exceptId && !idn.hidden && !S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title && !(e.mode === "prayer" && e.status !== "ready")).slice(0, 15).includes(idn)) lines.push(`- ${new Date(idn.created).toDateString()}: ${idn.title || "Who am I?"} [their pinned “Who am I?” conversation, always kept]`);
   return lines.length ? "MEMORY (recent entries the person allowed you to remember; use only if it changes your answer, never recite):\n" + lines.join("\n") : "MEMORY: none yet.";
 }
 const nameLine = () => S.name ? `The person's first name is ${S.name}.` : "";
@@ -929,7 +939,7 @@ async function readEntry(e) {
   if (!S.sample) { e.status = "nocomp"; await Store.putEntry(e); return; }
   teamGuideLoad(); if (typeof appWordsLoad === "function") appWordsLoad();
   e.status = "reading"; render();
-  const prompt = `You read a new entry the person just saved in the Entrusted Companion app. ${nameLine()}${e.ctx ? " They wrote it while on " + e.ctx.label + " in the app; a question about it is a question." : ""}
+  const prompt = `You read a new entry the person just saved in the Entrusted Companion app. ${nameLine()}${e.ctx ? " They wrote it while on " + e.ctx.label + " in the app; a question about it is a question." : ""}${typeof prayerRule === "function" ? prayerRule(e) : ""}
 Reply with ONLY one JSON object:
 {"kind":"journal"|"question"|"journal_with_question"|"crisis","title":"short title, 6 words or fewer, in their voice","themes":["1-3 of: my day, gratitude, a challenge, self-awareness, plans ahead, relationships, work, faith, grief, body and health"],"chamber":"desire"|"wealth"|"power"|"validation"|null,"virtue_hint":"the name of the Entrusted Virtue this entry most touches (for example Gratitude, Steadfast Patience, Reconciliation and Repair), or null","question":"their explicit question briefly, or null","journal_entry":true|false,"acknowledgement":"Two sentences. First thank them simply and specifically. Second reflect back what you noticed (gratitude, a challenge, something they saw in themselves, a plan). No advice, no verses, no judgment.","offer":"One short question. Journal: ask whether they'd like to reflect on it together. Question: offer to answer it."}
 Rules: "question" when the entry mainly asks for help or an answer; "journal" when recording their day, gratitude, a struggle, self-awareness or plans; "crisis" for any sign of suicide, self-harm, abuse or danger, with a warm acknowledgement urging them to reach a person now and an empty offer. Name a chamber only if the entry clearly shows that pull. "journal_entry" is true only for a diary-style account of their day or recent days (what happened and how it went), the kind of entry a person would go on to complete with gratitude, self-awareness, character and tasks. It is false for a question, a single thought or feeling, a reflection on a verse or passage, a short note of thanks, a prayer, or a plan on its own.
@@ -940,6 +950,8 @@ ENTRY:
     const r = await S.sample.json(prompt, { modelTier: "quick", cache: false });
     Object.assign(e, { kind: ["journal", "question", "journal_with_question", "crisis"].includes(r.kind) ? r.kind : "journal", title: String(r.title || "").slice(0, 80) || firstWords(e.text), themes: Array.isArray(r.themes) ? r.themes.slice(0, 3).map(String) : [], chamber: ["desire", "wealth", "power", "validation"].includes(r.chamber) ? r.chamber : null, virtue: r.virtue_hint ? String(r.virtue_hint) : null, virtueN: (virtueByName(r.virtue_hint) || {}).n || null, question: r.question ? String(r.question) : null, ack: String(r.acknowledgement || "Thank you for writing this down."), offer: String(r.offer || "Would you like to reflect on it together?"), jsaw: r.journal_entry === true, status: "ready" });
   } catch (err) { e.status = "error"; e.err = aiError(err); if (!e.title) e.title = firstWords(e.text); }
+  /* a prayer stays a prayer: it is never made a journal or a question to be answered (a crisis is still a crisis) */
+  if (e.mode === "prayer" && e.status === "ready" && e.kind !== "crisis") { e.kind = "prayer"; e.question = null; e.jsaw = false; }
   if (e.status === "ready" && e.kind === "journal" && e.jsaw === true && !e.ctx && !isJournal(e)) { e.mode = "journal"; e.j = {}; e.jauto = true; }
   if (isJournal(e) && e.status === "ready" && e.kind !== "crisis") { e.kind = "journal"; e.offer0 = e.offer; e.offer = ""; }
   await Store.putEntry(e);
@@ -1040,7 +1052,7 @@ async function searchBook(q, n = 8) {
 
 /* ---------- shell ---------- */
 /* Talks took the place of Virtues on the bar (Ramsey, Dec 22 2026; named Lectures until that afternoon: the route keeps the old word); the virtues and diseases are tabs of the Entrusted module. */
-const TABS = [["Entrusted", "virtues", "book"], ["Talks", "lectures", "lecture"], ["Chat", "chat", "chat"], ["Prayers", "remember", "bulb"], ["Qur’an", "quran", "quran"]];
+const TABS = [["Entrusted", "virtues", "book"], ["Talks", "lectures", "lecture"], ["Chat", "chat", "chat"], ["Prayers", "practices", "bulb"], ["Qur’an", "quran", "quran"]];
 function tabsHTML(active) {
   return `<a class="side-brand" href="#chat" aria-label="Entrusted Companion"><img src="${LOGO}" alt=""><span>Entrusted</span></a>` + TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
     const onHome = label === "Chat" && (typeof isHomeRoute === "function" ? isHomeRoute(route()) : route() === "chat"); const cx = label === "Chat" && !onHome && typeof ctxFor === "function" ? ctxFor(route()) : null;
@@ -1136,8 +1148,8 @@ function page(r) {
   if (r.startsWith("lectures-list-")) return ["Playlist", "#lectures-my", "Talks", viewPlaylist(r.slice(14))];
   if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) return ["Talks", "", "Talks", viewLectures(r)];
   if (r === "prayer-add") return ["My prayer", "#prayers-my", "Prayers", viewLectureForm("", true)];
-  if (r === "prayers-med" || r === "prayers-my") return ["Prayers", "", "Prayers", viewPrayers(r)]; /* #prayers-med is the old Meditations tab: it opens Prayers, where the guided sittings now sit above How to pray */
-  if (r === "practices" && typeof viewPractices === "function") return ["Prayers", "", "Prayers", viewPractices()];
+  if (r === "prayers-med" || r === "prayers-my") return ["Practices", "", "Prayers", viewPrayers(r)]; /* #prayers-med is the old Meditations tab: it opens Prayers, where the guided sittings now sit above How to pray */
+  if (r === "practices" && typeof viewPractices === "function") return ["Practices", "", "Prayers", viewPractices()];
   if (r === "practice-add" && typeof viewPracticeForm === "function") return ["Add a practice", "#practices", "Prayers", viewPracticeForm("")];
   if (r.startsWith("practice-edit-") && typeof viewPracticeForm === "function") return ["Edit my practice", "#practice-" + r.slice(14), "Prayers", viewPracticeForm(r.slice(14))];
   if (r.startsWith("practice-") && typeof viewPractice === "function") return ["Practice", "#practices", "Prayers", viewPractice(r.slice(9))];
@@ -1158,7 +1170,7 @@ function page(r) {
   if (r === "sound-heart") return ["The Sound Heart", "#virtues", "Entrusted", viewSoundHeart()];
   if (r.startsWith("disease-")) { const d = disById(r.slice(8)); return [d ? d.en : "Diseases of the Heart", "#diseases", "Entrusted", d ? viewDisease(d) : (disLoad(), `<p class="muted dots">Opening the lesson</p>`)]; }
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Entrusted", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
-  if (r === "remember") return ["Prayers", "", "Prayers", typeof viewPrayers === "function" ? viewPrayers(r) : viewRemember()];
+  if (r === "remember") return ["Practices", "", "Prayers", typeof viewPrayers === "function" ? viewPrayers(r) : viewRemember()];
   if (r === "tasbih") return ["Tasbīḥ", "#remember", "Prayers", viewTasbih()];
   if (r === "learn-J" || r === "learn-H") return ["How to pray", "#prayers-how", "Prayers", viewLearnPath(r.slice(6))];
   if (r === "pray-J" || r === "pray-H") return ["Pray along", "#learn-" + r.slice(5), "Prayers", viewPrayAlong(r.slice(5))];

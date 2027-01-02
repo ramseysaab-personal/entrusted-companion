@@ -93,3 +93,33 @@ test("Dec 25: the summary carries intended practices, the member's events, occas
   assert.doesNotMatch(bare.text, /Work out/); assert.match(bare.text, /2 waiting for you in the app/); /* a member's own practice can be private: with the wording off it is only counted */
   const p = pushFor(story, {}); assert.match(p.body, /2 practices you intend/); assert.match(p.body, /1 event coming up/); assert.doesNotMatch(p.body, /Work out|Family Night/); /* a notification names counts, never the wording */
 });
+
+// Jan 1 2027 (night): the summary once a week or once a month; a plan's own reminder; the parts for a plan's step and for followed pages.
+import { plansDue, planPush, everyWord } from "../../reminders/core.js";
+test("a weekly summary comes on its weekday only, a monthly one on the first, and a daily one as before", () => {
+  const base = { tz: "America/Detroit", daily: { on: true, time: "07:00" } };
+  const fri = at("2027-01-01T12:30:00Z"), thu = at("2026-12-31T12:30:00Z"), feb1 = at("2027-02-01T12:30:00Z"); /* 7:30 AM in Detroit */
+  assert.ok(dailyDue(base, "", fri) && dailyDue(base, "", thu));
+  const wk = { ...base, daily: { ...base.daily, every: "week", wd: 5 } };
+  assert.ok(dailyDue(wk, "", fri)); assert.equal(dailyDue(wk, "", thu), null); assert.equal(dailyDue(wk, "2027-01-01", fri), null);
+  assert.ok(dailyDue({ ...base, daily: { ...base.daily, every: "week" } }, "", fri), "no weekday chosen means Friday");
+  assert.ok(dailyDue({ ...base, daily: { ...base.daily, every: "week", wd: 4 } }, "", thu));
+  const mo = { ...base, daily: { ...base.daily, every: "month" } };
+  assert.ok(dailyDue(mo, "", fri)); assert.ok(dailyDue(mo, "", feb1)); assert.equal(dailyDue(mo, "", thu), null);
+  assert.equal(everyWord(wk.daily), "week"); assert.equal(everyWord(mo.daily), "month"); assert.equal(everyWord(base.daily), "day"); assert.equal(everyWord(null), "day");
+});
+test("a plan's reminder is due once on a day, inside its dates, and carries none of the plan's words", () => {
+  const r = { tz: "America/Detroit", plans: { "jp-BOOK10": { t: "07:00", until: "2027-01-10" }, pown1: { t: "21:00" }, "bad id!": { t: "07:00" }, late: { t: "07:00", from: "2027-02-01" }, over: { t: "07:00", until: "2026-12-25" }, junk: { t: "25:99" } } };
+  const now = at("2027-01-01T12:30:00Z");
+  assert.deepEqual(plansDue(r, [], now).ids, ["jp-BOOK10"]); assert.deepEqual(plansDue(r, ["jp-BOOK10"], now).ids, []);
+  assert.deepEqual(plansDue(r, [], at("2027-01-02T02:30:00Z")).ids, ["pown1"]); /* 9:30 PM on Jan 1 in Detroit */
+  assert.deepEqual(plansDue(r, [], at("2027-01-11T12:30:00Z")).ids, []); assert.deepEqual(plansDue({ tz: "UTC" }, [], now).ids, []); assert.deepEqual(plansDue({ tz: "UTC", plans: "x" }, [], now).ids, []);
+  const p = planPush("jp-BOOK10"); assert.equal(p.url, "/#practice-jp-BOOK10"); assert.equal(p.tag, "plan-jp-BOOK10"); assert.equal(p.body, "Today’s step on your plan is ready when you are.");
+});
+test("the summary names the plan's step and what followed pages posted, says its cadence, and ends with the website", () => {
+  const s = cleanStory({ at: Date.now(), name: "Amina", items: [{ k: "plan", t: "Today’s step on your plan", lines: ["Entrusted in ten days · Day 3: Worth is received"], go: "practice-jp-BOOK10" }, { k: "pages", t: "From those you follow", lines: ["Islamic Center: Friday program moved to 1:30", "Bilal Karim: A note on patience"], more: 2, go: "people" }, { k: "snap", t: "A snapshot of you now", lines: ["The day you set to look again has come."], go: "take-stock" }, { k: "nope", t: "Unknown", lines: ["dropped"] }] });
+  assert.deepEqual(s.items.map(i => i.k), ["plan", "pages", "snap"]);
+  const e = emailFor(s, { origin: "https://app.example", long: "Friday, January 1", every: "week", detail: true });
+  assert.match(e.subject, /^Your week with Entrusted/); assert.match(e.html, /Day 3: Worth is received/); assert.match(e.html, /Friday program moved/); assert.match(e.html, /https:\/\/www\.entrustedliving\.org/); assert.match(e.text, /entrustedliving\.org/);
+  assert.match(e.html, /https:\/\/app\.example\/#practice-jp-BOOK10/);
+});

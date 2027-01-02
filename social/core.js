@@ -90,7 +90,12 @@ export function dmProblem(c, to, x) {
 /* Dec 30 2026 (Ramsey: "For now, as part of this beta test, have the user settings by default automatically come into the feed that they can
    go back and uncheck"): what a member is going to and serving, and their skills and programs, are on a page unless switched off; so are
    likes and who they follow for a page with no word of its own on them. A switch a member's row already holds stays as it is. */
-export const SHOWS = { center: true, manages: true, likes: true, following: true, skills: true };
+export const SHOWS = { center: true, manages: true, likes: true, following: true, skills: true, about: false };
+/* Jan 1 2027 (night). Ramsey: "The gender and age and profession is so important when building a practice plan for them… The age and gender won't
+   be visible on their profile unless they turn the setting on. By default it won't be." An age range (adults only: the app asks nobody to
+   say they are under eighteen), the gender kept since Dec 30, and a profession in the member's own words. `about` is off until they switch it on. */
+export const AGES = ["18-24", "25-34", "35-44", "45-54", "55-64", "65+"];
+export function aboutPublic(v) { if (!v || typeof v !== "object") return null; const o = { ...(AGES.includes(v.age) ? { age: v.age } : {}), ...(["female", "male"].includes(v.gender) ? { gender: v.gender } : {}), ...(v.work ? { work: String(v.work).slice(0, 80) } : {}) }; return Object.keys(o).length ? o : null; }
 /* Dec 28 2026 (night). Ramsey: "I know you locked it down by default. Make the permissions where everything is visible and findable to start.
    During onboarding, just let the user know they can be visible and their posts can be shared with everything turned on. And they can turn
    them off with a link." A page is now made for a member without their choosing a handle first: open to every member, found by name, written
@@ -116,7 +121,7 @@ export function autoHandles(name, rnd) {
    permissions and settings for support purposes"): who can open it, whether it is found, who may write, what it shows, and its name. Never
    its words, its posts, its picture or its contact details. Returns the new data and, in plain words, what changed. */
 const VIS_WORD = { private: "nobody (private)", followers: "followers they accept", public: "everyone on Entrusted" }, MSG_WORD = { all: "any member", follow: "only people they follow", off: "nobody" };
-const SHOW_WORD = { center: "their primary center", manages: "the pages they manage", likes: "what they liked", following: "who they follow", skills: "their skills and programs" };
+const SHOW_WORD = { center: "their primary center", manages: "the pages they manage", likes: "what they liked", following: "who they follow", skills: "their skills and programs", about: "their age range, gender and profession" };
 export function adminPatch(data, b) {
   const d = { ...defaultMember("", false), ...(data || {}) }, was = { ...d, show: cleanShow(d.show) }, out = { ...d, show: { ...was.show } }, changes = []; b = b || {};
   if (VIS.includes(b.vis) && b.vis !== was.vis) { out.vis = b.vis; changes.push(`who can open the page: ${VIS_WORD[b.vis]}`); if (was.vis === "private" && typeof b.find !== "boolean") out.find = true; /* a page that opens is found, unless said otherwise */ }
@@ -141,7 +146,7 @@ export const cleanList = (v, max, len) => { const out = []; for (const x of Arra
 export function cleanVol(b) {
   b = b || {};
   /* Dec 30 2026 (night): a contact email of the member's own, kept with the phone number and the gender: for the member alone, never sent to anyone else */
-  return { phone: phone(b.phone), gender: ["female", "male"].includes(b.gender) ? b.gender : "", email: wholeEmail(b.email), programs: cleanList(b.programs, 20), progOther: line(b.progOther, 160), skills: cleanList(b.skills, 30), skillOther: line(b.skillOther, 160),
+  return { phone: phone(b.phone), gender: ["female", "male"].includes(b.gender) ? b.gender : "", email: wholeEmail(b.email), age: AGES.includes(b.age) ? b.age : "", work: line(b.work, 80), programs: cleanList(b.programs, 20), progOther: line(b.progOther, 160), skills: cleanList(b.skills, 30), skillOther: line(b.skillOther, 160),
     exp: paras(b.exp, 3, 600), before: b.before === true ? true : b.before === false ? false : null, why: paras(b.why, 3, 600), open: b.open !== false };
 }
 /* what of it a page shows to others: never the phone number, the gender or the email */

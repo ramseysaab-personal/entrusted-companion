@@ -56,6 +56,16 @@ header.top .ib.av.pic{padding:0;overflow:hidden}header.top .ib.av.pic img{width:
 .segn{display:inline-block;min-width:19px;height:19px;padding:0 5px;margin-left:6px;box-sizing:border-box;border-radius:10px;background:#D92D20;color:#fff;font:700 11px/19px "DM Sans",system-ui,sans-serif;text-align:center;vertical-align:1px}.seg a.hasn{color:#B42318}.seg a.hasn[aria-current]{color:#B42318}
 .redn{color:#D92D20;font-weight:700}.ublank{display:flex;align-items:center;justify-content:center;color:var(--muted)}.btn .segn,.mini .segn{vertical-align:0}
 /* the banner that drops in when something new arrives while the app is open */
+.deeppts{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}.deeppts li{line-height:1.5}.deepask{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+/* Jan 1 2027 (night): the pencil and the copy add two icons to a row; on a phone the row is drawn a little tighter so it stays one line */
+@media (max-width:420px){.markrow:has(.tlpen),.markrow:has(.tlcopy){gap:4px;flex-wrap:nowrap}.markrow:has(.tlpen) .ib.sm,.markrow:has(.tlcopy) .ib.sm{width:32px;height:32px;flex:none}.markrow:has(.tlpen) .ib.sm svg,.markrow:has(.tlcopy) .ib.sm svg{width:17px;height:17px}}
+/* Jan 1 2027: the tour. The page is dimmed by the spotlight's own shadow, so the feature it names stays lit. */
+#tour{position:fixed;inset:0;z-index:4000}#tour-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(20,24,20,.66);transition:left .28s ease,top .28s ease,width .28s ease,height .28s ease;pointer-events:none}
+#tour[data-at=none] #tour-hole{border-radius:0}
+.tourtip{position:fixed;background:var(--surf);color:var(--ink);border-radius:22px;padding:16px 18px 18px;box-shadow:0 12px 40px rgba(0,0,0,.28);box-sizing:border-box;transition:left .28s ease,top .28s ease}
+.tourarrow{position:absolute;width:16px;height:16px;background:var(--surf);transform:rotate(45deg);border-radius:3px}
+.tourarrow.below{top:-7px}.tourarrow.above{bottom:-7px}.tourarrow.right{left:-7px}.tourarrow.left{right:-7px}
+body.touring{overflow:hidden}@media (prefers-reduced-motion:reduce){#tour-hole,.tourtip{transition:none}}
 #alertbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-140%);width:min(460px,calc(100vw - 16px));z-index:120;transition:transform .28s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 #alertbar.on{transform:translate(-50%,0);pointer-events:auto}
 #alertbar .abx{display:flex;align-items:center;gap:10px;background:var(--surf,#fff);border:1px solid var(--line);border-left:4px solid #D92D20;border-radius:16px;padding:10px 8px 10px 12px;box-shadow:0 10px 30px rgba(18,24,21,.22)}
@@ -67,7 +77,7 @@ header.top .ib.av.pic{padding:0;overflow:hidden}header.top .ib.av.pic img{width:
 .ntext{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.ntext .nt{color:var(--ink);font-weight:600;font-size:15px;line-height:1.3}.nrow:not(.unread) .ntext .nt{font-weight:500}.ntext .nb{font-size:14px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.ntext .nwhen{font-size:12px;color:var(--muted)}
 .ndot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--ol600)}
 .mepic{flex:none;width:72px;height:72px;border-radius:50%;overflow:hidden;background:var(--ol100);color:var(--ol800);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:22px}.lb{align-self:flex-start;display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;letter-spacing:.02em;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted,#6b6f63);background:transparent}.lb.on{background:var(--ol100);color:var(--ol800);border-color:transparent}
-.mepic img{width:100%;height:100%;object-fit:cover;border-radius:50%}.mepicb{position:relative;overflow:visible;border:0;padding:0;cursor:pointer;font-family:inherit}.mepicb>span{font-weight:600;font-size:22px}.mepen{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--card,#fff);border:1px solid var(--line);color:var(--ol800);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mepic img{width:100%;height:100%;object-fit:cover;border-radius:50%}.mepicb{position:relative;overflow:visible;border:0;padding:0;cursor:pointer;font-family:inherit}.mepicb>span{font-weight:600;font-size:22px}.mepen{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--surf);border:1px solid var(--line);color:var(--ol800);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .bban{position:relative;margin:-2px 0 0;border-radius:16px;overflow:hidden;aspect-ratio:3/1;background:var(--ol100)}.bban img{width:100%;height:100%;object-fit:cover;display:block}
 .bhead{display:flex;align-items:center;gap:12px}.blogo{flex:none;width:64px;height:64px;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ol800);font-weight:600;font-size:20px}.blogo.round{border-radius:50%}.blogo img{width:100%;height:100%;object-fit:contain;display:block}.blogo.round img{object-fit:cover}.blogo.sm{width:44px;height:44px;border-radius:12px;font-size:15px}.blogo.sm.round{border-radius:50%}
 .bban + .bhead .blogo{margin-top:-30px;box-shadow:0 0 0 3px var(--surf);position:relative}
@@ -509,7 +519,7 @@ details.qs.lec summary .tth,.lecpg .tth{flex:none}.cgprog{display:grid;gap:0;bor
 .fdfeed>.fd.fdrow,.fdfeed>.fd.fdrow+.fd.fdrow{padding:10px 12px;border-radius:14px}.fdfeed.list{gap:8px}
 .tgrid{gap:14px}.tgrid>.tcard,.tgrid>.tser{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:12px 12px 6px}.tgrid>.tcard>.fdacts{margin-top:auto;padding-top:2px}.tgrid>.tcard>.admbar{margin-bottom:6px}
 @media (min-width:700px){.tgrid{gap:16px}}
-.pgf{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);min-width:0}.pgf:first-of-type{border-top:0}.pgf .pgfa{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-decoration:none;color:inherit}.pgf .socav,.pgf .clogo,.pgf .ldi{flex:none}.pgfb2{flex:none;min-height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}.pgfb2.go{background:var(--ol600);border-color:var(--ol600);color:var(--onacc)}
+.pgf{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);min-width:0}.pgf:first-of-type{border-top:0}.pgf .pgfa{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-decoration:none;color:inherit}.pgf .socav,.pgf .clogo,.pgf .ldi{flex:none}.pgfb2{flex:none;min-height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font-weight:600;font-size:13.5px;cursor:pointer}.pgfb2.go{background:var(--ol600);border-color:var(--ol600);color:var(--onacc)}
 .prwrap{display:flex;align-items:center;gap:2px;min-width:0}.prwrap>a,.prwrap>.chrow,.prwrap>details{flex:1;min-width:0}.prxhidden{opacity:.55}
 .enicons .ib.sm{width:32px;height:32px}
 .ubar{display:flex;gap:8px;align-items:center}.ubar .lsearch{flex:1;margin:0;min-width:0}.uplus{flex:none;width:48px;height:48px;border-radius:24px;border:0;background:var(--ol600);color:var(--onacc);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none}
@@ -768,7 +778,7 @@ a.evmyc,a.occline{display:flex;align-items:center;gap:12px;text-decoration:none;
 
 </script>
 
-<script>window.BUILD_ID="cbe363dd4ca7";</script>
+<script>window.BUILD_ID="481cc1d40b15";</script>
 <script src="config.js"></script>
 <script src="platform.js?v=58d24a812d"></script>
 <script>
@@ -937,11 +947,11 @@ const TRUTHS_TXT = TRUTHS.map(t => `${t.number}. ${t.title}`).join("\n");
 const CORPUS0 = `SEVEN TRUTHS:\n${TRUTHS_TXT}\n\nTHE FOUR CHAMBERS (from the book):\n${CHAMBERS}\n\nVERSES (ref | text):\n${VERSES.map(v => v.ref + " | " + v.text).join("\n")}\n\nHADITH AND SAYINGS (text | reference):\n${HADITH.map(h => h.text + " | " + h.ref + (h.paraphrase ? " (book's description)" : "")).join("\n")}\n\nTHE BOOK'S APPENDIX (the Declaration, frameworks, glossary of terms, people and sources). Use it to define any term the person asks about, in the book's own words:\n${APPENDIX}`;
 const corpus = () => CORPUS0 + (typeof apCorpus === "function" ? apCorpus() : "") + (typeof disCorpus === "function" ? disCorpus() : "") + (typeof lecCorpus === "function" ? lecCorpus() : "") + (VIRT_TXT ? "\n\nTHE FORTY ENTRUSTED VIRTUES (number. name: definition, counterfeit, when to surface, reframe, faithful responses):\n" + VIRT_TXT : "") + (KB_TXT ? "\n\n" + KB_TXT : "");
 function memory(exceptId) {
-  const lines = S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title).slice(0, 15)
+  const lines = S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title && !(e.mode === "prayer" && e.status !== "ready")).slice(0, 15)
     .map(e => `- ${new Date(e.created).toDateString()}: ${e.title}${e.themes && e.themes.length ? " [" + e.themes.join(", ") + "]" : ""}${e.chamber ? " pull: " + e.chamber : ""}`);
   /* "Who am I?" is always one of the chats remembered, however old (Ramsey, Dec 24 2026) */
   const idn = typeof identityEntry === "function" ? identityEntry() : null;
-  if (idn && idn.id !== exceptId && !idn.hidden && !S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title).slice(0, 15).includes(idn)) lines.push(`- ${new Date(idn.created).toDateString()}: ${idn.title || "Who am I?"} [their pinned “Who am I?” conversation, always kept]`);
+  if (idn && idn.id !== exceptId && !idn.hidden && !S.entries.filter(e => e.id !== exceptId && !e.hidden && e.title && !(e.mode === "prayer" && e.status !== "ready")).slice(0, 15).includes(idn)) lines.push(`- ${new Date(idn.created).toDateString()}: ${idn.title || "Who am I?"} [their pinned “Who am I?” conversation, always kept]`);
   return lines.length ? "MEMORY (recent entries the person allowed you to remember; use only if it changes your answer, never recite):\n" + lines.join("\n") : "MEMORY: none yet.";
 }
 const nameLine = () => S.name ? `The person's first name is ${S.name}.` : "";
@@ -1250,7 +1260,7 @@ async function readEntry(e) {
   if (!S.sample) { e.status = "nocomp"; await Store.putEntry(e); return; }
   teamGuideLoad(); if (typeof appWordsLoad === "function") appWordsLoad();
   e.status = "reading"; render();
-  const prompt = `You read a new entry the person just saved in the Entrusted Companion app. ${nameLine()}${e.ctx ? " They wrote it while on " + e.ctx.label + " in the app; a question about it is a question." : ""}
+  const prompt = `You read a new entry the person just saved in the Entrusted Companion app. ${nameLine()}${e.ctx ? " They wrote it while on " + e.ctx.label + " in the app; a question about it is a question." : ""}${typeof prayerRule === "function" ? prayerRule(e) : ""}
 Reply with ONLY one JSON object:
 {"kind":"journal"|"question"|"journal_with_question"|"crisis","title":"short title, 6 words or fewer, in their voice","themes":["1-3 of: my day, gratitude, a challenge, self-awareness, plans ahead, relationships, work, faith, grief, body and health"],"chamber":"desire"|"wealth"|"power"|"validation"|null,"virtue_hint":"the name of the Entrusted Virtue this entry most touches (for example Gratitude, Steadfast Patience, Reconciliation and Repair), or null","question":"their explicit question briefly, or null","journal_entry":true|false,"acknowledgement":"Two sentences. First thank them simply and specifically. Second reflect back what you noticed (gratitude, a challenge, something they saw in themselves, a plan). No advice, no verses, no judgment.","offer":"One short question. Journal: ask whether they'd like to reflect on it together. Question: offer to answer it."}
 Rules: "question" when the entry mainly asks for help or an answer; "journal" when recording their day, gratitude, a struggle, self-awareness or plans; "crisis" for any sign of suicide, self-harm, abuse or danger, with a warm acknowledgement urging them to reach a person now and an empty offer. Name a chamber only if the entry clearly shows that pull. "journal_entry" is true only for a diary-style account of their day or recent days (what happened and how it went), the kind of entry a person would go on to complete with gratitude, self-awareness, character and tasks. It is false for a question, a single thought or feeling, a reflection on a verse or passage, a short note of thanks, a prayer, or a plan on its own.
@@ -1261,6 +1271,8 @@ ENTRY:
     const r = await S.sample.json(prompt, { modelTier: "quick", cache: false });
     Object.assign(e, { kind: ["journal", "question", "journal_with_question", "crisis"].includes(r.kind) ? r.kind : "journal", title: String(r.title || "").slice(0, 80) || firstWords(e.text), themes: Array.isArray(r.themes) ? r.themes.slice(0, 3).map(String) : [], chamber: ["desire", "wealth", "power", "validation"].includes(r.chamber) ? r.chamber : null, virtue: r.virtue_hint ? String(r.virtue_hint) : null, virtueN: (virtueByName(r.virtue_hint) || {}).n || null, question: r.question ? String(r.question) : null, ack: String(r.acknowledgement || "Thank you for writing this down."), offer: String(r.offer || "Would you like to reflect on it together?"), jsaw: r.journal_entry === true, status: "ready" });
   } catch (err) { e.status = "error"; e.err = aiError(err); if (!e.title) e.title = firstWords(e.text); }
+  /* a prayer stays a prayer: it is never made a journal or a question to be answered (a crisis is still a crisis) */
+  if (e.mode === "prayer" && e.status === "ready" && e.kind !== "crisis") { e.kind = "prayer"; e.question = null; e.jsaw = false; }
   if (e.status === "ready" && e.kind === "journal" && e.jsaw === true && !e.ctx && !isJournal(e)) { e.mode = "journal"; e.j = {}; e.jauto = true; }
   if (isJournal(e) && e.status === "ready" && e.kind !== "crisis") { e.kind = "journal"; e.offer0 = e.offer; e.offer = ""; }
   await Store.putEntry(e);
@@ -1361,7 +1373,7 @@ async function searchBook(q, n = 8) {
 
 /* ---------- shell ---------- */
 /* Talks took the place of Virtues on the bar (Ramsey, Dec 22 2026; named Lectures until that afternoon: the route keeps the old word); the virtues and diseases are tabs of the Entrusted module. */
-const TABS = [["Entrusted", "virtues", "book"], ["Talks", "lectures", "lecture"], ["Chat", "chat", "chat"], ["Prayers", "remember", "bulb"], ["Qur’an", "quran", "quran"]];
+const TABS = [["Entrusted", "virtues", "book"], ["Talks", "lectures", "lecture"], ["Chat", "chat", "chat"], ["Prayers", "practices", "bulb"], ["Qur’an", "quran", "quran"]];
 function tabsHTML(active) {
   return `<a class="side-brand" href="#chat" aria-label="Entrusted Companion"><img src="${LOGO}" alt=""><span>Entrusted</span></a>` + TABS.map(([label, hash, icon]) => { const cur = label === active ? ' aria-current="page"' : "";
     const onHome = label === "Chat" && (typeof isHomeRoute === "function" ? isHomeRoute(route()) : route() === "chat"); const cx = label === "Chat" && !onHome && typeof ctxFor === "function" ? ctxFor(route()) : null;
@@ -1457,8 +1469,8 @@ function page(r) {
   if (r.startsWith("lectures-list-")) return ["Playlist", "#lectures-my", "Talks", viewPlaylist(r.slice(14))];
   if (/^lectures(-thinkers|-health|-other|-my)?$/.test(r)) return ["Talks", "", "Talks", viewLectures(r)];
   if (r === "prayer-add") return ["My prayer", "#prayers-my", "Prayers", viewLectureForm("", true)];
-  if (r === "prayers-med" || r === "prayers-my") return ["Prayers", "", "Prayers", viewPrayers(r)]; /* #prayers-med is the old Meditations tab: it opens Prayers, where the guided sittings now sit above How to pray */
-  if (r === "practices" && typeof viewPractices === "function") return ["Prayers", "", "Prayers", viewPractices()];
+  if (r === "prayers-med" || r === "prayers-my") return ["Practices", "", "Prayers", viewPrayers(r)]; /* #prayers-med is the old Meditations tab: it opens Prayers, where the guided sittings now sit above How to pray */
+  if (r === "practices" && typeof viewPractices === "function") return ["Practices", "", "Prayers", viewPractices()];
   if (r === "practice-add" && typeof viewPracticeForm === "function") return ["Add a practice", "#practices", "Prayers", viewPracticeForm("")];
   if (r.startsWith("practice-edit-") && typeof viewPracticeForm === "function") return ["Edit my practice", "#practice-" + r.slice(14), "Prayers", viewPracticeForm(r.slice(14))];
   if (r.startsWith("practice-") && typeof viewPractice === "function") return ["Practice", "#practices", "Prayers", viewPractice(r.slice(9))];
@@ -1479,7 +1491,7 @@ function page(r) {
   if (r === "sound-heart") return ["The Sound Heart", "#virtues", "Entrusted", viewSoundHeart()];
   if (r.startsWith("disease-")) { const d = disById(r.slice(8)); return [d ? d.en : "Diseases of the Heart", "#diseases", "Entrusted", d ? viewDisease(d) : (disLoad(), `<p class="muted dots">Opening the lesson</p>`)]; }
   if (r.startsWith("virtue-")) { const v = VIRT.find(x => String(x.n) === r.slice(7)); return [v ? v.en : "Virtue", "#virtues", "Entrusted", v ? viewVirtue(v) : `<p class="muted dots">Opening the virtues</p>`]; }
-  if (r === "remember") return ["Prayers", "", "Prayers", typeof viewPrayers === "function" ? viewPrayers(r) : viewRemember()];
+  if (r === "remember") return ["Practices", "", "Prayers", typeof viewPrayers === "function" ? viewPrayers(r) : viewRemember()];
   if (r === "tasbih") return ["Tasbīḥ", "#remember", "Prayers", viewTasbih()];
   if (r === "learn-J" || r === "learn-H") return ["How to pray", "#prayers-how", "Prayers", viewLearnPath(r.slice(6))];
   if (r === "pray-J" || r === "pray-H") return ["Pray along", "#learn-" + r.slice(5), "Prayers", viewPrayAlong(r.slice(5))];
@@ -1539,7 +1551,7 @@ function page(r) {
    open the box with the same question the Community page writes. */
 const STARTERS = [["Ask the Qur’an", "What does the Qur’an say about "], ["Ask the book Entrusted", "What does Entrusted say about "], ["Define a term", "What does the book mean by "], ["Ask anything", ""]];
 function starterChips(home) {
-  return `${home ? `<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button><button class="chip gold" data-act="tasks-new">${svg("check", 13, 2.2)} Add new task or to do</button>` : ""}<button class="chip" data-act="f-step" data-k="gratitude">Gratitude reflection</button><button class="chip" data-act="f-step" data-k="aware">Self-awareness</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="${home ? "start" : "insert"}" data-p="${esc(p)}">${esc(l)}</button>`).join("")}<button class="chip" data-act="comm-find">Community events</button><button class="chip" data-act="comm-give">Ways to give</button><button class="chip" data-act="comm-serve">Ways to serve</button>`;
+  return `${home ? `<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button><button class="chip gold" data-act="tasks-new">${svg("check", 13, 2.2)} Add new task or to do</button>` : ""}<button class="chip" data-act="f-step" data-k="gratitude">Gratitude reflection</button><button class="chip" data-act="f-step" data-k="aware">Self-awareness</button><button class="chip" id="ch-prayer" data-act="prayer-new">${svg("bulb", 13)} A prayer to God</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="${home ? "start" : "insert"}" data-p="${esc(p)}">${esc(l)}</button>`).join("")}<button class="chip" data-act="comm-find">Community events</button><button class="chip" data-act="comm-give">Ways to give</button><button class="chip" data-act="comm-serve">Ways to serve</button>`;
 }
 const KIND = { journal: "Journal", question: "Asked", journal_with_question: "Journal", crisis: "Care", identity: "Who am I?" };
 /* Home greets with peace at every hour (Ramsey, Dec 19 2026), in place of Good morning / afternoon / evening. */
@@ -1581,17 +1593,18 @@ function entryRow(e) {
 }
 
 function viewWrite() {
-  return `<div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p>${S.draftKind === "tasks" ? `<span class="chip gold">${svg("check", 13, 2.4)} Tasks</span>` : S.draftKind === "local" ? `<span class="chip gold">${svg("people", 13)} Community</span>` : S.draftKind === "give" ? `<span class="chip gold">${svg("heart", 13)} Giving</span>` : `<button class="chip${S.draftKind === "journal" ? " gold" : " out"}" data-act="kind-journal" aria-pressed="${S.draftKind === "journal" ? "true" : "false"}">${S.draftKind === "journal" ? svg("check", 13, 2.4) : svg("edit", 13)} Journal entry</button>`}</div>
+  return `<div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p>${S.draftKind === "tasks" ? `<span class="chip gold">${svg("check", 13, 2.4)} Tasks</span>` : S.draftKind === "local" ? `<span class="chip gold">${svg("people", 13)} Community</span>` : S.draftKind === "give" ? `<span class="chip gold">${svg("heart", 13)} Giving</span>` : S.draftKind === "prayer" ? `<span class="chip gold" id="w-prayer-kind">${svg("bulb", 13)} A prayer to God</span><button class="chip out" data-act="prayer-off">Not a prayer</button>` : `<button class="chip${S.draftKind === "journal" ? " gold" : " out"}" data-act="kind-journal" aria-pressed="${S.draftKind === "journal" ? "true" : "false"}">${S.draftKind === "journal" ? svg("check", 13, 2.4) : svg("edit", 13)} Journal entry</button>`}</div>
 ${S.draftKind === "journal" ? `<p class="muted small">Start with your day. Gratitude, self-awareness, character and your tasks follow, one step at a time.</p>` : ""}
+${S.draftKind === "prayer" && typeof prayerNote === "function" ? prayerNote() : ""}
 ${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
 ${typeof writeMedia === "function" ? writeMedia() : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
-<label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">${S.draftKind === "tasks" ? "What do you need to do?" : S.draftKind === "local" ? "What are you looking for near you?" : S.draftKind === "give" ? "Where would you like to give?" : "What’s on your mind and heart today?"}</label>
+<label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">${S.draftKind === "tasks" ? "What do you need to do?" : S.draftKind === "local" ? "What are you looking for near you?" : S.draftKind === "give" ? "Where would you like to give?" : S.draftKind === "prayer" ? "What would you like to say to God?" : "What’s on your mind and heart today?"}</label>
 ${S.draftKind === "local" ? `<p class="muted small">Change the question in any way you like, then send it. The answer comes from a search of the web, with a map and the details of each place.</p>` : ""}
 ${S.draftKind === "give" ? `<p class="muted small">Change the question in any way you like, then send it. The answer lists your own place of worship, others near you from the app’s directory, and campaigns on LaunchGood. Name a cause and it will look for that.</p>` : ""}
 ${S.draftKind === "tasks" ? `<p class="muted small">One task on each line. Under a task you can write more about it. If you also write about your day, your Companion starts a journal entry with these tasks already in it.</p>` : ""}
 <div class="cbox">
-  <textarea id="w-text" placeholder="${S.draftKind === "tasks" ? "1. Your first task" : "Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion."}">${esc(S.draft)}</textarea>
+  <textarea id="w-text" placeholder="${S.draftKind === "tasks" ? "1. Your first task" : S.draftKind === "prayer" ? "Speak to Him in your own words. Thank Him, ask Him, tell Him what you carry." : "Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion."}">${esc(S.draft)}</textarea>
   ${photoPending()}${typeof linkPending === "function" ? linkPending() : ""}
   ${S.draftFolder && fGet(S.draftFolder) ? `<span class="chip out cfold">${svg("folder", 13)} ${esc(fGet(S.draftFolder).name)}<button type="button" data-act="f-draft-clear" aria-label="Don’t file this entry" style="border:0;background:none;color:inherit;padding:0 0 0 2px;display:inline-flex">${svg("x", 13, 2.2)}</button></span>` : ""}
   <div class="cbar" role="toolbar" aria-label="Add to your entry">${photoAddButton()}${typeof linkAddButton === "function" ? linkAddButton() : ""}<button type="button" class="fb" data-act="f-file" data-draft="1" aria-label="File this entry in a folder" title="File in a folder" aria-pressed="${S.draftFolder && fGet(S.draftFolder) ? "true" : "false"}">${svg("folder", 21)}</button>${fmtButtons("w-text")}
@@ -1610,14 +1623,16 @@ function viewEntry(e) {
   const thread = (e.thread || []).filter(m => !m.syn);
   let comp = "";
   if (e.status === "reading") comp = bubble(`<p class="dots">Your Companion is reading</p>`);
-  else if (e.status === "nocomp") comp = `<p class="note">The Companion isn’t available here. Your entry is saved.</p>`;
+  else if (e.status === "kept" && typeof prayerKept === "function") comp = prayerKept(e);
+  else if (e.status === "nocomp") comp = e.mode === "prayer" && typeof prayerKept === "function" ? prayerKept(e) : `<p class="note">The Companion isn’t available here. Your entry is saved.</p>`;
   else if (e.status === "error") comp = `${bubble(`<p>${esc(e.err || "The Companion couldn’t read this just now.")}</p>`)}<button class="btn sec" data-act="retry" data-id="${e.id}">Try again</button>`;
   else if (e.status === "ready") {
     if (e.auto || e.kind === "identity") comp = "";
     else if (e.kind === "crisis") comp = bubble(`<p>${esc(e.ack)}</p>`) + careCard();
     else comp = bubble(`<p>${esc(e.ack)}</p>${e.offer && !e.reflection && !thread.length ? `<p style="font-weight:600;color:var(--ink)">${esc(e.offer)}</p>` : ""}`);
     const fresh = !e.reflection && !thread.length && !busy && !e.dismissed && e.kind !== "crisis";
-    if (fresh && !isJournal(e)) {
+    if (fresh && e.mode === "prayer") comp += `<div style="display:flex;flex-direction:column;gap:8px"><button class="btn" data-act="reflect" data-id="${e.id}">Reflect with me on what I brought</button><button class="btn ghost" data-act="later" data-id="${e.id}">Not now, just keep it</button></div>`;
+    else if (fresh && !isJournal(e)) {
       const q = e.kind === "question" || e.kind === "journal_with_question";
       comp += `<div style="display:flex;flex-direction:column;gap:8px">
       ${q ? `<button class="btn" data-act="answer" data-id="${e.id}">Yes, answer my question</button>` : ""}
@@ -1645,7 +1660,7 @@ function viewEntry(e) {
   ${e.sharedPost && typeof socApi === "function" && socApi() ? `<a class="small vref" id="en-shared" href="#post-${esc(e.sharedPost)}" style="color:var(--ol800);align-self:flex-start">${svg("pulse", 13)} On my page · see how it is doing</a>` : ""}
   ${ctxBack(e)}
   ${typeof entryMedia === "function" ? entryMedia(e) : ""}
-  ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
+  ${e.mode === "prayer" ? `<p class="kick" id="en-prayer" style="margin:0;color:var(--gold)">A prayer · written to God</p>` : ""}${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   ${entryBody(e)}
   ${photoStrip(e)}${typeof elStrip === "function" ? elStrip(e) : ""}
   ${(e.themes || []).length ? `<div class="chips">${e.themes.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
@@ -1957,12 +1972,12 @@ document.addEventListener("click", async ev => {
       S.saving = true; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = true; b.setAttribute("aria-busy", "true"); });
       try {
       if (S.listening && S.dict) { try { await S.dict.stop(); } catch (x) {} }
-      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [], ...(S.wctx.go ? { go: S.wctx.go } : {}), ...(typeof mediaKeep === "function" && mediaKeep() ? { media: mediaKeep() } : {}) } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : {}) };
+      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [], ...(S.wctx.go ? { go: S.wctx.go } : {}), ...(typeof mediaKeep === "function" && mediaKeep() ? { media: mediaKeep() } : {}) } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : S.draftKind === "prayer" ? { mode: "prayer", kind: "prayer", status: "kept", title: firstWords(text) } : {}) };
       if (PHOTO.pending.length) { S.draft = text; const ps = await photoSave(en.id); if (ps.length) en.photos = ps; }
       if (typeof elTake === "function") { const ls = elTake(text); if (ls.length) en.links = ls; } /* links from the link button, or written in the entry */
       if (S.draftFolder && fGet(S.draftFolder)) { en.folder = S.draftFolder; en.filedAt = Date.now(); } S.draftFolder = "";
       S.wctx = null; S.draftKind = "";
-      S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (en.links && typeof elLook === "function") elLook(en.id); if (S.sample) readEntry(en);
+      S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (en.links && typeof elLook === "function") elLook(en.id); if (S.sample && en.mode !== "prayer") readEntry(en); /* a prayer is kept, and read only if its writer asks */
       } catch (err) { toast("Couldn’t save. Please try again."); }
       finally { S.saving = false; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = false; b.removeAttribute("aria-busy"); }); }
       break;
@@ -2986,8 +3001,9 @@ function verseCtx(s, a) {
 function ctxLine(e) {
   const np = e && e.photos ? e.photos.length : 0;
   const pics = np ? `\nPICTURES: The person attached ${np} picture${np === 1 ? "" : "s"} to this entry. You cannot see pictures. If they refer to one, say plainly that you can’t see it and ask them to describe it.` : "";
-  const c = e && e.ctx; if (!c) return pics;
-  let s = pics + `CONTEXT: The person wrote this from the app while on ${c.label}.`;
+  const pr = typeof prayerRule === "function" ? prayerRule(e) : "";
+  const c = e && e.ctx; if (!c) return pics + (pr ? "\n" + pr : "");
+  let s = pics + (pr ? "\n" + pr + "\n" : "") + `CONTEXT: The person wrote this from the app while on ${c.label}.`;
   if (c.text) s += ` Text: """${String(c.text).slice(0, 1200)}"""`;
   if (c.kind === "verse") s += " Connect their words to this verse: what it asks of them, the virtue it forms, and one faithful response within Entrusted Living. Use get_verses for neighboring verses if context helps.";
   if (c.note && c.note.length) s += "\nREAD IN CONTEXT (the Entrusted team's summary of scholarly readings for this verse; explain honestly, never use the verse to justify harm): " + c.note.map(n => `${n.title}: ${n.note} Guidance: ${n.guide}`).join(" ");
@@ -3696,7 +3712,7 @@ function termsBody() {
   <p class="muted">Last updated December 2026.</p>`;
 }
 function viewTerms() {
-  return `<article class="card fcol" style="gap:10px"><p class="kick">Terms, privacy and care</p><h2 class="serif" style="font-size:26px;font-weight:500">Please read this with care</h2>${termsBody()}</article>`;
+  return `<article class="card fcol" style="gap:10px"><p class="kick">Terms, privacy and care</p><h2 class="serif" style="font-size:26px;font-weight:500">Please read this with care</h2>${termsBody()}<p class="muted small" id="terms-site" style="margin:0">Entrusted Companion is the companion to the book <i>Entrusted</i>. More about the book and the Entrusted Living framework: ${siteLink("", "terms-site-link")}.</p></article>`;
 }
 
 /* Ramsey's letter introducing the app. */
@@ -3727,14 +3743,19 @@ function viewLetter() {
     ${LETTER.slice(1).map(p => `<p>${it(p)}</p>`).join("")}
     <p class="serif" style="font-size:19px;color:var(--ink)">Center your heart on God. Shape your character. Strive from inner peace.</p>
     <p class="serif" style="font-size:19px;color:var(--ink)">Chat. Study. Reflect. Journal. Pray. Return.</p>
-    <p class="serif" style="font-size:18px">— Ramsey Saab</p></article>
+    <p class="serif" style="font-size:18px">— Ramsey Saab</p>
+    <p class="muted small" id="letter-site" style="margin:0">More about the book and the framework: ${siteLink("", "letter-site-link")}</p></article>
   <div class="row"><button class="btn sp" data-act="share" data-r="invite">${svg("share", 16)} Share the app</button><a class="btn sec sp" href="#chat">Bring your day</a></div>`;
 }
+/* Jan 1 2027: "now that we finished the draft of the entrustedliving.org website… start linking to www.EntrustedLiving.org throughout." */
+var WEBSITE = "https://www.entrustedliving.org", WEBSITE_NAME = "EntrustedLiving.org";
+function siteLink(label, id) { return `<a class="vref wrapok"${id ? ` id="${id}"` : ""} href="${WEBSITE}" target="_blank" rel="noopener">${label || WEBSITE_NAME}</a>`; }
 function aboutAppCard() {
   return `<section class="card fcol" style="gap:8px"><h2>About the App</h2>
     <a class="pcard" href="#letter" style="padding:6px 0"><span class="sp"><span class="pl">Why Entrusted Companion exists</span><span class="muted small">A letter from Ramsey Saab, author of <i>Entrusted</i></span></span>${svg("chev", 18)}</a>
     <a class="pcard" href="#terms" style="padding:6px 0"><span class="sp"><span class="pl">Terms, privacy and care</span><span class="muted small">What the Companion is, and what it isn’t</span></span>${svg("chev", 18)}</a>
-    <a class="pcard" id="about-sources" href="#sources-and-listings" style="padding:6px 0"><span class="sp"><span class="pl">Sources, affiliations and rights</span><span class="muted small">Who manages a listing, whose the talks are, and how to ask for a correction or a removal</span></span>${svg("chev", 18)}</a></section>`;
+    <a class="pcard" id="about-sources" href="#sources-and-listings" style="padding:6px 0"><span class="sp"><span class="pl">Sources, affiliations and rights</span><span class="muted small">Who manages a listing, whose the talks are, and how to ask for a correction or a removal</span></span>${svg("chev", 18)}</a>
+    <a class="pcard" id="about-site" href="${WEBSITE}" target="_blank" rel="noopener" style="padding:6px 0"><span class="sp"><span class="pl">${WEBSITE_NAME}</span><span class="muted small">The book <i>Entrusted</i>, the Entrusted Living framework, and the author</span></span>${svg("chev", 18)}</a></section>`;
 }
 /* A quiet reminder under every conversation. */
 function chatNote() { return `<p class="note" style="margin-top:2px">A companion for reflection, not a scholar, therapist or doctor. Its answers can be mistaken. <a href="#terms">Terms and care</a></p>`; }
@@ -4673,8 +4694,10 @@ document.addEventListener("click", async ev => {
         if (v === e.text) { S.edit = null; render(); return; }
         Object.assign(e, { text: v, edited: now, thread: [], reflection: null, steps: null, added: false, dismissed: false, auto: false, reflected: false, question: null });
         if (isJournal(e)) { e.j = {}; e.tasks = []; }
+        /* a prayer the Companion was never asked to read stays unread when its words are changed (Jan 1 2027, night) */
+        const keptPrayer = e.mode === "prayer" && e.status !== "ready" && e.status !== "error"; if (keptPrayer) { e.title = firstWords(v); e.status = "kept"; }
         S.edit = null; await Store.putEntry(e);
-        if (S.sample) readEntry(e);
+        if (S.sample && !keptPrayer) readEntry(e);
       } else {
         const i = (e.thread || []).findIndex(x => String(x.t) === String(S.edit.t)); if (i < 0) { S.edit = null; render(); return; }
         const m = e.thread[i]; if (v === m.content) { S.edit = null; render(); return; }
@@ -7466,7 +7489,7 @@ function bookAskCard() {
     <button class="mini" data-act="bk-unask" style="align-self:flex-start">Take me off the list</button></section>`;
   return `<section class="card fcol" id="book-ask" style="gap:8px"><p class="kick">The book and e-book</p>
     <p class="serif" style="font-size:22px;line-height:1.25;color:var(--ink)">Want a copy of <i>Entrusted</i> when it is published?</p>
-    <p class="muted" style="font-size:15px">Raise your hand. We will write to you when the book and e-book are released to the public, and tell you how to get your copy.</p>
+    <p class="muted" style="font-size:15px">Raise your hand. We will write to you when the book and e-book are released to the public, and tell you how to get your copy.${typeof siteLink === "function" ? ` More about the book: ${siteLink("", "book-site-link")}.` : ""}</p>
     <button class="btn" data-act="bk-ask">${svg("book", 16)} Raise my hand for the Book and E-Book</button>
     <p class="note" style="text-align:left">One tap. Your email is used for this only.</p></section>`;
 }
@@ -7603,10 +7626,12 @@ var RMD = { st: null, asked: false, busy: "", msg: "", story: null, storyAt: 0, 
 var RM_PRAYERS = [["fajr", "Fajr"], ["dhuhr", "Dhuhr"], ["asr", "Asr"], ["maghrib", "Maghrib"], ["isha", "Isha"]];
 function rmGet() {
   const r = (S.profile || {}).remind || {}, d = r.daily || {}, p = r.prayers || {};
-  return { daily: { on: d.on === true, time: /^\d{2}:\d{2}$/.test(d.time || "") ? d.time : "07:30", email: d.email !== false, push: d.push === true, detail: d.detail !== false },
+  return { daily: { on: d.on === true, time: /^\d{2}:\d{2}$/.test(d.time || "") ? d.time : "07:30", email: d.email !== false, push: d.push === true, detail: d.detail !== false, every: d.every === "week" || d.every === "month" ? d.every : "day", wd: Number.isInteger(d.wd) && d.wd >= 0 && d.wd <= 6 ? d.wd : 5 },
+    /* Jan 1 2027 (night): a plan's own reminder, by the plan's id: { t: "07:00", until: the day the plan runs to as this device last knew it } */
+    plans: r.plans && typeof r.plans === "object" ? { ...r.plans } : {},
     prayers: { on: p.on === true, sound: p.sound !== false, which: Object.fromEntries(RM_PRAYERS.map(([k]) => [k, (p.which || {})[k] !== false])) }, tz: r.tz || "",
     /* Dec 25 2026: what else the summary may carry. Events, practices and new talks are on unless switched off; Islamic occasions only if switched on. */
-    parts: { follow: (r.parts || {}).follow !== false, events: (r.parts || {}).events !== false, practices: (r.parts || {}).practices !== false, occasions: (r.parts || {}).occasions === true } };
+    parts: { pages: (r.parts || {}).pages !== false, follow: (r.parts || {}).follow !== false, events: (r.parts || {}).events !== false, practices: (r.parts || {}).practices !== false, occasions: (r.parts || {}).occasions === true } };
 }
 async function rmSave(fn) {
   const r = rmGet(); fn(r); let tz = ""; try { tz = (S.profile.loc && S.profile.loc.tz) || Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
@@ -7647,6 +7672,14 @@ async function dailyStory() {
     if (typeof calLoad === "function" && typeof CAL !== "undefined" && !CAL && (parts.occasions || (parts.practices && Object.keys(it).some(k => /^CAL/.test(k))))) W.push(calLoad());
     if (parts.practices && typeof prxLoad === "function" && !PRX.pub && Object.keys(it).some(k => /^mp/.test(k))) W.push(prxLoad());
     if (W.length) await Promise.all(W); } catch (e) {}
+  /* Jan 1 2027 (night): "today's step… Include that in a user's daily reminder email." Each plan in process names its open step. */
+  try { if (parts.practices && typeof planOf === "function" && typeof prxToday === "function") { const ps = prxToday().filter(x => planOf(x)), ls = ps.map(x => { const pl = planOf(x), st = planNow(x), i = st.today >= 0 ? st.today : st.next, sp = pl.steps[i]; return `${x.name} · ${planUnit(pl.unit)[2]} ${i + 1}${sp && sp.t ? ": " + sp.t : ""}`; }); if (ls.length) items.push({ k: "plan", t: ls.length === 1 ? "Today’s step on your plan" : "Today’s steps on your plans", lines: ls.slice(0, 4), more: Math.max(0, ls.length - 4), go: ps.length === 1 && /^[a-z0-9-]{1,30}$/i.test(ps[0].id) ? "practice-" + ps[0].id : "streaks" }); } } catch (e) {}
+  /* the day the member set to take their snapshot again */
+  try { const sk = (p.stock || {}).remind; if (sk && /^\d{4}-\d{2}-\d{2}$/.test(sk) && sk <= isoDay()) items.push({ k: "snap", t: "A snapshot of you now", lines: ["The day you set to look again has come. Take a new snapshot and see what has moved."], go: "take-stock" }); } catch (e) {}
+  /* what the pages I follow shared: members, centers, speakers and channels (their own words, as they posted them for their followers) */
+  try { if (parts.pages && window.APP_PLATFORM && typeof SCL !== "undefined") { if (!SCL.feed) { try { SCL.feed = ((await window.APP_PLATFORM.api("GET", "/api/social/feed")) || {}).posts || []; } catch (e) {} }
+    const since = Date.now() - (rmGet().daily.every === "month" ? 31 : rmGet().daily.every === "week" ? 7 : 2) * 864e5, ps = (SCL.feed || []).filter(x => !x.mine && +new Date(x.at) > since), who = x => (x.by && (x.by.name || x.by.label)) || "Someone you follow", said = x => (x.kind === "note" || !x.title ? x.text || x.title : x.title) || x.label || "shared something", ls = ps.map(x => `${who(x)}: ${String(said(x)).replace(/\s+/g, " ").slice(0, 110)}`);
+    if (ls.length) items.push({ k: "pages", t: "From those you follow", lines: ls.slice(0, 6), more: Math.max(0, ls.length - 6), go: "people" }); } } catch (e) {}
   /* practices the member intends, on the days they come (never a fast, never one the sheet says not to remind) */
   try { if (parts.practices && typeof prxToday === "function") { const due = prxToday().map(x => x.name); if (due.length) items.push({ k: "practices", t: "Practices you intend today", lines: due.slice(0, 6), more: Math.max(0, due.length - 6), go: "prayers-my" }); } } catch (e) {}
   /* events the member said Going or Maybe to, in the next two days */
@@ -7679,7 +7712,7 @@ async function dailyStory() {
 }
 /* leave the newest summary with the server: when the app is opened or left, at most once in ten minutes unless something was just changed */
 async function rmLeave(force) {
-  if (!S.loaded || !window.APP_PLATFORM) return; const r = rmGet(); if (!r.daily.on) return;
+  if (!S.loaded || !window.APP_PLATFORM) return; if (typeof planRemindRefresh === "function") { try { await planRemindRefresh(); } catch (e) {} } const r = rmGet(); if (!r.daily.on) return;
   if (!force && Date.now() - RMD.storyAt < 600000) return; RMD.storyAt = Date.now();
   try { const st = await dailyStory(); RMD.story = st; const key = JSON.stringify(st.items); if (!force && key === RMD.sentKey) return; RMD.sentKey = key; await rmApi("POST", "/api/reminders/story", { story: st }); } catch (e) {}
 }
@@ -7709,16 +7742,20 @@ function viewReminders() {
   const flash = RMD.msg ? `<div class="soft" id="rm-msg"><p>${esc(RMD.msg)}</p></div>` : "";
   const mailNote = !live ? "Email works in the published app, not in this preview." : !st ? "" : st.email ? (st.to ? `Sent to ${st.to}.` : "Sent to the email you signed in with.") : "Email is not set up on this copy of the app yet. Your choice is kept, and it begins when it is.";
   const pushNote = !live ? "Notifications work in the published app, not in this preview." : dev === "home" ? "On an iPhone or iPad: add Entrusted to your Home Screen, open it from there, then turn this on." : dev === "no" ? "This browser cannot show notifications." : st && !st.push ? "Notifications are not set up on this copy of the app yet." : st && st.devices ? "This device is ready for notifications." : "Your device will ask you to allow notifications.";
-  return `${typeof profSeg === "function" ? profSeg("reminders") : ""}${flash}<section class="card fcol" id="rm-daily" style="gap:4px"><p class="kick">The daily summary · one message a day</p>
-    <p class="muted small" style="margin-bottom:4px">One message a day, at your time, to bring you back to what you were studying and carrying: your Entrusted Coaching, open tasks, today’s actions, the virtue to continue, a verse from your last reflection, where your attention has been, and your community.</p>
-    ${sw("rm-daily", "1", "Send me a daily summary", r.daily.on, r.daily.on ? "On" : "Off")}
+  return `${typeof profSeg === "function" ? profSeg("reminders") : ""}${flash}<section class="card fcol" id="rm-daily" style="gap:4px"><p class="kick">Your summary · daily, weekly or monthly</p>
+    <p class="muted small" style="margin-bottom:4px">One message at your time, each day, week or month, to bring you back to what you were studying and carrying: your Entrusted Coaching, today’s step on your plan, open tasks, today’s actions, what those you follow posted, the virtue to continue, a verse from your last reflection, and your community.</p>
+    ${sw("rm-daily", "1", "Send me a summary", r.daily.on, r.daily.on ? "On" : "Off")}
     ${r.daily.on ? `<label class="row" style="padding:12px 0;border-top:1px solid var(--line);align-items:center;gap:12px"><span class="sp" style="color:var(--ink);font-weight:500">At what time?<span class="muted small" style="display:block;font-weight:400">Your local time${r.tz ? " · " + esc(r.tz.replace(/_/g, " ")) : ""}</span></span><input type="time" id="rm-time" value="${esc(r.daily.time)}" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);width:auto"></label>
+    <div class="fcol" id="rm-every" style="padding:12px 0;border-top:1px solid var(--line);gap:8px"><span style="color:var(--ink);font-weight:500">How often?</span><div class="chips" role="radiogroup" aria-label="How often">${[["day", "Every day"], ["week", "Once a week"], ["month", "Once a month"]].map(([k, l]) => `<button type="button" class="chip${r.daily.every === k ? " gold" : " out"}" role="radio" aria-checked="${r.daily.every === k}" data-act="rm-every" data-k="${k}">${l}</button>`).join("")}</div>
+      ${r.daily.every === "week" ? `<div class="chips" id="rm-wd" role="radiogroup" aria-label="Which day">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((l, i) => `<button type="button" class="chip${r.daily.wd === i ? " gold" : " out"}" role="radio" aria-checked="${r.daily.wd === i}" data-act="rm-wd" data-k="${i}">${l}</button>`).join("")}</div>` : r.daily.every === "month" ? `<span class="muted small">On the first day of each month.</span>` : ""}
+      <span class="muted small">${r.daily.every === "day" ? "One message a day." : "One message, gathered from what is newest when it is sent. It carries what the app last saw on this device, so open the app now and then."}</span></div>
     ${sw("rm-email", "1", "By email", r.daily.email, mailNote)}
     ${sw("rm-push", "1", "As a notification on this device", r.daily.push, pushNote)}
     ${sw("rm-detail", "1", "Show the wording of my tasks, actions and practices in the email", r.daily.detail, "Off: the email only says how many are waiting, and leaves out what your reflections were about. A notification never shows their wording.")}
     ${live ? `<button class="btn sec" id="rm-test" data-act="rm-test" style="margin-top:8px"${RMD.busy === "test" ? " disabled" : ""}>${RMD.busy === "test" ? "Sending…" : "Send me one now"}</button>` : ""}` : ""}</section>
-  <section class="card fcol" id="rm-also" style="gap:4px"><p class="kick" id="rm-parts">Also in the daily summary</p>
+  <section class="card fcol" id="rm-also" style="gap:4px"><p class="kick" id="rm-parts">Also in the summary</p>
     <p class="muted small" style="margin-bottom:4px">${r.daily.on ? "Each travels in your one daily message." : "Each travels in the daily summary: turn the summary on above to receive them."}</p>
+    ${sw("rm-part", "pages", "Posts and announcements from those I follow", r.parts.pages, "What the members, centers, speakers and channels you follow shared with their followers, in their own words")}
     ${sw("rm-part", "follow", "New talks from speakers and channels I follow", r.parts.follow, "What was added from those you follow since you last looked")}
     ${sw("rm-part", "events", "My events", r.parts.events, "Events you said Going or Maybe to, in the two days before them")}
     ${sw("rm-part", "practices", "My intended practices", r.parts.practices, "The practices you intend, on the days they come. A fast is never prompted.")}
@@ -7737,6 +7774,8 @@ document.addEventListener("click", async ev => {
     if (a === "rm-daily") await rmSave(x => { x.daily.on = !r.daily.on; });
     else if (a === "rm-email") await rmSave(x => { x.daily.email = !r.daily.email; });
     else if (a === "rm-part") { await rmSave(x => { x.parts[b.dataset.v] = !r.parts[b.dataset.v]; }); RMD.builtAt = 0; if (RMD.prevOpen) render(); /* an open preview in Settings gathers the summary again */ }
+    else if (a === "rm-every") await rmSave(x => { x.daily.every = b.dataset.k; });
+    else if (a === "rm-wd") await rmSave(x => { x.daily.wd = +b.dataset.k; });
     else if (a === "rm-detail") await rmSave(x => { x.daily.detail = !r.daily.detail; });
     else if (a === "rm-sound") await rmSave(x => { x.prayers.sound = !r.prayers.sound; });
     else if (a === "rm-which") await rmSave(x => { x.prayers.which[b.dataset.v] = !r.prayers.which[b.dataset.v]; });
@@ -9078,7 +9117,7 @@ document.addEventListener("click", async ev => {
    The remembrance words stay a list: each opens its counter, which is a tool, not a recording. */
 var PR = { q: "", cat: "", aud: "", src: "", srcSet: 0, center: 0 };
 /* Dec 25 2026: "The Meditations tab is going to move into the Prayers module, just above the How to Pray subsection"; the middle tab is Practices (views_practices.js) */
-var PR_TABS = [["remember", "Prayers"], ["practices", "Practices"], ["prayers-my", "My Program"]];
+var PR_TABS = [["practices", "Practices"], ["remember", "Prayers"], ["prayers-my", "My Program"]]; /* Jan 1 2027 (night): Practices leads, and the bar opens it */
 var PR_SEG = cur => seg(PR_TABS, cur);
 var prCatName = k => (PRAY_CATS.find(c => c[0] === k) || ["", ""])[1];
 var prAudName = k => (PRAY_AUDS.find(a => a[0] === k) || ["", ""])[1];
@@ -12583,7 +12622,7 @@ function socProfileCard() {
       <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sec sp" href="#my-page-edit">${svg("edit", 16)} Handle, page and privacy</a><a class="btn sec sp" href="#my-page">${svg("people", 16)} See my page</a></div>`
       : `<p class="muted dots" style="margin:0">Opening your page</p>`}</section>`;
 }
-var SOC_SHOW = [["center", "My primary center, as a link"], ["manages", "The pages I manage (a center, a speaker’s or a channel’s page)"], ["likes", "What I liked, under Shared"], ["following", "Who I follow, under Following"], ["skills", "My skills, programs and interest in volunteering, as a short summary"]], SOC_SHOW0 = { center: true, manages: true, likes: true, following: true, skills: true };
+var SOC_SHOW = [["center", "My primary center, as a link"], ["manages", "The pages I manage (a center, a speaker’s or a channel’s page)"], ["likes", "What I liked, under Shared"], ["following", "Who I follow, under Following"], ["skills", "My skills, programs and interest in volunteering, as a short summary"], ["about", "My age range, gender and profession (off unless I turn it on)"]], SOC_SHOW0 = { center: true, manages: true, likes: true, following: true, skills: true, about: false };
 function socFormStart() { const m = SCL.me || {}; SCL.ed = { handle: m.handle || "", name: m.name || persona().name || S.name || "", bio: m.bio || "", pic: m.pic || "", links: { ...(m.links || {}) }, vis: m.vis || "public", ask: !!m.ask, streaks: m.streaks || "", find: m.find !== false, replies: m.replies || "private", show: { ...SOC_SHOW0, ...(m.show || {}) }, cemail: !!(m.contact && m.contact.email), clink: (m.contact && m.contact.link) || "", cphone: (m.contact && m.contact.phone) || "", dm: m.msg || "all", msg: "", hmsg: "", hok: !!m.handle, busy: 0 }; }
 function socFormKeep() { const e = SCL.ed; if (!e || !$("#soc-form")) return; const v = id => (document.getElementById(id) || {}).value; if (v("sf-handle") != null) e.handle = String(v("sf-handle")).trim().replace(/^@+/, "").toLowerCase(); if (v("sf-name") != null) e.name = v("sf-name"); if (v("sf-bio") != null) e.bio = v("sf-bio"); for (const [k] of SOC_LINKS) { const x = v("sf-l-" + k); if (x != null) e.links[k] = x; } if (v("sf-c-link") != null) e.clink = v("sf-c-link"); if (v("sf-c-phone") != null) e.cphone = v("sf-c-phone"); for (const [k] of SOC_SHOW) { const el = document.getElementById("sf-show-" + k); if (el) e.show[k] = el.checked; } const ce = document.getElementById("sf-c-email"); if (ce) e.cemail = ce.checked; }
 function viewMyPageEdit() {
@@ -12661,7 +12700,7 @@ function viewPeople() {
   ${req.length ? `<section class="card fcol" id="pe-req" style="gap:10px"><p class="kick">Asking to follow me · ${req.length}</p>${req.map(x => socPersonRow(x, `<button class="mini on" data-act="pe-ok" data-id="${esc(x.id)}" data-ok="1">Accept</button><button class="mini" data-act="pe-ok" data-id="${esc(x.id)}" data-ok="0">Not now</button>`)).join("")}<p class="muted small" style="margin:0">Nobody is told when a request is not accepted.</p></section>` : ""}
   <section class="card fcol" id="pe-find" style="gap:10px"><p class="kick">Find someone</p><form class="lsearch" id="pe-search" role="search"><input id="pe-q" class="search" type="search" placeholder="A name or @handle" value="${esc(SCL.q)}" autocomplete="off" autocapitalize="none" enterkeyhint="search" aria-label="Find a member by name or handle"><button class="btn sico" type="submit" aria-label="Search">${svg("search", 20, 2.2)}</button></form>
     ${SCL.found ? (SCL.found.length ? SCL.found.map(x => socPersonRow(x)).join("") : `<p class="muted small" style="margin:0">Nobody by that name has a page others can find.</p>`) : ""}<a class="vref small" href="#following">Speakers, channels and publishers I follow</a></section>
-  <div class="fcol" id="pe-feed" style="gap:12px"><div class="row" style="align-items:center"><p class="kick sp" style="margin:0">From those I follow</p>${typeof fdViewBar === "function" ? fdViewBar("people", "pe-view") : ""}</div>${feed.length ? `<div class="fdfeed${fdView("people") === "list" ? " list" : ""}" id="pe-cards">${feed.map(p => fdPostCard(p, { author: 1, list: fdView("people") === "list", self: false })).join("")}</div>` : "" || `<p class="empty">Nothing yet. When a person you follow shares something, or a center or speaker you follow recommends something, it shows here.</p>`}</div>
+  <div class="fcol" id="pe-feed" style="gap:12px"><div class="row" style="align-items:center"><p class="kick sp" style="margin:0">From those I follow</p>${typeof fdViewBar === "function" ? fdViewBar("people", "pe-view") : ""}</div>${typeof digestLine === "function" ? digestLine() : ""}${feed.length ? `<div class="fdfeed${fdView("people") === "list" ? " list" : ""}" id="pe-cards">${feed.map(p => fdPostCard(p, { author: 1, list: fdView("people") === "list", self: false })).join("")}</div>` : "" || `<p class="empty">Nothing yet. When a person you follow shares something, or a center or speaker you follow recommends something, it shows here.</p>`}</div>
   ${ing.length ? `<section class="card fcol" id="pe-ing" style="gap:10px"><p class="kick">Members I follow · ${ing.length}</p>${ing.map(x => socPersonRow(x, x.state === "pending" ? `<span class="muted small">asked</span>` : "")).join("")}</section>` : ""}
   ${fol.length ? `<section class="card fcol" id="pe-fol" style="gap:10px"><p class="kick">Following me · ${fol.length}</p>${fol.map(x => socPersonRow(x, `<button class="mini" data-act="pe-ok" data-id="${esc(x.id)}" data-ok="0" aria-label="Remove this follower">Remove</button>`)).join("")}<p class="muted small" style="margin:0">Only you see this list.</p></section>` : ""}`;
 }
@@ -12912,7 +12951,7 @@ function pgMenuSheet(h) {
 function pgCreateSheet() {
   sheet("u-createlist", `<div class="row" style="align-items:center"><h2 class="serif sp" style="font-size:22px;font-weight:500">Create</h2>${closeX("u-createlist")}</div>
     ${[["lecture-add", "lecture", "Add a talk", "A video, a podcast, a Substack post, a link or a file"], ["prayer-add", "heart", "Add a prayer", "A recitation, a supplication, a remembrance"], ["practice-add", "leaf", "Add a practice", "Something you keep, with your center or alone"], ["event-add", "days", "Add an event", "A class, a gathering, a program"], ["serve-add", "hand", "Add a way to serve", "A standing way to give time or skill, a program or a campaign"]].map(([hh, ic, l, sub]) => `<a class="chrow" href="#${hh}" data-act="pg-sheet-x" style="text-decoration:none"><span class="ldi" style="flex:none">${svg(ic, 18)}</span><span class="sp"><span class="cht">${l}</span><span class="chm" style="white-space:normal">${sub}</span></span>${svg("chev", 18)}</a>`).join("")}
-    <button class="chrow" data-act="pg-note" style="text-align:left;background:none;border:0;width:100%;cursor:pointer;font:inherit"><span class="ldi" style="flex:none">${svg("edit", 18)}</span><span class="sp"><span class="cht">Write a note</span><span class="chm" style="white-space:normal">A few words of your own, on your page</span></span>${svg("chev", 18)}</button>
+    <button class="chrow" data-act="pg-note" style="text-align:left;background:none;border:0;width:100%;cursor:pointer;font:inherit"><span class="ldi" style="flex:none">${svg("edit", 18)}</span><span class="sp"><span class="cht">Write a note</span><span class="chm" style="white-space:normal">A few words of your own, on your page. Followers who asked for a summary receive it there too.</span></span>${svg("chev", 18)}</button>
     <p class="muted small" style="margin:0">To recommend something that is already here, open it and tap ${svg("repost", 13)}.</p>`);
 }
 /* one row of Following: a picture, the name, and Follow or Following on the right (Substack's list) */
@@ -12952,6 +12991,7 @@ function viewUser(h, home) {
   const head = `${pgIcons(h, m, self)}<section class="card fcol" id="u-head" style="gap:12px"><div class="row" style="gap:14px;align-items:flex-start"><div class="sp" style="min-width:0"><h2 class="serif" id="u-name" style="font-size:26px;line-height:1.15;font-weight:500;color:var(--ink);overflow-wrap:anywhere">${self ? `<a href="#my-page-edit" id="u-name-link" style="color:inherit;text-decoration:none" aria-label="${esc(m.name)}: open my handle and page settings">${esc(m.name)}</a>` : esc(m.name)}</h2><p class="muted" id="u-handle" style="margin:2px 0 0">${self ? `<a href="#my-page-edit" style="color:inherit;text-decoration:none">@${esc(m.handle)}</a>` : "@" + esc(m.handle)}${self && SCL.n && SCL.n.followers != null ? ` · <a class="vref" href="#people">${SCL.n.followers} ${SCL.n.followers === 1 ? "follower" : "followers"}</a>${SCL.n.requests ? ` · <a class="vref" href="#people">${SCL.n.requests} asking</a>` : ""}` : ""}</p></div>${av}</div>
     ${bio}${where ? `<div class="fcol" id="u-where" style="gap:2px">${where}</div>` : ""}${links.length ? `<div class="chips" id="u-links">${links.map(([k, l]) => `<a class="chip soc" href="${esc(m.links[k])}" target="_blank" rel="noopener">${typeof socIcon === "function" && k !== "website" && k !== "substack" ? socIcon(k, "link") : svg("link", 13)} ${l}</a>`).join("")}</div>` : ""}
     <div class="row" id="u-acts" style="gap:8px">${fbtn}${mbtn}<button class="ib" id="u-more-btn" data-act="pg-menu" data-h="${esc(h)}" aria-haspopup="dialog" aria-label="More: copy link, share, contact information${self ? ", settings" : ", mute, block, report"}">${svg("dots", 18)}</button></div>
+    ${typeof tlAboutLine === "function" ? tlAboutLine(d, self) : ""}
     ${typeof volPageCard === "function" ? volPageCard(d, self) : ""}
     ${r.state === "mute" ? `<p class="muted small" id="u-muted" style="margin:0">You muted ${esc(first)}. <button class="mini" data-act="dm-block" data-h="${esc(h)}" data-k="">Unmute</button></p>` : ""}
     ${self ? `<a class="btn sec" id="u-settings" href="#my-page-edit">${svg("plus", 16, 2.2)} Update page settings</a>
@@ -14129,8 +14169,8 @@ viewMyLectures = function () {
 /* ---------- routes, and what the Companion and the header need to know ---------- */
 var _gaExtraPageD = typeof gaExtraPage === "function" ? gaExtraPage : null;
 gaExtraPage = function (r) {
-  if (r === "prayers-remember" || r === "prayers-how") return ["Prayers", "", "Prayers", viewPrayers(r)];
-  if (/^practices-(health|life|actions)$/.test(r)) return ["Prayers", "", "Prayers", viewPractices(r)];
+  if (r === "prayers-remember" || r === "prayers-how") return ["Practices", "", "Prayers", viewPrayers(r)];
+  if (/^practices-(health|life|actions)$/.test(r)) return ["Practices", "", "Prayers", viewPractices(r)];
   return _gaExtraPageD ? _gaExtraPageD(r) : null;
 };
 var _wirePracticesD = wirePractices;
@@ -14503,8 +14543,8 @@ viewMyFeedback = function () {
 
 /* ================= Home: the coaching folded to one line, the actions, and the list of reflections with its bar ================= */
 var HL = { q: "", f: "", old: 0, n: 30 };
-var HL_F = [["", "All"], ["journal", "Journal"], ["asked", "Questions"], ["reflected", "Reflected"], ["community", "Community"], ["saved", "Saved"]];
-function hlKind(e) { return typeof isJournal === "function" && isJournal(e) ? "journal" : e.mode ? "community" : e.kind === "question" || e.kind === "identity" ? "asked" : "journal"; }
+var HL_F = [["", "All"], ["journal", "Journal"], ["asked", "Questions"], ["reflected", "Reflected"], ["prayer", "Prayers"], ["community", "Community"], ["saved", "Saved"]];
+function hlKind(e) { return typeof isJournal === "function" && isJournal(e) ? "journal" : e.mode === "prayer" ? "prayer" : e.mode ? "community" : e.kind === "question" || e.kind === "identity" ? "asked" : "journal"; }
 function hlText(e) { return [e.title, e.text, (e.themes || []).join(" "), (e.ctx && e.ctx.label) || "", (e.thread || []).map(m => m.content || "").join(" ").slice(0, 6000)].join(" "); }
 function homeList(ents, pins) {
   const h = fold(HL.q || "").trim(), f = HL.f, keep = e => (!f || (f === "reflected" ? !!e.reflected : f === "saved" ? !!e.saved : hlKind(e) === f)) && (!h || fold(hlText(e)).includes(h));
@@ -14768,7 +14808,7 @@ var _viewPrayersW = viewPrayers;
 viewPrayers = function (r) { return /^prayers-my(-practices|-actions|-marks)?$/.test(r || "") ? viewMyPrayers(r) : _viewPrayersW(r); };
 var _gaExtraPageW = gaExtraPage;
 gaExtraPage = function (r) {
-  if (/^prayers-my-(practices|actions|marks)$/.test(r)) return ["Prayers", "", "Prayers", viewPrayers(r)];
+  if (/^prayers-my-(practices|actions|marks)$/.test(r)) return ["Practices", "", "Prayers", viewPrayers(r)];
   return _gaExtraPageW(r);
 };
 
@@ -15089,7 +15129,7 @@ document.addEventListener("click", async ev => {
   else if (a === "vol-gender" && e) { e.gender = b.dataset.k || ""; render(); }
   else if (a === "vol-cancel") { VOL.ed = null; volBack(); }
   else if (a === "vol-save" && e && P) { e.busy = 1; e.msg = ""; render();
-    try { const d = await P.api("PUT", "/api/social/vol", { vol: { phone: (volMine() || {}).phone || "", gender: (volMine() || {}).gender || "", email: (volMine() || {}).email || "", programs: e.programs, progOther: e.progOther, skills: e.skills, skillOther: e.skillOther, exp: e.exp, before: e.before, why: e.why, open: e.open } });
+    try { const d = await P.api("PUT", "/api/social/vol", { vol: { phone: (volMine() || {}).phone || "", gender: (volMine() || {}).gender || "", email: (volMine() || {}).email || "", age: (volMine() || {}).age || "", work: (volMine() || {}).work || "", programs: e.programs, progOther: e.progOther, skills: e.skills, skillOther: e.skillOther, exp: e.exp, before: e.before, why: e.why, open: e.open } });
       if (SCL.me) SCL.me.vol = d.vol; SCL.u = {}; VOL.ed = null; toast("Saved."); volBack(); }
     catch (x) { e.busy = 0; e.msg = (x && x.message) || "That didn’t save. Try again."; render(); } }
   else if (a === "vol-adm-open") { const L = volLists(); VOL.adm = { programs: L.programs.join("\n"), skills: L.skills.join("\n"), msg: "" }; render(); }
@@ -15332,7 +15372,7 @@ viewServe = function (o) {
   let list = svcRank((SV.give === "Money" || h ? every : all).filter(s => (!SV.give || s.give === SV.give) && svHit(s, h) && whose(s) && (!SVF.mine || svMineYes(s)) && (!SVF.fit || fit(sx(s)))));
   if (typeof volMine === "function" && volMine()) list = list.map((s, i) => [s, i, score(sx(s))]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(x => x[0]); /* what fits my skills comes first; the rest keep their order */
   const gwhose = g => !any || (SVF.p && prim && prim.id && grpCid(g) === prim.id) || (SVF.c && ((prim && prim.id === grpCid(g)) || (typeof cfGet === "function" && !!cfGet(grpCid(g))))) || (SVF.g && g.my && g.my.follow);
-  const groups = SV.give ? [] : grpAll().filter(g => !g.hidden && gwhose(g) && (!SVF.mine || (g.my && g.my.hand)) && (!SVF.fit || fit(gx(g))) && (!h || fold([g.name, g.center_name, g.topics, g.desc, g.program].join(" ")).includes(h))).map((g, i) => [g, i, score(gx(g))]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(x => x[0]);
+  const groups = SV.give ? [] : grpAll().filter(g => !g.hidden && gwhose(g) && (!SVF.mine || (g.my && g.my.hand)) && (!SVF.fit || fit(gx(g))) && (!h || fold([g.name, g.center_name, g.topics, g.desc, g.program].join(" ")).includes(h))).map((g, i) => [g, i, score(gx(g)) + (typeof tlGroupFit === "function" ? tlGroupFit(g).n : 0)]).sort((a, b) => b[2] - a[2] || a[1] - b[1]).map(x => x[0]);
   const shown = list.slice(0, SV.n), mine = svmAll().filter(s => s.mine && !svmShown(s)), hasVol = typeof volMine === "function" && typeof volHas === "function" && volHas(volMine());
   const xtra = `<button class="chip${SVF.mine ? " gold" : " out"}" data-act="sv-from" data-k="mine" aria-pressed="${!!SVF.mine}">${SVF.mine ? "✓ " : ""}${svg("hand", 13)} I’ll serve</button><button class="chip${SVF.fit ? " gold" : " out"}" data-act="sv-from" data-k="fit" aria-pressed="${!!SVF.fit}">${SVF.fit ? "✓ " : ""}${svg("spark", 13)} Fits my skills</button>`;
   const chips = (key, cur, opts, anyl) => `<div class="chips" id="sv-${key}" role="radiogroup">${[["", anyl]].concat(opts.map(x => [x, x])).map(([k, l]) => `<button class="chip${cur === k ? " gold" : ""}" role="radio" aria-checked="${cur === k}" data-act="svc-f" data-key="${key}" data-v="${esc(k)}">${esc(l)}</button>`).join("")}</div>`;
@@ -15595,26 +15635,29 @@ var _viewSettingsCo = viewSettings;
 /* ---- Me: gender, phone number, email (private) ---- */
 var MEC = { ed: null };
 function meContactCard() {
-  if (typeof socApi !== "function" || !socApi()) return `<section class="card fcol" id="me-contact" style="gap:8px"><p class="kick">About me · for me alone</p><p class="muted small" style="margin:0">Your gender, phone number and email are kept in the published app, not in this preview.</p></section>`;
+  if (typeof socApi !== "function" || !socApi()) return `<section class="card fcol" id="me-contact" style="gap:8px"><p class="kick">About me · for me alone</p><p class="muted small" style="margin:0">Your age range, gender, profession, phone number and email are kept in the published app, not in this preview.</p></section>`;
   if (SCL.me === undefined) { socLoad(); return `<section class="card" id="me-contact"><p class="muted dots">Opening</p></section>`; }
   const v = (typeof volMine === "function" && volMine()) || {}, e = MEC.ed, email = v.email || SCL.email || "";
   const g = v.gender === "female" ? "Female" : v.gender === "male" ? "Male" : "";
-  if (!e) return `<section class="card fcol" id="me-contact" style="gap:8px"><div class="row" style="align-items:center;gap:8px"><p class="kick sp">About me · for me alone</p><button class="ib sm" id="me-contact-pen" data-act="mec-edit" aria-label="Edit my gender, phone number and email">${svg("edit", 16)}</button></div>
-    <div class="mecrows"><div><span>Gender</span><b id="mec-v-gender">${g || `<i class="muted">Not said</i>`}</b></div><div><span>Phone number</span><b id="mec-v-phone">${v.phone ? esc(v.phone) : `<i class="muted">Not added</i>`}</b></div><div><span>Email</span><b id="mec-v-email">${email ? esc(email) : `<i class="muted">Not added</i>`}</b></div></div>
-    <p class="muted small" style="margin:0">Kept for you. None of it is on your page or sent to anyone${!v.email && SCL.email ? "; the email is the one you sign in with" : ""}. What your page shows is under <a class="vref" href="#my-page-edit">Privacy and page settings</a>.</p></section>`;
+  if (!e) return `<section class="card fcol" id="me-contact" style="gap:8px"><div class="row" style="align-items:center;gap:8px"><p class="kick sp">About me · for me alone</p><button class="ib sm" id="me-contact-pen" data-act="mec-edit" aria-label="Edit my age range, gender, profession, phone number and email">${svg("edit", 16)}</button></div>
+    <div class="mecrows"><div><span>Age</span><b id="mec-v-age">${v.age ? esc(TL_AGE(v.age)) : `<i class="muted">Not said</i>`}</b></div><div><span>Profession</span><b id="mec-v-work">${v.work ? esc(v.work) : `<i class="muted">Not added</i>`}</b></div><div><span>Gender</span><b id="mec-v-gender">${g || `<i class="muted">Not said</i>`}</b></div><div><span>Phone number</span><b id="mec-v-phone">${v.phone ? esc(v.phone) : `<i class="muted">Not added</i>`}</b></div><div><span>Email</span><b id="mec-v-email">${email ? esc(email) : `<i class="muted">Not added</i>`}</b></div></div>
+    <p class="muted small" id="mec-note" style="margin:0">Your age range, gender and profession help your coach fit a plan to your stage of life, and help find groups meant for you. ${SCL.me && SCL.me.show && SCL.me.show.about ? `<b style="color:var(--ink)">They show on your page</b> because you turned that on.` : "They are not on your page unless you turn that on."} <a class="vref" href="#my-page-edit">Privacy and page settings</a>. Your phone number and email are never on your page from here${!v.email && SCL.email ? "; the email is the one you sign in with" : ""}.</p></section>`;
   const ch = (k, l, on) => `<button type="button" class="chip${on ? " gold" : ""}" data-act="mec-gender" data-k="${k}" role="radio" aria-checked="${on}">${l}</button>`;
   return `<form class="card fcol" id="me-contact" novalidate style="gap:10px"><p class="kick">About me · for me alone</p>
+    <div class="fcol" style="gap:6px"><span class="fl">Age <span class="fopt">optional · so a plan fits your stage of life</span></span><div class="chips" id="mec-age" role="radiogroup">${TL_AGES.map(([k, l]) => `<button type="button" class="chip${e.age === k ? " gold" : ""}" data-act="mec-age" data-k="${k}" role="radio" aria-checked="${e.age === k}">${l}</button>`).join("")}<button type="button" class="chip${!e.age ? " gold" : ""}" data-act="mec-age" data-k="" role="radio" aria-checked="${!e.age}">Rather not say</button></div></div>
+    <div class="fcol" style="gap:4px"><label class="fl" for="mec-work">Profession <span class="fopt">optional · what you do, in your own words</span></label><input id="mec-work" class="fi" maxlength="80" value="${esc(e.work || "")}" placeholder="Teacher, nurse, student, at home with my children…" autocomplete="organization-title"></div>
     <div class="fcol" style="gap:6px"><span class="fl">Gender <span class="fopt">optional · some groups are for sisters or for brothers</span></span><div class="chips" id="mec-gender" role="radiogroup">${ch("female", "Female", e.gender === "female")}${ch("male", "Male", e.gender === "male")}${ch("", "Rather not say", !e.gender)}</div></div>
     <div class="fcol" style="gap:4px"><label class="fl" for="mec-phone">Phone number <span class="fopt">optional</span></label><input id="mec-phone" class="fi" type="tel" inputmode="tel" maxlength="30" value="${esc(e.phone)}" autocomplete="tel"></div>
     <div class="fcol" style="gap:4px"><label class="fl" for="mec-email">Email <span class="fopt">optional</span></label><input id="mec-email" class="fi" type="email" inputmode="email" maxlength="160" value="${esc(e.email)}" autocomplete="email"></div>
     ${e.msg ? `<p class="small" id="mec-err" role="alert" style="color:#8a2b1f;margin:0">${esc(e.msg)}</p>` : ""}
     <div class="row" style="gap:8px"><button class="btn sec sp" type="button" data-act="mec-cancel">Cancel</button><button class="btn sp" type="submit" id="mec-save"${e.busy ? " disabled" : ""}>Save</button></div>
-    <p class="muted small" style="margin:0">None of it is shown on your page or sent to anyone.</p></form>`;
+    <p class="muted small" style="margin:0">Nothing here is shown on your page unless you turn on “My age range, gender and profession” in Privacy and page settings. Your coach is told your age range, gender and profession so its suggestions fit you. Your phone number and email are never sent to anyone.</p></form>`;
 }
-var mecKeep = () => { const e = MEC.ed; if (!e) return; for (const [k, id] of [["phone", "mec-phone"], ["email", "mec-email"]]) { const x = document.getElementById(id); if (x) e[k] = x.value; } };
+var mecKeep = () => { const e = MEC.ed; if (!e) return; for (const [k, id] of [["phone", "mec-phone"], ["email", "mec-email"], ["work", "mec-work"]]) { const x = document.getElementById(id); if (x) e[k] = x.value; } };
 document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='mec-']"); if (!b) return; const a = b.dataset.act; ev.preventDefault(); mecKeep();
-  if (a === "mec-edit") { const v = (typeof volMine === "function" && volMine()) || {}; MEC.ed = { gender: v.gender || "", phone: v.phone || "", email: v.email || SCL.email || "", msg: "" }; }
+  if (a === "mec-edit") { const v = (typeof volMine === "function" && volMine()) || {}; MEC.ed = { gender: v.gender || "", age: v.age || "", work: v.work || "", phone: v.phone || "", email: v.email || SCL.email || "", msg: "" }; }
+  else if (a === "mec-age" && MEC.ed) MEC.ed.age = b.dataset.k || "";
   else if (a === "mec-cancel") MEC.ed = null;
   else if (a === "mec-gender" && MEC.ed) MEC.ed.gender = b.dataset.k || "";
   render();
@@ -15623,7 +15666,7 @@ document.addEventListener("submit", async ev => {
   const f = ev.target; if (!f || f.id !== "me-contact") return; ev.preventDefault(); mecKeep(); const e = MEC.ed, P = typeof socApi === "function" ? socApi() : null; if (!e || !P || e.busy) return;
   const em = (e.email || "").trim(); if (em && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) { e.msg = "That email does not look complete."; render(); return; }
   e.busy = 1; e.msg = ""; render();
-  try { const d = await P.api("PUT", "/api/social/vol", { vol: { ...((typeof volMine === "function" && volMine()) || {}), gender: e.gender, phone: e.phone, email: em } }); if (SCL.me) SCL.me.vol = d.vol; MEC.ed = null; toast("Saved."); }
+  try { const d = await P.api("PUT", "/api/social/vol", { vol: { ...((typeof volMine === "function" && volMine()) || {}), gender: e.gender, age: e.age || "", work: (e.work || "").trim(), phone: e.phone, email: em } }); if (SCL.me) SCL.me.vol = d.vol; SCL.u = {}; MEC.ed = null; if (typeof tlAboutToPersona === "function") await tlAboutToPersona(d.vol); toast("Saved."); }
   catch (x) { e.busy = 0; e.msg = (x && x.message) || "That didn’t save. Try again."; }
   render();
 });
@@ -16359,14 +16402,18 @@ var planAdd = (iso, unit, n) => { const d = isoDate(iso); if (unit === "month") 
 var planMinText = (lo, hi) => { lo = +lo || 0; hi = +hi || 0; const one = m => (m >= 60 && m % 60 === 0 ? (m === 60 ? "1 hour" : m / 60 + " hours") : m + " min"); if (!lo && !hi) return ""; if (!hi || hi === lo || !lo) return one(lo || hi); return lo + "–" + hi + " min"; };
 var planMins = p => { const pl = planOf(p); if (p && +p.mins) return planMinText(p.mins); if (p && (p.lo || p.hi)) return planMinText(p.lo, p.hi); return ""; };
 /* the day a member's plan began: their own start date, or (for a plan someone else published) the day they raised their hand for it */
+var planFlex = p => !!(p && planMarks(p.id).flex);
 function planStart(p) { if (p.mine && p.start) return p.start; if (p.mine) return ""; const it = typeof prxIntent === "function" ? prxIntent()[p.id] : null; return it && it.at ? isoDay(new Date(it.at)) : ""; }
 /* where a member is: by the calendar when the plan has a first day; otherwise the first step not yet marked */
 function planNow(p) {
   const pl = planOf(p); if (!pl) return null; const n = pl.steps.length, done = planMarks(p.id).done || {}, start = planStart(p), t = isoDay();
   let next = pl.steps.findIndex((s, i) => !done[i]); if (next < 0) next = n - 1;
-  let today = -1, state = "open";
-  if (start) { if (t < start) state = "before"; else { let i = 0; while (i < n && planAdd(start, pl.unit, i + 1) <= t) i++; if (i >= n) state = "after"; else today = i; } }
-  return { n, next, today, state, start, end: start ? planAdd(planAdd(start, pl.unit, n), "day", -1) : "", allDone: pl.steps.every((s, i) => done[i]) };
+  let today = -1, state = "open"; const allDone = pl.steps.every((x, i) => done[i]), flex = planFlex(p);
+  /* Jan 1 2027 (night): "allow dates in the time period on the plan to shift dynamically if they haven't marked the milestone completed… A 10 day
+     plan may take a person 10 weeks." At their own pace the open step is the first not yet marked, and the days after it are counted from today. */
+  if (flex) { if (start && t < start) state = "before"; else { today = allDone ? -1 : next; return { n, next, today, state: allDone ? "after" : "open", start, flex: 1, from: t, end: planAdd(planAdd(t, pl.unit, n - next), "day", -1), allDone }; } }
+  else if (start) { if (t < start) state = "before"; else { let i = 0; while (i < n && planAdd(start, pl.unit, i + 1) <= t) i++; if (i >= n) state = "after"; else today = i; } }
+  return { n, next, today, state, start, end: start ? planAdd(planAdd(start, pl.unit, n), "day", -1) : "", allDone };
 }
 var planTitle = pl => `A ${pl.steps.length}-${planUnit(pl.unit)[0]} journey`;
 
@@ -16519,10 +16566,12 @@ function planPickWarm() {
 /* ---------- the form ---------- */
 function planStartForm(F) { if (!F.plan || !Array.isArray(F.plan.steps) || !F.plan.steps.length) F.plan = { unit: "day", steps: Array.from({ length: 7 }, () => ({ t: "", d: "" })) }; }
 function planFormHtml(F) {
-  planStartForm(F); const pl = F.plan, n = pl.steps.length, U = planUnit(pl.unit);
+  planStartForm(F); if ((typeof QURAN === "undefined" || !QURAN || !QURAN.map) && typeof loadQuran === "function") loadQuran().catch(() => {}); const pl = F.plan, n = pl.steps.length, U = planUnit(pl.unit);
   return `<div class="fcol" id="pf-plan" style="gap:12px"><div class="fcol" style="gap:6px"><span class="fl">How long is the journey?</span><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="ib" data-act="pf-plan-n" data-d="-1" aria-label="One fewer"${n <= 1 ? " disabled" : ""}>−</button><input id="pf-plan-n" class="fi" type="number" min="1" max="60" value="${n}" aria-label="How many" style="width:76px;text-align:center"><button type="button" class="ib" data-act="pf-plan-n" data-d="1" aria-label="One more"${n >= 60 ? " disabled" : ""}>+</button>
       <div class="chips" id="pf-plan-unit" role="radiogroup" aria-label="Days, weeks, months, quarters or years">${PLAN_UNITS.map(([k, l]) => `<button type="button" class="chip${pl.unit === k ? " gold" : " out"}" role="radio" aria-checked="${pl.unit === k}" data-act="pf-plan-unit" data-k="${k}">${l}</button>`).join("")}</div></div>
-      <p class="muted small" style="margin:0">A ${n}-${U[0]} journey. Give each ${U[0]} a name and what you mean to do; a link is optional. The practice’s own name and what it is for, above, are the plan’s name and description.</p></div>
+      <p class="muted small" style="margin:0">A ${n}-${U[0]} journey. Give each ${U[0]} a name and what you mean to do; a link is optional. The practice’s own name and what it is for, above, are the plan’s name and description.</p>
+      <div class="soft fcol" id="pf-fill" style="gap:6px"><span class="small" style="color:var(--ink);font-weight:600">Reading the Qur’an across these ${U[1].toLowerCase()}?</span><span class="muted small">Type a verse or a range in a ${U[0]}’s name, like 2:153 or 2:153-157, and it is linked when you save. Or spread a whole surah over the ${U[1].toLowerCase()} in even portions:</span>
+        <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><input id="pf-fill-s" class="fi" type="number" inputmode="numeric" min="1" max="114" placeholder="Surah number, 1 to 114" aria-label="Surah number" style="width:200px;min-height:36px;font-size:14px"><button type="button" class="mini" data-act="pf-plan-fill">${svg("quran", 13)} Spread it over the ${n} ${n === 1 ? U[0] : U[1].toLowerCase()}</button></div></div></div>
     <div class="fcol" id="pf-steps" style="gap:10px">${pl.steps.map((s, i) => `<div class="soft fcol pfstep" data-step="${i}" style="gap:6px"><p class="kick" style="color:var(--ol800);margin:0">${U[2]} ${i + 1}</p>
       <input id="pf-st-${i}" class="fi" value="${esc(s.t || "")}" placeholder="${i === 0 ? "A name for this " + U[0] + ", like “Peace starts within”" : "Name"}" aria-label="${U[2]} ${i + 1}: its name" autocomplete="off" maxlength="120">
       <textarea id="pf-sd-${i}" class="fi" rows="2" placeholder="What I plan to do" aria-label="${U[2]} ${i + 1}: what I plan to do" maxlength="400">${esc(s.d || "")}</textarea>
@@ -16541,12 +16590,27 @@ function planFormRead(F) {
   const pl = F && F.plan; if (!pl || !document.getElementById("pf-plan")) return;
   pl.steps.forEach((s, i) => { const t = document.getElementById("pf-st-" + i), d = document.getElementById("pf-sd-" + i), u = document.getElementById("pf-su-" + i); if (t) s.t = t.value; if (d) s.d = d.value; if (u) s.url = u.value.trim(); });
 }
+/* Jan 1 2027 (night): "allow it to have a range for the verse in the Qur'an as the line entry too: 2:153 or 2:153-157. Have the range stick
+   into the entry." A verse or a range typed in a step's name becomes that step's link, once the app's own Qur'an confirms it exists. */
+function planVerseIn(t) {
+  const m = /(?:^|[^\d:])(\d{1,3})\s*:\s*(\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?(?![\d:])/.exec(String(t || "")); if (!m || typeof QURAN === "undefined" || !QURAN || !QURAN.map) return null;
+  const s = +m[1], a = +m[2], b = +m[3] || 0; if (s < 1 || s > 114 || !QURAN.map.get(s + ":" + a) || (b && (b <= a || !QURAN.map.get(s + ":" + b)))) return null;
+  const r = `${s}:${a}${b ? "–" + b : ""}`; return { ref: "q:" + r, rt: "Qur’an " + r };
+}
+var planSurahLen = n => { let k = 0; if (typeof QURAN === "undefined" || !QURAN || !QURAN.map) return 0; while (QURAN.map.get(n + ":" + (k + 1))) k++; return k; };
+/* a surah read across the plan's days, in even portions: each day is named by its verses and linked to them */
+function planFillSurah(F, n) {
+  /* even portions: every step gets one while there are verses to give, and the last step ends on the surah's last verse */
+  const tot = planSurahLen(n); if (!tot || !F || !F.plan) return 0; const st = F.plan.steps, days = Math.min(st.length, tot), sn = typeof sName === "function" ? sName(n) : null, nm = sn && sn[2] ? sn[2] : "Surah " + n;
+  for (let i = 0; i < days; i++) { const a = Math.floor(i * tot / days) + 1, b = Math.floor((i + 1) * tot / days), r = `${n}:${a}${b > a ? "–" + b : ""}`; st[i] = { ...st[i], t: `${nm} ${r}`, ref: "q:" + r, rt: "Qur’an " + r, url: "" }; }
+  return tot;
+}
 function planResize(F, n) { planStartForm(F); n = Math.max(1, Math.min(60, Math.floor(n) || 1)); const st = F.plan.steps; while (st.length < n) st.push({ t: "", d: "" }); if (st.length > n) st.length = n; }
 /* what is kept of the form: the dates, and a plan's steps when the rhythm is a plan */
 function planKeep(F) {
   const day = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : ""), start = day(F.start), end = F.freq.k === "plan" ? "" : day(F.end), out = {};
   if (start) out.start = start; if (end && (!start || end >= start)) out.end = end; if (+F.mins > 0) out.mins = Math.min(600, Math.floor(+F.mins));
-  if (F.freq.k === "plan" && F.plan) out.plan = { unit: planUnit(F.plan.unit)[0], steps: F.plan.steps.slice(0, 60).map(s => { const url = /^https?:\/\//i.test(String(s.url || "")) ? String(s.url).slice(0, 400) : ""; return { t: String(s.t || "").trim().slice(0, 120), d: String(s.d || "").trim().slice(0, 400), ...(s.ref ? { ref: s.ref, rt: String(s.rt || "").slice(0, 140) } : url ? { url } : {}) }; }) };
+  if (F.freq.k === "plan" && F.plan) out.plan = { unit: planUnit(F.plan.unit)[0], steps: F.plan.steps.slice(0, 60).map(s => { const url = /^https?:\/\//i.test(String(s.url || "")) ? String(s.url).slice(0, 400) : ""; const v = !s.ref && !url ? planVerseIn(s.t) : null; return { t: String(s.t || "").trim().slice(0, 120), d: String(s.d || "").trim().slice(0, 400), ...(s.ref ? { ref: s.ref, rt: String(s.rt || "").slice(0, 140) } : url ? { url } : v ? v : {}) }; }) };
   if (F.rd) out.rd = F.rd;
   return out;
 }
@@ -16561,26 +16625,54 @@ function planSteps(p, o) {
   o = o || {}; const pl = planOf(p); if (!pl) return ""; const st = planNow(p), U = planUnit(pl.unit), done = o.preview ? {} : planMarks(p.id).done || {}, on = o.preview || (typeof prxIntended === "function" && prxIntended(p.id));
   /* the step that is open: today's when the plan has its days, otherwise the first not yet marked ("begin with today's") */
   const cur = o.preview ? 0 : o.cur != null ? o.cur : st.state === "before" || st.state === "after" ? -1 : st.today >= 0 ? st.today : st.next, from = o.from || 0, to = o.to == null ? pl.steps.length : o.to;
-  const day = i => (st.start ? calFmt(planAdd(st.start, pl.unit, i), { weekday: "short", month: "short", day: "numeric" }) : "");
+  const day = i => (st.flex ? (o.preview || st.state !== "open" || i < st.next || done[i] ? "" : calFmt(planAdd(st.from, pl.unit, i - st.next), { weekday: "short", month: "short", day: "numeric" })) : st.start ? calFmt(planAdd(st.start, pl.unit, i), { weekday: "short", month: "short", day: "numeric" }) : "");
+  /* Jan 1 2027 (night): "if they haven't completed the day, let's keep it open until they mark complete": an earlier day not yet marked stays open beside today's */
+  const waits = i => !o.preview && on && !st.flex && st.today > 0 && i < st.today && !done[i];
   const mins = s => (s.k === "rest" ? "" : planMinText(s.lo, s.hi) || (p.mins && !s.lo ? planMinText(p.mins) : ""));
   const more = s => `${s.s ? `<span class="pld psmall"><b>A smaller step:</b> ${esc(s.s)}${s.sm ? ` <span class="pmin">· ${esc(planMinText(s.sm))}</span>` : ""}</span>` : ""}${s.q ? `<span class="pld pask"><b>To think over:</b> ${esc(s.q)}</span>` : ""}`;
   const acts = (s, i, full) => { const lk = full ? planLink(s) : s.ref || s.url ? planLink(s) : "", keep = o.preview || !on ? "" : `<button type="button" class="mini pkeep${done[i] ? " on" : ""}" data-act="plan-keep" data-id="${esc(p.id)}" data-i="${i}" aria-pressed="${!!done[i]}">${done[i] ? svg("check", 13, 2.4) + " Completed" : "Mark complete"}</button>`, wr = full && !o.preview && on && !o.brief && s.q ? `<button type="button" class="mini" data-act="writeprompt" data-p="${esc(s.q + " ")}">${svg("chat", 13)} Write about it</button>` : "";
     return lk || keep || wr ? `<div class="row pacts" style="gap:8px;flex-wrap:wrap;align-items:center">${lk}${keep}${wr}</div>` : ""; };
-  return `<ol class="plan${o.brief ? " brief" : ""}" id="${o.id || "plan-steps"}" data-unit="${pl.unit}">${pl.steps.map((s, i) => { if (i < from || i >= to) return ""; const open = i === cur, extra = !!(s.s || s.q || (Array.isArray(s.l) && s.l.length));
-    return `<li class="plstep pstep${open ? " now" : ""}${done[i] ? " kept" : ""}${s.k === "rest" ? " rest" : ""}" data-i="${i}"><span class="plnum" aria-hidden="true">${done[i] ? svg("check", 14, 2.6) : i + 1}</span><div class="plcard"><span class="plk">${U[2]} ${i + 1}${day(i) ? ` <span class="pday">· ${esc(day(i))}</span>` : ""}${mins(s) ? ` <span class="pmin">· ${esc(mins(s))}</span>` : ""}${s.k === "rest" ? ` <span class="ptag">Rest</span>` : s.k === "opt" ? ` <span class="ptag">Optional</span>` : ""}${i === st.today && !o.preview ? ` <span class="ptag today">Today</span>` : ""}${open && (o.preview || i !== st.today) ? ` <span class="ptag here">Continue here</span>` : ""}</span>
+  return `<ol class="plan${o.brief ? " brief" : ""}" id="${o.id || "plan-steps"}" data-unit="${pl.unit}">${pl.steps.map((s, i) => { if (i < from || i >= to) return ""; const open = i === cur || waits(i), extra = !!(s.s || s.q || (Array.isArray(s.l) && s.l.length));
+    return `<li class="plstep pstep${open ? " now" : ""}${done[i] ? " kept" : ""}${s.k === "rest" ? " rest" : ""}" data-i="${i}"><span class="plnum" aria-hidden="true">${done[i] ? svg("check", 14, 2.6) : i + 1}</span><div class="plcard"><span class="plk">${U[2]} ${i + 1}${day(i) ? ` <span class="pday">· ${esc(day(i))}</span>` : ""}${mins(s) ? ` <span class="pmin">· ${esc(mins(s))}</span>` : ""}${s.k === "rest" ? ` <span class="ptag">Rest</span>` : s.k === "opt" ? ` <span class="ptag">Optional</span>` : ""}${i === st.today && !o.preview ? ` <span class="ptag today">Today</span>` : ""}${i === cur && (o.preview || i !== st.today) ? ` <span class="ptag here">Continue here</span>` : ""}${waits(i) ? ` <span class="ptag open">Still open</span>` : ""}</span>
       ${o.brief ? `<a class="plt" href="#practice-${esc(p.id)}" data-act="plan-open" data-id="${esc(p.id)}" data-i="${i}">${esc(s.t || U[2] + " " + (i + 1))}</a>` : `<span class="plt">${esc(s.t || U[2] + " " + (i + 1))}</span>`}${s.d && (!o.brief || open) ? `<span class="pld">${esc(s.d)}</span>` : ""}
       ${o.brief ? (open ? acts(s, i, true) : "") : open || !extra ? more(s) + acts(s, i, true) : `${acts(s, i, false)}<details class="pmore"><summary>A smaller step, a question and links</summary>${more(s)}<div class="row pacts" style="gap:8px;flex-wrap:wrap;align-items:center">${planLink(s)}</div></details>`}</div></li>`; }).join("")}</ol>`;
 }
 function planSection(p) {
   const pl = planOf(p); if (!pl) return ""; const st = planNow(p), U = planUnit(pl.unit), on = prxIntended(p.id), s = pl.steps[st.today >= 0 ? st.today : st.next];
-  const dates = st.start ? (st.state === "before" ? "Begins " + calFmt(st.start, { weekday: "short", month: "short", day: "numeric" }) : st.state === "after" ? "Its days ran to " + calFmt(st.end, { month: "short", day: "numeric" }) + ". Begin it again whenever you wish." : calFmt(st.start, { month: "short", day: "numeric" }) + " to " + calFmt(st.end, { month: "short", day: "numeric" })) : "It begins when you do.";
+  const dates = st.flex && st.state !== "before" ? (st.allDone ? "Every step is marked. Begin it again whenever you wish." : "At your own pace. " + U[2] + " " + (st.next + 1) + " is open, and the days after it move with you.") : st.start ? (st.state === "before" ? "Begins " + calFmt(st.start, { weekday: "short", month: "short", day: "numeric" }) : st.state === "after" ? "Its days ran to " + calFmt(st.end, { month: "short", day: "numeric" }) + ". Begin it again whenever you wish." : calFmt(st.start, { month: "short", day: "numeric" }) + " to " + calFmt(st.end, { month: "short", day: "numeric" })) : "It begins when you do.";
   const i = st.today >= 0 ? st.today : st.next, tm = p.time || (p.mins ? `About ${planMinText(p.mins)} each ${U[0]}` : "");
   return `<section class="card fcol" id="prx-plan" style="gap:12px"><div><p class="kick">Your plan · ${esc(planTitle(pl).toLowerCase())}</p><p class="muted small" id="plan-dates" style="margin:2px 0 0">${esc(dates)}</p>${tm ? `<p class="muted small" id="plan-time" style="margin:2px 0 0">${svg("clock", 12)} ${esc(tm)}${p.covers ? ". " + esc(p.covers) : ""}</p>` : ""}</div>
     ${p.intro ? `<details class="soft" id="plan-intro"><summary style="cursor:pointer;color:var(--ink);font-weight:600">Before you begin · optional</summary><p class="small" style="margin:8px 0 6px">${esc(p.intro.d)}</p><div class="row" style="gap:8px;flex-wrap:wrap">${planLink(p.intro)}</div></details>` : ""}
+    ${on ? `<label class="row soft" id="plan-flexrow" style="gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="plan-flex" data-act="plan-flex" data-id="${esc(p.id)}"${st.flex ? " checked" : ""} style="margin-top:3px"><span class="small"><b style="color:var(--ink)">Move the days with me</b><br>Each step waits until I mark it complete, and the days after it move along. A ten-${U[0]} plan can take as long as it needs.</span></label>` : ""}
     ${planSteps(p)}
-    ${on && st.state !== "before" && s ? `<div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sp" id="plan-go" href="#practice-${esc(p.id)}" data-act="plan-go" data-id="${esc(p.id)}" data-i="${i}">Continue: ${U[2]} ${i + 1}</a>${!p.mine && (st.state === "after" || st.today > 0) ? `<button type="button" class="btn sec" id="plan-restart" data-act="plan-restart" data-id="${esc(p.id)}">Start again from today</button>` : ""}</div>` : !on ? `<p class="muted small" style="margin:0">Raise your hand above to take this plan up. Its step for the day is then listed on Home and in My Coach.</p>` : ""}
-    <p class="muted small" id="plan-frame" style="margin:0">Marking a step complete is for you alone, like ticking a task. Nothing is counted, and a day that passed leaves nothing to catch up on: begin with today’s. There is no arrival, only return.</p></section>`;
+    ${on && !st.allDone ? planRemindRow(p) : ""}
+    ${on && st.state !== "before" && s ? `<div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sp" id="plan-go" href="#practice-${esc(p.id)}" data-act="plan-go" data-id="${esc(p.id)}" data-i="${i}">Continue: ${U[2]} ${i + 1}</a>${!p.mine && !st.flex && (st.state === "after" || st.today > 0) ? `<button type="button" class="btn sec" id="plan-restart" data-act="plan-restart" data-id="${esc(p.id)}">Start again from today</button>` : ""}</div>` : !on ? `<p class="muted small" style="margin:0">Raise your hand above to take this plan up. Its step for the day is then listed on Home and in My Coach.</p>` : ""}
+    <p class="muted small" id="plan-frame" style="margin:0">Marking a step complete is for you alone, like ticking a task. Nothing is counted. A step stays open until you mark it, and nothing is owed for a day that passed: begin where you are. There is no arrival, only return.</p></section>`;
 }
+
+/* ---------- Jan 1 2027 (night): a plan's own reminder ("Add a separate reminder per plan step") ----------
+   One notification a day at the member's time while the plan has a step open. It says only that a step is waiting (a notification can show
+   on a locked screen); the step itself is named on Home and inside the summary email. Off until the member turns it on, plan by plan. */
+var planRemind = id => (typeof rmGet === "function" ? rmGet().plans[id] : null) || null;
+function planRemindUntil(p) { const st = planNow(p), far = isoDay(new Date(Date.now() + 30 * 864e5)); return st && st.end && !st.flex && st.end < far ? st.end : far; }
+function planRemindRow(p) {
+  const r = planRemind(p.id), live = !!window.APP_PLATFORM, t = r && /^\d{2}:\d{2}$/.test(r.t || "") ? r.t : "07:00";
+  return `<div class="soft fcol" id="plan-remind" style="gap:8px"><label class="row" style="gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="plan-remind-on" data-act="plan-remind" data-id="${esc(p.id)}"${r ? " checked" : ""} style="margin-top:3px"><span class="small"><b style="color:var(--ink)">Remind me of each step</b><br>${live ? "A notification on this device at the time you choose, while a step is open. It only says a step is waiting, never its words." : "Reminders work in the published app, not in this preview."}</span></label>
+    ${r ? `<label class="row" style="gap:10px;align-items:center"><span class="small sp" style="color:var(--ink)">At what time?</span><input type="time" id="plan-remind-t" data-id="${esc(p.id)}" value="${esc(t)}" style="font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);width:auto"></label>` : ""}
+    <p class="muted small" id="plan-remind-note" style="margin:0">Today’s step is also named on Home and, when your summary email is on, inside it.${PLN.rmsg ? " " + esc(PLN.rmsg) : ""}</p></div>`;
+}
+async function planRemindSet(id, t) {
+  const p = prxGet(id); if (typeof rmSave !== "function") return;
+  await rmSave(x => { const all = { ...x.plans }; if (t && p) all[id] = { t, until: planRemindUntil(p) }; else delete all[id]; x.plans = all; });
+}
+/* kept true while the app is used: a finished or dropped plan stops reminding, and a plan in process is known thirty days ahead at most */
+async function planRemindRefresh() {
+  if (typeof rmGet !== "function" || !S.profile) return; const all = { ...rmGet().plans }, ids = Object.keys(all); if (!ids.length) return; let ch = 0;
+  for (const id of ids) { if (/^jp-/.test(id) && (typeof JRN === "undefined" || !JRN)) continue; const p = typeof prxGet === "function" ? prxGet(id) : null, st = p && planOf(p) ? planNow(p) : null;
+    if (!p || !st || st.allDone || !prxIntended(id)) { delete all[id]; ch = 1; continue; } const u = planRemindUntil(p); if (all[id].until !== u) { all[id] = { ...all[id], until: u }; ch = 1; } }
+  if (ch) await Store.putProfile({ remind: { ...((S.profile || {}).remind || {}), plans: all } });
+}
+document.addEventListener("change", ev => { const t = ev.target; if (t && t.id === "plan-remind-t" && /^\d{2}:\d{2}$/.test(t.value)) planRemindSet(t.dataset.id, t.value).then(() => toast("Saved.")).catch(() => {}); });
 
 /* ---------- the Coach's reading: how the practice shapes the heart, tied to the framework ---------- */
 async function planRead(id, quiet) {
@@ -16642,6 +16734,7 @@ viewPractice = function (id) {
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='pf-plan-'],[data-act^='plan-']"); if (!b) return; const a = b.dataset.act, F = typeof PRX !== "undefined" ? PRX.form : null;
   if (a === "plan-open") return; /* a line of a plan elsewhere in the app: its link opens the practice */
+  if (a === "pf-plan-fill") { ev.preventDefault(); ev.stopPropagation(); if (!F) return; const n = Math.floor(+((document.getElementById("pf-fill-s") || {}).value || 0)); if (!(n >= 1 && n <= 114)) { toast("Type a surah’s number, from 1 to 114."); return; } prxFormRead(); const y = window.scrollY; try { await loadQuran(); } catch (e) {} const tot = planFillSurah(F, n); if (!tot) { toast("The Qur’an could not be opened just now. Try again in a moment."); return; } render(); window.scrollTo(0, y); toast(`Its ${tot} verses are spread over the plan. Change any day as you wish.`); return; }
   if (a === "pf-plan-n" || a === "pf-plan-unit" || a === "pf-plan-pick" || a === "pf-plan-unlink" || a === "pf-plan-mins") { ev.preventDefault(); ev.stopPropagation(); if (!F) return; prxFormRead(); const y = window.scrollY;
     if (a === "pf-plan-n") planResize(F, F.plan.steps.length + (+b.dataset.d || 0)); else if (a === "pf-plan-unit") F.plan.unit = b.dataset.k; else if (a === "pf-plan-mins") F.mins = +F.mins === +b.dataset.m ? 0 : +b.dataset.m; else if (a === "pf-plan-unlink") { const s = F.plan.steps[+b.dataset.i]; if (s) { delete s.ref; delete s.rt; } }
     else { PLN.pick = +b.dataset.i; PLN.q = ""; PLN.kind = ""; PLN.sort = ""; planPickSheet(); return; }
@@ -16652,9 +16745,13 @@ document.addEventListener("click", async ev => {
   if (a === "plan-pick-go") { ev.preventDefault(); const at = PLN.pick; if (F && F.plan && at != null) { prxFormRead(); const s = F.plan.steps[at]; if (s) { s.ref = b.dataset.ref; s.rt = b.dataset.t || ""; s.url = ""; } } PLN.pick = null; const sh = document.getElementById("plan-pick"); if (sh) sh.remove(); render();
     if (at != null) { const go = () => { const here = document.querySelector(`#pf-steps .pfstep[data-step="${at}"]`), nx = document.getElementById("pf-st-" + (at + 1)) || document.getElementById("pf-sd-" + at); if (here) { const r = here.getBoundingClientRect(); window.scrollTo(0, Math.max(0, window.scrollY + r.top - 110)); } if (nx) { try { nx.focus({ preventScroll: true }); } catch (e) { nx.focus(); } } }; go(); requestAnimationFrame(go); }
     return; }
-  if (a === "plan-restart") { ev.preventDefault(); const id = b.dataset.id, it = { ...prxIntent() }, all = { ...((S.profile && S.profile.pplan) || {}) }; it[id] = { ...(it[id] || {}), at: Date.now() }; delete all[id]; await Store.putProfile({ pintent: it, pplan: all }); toast("Begun again from today."); render(); return; }
+  if (a === "plan-remind") { const id = b.dataset.id; PLN.rmsg = "";
+    if (b.checked) { if (window.APP_PLATFORM && typeof rmPushOn === "function") { try { if (typeof rmLoad === "function" && typeof RMD !== "undefined" && !RMD.st) { RMD.st = await rmApi("GET", "/api/reminders"); } await rmPushOn(); } catch (e) { PLN.rmsg = e.message + " Your choice is kept, and it begins once notifications are allowed."; } } await planRemindSet(id, "07:00"); }
+    else await planRemindSet(id, ""); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if (a === "plan-flex") { const id = b.dataset.id, all = { ...((S.profile && S.profile.pplan) || {}) }, m = { ...(all[id] || {}), done: { ...((all[id] || {}).done || {}) } }; if (b.checked) m.flex = 1; else delete m.flex; all[id] = m; await Store.putProfile({ pplan: all }); if (typeof RMD !== "undefined") RMD.builtAt = 0; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if (a === "plan-restart") { ev.preventDefault(); const id = b.dataset.id, it = { ...prxIntent() }, all = { ...((S.profile && S.profile.pplan) || {}) }; it[id] = { ...(it[id] || {}), at: Date.now() }; if (all[id] && all[id].remind) all[id] = { remind: all[id].remind }; else delete all[id]; await Store.putProfile({ pintent: it, pplan: all }); toast("Begun again from today."); render(); return; }
   if (a === "plan-read") { ev.preventDefault(); planRead(b.dataset.id); return; }
-  if (a === "plan-keep") { ev.preventDefault(); const id = b.dataset.id, i = +b.dataset.i, all = { ...((S.profile && S.profile.pplan) || {}) }, m = { done: { ...((all[id] || {}).done || {}) } }; if (m.done[i]) delete m.done[i]; else m.done[i] = Date.now(); all[id] = m; await Store.putProfile({ pplan: all }); if (typeof RMD !== "undefined") RMD.builtAt = 0; render(); return; }
+  if (a === "plan-keep") { ev.preventDefault(); const id = b.dataset.id, i = +b.dataset.i, all = { ...((S.profile && S.profile.pplan) || {}) }, m = { ...(all[id] || {}), done: { ...((all[id] || {}).done || {}) } }; if (m.done[i]) delete m.done[i]; else m.done[i] = Date.now(); all[id] = m; await Store.putProfile({ pplan: all }); if (typeof RMD !== "undefined") RMD.builtAt = 0; render(); return; }
   if (a === "plan-go") { ev.preventDefault(); const p = prxGet(b.dataset.id), pl = planOf(p), s = pl && pl.steps[+b.dataset.i]; if (!s) return;
     const ref = planFirstRef(s);
     if (ref && /^q:/.test(ref)) { const x = document.querySelector(`#plan-steps .pstep[data-i="${+b.dataset.i}"] [data-act=goverse]`); if (x) x.click(); }
@@ -17228,10 +17325,11 @@ async function tsSave() {
 /* ---------- Me: the card ---------- */
 function meStockCard() {
   const st = stockOf(), has = st.me && (st.me.text || st.me.hope), d = t => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-  return `<section class="card fcol" id="me-stock" style="gap:10px"><p class="kick">A moment to take stock · for me alone</p>
+  return `<section class="card fcol" id="me-stock" style="gap:10px"><p class="kick">Take a snapshot of you now · for me alone</p>
     ${has ? `${st.me.text ? `<p class="serif" id="me-stock-me" style="font-size:19px;line-height:1.45;color:var(--ink);margin:0">${esc(st.me.text)}</p>` : ""}${st.me.hope ? `<p class="small" id="me-stock-hope" style="margin:0"><b style="color:var(--ink)">What I hope for:</b> ${esc(st.me.hope)}</p>` : ""}<p class="muted small" style="margin:0">In my own choices, ${esc(d(st.me.at))}. ${st.base ? `My starting point is kept${st.next && !st.noreview ? "; a look back is offered in My Coach from " + esc(calFmt(st.next, { month: "short", day: "numeric", year: "numeric" })) : ""}.` : ""}</p>`
       : `<p style="margin:0">${esc((JRN && JRN.coach.C30) || "Would you like to take five minutes to put words to what matters in this season?")}</p><p class="muted small" style="margin:0">Six short screens, every answer a tap: who you are, the change you hope for, and one small practice to begin with. Nothing is saved unless you choose it at the end.</p>`}
-    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn${has ? " sec" : ""} sp" id="me-stock-go" href="#take-stock">${has ? "Take stock again" : "Begin privately"}</a>${st.base ? `<a class="btn sec sp" id="me-stock-back" href="#look-back">Look back now</a>` : ""}${has || st.base ? `<button class="mini" id="me-stock-clear" data-act="ts-forget">Remove what was kept</button>` : ""}</div></section>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn${has ? " sec" : ""} sp" id="me-stock-go" href="#take-stock">${has ? "Take a new snapshot" : "Begin privately"}</a>${st.base ? `<a class="btn sec sp" id="me-stock-back" href="#look-back">Look back now</a>` : ""}${has || st.base ? `<button class="mini" id="me-stock-clear" data-act="ts-forget">Remove what was kept</button>` : ""}</div>
+    ${typeof snapExtras === "function" ? snapExtras(st, has) : ""}</section>`;
 }
 if (typeof viewProfile === "function") {
   var _viewProfileSt = viewProfile;
@@ -17242,8 +17340,8 @@ function coStockCard() {
   const st = stockOf(), due = st.base && st.next && !st.noreview && isoDay() >= st.next;
   if (due) return `<section class="card fcol" id="co-stock" data-due="1" style="gap:10px"><p class="kick">Three months on</p><p class="serif coline" style="margin:0">${esc((JRN && JRN.coach.C32) || "What has changed since we last took stock? We can take a minute or look back together.")}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sp" id="co-look-min" href="#look-back" data-act="lb-open" data-m="min">One minute</a><a class="btn sec sp" id="co-look-full" href="#look-back" data-act="lb-open" data-m="full">Look back together</a></div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="mini" data-act="lb-later">Later</button><button class="mini" data-act="lb-stop">Stop these</button></div></section>`;
-  if (!st.done) return `<section class="card fcol" id="co-stock" style="gap:8px"><p class="kick">A moment to take stock</p><p style="margin:0">${esc((JRN && JRN.coach.C30) || "Would you like to take five minutes to put words to what matters in this season?")}</p><a class="btn sec" id="co-stock-go" href="#take-stock" style="align-self:flex-start">Begin privately</a></section>`;
-  return `<p class="muted small" id="co-stock" style="margin:0 2px">You took stock on ${esc(new Date(st.done).toLocaleDateString(undefined, { month: "short", day: "numeric" }))}. <a class="vref" href="#take-stock">Take stock again</a>${st.base ? ` · <a class="vref" href="#look-back">Look back now</a>` : ""}</p>`;
+  if (!st.done) return `<section class="card fcol" id="co-stock" style="gap:8px"><p class="kick">Take a snapshot of you now</p><p style="margin:0">${esc((JRN && JRN.coach.C30) || "Would you like to take five minutes to put words to what matters in this season?")}</p><a class="btn sec" id="co-stock-go" href="#take-stock" style="align-self:flex-start">Begin privately</a></section>`;
+  return `<p class="muted small" id="co-stock" style="margin:0 2px">Your last snapshot was on ${esc(new Date(st.done).toLocaleDateString(undefined, { month: "short", day: "numeric" }))}. <a class="vref" href="#take-stock">Take a new snapshot</a>${st.base ? ` · <a class="vref" href="#look-back">Look back now</a>` : ""}</p>`;
 }
 
 /* ---------- looking back ---------- */
@@ -17304,12 +17402,12 @@ if (typeof viewSettings === "function") {
 }
 if (typeof gaExtraPage === "function") {
   var _gaExtraPageSt = gaExtraPage;
-  gaExtraPage = function (r) { if (r === "take-stock") return ["Take stock", "#profile", "", viewTakeStock()]; if (r === "look-back") return ["Look back", "#streaks", "", viewLookBack()]; return _gaExtraPageSt.apply(this, arguments); };
+  gaExtraPage = function (r) { if (r === "take-stock") return ["A snapshot of you now", "#profile", "", viewTakeStock()]; if (r === "look-back") return ["Look back", "#streaks", "", viewLookBack()]; return _gaExtraPageSt.apply(this, arguments); };
 }
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='ts-'],[data-act^='lb-'],[data-act='w-time'],[data-act='w-plan']"); if (!b) return; const a = b.dataset.act;
   if (a === "w-time" || a === "w-plan") { if (!S.pd || !$("#onb")) return; ev.preventDefault(); ev.stopPropagation(); if (a === "w-time") { const v = b.dataset.v === "v" ? "v" : +b.dataset.v || 0; S.pd.time = S.pd.time === v ? 0 : v; } else S.wplan = S.wplan === b.dataset.id ? "" : b.dataset.id; renderWelcome(); return; }
-  if (a === "ts-forget") { ev.preventDefault(); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to remove my words and starting point"; return; } await Store.putProfile({ stock: {} }); toast("Removed. A practice you started stays in My Program until you let it go."); render(); return; }
+  if (a === "ts-forget") { ev.preventDefault(); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to remove my words and starting point"; return; } await Store.putProfile({ stock: stockOf().remind ? { remind: stockOf().remind } : {} }); toast("Removed. A practice you started stays in My Program until you let it go."); render(); return; }
   if (/^ts-/.test(a)) { ev.preventDefault(); if (a === "ts-help") { TS = { ...tsNew(), exit: "support" }; LB = null; if (route() !== "take-stock") location.hash = "#take-stock"; else render(); window.scrollTo(0, 0); return; }
     if (!TS) return; const keepBoxes = () => { document.querySelectorAll("#ts-keeps [data-keep]").forEach(x => { TS.keep[x.dataset.keep] = x.checked ? 1 : 0; }); };
     if (a === "ts-clear") { TS = null; toast("Cleared. Nothing was saved."); location.hash = "#profile"; return; }
@@ -17448,6 +17546,381 @@ document.addEventListener("click", async ev => {
   } catch (e) { toast((e && e.message) || "That didn’t work. Try again."); }
   WAP.busy = ""; await waStateLoad(c, true);
 });
+
+/* ================= Jan 1 2027 (night): the pencil and the copy icon, in the row of icons at the top of an entry =================
+   Ramsey: "Whenever I create an event, or I'm viewing a practice, or any other entry that I'm an admin for, I want to be able to add a
+   pencil to the top action to edit entries I am the admin for… If I'm the admin of a center, or a speaker/person or a channel/source I want
+   to be able to edit the site easily. I like the pencil icon. Put that everywhere." And: "Add a duplicate / copy icon for when it makes
+   sense for practices, events, ways to serve, groups. That's a perfect feature for someone that wants to customize a practice, plan, or
+   prayer for themselves. Or if they are a center and want to replicate an event or ways to serve."
+
+   The pencil shows only where the server would accept the change from this member (their own entry, a center or a page they manage, or an
+   Entrusted admin), and it opens the form that already existed: no new way to change anything. The copy opens the Add form filled from
+   the entry, as a new entry of the member's own: nothing is saved until they press the form's own button. */
+IC.copy = '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>';
+var TLS = { talkQ: "" };
+var tlAdmin = () => !!(S.isAdmin || (typeof admOn === "function" && admOn()) || (typeof prIsAdmin === "function" && prIsAdmin()));
+var tlPen = (attrs, label) => `<a class="ib sm tlpen" id="mk-edit" ${attrs} aria-label="${esc(label)}" title="${esc(label)}">${svg("edit", 18)}</a>`;
+/* where the pencil leads for this page, or nothing */
+function editFor(r) {
+  try { let m;
+    if ((m = /^event-([\w-]+)$/.exec(r)) && !/^(add|edit-)/.test(m[1]) && typeof evById === "function" && typeof EVS !== "undefined" && EVS.list) { const e = evById(m[1]); return e && (e.mine || e.can) ? tlPen(`href="#event-edit-${esc(e.id)}"`, "Edit this event") : ""; }
+    if ((m = /^group-([\w-]+)$/.exec(r)) && !/^(add|edit-)/.test(m[1]) && typeof EVS !== "undefined" && EVS.grp) { const st = EVS.grp[m[1]]; return st && st.g && st.can ? tlPen(`href="#group-edit-${esc(m[1])}"`, "Edit this group") : ""; }
+    if ((m = /^serve-(w[0-9a-f]{14})$/.exec(r)) && typeof svcGet === "function") { const s = svcGet(m[1]); return s && (s.mine || s.can) ? tlPen(`href="#serve-edit-${esc(s.id)}"`, "Edit this way to serve") : ""; }
+    if ((m = /^practice-(.+)$/.exec(r)) && !/^(add|edit-|from-)/.test(m[1]) && typeof prxGet === "function") { const p = prxGet(m[1]); return p && p.mine ? tlPen(`href="#practice-edit-${esc(p.id)}"`, "Edit my practice") : ""; }
+    if ((m = /^lecture-(.+)$/.exec(r)) && !/^(add|edit-|from-)/.test(m[1]) && typeof lecById === "function") { const l = lecById(m[1]); if (!l) return ""; if (l.mine) return tlPen(`href="#lecture-edit-${esc(l.id)}"`, lecIsPrayer(l) ? "Edit my prayer" : "Edit my talk");
+      /* a talk of the shared list: its words are the sheet's, and an Entrusted admin changes how it is listed on the admin page */
+      return tlAdmin() && window.APP_PLATFORM && !l.member ? tlPen(`href="/admin.html#talks=${esc(encodeURIComponent(l.id))}" target="_blank" rel="noopener"`, "How this is listed · the admin page") : ""; }
+    /* a prayer from the sheet has no form of its own: its order, Hide and Spotlight are the admins' bar on its card */
+    if ((m = /^center-([\w.:-]+)$/.exec(r)) && !/^(edit|admin|times|recs|invite|new|whatsapp)$/.test(m[1]) && !/^setup-/.test(m[1]) && typeof centerById === "function" && typeof CENTERS !== "undefined" && CENTERS) { const c = centerById(m[1]), x = c && typeof cxOf === "function" ? cxOf(c) : null; return x && x.can ? tlPen(`href="#center-edit" data-act="cx-edit"`, "Edit this center’s page") : ""; }
+    if ((m = /^who-(.+)$/.exec(r)) && typeof brandManages === "function" && window.APP_PLATFORM) { const key = "w:" + m[1]; if (!brandManages(key)) return ""; const w = typeof folGet === "function" ? folGet(m[1]) : null; return tlPen(`href="#${esc(r)}" data-act="brand-edit" data-key="${esc(key)}" data-label="${esc((w && (w.name || w.n)) || "")}"`, "Edit this page"); }
+  } catch (e) {}
+  return "";
+}
+/* what can be copied into a new entry of the member's own */
+function copyFor(r) {
+  try { let m; const b = (label) => `<button type="button" class="ib sm tlcopy" id="mk-copy" data-act="tl-copy" data-r="${esc(r)}" aria-label="${esc(label)}" title="${esc(label)}">${svg("copy", 18)}</button>`;
+    if ((m = /^practice-(.+)$/.exec(r)) && !/^(add|edit-|from-)/.test(m[1]) && typeof prxGet === "function") { const p = prxGet(m[1]); return p && !p.fast ? b(p.mine ? "Make a copy of this practice" : "Copy it into my own practices, to change as I wish") : ""; }
+    if ((m = /^event-([\w-]+)$/.exec(r)) && !/^(add|edit-)/.test(m[1]) && typeof evById === "function" && typeof EVS !== "undefined" && EVS.list && window.APP_PLATFORM) { const e = evById(m[1]); return e && (e.mine || e.can) ? b("Make a copy of this event") : ""; }
+    if ((m = /^serve-(w[0-9a-f]{14})$/.exec(r)) && typeof svcGet === "function" && window.APP_PLATFORM) { const s = svcGet(m[1]); return s && (s.mine || s.can) ? b("Make a copy of this way to serve") : ""; }
+    if ((m = /^group-([\w-]+)$/.exec(r)) && !/^(add|edit-)/.test(m[1]) && typeof EVS !== "undefined" && EVS.grp && window.APP_PLATFORM) { const st = EVS.grp[m[1]]; return st && st.g && st.can ? b("Make a copy of this group") : ""; }
+  } catch (e) {}
+  return "";
+}
+if (typeof markRow === "function") {
+  var _markRowTl = markRow;
+  markRow = function (r) {
+    const h = _markRowTl.apply(this, arguments); if (!S.loaded) return h; const add = editFor(r || "") + copyFor(r || ""); if (!add) return h;
+    if (!h) return `<div class="row markrow">${add}</div>`;
+    /* the two lead the row, so they are found in the same place on every page */
+    const at = h.search(/<div class="[^"]*\b(markrow|fdacts|cicons)\b[^"]*"[^>]*>/); if (at < 0) { const i = h.indexOf(">"); return i < 0 ? add + h : h.slice(0, i + 1) + add + h.slice(i + 1); }
+    const end = h.indexOf(">", at); return h.slice(0, end + 1) + add + h.slice(end + 1);
+  };
+}
+/* the copy of a practice: the member's own from here on. A library plan's steps come with their links; what the form cannot hold is folded into each step's words. */
+function tlPracticeCopy(p) {
+  const pl = typeof planOf === "function" ? planOf(p) : null, k = p.freq && ["daily", "days", "times", "plan", "none"].includes(p.freq.k) ? p.freq.k : "none", cut = (t, n) => String(t || "").trim().slice(0, n);
+  const F = { id: "", name: cut((p.mine ? "Copy of " : "") + p.name, 120), desc: cut(p.desc || p.timing || "", 600), aim: cut(p.aim, 600), cat: p.mine ? p.cat || "" : p.cat || "", what: cut(p.what || p.how || "", 600), freq: k === "plan" ? { k: "plan", days: [], n: 3, time: "" } : { days: [], n: 3, time: "", ...(p.freq || {}), k }, src: "", q: cut(p.q, 40), url: /^https?:\/\//i.test(p.url || "") ? p.url : "", occ: "", center: false, start: "", end: "", plan: null, mins: +p.mins || +p.lo || 0 };
+  if (pl) F.plan = { unit: pl.unit, steps: pl.steps.slice(0, 60).map(s => { const ref = s.ref || (Array.isArray(s.l) ? s.l.filter(x => typeof planRefOk !== "function" || planRefOk(x))[0] : "") || "", d = [s.d, s.s ? "A smaller step: " + s.s : "", s.q ? "To think over: " + s.q : ""].filter(Boolean).join(" ");
+    return { t: cut(s.t, 120), d: cut(d, 400), ...(ref ? { ref, rt: s.rt || (typeof planRefName === "function" ? planRefName(ref) : "") || "" } : /^https?:\/\//i.test(s.url || "") ? { url: s.url } : {}) }; }) };
+  return F;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act=tl-copy]"); if (!b) return; ev.preventDefault(); ev.stopPropagation(); const r = b.dataset.r || ""; let m;
+  try {
+    if ((m = /^practice-(.+)$/.exec(r))) { const p = prxGet(m[1]); if (!p) return; PRX.form = tlPracticeCopy(p); location.hash = "#practice-add"; toast(p.mine ? "A copy, ready to change. Nothing is saved until you add it." : "Copied into a practice of your own. Change anything, then add it."); return; }
+    if ((m = /^event-([\w-]+)$/.exec(r))) { evFormStart(m[1]); if (!EVS.form) return; EVS.form.id = ""; const e0 = evById(m[1]); if (EVS.form.host === "keep") { const ck = (e0 && e0.center_key) || "", c0 = /^kb:/.test(ck) && typeof CENTERS !== "undefined" && CENTERS && typeof centerById === "function" ? centerById(ck.slice(3)) : null; if (c0) { EVS.form.host = "from"; EVS.form.center = c0; } else EVS.form.host = ""; } const d = EVS.form.data || EVS.form.d || {}; if (d.name) d.name = ("Copy of " + d.name).slice(0, 140); delete d.src; delete d.wa; delete d.by; location.hash = "#event-add"; toast("A copy, ready to change. Set its day, then save."); return; }
+    if ((m = /^serve-(w[0-9a-f]{14})$/.exec(r))) { svFormStart(m[1]); if (!SVM.form) return; SVM.form.id = ""; const d = SVM.form.d || {}; if (d.name) d.name = ("Copy of " + d.name).slice(0, 140); location.hash = "#serve-add"; toast("A copy, ready to change."); return; }
+    if ((m = /^group-([\w-]+)$/.exec(r))) { const st = EVS.grp[m[1]]; if (!st || !st.g) return; const g = JSON.parse(JSON.stringify({ contact: {}, age: [], ...st.g })), cid = typeof grpCid === "function" ? grpCid(st.g) : "", c = cid && typeof centerById === "function" && typeof CENTERS !== "undefined" && CENTERS ? centerById(cid) : null; delete g.id; g.name = ("Copy of " + (g.name || "")).slice(0, 120);
+      EVS.editC = c || EVS.editC || (typeof myCenter === "function" ? myCenter() : null); EVS.gform = { id: "", c: EVS.editC, d: g }; location.hash = "#group-add"; toast("A copy, ready to change."); return; }
+  } catch (e) { toast("It could not be copied just now."); }
+}, true);
+
+/* ================= Jan 1 2027 (night): age range, gender and profession =================
+   Ramsey: "The gender and age and profession is so important when building a practice plan for them. It's also important when recommending
+   groups and how to get involved. So add profession as well. Make sure age and gender is editable and more visible on their profile if
+   they allow it. The age and gender won't be visible on their profile unless they turn the setting on. By default it won't be."
+   Asked in the welcome's first step and changed on Me. Each is optional. The age is a range, adults' ranges only: nobody is asked to say
+   they are under eighteen. They are kept with the member's private details on the server (for the page, when switched on) and beside
+   their faith and focus on their own profile (for the coach). They never decide what the lists show. */
+var TL_AGES = [["18-24", "18 to 24"], ["25-34", "25 to 34"], ["35-44", "35 to 44"], ["45-54", "45 to 54"], ["55-64", "55 to 64"], ["65+", "65 or older"]];
+var TL_AGE = k => (TL_AGES.find(x => x[0] === k) || ["", ""])[1];
+var tlGender = g => (g === "female" ? "Female" : g === "male" ? "Male" : "");
+/* the coach's copy, on the member's own profile */
+async function tlAboutToPersona(v) {
+  v = v || {}; const p = persona(), next = { age: TL_AGE(v.age) ? v.age : "", gender: tlGender(v.gender) ? v.gender : "", work: String(v.work || "").slice(0, 80) };
+  if ((p.age || "") === next.age && (p.gender || "") === next.gender && (p.work || "") === next.work) return;
+  await Store.putProfile({ persona: { ...p, ...next } }); if (typeof applyPersona === "function") applyPersona();
+}
+/* what the welcome gathered reaches the member's record once their page exists; and a gender kept before this round reaches the coach */
+var TLA = { synced: 0 };
+async function tlAboutSync() {
+  if (TLA.synced || typeof socApi !== "function" || !socApi() || typeof SCL === "undefined" || !SCL.me || !SCL.me.handle) return; TLA.synced = 1;
+  try { const p = persona(), v = SCL.me.vol || {}, want = { age: v.age || (TL_AGE(p.age) ? p.age : ""), gender: v.gender || (tlGender(p.gender) ? p.gender : ""), work: v.work || String(p.work || "").slice(0, 80) };
+    if (want.age !== (v.age || "") || want.gender !== (v.gender || "") || want.work !== (v.work || "")) { const d = await socApi().api("PUT", "/api/social/vol", { vol: { ...v, ...want } }); SCL.me.vol = d.vol; }
+    await tlAboutToPersona(SCL.me.vol || want);
+  } catch (e) { TLA.synced = 0; }
+}
+if (typeof personaBlock === "function") {
+  var _personaBlockTl = personaBlock;
+  personaBlock = function () {
+    const base = _personaBlockTl(), p = persona(), bits = [TL_AGE(p.age) ? "age " + TL_AGE(p.age) : "", tlGender(p.gender) ? tlGender(p.gender).toLowerCase() : "", p.work ? "works as: " + String(p.work).replace(/\s+/g, " ").slice(0, 80) : ""].filter(Boolean);
+    if (!bits.length) return base;
+    return [base, `About them, as they chose to say (each optional): ${bits.join("; ")}. Let it make examples, the time a plan asks and the practices you suggest fit their stage of life and their work. Assume nothing beyond it, never treat it as a limit on what they may learn or do, and do not mention it unless it helps.`].filter(Boolean).join("\n");
+  };
+}
+/* the welcome's first step: three optional lines under the name */
+if (typeof wStepName === "function") {
+  var _wStepNameTl = wStepName;
+  wStepName = function () {
+    const p = S.pd || {}, ch = (act, k, l, on) => `<button type="button" class="chip${on ? " gold" : " out"}" data-act="${act}" data-v="${k}" role="radio" aria-checked="${on}">${l}</button>`;
+    return _wStepNameTl() + `<div class="fcol" id="w-about" style="gap:10px;margin-top:10px"><p class="fl" style="margin:0">A little about you <span class="fopt">optional</span></p><p class="muted small" style="margin:-6px 0 0">So your coach can fit a plan to your stage of life and your work. Kept for you, and not on your page unless you turn that on later.</p>
+      <div class="chips" id="w-ages" role="radiogroup" aria-label="Your age">${TL_AGES.map(([k, l]) => ch("w-age", k, l, p.age === k)).join("")}</div>
+      <div class="chips" id="w-genders" role="radiogroup" aria-label="Your gender">${ch("w-gender", "female", "Female", p.gender === "female")}${ch("w-gender", "male", "Male", p.gender === "male")}</div>
+      <input id="pd-work" class="fi" data-pd="work" maxlength="80" value="${esc(p.work || "")}" placeholder="What you do: teacher, nurse, student, at home with my children…" aria-label="Your profession" autocomplete="organization-title"></div>`;
+  };
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act='w-age'],[data-act='w-gender']"); if (!b || !S.pd || !$("#onb")) return; ev.preventDefault(); ev.stopPropagation();
+  const nm = $("#pd-name"), wk = $("#pd-work"); if (nm) S.pd.name = nm.value; if (wk) S.pd.work = wk.value; const k = b.dataset.act === "w-age" ? "age" : "gender"; S.pd[k] = S.pd[k] === b.dataset.v ? "" : b.dataset.v; renderWelcome();
+});
+/* on a page: one quiet line under the name, only when its owner switched it on (they see their own either way, marked) */
+function tlAboutLine(d, self) {
+  const a = d && d.about; if (!a) return ""; const bits = [a.work ? esc(a.work) : "", tlGender(a.gender), TL_AGE(a.age)].filter(Boolean); if (!bits.length) return "";
+  const hidden = self && !(d.member && d.member.show && d.member.show.about);
+  return `<p class="muted small" id="u-about" style="margin:2px 0 0">${bits.join(" · ")}${hidden ? ` <span id="u-about-hidden">· only you see this line (<a class="vref" href="#my-page-edit">show it on my page</a>)</span>` : ""}</p>`;
+}
+if (typeof socStreakPush === "function") { var _socStreakPushTl = socStreakPush; socStreakPush = function () { const r = _socStreakPushTl.apply(this, arguments); try { tlAboutSync(); } catch (e) {} return r; }; }
+
+/* ---------- A snapshot of you now: a day to look again, and a share ----------
+   Jan 1 2027: "add a button to set a reminder to check in again… with a date", "a button to share the take-stock step by step guide so
+   friends can take theirs", and the title "take a snapshot of you now". The day is kept on the member's profile (stock.remind). When it
+   comes, Me and My Coach say so in one line, and the daily summary names it if the member has one. Nothing else is sent.
+   The share sends the way in, never the member's own answers. */
+var SNP = { open: false, msg: "" };
+var snapDue = st => !!(st && st.remind && /^\d{4}-\d{2}-\d{2}$/.test(st.remind) && st.remind <= isoDay());
+function snapDefault() { const d = new Date(); d.setMonth(d.getMonth() + 3); return isoDay(d); }
+function snapExtras(st, has) {
+  const r = st.remind && /^\d{4}-\d{2}-\d{2}$/.test(st.remind) ? st.remind : "", due = snapDue(st), nice = r ? calFmt(r, { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : "";
+  const tm = new Date(); tm.setDate(tm.getDate() + 1);
+  const form = `<div class="row" id="snap-form" style="gap:8px;flex-wrap:wrap;align-items:center"><label class="small" for="snap-date" style="margin:0">Look again on</label><input type="date" id="snap-date" min="${isoDay(tm)}" value="${esc(r && !due ? r : snapDefault())}" style="flex:1 1 150px;min-width:0"><button class="btn sec" id="snap-set" data-act="snap-set" style="flex:0 0 auto;width:auto;padding:0 18px">Set</button><button class="mini" data-act="snap-cancel">Cancel</button></div>`;
+  const line = due ? `<p class="small" id="snap-due" style="margin:0;color:var(--ink)"><b>The day you set to look again has come.</b> Take a new snapshot when you are ready. <button class="mini" data-act="snap-clear">Clear the reminder</button></p>`
+    : r ? `<p class="muted small" id="snap-on" style="margin:0">A reminder to look again is set for <b style="color:var(--ink)">${esc(nice)}</b>. <button class="mini" data-act="snap-open">Change</button> <button class="mini" data-act="snap-clear">Clear</button></p>` : "";
+  return `<div class="fcol" id="snap-more" style="gap:8px;border-top:1px solid var(--line);padding-top:10px">
+    ${line}${SNP.open ? form : ""}
+    <div class="row" style="gap:8px;flex-wrap:wrap">${!r && !SNP.open ? `<button class="btn sec sp" id="snap-remind" data-act="snap-open" style="flex:1 1 240px">${svg("bell", 16)} Remind me to look again</button>` : ""}<button class="btn sec sp" id="snap-share" data-act="share" data-r="take-stock" style="flex:1 1 240px">${svg("share", 16)} Share the snapshot with a friend</button></div>
+    <p class="muted small" id="snap-note" style="margin:0">${SNP.msg ? esc(SNP.msg) + " " : ""}The reminder shows here and in My Coach on its day, and in your daily summary if you have one. Sharing sends the way in, so a friend can take their own. Your answers are never shared.</p></div>`;
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+  if (a === "snap-open") { ev.preventDefault(); SNP.open = true; SNP.msg = ""; render(); const i = $("#snap-date"); if (i) i.focus(); return; }
+  if (a === "snap-cancel") { ev.preventDefault(); SNP.open = false; render(); return; }
+  if (a === "snap-clear") { ev.preventDefault(); const st = { ...stockOf() }; delete st.remind; await Store.putProfile({ stock: st }); SNP.open = false; SNP.msg = "The reminder is cleared."; render(); return; }
+  if (a === "snap-set") { ev.preventDefault(); const i = $("#snap-date"), v = i ? i.value : "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v <= isoDay()) { toast("Choose a day after today."); return; }
+    await Store.putProfile({ stock: { ...stockOf(), remind: v } }); SNP.open = false; SNP.msg = "Set for " + calFmt(v, { month: "short", day: "numeric", year: "numeric" }) + "."; render(); return; }
+});
+/* the way in can be shared: the link opens the six screens for whoever receives it */
+if (typeof SHAREABLE !== "undefined") SHAREABLE = new RegExp(SHAREABLE.source + "|^take-stock$");
+if (typeof shareFor === "function") { var _shareForTl = shareFor; shareFor = function (r) {
+  if (r === "take-stock") return { title: "A snapshot of you now", text: "Take a snapshot of you now: six short screens, every answer a tap. Who you are, the change you hope for, and one small practice to begin with. It is private, and nothing is saved unless you choose it.\n\nFrom Entrusted Companion.", url: shareLink("take-stock"), label: "A snapshot of you now" };
+  return _shareForTl.apply(this, arguments); }; }
+/* My Coach says it too, on the day */
+if (typeof coStockCard === "function") { var _coStockCardTl = coStockCard; coStockCard = function () { const h = _coStockCardTl.apply(this, arguments), st = stockOf();
+  return (snapDue(st) ? `<p class="small" id="co-snap-due" style="margin:0 2px;color:var(--ink)"><b>The day you set to look again has come.</b> <a class="vref" href="#take-stock">Take a new snapshot</a></p>` : "") + h; }; }
+
+/* ---------- A prayer, written to God ----------
+   Jan 1 2027. His question: "Is it possible that somebody could log prayers in the system and set the expectation that Entrusted AI is
+   not going to answer a prayer?… adding the ability to chat to God through the application in the form of a prayer or a journal and
+   having it respond? Maybe we can add it as a chip or a journal entry."
+
+   Built as: a chip on the New entry screen, "A prayer to God". The prayer is the member's own words to God. It is kept like any entry
+   (theirs alone), and **nothing reads it and nothing answers it**: no model call is made when it is saved. The page says so, and says
+   Who answers. If the member then asks, the Companion reflects beside them as a companion, told in plain words that it was not the one
+   addressed: it never speaks in God's place, never says what God wills or will do, never says a prayer was or will be answered.
+   The member can mark, for themselves, how the prayer stands. That mark is theirs; the app claims nothing about it. */
+if (typeof KIND !== "undefined") KIND.prayer = "A prayer";
+var PRAY_STATES = [["asking", "Still asking"], ["answered", "Answered, praise God"], ["other", "Answered another way"], ["trust", "Left with God"]];
+function prayerRule(e) {
+  if (!e || e.mode !== "prayer") return "";
+  return "A PRAYER: The person wrote this entry as a prayer addressed to God, not to you, and then asked you to sit with it beside them. You are not the one addressed. Never reply in God's place or in God's voice; never say what God wills, thinks, says or will do about it; never say or imply that this prayer is, was or will be answered, and promise no outcome. Do not answer questions the prayer puts to God. Speak of God in the third person, as a companion beside someone who has just prayed: honour what they brought, reflect back what you hear in it, and where it helps offer a verse of the Qur'an on God's nearness or mercy, or a supplication from the Qur'an they might carry. In your JSON, \"kind\" is \"journal\" (or \"crisis\" when there is any sign of suicide, self-harm, abuse or danger), \"question\" is null and \"journal_entry\" is false.";
+}
+function prayerNote() {
+  return `<div class="soft fcol" id="w-prayer-note" style="gap:6px"><p style="margin:0;color:var(--ink)">This one is between you and God.</p><p class="muted small" style="margin:0">It is kept for you like a journal entry. Entrusted does not answer a prayer, and your Companion does not read it unless you ask it to reflect with you afterward.</p></div>`;
+}
+function prayerKept(e) {
+  const st = (e.pr && e.pr.s) || "", can = !!S.sample;
+  return `<section class="card fcol" id="pr-kept" data-state="${esc(st)}" style="gap:10px"><p class="kick">Kept · between you and God</p>
+    <p class="serif" style="font-size:19px;line-height:1.45;color:var(--ink);margin:0">When My servants ask you about Me, I am near. I answer the call of the caller when he calls upon Me. <button class="vref" data-act="verse" data-r="2:186">Qur’an 2:186</button></p>
+    <p class="muted small" id="pr-kept-note" style="margin:0">Entrusted has kept your prayer. It has not read it and it does not answer it: the answer is with God, in His time and His way.</p>
+    <div class="fcol" style="gap:6px"><p class="small" style="margin:0;color:var(--ink)">How it stands, for me alone</p><div class="chips" id="pr-states" role="radiogroup" aria-label="How this prayer stands">${PRAY_STATES.map(([k, l]) => `<button class="chip${st === k ? " gold" : " out"}" role="radio" aria-checked="${st === k}" data-act="pr-state" data-id="${e.id}" data-k="${k}">${esc(l)}</button>`).join("")}</div></div>
+    ${can ? `<button class="btn sec" id="pr-reflect" data-act="pr-reflect" data-id="${e.id}" style="align-self:flex-start">${svg("leaf", 15)} Reflect on it with my Companion</button><p class="muted small" style="margin:0">Your Companion would then read it and sit with it beside you, as a companion. It never speaks for God.</p>` : ""}
+    <p class="muted small" id="pr-care" style="margin:0">If what you are carrying feels like too much to carry alone, please reach a person now. In the US, call or text <b>988</b> (Suicide &amp; Crisis Lifeline); elsewhere, your local emergency number or crisis line.</p></section>`;
+}
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act]"); if (!b) return; const a = b.dataset.act;
+  if (a === "prayer-new") { ev.preventDefault(); S.draftKind = "prayer"; S.draftPrompt = ""; S.jfresh = location.hash !== "#write"; location.hash = "#write"; if (!S.jfresh) render(); setTimeout(() => { const t = $("#w-text"); if (t) t.focus(); }, 60); return; }
+  if (a === "prayer-off") { ev.preventDefault(); const t = $("#w-text"); if (t) S.draft = t.value; S.draftKind = ""; render(); return; }
+  if (a === "pr-state" || a === "pr-reflect") { ev.preventDefault(); const e = S.entries.find(x => x.id === b.dataset.id); if (!e) return;
+    if (a === "pr-state") { const k = b.dataset.k; e.pr = e.pr && e.pr.s === k ? null : { s: k, at: Date.now() }; await Store.putEntry(e); render(); return; }
+    if (!S.sample) return; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.innerHTML = "Tap again: my Companion may read this prayer"; return; }
+    await readEntry(e); render(); }
+});
+/* the page "Talk to God anytime" offers the same way in */
+if (typeof viewLearnTalk === "function") { var _viewLearnTalkTl = viewLearnTalk; viewLearnTalk = function () { return _viewLearnTalkTl.apply(this, arguments) + `<section class="card fcol" id="lt-write" style="gap:8px"><p class="kick">Write it down</p><p style="margin:0">If it helps to put it into words, write your prayer here. It is kept for you, and it is between you and God.</p><button class="btn sec" id="lt-prayer" data-act="prayer-new" style="align-self:flex-start">${svg("edit", 15)} Write a prayer to God</button></section>`; }; }
+
+/* ---------- One message from everyone I follow ----------
+   Jan 1 2027: "I want to create one Substack newsletter email from all those you follow… combine it to a single personalized message that
+   anyone can post to their profile. And it flows to be included in the followers' daily emails if they sign up for it… the
+   daily/weekly/monthly/push notification snapshot will give people an incentive to use the system."
+   What a member, a center or a speaker posts on their page is already theirs to post. The summary (off until the member turns it on) now
+   gathers what the pages they follow posted into one part, "From those you follow", and can come daily, weekly or monthly, by email
+   and/or as a notification. This line on the People page is the way to it. */
+function digestLine() {
+  const r = typeof rmGet === "function" ? rmGet() : null, on = r && r.daily && r.daily.on && (r.daily.email || r.daily.push) && r.parts && r.parts.pages !== false;
+  const ev = r && r.daily ? (r.daily.every === "week" ? "weekly" : r.daily.every === "month" ? "monthly" : "daily") : "daily";
+  return `<p class="muted small" id="pe-digest" data-on="${on ? 1 : 0}" style="margin:0">${on ? `What they post also reaches you in your ${ev} summary.` : "Want this as one message, daily, weekly or monthly?"} <a class="vref" href="#settings" id="pe-digest-go">${on ? "Change it" : "Turn on my summary"}</a></p>`;
+}
+
+/* ---------- A deeper reading of a recorded talk, from its full transcript ----------
+   Jan 1 2027: "add a button to expand the analysis of a full transcript of a video if they want a deeper assessment of some talk. After
+   it's done one time, it actually saves in the database the full transcript, so we don't have to keep consuming tokens."
+   The server does the work (lectures/deep.js): the transcript is fetched once and kept, the reading is made once and kept, and after
+   that everyone who opens the talk is shown the kept reading. The page never receives the transcript itself. */
+var DEEPS = {};
+function deepOf(l) { return l && l.vid && !l.feed && !l.live && /^[A-Za-z0-9_-]{11}$/.test(String(l.vid)) ? String(l.vid) : ""; }
+function deepLoad(vid) {
+  const P = window.APP_PLATFORM; if (!P || !P.api || DEEPS[vid]) return; DEEPS[vid] = { st: "load" };
+  P.api("GET", "/api/lectures/deep?vid=" + encodeURIComponent(vid)).then(d => { DEEPS[vid] = d && d.deep ? { st: "have", d: d.deep, can: !!d.can } : { st: "none", can: !!(d && d.can) }; if (/^lecture-/.test(route())) render(); }).catch(() => { DEEPS[vid] = { st: "off" }; });
+}
+function deepCard(l) {
+  const vid = deepOf(l); if (!vid || !window.APP_PLATFORM) return ""; if (!DEEPS[vid]) deepLoad(vid); const x = DEEPS[vid] || { st: "load" };
+  if (x.st === "load" || x.st === "off") return "";
+  if (x.st === "busy") return `<section class="card fcol" id="l-deep" data-state="busy" style="gap:8px"><p class="kick">A deeper reading · from the full transcript</p><p class="muted dots">Reading the whole transcript. This is done once and can take a minute</p></section>`;
+  if (x.st !== "have") return x.can || x.msg ? `<section class="card fcol" id="l-deep" data-state="none" style="gap:8px"><p class="kick">A deeper reading · from the full transcript</p>
+    <p style="margin:0">Want more than the short reading? Your Companion can read this talk’s whole transcript and set out what it says, point by point, and where it meets the virtues and the heart.</p>
+    ${x.msg ? `<p class="small" id="l-deep-err" style="margin:0;color:var(--gold)">${esc(x.msg)}</p>` : ""}
+    ${x.can ? `<button class="btn sec" id="l-deep-go" data-act="deep-go" data-id="${esc(l.id)}" style="align-self:flex-start">${svg("spark", 16)} ${x.msg ? "Try again" : "Read the full transcript"}</button>` : ""}
+    <p class="muted small" style="margin:0">It is done once and kept, so nobody has to ask for it again. Your Companion reads the words; it does not watch or listen.</p></section>` : "";
+  const d = x.d, vs = (d.virtues || []).map(n => VIRT.find(v => v.n === +n)).filter(Boolean), ds = typeof disById === "function" ? (d.diseases || []).map(disById).filter(Boolean) : [];
+  if ((d.diseases || []).length && typeof DIS !== "undefined" && !DIS && typeof disLoad === "function") disLoad();
+  if (typeof QURAN === "undefined" || !QURAN) { if (typeof loadQuran === "function") loadQuran().then(() => { if (/^lecture-/.test(route())) render(); }).catch(() => {}); }
+  const refs = typeof QURAN !== "undefined" && QURAN && QURAN.map ? (d.quran || []).filter(r => { const m = /^(\d{1,3}):(\d{1,3})/.exec(r); return m && QURAN.map.get(+m[1] + ":" + +m[2]); }) : [];
+  const when = d.at ? new Date(d.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "";
+  return `<section class="card fcol" id="l-deep" data-state="have" style="gap:10px"><p class="kick">A deeper reading · from the full transcript</p>
+    <p id="l-deep-sum" style="margin:0">${esc(d.sum)}</p>
+    ${(d.points || []).length ? `<ol class="deeppts" id="l-deep-points">${d.points.map(p => `<li><b style="color:var(--ink)">${esc(p.t)}.</b> ${esc(p.d)}</li>`).join("")}</ol>` : ""}
+    ${d.link ? `<p id="l-deep-link" style="margin:0"><b style="color:var(--ol800)">Where it meets Entrusted Living.</b> ${esc(d.link)}</p>` : ""}
+    ${vs.length ? `<div class="fcol" style="gap:6px"><p class="small" style="margin:0;color:var(--ink)">Virtues it can form</p><div class="chips" id="l-deep-virtues">${vs.map(v => `<a class="chip" href="#virtue-${v.n}">${esc(v.en)}</a>`).join("")}</div></div>` : ""}
+    ${ds.length ? `<div class="fcol" style="gap:6px"><p class="small" style="margin:0;color:var(--ink)">Patterns of the heart it speaks about <span class="muted">· topics of the talk, never a judgment of anyone</span></p><div class="chips" id="l-deep-diseases">${ds.map(x2 => `<a class="chip out" href="#disease-${x2.id}">${esc(x2.en)}</a>`).join("")}</div></div>` : ""}
+    ${refs.length ? `<p class="small" id="l-deep-quran" style="margin:0"><b style="color:var(--ink)">Verses to read with it:</b> ${refs.map(r => `<button class="vref" data-act="verse" data-r="${esc(r.replace(/–.*/, ""))}">Qur’an ${esc(r)}</button>`).join(" · ")}</p>` : ""}
+    ${(d.ask || []).length ? `<div class="fcol" style="gap:4px"><p class="small" style="margin:0;color:var(--ink)">To sit with afterward</p><ul class="deepask" id="l-deep-ask">${d.ask.map(q => `<li>${esc(q)}</li>`).join("")}</ul></div>` : ""}
+    ${d.practice ? `<p id="l-deep-practice" style="margin:0"><b style="color:var(--ink)">One practice to carry:</b> ${esc(d.practice)}</p>` : ""}
+    ${d.care ? `<p class="small" id="l-deep-care" style="margin:0;color:var(--gold)"><b>Weigh with care:</b> ${esc(d.care)}</p>` : ""}
+    <p class="muted small" id="l-deep-how" style="margin:0"><b style="color:var(--ink)">What this reading uses.</b> ${d.src === "reader" ? "The text of the recording, as a reading service returned it" : "The recording’s own captions"}: ${Number(d.words || 0).toLocaleString()} words${d.cut ? ", the first part of a longer recording" : ""}. Read once${when ? " on " + esc(when) : ""} and kept, so it is not read again. Your Companion has read the words; it has not watched or heard the recording, and captions mishear names and terms. This is Entrusted’s reading of the talk, not the speaker’s own summary.</p></section>`;
+}
+if (typeof viewLecture === "function") { var _viewLectureTl = viewLecture; viewLecture = function (id) {
+  const h = _viewLectureTl.apply(this, arguments); let card = ""; try { const l = typeof lecById === "function" ? lecById(id) : null; card = l ? deepCard(l) : ""; } catch (e) {}
+  if (!card) return h; for (const anchor of ['id="l-link"', 'id="l-quran"', 'id="l-heart"', 'id="l-about"']) { const at = h.indexOf(anchor); if (at >= 0) { const cut = h.lastIndexOf("<section", at); if (cut >= 0) return h.slice(0, cut) + card + h.slice(cut); } }
+  return h + card; }; }
+document.addEventListener("click", async ev => {
+  const b = ev.target.closest && ev.target.closest('[data-act="deep-go"]'); if (!b) return; ev.preventDefault();
+  const l = typeof lecById === "function" ? lecById(b.dataset.id) : null, vid = deepOf(l), P = window.APP_PLATFORM; if (!vid || !P || !P.api) return; if ((DEEPS[vid] || {}).st === "busy") return;
+  const was = DEEPS[vid] || {}; DEEPS[vid] = { st: "busy", can: was.can }; render();
+  try { const d = await P.api("POST", "/api/lectures/deep", { vid, title: l.title || "", by: (Array.isArray(l.by) ? l.by.join(", ") : l.by) || "" }); DEEPS[vid] = d && d.deep ? { st: "have", d: d.deep, can: true } : { st: "none", can: true, msg: "It couldn’t be read just now." }; }
+  catch (e) { DEEPS[vid] = { st: "none", can: true, msg: (e && e.message && !/^\d+$/.test(String(e.message)) ? e.message : "It couldn’t be read just now. Try again in a moment.") }; }
+  render();
+});
+
+/* ---------- Groups that are for me ----------
+   Jan 1 2027: "The gender and age and profession is so important… when recommending groups and how to get involved."
+   A group says who it is for (its age groups, and brothers, sisters or everyone). When the member has told Entrusted their own age range
+   and gender (on Me, for them alone), a group that is for them says so and comes first among the groups under Serving; one that is for
+   the other gender comes last. Nothing is hidden and nothing about the member is sent to a center: it is worked out on the device. */
+var TL_GAGE = { "18-24": ["Young Adult 18-30", "Adults 18+"], "25-34": ["Young Adult 18-30", "Adults 18+"], "35-44": ["Adults 18+"], "45-54": ["Adults 18+"], "55-64": ["Adults 18+", "Senior 60+"], "65+": ["Adults 18+", "Senior 60+"] };
+function tlGroupFit(g) {
+  const v = (typeof volMine === "function" && volMine()) || {}, mine = v.gender === "female" ? "F" : v.gender === "male" ? "M" : "", ages = TL_GAGE[v.age] || [], ga = g.age || [];
+  let n = 0; const why = [];
+  if (mine && (g.gender === "M" || g.gender === "F")) { if (g.gender === mine) { n += 2; why.push(mine === "F" ? "for sisters" : "for brothers"); } else n -= 3; }
+  if (ages.length && ga.length) { const hit = ga.find(a => ages.includes(a)); if (hit) { n += hit === "Adults 18+" ? 0 : 1; if (hit !== "Adults 18+") why.push(hit.replace(/\s[\d+-]+$/, "").toLowerCase() + "s"); } else n -= 1; }
+  return { n, why };
+}
+if (typeof grpCard === "function") { var _grpCardTl = grpCard; grpCard = function (g, o) { const h = _grpCardTl.apply(this, arguments); let f = null; try { f = tlGroupFit(g); } catch (e) {} if (!f || f.n <= 0 || !f.why.length) return h;
+  const at = h.indexOf('<div class="chips">'); const line = `<p class="small grpfit" data-fitme="1" style="margin:0;color:var(--ol800)">${svg("spark", 12)} A group ${esc(f.why.join(" and "))}: it fits what you told Entrusted about you.</p>`; return at < 0 ? h : h.slice(0, at) + line + h.slice(at); }; }
+/* the page of a new member is opened when the welcome ends: what they said of themselves there is then kept with it */
+if (typeof socPicSync === "function") { var _socPicSyncTl = socPicSync; socPicSync = function () { const r = _socPicSyncTl.apply(this, arguments); try { tlAboutSync(); } catch (e) {} return r; }; }
+
+/* ===== views_tour.js · Jan 1 2027 · a tour of the app =====
+   His words: "An intro walkthrough tour: grays out the background, spotlights key features with chat-like rounded callout boxes with an
+   arrow to each feature. Say tour app, skip with an X to just use it."
+
+   It is offered once, right after the welcome ends, and can be taken again from Settings (or by opening #tour). It is a layer over the
+   page: it changes nothing, saves nothing but "I was offered it" (profile.tour), and makes no call to the model.
+
+   The wording keeps the standing rules: the Companion is a companion for reflection, not a scholar, a therapist or a doctor; the Qur'an
+   is studied and asked about, never "spoken with"; a talk's reading says what it rested on, and nothing is promised. */
+var TOUR = { on: false, i: 0, saw: false, back: "" };
+var TOUR_STEPS = [
+  { k: "hello", t: "Welcome to Entrusted", d: "A God-centered AI life companion. Take a one-minute tour of what is here, or close this and just use it.", go: "Tour the app" },
+  { k: "chat", sel: "#tabs a.center", t: "Chat about anything", d: "Talk through your day, a worry, a gratitude, or a question about faith, work or life. Your Companion answers with the Qur’an at the root, and the book Entrusted and the great thinkers beside it. It is a companion for reflection, not a scholar, a therapist or a doctor." },
+  { k: "practice", sel: '#tabs a[href="#practices"]', t: "Build your practice", d: "Shape a program for becoming who you hope to be before God: practices and plans with a step for each day, prayers and supplications, and remembrance with a prayer bead counter." },
+  { k: "quran", sel: '#tabs a[href="#quran"]', t: "Study the Qur’an", d: "Read and listen, study it passage by passage with a guide, and bring your questions to your Companion as you go. Save verses and pick up where you left off." },
+  { k: "talks", sel: '#tabs a[href="#lectures"]', t: "Learn from scholars and teachers", d: "Talks, podcasts and readings on faith, mind and body. Add a link of your own and your Companion offers a reading of how it meets the virtues and the heart, and tells you what that reading rests on." },
+  { k: "book", sel: '#tabs a[href="#virtues"]', t: "The Entrusted framework", d: "Forty virtues to form the heart, the diseases that stand against them, the seven truths, and the ten-day guide to the book Entrusted." },
+  { k: "search", sel: 'header.top a[aria-label="Search"]', t: "Find and keep anything", d: "One search across the Qur’an, the book, talks, prayers, centers and members. What you pin, save or file is kept in My Life and My Folders." },
+  { k: "community", sel: 'header.top a[aria-label="Community"]', t: "Your community", d: "Your center and others near you: events, groups, ways to serve, and places to give." },
+  { k: "bell", sel: "header.top a.bell", t: "Notifications and messages", d: "News from the centers, speakers and members you follow, and messages between you and other members." },
+  { k: "me", sel: "header.top a.av", t: "Your page, your coach, you", d: "My Page is how others see you. Me holds who you are and a snapshot of you now. My Coach brings today’s step of your plan. Settings holds privacy and reminders, and this tour." },
+  { k: "home", sel: "header.top a.hlogo, #tabs a.side-brand", t: "Home brings it together", d: "Today, your open chats, what you intend, and where to carry on. Begin wherever you like. The effort is yours; the outcome is with Him.", go: "Begin" },
+];
+function tourVisible(el) { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }
+function tourTarget(st) { if (!st.sel) return null; return [...document.querySelectorAll(st.sel)].find(tourVisible) || null; }
+function tourClose(done) {
+  const o = $("#tour"); if (o) o.remove(); TOUR.on = false; document.body.classList.remove("touring"); removeEventListener("resize", tourPlace); removeEventListener("keydown", tourKey, true);
+  try { if (!(S.profile || {}).tour) Store.putProfile({ tour: { at: Date.now(), done: done ? 1 : 0 } }); } catch (e) {}
+}
+function tourKey(ev) { if (!TOUR.on) return; if (ev.key === "Escape") { ev.preventDefault(); tourClose(false); } else if (ev.key === "ArrowRight" || ev.key === "Enter") { ev.preventDefault(); tourStep(1); } else if (ev.key === "ArrowLeft") { ev.preventDefault(); tourStep(-1); } }
+function tourStep(d) { const n = TOUR.i + d; if (n >= TOUR_STEPS.length) { tourClose(true); toast("That is the tour. You can take it again from Settings."); return; } TOUR.i = Math.max(0, n); tourDraw(); }
+function tourStart(at) {
+  if ($("#onb")) return; document.querySelectorAll(".sheet").forEach(s => s.remove());
+  TOUR.on = true; TOUR.i = at || 0; document.body.classList.add("touring"); window.scrollTo(0, 0);
+  let o = $("#tour"); if (!o) { o = document.createElement("div"); o.id = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "A tour of the app"); document.body.appendChild(o); }
+  addEventListener("resize", tourPlace); addEventListener("keydown", tourKey, true); tourDraw();
+}
+function tourDraw() {
+  const o = $("#tour"); if (!o) return; const st = TOUR_STEPS[TOUR.i], n = TOUR_STEPS.length, last = TOUR.i === n - 1;
+  o.dataset.step = st.k; o.dataset.i = TOUR.i;
+  o.innerHTML = `<div id="tour-hole" aria-hidden="true"></div><div id="tour-tip" class="tourtip"><i id="tour-arrow" aria-hidden="true"></i>
+    <div class="row" style="gap:8px;align-items:flex-start"><p class="kick sp" id="tour-count" style="margin:0">${TOUR.i === 0 ? "A tour of the app" : TOUR.i + " of " + (n - 1)}</p><button class="ib sm" id="tour-x" data-act="tour-x" aria-label="Close the tour and just use the app">${svg("x", 18)}</button></div>
+    <h2 class="serif" id="tour-title" style="font-size:22px;line-height:1.2;margin:2px 0 6px">${esc(st.t)}</h2>
+    <p id="tour-body" style="margin:0 0 12px;line-height:1.5">${esc(st.d)}</p>
+    <div class="row" style="gap:8px">${TOUR.i > 0 ? `<button class="btn sec" id="tour-back" data-act="tour-back" style="flex:0 0 auto;width:auto;padding:0 18px">Back</button>` : `<button class="btn sec" id="tour-skip" data-act="tour-x" style="flex:0 0 auto;width:auto;padding:0 18px">Just use it</button>`}<button class="btn sp" id="tour-next" data-act="tour-next">${esc(st.go || (last ? "Begin" : "Next"))}</button></div></div>`;
+  tourPlace(); const b = $("#tour-next"); if (b) b.focus({ preventScroll: true });
+}
+/* the spotlight and the callout: the hole is laid over the feature, and the callout sits beside it with its arrow pointing at it */
+function tourPlace() {
+  const o = $("#tour"), hole = $("#tour-hole"), tip = $("#tour-tip"), ar = $("#tour-arrow"); if (!o || !hole || !tip) return;
+  const st = TOUR_STEPS[TOUR.i], el = tourTarget(st), W = innerWidth, H = innerHeight, m = 12;
+  tip.style.maxWidth = Math.min(380, W - 2 * m) + "px"; tip.style.width = Math.min(380, W - 2 * m) + "px";
+  if (!el) { o.dataset.at = "none"; hole.style.cssText = `left:${W / 2}px;top:${H / 2}px;width:0;height:0`; const th = tip.offsetHeight; tip.style.left = Math.max(m, (W - tip.offsetWidth) / 2) + "px"; tip.style.top = Math.max(m, (H - th) / 2) + "px"; if (ar) ar.style.display = "none"; return; }
+  const r = el.getBoundingClientRect(), pad = 6, hx = Math.max(2, r.left - pad), hy = Math.max(2, r.top - pad), hw = Math.min(W - 2 - hx, r.width + 2 * pad), hh = Math.min(H - 2 - hy, r.height + 2 * pad);
+  hole.style.cssText = `left:${hx}px;top:${hy}px;width:${hw}px;height:${hh}px`;
+  const tw = tip.offsetWidth, th = tip.offsetHeight, cx = hx + hw / 2, cy = hy + hh / 2, gap = 14;
+  let side, x, y;
+  /* on a wide screen the bar is a menu down the left side: the callout sits to its right, so the menu's other entries stay in view */
+  if (el.closest("#tabs") && W >= 900 && hx + hw + gap + tw + m <= W) { side = "right"; x = hx + hw + gap; y = cy - Math.min(th / 2, 48); }
+  else if (hy + hh + gap + th + m <= H) { side = "below"; y = hy + hh + gap; x = cx - tw / 2; }
+  else if (hy - gap - th - m >= 0) { side = "above"; y = hy - gap - th; x = cx - tw / 2; }
+  else if (hx + hw + gap + tw + m <= W) { side = "right"; x = hx + hw + gap; y = cy - th / 2; }
+  else { side = "left"; x = hx - gap - tw; y = cy - th / 2; }
+  x = Math.max(m, Math.min(W - tw - m, x)); y = Math.max(m, Math.min(H - th - m, y));
+  tip.style.left = x + "px"; tip.style.top = y + "px"; o.dataset.at = side;
+  if (ar) { ar.style.display = ""; ar.className = "tourarrow " + side;
+    if (side === "below" || side === "above") { ar.style.left = Math.max(16, Math.min(tw - 28, cx - x - 7)) + "px"; ar.style.top = ""; }
+    else { ar.style.top = Math.max(16, Math.min(th - 28, cy - y - 7)) + "px"; ar.style.left = ""; } }
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-act]"), a = b && b.dataset.act;
+  if (a === "tour-start") { ev.preventDefault(); ev.stopPropagation(); TOUR.back = route(); if (!isHomeRoute(route())) { location.hash = "#chat"; setTimeout(() => tourStart(1), 350); } else tourStart(1); return; }
+  if (!TOUR.on) return;
+  if (a === "tour-x") { ev.preventDefault(); ev.stopPropagation(); tourClose(false); return; }
+  if (a === "tour-next") { ev.preventDefault(); ev.stopPropagation(); tourStep(1); return; }
+  if (a === "tour-back") { ev.preventDefault(); ev.stopPropagation(); tourStep(-1); return; }
+  /* while the tour is up nothing under it is pressed */
+  if (!(ev.target.closest && ev.target.closest("#tour-tip"))) { ev.preventDefault(); ev.stopPropagation(); }
+}, true);
+/* offered once, when the welcome has just ended */
+if (typeof renderWelcome === "function") { var _renderWelcomeTour = renderWelcome; renderWelcome = function () { TOUR.saw = true; return _renderWelcomeTour.apply(this, arguments); }; }
+function tourMaybe() {
+  if (TOUR.on || !S.loaded || $("#onb")) return;
+  if (route() === "tour") { history.replaceState(null, "", "#chat"); render(); setTimeout(() => tourStart(0), 200); return; }
+  if (!TOUR.saw) return; const p = S.profile || {}; if (!p.onboarded || p.tour) { TOUR.saw = false; return; }
+  TOUR.saw = false; setTimeout(() => { if (!$("#onb") && !TOUR.on && !$(".sheet")) tourStart(0); }, 500);
+}
+if (typeof render === "function") { var _renderTour = render; render = function () { const r = _renderTour.apply(this, arguments); try { if (TOUR.on) setTimeout(tourPlace, 0); else tourMaybe(); } catch (e) {} return r; }; }
+/* Settings: the way back to it */
+function tourCard() { return `<section class="card fcol" id="set-tour" style="gap:8px"><p class="kick">A tour of the app</p><p style="margin:0">One minute through what is here: your Companion, your practice, the Qur’an, talks, your community and your page.</p><button class="btn sec" id="tour-again" data-act="tour-start" style="align-self:flex-start">${svg("info", 16)} Tour the app</button></section>`; }
+if (typeof viewSettings === "function") { var _viewSettingsTour = viewSettings; viewSettings = function () { const h = _viewSettingsTour.apply(this, arguments), at = h.indexOf('id="set-h-about"'); if (at < 0) return h + tourCard(); const cut = h.lastIndexOf("<", at); return h.slice(0, cut) + tourCard() + h.slice(cut); }; }
 
 /* ================= Writing while you listen (Ramsey, Dec 22 2026) =================
    "As you're listening, like I did when starting my journey, you can add notes, reflection and ask questions to the

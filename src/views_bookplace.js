@@ -46,7 +46,7 @@ function bookAskCard() {
     <button class="mini" data-act="bk-unask" style="align-self:flex-start">Take me off the list</button></section>`;
   return `<section class="card fcol" id="book-ask" style="gap:8px"><p class="kick">The book and e-book</p>
     <p class="serif" style="font-size:22px;line-height:1.25;color:var(--ink)">Want a copy of <i>Entrusted</i> when it is published?</p>
-    <p class="muted" style="font-size:15px">Raise your hand. We will write to you when the book and e-book are released to the public, and tell you how to get your copy.</p>
+    <p class="muted" style="font-size:15px">Raise your hand. We will write to you when the book and e-book are released to the public, and tell you how to get your copy.${typeof siteLink === "function" ? ` More about the book: ${siteLink("", "book-site-link")}.` : ""}</p>
     <button class="btn" data-act="bk-ask">${svg("book", 16)} Raise my hand for the Book and E-Book</button>
     <p class="note" style="text-align:left">One tap. Your email is used for this only.</p></section>`;
 }

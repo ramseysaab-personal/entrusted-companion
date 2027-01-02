@@ -381,8 +381,8 @@ viewMyLectures = function () {
 /* ---------- routes, and what the Companion and the header need to know ---------- */
 var _gaExtraPageD = typeof gaExtraPage === "function" ? gaExtraPage : null;
 gaExtraPage = function (r) {
-  if (r === "prayers-remember" || r === "prayers-how") return ["Prayers", "", "Prayers", viewPrayers(r)];
-  if (/^practices-(health|life|actions)$/.test(r)) return ["Prayers", "", "Prayers", viewPractices(r)];
+  if (r === "prayers-remember" || r === "prayers-how") return ["Practices", "", "Prayers", viewPrayers(r)];
+  if (/^practices-(health|life|actions)$/.test(r)) return ["Practices", "", "Prayers", viewPractices(r)];
   return _gaExtraPageD ? _gaExtraPageD(r) : null;
 };
 var _wirePracticesD = wirePractices;

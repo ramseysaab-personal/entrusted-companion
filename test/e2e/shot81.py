@@ -293,7 +293,7 @@ async def run(b, name, vp):
     # ---------- the admin page: the line and its two tests ----------
     ctx = await b.new_context(viewport=vp, device_scale_factor=2 if phone else 1, has_touch=phone, timezone_id="America/Detroit"); pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:300])); P["pg"] = pg
     await ctx.route(re.compile(r"^https://"), lambda r: r.abort()); await pg.add_init_script(f"try{{localStorage.setItem('entrusted-dev-user','{admin}')}}catch(e){{}}")
-    await pg.goto(B + "/admin.html"); await pg.wait_for_selector("#svlist table", timeout=20000); await pg.wait_for_timeout(1200)
+    await pg.goto(B + "/admin.html#all"); await pg.wait_for_selector("#svlist table", timeout=20000); await pg.wait_for_timeout(1200)
     row = await J("(r=>r?[r.dataset.on,r.innerText]:null)(document.querySelector('#svlist tr[data-sv=whatsapp]'))")
     check(name, "S the admin page has a WhatsApp line, On, naming the webhook's address and the secret still worth adding", row and row[0] == "1" and "/api/whatsapp/webhook" in row[1] and "read by the Companion" in row[1], row)
     check(name, "S it is the ninth line, after the minute timer", await J("[...document.querySelectorAll('#svlist tr')].map(r=>r.dataset.sv).join()") == "eval,youtube,captions,reader,mail,feedback,push,timer,whatsapp")

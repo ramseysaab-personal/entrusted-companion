@@ -139,8 +139,8 @@ viewMyFeedback = function () {
 
 /* ================= Home: the coaching folded to one line, the actions, and the list of reflections with its bar ================= */
 var HL = { q: "", f: "", old: 0, n: 30 };
-var HL_F = [["", "All"], ["journal", "Journal"], ["asked", "Questions"], ["reflected", "Reflected"], ["community", "Community"], ["saved", "Saved"]];
-function hlKind(e) { return typeof isJournal === "function" && isJournal(e) ? "journal" : e.mode ? "community" : e.kind === "question" || e.kind === "identity" ? "asked" : "journal"; }
+var HL_F = [["", "All"], ["journal", "Journal"], ["asked", "Questions"], ["reflected", "Reflected"], ["prayer", "Prayers"], ["community", "Community"], ["saved", "Saved"]];
+function hlKind(e) { return typeof isJournal === "function" && isJournal(e) ? "journal" : e.mode === "prayer" ? "prayer" : e.mode ? "community" : e.kind === "question" || e.kind === "identity" ? "asked" : "journal"; }
 function hlText(e) { return [e.title, e.text, (e.themes || []).join(" "), (e.ctx && e.ctx.label) || "", (e.thread || []).map(m => m.content || "").join(" ").slice(0, 6000)].join(" "); }
 function homeList(ents, pins) {
   const h = fold(HL.q || "").trim(), f = HL.f, keep = e => (!f || (f === "reflected" ? !!e.reflected : f === "saved" ? !!e.saved : hlKind(e) === f)) && (!h || fold(hlText(e)).includes(h));

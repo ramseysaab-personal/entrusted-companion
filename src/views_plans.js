@@ -27,14 +27,18 @@ var planAdd = (iso, unit, n) => { const d = isoDate(iso); if (unit === "month") 
 var planMinText = (lo, hi) => { lo = +lo || 0; hi = +hi || 0; const one = m => (m >= 60 && m % 60 === 0 ? (m === 60 ? "1 hour" : m / 60 + " hours") : m + " min"); if (!lo && !hi) return ""; if (!hi || hi === lo || !lo) return one(lo || hi); return lo + "–" + hi + " min"; };
 var planMins = p => { const pl = planOf(p); if (p && +p.mins) return planMinText(p.mins); if (p && (p.lo || p.hi)) return planMinText(p.lo, p.hi); return ""; };
 /* the day a member's plan began: their own start date, or (for a plan someone else published) the day they raised their hand for it */
+var planFlex = p => !!(p && planMarks(p.id).flex);
 function planStart(p) { if (p.mine && p.start) return p.start; if (p.mine) return ""; const it = typeof prxIntent === "function" ? prxIntent()[p.id] : null; return it && it.at ? isoDay(new Date(it.at)) : ""; }
 /* where a member is: by the calendar when the plan has a first day; otherwise the first step not yet marked */
 function planNow(p) {
   const pl = planOf(p); if (!pl) return null; const n = pl.steps.length, done = planMarks(p.id).done || {}, start = planStart(p), t = isoDay();
   let next = pl.steps.findIndex((s, i) => !done[i]); if (next < 0) next = n - 1;
-  let today = -1, state = "open";
-  if (start) { if (t < start) state = "before"; else { let i = 0; while (i < n && planAdd(start, pl.unit, i + 1) <= t) i++; if (i >= n) state = "after"; else today = i; } }
-  return { n, next, today, state, start, end: start ? planAdd(planAdd(start, pl.unit, n), "day", -1) : "", allDone: pl.steps.every((s, i) => done[i]) };
+  let today = -1, state = "open"; const allDone = pl.steps.every((x, i) => done[i]), flex = planFlex(p);
+  /* Jan 1 2027 (night): "allow dates in the time period on the plan to shift dynamically if they haven't marked the milestone completed… A 10 day
+     plan may take a person 10 weeks." At their own pace the open step is the first not yet marked, and the days after it are counted from today. */
+  if (flex) { if (start && t < start) state = "before"; else { today = allDone ? -1 : next; return { n, next, today, state: allDone ? "after" : "open", start, flex: 1, from: t, end: planAdd(planAdd(t, pl.unit, n - next), "day", -1), allDone }; } }
+  else if (start) { if (t < start) state = "before"; else { let i = 0; while (i < n && planAdd(start, pl.unit, i + 1) <= t) i++; if (i >= n) state = "after"; else today = i; } }
+  return { n, next, today, state, start, end: start ? planAdd(planAdd(start, pl.unit, n), "day", -1) : "", allDone };
 }
 var planTitle = pl => `A ${pl.steps.length}-${planUnit(pl.unit)[0]} journey`;
 
@@ -187,10 +191,12 @@ function planPickWarm() {
 /* ---------- the form ---------- */
 function planStartForm(F) { if (!F.plan || !Array.isArray(F.plan.steps) || !F.plan.steps.length) F.plan = { unit: "day", steps: Array.from({ length: 7 }, () => ({ t: "", d: "" })) }; }
 function planFormHtml(F) {
-  planStartForm(F); const pl = F.plan, n = pl.steps.length, U = planUnit(pl.unit);
+  planStartForm(F); if ((typeof QURAN === "undefined" || !QURAN || !QURAN.map) && typeof loadQuran === "function") loadQuran().catch(() => {}); const pl = F.plan, n = pl.steps.length, U = planUnit(pl.unit);
   return `<div class="fcol" id="pf-plan" style="gap:12px"><div class="fcol" style="gap:6px"><span class="fl">How long is the journey?</span><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="ib" data-act="pf-plan-n" data-d="-1" aria-label="One fewer"${n <= 1 ? " disabled" : ""}>−</button><input id="pf-plan-n" class="fi" type="number" min="1" max="60" value="${n}" aria-label="How many" style="width:76px;text-align:center"><button type="button" class="ib" data-act="pf-plan-n" data-d="1" aria-label="One more"${n >= 60 ? " disabled" : ""}>+</button>
       <div class="chips" id="pf-plan-unit" role="radiogroup" aria-label="Days, weeks, months, quarters or years">${PLAN_UNITS.map(([k, l]) => `<button type="button" class="chip${pl.unit === k ? " gold" : " out"}" role="radio" aria-checked="${pl.unit === k}" data-act="pf-plan-unit" data-k="${k}">${l}</button>`).join("")}</div></div>
-      <p class="muted small" style="margin:0">A ${n}-${U[0]} journey. Give each ${U[0]} a name and what you mean to do; a link is optional. The practice’s own name and what it is for, above, are the plan’s name and description.</p></div>
+      <p class="muted small" style="margin:0">A ${n}-${U[0]} journey. Give each ${U[0]} a name and what you mean to do; a link is optional. The practice’s own name and what it is for, above, are the plan’s name and description.</p>
+      <div class="soft fcol" id="pf-fill" style="gap:6px"><span class="small" style="color:var(--ink);font-weight:600">Reading the Qur’an across these ${U[1].toLowerCase()}?</span><span class="muted small">Type a verse or a range in a ${U[0]}’s name, like 2:153 or 2:153-157, and it is linked when you save. Or spread a whole surah over the ${U[1].toLowerCase()} in even portions:</span>
+        <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><input id="pf-fill-s" class="fi" type="number" inputmode="numeric" min="1" max="114" placeholder="Surah number, 1 to 114" aria-label="Surah number" style="width:200px;min-height:36px;font-size:14px"><button type="button" class="mini" data-act="pf-plan-fill">${svg("quran", 13)} Spread it over the ${n} ${n === 1 ? U[0] : U[1].toLowerCase()}</button></div></div></div>
     <div class="fcol" id="pf-steps" style="gap:10px">${pl.steps.map((s, i) => `<div class="soft fcol pfstep" data-step="${i}" style="gap:6px"><p class="kick" style="color:var(--ol800);margin:0">${U[2]} ${i + 1}</p>
       <input id="pf-st-${i}" class="fi" value="${esc(s.t || "")}" placeholder="${i === 0 ? "A name for this " + U[0] + ", like “Peace starts within”" : "Name"}" aria-label="${U[2]} ${i + 1}: its name" autocomplete="off" maxlength="120">
       <textarea id="pf-sd-${i}" class="fi" rows="2" placeholder="What I plan to do" aria-label="${U[2]} ${i + 1}: what I plan to do" maxlength="400">${esc(s.d || "")}</textarea>
@@ -209,12 +215,27 @@ function planFormRead(F) {
   const pl = F && F.plan; if (!pl || !document.getElementById("pf-plan")) return;
   pl.steps.forEach((s, i) => { const t = document.getElementById("pf-st-" + i), d = document.getElementById("pf-sd-" + i), u = document.getElementById("pf-su-" + i); if (t) s.t = t.value; if (d) s.d = d.value; if (u) s.url = u.value.trim(); });
 }
+/* Jan 1 2027 (night): "allow it to have a range for the verse in the Qur'an as the line entry too: 2:153 or 2:153-157. Have the range stick
+   into the entry." A verse or a range typed in a step's name becomes that step's link, once the app's own Qur'an confirms it exists. */
+function planVerseIn(t) {
+  const m = /(?:^|[^\d:])(\d{1,3})\s*:\s*(\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?(?![\d:])/.exec(String(t || "")); if (!m || typeof QURAN === "undefined" || !QURAN || !QURAN.map) return null;
+  const s = +m[1], a = +m[2], b = +m[3] || 0; if (s < 1 || s > 114 || !QURAN.map.get(s + ":" + a) || (b && (b <= a || !QURAN.map.get(s + ":" + b)))) return null;
+  const r = `${s}:${a}${b ? "–" + b : ""}`; return { ref: "q:" + r, rt: "Qur’an " + r };
+}
+var planSurahLen = n => { let k = 0; if (typeof QURAN === "undefined" || !QURAN || !QURAN.map) return 0; while (QURAN.map.get(n + ":" + (k + 1))) k++; return k; };
+/* a surah read across the plan's days, in even portions: each day is named by its verses and linked to them */
+function planFillSurah(F, n) {
+  /* even portions: every step gets one while there are verses to give, and the last step ends on the surah's last verse */
+  const tot = planSurahLen(n); if (!tot || !F || !F.plan) return 0; const st = F.plan.steps, days = Math.min(st.length, tot), sn = typeof sName === "function" ? sName(n) : null, nm = sn && sn[2] ? sn[2] : "Surah " + n;
+  for (let i = 0; i < days; i++) { const a = Math.floor(i * tot / days) + 1, b = Math.floor((i + 1) * tot / days), r = `${n}:${a}${b > a ? "–" + b : ""}`; st[i] = { ...st[i], t: `${nm} ${r}`, ref: "q:" + r, rt: "Qur’an " + r, url: "" }; }
+  return tot;
+}
 function planResize(F, n) { planStartForm(F); n = Math.max(1, Math.min(60, Math.floor(n) || 1)); const st = F.plan.steps; while (st.length < n) st.push({ t: "", d: "" }); if (st.length > n) st.length = n; }
 /* what is kept of the form: the dates, and a plan's steps when the rhythm is a plan */
 function planKeep(F) {
   const day = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : ""), start = day(F.start), end = F.freq.k === "plan" ? "" : day(F.end), out = {};
   if (start) out.start = start; if (end && (!start || end >= start)) out.end = end; if (+F.mins > 0) out.mins = Math.min(600, Math.floor(+F.mins));
-  if (F.freq.k === "plan" && F.plan) out.plan = { unit: planUnit(F.plan.unit)[0], steps: F.plan.steps.slice(0, 60).map(s => { const url = /^https?:\/\//i.test(String(s.url || "")) ? String(s.url).slice(0, 400) : ""; return { t: String(s.t || "").trim().slice(0, 120), d: String(s.d || "").trim().slice(0, 400), ...(s.ref ? { ref: s.ref, rt: String(s.rt || "").slice(0, 140) } : url ? { url } : {}) }; }) };
+  if (F.freq.k === "plan" && F.plan) out.plan = { unit: planUnit(F.plan.unit)[0], steps: F.plan.steps.slice(0, 60).map(s => { const url = /^https?:\/\//i.test(String(s.url || "")) ? String(s.url).slice(0, 400) : ""; const v = !s.ref && !url ? planVerseIn(s.t) : null; return { t: String(s.t || "").trim().slice(0, 120), d: String(s.d || "").trim().slice(0, 400), ...(s.ref ? { ref: s.ref, rt: String(s.rt || "").slice(0, 140) } : url ? { url } : v ? v : {}) }; }) };
   if (F.rd) out.rd = F.rd;
   return out;
 }
@@ -229,26 +250,54 @@ function planSteps(p, o) {
   o = o || {}; const pl = planOf(p); if (!pl) return ""; const st = planNow(p), U = planUnit(pl.unit), done = o.preview ? {} : planMarks(p.id).done || {}, on = o.preview || (typeof prxIntended === "function" && prxIntended(p.id));
   /* the step that is open: today's when the plan has its days, otherwise the first not yet marked ("begin with today's") */
   const cur = o.preview ? 0 : o.cur != null ? o.cur : st.state === "before" || st.state === "after" ? -1 : st.today >= 0 ? st.today : st.next, from = o.from || 0, to = o.to == null ? pl.steps.length : o.to;
-  const day = i => (st.start ? calFmt(planAdd(st.start, pl.unit, i), { weekday: "short", month: "short", day: "numeric" }) : "");
+  const day = i => (st.flex ? (o.preview || st.state !== "open" || i < st.next || done[i] ? "" : calFmt(planAdd(st.from, pl.unit, i - st.next), { weekday: "short", month: "short", day: "numeric" })) : st.start ? calFmt(planAdd(st.start, pl.unit, i), { weekday: "short", month: "short", day: "numeric" }) : "");
+  /* Jan 1 2027 (night): "if they haven't completed the day, let's keep it open until they mark complete": an earlier day not yet marked stays open beside today's */
+  const waits = i => !o.preview && on && !st.flex && st.today > 0 && i < st.today && !done[i];
   const mins = s => (s.k === "rest" ? "" : planMinText(s.lo, s.hi) || (p.mins && !s.lo ? planMinText(p.mins) : ""));
   const more = s => `${s.s ? `<span class="pld psmall"><b>A smaller step:</b> ${esc(s.s)}${s.sm ? ` <span class="pmin">· ${esc(planMinText(s.sm))}</span>` : ""}</span>` : ""}${s.q ? `<span class="pld pask"><b>To think over:</b> ${esc(s.q)}</span>` : ""}`;
   const acts = (s, i, full) => { const lk = full ? planLink(s) : s.ref || s.url ? planLink(s) : "", keep = o.preview || !on ? "" : `<button type="button" class="mini pkeep${done[i] ? " on" : ""}" data-act="plan-keep" data-id="${esc(p.id)}" data-i="${i}" aria-pressed="${!!done[i]}">${done[i] ? svg("check", 13, 2.4) + " Completed" : "Mark complete"}</button>`, wr = full && !o.preview && on && !o.brief && s.q ? `<button type="button" class="mini" data-act="writeprompt" data-p="${esc(s.q + " ")}">${svg("chat", 13)} Write about it</button>` : "";
     return lk || keep || wr ? `<div class="row pacts" style="gap:8px;flex-wrap:wrap;align-items:center">${lk}${keep}${wr}</div>` : ""; };
-  return `<ol class="plan${o.brief ? " brief" : ""}" id="${o.id || "plan-steps"}" data-unit="${pl.unit}">${pl.steps.map((s, i) => { if (i < from || i >= to) return ""; const open = i === cur, extra = !!(s.s || s.q || (Array.isArray(s.l) && s.l.length));
-    return `<li class="plstep pstep${open ? " now" : ""}${done[i] ? " kept" : ""}${s.k === "rest" ? " rest" : ""}" data-i="${i}"><span class="plnum" aria-hidden="true">${done[i] ? svg("check", 14, 2.6) : i + 1}</span><div class="plcard"><span class="plk">${U[2]} ${i + 1}${day(i) ? ` <span class="pday">· ${esc(day(i))}</span>` : ""}${mins(s) ? ` <span class="pmin">· ${esc(mins(s))}</span>` : ""}${s.k === "rest" ? ` <span class="ptag">Rest</span>` : s.k === "opt" ? ` <span class="ptag">Optional</span>` : ""}${i === st.today && !o.preview ? ` <span class="ptag today">Today</span>` : ""}${open && (o.preview || i !== st.today) ? ` <span class="ptag here">Continue here</span>` : ""}</span>
+  return `<ol class="plan${o.brief ? " brief" : ""}" id="${o.id || "plan-steps"}" data-unit="${pl.unit}">${pl.steps.map((s, i) => { if (i < from || i >= to) return ""; const open = i === cur || waits(i), extra = !!(s.s || s.q || (Array.isArray(s.l) && s.l.length));
+    return `<li class="plstep pstep${open ? " now" : ""}${done[i] ? " kept" : ""}${s.k === "rest" ? " rest" : ""}" data-i="${i}"><span class="plnum" aria-hidden="true">${done[i] ? svg("check", 14, 2.6) : i + 1}</span><div class="plcard"><span class="plk">${U[2]} ${i + 1}${day(i) ? ` <span class="pday">· ${esc(day(i))}</span>` : ""}${mins(s) ? ` <span class="pmin">· ${esc(mins(s))}</span>` : ""}${s.k === "rest" ? ` <span class="ptag">Rest</span>` : s.k === "opt" ? ` <span class="ptag">Optional</span>` : ""}${i === st.today && !o.preview ? ` <span class="ptag today">Today</span>` : ""}${i === cur && (o.preview || i !== st.today) ? ` <span class="ptag here">Continue here</span>` : ""}${waits(i) ? ` <span class="ptag open">Still open</span>` : ""}</span>
       ${o.brief ? `<a class="plt" href="#practice-${esc(p.id)}" data-act="plan-open" data-id="${esc(p.id)}" data-i="${i}">${esc(s.t || U[2] + " " + (i + 1))}</a>` : `<span class="plt">${esc(s.t || U[2] + " " + (i + 1))}</span>`}${s.d && (!o.brief || open) ? `<span class="pld">${esc(s.d)}</span>` : ""}
       ${o.brief ? (open ? acts(s, i, true) : "") : open || !extra ? more(s) + acts(s, i, true) : `${acts(s, i, false)}<details class="pmore"><summary>A smaller step, a question and links</summary>${more(s)}<div class="row pacts" style="gap:8px;flex-wrap:wrap;align-items:center">${planLink(s)}</div></details>`}</div></li>`; }).join("")}</ol>`;
 }
 function planSection(p) {
   const pl = planOf(p); if (!pl) return ""; const st = planNow(p), U = planUnit(pl.unit), on = prxIntended(p.id), s = pl.steps[st.today >= 0 ? st.today : st.next];
-  const dates = st.start ? (st.state === "before" ? "Begins " + calFmt(st.start, { weekday: "short", month: "short", day: "numeric" }) : st.state === "after" ? "Its days ran to " + calFmt(st.end, { month: "short", day: "numeric" }) + ". Begin it again whenever you wish." : calFmt(st.start, { month: "short", day: "numeric" }) + " to " + calFmt(st.end, { month: "short", day: "numeric" })) : "It begins when you do.";
+  const dates = st.flex && st.state !== "before" ? (st.allDone ? "Every step is marked. Begin it again whenever you wish." : "At your own pace. " + U[2] + " " + (st.next + 1) + " is open, and the days after it move with you.") : st.start ? (st.state === "before" ? "Begins " + calFmt(st.start, { weekday: "short", month: "short", day: "numeric" }) : st.state === "after" ? "Its days ran to " + calFmt(st.end, { month: "short", day: "numeric" }) + ". Begin it again whenever you wish." : calFmt(st.start, { month: "short", day: "numeric" }) + " to " + calFmt(st.end, { month: "short", day: "numeric" })) : "It begins when you do.";
   const i = st.today >= 0 ? st.today : st.next, tm = p.time || (p.mins ? `About ${planMinText(p.mins)} each ${U[0]}` : "");
   return `<section class="card fcol" id="prx-plan" style="gap:12px"><div><p class="kick">Your plan · ${esc(planTitle(pl).toLowerCase())}</p><p class="muted small" id="plan-dates" style="margin:2px 0 0">${esc(dates)}</p>${tm ? `<p class="muted small" id="plan-time" style="margin:2px 0 0">${svg("clock", 12)} ${esc(tm)}${p.covers ? ". " + esc(p.covers) : ""}</p>` : ""}</div>
     ${p.intro ? `<details class="soft" id="plan-intro"><summary style="cursor:pointer;color:var(--ink);font-weight:600">Before you begin · optional</summary><p class="small" style="margin:8px 0 6px">${esc(p.intro.d)}</p><div class="row" style="gap:8px;flex-wrap:wrap">${planLink(p.intro)}</div></details>` : ""}
+    ${on ? `<label class="row soft" id="plan-flexrow" style="gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="plan-flex" data-act="plan-flex" data-id="${esc(p.id)}"${st.flex ? " checked" : ""} style="margin-top:3px"><span class="small"><b style="color:var(--ink)">Move the days with me</b><br>Each step waits until I mark it complete, and the days after it move along. A ten-${U[0]} plan can take as long as it needs.</span></label>` : ""}
     ${planSteps(p)}
-    ${on && st.state !== "before" && s ? `<div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sp" id="plan-go" href="#practice-${esc(p.id)}" data-act="plan-go" data-id="${esc(p.id)}" data-i="${i}">Continue: ${U[2]} ${i + 1}</a>${!p.mine && (st.state === "after" || st.today > 0) ? `<button type="button" class="btn sec" id="plan-restart" data-act="plan-restart" data-id="${esc(p.id)}">Start again from today</button>` : ""}</div>` : !on ? `<p class="muted small" style="margin:0">Raise your hand above to take this plan up. Its step for the day is then listed on Home and in My Coach.</p>` : ""}
-    <p class="muted small" id="plan-frame" style="margin:0">Marking a step complete is for you alone, like ticking a task. Nothing is counted, and a day that passed leaves nothing to catch up on: begin with today’s. There is no arrival, only return.</p></section>`;
+    ${on && !st.allDone ? planRemindRow(p) : ""}
+    ${on && st.state !== "before" && s ? `<div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sp" id="plan-go" href="#practice-${esc(p.id)}" data-act="plan-go" data-id="${esc(p.id)}" data-i="${i}">Continue: ${U[2]} ${i + 1}</a>${!p.mine && !st.flex && (st.state === "after" || st.today > 0) ? `<button type="button" class="btn sec" id="plan-restart" data-act="plan-restart" data-id="${esc(p.id)}">Start again from today</button>` : ""}</div>` : !on ? `<p class="muted small" style="margin:0">Raise your hand above to take this plan up. Its step for the day is then listed on Home and in My Coach.</p>` : ""}
+    <p class="muted small" id="plan-frame" style="margin:0">Marking a step complete is for you alone, like ticking a task. Nothing is counted. A step stays open until you mark it, and nothing is owed for a day that passed: begin where you are. There is no arrival, only return.</p></section>`;
 }
+
+/* ---------- Jan 1 2027 (night): a plan's own reminder ("Add a separate reminder per plan step") ----------
+   One notification a day at the member's time while the plan has a step open. It says only that a step is waiting (a notification can show
+   on a locked screen); the step itself is named on Home and inside the summary email. Off until the member turns it on, plan by plan. */
+var planRemind = id => (typeof rmGet === "function" ? rmGet().plans[id] : null) || null;
+function planRemindUntil(p) { const st = planNow(p), far = isoDay(new Date(Date.now() + 30 * 864e5)); return st && st.end && !st.flex && st.end < far ? st.end : far; }
+function planRemindRow(p) {
+  const r = planRemind(p.id), live = !!window.APP_PLATFORM, t = r && /^\d{2}:\d{2}$/.test(r.t || "") ? r.t : "07:00";
+  return `<div class="soft fcol" id="plan-remind" style="gap:8px"><label class="row" style="gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="plan-remind-on" data-act="plan-remind" data-id="${esc(p.id)}"${r ? " checked" : ""} style="margin-top:3px"><span class="small"><b style="color:var(--ink)">Remind me of each step</b><br>${live ? "A notification on this device at the time you choose, while a step is open. It only says a step is waiting, never its words." : "Reminders work in the published app, not in this preview."}</span></label>
+    ${r ? `<label class="row" style="gap:10px;align-items:center"><span class="small sp" style="color:var(--ink)">At what time?</span><input type="time" id="plan-remind-t" data-id="${esc(p.id)}" value="${esc(t)}" style="font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);width:auto"></label>` : ""}
+    <p class="muted small" id="plan-remind-note" style="margin:0">Today’s step is also named on Home and, when your summary email is on, inside it.${PLN.rmsg ? " " + esc(PLN.rmsg) : ""}</p></div>`;
+}
+async function planRemindSet(id, t) {
+  const p = prxGet(id); if (typeof rmSave !== "function") return;
+  await rmSave(x => { const all = { ...x.plans }; if (t && p) all[id] = { t, until: planRemindUntil(p) }; else delete all[id]; x.plans = all; });
+}
+/* kept true while the app is used: a finished or dropped plan stops reminding, and a plan in process is known thirty days ahead at most */
+async function planRemindRefresh() {
+  if (typeof rmGet !== "function" || !S.profile) return; const all = { ...rmGet().plans }, ids = Object.keys(all); if (!ids.length) return; let ch = 0;
+  for (const id of ids) { if (/^jp-/.test(id) && (typeof JRN === "undefined" || !JRN)) continue; const p = typeof prxGet === "function" ? prxGet(id) : null, st = p && planOf(p) ? planNow(p) : null;
+    if (!p || !st || st.allDone || !prxIntended(id)) { delete all[id]; ch = 1; continue; } const u = planRemindUntil(p); if (all[id].until !== u) { all[id] = { ...all[id], until: u }; ch = 1; } }
+  if (ch) await Store.putProfile({ remind: { ...((S.profile || {}).remind || {}), plans: all } });
+}
+document.addEventListener("change", ev => { const t = ev.target; if (t && t.id === "plan-remind-t" && /^\d{2}:\d{2}$/.test(t.value)) planRemindSet(t.dataset.id, t.value).then(() => toast("Saved.")).catch(() => {}); });
 
 /* ---------- the Coach's reading: how the practice shapes the heart, tied to the framework ---------- */
 async function planRead(id, quiet) {
@@ -310,6 +359,7 @@ viewPractice = function (id) {
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='pf-plan-'],[data-act^='plan-']"); if (!b) return; const a = b.dataset.act, F = typeof PRX !== "undefined" ? PRX.form : null;
   if (a === "plan-open") return; /* a line of a plan elsewhere in the app: its link opens the practice */
+  if (a === "pf-plan-fill") { ev.preventDefault(); ev.stopPropagation(); if (!F) return; const n = Math.floor(+((document.getElementById("pf-fill-s") || {}).value || 0)); if (!(n >= 1 && n <= 114)) { toast("Type a surah’s number, from 1 to 114."); return; } prxFormRead(); const y = window.scrollY; try { await loadQuran(); } catch (e) {} const tot = planFillSurah(F, n); if (!tot) { toast("The Qur’an could not be opened just now. Try again in a moment."); return; } render(); window.scrollTo(0, y); toast(`Its ${tot} verses are spread over the plan. Change any day as you wish.`); return; }
   if (a === "pf-plan-n" || a === "pf-plan-unit" || a === "pf-plan-pick" || a === "pf-plan-unlink" || a === "pf-plan-mins") { ev.preventDefault(); ev.stopPropagation(); if (!F) return; prxFormRead(); const y = window.scrollY;
     if (a === "pf-plan-n") planResize(F, F.plan.steps.length + (+b.dataset.d || 0)); else if (a === "pf-plan-unit") F.plan.unit = b.dataset.k; else if (a === "pf-plan-mins") F.mins = +F.mins === +b.dataset.m ? 0 : +b.dataset.m; else if (a === "pf-plan-unlink") { const s = F.plan.steps[+b.dataset.i]; if (s) { delete s.ref; delete s.rt; } }
     else { PLN.pick = +b.dataset.i; PLN.q = ""; PLN.kind = ""; PLN.sort = ""; planPickSheet(); return; }
@@ -320,9 +370,13 @@ document.addEventListener("click", async ev => {
   if (a === "plan-pick-go") { ev.preventDefault(); const at = PLN.pick; if (F && F.plan && at != null) { prxFormRead(); const s = F.plan.steps[at]; if (s) { s.ref = b.dataset.ref; s.rt = b.dataset.t || ""; s.url = ""; } } PLN.pick = null; const sh = document.getElementById("plan-pick"); if (sh) sh.remove(); render();
     if (at != null) { const go = () => { const here = document.querySelector(`#pf-steps .pfstep[data-step="${at}"]`), nx = document.getElementById("pf-st-" + (at + 1)) || document.getElementById("pf-sd-" + at); if (here) { const r = here.getBoundingClientRect(); window.scrollTo(0, Math.max(0, window.scrollY + r.top - 110)); } if (nx) { try { nx.focus({ preventScroll: true }); } catch (e) { nx.focus(); } } }; go(); requestAnimationFrame(go); }
     return; }
-  if (a === "plan-restart") { ev.preventDefault(); const id = b.dataset.id, it = { ...prxIntent() }, all = { ...((S.profile && S.profile.pplan) || {}) }; it[id] = { ...(it[id] || {}), at: Date.now() }; delete all[id]; await Store.putProfile({ pintent: it, pplan: all }); toast("Begun again from today."); render(); return; }
+  if (a === "plan-remind") { const id = b.dataset.id; PLN.rmsg = "";
+    if (b.checked) { if (window.APP_PLATFORM && typeof rmPushOn === "function") { try { if (typeof rmLoad === "function" && typeof RMD !== "undefined" && !RMD.st) { RMD.st = await rmApi("GET", "/api/reminders"); } await rmPushOn(); } catch (e) { PLN.rmsg = e.message + " Your choice is kept, and it begins once notifications are allowed."; } } await planRemindSet(id, "07:00"); }
+    else await planRemindSet(id, ""); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if (a === "plan-flex") { const id = b.dataset.id, all = { ...((S.profile && S.profile.pplan) || {}) }, m = { ...(all[id] || {}), done: { ...((all[id] || {}).done || {}) } }; if (b.checked) m.flex = 1; else delete m.flex; all[id] = m; await Store.putProfile({ pplan: all }); if (typeof RMD !== "undefined") RMD.builtAt = 0; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if (a === "plan-restart") { ev.preventDefault(); const id = b.dataset.id, it = { ...prxIntent() }, all = { ...((S.profile && S.profile.pplan) || {}) }; it[id] = { ...(it[id] || {}), at: Date.now() }; if (all[id] && all[id].remind) all[id] = { remind: all[id].remind }; else delete all[id]; await Store.putProfile({ pintent: it, pplan: all }); toast("Begun again from today."); render(); return; }
   if (a === "plan-read") { ev.preventDefault(); planRead(b.dataset.id); return; }
-  if (a === "plan-keep") { ev.preventDefault(); const id = b.dataset.id, i = +b.dataset.i, all = { ...((S.profile && S.profile.pplan) || {}) }, m = { done: { ...((all[id] || {}).done || {}) } }; if (m.done[i]) delete m.done[i]; else m.done[i] = Date.now(); all[id] = m; await Store.putProfile({ pplan: all }); if (typeof RMD !== "undefined") RMD.builtAt = 0; render(); return; }
+  if (a === "plan-keep") { ev.preventDefault(); const id = b.dataset.id, i = +b.dataset.i, all = { ...((S.profile && S.profile.pplan) || {}) }, m = { ...(all[id] || {}), done: { ...((all[id] || {}).done || {}) } }; if (m.done[i]) delete m.done[i]; else m.done[i] = Date.now(); all[id] = m; await Store.putProfile({ pplan: all }); if (typeof RMD !== "undefined") RMD.builtAt = 0; render(); return; }
   if (a === "plan-go") { ev.preventDefault(); const p = prxGet(b.dataset.id), pl = planOf(p), s = pl && pl.steps[+b.dataset.i]; if (!s) return;
     const ref = planFirstRef(s);
     if (ref && /^q:/.test(ref)) { const x = document.querySelector(`#plan-steps .pstep[data-i="${+b.dataset.i}"] [data-act=goverse]`); if (x) x.click(); }

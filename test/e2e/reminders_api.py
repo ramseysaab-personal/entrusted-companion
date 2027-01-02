@@ -24,7 +24,7 @@ import subprocess, os
 subprocess.run(["psql", "-h", "127.0.0.1", "-p", os.environ.get("PGPORT", "5433"), "-U", "ec", "-d", "ectest", "-Atc", f"DELETE FROM app_remind WHERE user_id IN (SELECT id FROM app_users WHERE email IN ('{U}','{V}','{W}'))"], capture_output=True, env={**os.environ, "PGPASSWORD": "ec"})
 for u in (U, V, W): api(u, "GET", "/api/me"); api(u, "PUT", "/api/docs/profile/me", {"data": {"persona": {"v": 1, "done": 1, "faith": "muslim"}, "loc": LOC}}); api(u, "DELETE", "/api/reminders/push", {})
 s, st = api(U, "GET", "/api/reminders"); check("what is set up: email on, notifications off without keys, prayer times ready", s == 200 and st["email"] is True and st["push"] is False and st["vapid"] == "" and st["prayers"] is True and st["to"] == U and st["devices"] == 0, str(st))
-check("nobody is reminded who did not ask", tick("2026-12-22T12:31:00Z")[1] == {"daily": 0, "prayers": 0} and mail() == [])
+check("nobody is reminded who did not ask", tick("2026-12-22T12:31:00Z")[1] == {"daily": 0, "prayers": 0, "plans": 0} and mail() == [])
 # U asks for 7:30 in Detroit, by email; V asks for it and then turns it off; W asks for prayer times only
 api(U, "PUT", "/api/docs/profile/me", {"data": {"persona": {"v": 1, "done": 1, "faith": "muslim"}, "loc": LOC, "remind": {"tz": "America/Detroit", "daily": {"on": True, "time": "07:30", "email": True, "push": False}, "prayers": {"on": False}}}})
 api(V, "PUT", "/api/docs/profile/me", {"data": {"persona": {"v": 1, "done": 1}, "loc": LOC, "remind": {"tz": "America/Detroit", "daily": {"on": False, "time": "07:30"}}}})

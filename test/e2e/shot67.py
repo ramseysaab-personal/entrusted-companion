@@ -126,7 +126,7 @@ async def run(b, name, vp):
     await go("search", 1200); await P[0].fill("#s-q" if await J("!!document.querySelector('#s-q')") else "input[type=search]", "Omar Suleiman"); await P[0].keyboard.press("Enter"); await P[0].wait_for_timeout(1800)
     check(name, "F the removed speaker is not offered in Search", not await J("!!document.querySelector('#view a[href=\"#who-C002\"]')"))
     await be(admin, "center-" + C2["id"]); await P[0].wait_for_timeout(600); check(name, "F an admin still sees it, marked as removed", "Removed from the app" in await J(Q("#lst-goneadm")), await J(Q("#lst-goneadm")))
-    n[0] += 1; await P[0].goto(B + f"/admin.html?r={n[0]}"); await P[0].wait_for_timeout(4000); adm = await J(Q("#rights"))
+    n[0] += 1; await P[0].goto(B + f"/admin.html?r={n[0]}#all"); await P[0].wait_for_timeout(4000); adm = await J(Q("#rights"))
     check(name, "F the admin page lists the requests and what was removed", ref in adm and "office@example.org" in adm and "open" in (await J(Q("#rg-n"))).lower() and await J("document.querySelectorAll('#rglist [data-rg]').length") >= 2 and "w:C002" in await J("document.querySelector('#rggone').textContent"), adm[:300])
     check(name, "F with Restore on the request whose listing is out", await J("!!document.querySelector('#rglist [data-rg-back=\"w:C002\"]')")); await P[0].screenshot(path=f"shots/y_adminrights_{name}.png")
     for k in ("w:C002", "c:" + C2["id"], "l:L002"): api(admin, "POST", "/api/admin/suppress", {"key": k, "on": False})

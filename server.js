@@ -1530,7 +1530,7 @@ try { await mountCommunity({ app, admin, q, requireUser, isAdmin, centerKey }); 
 try { await mountEngage({ app, admin, q, requireUser, isAdmin, centerKey, adminEmails: ADMIN_EMAILS, safeGet: pageGet, htmlText: pageText, local: !!DEV_AUTH && env.TALKS_FETCH_LOCAL === "1", ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, count: countUsage } }); } catch (e) { console.error("Engage did not start:", e.message); }
 try { await mountSocial({ app, admin, q, requireUser, isAdmin, centerKey }); } catch (e) { console.error("Social did not start:", e.message); }
 try { await mountJourneys({ app, q, requireUser, isAdmin, env }); } catch (e) { console.error("Journeys did not start:", e.message); }
-try { await mountLectures({ app, admin, q, requireUser, env, isAdmin, devAuth: DEV_AUTH, ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, limit: DAILY_AI_LIMIT, count: countUsage } }); } catch (e) { console.error("Lectures did not start:", e.message); }
+try { await mountLectures({ app, admin, q, requireUser, env, isAdmin, devAuth: DEV_AUTH, ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, deepModel: env.DEEP_MODEL || MODELS.default, limit: DAILY_AI_LIMIT, count: countUsage } }); } catch (e) { console.error("Lectures did not start:", e.message); }
 /* Jan 1 2027: announcements a center's admin forwards on WhatsApp (whatsapp/). Off, and its webhook 404, until its three secrets are set. */
 let whatsappApi = null;
 try { whatsappApi = await mountWhatsapp({ app, q, requireUser, isAdmin, env, adminEmails: ADMIN_EMAILS, pubDir: pub, ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, count: countUsage } }); } catch (e) { console.error("WhatsApp did not start:", e.message); }

@@ -135,10 +135,11 @@ async function tsSave() {
 /* ---------- Me: the card ---------- */
 function meStockCard() {
   const st = stockOf(), has = st.me && (st.me.text || st.me.hope), d = t => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
-  return `<section class="card fcol" id="me-stock" style="gap:10px"><p class="kick">A moment to take stock · for me alone</p>
+  return `<section class="card fcol" id="me-stock" style="gap:10px"><p class="kick">Take a snapshot of you now · for me alone</p>
     ${has ? `${st.me.text ? `<p class="serif" id="me-stock-me" style="font-size:19px;line-height:1.45;color:var(--ink);margin:0">${esc(st.me.text)}</p>` : ""}${st.me.hope ? `<p class="small" id="me-stock-hope" style="margin:0"><b style="color:var(--ink)">What I hope for:</b> ${esc(st.me.hope)}</p>` : ""}<p class="muted small" style="margin:0">In my own choices, ${esc(d(st.me.at))}. ${st.base ? `My starting point is kept${st.next && !st.noreview ? "; a look back is offered in My Coach from " + esc(calFmt(st.next, { month: "short", day: "numeric", year: "numeric" })) : ""}.` : ""}</p>`
       : `<p style="margin:0">${esc((JRN && JRN.coach.C30) || "Would you like to take five minutes to put words to what matters in this season?")}</p><p class="muted small" style="margin:0">Six short screens, every answer a tap: who you are, the change you hope for, and one small practice to begin with. Nothing is saved unless you choose it at the end.</p>`}
-    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn${has ? " sec" : ""} sp" id="me-stock-go" href="#take-stock">${has ? "Take stock again" : "Begin privately"}</a>${st.base ? `<a class="btn sec sp" id="me-stock-back" href="#look-back">Look back now</a>` : ""}${has || st.base ? `<button class="mini" id="me-stock-clear" data-act="ts-forget">Remove what was kept</button>` : ""}</div></section>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn${has ? " sec" : ""} sp" id="me-stock-go" href="#take-stock">${has ? "Take a new snapshot" : "Begin privately"}</a>${st.base ? `<a class="btn sec sp" id="me-stock-back" href="#look-back">Look back now</a>` : ""}${has || st.base ? `<button class="mini" id="me-stock-clear" data-act="ts-forget">Remove what was kept</button>` : ""}</div>
+    ${typeof snapExtras === "function" ? snapExtras(st, has) : ""}</section>`;
 }
 if (typeof viewProfile === "function") {
   var _viewProfileSt = viewProfile;
@@ -149,8 +150,8 @@ function coStockCard() {
   const st = stockOf(), due = st.base && st.next && !st.noreview && isoDay() >= st.next;
   if (due) return `<section class="card fcol" id="co-stock" data-due="1" style="gap:10px"><p class="kick">Three months on</p><p class="serif coline" style="margin:0">${esc((JRN && JRN.coach.C32) || "What has changed since we last took stock? We can take a minute or look back together.")}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sp" id="co-look-min" href="#look-back" data-act="lb-open" data-m="min">One minute</a><a class="btn sec sp" id="co-look-full" href="#look-back" data-act="lb-open" data-m="full">Look back together</a></div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="mini" data-act="lb-later">Later</button><button class="mini" data-act="lb-stop">Stop these</button></div></section>`;
-  if (!st.done) return `<section class="card fcol" id="co-stock" style="gap:8px"><p class="kick">A moment to take stock</p><p style="margin:0">${esc((JRN && JRN.coach.C30) || "Would you like to take five minutes to put words to what matters in this season?")}</p><a class="btn sec" id="co-stock-go" href="#take-stock" style="align-self:flex-start">Begin privately</a></section>`;
-  return `<p class="muted small" id="co-stock" style="margin:0 2px">You took stock on ${esc(new Date(st.done).toLocaleDateString(undefined, { month: "short", day: "numeric" }))}. <a class="vref" href="#take-stock">Take stock again</a>${st.base ? ` · <a class="vref" href="#look-back">Look back now</a>` : ""}</p>`;
+  if (!st.done) return `<section class="card fcol" id="co-stock" style="gap:8px"><p class="kick">Take a snapshot of you now</p><p style="margin:0">${esc((JRN && JRN.coach.C30) || "Would you like to take five minutes to put words to what matters in this season?")}</p><a class="btn sec" id="co-stock-go" href="#take-stock" style="align-self:flex-start">Begin privately</a></section>`;
+  return `<p class="muted small" id="co-stock" style="margin:0 2px">Your last snapshot was on ${esc(new Date(st.done).toLocaleDateString(undefined, { month: "short", day: "numeric" }))}. <a class="vref" href="#take-stock">Take a new snapshot</a>${st.base ? ` · <a class="vref" href="#look-back">Look back now</a>` : ""}</p>`;
 }
 
 /* ---------- looking back ---------- */
@@ -211,12 +212,12 @@ if (typeof viewSettings === "function") {
 }
 if (typeof gaExtraPage === "function") {
   var _gaExtraPageSt = gaExtraPage;
-  gaExtraPage = function (r) { if (r === "take-stock") return ["Take stock", "#profile", "", viewTakeStock()]; if (r === "look-back") return ["Look back", "#streaks", "", viewLookBack()]; return _gaExtraPageSt.apply(this, arguments); };
+  gaExtraPage = function (r) { if (r === "take-stock") return ["A snapshot of you now", "#profile", "", viewTakeStock()]; if (r === "look-back") return ["Look back", "#streaks", "", viewLookBack()]; return _gaExtraPageSt.apply(this, arguments); };
 }
 document.addEventListener("click", async ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='ts-'],[data-act^='lb-'],[data-act='w-time'],[data-act='w-plan']"); if (!b) return; const a = b.dataset.act;
   if (a === "w-time" || a === "w-plan") { if (!S.pd || !$("#onb")) return; ev.preventDefault(); ev.stopPropagation(); if (a === "w-time") { const v = b.dataset.v === "v" ? "v" : +b.dataset.v || 0; S.pd.time = S.pd.time === v ? 0 : v; } else S.wplan = S.wplan === b.dataset.id ? "" : b.dataset.id; renderWelcome(); return; }
-  if (a === "ts-forget") { ev.preventDefault(); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to remove my words and starting point"; return; } await Store.putProfile({ stock: {} }); toast("Removed. A practice you started stays in My Program until you let it go."); render(); return; }
+  if (a === "ts-forget") { ev.preventDefault(); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to remove my words and starting point"; return; } await Store.putProfile({ stock: stockOf().remind ? { remind: stockOf().remind } : {} }); toast("Removed. A practice you started stays in My Program until you let it go."); render(); return; }
   if (/^ts-/.test(a)) { ev.preventDefault(); if (a === "ts-help") { TS = { ...tsNew(), exit: "support" }; LB = null; if (route() !== "take-stock") location.hash = "#take-stock"; else render(); window.scrollTo(0, 0); return; }
     if (!TS) return; const keepBoxes = () => { document.querySelectorAll("#ts-keeps [data-keep]").forEach(x => { TS.keep[x.dataset.keep] = x.checked ? 1 : 0; }); };
     if (a === "ts-clear") { TS = null; toast("Cleared. Nothing was saved."); location.hash = "#profile"; return; }

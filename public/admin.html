@@ -15,6 +15,13 @@ a{color:var(--ol600)}button{font:inherit;cursor:pointer}
 .btn{padding:8px 12px;border-radius:10px;border:1.5px solid #C9D1B4;background:var(--surf);color:var(--ol800);font-weight:600}
 .btn.pri{background:var(--ol800);border-color:var(--ol800);color:#fff}.btn.dng{color:var(--red);border-color:#E2C5BE}
 main{display:grid;grid-template-columns:minmax(360px,1fr) minmax(420px,1.4fr);gap:20px;padding:20px 24px;max-width:1500px;margin:0 auto}
+/* Jan 1 2027: the page in tabs ("too big… break it up into multiple tabs: settings versus things to approve versus the video sorting") */
+#atabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 24px 0;max-width:1500px;margin:0 auto}
+#atabs a{padding:8px 16px;border-radius:999px;border:1px solid var(--line,#E1E3D6);text-decoration:none;color:inherit;font-weight:600;font-size:14px;background:#fff;white-space:nowrap}
+#atabs a[aria-current=page]{background:#3D4826;color:#fff;border-color:#3D4826}#atabs a .n{font-weight:700;margin-left:4px;color:#B3261E}#atabs a[aria-current=page] .n{color:#FFD9D4}
+#atab-note{padding:8px 24px 0;max-width:1500px;margin:0 auto}
+main[data-tab=review]>section:not([data-t~=review]),main[data-tab=talks]>section:not([data-t~=talks]),main[data-tab=settings]>section:not([data-t~=settings]),main[data-tab=members]>section:not([data-t~=members]){display:none}
+@media(max-width:900px){#atabs,#atab-note{padding-left:12px;padding-right:12px}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:14px 12px}.card{overflow-x:auto}header{flex-wrap:wrap;padding:10px 12px;gap:8px}header h1{font-size:18px}}
 #services td,#services code,#services p{overflow-wrap:anywhere}#services table{table-layout:auto}
 .card{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px}
@@ -38,7 +45,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
 </style>
 </head>
 <body>
-<header><img src="logo.svg" alt="" width="32" height="32"><h1>Entrusted Companion · Admin</h1><span class="sp"></span><span id="who" class="muted small"></span><a class="btn" href="/">Open app</a></header>
+<header><img src="logo.svg" alt="" width="32" height="32"><h1>Entrusted Companion · Admin</h1><span class="sp"></span><span id="who" class="muted small"></span><a class="btn" href="https://www.entrustedliving.org" target="_blank" rel="noopener">Website</a><a class="btn" href="/">Open app</a></header>
 <div id="root"><p class="empty">Loading…</p></div>
 <script src="config.js"></script>
 <script>
@@ -74,6 +81,25 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
     await Promise.all([add(`${base}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`, attrs), add(`${base}/npm/@clerk/ui@1/dist/ui.browser.js`)]);
     await window.Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor }, appearance });
   }
+  /* Which section is on which tab. "all" shows every section at once, as the page was before Jan 1 2027. */
+  const ATABS = [["review", "To approve"], ["talks", "Talks"], ["settings", "Settings"], ["members", "Members"], ["all", "Everything"]];
+  const ATAB_OF = { fb: "review", lectures: "review", cevents: "review", cpractices: "review", rights: "review",
+    talkmeta: "talks",
+    news: "settings", charity: "settings", words: "settings", guide: "settings", centers: "settings", cadmins: "settings", pmanagers: "settings", services: "settings", evalsec: "settings", tafsir: "settings",
+    stats: "members", likes: "members", booklist: "members", act: "members", users: "members", detail: "members" };
+  const ATAB_NOTE = { review: "What is waiting for you: feedback from members, talks, events and practices asked to be published, and requests about listings.", talks: "Every talk members can see: its subcategory, audience, order, book day, spotlight, and whether it is listed.", settings: "News, the charities, the welcome’s words, the Companion’s added guidance, centers and who manages them, and the service checks.", members: "The numbers, likes by entry, the book list, activity, and each member.", all: "Every section on one page." };
+  function atabOf() { const h = decodeURIComponent(location.hash.slice(1)); if (/^talks=/.test(h)) return "talks"; if (ATABS.some(x => x[0] === h)) return h; const sec = h && document.getElementById(h); if (sec && ATAB_OF[h]) return ATAB_OF[h]; return "review"; }
+  function atabSet() {
+    const m = document.querySelector("main"); if (!m) return; const t = atabOf(); m.dataset.tab = t;
+    m.querySelectorAll(":scope > section").forEach(sec => { if (!sec.dataset.t) sec.dataset.t = ATAB_OF[sec.id] || "members"; });
+    document.querySelectorAll("#atabs a").forEach(a => { if (a.dataset.tab === t) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    const n = $("#atab-note"); if (n) n.textContent = ATAB_NOTE[t] || "";
+    const h = decodeURIComponent(location.hash.slice(1)), mt = /^talks=(.+)$/.exec(h); if (mt && typeof tmFind === "function") tmFind(mt[1]);
+    else if (h && ATAB_OF[h] && document.getElementById(h)) document.getElementById(h).scrollIntoView({ block: "start" });
+  }
+  /* how many wait on the first tab: read from the sections' own counters once they are drawn */
+  function atabCount() { let n = 0; for (const id of ["lc-n", "ce-n", "cp-n", "rg-n"]) { const el = document.getElementById(id), m = el && /(\d+)\s+(?:waiting|open)/.exec(el.textContent || ""); if (m) n += +m[1]; } const o = document.getElementById("atn-review"); if (o) o.textContent = n ? String(n) : ""; }
+  addEventListener("hashchange", atabSet);
   async function start() {
     if (CFG.clerkPublishableKey) {
       await loadClerk(CFG);
@@ -81,7 +107,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
     }
     try { const me = await api("GET", "/api/me"); $("#who").textContent = me.email || me.id; if (!me.isAdmin) return gate("This account isn't an admin. Add its email to ADMIN_EMAILS in Replit Secrets, then reload."); }
     catch (e) { return gate(e.status === 401 ? "Sign in first." : "Couldn't reach the server."); }
-    $("#root").innerHTML = `<main><section class="stats" id="stats"></section>
+    $("#root").innerHTML = `<nav id="atabs" aria-label="Sections of the admin page">${ATABS.map(([k, l]) => `<a href="#${k}" data-tab="${k}">${l}<span class="n" id="atn-${k}"></span></a>`).join("")}</nav><p class="muted small" id="atab-note"></p><main><section class="stats" id="stats"></section>
       <section class="card" id="fb" style="grid-column:1/-1"><p class="kick">Feedback from members</p><div id="fblist"><p class="empty">Loading…</p></div></section>
       <section class="card" id="likes" style="grid-column:1/-1"><p class="kick">Likes and dislikes · by entry</p><p class="muted small" style="margin:0 0 8px">Every like or dislike a member leaves on a talk, a prayer, a study or any other entry. Members never see these numbers. A note written with one is in Feedback above.</p><div id="likelist" style="max-height:420px;overflow:auto"><p class="empty">Loading…</p></div></section>
       <section class="card" id="news" style="grid-column:1/-1"><p class="kick">News and announcements</p>
@@ -185,6 +211,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
         <div id="actlist"><p class="empty">Loading…</p></div></section>
       <section class="card"><p class="kick">People</p><input type="search" id="q" placeholder="Search by name or email" aria-label="Search people"><div id="list"></div></section>
       <section class="card" id="detail"><p class="empty">Choose a person to see their journal and conversations.</p></section></main>`;
+    atabSet(); setInterval(atabCount, 2500);
     let t; $("#q").oninput = () => { clearTimeout(t); t = setTimeout(loadUsers, 250); };
     $("#actdays").onchange = loadActivity;
     loadLikes(); loadStats(); loadUsers(); loadFeedback(); loadActivity(); loadNews(); loadCharity(); loadCenters(); loadCommunity(); loadManagers(); loadRights(); loadPractices(); loadBookList(); loadEval(); loadServices(); svWire(); loadLectures(); loadTalkMeta();
@@ -225,8 +252,10 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
     fetch("/data/app_words.json").then(r => (r.ok ? r.json() : {})).then(d => AW.forEach(k => { $("#aw-" + k).placeholder = (d && d[k]) || ""; })).catch(() => {});
     api("GET", "/api/admin/app/words").then(d => awFill(d && d.words)).catch(() => {});
     $("#aw-save").onclick = async () => { const m = $("#aw-msg"); m.textContent = "Saving…"; try { const w = {}; AW.forEach(k => { w[k] = $("#aw-" + k).value; }); const d = await api("POST", "/api/admin/app/words", { words: w }); awFill(d.words); m.textContent = "Saved."; } catch (e) { m.textContent = "It couldn’t be saved. Try again."; } };
-    $("#tm-mod").onchange = drawTalkMeta; $("#tm-q").oninput = drawTalkMeta; $("#tm-ch").onchange = drawTalkMeta; drawTalkMeta();
+    $("#tm-mod").onchange = drawTalkMeta; $("#tm-q").oninput = drawTalkMeta; $("#tm-ch").onchange = drawTalkMeta; drawTalkMeta(); if (TM.want) tmFind(TM.want);
   }
+  /* the app's pencil on a talk opens /admin.html#talks=<its id>: the table is set to that talk's tab and shows that one row */
+  function tmFind(id) { TM.want = id; if (!TM.cat || !$("#tm-mod")) return; const l = tmAll().find(x => x.id === id); if (!l) return; $("#tm-mod").value = l.mod || "faith"; $("#tm-q").value = id; $("#tm-ch").checked = false; TM.want = ""; drawTalkMeta(); }
   function tmAll() { /* the sheet's talks, then the members' talks an admin approved */
     const shared = LC.filter(x => x.status === "approved").map(x => ({ id: x.id, title: (x.data || {}).title || "", by: [(x.data || {}).by || "a member"], mod: x.mod || "faith", sub: "Added by a member", aud: "all", member: true }));
     return [...(TM.cat || []), ...shared];
@@ -235,7 +264,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
     const mod = $("#tm-mod").value, qq = ($("#tm-q").value || "").toLowerCase(), only = $("#tm-ch").checked, all = tmAll();
     const subs = [...new Set(all.filter(l => l.mod === mod).flatMap(l => [l.sub, (TM.meta[l.id] || {}).sub]).filter(Boolean))].sort();
     $("#tm-subs").innerHTML = subs.map(x => `<option value="${esc(x)}">`).join("");
-    const rows = all.filter(l => l.mod === mod && (!qq || (l.title + " " + (l.by || []).join(" ")).toLowerCase().includes(qq)) && (!only || TM.meta[l.id]))
+    const rows = all.filter(l => l.mod === mod && (!qq || (l.title + " " + (l.by || []).join(" ") + " " + l.id).toLowerCase().includes(qq)) && (!only || TM.meta[l.id]))
       .sort((a, b) => (((TM.meta[a.id] || {}).ord || 9e9) - ((TM.meta[b.id] || {}).ord || 9e9)));
     $("#tm-n").textContent = `· ${Object.keys(TM.meta).length} changed · ${all.length} in all`;
     $("#tmlist").innerHTML = rows.length ? `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr class="small" style="text-align:left"><th style="padding:4px 6px">Talk</th><th style="padding:4px 6px">Subcategory</th><th style="padding:4px 6px">First for</th><th style="padding:4px 6px">Order</th><th style="padding:4px 6px">Book day</th><th style="padding:4px 6px">Off the lists</th><th style="padding:4px 6px">Opened by</th></tr></thead><tbody>${rows.map(l => { const m = TM.meta[l.id] || {};

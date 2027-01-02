@@ -114,7 +114,7 @@ async def run(b, name, vp):
 
     # ---------- B. names, and moving between sub-tabs ----------
     if on("B"):
-        nav = await J("[...document.querySelectorAll('a[href=\"#remember\"]')].filter(a=>a.querySelector('.pill')).map(a=>a.textContent.replace(/\\s+/g,' ').trim())")
+        nav = await J("[...document.querySelectorAll('a[href=\"#practices\"]')].filter(a=>a.querySelector('.pill')).map(a=>a.textContent.replace(/\\s+/g,' ').trim())")
         check(name, "B the main navigation says Practice, not Prayers", len(nav) >= 1 and all(x == "Practice" for x in nav), nav)
         await go("remember", 1500); tabs = await J(texts(".seg a")); check(name, "B the module's third tab reads My Program", any(t.startswith("My Program") for t in tabs) and not any("My Worship" in t for t in tabs), tabs)
         await go("prayers-my", 1300); check(name, "B and its page keeps his sentence on worship", "Worship God in your prayer" in await J("document.querySelector('#view').innerText") or "Worship God in your prayer" in await J("document.body.innerText"))
@@ -297,7 +297,7 @@ async def run(b, name, vp):
         for i in range(5): await jtap("#onb [data-act=w-next]", 900); seen.append(await TT("#onb .wt"))
         check(name, "I then the steps he already had: location, what you see first, the center, speakers, your page", seen[0] == "Where are you?" and seen[1] == "What you see first" and seen[2].startswith("Your primary") and seen[3].startswith("Speakers") and seen[4] == "Your page on Entrusted", seen)
         await jtap("#onb .row [data-act=w-next]", 1200); check(name, "I and since Jan 1 a ninth: a place to begin", "A place to begin" in await TT("#onb .wt"))
-        a0 = len(asked()); await jtap("#w-finish", 3000); per = api(N, "GET", "/api/docs/profile/me")["data"].get("persona", {})
+        a0 = len(asked()); await jtap("#w-finish", 3000); await J("(b=>b&&b.click())(document.querySelector('#tour-x'))"); per = api(N, "GET", "/api/docs/profile/me")["data"].get("persona", {})
         check(name, "I finishing keeps the name, the focus, what weighs and how to help", not await J(has("#onb")) and per.get("name") == "Layla" and per.get("goal1") == "peace" and per.get("challenge") == "worry" and per.get("help") == "listen" and per.get("faith") == "muslim" and per.get("done"), per)
         await go("chat", 1500); await P["pg"].fill("#home-box #w-text", "Is it alright to rest when there is so much to do?"); await jtap("#home-send", 6000)
         if await J("[...document.querySelectorAll('#view button')].some(b=>/Yes, reflect with me/.test(b.textContent))"):
@@ -311,7 +311,7 @@ async def run(b, name, vp):
         check(name, "I a choice there is kept at once and the sample follows it", per.get("help") == "action" and await TT("#mc-coach-t") != t0 and await J("document.querySelector('#mc-helps [data-v=action]').getAttribute('aria-checked')") == "true", per.get("help"))
         await jtap("#mc-clear", 1200); per = api(N, "GET", "/api/docs/profile/me")["data"]["persona"]; check(name, "I and the three can be cleared, leaving the rest", "goal1" not in per and "challenge" not in per and "help" not in per and per.get("faith") == "muslim" and per.get("name") == "Layla", per)
         await wide("Settings"); await shot("mycoach", True)
-        N2 = f"skip{name}78{os.urandom(2).hex()}@example.com"; api(N2, "PUT", "/api/docs/profile/me", {"data": {}}); await swap(N2); await reload("chat", 5000); await P["pg"].check("#w-ack"); await jtap("#w-skip", 2500)
+        N2 = f"skip{name}78{os.urandom(2).hex()}@example.com"; api(N2, "PUT", "/api/docs/profile/me", {"data": {}}); await swap(N2); await reload("chat", 5000); await P["pg"].check("#w-ack"); await jtap("#w-skip", 2500); await J("(b=>b&&b.click())(document.querySelector('#tour-x'))")
         check(name, "I Start without setup goes straight in, and is not asked again", not await J(has("#onb")) and api(N2, "GET", "/api/docs/profile/me")["data"].get("persona", {}).get("skipped")); await reload("chat", 4000); check(name, "I (on the next load too)", not await J(has("#onb")))
     check(name, f"no page errors ({name})", not errs, errs[:4])
     await P["ctx"].close()

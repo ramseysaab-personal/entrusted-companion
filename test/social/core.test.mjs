@@ -71,8 +71,8 @@ test("reading a center's own site: its links, never a share button; what the mod
 import { cleanShow, wholeEmail, SHOWS } from "../../social/core.js";
 import { cleanPrograms, cfEmail } from "../../community/core.js";
 test("what a page shows: everything on unless switched off (Dec 30 2026, the beta), and a switch a member set stays set", () => {
-  assert.deepEqual(cleanShow(undefined), { center: true, manages: true, likes: true, following: true, skills: true }); assert.deepEqual(SHOWS, cleanShow({}));
-  assert.deepEqual(cleanShow({ center: false, likes: false, other: 1 }), { center: false, manages: true, likes: false, following: true, skills: true });
+  assert.deepEqual(cleanShow(undefined), { center: true, manages: true, likes: true, following: true, skills: true, about: false }); /* Jan 2 2027: the age range, gender and profession are the one part that is off until switched on */ assert.deepEqual(SHOWS, cleanShow({}));
+  assert.deepEqual(cleanShow({ center: false, likes: false, other: 1 }), { center: false, manages: true, likes: false, following: true, skills: true, about: false }); assert.equal(cleanShow({ about: true }).about, true);
   /* a member from before the welcome told them keeps likes and following hidden; what is new that day is on */
   assert.deepEqual(defaultMember("Amina", false).show, { center: true, manages: true, likes: false, following: false, skills: true });
   const m = cleanMember({ handle: "amina", contact: { email: 1, link: "example.org/me" } });
@@ -201,4 +201,13 @@ test("the private contact email is cleaned, kept and never public", () => {
   assert.equal(cleanVol({ email: "not an address" }).email, ""); assert.equal(cleanVol({ email: "a@b" }).email, ""); assert.equal(cleanVol({}).email, "");
   const p = volPublic(v); assert.equal(p.email, undefined); assert.equal(p.phone, undefined); assert.equal(p.gender, undefined); assert.equal(JSON.stringify(p).includes("example.org"), false);
   assert.equal(volPublic(cleanVol({ email: "x@example.org", phone: "555", gender: "male" })), null);
+});
+
+test("age range, gender and profession (Jan 2 2027): kept with the private details, adults' ranges only, shown only as the switch allows", async () => {
+  const { cleanVol, aboutPublic, volPublic, AGES } = await import("../../social/core.js");
+  const v = cleanVol({ age: "35-44", gender: "male", work: "  Software   executive ", phone: "734 555 0100" });
+  assert.equal(v.age, "35-44"); assert.equal(v.work, "Software executive"); assert.equal(cleanVol({ age: "13-17" }).age, ""); assert.equal(cleanVol({ age: "under 18" }).age, ""); assert.ok(!AGES.some(a => /^1[0-7]\b/.test(a)));
+  assert.deepEqual(aboutPublic(v), { age: "35-44", gender: "male", work: "Software executive" }); assert.equal(aboutPublic({}), null); assert.equal(aboutPublic({ gender: "other" }), null);
+  /* the skills summary a page shows never carries them */
+  const pub = volPublic({ ...v, skills: ["Photography"] }); assert.ok(pub && !("age" in pub) && !("work" in pub) && !("gender" in pub) && !("phone" in pub));
 });

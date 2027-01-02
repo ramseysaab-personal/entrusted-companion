@@ -63,7 +63,7 @@ async def run(b, name, vp):
     # ---- B. My Worship: the tab, its title and summary, the bar, the four sub-tabs
     await swap(A); await reload("prayers-my", 6000)
     tabs = await J("[...document.querySelectorAll('nav.seg a')].map(a => a.firstChild.textContent.trim())")
-    check(name, "B the third tab of Prayers reads My Worship", tabs == ["Prayers", "Practices", "My Program"], tabs)
+    check(name, "B the third tab of Prayers reads My Worship", tabs == ["Practices", "Prayers", "My Program"], tabs)
     check(name, "B the tab has its title in capitals and his summary", "my program" in (await J(T("#seg-sub"))).lower() and "Worship God in your prayers, practices, actions and intentions" in await J(T("#seg-note")) and "every faithful act you do in life for God" in await J(T("#seg-note")), (await J(T("#seg-sub")), await J(T("#seg-note"))))
     check(name, "B the bar is the plus, the box and the search icon", await J("(b => !!b && b.children.length === 2 && b.children[0].id === 'mw-add' && !!b.querySelector('#pr-q') && !!b.querySelector('button.sico[aria-label=Search]'))(document.querySelector('#pr-bar2'))"))
     subs = await J(texts("#mw-sub a")); check(name, "B the sub-tabs under the search: Prayers, Practices, Actions, Bookmarks", subs == ["Prayers", "Practices", "Actions", "Bookmarks"] and await J(before("#pr-bar2", "#mw-sub")), subs)

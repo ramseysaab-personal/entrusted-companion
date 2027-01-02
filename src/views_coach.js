@@ -182,26 +182,29 @@ var _viewSettingsCo = viewSettings;
 /* ---- Me: gender, phone number, email (private) ---- */
 var MEC = { ed: null };
 function meContactCard() {
-  if (typeof socApi !== "function" || !socApi()) return `<section class="card fcol" id="me-contact" style="gap:8px"><p class="kick">About me · for me alone</p><p class="muted small" style="margin:0">Your gender, phone number and email are kept in the published app, not in this preview.</p></section>`;
+  if (typeof socApi !== "function" || !socApi()) return `<section class="card fcol" id="me-contact" style="gap:8px"><p class="kick">About me · for me alone</p><p class="muted small" style="margin:0">Your age range, gender, profession, phone number and email are kept in the published app, not in this preview.</p></section>`;
   if (SCL.me === undefined) { socLoad(); return `<section class="card" id="me-contact"><p class="muted dots">Opening</p></section>`; }
   const v = (typeof volMine === "function" && volMine()) || {}, e = MEC.ed, email = v.email || SCL.email || "";
   const g = v.gender === "female" ? "Female" : v.gender === "male" ? "Male" : "";
-  if (!e) return `<section class="card fcol" id="me-contact" style="gap:8px"><div class="row" style="align-items:center;gap:8px"><p class="kick sp">About me · for me alone</p><button class="ib sm" id="me-contact-pen" data-act="mec-edit" aria-label="Edit my gender, phone number and email">${svg("edit", 16)}</button></div>
-    <div class="mecrows"><div><span>Gender</span><b id="mec-v-gender">${g || `<i class="muted">Not said</i>`}</b></div><div><span>Phone number</span><b id="mec-v-phone">${v.phone ? esc(v.phone) : `<i class="muted">Not added</i>`}</b></div><div><span>Email</span><b id="mec-v-email">${email ? esc(email) : `<i class="muted">Not added</i>`}</b></div></div>
-    <p class="muted small" style="margin:0">Kept for you. None of it is on your page or sent to anyone${!v.email && SCL.email ? "; the email is the one you sign in with" : ""}. What your page shows is under <a class="vref" href="#my-page-edit">Privacy and page settings</a>.</p></section>`;
+  if (!e) return `<section class="card fcol" id="me-contact" style="gap:8px"><div class="row" style="align-items:center;gap:8px"><p class="kick sp">About me · for me alone</p><button class="ib sm" id="me-contact-pen" data-act="mec-edit" aria-label="Edit my age range, gender, profession, phone number and email">${svg("edit", 16)}</button></div>
+    <div class="mecrows"><div><span>Age</span><b id="mec-v-age">${v.age ? esc(TL_AGE(v.age)) : `<i class="muted">Not said</i>`}</b></div><div><span>Profession</span><b id="mec-v-work">${v.work ? esc(v.work) : `<i class="muted">Not added</i>`}</b></div><div><span>Gender</span><b id="mec-v-gender">${g || `<i class="muted">Not said</i>`}</b></div><div><span>Phone number</span><b id="mec-v-phone">${v.phone ? esc(v.phone) : `<i class="muted">Not added</i>`}</b></div><div><span>Email</span><b id="mec-v-email">${email ? esc(email) : `<i class="muted">Not added</i>`}</b></div></div>
+    <p class="muted small" id="mec-note" style="margin:0">Your age range, gender and profession help your coach fit a plan to your stage of life, and help find groups meant for you. ${SCL.me && SCL.me.show && SCL.me.show.about ? `<b style="color:var(--ink)">They show on your page</b> because you turned that on.` : "They are not on your page unless you turn that on."} <a class="vref" href="#my-page-edit">Privacy and page settings</a>. Your phone number and email are never on your page from here${!v.email && SCL.email ? "; the email is the one you sign in with" : ""}.</p></section>`;
   const ch = (k, l, on) => `<button type="button" class="chip${on ? " gold" : ""}" data-act="mec-gender" data-k="${k}" role="radio" aria-checked="${on}">${l}</button>`;
   return `<form class="card fcol" id="me-contact" novalidate style="gap:10px"><p class="kick">About me · for me alone</p>
+    <div class="fcol" style="gap:6px"><span class="fl">Age <span class="fopt">optional · so a plan fits your stage of life</span></span><div class="chips" id="mec-age" role="radiogroup">${TL_AGES.map(([k, l]) => `<button type="button" class="chip${e.age === k ? " gold" : ""}" data-act="mec-age" data-k="${k}" role="radio" aria-checked="${e.age === k}">${l}</button>`).join("")}<button type="button" class="chip${!e.age ? " gold" : ""}" data-act="mec-age" data-k="" role="radio" aria-checked="${!e.age}">Rather not say</button></div></div>
+    <div class="fcol" style="gap:4px"><label class="fl" for="mec-work">Profession <span class="fopt">optional · what you do, in your own words</span></label><input id="mec-work" class="fi" maxlength="80" value="${esc(e.work || "")}" placeholder="Teacher, nurse, student, at home with my children…" autocomplete="organization-title"></div>
     <div class="fcol" style="gap:6px"><span class="fl">Gender <span class="fopt">optional · some groups are for sisters or for brothers</span></span><div class="chips" id="mec-gender" role="radiogroup">${ch("female", "Female", e.gender === "female")}${ch("male", "Male", e.gender === "male")}${ch("", "Rather not say", !e.gender)}</div></div>
     <div class="fcol" style="gap:4px"><label class="fl" for="mec-phone">Phone number <span class="fopt">optional</span></label><input id="mec-phone" class="fi" type="tel" inputmode="tel" maxlength="30" value="${esc(e.phone)}" autocomplete="tel"></div>
     <div class="fcol" style="gap:4px"><label class="fl" for="mec-email">Email <span class="fopt">optional</span></label><input id="mec-email" class="fi" type="email" inputmode="email" maxlength="160" value="${esc(e.email)}" autocomplete="email"></div>
     ${e.msg ? `<p class="small" id="mec-err" role="alert" style="color:#8a2b1f;margin:0">${esc(e.msg)}</p>` : ""}
     <div class="row" style="gap:8px"><button class="btn sec sp" type="button" data-act="mec-cancel">Cancel</button><button class="btn sp" type="submit" id="mec-save"${e.busy ? " disabled" : ""}>Save</button></div>
-    <p class="muted small" style="margin:0">None of it is shown on your page or sent to anyone.</p></form>`;
+    <p class="muted small" style="margin:0">Nothing here is shown on your page unless you turn on “My age range, gender and profession” in Privacy and page settings. Your coach is told your age range, gender and profession so its suggestions fit you. Your phone number and email are never sent to anyone.</p></form>`;
 }
-var mecKeep = () => { const e = MEC.ed; if (!e) return; for (const [k, id] of [["phone", "mec-phone"], ["email", "mec-email"]]) { const x = document.getElementById(id); if (x) e[k] = x.value; } };
+var mecKeep = () => { const e = MEC.ed; if (!e) return; for (const [k, id] of [["phone", "mec-phone"], ["email", "mec-email"], ["work", "mec-work"]]) { const x = document.getElementById(id); if (x) e[k] = x.value; } };
 document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("[data-act^='mec-']"); if (!b) return; const a = b.dataset.act; ev.preventDefault(); mecKeep();
-  if (a === "mec-edit") { const v = (typeof volMine === "function" && volMine()) || {}; MEC.ed = { gender: v.gender || "", phone: v.phone || "", email: v.email || SCL.email || "", msg: "" }; }
+  if (a === "mec-edit") { const v = (typeof volMine === "function" && volMine()) || {}; MEC.ed = { gender: v.gender || "", age: v.age || "", work: v.work || "", phone: v.phone || "", email: v.email || SCL.email || "", msg: "" }; }
+  else if (a === "mec-age" && MEC.ed) MEC.ed.age = b.dataset.k || "";
   else if (a === "mec-cancel") MEC.ed = null;
   else if (a === "mec-gender" && MEC.ed) MEC.ed.gender = b.dataset.k || "";
   render();
@@ -210,7 +213,7 @@ document.addEventListener("submit", async ev => {
   const f = ev.target; if (!f || f.id !== "me-contact") return; ev.preventDefault(); mecKeep(); const e = MEC.ed, P = typeof socApi === "function" ? socApi() : null; if (!e || !P || e.busy) return;
   const em = (e.email || "").trim(); if (em && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) { e.msg = "That email does not look complete."; render(); return; }
   e.busy = 1; e.msg = ""; render();
-  try { const d = await P.api("PUT", "/api/social/vol", { vol: { ...((typeof volMine === "function" && volMine()) || {}), gender: e.gender, phone: e.phone, email: em } }); if (SCL.me) SCL.me.vol = d.vol; MEC.ed = null; toast("Saved."); }
+  try { const d = await P.api("PUT", "/api/social/vol", { vol: { ...((typeof volMine === "function" && volMine()) || {}), gender: e.gender, age: e.age || "", work: (e.work || "").trim(), phone: e.phone, email: em } }); if (SCL.me) SCL.me.vol = d.vol; SCL.u = {}; MEC.ed = null; if (typeof tlAboutToPersona === "function") await tlAboutToPersona(d.vol); toast("Saved."); }
   catch (x) { e.busy = 0; e.msg = (x && x.message) || "That didn’t save. Try again."; }
   render();
 });

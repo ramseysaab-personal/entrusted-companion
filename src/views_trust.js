@@ -71,7 +71,7 @@ function termsBody() {
   <p class="muted">Last updated December 2026.</p>`;
 }
 function viewTerms() {
-  return `<article class="card fcol" style="gap:10px"><p class="kick">Terms, privacy and care</p><h2 class="serif" style="font-size:26px;font-weight:500">Please read this with care</h2>${termsBody()}</article>`;
+  return `<article class="card fcol" style="gap:10px"><p class="kick">Terms, privacy and care</p><h2 class="serif" style="font-size:26px;font-weight:500">Please read this with care</h2>${termsBody()}<p class="muted small" id="terms-site" style="margin:0">Entrusted Companion is the companion to the book <i>Entrusted</i>. More about the book and the Entrusted Living framework: ${siteLink("", "terms-site-link")}.</p></article>`;
 }
 
 /* Ramsey's letter introducing the app. */
@@ -102,14 +102,19 @@ function viewLetter() {
     ${LETTER.slice(1).map(p => `<p>${it(p)}</p>`).join("")}
     <p class="serif" style="font-size:19px;color:var(--ink)">Center your heart on God. Shape your character. Strive from inner peace.</p>
     <p class="serif" style="font-size:19px;color:var(--ink)">Chat. Study. Reflect. Journal. Pray. Return.</p>
-    <p class="serif" style="font-size:18px">— Ramsey Saab</p></article>
+    <p class="serif" style="font-size:18px">— Ramsey Saab</p>
+    <p class="muted small" id="letter-site" style="margin:0">More about the book and the framework: ${siteLink("", "letter-site-link")}</p></article>
   <div class="row"><button class="btn sp" data-act="share" data-r="invite">${svg("share", 16)} Share the app</button><a class="btn sec sp" href="#chat">Bring your day</a></div>`;
 }
+/* Jan 1 2027: "now that we finished the draft of the entrustedliving.org website… start linking to www.EntrustedLiving.org throughout." */
+var WEBSITE = "https://www.entrustedliving.org", WEBSITE_NAME = "EntrustedLiving.org";
+function siteLink(label, id) { return `<a class="vref wrapok"${id ? ` id="${id}"` : ""} href="${WEBSITE}" target="_blank" rel="noopener">${label || WEBSITE_NAME}</a>`; }
 function aboutAppCard() {
   return `<section class="card fcol" style="gap:8px"><h2>About the App</h2>
     <a class="pcard" href="#letter" style="padding:6px 0"><span class="sp"><span class="pl">Why Entrusted Companion exists</span><span class="muted small">A letter from Ramsey Saab, author of <i>Entrusted</i></span></span>${svg("chev", 18)}</a>
     <a class="pcard" href="#terms" style="padding:6px 0"><span class="sp"><span class="pl">Terms, privacy and care</span><span class="muted small">What the Companion is, and what it isn’t</span></span>${svg("chev", 18)}</a>
-    <a class="pcard" id="about-sources" href="#sources-and-listings" style="padding:6px 0"><span class="sp"><span class="pl">Sources, affiliations and rights</span><span class="muted small">Who manages a listing, whose the talks are, and how to ask for a correction or a removal</span></span>${svg("chev", 18)}</a></section>`;
+    <a class="pcard" id="about-sources" href="#sources-and-listings" style="padding:6px 0"><span class="sp"><span class="pl">Sources, affiliations and rights</span><span class="muted small">Who manages a listing, whose the talks are, and how to ask for a correction or a removal</span></span>${svg("chev", 18)}</a>
+    <a class="pcard" id="about-site" href="${WEBSITE}" target="_blank" rel="noopener" style="padding:6px 0"><span class="sp"><span class="pl">${WEBSITE_NAME}</span><span class="muted small">The book <i>Entrusted</i>, the Entrusted Living framework, and the author</span></span>${svg("chev", 18)}</a></section>`;
 }
 /* A quiet reminder under every conversation. */
 function chatNote() { return `<p class="note" style="margin-top:2px">A companion for reflection, not a scholar, therapist or doctor. Its answers can be mistaken. <a href="#terms">Terms and care</a></p>`; }

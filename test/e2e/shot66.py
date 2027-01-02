@@ -105,7 +105,7 @@ async def run(b, name, vp):
     await reload("center-" + C2["id"]); await P[0].wait_for_timeout(1200)
     check(name, "D now the member edits the center from the app, with no other login", await J("!!document.querySelector('#cx-admin')") and not await J("!!document.querySelector('#brand-own #brand-claim')"), await J(Q("#cx-admin")))
     # the admin page
-    await be(admin, "chat"); await P[0].goto(B + "/admin.html"); await P[0].wait_for_timeout(4000)
+    await be(admin, "chat"); await P[0].goto(B + "/admin.html#all"); await P[0].wait_for_timeout(4000)
     t = await J(Q("#calist")); check(name, "D the admin page sets a center's admins out together", "2 admins" in t and f"{name}66@example.com" in t and "Add another" in t, t[:300])
     check(name, "D and has a section for speakers', organizations' and channels' managers", "who may edit which page" in (await J(Q("#pmanagers"))).lower() and await J("document.querySelectorAll('#pm-names option').length") > 200, await J("document.querySelectorAll('#pm-names option').length"))
     one = next(c for c in api(admin, "GET", "/api/admin/brand/claims")["claims"] if c["key"] == "c:" + C2["id"] and c["email"] == two)
@@ -215,7 +215,7 @@ async def run(b, name, vp):
     await tap("#w-people [data-act=dv-fol]", 2200); check(name, "I one tap follows a speaker or a channel", len(api(new, "GET", "/api/follows")["follows"]) == 1, api(new, "GET", "/api/follows")["follows"])
     await P[0].fill("#dv-q", "rothman"); await tap("[data-act=dv-find]", 1000); check(name, "I anyone can be searched for there", "Abdallah Rothman" in await J(txt("#w-people [data-dvp] b")), await J(txt("#w-people [data-dvp] b")))
     await nxt(); check(name, "I the eighth and last step says the page begins open (Dec 28, night)", await J("!!document.querySelector('#onb #w-page')") and (await J(Q("#onb h2"))) == "Your page on Entrusted", await J(Q("#onb h2")))
-    await nxt(); await tap("#w-finish", 2000); check(name, "I Finish, on the ninth step since Jan 1, closes the welcome and keeps the choice", not await J("!!document.querySelector('#onb')") and prof(new).get("dview", {}).get("src") == "ghcon", prof(new).get("dview"))
+    await nxt(); await tap("#w-finish", 2000); await J("(b=>b&&b.click())(document.querySelector('#tour-x'))"); check(name, "I Finish, on the ninth step since Jan 1, closes the welcome and keeps the choice", not await J("!!document.querySelector('#onb')") and prof(new).get("dview", {}).get("src") == "ghcon", prof(new).get("dview"))
     await go("lectures", 2500); got = await J(cards); check(name, "I that member's Talks open without talks from Sunni sources", len(got) > 0 and all(GROUP.get(byid[i].get("tr")) != "sunni" for i in got if i in byid) and await J(txt("#l-bar .chip.out")) == ["General Muslim, Shia, Christian, Other Faiths and Non-Religious"], [len(got), await J(txt("#l-bar .chip.out"))])
     await go("figures", 1800); check(name, "I and under Shia only the Companions wait under their own chip", "Companions of the Prophet" in await J(Q("#fig-aside")), await J(Q("#fig-aside")))
 

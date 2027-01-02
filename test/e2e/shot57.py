@@ -274,7 +274,7 @@ async def run(b, name, vp):
     await go(f"#lecture-{a3['id']}", 1000); none = not await J("!!document.querySelector('#l-day')"); await go(f"#lecture-{a5['id']}", 1000)
     check(name, "G the talk's own page follows", none and "Goes with Day 3" in await J(Q("#l-day")), await J(Q("#l-day")))
     api(admin, "POST", f"/api/admin/talks/meta/{a3['id']}", {}); api(admin, "POST", f"/api/admin/talks/meta/{a5['id']}", {})
-    actx, apg = await page_for(admin); await apg.goto(B + "/admin.html"); await apg.wait_for_timeout(3500)
+    actx, apg = await page_for(admin); await apg.goto(B + "/admin.html#all"); await apg.wait_for_timeout(3500)
     await apg.select_option("#tm-mod", a3["mod"]); await apg.wait_for_timeout(600)
     sel = await apg.evaluate(f"(t=>t&&[...t.querySelector('[data-tmf=day]').options].map(o=>o.textContent))(document.querySelector('#tmlist tr[data-tm={a3['id']}]'))")
     check(name, "G the admin page's table has a Book day choice for each talk", bool(sel) and sel[0] == "Sheet: Day 3" and sel[1] == "No day" and sel[-1] == "Day 10", sel)

@@ -13,10 +13,12 @@ var RMD = { st: null, asked: false, busy: "", msg: "", story: null, storyAt: 0, 
 var RM_PRAYERS = [["fajr", "Fajr"], ["dhuhr", "Dhuhr"], ["asr", "Asr"], ["maghrib", "Maghrib"], ["isha", "Isha"]];
 function rmGet() {
   const r = (S.profile || {}).remind || {}, d = r.daily || {}, p = r.prayers || {};
-  return { daily: { on: d.on === true, time: /^\d{2}:\d{2}$/.test(d.time || "") ? d.time : "07:30", email: d.email !== false, push: d.push === true, detail: d.detail !== false },
+  return { daily: { on: d.on === true, time: /^\d{2}:\d{2}$/.test(d.time || "") ? d.time : "07:30", email: d.email !== false, push: d.push === true, detail: d.detail !== false, every: d.every === "week" || d.every === "month" ? d.every : "day", wd: Number.isInteger(d.wd) && d.wd >= 0 && d.wd <= 6 ? d.wd : 5 },
+    /* Jan 1 2027 (night): a plan's own reminder, by the plan's id: { t: "07:00", until: the day the plan runs to as this device last knew it } */
+    plans: r.plans && typeof r.plans === "object" ? { ...r.plans } : {},
     prayers: { on: p.on === true, sound: p.sound !== false, which: Object.fromEntries(RM_PRAYERS.map(([k]) => [k, (p.which || {})[k] !== false])) }, tz: r.tz || "",
     /* Dec 25 2026: what else the summary may carry. Events, practices and new talks are on unless switched off; Islamic occasions only if switched on. */
-    parts: { follow: (r.parts || {}).follow !== false, events: (r.parts || {}).events !== false, practices: (r.parts || {}).practices !== false, occasions: (r.parts || {}).occasions === true } };
+    parts: { pages: (r.parts || {}).pages !== false, follow: (r.parts || {}).follow !== false, events: (r.parts || {}).events !== false, practices: (r.parts || {}).practices !== false, occasions: (r.parts || {}).occasions === true } };
 }
 async function rmSave(fn) {
   const r = rmGet(); fn(r); let tz = ""; try { tz = (S.profile.loc && S.profile.loc.tz) || Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
@@ -57,6 +59,14 @@ async function dailyStory() {
     if (typeof calLoad === "function" && typeof CAL !== "undefined" && !CAL && (parts.occasions || (parts.practices && Object.keys(it).some(k => /^CAL/.test(k))))) W.push(calLoad());
     if (parts.practices && typeof prxLoad === "function" && !PRX.pub && Object.keys(it).some(k => /^mp/.test(k))) W.push(prxLoad());
     if (W.length) await Promise.all(W); } catch (e) {}
+  /* Jan 1 2027 (night): "today's step… Include that in a user's daily reminder email." Each plan in process names its open step. */
+  try { if (parts.practices && typeof planOf === "function" && typeof prxToday === "function") { const ps = prxToday().filter(x => planOf(x)), ls = ps.map(x => { const pl = planOf(x), st = planNow(x), i = st.today >= 0 ? st.today : st.next, sp = pl.steps[i]; return `${x.name} · ${planUnit(pl.unit)[2]} ${i + 1}${sp && sp.t ? ": " + sp.t : ""}`; }); if (ls.length) items.push({ k: "plan", t: ls.length === 1 ? "Today’s step on your plan" : "Today’s steps on your plans", lines: ls.slice(0, 4), more: Math.max(0, ls.length - 4), go: ps.length === 1 && /^[a-z0-9-]{1,30}$/i.test(ps[0].id) ? "practice-" + ps[0].id : "streaks" }); } } catch (e) {}
+  /* the day the member set to take their snapshot again */
+  try { const sk = (p.stock || {}).remind; if (sk && /^\d{4}-\d{2}-\d{2}$/.test(sk) && sk <= isoDay()) items.push({ k: "snap", t: "A snapshot of you now", lines: ["The day you set to look again has come. Take a new snapshot and see what has moved."], go: "take-stock" }); } catch (e) {}
+  /* what the pages I follow shared: members, centers, speakers and channels (their own words, as they posted them for their followers) */
+  try { if (parts.pages && window.APP_PLATFORM && typeof SCL !== "undefined") { if (!SCL.feed) { try { SCL.feed = ((await window.APP_PLATFORM.api("GET", "/api/social/feed")) || {}).posts || []; } catch (e) {} }
+    const since = Date.now() - (rmGet().daily.every === "month" ? 31 : rmGet().daily.every === "week" ? 7 : 2) * 864e5, ps = (SCL.feed || []).filter(x => !x.mine && +new Date(x.at) > since), who = x => (x.by && (x.by.name || x.by.label)) || "Someone you follow", said = x => (x.kind === "note" || !x.title ? x.text || x.title : x.title) || x.label || "shared something", ls = ps.map(x => `${who(x)}: ${String(said(x)).replace(/\s+/g, " ").slice(0, 110)}`);
+    if (ls.length) items.push({ k: "pages", t: "From those you follow", lines: ls.slice(0, 6), more: Math.max(0, ls.length - 6), go: "people" }); } } catch (e) {}
   /* practices the member intends, on the days they come (never a fast, never one the sheet says not to remind) */
   try { if (parts.practices && typeof prxToday === "function") { const due = prxToday().map(x => x.name); if (due.length) items.push({ k: "practices", t: "Practices you intend today", lines: due.slice(0, 6), more: Math.max(0, due.length - 6), go: "prayers-my" }); } } catch (e) {}
   /* events the member said Going or Maybe to, in the next two days */
@@ -89,7 +99,7 @@ async function dailyStory() {
 }
 /* leave the newest summary with the server: when the app is opened or left, at most once in ten minutes unless something was just changed */
 async function rmLeave(force) {
-  if (!S.loaded || !window.APP_PLATFORM) return; const r = rmGet(); if (!r.daily.on) return;
+  if (!S.loaded || !window.APP_PLATFORM) return; if (typeof planRemindRefresh === "function") { try { await planRemindRefresh(); } catch (e) {} } const r = rmGet(); if (!r.daily.on) return;
   if (!force && Date.now() - RMD.storyAt < 600000) return; RMD.storyAt = Date.now();
   try { const st = await dailyStory(); RMD.story = st; const key = JSON.stringify(st.items); if (!force && key === RMD.sentKey) return; RMD.sentKey = key; await rmApi("POST", "/api/reminders/story", { story: st }); } catch (e) {}
 }
@@ -119,16 +129,20 @@ function viewReminders() {
   const flash = RMD.msg ? `<div class="soft" id="rm-msg"><p>${esc(RMD.msg)}</p></div>` : "";
   const mailNote = !live ? "Email works in the published app, not in this preview." : !st ? "" : st.email ? (st.to ? `Sent to ${st.to}.` : "Sent to the email you signed in with.") : "Email is not set up on this copy of the app yet. Your choice is kept, and it begins when it is.";
   const pushNote = !live ? "Notifications work in the published app, not in this preview." : dev === "home" ? "On an iPhone or iPad: add Entrusted to your Home Screen, open it from there, then turn this on." : dev === "no" ? "This browser cannot show notifications." : st && !st.push ? "Notifications are not set up on this copy of the app yet." : st && st.devices ? "This device is ready for notifications." : "Your device will ask you to allow notifications.";
-  return `${typeof profSeg === "function" ? profSeg("reminders") : ""}${flash}<section class="card fcol" id="rm-daily" style="gap:4px"><p class="kick">The daily summary · one message a day</p>
-    <p class="muted small" style="margin-bottom:4px">One message a day, at your time, to bring you back to what you were studying and carrying: your Entrusted Coaching, open tasks, today’s actions, the virtue to continue, a verse from your last reflection, where your attention has been, and your community.</p>
-    ${sw("rm-daily", "1", "Send me a daily summary", r.daily.on, r.daily.on ? "On" : "Off")}
+  return `${typeof profSeg === "function" ? profSeg("reminders") : ""}${flash}<section class="card fcol" id="rm-daily" style="gap:4px"><p class="kick">Your summary · daily, weekly or monthly</p>
+    <p class="muted small" style="margin-bottom:4px">One message at your time, each day, week or month, to bring you back to what you were studying and carrying: your Entrusted Coaching, today’s step on your plan, open tasks, today’s actions, what those you follow posted, the virtue to continue, a verse from your last reflection, and your community.</p>
+    ${sw("rm-daily", "1", "Send me a summary", r.daily.on, r.daily.on ? "On" : "Off")}
     ${r.daily.on ? `<label class="row" style="padding:12px 0;border-top:1px solid var(--line);align-items:center;gap:12px"><span class="sp" style="color:var(--ink);font-weight:500">At what time?<span class="muted small" style="display:block;font-weight:400">Your local time${r.tz ? " · " + esc(r.tz.replace(/_/g, " ")) : ""}</span></span><input type="time" id="rm-time" value="${esc(r.daily.time)}" style="font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);width:auto"></label>
+    <div class="fcol" id="rm-every" style="padding:12px 0;border-top:1px solid var(--line);gap:8px"><span style="color:var(--ink);font-weight:500">How often?</span><div class="chips" role="radiogroup" aria-label="How often">${[["day", "Every day"], ["week", "Once a week"], ["month", "Once a month"]].map(([k, l]) => `<button type="button" class="chip${r.daily.every === k ? " gold" : " out"}" role="radio" aria-checked="${r.daily.every === k}" data-act="rm-every" data-k="${k}">${l}</button>`).join("")}</div>
+      ${r.daily.every === "week" ? `<div class="chips" id="rm-wd" role="radiogroup" aria-label="Which day">${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((l, i) => `<button type="button" class="chip${r.daily.wd === i ? " gold" : " out"}" role="radio" aria-checked="${r.daily.wd === i}" data-act="rm-wd" data-k="${i}">${l}</button>`).join("")}</div>` : r.daily.every === "month" ? `<span class="muted small">On the first day of each month.</span>` : ""}
+      <span class="muted small">${r.daily.every === "day" ? "One message a day." : "One message, gathered from what is newest when it is sent. It carries what the app last saw on this device, so open the app now and then."}</span></div>
     ${sw("rm-email", "1", "By email", r.daily.email, mailNote)}
     ${sw("rm-push", "1", "As a notification on this device", r.daily.push, pushNote)}
     ${sw("rm-detail", "1", "Show the wording of my tasks, actions and practices in the email", r.daily.detail, "Off: the email only says how many are waiting, and leaves out what your reflections were about. A notification never shows their wording.")}
     ${live ? `<button class="btn sec" id="rm-test" data-act="rm-test" style="margin-top:8px"${RMD.busy === "test" ? " disabled" : ""}>${RMD.busy === "test" ? "Sending…" : "Send me one now"}</button>` : ""}` : ""}</section>
-  <section class="card fcol" id="rm-also" style="gap:4px"><p class="kick" id="rm-parts">Also in the daily summary</p>
+  <section class="card fcol" id="rm-also" style="gap:4px"><p class="kick" id="rm-parts">Also in the summary</p>
     <p class="muted small" style="margin-bottom:4px">${r.daily.on ? "Each travels in your one daily message." : "Each travels in the daily summary: turn the summary on above to receive them."}</p>
+    ${sw("rm-part", "pages", "Posts and announcements from those I follow", r.parts.pages, "What the members, centers, speakers and channels you follow shared with their followers, in their own words")}
     ${sw("rm-part", "follow", "New talks from speakers and channels I follow", r.parts.follow, "What was added from those you follow since you last looked")}
     ${sw("rm-part", "events", "My events", r.parts.events, "Events you said Going or Maybe to, in the two days before them")}
     ${sw("rm-part", "practices", "My intended practices", r.parts.practices, "The practices you intend, on the days they come. A fast is never prompted.")}
@@ -147,6 +161,8 @@ document.addEventListener("click", async ev => {
     if (a === "rm-daily") await rmSave(x => { x.daily.on = !r.daily.on; });
     else if (a === "rm-email") await rmSave(x => { x.daily.email = !r.daily.email; });
     else if (a === "rm-part") { await rmSave(x => { x.parts[b.dataset.v] = !r.parts[b.dataset.v]; }); RMD.builtAt = 0; if (RMD.prevOpen) render(); /* an open preview in Settings gathers the summary again */ }
+    else if (a === "rm-every") await rmSave(x => { x.daily.every = b.dataset.k; });
+    else if (a === "rm-wd") await rmSave(x => { x.daily.wd = +b.dataset.k; });
     else if (a === "rm-detail") await rmSave(x => { x.daily.detail = !r.daily.detail; });
     else if (a === "rm-sound") await rmSave(x => { x.prayers.sound = !r.prayers.sound; });
     else if (a === "rm-which") await rmSave(x => { x.prayers.which[b.dataset.v] = !r.prayers.which[b.dataset.v]; });

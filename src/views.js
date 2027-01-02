@@ -4,7 +4,7 @@
    open the box with the same question the Community page writes. */
 const STARTERS = [["Ask the Qur’an", "What does the Qur’an say about "], ["Ask the book Entrusted", "What does Entrusted say about "], ["Define a term", "What does the book mean by "], ["Ask anything", ""]];
 function starterChips(home) {
-  return `${home ? `<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button><button class="chip gold" data-act="tasks-new">${svg("check", 13, 2.2)} Add new task or to do</button>` : ""}<button class="chip" data-act="f-step" data-k="gratitude">Gratitude reflection</button><button class="chip" data-act="f-step" data-k="aware">Self-awareness</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="${home ? "start" : "insert"}" data-p="${esc(p)}">${esc(l)}</button>`).join("")}<button class="chip" data-act="comm-find">Community events</button><button class="chip" data-act="comm-give">Ways to give</button><button class="chip" data-act="comm-serve">Ways to serve</button>`;
+  return `${home ? `<button class="chip gold" data-act="journal-new">${svg("edit", 13)} Journal entry</button><button class="chip gold" data-act="tasks-new">${svg("check", 13, 2.2)} Add new task or to do</button>` : ""}<button class="chip" data-act="f-step" data-k="gratitude">Gratitude reflection</button><button class="chip" data-act="f-step" data-k="aware">Self-awareness</button><button class="chip" id="ch-prayer" data-act="prayer-new">${svg("bulb", 13)} A prayer to God</button>${STARTERS.map(([l, p]) => `<button class="chip" data-act="${home ? "start" : "insert"}" data-p="${esc(p)}">${esc(l)}</button>`).join("")}<button class="chip" data-act="comm-find">Community events</button><button class="chip" data-act="comm-give">Ways to give</button><button class="chip" data-act="comm-serve">Ways to serve</button>`;
 }
 const KIND = { journal: "Journal", question: "Asked", journal_with_question: "Journal", crisis: "Care", identity: "Who am I?" };
 /* Home greets with peace at every hour (Ramsey, Dec 19 2026), in place of Good morning / afternoon / evening. */
@@ -46,17 +46,18 @@ function entryRow(e) {
 }
 
 function viewWrite() {
-  return `<div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p>${S.draftKind === "tasks" ? `<span class="chip gold">${svg("check", 13, 2.4)} Tasks</span>` : S.draftKind === "local" ? `<span class="chip gold">${svg("people", 13)} Community</span>` : S.draftKind === "give" ? `<span class="chip gold">${svg("heart", 13)} Giving</span>` : `<button class="chip${S.draftKind === "journal" ? " gold" : " out"}" data-act="kind-journal" aria-pressed="${S.draftKind === "journal" ? "true" : "false"}">${S.draftKind === "journal" ? svg("check", 13, 2.4) : svg("edit", 13)} Journal entry</button>`}</div>
+  return `<div class="row" style="align-items:center"><p class="note sp" style="text-align:left">${esc(fmtDate(Date.now()))} · ${esc(fmtTime(Date.now()))}</p>${S.draftKind === "tasks" ? `<span class="chip gold">${svg("check", 13, 2.4)} Tasks</span>` : S.draftKind === "local" ? `<span class="chip gold">${svg("people", 13)} Community</span>` : S.draftKind === "give" ? `<span class="chip gold">${svg("heart", 13)} Giving</span>` : S.draftKind === "prayer" ? `<span class="chip gold" id="w-prayer-kind">${svg("bulb", 13)} A prayer to God</span><button class="chip out" data-act="prayer-off">Not a prayer</button>` : `<button class="chip${S.draftKind === "journal" ? " gold" : " out"}" data-act="kind-journal" aria-pressed="${S.draftKind === "journal" ? "true" : "false"}">${S.draftKind === "journal" ? svg("check", 13, 2.4) : svg("edit", 13)} Journal entry</button>`}</div>
 ${S.draftKind === "journal" ? `<p class="muted small">Start with your day. Gratitude, self-awareness, character and your tasks follow, one step at a time.</p>` : ""}
+${S.draftKind === "prayer" && typeof prayerNote === "function" ? prayerNote() : ""}
 ${S.wctx ? `<div class="soft row" style="align-items:flex-start"><div class="sp"><p class="kick" style="color:var(--ol800)">Reflecting on</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.wctx.label)}</p>${S.wctx.text ? `<p class="small" style="margin-top:4px">${esc(String(S.wctx.text).slice(0, 260))}${String(S.wctx.text).length > 260 ? "…" : ""}</p>` : ""}</div><button class="ib sm" data-act="wctx-clear" aria-label="Write without this context">${svg("x", 16)}</button></div>` : ""}
 ${typeof writeMedia === "function" ? writeMedia() : ""}
 ${S.draftPrompt ? `<div class="soft"><p class="kick" style="color:var(--ol800)">Writing about</p><p class="serif" style="font-size:19px;color:var(--ink);margin-top:4px">${esc(S.draftPrompt)}</p></div>` : ""}
-<label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">${S.draftKind === "tasks" ? "What do you need to do?" : S.draftKind === "local" ? "What are you looking for near you?" : S.draftKind === "give" ? "Where would you like to give?" : "What’s on your mind and heart today?"}</label>
+<label for="w-text" class="serif" style="font-size:23px;color:var(--ink)">${S.draftKind === "tasks" ? "What do you need to do?" : S.draftKind === "local" ? "What are you looking for near you?" : S.draftKind === "give" ? "Where would you like to give?" : S.draftKind === "prayer" ? "What would you like to say to God?" : "What’s on your mind and heart today?"}</label>
 ${S.draftKind === "local" ? `<p class="muted small">Change the question in any way you like, then send it. The answer comes from a search of the web, with a map and the details of each place.</p>` : ""}
 ${S.draftKind === "give" ? `<p class="muted small">Change the question in any way you like, then send it. The answer lists your own place of worship, others near you from the app’s directory, and campaigns on LaunchGood. Name a cause and it will look for that.</p>` : ""}
 ${S.draftKind === "tasks" ? `<p class="muted small">One task on each line. Under a task you can write more about it. If you also write about your day, your Companion starts a journal entry with these tasks already in it.</p>` : ""}
 <div class="cbox">
-  <textarea id="w-text" placeholder="${S.draftKind === "tasks" ? "1. Your first task" : "Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion."}">${esc(S.draft)}</textarea>
+  <textarea id="w-text" placeholder="${S.draftKind === "tasks" ? "1. Your first task" : S.draftKind === "prayer" ? "Speak to Him in your own words. Thank Him, ask Him, tell Him what you carry." : "Write freely. Your day, something you’re grateful for, a challenge, something you noticed in yourself, what’s ahead, or a question for your Companion."}">${esc(S.draft)}</textarea>
   ${photoPending()}${typeof linkPending === "function" ? linkPending() : ""}
   ${S.draftFolder && fGet(S.draftFolder) ? `<span class="chip out cfold">${svg("folder", 13)} ${esc(fGet(S.draftFolder).name)}<button type="button" data-act="f-draft-clear" aria-label="Don’t file this entry" style="border:0;background:none;color:inherit;padding:0 0 0 2px;display:inline-flex">${svg("x", 13, 2.2)}</button></span>` : ""}
   <div class="cbar" role="toolbar" aria-label="Add to your entry">${photoAddButton()}${typeof linkAddButton === "function" ? linkAddButton() : ""}<button type="button" class="fb" data-act="f-file" data-draft="1" aria-label="File this entry in a folder" title="File in a folder" aria-pressed="${S.draftFolder && fGet(S.draftFolder) ? "true" : "false"}">${svg("folder", 21)}</button>${fmtButtons("w-text")}
@@ -75,14 +76,16 @@ function viewEntry(e) {
   const thread = (e.thread || []).filter(m => !m.syn);
   let comp = "";
   if (e.status === "reading") comp = bubble(`<p class="dots">Your Companion is reading</p>`);
-  else if (e.status === "nocomp") comp = `<p class="note">The Companion isn’t available here. Your entry is saved.</p>`;
+  else if (e.status === "kept" && typeof prayerKept === "function") comp = prayerKept(e);
+  else if (e.status === "nocomp") comp = e.mode === "prayer" && typeof prayerKept === "function" ? prayerKept(e) : `<p class="note">The Companion isn’t available here. Your entry is saved.</p>`;
   else if (e.status === "error") comp = `${bubble(`<p>${esc(e.err || "The Companion couldn’t read this just now.")}</p>`)}<button class="btn sec" data-act="retry" data-id="${e.id}">Try again</button>`;
   else if (e.status === "ready") {
     if (e.auto || e.kind === "identity") comp = "";
     else if (e.kind === "crisis") comp = bubble(`<p>${esc(e.ack)}</p>`) + careCard();
     else comp = bubble(`<p>${esc(e.ack)}</p>${e.offer && !e.reflection && !thread.length ? `<p style="font-weight:600;color:var(--ink)">${esc(e.offer)}</p>` : ""}`);
     const fresh = !e.reflection && !thread.length && !busy && !e.dismissed && e.kind !== "crisis";
-    if (fresh && !isJournal(e)) {
+    if (fresh && e.mode === "prayer") comp += `<div style="display:flex;flex-direction:column;gap:8px"><button class="btn" data-act="reflect" data-id="${e.id}">Reflect with me on what I brought</button><button class="btn ghost" data-act="later" data-id="${e.id}">Not now, just keep it</button></div>`;
+    else if (fresh && !isJournal(e)) {
       const q = e.kind === "question" || e.kind === "journal_with_question";
       comp += `<div style="display:flex;flex-direction:column;gap:8px">
       ${q ? `<button class="btn" data-act="answer" data-id="${e.id}">Yes, answer my question</button>` : ""}
@@ -110,7 +113,7 @@ function viewEntry(e) {
   ${e.sharedPost && typeof socApi === "function" && socApi() ? `<a class="small vref" id="en-shared" href="#post-${esc(e.sharedPost)}" style="color:var(--ol800);align-self:flex-start">${svg("pulse", 13)} On my page · see how it is doing</a>` : ""}
   ${ctxBack(e)}
   ${typeof entryMedia === "function" ? entryMedia(e) : ""}
-  ${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
+  ${e.mode === "prayer" ? `<p class="kick" id="en-prayer" style="margin:0;color:var(--gold)">A prayer · written to God</p>` : ""}${e.prompt ? `<p class="serif" style="font-size:17px;color:var(--ol800)">${esc(e.prompt)}</p>` : ""}
   ${entryBody(e)}
   ${photoStrip(e)}${typeof elStrip === "function" ? elStrip(e) : ""}
   ${(e.themes || []).length ? `<div class="chips">${e.themes.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
@@ -422,12 +425,12 @@ document.addEventListener("click", async ev => {
       S.saving = true; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = true; b.setAttribute("aria-busy", "true"); });
       try {
       if (S.listening && S.dict) { try { await S.dict.stop(); } catch (x) {} }
-      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [], ...(S.wctx.go ? { go: S.wctx.go } : {}), ...(typeof mediaKeep === "function" && mediaKeep() ? { media: mediaKeep() } : {}) } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : {}) };
+      const en = { id: uid(), created: Date.now(), text, prompt: S.draftPrompt || null, ctx: S.wctx ? { kind: S.wctx.kind, ref: S.wctx.ref || null, n: S.wctx.n || null, label: S.wctx.label, text: S.wctx.text || "", note: S.wctx.note || [], ...(S.wctx.go ? { go: S.wctx.go } : {}), ...(typeof mediaKeep === "function" && mediaKeep() ? { media: mediaKeep() } : {}) } : null, status: S.sample ? "reading" : "nocomp", themes: [], thread: [], ...(S.draftKind === "journal" ? { mode: "journal", j: {} } : S.draftKind === "prayer" ? { mode: "prayer", kind: "prayer", status: "kept", title: firstWords(text) } : {}) };
       if (PHOTO.pending.length) { S.draft = text; const ps = await photoSave(en.id); if (ps.length) en.photos = ps; }
       if (typeof elTake === "function") { const ls = elTake(text); if (ls.length) en.links = ls; } /* links from the link button, or written in the entry */
       if (S.draftFolder && fGet(S.draftFolder)) { en.folder = S.draftFolder; en.filedAt = Date.now(); } S.draftFolder = "";
       S.wctx = null; S.draftKind = "";
-      S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (en.links && typeof elLook === "function") elLook(en.id); if (S.sample) readEntry(en);
+      S.draft = ""; S.draftPrompt = ""; await Store.putEntry(en); location.hash = "#entry-" + en.id; if (en.links && typeof elLook === "function") elLook(en.id); if (S.sample && en.mode !== "prayer") readEntry(en); /* a prayer is kept, and read only if its writer asks */
       } catch (err) { toast("Couldn’t save. Please try again."); }
       finally { S.saving = false; document.querySelectorAll('[data-act="save"]').forEach(b => { b.disabled = false; b.removeAttribute("aria-busy"); }); }
       break;

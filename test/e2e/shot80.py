@@ -69,7 +69,7 @@ async def run(b, name, vp):
     async def outside(r): await r.abort()
     await ctx.route(re.compile(r"^https://"), outside); await pg.add_init_script(f"try{{localStorage.setItem('entrusted-dev-user','{admin}')}}catch(e){{}}")
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300])); J = lambda js: pg.evaluate(js)
-    await pg.goto(B + "/admin.html"); await pg.wait_for_selector("#svlist table", timeout=20000); await pg.wait_for_timeout(1200)
+    await pg.goto(B + "/admin.html#all"); await pg.wait_for_selector("#svlist table", timeout=20000); await pg.wait_for_timeout(1200)
     await J("document.getElementById('services').scrollIntoView()"); await pg.wait_for_timeout(300)
     rows = await J("[...document.querySelectorAll('#svlist tr')].map(r=>[r.dataset.sv,r.dataset.on,r.querySelector('.tag').textContent])")
     check(name, "F nine lines, each On or Off as the server said", rows == [["eval", "0", "Off"], ["youtube", "1", "On"], ["captions", "1", "On"], ["reader", "1", "On"], ["mail", "1", "On"], ["feedback", "1", "On"], ["push", "0", "Off"], ["timer", "0", "Off"], ["whatsapp", "0", "Off"]], rows)

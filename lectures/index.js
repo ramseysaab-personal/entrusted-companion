@@ -49,6 +49,9 @@ import zlib from "node:zlib";
 import crypto from "node:crypto";
 import { readerOn, readerKinds, readerKindOf, outsideRead } from "./reader.js";
 import { mountFeeds, cleanFeed } from "./feeds.js";
+import { mountDeep } from "./deep.js";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const VID = /^[A-Za-z0-9_-]{11}$/, LID = /^u[a-z0-9]{6,40}$/, MODS = new Set(["faith", "thinkers", "health", "other", "prayer"]), PCATS = new Set(["surah", "dua", "dhikr", "guided"]), AUDS = new Set(["muslim", "christian", "jewish", "all"]);
 const str = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim().slice(0, n);
@@ -352,6 +355,9 @@ export async function mountLectures({ app, admin, q, requireUser, env, ai, devAu
   });
 
   try { await mountFeeds({ app, q, requireUser, env, local, safeGet, webUrl, htmlText }); } catch (e) { console.error("Talk feeds did not start:", e.message); }
+  /* Jan 1 2027: a deeper reading from a recording's full transcript, fetched once and kept (lectures/deep.js) */
+  try { await mountDeep({ app, q, requireUser, isAdmin, env, ai: ai ? { ...ai, model: (ai.deepModel || ai.model) } : ai, pubDir: path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public"),
+    getCaptions: vid => ytTranscript(vid, env, local), getReader: href => outsideRead("youtube", href, env), readerOn: kind => readerOn(env, kind) }); } catch (e) { console.error("Deeper readings did not start:", e.message); }
 
   admin.get("/talks/meta", async (req, res, next) => { try { res.json({ meta: await metaMap(true), opened: await openedMap() }); } catch (e) { next(e); } });
   admin.post("/talks/meta/:id", async (req, res, next) => {

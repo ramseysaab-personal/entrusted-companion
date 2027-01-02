@@ -130,7 +130,7 @@ var _viewPrayersW = viewPrayers;
 viewPrayers = function (r) { return /^prayers-my(-practices|-actions|-marks)?$/.test(r || "") ? viewMyPrayers(r) : _viewPrayersW(r); };
 var _gaExtraPageW = gaExtraPage;
 gaExtraPage = function (r) {
-  if (/^prayers-my-(practices|actions|marks)$/.test(r)) return ["Prayers", "", "Prayers", viewPrayers(r)];
+  if (/^prayers-my-(practices|actions|marks)$/.test(r)) return ["Practices", "", "Prayers", viewPrayers(r)];
   return _gaExtraPageW(r);
 };
 

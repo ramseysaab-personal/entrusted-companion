@@ -22,7 +22,7 @@ try {
   for (let i = 0; i < 40; i++) { try { if ((await fetch(B + "/healthz")).ok) break; } catch (e) {} await new Promise(r => setTimeout(r, 300)); }
   const LOC = { lat: 42.31, lng: -83.48, name: "Canton", admin1: "Michigan", cc: "US", tz: "America/Detroit" };
   await call("/api/me"); await call("/api/reminders/push", "DELETE", {});
-  await call("/api/docs/profile/me", "PUT", { data: { persona: { v: 1, done: 1, faith: "muslim" }, loc: LOC, remind: { tz: "America/Detroit", daily: { on: true, time: "07:30", email: false, push: true }, prayers: { on: true, which: { fajr: true, dhuhr: false, asr: true, maghrib: true, isha: true } } } } });
+  await call("/api/docs/profile/me", "PUT", { data: { persona: { v: 1, done: 1, faith: "muslim" }, loc: LOC, remind: { tz: "America/Detroit", daily: { on: true, time: "07:30", email: false, push: true }, prayers: { on: true, which: { fajr: true, dhuhr: false, asr: true, maghrib: true, isha: true } }, plans: { "jp-BOOK10": { t: "09:00", until: "2026-12-24" }, "bad id!": { t: "09:00" } } } } });
   const [, st] = await call("/api/reminders"); check("with keys in the secrets, notifications are ready and the app is given the public key only", st.push === true && st.vapid === vapid.publicKey && !JSON.stringify(st).includes(vapid.privateKey), JSON.stringify(st));
   const sub = name => ({ sub: { endpoint: "https://127.0.0.1:8797/push/" + name, keys: { p256dh: b64(dev.getPublicKey()), auth: b64(auth) } } });
   check("this device and an old one are kept", (await call("/api/reminders/push", "POST", sub("phone")))[0] === 200 && (await call("/api/reminders/push", "POST", sub("gone-old-phone")))[0] === 200 && (await call("/api/reminders"))[1].devices === 2);
@@ -38,6 +38,12 @@ try {
   got.length = 0; check("and only once", (await tick(new Date(+t.fajr + 80000).toISOString()))[1].prayers === 0 && got.length === 0);
   got.length = 0; check("a prayer the member turned off is not announced", (await tick(new Date(+t.dhuhr + 20000).toISOString()))[1].prayers === 0 && got.length === 0);
   got.length = 0; const [, d3] = await tick(new Date(+t.maghrib + 20000).toISOString()); check("Maghrib is, later the same day", d3.prayers === 1 && got.length === 1 && open(got[0]).title.startsWith("Maghrib · "));
+  /* Jan 1 2027 (night): a plan's own reminder, once on a day, inside its dates, with none of the plan's words */
+  got.length = 0; const [, d4] = await tick("2026-12-22T14:10:00Z"); const pp = got[0] ? open(got[0]) : {};
+  check("a plan's reminder reaches the device at its time and says only that a step is waiting", d4.plans === 1 && got.length === 1 && pp.body === "Today’s step on your plan is ready when you are." && pp.url === "/#practice-jp-BOOK10" && pp.tag === "plan-jp-BOOK10" && !/Entrusted in ten days|Day \d/.test(JSON.stringify(pp)), JSON.stringify([d4, pp]));
+  got.length = 0; check("once on a day", (await tick("2026-12-22T14:40:00Z"))[1].plans === 0 && got.length === 0);
+  got.length = 0; const [, d5] = await tick("2026-12-23T14:10:00Z"); check("again the next day", d5.plans === 1 && got.filter(x => open(x).tag === "plan-jp-BOOK10").length === 1, JSON.stringify([d5, got.map(x => open(x).tag || open(x).title)]));
+  got.length = 0; const [, d6] = await tick("2026-12-25T14:10:00Z"); check("and not after the plan's last day", d6.plans === 0 && !got.some(x => open(x).tag === "plan-jp-BOOK10"), JSON.stringify(d6));
   await call("/api/reminders/push", "DELETE", {});
 } finally { srv.kill(); push.close(); }
 console.log(`\n${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);

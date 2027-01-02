@@ -85,7 +85,7 @@ async def run(b, name, vp):
     t = await J(Q("#book-ask")); check(name, "6 the card says the hand is raised", "Your hand is raised for the book" in t and "Raise my hand" not in t and (prof().get("bookAsk") or {}).get("at"), t[:160]); await wide("the journey page"); await shot("book_asked")
     await reload("book"); check(name, "6 it is still raised after closing the app", "Your hand is raised" in await J(Q("#book-ask")))
     if name == "desk":
-        actx = await b.new_context(viewport=vp); ad = await actx.new_page(); await ad.add_init_script("try{localStorage.setItem('entrusted-dev-user','admin@example.com')}catch(e){}"); await ad.goto(B + "/admin.html"); await ad.wait_for_timeout(3500)
+        actx = await b.new_context(viewport=vp); ad = await actx.new_page(); await ad.add_init_script("try{localStorage.setItem('entrusted-dev-user','admin@example.com')}catch(e){}"); await ad.goto(B + "/admin.html#all"); await ad.wait_for_timeout(3500)
         at = await ad.evaluate("document.querySelector('#booklist').innerText"); check(name, "6 the admin page lists them, with Copy the emails", user in at and "Copy the emails" in at and "raised a hand" in at.lower(), at[:200]); await ad.locator("#booklist").screenshot(path="shots/r_admin_booklist.png"); await actx.close()
     await pg.click("[data-act=bk-unask]"); await pg.wait_for_timeout(1500)
     check(name, "6 Take me off the list removes the row", not any(x["email"] == user for x in api("admin@example.com", "GET", "/api/admin/book-list")["list"]) and "Raise my hand" in await J(Q("#book-ask")))

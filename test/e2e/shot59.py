@@ -241,7 +241,7 @@ async def run(b, name, vp):
     href = await J("(a=>a?decodeURIComponent(a.getAttribute('href')):'')(document.querySelector('#share-sites a[href*=\"wa.me\"]'))"); check(name, "E and the invitation is the admin's", href.split("text=")[-1].startswith("Come and see, a test."), href[:200])
     await J("document.querySelectorAll('.sheet').forEach(x=>x.remove())")
     api(admin, "POST", "/api/admin/app/words", {"words": {"title": "", "share": ""}}); check(name, "E emptied, the app's own words return", api(user, "GET", "/api/app/words").get("words") == {})
-    await pa.goto(B + "/admin.html"); await pa.wait_for_timeout(2500); o = await pa.evaluate("['kicker','title','body','share'].map(k=>(e=>e?[e.value,e.placeholder.slice(0,24)]:null)(document.querySelector('#aw-'+k)))")
+    await pa.goto(B + "/admin.html#all"); await pa.wait_for_timeout(2500); o = await pa.evaluate("['kicker','title','body','share'].map(k=>(e=>e?[e.value,e.placeholder.slice(0,24)]:null)(document.querySelector('#aw-'+k)))")
     check(name, "E the admin page has the four boxes, empty, with the app's wording shown in grey", all(x and x[0] == "" and x[1] for x in o) and o[1][1].startswith("Organize your life"), o)
     await pa.fill("#aw-title", "From the admin page"); await pa.click("#aw-save"); await pa.wait_for_timeout(1500); check(name, "E saving there works", api(user, "GET", "/api/app/words").get("words") == {"title": "From the admin page"} and "Saved" in await pa.evaluate("document.querySelector('#aw-msg').innerText"))
     await pa.evaluate("document.querySelector('#words').scrollIntoView()"); await pa.screenshot(path=f"shots/y_admin_words_{name}.png"); api(admin, "POST", "/api/admin/app/words", {"words": {"title": ""}})
