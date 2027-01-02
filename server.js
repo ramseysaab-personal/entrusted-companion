@@ -16,6 +16,7 @@ import { mountEngage } from "./engage/index.js";
 import { mountSocial } from "./social/index.js";
 import { mountJourneys } from "./journeys/index.js";
 import { mountChecks } from "./checks/index.js";
+import { mountWhatsapp } from "./whatsapp/index.js";
 import { accountProblem, accountCan } from "./social/core.js";
 import { safeGet as pageGet, htmlText as pageText } from "./lectures/index.js";
 
@@ -183,7 +184,8 @@ if (CLERK_PROXY) app.use(CLERK_PROXY_PATH, (req, res, next) => {
   next();
 });
 if (clerk) app.use(clerk.middleware);
-app.use("/api", express.json({ limit: "3mb" }));
+/* Meta signs the exact bytes of each WhatsApp call, so those bytes are kept for that one address (whatsapp/index.js checks the signature). */
+app.use("/api", express.json({ limit: "3mb", verify: (req, res, buf) => { if ((req.originalUrl || "").startsWith("/api/whatsapp/")) req.rawBody = buf; } }));
 
 app.get("/config.js", (req, res) => {
   res.type("application/javascript").set("Cache-Control", "no-store")
@@ -1529,8 +1531,11 @@ try { await mountEngage({ app, admin, q, requireUser, isAdmin, centerKey, adminE
 try { await mountSocial({ app, admin, q, requireUser, isAdmin, centerKey }); } catch (e) { console.error("Social did not start:", e.message); }
 try { await mountJourneys({ app, q, requireUser, isAdmin, env }); } catch (e) { console.error("Journeys did not start:", e.message); }
 try { await mountLectures({ app, admin, q, requireUser, env, isAdmin, devAuth: DEV_AUTH, ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, limit: DAILY_AI_LIMIT, count: countUsage } }); } catch (e) { console.error("Lectures did not start:", e.message); }
+/* Jan 1 2027: announcements a center's admin forwards on WhatsApp (whatsapp/). Off, and its webhook 404, until its three secrets are set. */
+let whatsappApi = null;
+try { whatsappApi = await mountWhatsapp({ app, q, requireUser, isAdmin, env, adminEmails: ADMIN_EMAILS, pubDir: pub, ai: { url: AI_URL, key: env.ANTHROPIC_API_KEY, model: MODELS.quick, count: countUsage } }); } catch (e) { console.error("WhatsApp did not start:", e.message); }
 /* Jan 1 2027: the admins' "Check the services" (which secrets the running app sees, and a test of each outside service). See checks/index.js. */
-try { mountChecks({ admin, env, q, reminders: remindersApi, captionsOn: e => !e || e.YT_CAPTIONS !== "0" }); } catch (e) { console.error("The service checks did not start:", e.message); }
+try { mountChecks({ admin, env, q, reminders: remindersApi, whatsapp: whatsappApi, captionsOn: e => !e || e.YT_CAPTIONS !== "0" }); } catch (e) { console.error("The service checks did not start:", e.message); }
 
 app.use(express.static(pub, { index: "index.html", maxAge: "1h", setHeaders: (res, p) => { if (/\.html$|platform\.js$|sw\.js$|version\.json$|manifest\.webmanifest$/.test(p)) res.set("Cache-Control", "no-cache"); } }));
 app.use("/api", (req, res) => res.status(404).json({ error: "not_found" }));

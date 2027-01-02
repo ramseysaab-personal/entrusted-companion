@@ -998,3 +998,31 @@ Ramsey added his secrets in Replit and asked for a quick way to test them withou
 - Secrets are set in Replit → Tools → Secrets and read when the server starts; the admin page only reports them. For Supadata: `READER_URL=https://api.supadata.ai/v1/transcript?url={url}&text=true&mode=native`, `READER_KEY`, `READER_KEY_HEADER=x-api-key`.
 - `/admin.html` fits a phone.
 - Tests: `test/e2e/shot80.py` (54 checks; see its first lines for the server's variables), `npm run test:talks` (24), `npm run test:checks` (2). No file under `src/` changed.
+
+## January 1 2027 (the WhatsApp push): announcements a center forwards on WhatsApp
+
+Ramsey asked for the WhatsApp integration and chose: a forwarded announcement is published at once; the AI may read a forwarded flyer picture; the picture is shown to members when the admin confirms.
+
+How it works:
+
+1. A center's admin registers the WhatsApp numbers its announcements come from (the center's page → Edit the page → Announcements from WhatsApp). Only the center's admins ever see them.
+2. One of those numbers forwards an announcement, as words or as a flyer picture, to Entrusted's WhatsApp number.
+3. Meta calls `POST /api/whatsapp/webhook`. The server checks Meta's signature, finds the center by the sender's number, asks the reader once what the message announces, cleans the answer, and posts it at once: an **event** of that center when the message gives a day people can come, otherwise **news** under "Announcements" on the center's page.
+4. The sender is answered in WhatsApp with what was posted and two buttons: **Show the flyer** (until then the picture reaches no member) and **Take it down**. The words SHOW, HIDE, UNDO, RESTORE and HELP do the same.
+5. The center's admins see everything posted, and the same buttons, at the center's page → **WhatsApp posts** (`#center-whatsapp`).
+
+Files: `whatsapp/core.js` (the rules; read its first lines), `whatsapp/index.js` (the webhook, the tables `app_wa_inbox` and `app_wa_items`, the routes), `src/views_whatsapp.js` (the two screens), `checks/index.js` and `public/admin.html` (the ninth line of Check the services, and two tests: ask Meta which number is connected; read a pasted announcement or a flyer as a trial, posting nothing).
+
+Secrets (Replit → Tools → Secrets; the module is off and the webhook answers 404 until the first three are set):
+
+| Key | What it is |
+|---|---|
+| `WA_VERIFY_TOKEN` | A word of your own making. Meta repeats it when the webhook address is saved. |
+| `WA_APP_SECRET` | The Meta app's secret (App settings → Basic). Every call Meta makes is signed with it. |
+| `WA_TOKEN` | The access token the app answers with: a system user's token, or the 24-hour one while testing. |
+| `WA_PHONE_ID` | The **phone number ID** from Meta's API Setup page (not the phone number). Optional, and worth setting. |
+| `WA_NUMBER` | The number as people dial it, shown to a center's admins. Optional: otherwise Meta is asked. |
+
+The webhook address to give Meta is `https://<the published app>/api/whatsapp/webhook`, with the field `messages` subscribed.
+
+Tests: `npm run test:whatsapp` (10 rule tests), `test/e2e/shot81.py` (see its first lines for the server's variables; `mock4.mjs` stands in for Meta's Graph API at `/graph/…` and for the reader).

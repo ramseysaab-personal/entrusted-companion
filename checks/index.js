@@ -26,7 +26,7 @@ export const strike = (text, ...keys) => { let t = String(text || "").replace(/\
 const addr = v => { const m = String(v || "").match(/<([^>]+)>/); return (m ? m[1] : String(v || "")).trim(); };
 const hostOf = u => { try { return new URL(String(u).replace(/\{url\}|\{kind\}/g, "x")).host; } catch (e) { return ""; } };
 
-export function mountChecks({ admin, env, q, reminders, captionsOn }) {
+export function mountChecks({ admin, env, q, reminders, captionsOn, whatsapp }) {
   const used = new Map();
   const room = kind => { const now = Date.now(), a = (used.get(kind) || []).filter(t => now - t < 3600000); if (a.length >= PER_HOUR) { used.set(kind, a); return false; } a.push(now); used.set(kind, a); return true; };
   const busy = res => res.status(429).json({ error: "wait", message: "That has been tested thirty times this hour. Try again later." });
@@ -44,7 +44,9 @@ export function mountChecks({ admin, env, q, reminders, captionsOn }) {
         reader: { set: !!rurl, on: readerOn(env), kinds: readerOn(env) ? readerKinds(env) : [], host: hostOf(rurl), slot: post || /\{url\}/.test(rurl), https: /^https:\/\//.test(rurl), key: !!env.READER_KEY, header: String(env.READER_KEY_HEADER || "Authorization"), post },
         mail: { key: !!env.RESEND_API_KEY, from: addr(env.REMINDER_FROM), feedbackTo: String(env.FEEDBACK_EMAIL || ""), feedbackFrom: addr(env.FEEDBACK_FROM) },
         push: { keys: !!r.push, devices },
-        timer: !!r.timer
+        timer: !!r.timer,
+        /* Jan 1 2027: announcements forwarded on WhatsApp. Which secrets are missing is named; none is ever shown. */
+        whatsapp: whatsapp && whatsapp.ready ? whatsapp.ready() : { on: false, missing: ["WA_VERIFY_TOKEN", "WA_APP_SECRET", "WA_TOKEN"], phone: false, number: false, reader: false }
       });
     } catch (e) { next(e); }
   });
@@ -98,6 +100,19 @@ export function mountChecks({ admin, env, q, reminders, captionsOn }) {
         j = await r.json().catch(() => ({}));
       } catch (e) { return res.json({ ok: false, why: "error", kind, note: strike(e.message, env.RESEND_API_KEY) }); }
       res.json({ ok: r.ok, why: r.ok ? "" : "http", kind, status: r.status, note: r.ok ? "" : strike(j.message || j.error || "", env.RESEND_API_KEY), to: to.join(", "), from: addr(from) });
+    } catch (e) { next(e); }
+  });
+
+  /* WhatsApp: "number" asks Meta which number the token and the phone number ID belong to; "read" shows what a forwarded message would
+     become (one question to the reader), posting nothing and answering nobody. A picture comes as base64, 2 MB at most here. */
+  admin.post("/services/whatsapp", async (req, res, next) => {
+    try {
+      const b = req.body || {}; if (!whatsapp) return res.json({ ok: false, why: "off" });
+      if (b.kind === "number") { if (!room("wa-number")) return busy(res); return res.json(await whatsapp.checkNumber()); }
+      const image = typeof b.image === "string" && b.image.length < 2800000 ? b.image.replace(/^data:[^,]*,/, "") : "";
+      if (typeof b.image === "string" && b.image && !image) return res.status(400).json({ error: "picture", message: "That picture is too large for this test (2 MB at most)." });
+      if (!room("wa-read")) return busy(res);
+      res.json(await whatsapp.tryRead({ text: String(b.text || ""), image, userId: req.user.id }));
     } catch (e) { next(e); }
   });
 

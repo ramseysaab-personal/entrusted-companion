@@ -19,7 +19,8 @@
     "test:engage": "node --test test/engage/core.test.mjs",
     "test:social": "node --test test/social/core.test.mjs test/social/account.test.mjs",
     "test:journeys": "node --test test/journeys/core.test.mjs",
-    "test:checks": "node --test test/checks/core.test.mjs"
+    "test:checks": "node --test test/checks/core.test.mjs",
+    "test:whatsapp": "node --test test/whatsapp/core.test.mjs"
   },
   "dependencies": {
     "@clerk/express": "^2.1.105",

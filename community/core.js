@@ -35,6 +35,9 @@ export function cleanPage(b) {
   if (name) out.name = name; if (about) out.about = about; if (phone) out.phone = phone; if (email) out.email = email;
   const cong = cleanCong(b.cong), hours = cleanHours(b.hours), invite = cleanInvite(b.invite), wa = cleanWa(b.wa);
   if (cong) out.cong = cong; if (hours) out.hours = hours; if (invite) out.invite = invite; if (wa) out.wa = wa;
+  /* Jan 1 2027: the center's own time zone, as the device of the admin who saved the page names it. A flyer forwarded on WhatsApp says
+     "7 PM" and no zone; this is the zone it is read in (whatsapp/). */
+  let tz = line(b.tz, 60); if (tz) { try { new Intl.DateTimeFormat("en", { timeZone: tz }); } catch (e) { tz = ""; } } if (tz) out.tz = tz;
   /* Dec 30 2026: the page of the center's own site each section is read from ("There should be another URL a user can place in for each
      subsection category"). An address only: nothing is read until an admin presses that section's button. */
   const urls = {}; for (const k of SECTION_URLS) { const u = url((b.urls || {})[k]); if (u) urls[k] = u; } if (Object.keys(urls).length) out.urls = urls;

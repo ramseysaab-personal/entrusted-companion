@@ -149,6 +149,11 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
           <p class="kick" style="margin-top:18px">Test email and notifications</p>
           <div class="row"><button class="btn" id="sv-mail-sum">Send me a test summary email</button><button class="btn" id="sv-mail-fb">Send a test feedback email</button><button class="btn" id="sv-push">Send a test notification to my devices</button></div>
           <div id="sv-mout" class="small" style="margin-top:8px" aria-live="polite"></div>
+          <p class="kick" style="margin-top:18px">Test WhatsApp announcements</p>
+          <p class="muted small" style="margin:0 0 8px">Paste an announcement as a center would forward it, or choose a flyer picture (2 MB at most). The reader is asked once and what it would post is shown here. Nothing is posted and nobody is answered. This works before Meta is set up.</p>
+          <textarea id="sv-wtext" rows="4" aria-label="An announcement to read" placeholder="Family Night this Friday at 7 PM in the main hall. Dinner is served. All are welcome." style="width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #C9D1B4;font:inherit;resize:vertical"></textarea>
+          <div class="row" style="margin-top:8px"><input id="sv-wfile" type="file" accept="image/jpeg,image/png,image/webp" aria-label="A flyer picture to read"><button class="btn pri" id="sv-wgo">Read it as a forwarded announcement</button><button class="btn" id="sv-wnum">Ask Meta which number is connected</button></div>
+          <div id="sv-wout" class="small" style="margin-top:8px" aria-live="polite"></div>
         </div></section>
       <section class="card" id="evalsec" style="grid-column:1/-1"><p class="kick">Evaluation · what members say when they look back</p>
         <p class="muted small" style="margin:0 0 10px">Off unless the Replit secret <code>EVAL_ON</code> is <code>1</code>. When on, a member who ticked “Include my look back in Entrusted’s evaluation” sends four words once a quarter: whether Entrusted made their one practice easier, whether they felt pressured, whether their days went up or down, and whether the week was typical. No name, account, count, practice or text is kept. A quarter with fewer than twenty answers is shown only as “too few to report”. Read help and pressure together: a practice that got easier while people felt pressed is not a success.</p>
@@ -328,7 +333,7 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
   async function loadServices() {
     const box = document.getElementById("svlist"); if (!box) return;
     try {
-      const d = await api("GET", "/api/admin/services"), rd = d.reader || {}, m = d.mail || {}, pu = d.push || {};
+      const d = await api("GET", "/api/admin/services"), rd = d.reader || {}, m = d.mail || {}, pu = d.push || {}, wa = d.whatsapp || {};
       const row = (on, name, text, key) => `<tr data-sv="${esc(key)}" data-on="${on ? 1 : 0}"><td style="white-space:nowrap"><span class="tag${on ? "" : " off"}">${on ? "On" : "Off"}</span></td><td><b>${esc(name)}</b><br><span class="muted">${text}</span></td></tr>`;
       const rdWhy = !rd.set ? `Add ${svCode("READER_URL")} (the service’s address with ${svCode("{url}")} in it) and ${svCode("READER_KEY")}.` : !rd.https ? `${svCode("READER_URL")} must begin with https://` : !rd.slot ? `${svCode("READER_URL")} has no ${svCode("{url}")} in it, so the link has nowhere to go.` : "";
       const rows = [
@@ -339,7 +344,8 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
         row(m.key && !!m.from, "Daily summary email", m.key && m.from ? `Sent from ${svCode(m.from)}. Each member still turns their own summary on in Settings.` : `Add ${!m.key ? svCode("RESEND_API_KEY") : ""}${!m.key && !m.from ? " and " : ""}${!m.from ? svCode("REMINDER_FROM") + " (a sender on your verified domain)" : ""}.`, "mail"),
         row(m.key && !!m.feedbackTo, "Feedback email", m.key && m.feedbackTo ? `Sent to ${svCode(m.feedbackTo)} from ${m.feedbackFrom ? svCode(m.feedbackFrom) : "the mail service’s test sender, which delivers only to the address the mail account was opened with. Add " + svCode("FEEDBACK_FROM") + " (a sender on your verified domain) to send from your own"}.` : `Add ${!m.key ? svCode("RESEND_API_KEY") + " and " : ""}${svCode("FEEDBACK_EMAIL")} (where feedback should arrive).`, "feedback"),
         row(pu.keys, "Notifications", pu.keys ? `The keys are set. ${pu.devices ? `This account has ${pu.devices} device${pu.devices === 1 ? "" : "s"} ready.` : "This account has no device ready yet: in the app, Settings → Reminders → “As a notification on this device”."}` : `Add ${svCode("VAPID_PUBLIC_KEY")} and ${svCode("VAPID_PRIVATE_KEY")}.`, "push"),
-        row(d.timer, "The minute timer", d.timer ? "The server looks every minute for a summary or a prayer time that is due. It can only do so while the published app is awake." : `Stopped by ${svCode("REMINDERS_OFF")}.`, "timer")
+        row(d.timer, "The minute timer", d.timer ? "The server looks every minute for a summary or a prayer time that is due. It can only do so while the published app is awake." : `Stopped by ${svCode("REMINDERS_OFF")}.`, "timer"),
+        row(wa.on, "WhatsApp announcements", wa.on ? `The webhook is on at ${svCode("/api/whatsapp/webhook")}. ${wa.phone ? "" : `Add ${svCode("WA_PHONE_ID")} so only messages to your number are heard and the number can be shown to a center’s admins. `}${wa.reader ? "Forwarded words and flyers are read by the Companion’s reader." : "The Companion’s reader is off, so words are posted as written and a flyer cannot be read."} Test it below.` : `Add ${(wa.missing || []).map(svCode).join(", ")}. Until then the webhook answers 404 and nothing is heard.`, "whatsapp")
       ];
       box.innerHTML = `<table><tbody>${rows.join("")}</tbody></table>`; document.getElementById("svtests").hidden = false;
     } catch (e) { box.innerHTML = '<p class="empty">Couldn’t load.</p>'; }
@@ -377,6 +383,21 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}tr.u{curso
       svSay("sv-mout", false, WHY[d.why] || "It was not sent." + note);
     });
     $("#sv-mail-sum").onclick = e => mail(e.currentTarget, "summary"); $("#sv-mail-fb").onclick = e => mail(e.currentTarget, "feedback");
+    const wfile = () => new Promise((ok, no) => { const f = ($("#sv-wfile").files || [])[0]; if (!f) return ok(""); if (f.size > 2000000) return no(new Error("That picture is larger than 2 MB. Choose a smaller one for this test.")); const r = new FileReader(); r.onload = () => ok(String(r.result || "")); r.onerror = () => no(new Error("That picture could not be opened.")); r.readAsDataURL(f); });
+    $("#sv-wgo").onclick = e => svRun(e.currentTarget, "sv-wout", async () => {
+      const text = $("#sv-wtext").value.trim(), image = await wfile(); if (!text && !image) return svSay("sv-wout", false, "Paste an announcement or choose a flyer picture first.");
+      const d = await api("POST", "/api/admin/services/whatsapp", { kind: "read", text, image }), how = d.how === "model" ? "Read by the Companion’s reader." : d.how === "plain" ? "The reader is off or did not answer, so the words were taken as written." : "";
+      if (d.why === "off") return svSay("sv-wout", false, "The WhatsApp module did not start. Look at the server’s log.");
+      if (!d.ok) return svSay("sv-wout", false, d.note ? esc(d.note) : d.kind === "none" ? `Nothing would be posted${d.why ? ": " + esc(d.why === "unread" ? "the reader could not read it" + (d.how === "off" ? " (it is off, and a picture needs it)" : "") : d.why === "past" ? "that day has passed" : d.why === "short" ? "too short" : "the reader says it is " + d.why) : ""}. ${how}` : "It could not be read.");
+      const rows = [["It would be posted as", d.kind === "event" ? "An event" : "An announcement"], ["Title", d.title], ["When", d.when], ["Where", d.place], ["Who", d.speakers], ["Details", d.details], ["Link", d.url], ["Categories", (d.cats || []).join(", ")]].filter(r => r[1]);
+      svSay("sv-wout", true, `${how} Times are read in ${svCode(d.tz)}.<table style="margin-top:6px"><tbody>${rows.map(r => `<tr><td style="white-space:nowrap;vertical-align:top"><b>${esc(r[0])}</b></td><td style="white-space:pre-wrap">${esc(r[1])}</td></tr>`).join("")}</tbody></table>`);
+    });
+    $("#sv-wnum").onclick = e => svRun(e.currentTarget, "sv-wout", async () => {
+      const d = await api("POST", "/api/admin/services/whatsapp", { kind: "number" });
+      if (d.ok) return svSay("sv-wout", true, `Meta answered: the number is ${svCode(d.number || "not given")}${d.name ? `, shown as ${svCode(d.name)}` : ""}${d.quality ? ` · quality ${esc(d.quality)}` : ""}. The token and the phone number ID work together.`);
+      const WHY = { off: `Add ${svCode("WA_TOKEN")}.`, phone: `Add ${svCode("WA_PHONE_ID")} (the phone number ID from Meta’s API Setup page, not the phone number itself).`, http: `Meta answered ${esc(d.status || "")}${d.note ? ": " + esc(d.note) : ""}. A 24-hour token that has run out answers 401; make a new one, or a permanent one.`, error: `Meta could not be reached${d.note ? ": " + esc(d.note) : ""}.` };
+      svSay("sv-wout", false, WHY[d.why] || "Meta did not confirm the number.");
+    });
     $("#sv-push").onclick = e => svRun(e.currentTarget, "sv-mout", async () => {
       const d = await api("POST", "/api/admin/services/push", {});
       if (d.ok) return svSay("sv-mout", true, `Sent to ${d.sent} of this account’s ${d.devices} device${d.devices === 1 ? "" : "s"}. It should appear within a few seconds.`);

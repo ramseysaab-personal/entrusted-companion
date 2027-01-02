@@ -72,7 +72,7 @@ async def run(b, name, vp):
     await pg.goto(B + "/admin.html"); await pg.wait_for_selector("#svlist table", timeout=20000); await pg.wait_for_timeout(1200)
     await J("document.getElementById('services').scrollIntoView()"); await pg.wait_for_timeout(300)
     rows = await J("[...document.querySelectorAll('#svlist tr')].map(r=>[r.dataset.sv,r.dataset.on,r.querySelector('.tag').textContent])")
-    check(name, "F eight lines, each On or Off as the server said", rows == [["eval", "0", "Off"], ["youtube", "1", "On"], ["captions", "1", "On"], ["reader", "1", "On"], ["mail", "1", "On"], ["feedback", "1", "On"], ["push", "0", "Off"], ["timer", "0", "Off"]], rows)
+    check(name, "F nine lines, each On or Off as the server said", rows == [["eval", "0", "Off"], ["youtube", "1", "On"], ["captions", "1", "On"], ["reader", "1", "On"], ["mail", "1", "On"], ["feedback", "1", "On"], ["push", "0", "Off"], ["timer", "0", "Off"], ["whatsapp", "0", "Off"]], rows)
     txt = await J("document.getElementById('services').innerText")
     check(name, "F an Off line says which secret to add; the senders and the service's host are named", "EVAL_ON" in txt and "VAPID_PUBLIC_KEY" in txt and "hello@example.com" in txt and "team@example.com" in txt and "127.0.0.1:8794" in txt and "FEEDBACK_FROM" in txt, txt[:600])
     html = await J("document.documentElement.innerHTML"); check(name, "F no key is anywhere on the page", not any(k in html for k in SECRETS))
